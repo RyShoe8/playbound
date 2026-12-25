@@ -16,7 +16,6 @@ import {
   editorialReadiness,
   publishBlockedMessage,
 } from "@/lib/enrich";
-import { requestDiscordProvision, hasPlayboundDiscordChannel } from "@/lib/discordProvision";
 import { queueGameAnnouncement, deliverGameAnnouncement } from "@/lib/discordGameAnnouncement";
 import {
   cascadeGameSlugRename,
@@ -171,9 +170,6 @@ export async function PATCH(
     if (isPublished && !wasPublished) {
       notifyGamePublished();
       await queueGameAnnouncement(doc.slug, new Date(doc.publishedAt ?? Date.now()));
-    }
-    if (isPublished && !hasPlayboundDiscordChannel(doc)) {
-      await requestDiscordProvision(doc.slug);
     }
     if (isPublished && !wasPublished) {
       await deliverGameAnnouncement(doc.slug);

@@ -17,7 +17,6 @@ import {
   editorialReadiness,
   publishBlockedMessage,
 } from "@/lib/enrich";
-import { requestDiscordProvision, hasPlayboundDiscordChannel } from "@/lib/discordProvision";
 import { queueGameAnnouncement, deliverGameAnnouncement } from "@/lib/discordGameAnnouncement";
 import { firstZodErrorMessage } from "@/lib/zodError";
 
@@ -131,9 +130,6 @@ export async function POST(req: Request) {
     if (isPublished) {
       notifyGamePublished();
       await queueGameAnnouncement(doc.slug, new Date(doc.publishedAt ?? Date.now()));
-    }
-    if (isPublished && !hasPlayboundDiscordChannel(doc)) {
-      await requestDiscordProvision(doc.slug);
     }
     if (isPublished) {
       await deliverGameAnnouncement(doc.slug);

@@ -255,7 +255,6 @@ async function fromEpic(
           verifiedSourceUrl: null,
           verifiedAt: null,
         },
-        playboundDiscord: null,
       }
     : null;
 

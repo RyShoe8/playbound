@@ -7,10 +7,6 @@ import CatalogGame from "@/lib/models/CatalogGame";
 import { getGame } from "@/lib/catalog";
 import { CATALOG_STATUSES, normalizeStatus, shouldStampPublishedAt, statusToPublished } from "@/lib/catalogStatus";
 import { requireAdminSession } from "@/lib/requireAdmin";
-import {
-  requestDiscordProvision,
-  hasPlayboundDiscordChannel,
-} from "@/lib/discordProvision";
 import { queueGameAnnouncement, deliverGameAnnouncement } from "@/lib/discordGameAnnouncement";
 import { firstZodErrorMessage } from "@/lib/zodError";
 
@@ -80,9 +76,6 @@ export async function PATCH(
     if (published && !wasPublished) {
       notifyGamePublished();
       await queueGameAnnouncement(doc.slug, new Date(doc.publishedAt ?? Date.now()));
-    }
-    if (published && !hasPlayboundDiscordChannel(doc)) {
-      await requestDiscordProvision(doc.slug);
     }
     if (published && !wasPublished) {
       await deliverGameAnnouncement(doc.slug);
