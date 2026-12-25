@@ -5,26 +5,23 @@ import { pulseEditionsFor, pulseEdition } from "@/lib/servers/pulseCoverage";
 import { installerRecipeForClient } from "@/lib/launcherRecipeCompatibility";
 import { unstable_rethrow } from "next/navigation";
 import { listGames } from "@/lib/catalog";
-import { launcherInstallBySlug } from "@/lib/data/launcherInstall";
+import { catalogParty, catalogRecipe, isPublicPartyEdition } from "@/lib/multiplayer/catalogParty";
 import {
   isPcInstallCandidate,
   toLauncherCatalogEntry,
   sizeLabelFromMB,
   absoluteMediaUrl,
-  type LauncherInstall,
   hasServerBrowser,
-  supportsMultiplayer,
 } from "@/lib/launcherInstall";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 import { gameAccessTiers, tierFor } from "@/lib/access/tiers";
 import { accessFieldsForLauncher } from "@/lib/launcherCommerce";
 import type { GameAccess } from "@/lib/access/types";
 import { formatEditionChipNames } from "@/lib/data/editions";
-import { listEditionsForGames } from "@/lib/editions";
+import { partyEditionsForGames } from "@/lib/multiplayer/partyEditions.server";
 import { TAGS, FEATURES } from "@/lib/gamePayload";
 import { supportsController } from "@/lib/controller/support";
 import { getMultiplayerAdapter } from "@/lib/multiplayer/adapters";
-import { supportsLauncherParty } from "@/lib/multiplayer/support";
 import { canUseCouch } from "@/lib/multiplayer/hostModes";
 
 export async function GET(req: Request) {
@@ -35,14 +32,13 @@ export async function GET(req: Request) {
       listGames({ includeTesting }),
       gameAccessTiers(),
     ]);
-    const editionsBySlug = await listEditionsForGames(games, { includeInactive: false });
+    const editionsBySlug = await partyEditionsForGames(games);
     const exclusive=new Set(games.filter(g=>g.multiPassExclusive).map(g=>g.slug));
     const entries = (
       await Promise.all(
         games.map(async (g) => {
-        const publicActiveEditions = (editionsBySlug.get(g.slug) || []).filter(
-          (edition) => edition.visibility === "public"
-        );
+        const publicActiveEditions = (editionsBySlug.get(g.slug) || []).filter(isPublicPartyEdition);
+        const party = catalogParty(g, publicActiveEditions);
         const gameEditions = publicActiveEditions.filter(isAlternateEdition);
         /*
          * Named as a set, not one at a time. Tidying each name alone turned
@@ -69,17 +65,7 @@ export async function GET(req: Request) {
 
         // PC-installable games: full launcher recipe
         if (isPcInstallCandidate(g)) {
-          const staticRecipe = launcherInstallBySlug[g.slug] || null;
-          const storedRecipe = g.launcherInstall as LauncherInstall | undefined;
-          const recipe = storedRecipe
-            ? {
-                ...staticRecipe,
-                ...storedRecipe,
-                // Supplemental payloads are curated in source and should not
-                // disappear when an older database recipe supplies the base download.
-                addons: storedRecipe.addons?.length ? storedRecipe.addons : staticRecipe?.addons,
-              }
-            : staticRecipe;
+          const recipe = catalogRecipe(g);
           if (!recipe?.enabled || !recipe.kind) return null;
           const entry = toLauncherCatalogEntry({
             slug: g.slug,
@@ -111,9 +97,9 @@ export async function GET(req: Request) {
                 hostLaunch: getMultiplayerAdapter(g.slug)?.host ?? null,
                 ...(g.slug === "unturned" ? { multiplayer: true, hasServerBrowser: true } : {}),
                 couchParty: canUseCouch(g.slug),
-                isMultiplayer: supportsMultiplayer({ ...g, editions: publicActiveEditions }),
-                partyLaunchable: g.slug === "rimworld" ? publicActiveEditions.some(e => e.slug === "rimworld-together") : supportsLauncherParty({ ...g, editions: publicActiveEditions, launcherInstall: recipe }),
-                ...(g.slug === "rimworld" && publicActiveEditions.some(e => e.slug === "rimworld-together") ? { isMultiplayer: true, multiplayer: true, hasServerBrowser: true } : {}),
+                isMultiplayer: party.multiplayer,
+                partyLaunchable: party.launchable,
+                ...(g.slug === "rimworld" && party.launchable ? { multiplayer: true, hasServerBrowser: true } : {}),
                 status: g.status || "published",
                 testing: g.status === "testing" || g.status === "ready",
                 maxPlayers: g.slug === "stalker-anomaly" ? 5 : typeof g.maxPlayers === "number" ? g.maxPlayers : null,
@@ -148,8 +134,8 @@ export async function GET(req: Request) {
           features: Array.isArray(g.features) ? g.features : [],
           multiplayer: g.slug === "unturned" || hasServerBrowser(g),
           hasServerBrowser: g.slug === "unturned" || hasServerBrowser(g),
-          isMultiplayer: supportsMultiplayer(g),
-          partyLaunchable: supportsLauncherParty({ ...g, launcherInstall: null }),
+          isMultiplayer: party.multiplayer,
+          partyLaunchable: party.launchable,
           status: g.status || "published",
           testing: g.status === "testing" || g.status === "ready",
           maxPlayers: typeof g.maxPlayers === "number" ? g.maxPlayers : null,
@@ -182,7 +168,7 @@ export async function GET(req: Request) {
         headers: {
           "Cache-Control": includeTesting
             ? "private, no-store"
-            : "public, s-maxage=60, stale-while-revalidate=86400",
+            : "public, s-maxage=60, stale-while-revalidate=60",
         },
       }
     );

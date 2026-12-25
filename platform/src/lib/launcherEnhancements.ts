@@ -228,7 +228,7 @@ function gameOptions(recipe: Recipe | null | undefined, editionSlug: string, sup
 }
 
 export type EnhancementGameInput = Pick<Game, "slug" | "title"> &
-  Partial<Pick<Game, "features" | "tags" | "launchMethods" | "browserPlayable" | "launcherInstall" | "platforms">> & {
+  Partial<Pick<Game, "partyLaunchable" | "features" | "tags" | "launchMethods" | "browserPlayable" | "launcherInstall" | "platforms">> & {
     multiplayer?: boolean;
     isMultiplayer?: boolean;
   };
@@ -387,7 +387,6 @@ function deriveEnhancements(input: GameEnhancementInput, pulse?: GameEnhancement
 
   // Playing together leads the section: party, servers, then online play we add.
   const liveEditions = editions.filter((e) => e.status !== "archived" && e.status !== "deprecated");
-  const partyOff = catalogIntegrations(game.slug)?.party?.enabled === false;
   const partyGame = { ...game, editions: liveEditions as never } as Parameters<typeof supportsLauncherParty>[0];
   const hosting = collect(
     game,
@@ -395,7 +394,7 @@ function deriveEnhancements(input: GameEnhancementInput, pulse?: GameEnhancement
     () => canUseDedicated(game.slug, input.editionSlug ?? null),
     (e) => canUseDedicated(game.slug, e.slug)
   );
-  if (!partyOff && supportsLauncherParty(partyGame)) {
+  if (supportsLauncherParty(partyGame)) {
     push(out, "party", { base: true, editions: [] }, partyDetail(Boolean(hosting)));
   }
   push(

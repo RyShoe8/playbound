@@ -9,7 +9,7 @@ import type { RegistryLookups } from "./status";
 
 export type PlayTogetherItem = { key: string; title: string; detail: string };
 
-export function playTogetherItems(slug: string, reg: RegistryLookups, opts: { maxPlayers?: number | null } = {}): PlayTogetherItem[] {
+export function playTogetherItems(slug: string, reg: RegistryLookups, opts: { maxPlayers?: number | null; partyLaunchable?: boolean } = {}): PlayTogetherItem[] {
   const items: PlayTogetherItem[] = [];
   const adapter = reg.adapter(slug);
   const players = opts.maxPlayers && opts.maxPlayers > 1 ? ` for up to ${opts.maxPlayers} players` : "";
@@ -30,7 +30,7 @@ export function playTogetherItems(slug: string, reg: RegistryLookups, opts: { ma
         break;
     }
   }
-  if (adapter.registered && adapter.adapterType !== "official" && reg.inPartyList(slug)) {
+  if (opts.partyLaunchable ?? (adapter.registered && adapter.adapterType !== "official" && reg.inPartyList(slug))) {
     items.push({ key: "party", title: "Start a Party", detail: "Invite friends, everyone gets the same version and mods, and you launch together." });
   }
   if (reg.canUseCouch(slug)) {

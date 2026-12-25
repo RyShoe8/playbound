@@ -8,11 +8,12 @@ vi.mock("@/lib/catalog", () => ({
 vi.mock("@/lib/requestIncludesTesting", () => ({ requestIncludesTesting: async () => false }));
 vi.mock("@/lib/editions", () => ({
   listEditionsForGames: async () => new Map([["marathon-2", ["marathon-infinity", "unknown"].map(slug => ({
-    slug, name: slug, visibility: "public", installMethod: "manual", branding: {}, installConfig: {},
+    slug, name: slug, visibility: "public", status: "active", installMethod: "manual", branding: {}, installConfig: {},
   }))]]),
 }));
 vi.mock("@/lib/editionInstall", () => ({ resolveInstallAction: () => null }));
 vi.mock("@/lib/launcherInstall", () => ({
+  isPcInstallCandidate: () => false,
   sizeLabelFromMB: () => null, absoluteMediaUrl: () => null, hasServerBrowser: () => false, supportsMultiplayer: () => false,
 }));
 vi.mock("@/lib/developers", () => ({ listDevelopers: async () => [] }));

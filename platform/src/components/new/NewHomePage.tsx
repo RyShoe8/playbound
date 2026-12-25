@@ -18,7 +18,6 @@ import { FreeGamesSection, FreeGamesSectionFallback } from "@/components/FreeGam
 import { FeaturedModsRow } from "@/components/access/FeaturedModsRow";
 import { HomePlayTogether } from "./HomePlayTogether";
 import { PlayTogetherPanel } from "./PlayTogetherPanel";
-import { supportsMultiplayer } from "@/lib/multiplayer/support";
 import { gameRequiresPurchase } from "@/lib/access/resolver";
 import { EventCard } from "@/components/events/EventCard";
 import { NewHomeFeature, NewHomeGames, NewHomeHeading } from "@/components/new/NewHomeCatalog";
@@ -26,13 +25,13 @@ import { NewHomeFeature, NewHomeGames, NewHomeHeading } from "@/components/new/N
 
 export default async function NewHomePage() {
   await connection();
-  const [games, popular, mods, events, stats, session] = await Promise.all([
+  const [roster, popular, mods, events, stats, session] = await Promise.all([
     listGamesNewestFirst(), weeklyPopular(), listMods({ view: "card" }),
     listPublicEvents({ limit: 7 }), getCatalogLiveStats().catch(() => null), getServerSession(authOptions),
   ]);
   const launcherLinked = session?.user?.id ? await hasLinkedLauncher(session.user.id) : false;
+  const {editionsByGame, enhancements: features, gamesWithParty: games} = await catalogFeatures(roster);
   const bySlug = new Map(games.map(game => [game.slug, game]));
-  const {editionsByGame, enhancements: features} = await catalogFeatures(games);
   const enhancements = features
     .sort((a, b) => b.count - a.count)
     .slice(0, 5);
@@ -41,7 +40,7 @@ export default async function NewHomePage() {
     .map(edition => ({ game, edition })))
     .sort((a, b) => Date.parse(b.edition.createdAt!) - Date.parse(a.edition.createdAt!)).slice(0, 24)
     .map(({ game, edition }) => ({
-      game: toHomeCardGame(game),
+      game: toHomeCardGame(bySlug.get(game.slug) ?? game),
       edition: {
         id: edition.id, slug: edition.slug, virtual: edition.virtual, name: edition.name, shortDescription: edition.shortDescription,
         platforms: edition.platforms, branding: { heroImage: edition.branding.heroImage, logo: edition.branding.logo },
@@ -67,7 +66,7 @@ export default async function NewHomePage() {
       <div className="new-main-stack">
         <NewHomeFeature games={newestForClient} />
         <NewHomeEditions title="Most Popular · Last 14 Days" candidates={popular.map(({ game, edition }) => ({
-          game: toHomeCardGame(game),
+          game: toHomeCardGame(bySlug.get(game.slug) ?? game),
           edition: edition ? { id: edition.id, slug: edition.slug, virtual: edition.virtual, name: edition.name, shortDescription: edition.shortDescription, platforms: edition.platforms, branding: {heroImage: edition.branding.heroImage, logo: edition.branding.logo} }
             : { id: game.slug, slug: "", virtual: true, name: game.title, shortDescription: game.tagline || "", platforms: game.platforms, branding: {} },
         }))} />
@@ -78,7 +77,7 @@ export default async function NewHomePage() {
         <FeaturedModsRow candidates={modCandidates} limit={8} title="Newest Mods" grid />
       </div>
       <aside className="new-home-rail">
-        {session?.user ? <HomePlayTogether games={games.filter(supportsMultiplayer).map(g => ({ slug:g.slug, title:g.title, genres:g.genres || [], free:g.launchMethods.includes("install") && !gameRequiresPurchase(g.access) }))} /> : <PlayTogetherPanel><p>Find players who are free and invite them to play.</p><div className="home-play-actions"><Link className="new-button" href="/multiplayer?startParty=1">Start a Party</Link><Link className="new-button primary" href="/login?callbackUrl=/">Sign in to share availability</Link></div></PlayTogetherPanel>}
+        {session?.user ? <HomePlayTogether games={games.filter(g => g.partyLaunchable).map(g => ({ slug:g.slug, title:g.title, genres:g.genres || [], free:g.launchMethods.includes("install") && !gameRequiresPurchase(g.access) }))} /> : <PlayTogetherPanel><p>Find players who are free and invite them to play.</p><div className="home-play-actions"><Link className="new-button" href="/multiplayer?startParty=1">Start a Party</Link><Link className="new-button primary" href="/login?callbackUrl=/">Sign in to share availability</Link></div></PlayTogetherPanel>}
         <section className="new-panel new-pad friend-view-cta">
           <h2><NavIcon name="friendView" size={24} />Friend View</h2>
           <p>See who’s free and invite friends without leaving your game.</p>

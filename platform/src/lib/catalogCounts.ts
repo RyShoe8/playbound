@@ -26,6 +26,13 @@ export function countGames(games: readonly GameRef[]) {
   return uniqueGames(games).length;
 }
 
+/** Apply to published rows before comparing any public totals. */
+export function visibleCatalogGames<T extends { slug: string; playboundSupported?: boolean }>(rows: readonly T[]) {
+  const games = uniqueGames(rows.filter(g => g.playboundSupported !== false));
+  // Keep the old standalone download available until its parent is visible.
+  return games.some(g => g.slug === "mechwarrior-3") ? games.filter(g => g.slug !== "unmech3") : games;
+}
+
 /** Count each game once per genre, feature, developer or other facet. */
 export function gameCountsBy<T extends GameRef>(
   games: readonly T[],

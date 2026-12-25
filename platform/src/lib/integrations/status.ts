@@ -21,6 +21,7 @@ import { editorialReadiness, ensureDerivedGameFields } from "@/lib/enrich";
 import { saveExclusion, saveReviewNote } from "./saveApplicability";
 import { hasControls } from "@/lib/controls/types";
 import { supportsMultiplayer } from "@/lib/multiplayer/support";
+import { catalogParty } from "@/lib/multiplayer/catalogParty";
 import { deriveGameEnhancements } from "@/lib/launcherEnhancements";
 import { checkInstallPlatforms } from "./installPlatforms";
 import type { CatalogIntegrations } from "./catalogConfig";
@@ -53,6 +54,7 @@ export type RegistryLookups = {
 };
 
 export type IntegrationInput = {
+  partyEditions?: Edition[];
   game: Game & { status?: string; integrations?: CatalogIntegrations | null };
   editions: Edition[];
   modCount: number;
@@ -83,10 +85,11 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   const editions = input.editions.filter((ed) => ed.status !== "archived");
   const slug = game.slug;
   const tagText = [...(game.tags ?? []), ...(game.features ?? [])].join(" | ");
-  const multiplayer = supportsMultiplayer({ slug, features: game.features, tags: game.tags, launchMethods: game.launchMethods });
+  const partyCheck = catalogParty(game, input.partyEditions ?? editions);
+  const multiplayer = partyCheck.multiplayer;
   const desktop = isDesktopInstallGame(game);
   const adapter = reg.adapter(slug);
-  const enhancements = deriveGameEnhancements({ game, editions, controlProfiles: input.controlProfiles });
+  const enhancements = deriveGameEnhancements({ game: { ...game, partyLaunchable: partyCheck.launchable }, editions, controlProfiles: input.controlProfiles });
   const enhancementKeys = new Set(enhancements.map((x) => x.key));
   const systems = {} as Record<IntegrationSystem, IntegrationEntry>;
 
@@ -278,18 +281,9 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   const managed = adapter.registered && adapter.adapterType !== "official";
 
   // Party
-  if (game.integrations?.party?.enabled === false) {
-    const notes = game.integrations.multiplayer?.notes?.trim();
-    systems.party = e("blocked", notes ? "Party disabled · " + notes : "Party disabled by catalog configuration", "catalog integrations");
-  } else if (reg.inPartyList(slug) || managed || couch) {
-    systems.party = e("live", couch && !managed ? "Party via couch streaming" : "Start Party available", "PARTY_ADAPTER_SLUGS (code)");
-  } else if (multiplayer) {
-    systems.party = adapter.registered
-      ? e("na", "Official matchmaking; party launch and presence only", "MULTIPLAYER_ADAPTERS (code)")
-      : e("todo", "Multiplayer, but not wired into parties", "PARTY_ADAPTER_SLUGS (code)");
-  } else {
-    systems.party = e("na", "Single-player");
-  }
+  systems.party = e(partyCheck.launchable ? "live"
+    : partyCheck.state === "disabled" || partyCheck.state === "conflict" ? "blocked"
+    : partyCheck.state === "missing" ? "todo" : "na", partyCheck.detail, "Party eligibility");
 
   // LAN
   if (adapter.adapterType === "virtual-lan" || adapter.optionalLan) {
@@ -469,6 +463,11 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   const stored: Partial<Record<IntegrationSystem, { status: IntegrationEntry["status"]; detail: string }>> = game.integrations?.status ?? {};
   for (const system of INTEGRATION_SYSTEMS) {
     const entry = stored[system];
+    // Pipeline history can explain a discrepancy but cannot grant or revoke a party launch.
+    if (system === "party" && entry && ["failed", "blocked", "running"].includes(entry.status)) {
+      systems.party.detail += " Pipeline " + entry.status + " · " + entry.detail;
+      continue;
+    }
     if (entry && (entry.status === "failed" || entry.status === "blocked" || entry.status === "running")) {
       systems[system] = e(entry.status, entry.detail, "pipeline");
     }
@@ -477,7 +476,6 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   if (cfg) {
     const catalogSourced: Partial<Record<IntegrationSystem, unknown>> = {
       multiplayer: cfg.multiplayer,
-      party: cfg.party ?? cfg.multiplayer,
       lan: cfg.multiplayer?.virtualLan,
       couch: cfg.couch,
       dedicatedServer: cfg.dedicatedServer ?? cfg.dedicatedServerPending,
@@ -494,6 +492,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     slug,
     title: game.title,
     catalogStatus: game.status ?? "published",
+    partyCheck,
     systems,
     campaignReview: campaignReview(slug, systems.campaigns),
     artworkReview:[

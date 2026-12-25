@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { Plus } from "@/components/icons";
 import { listAllGames } from "@/lib/catalog";
 import { editionCountsByGame, editionControllerSupportByGame } from "@/lib/editions";
+import { partyEditionsForGames } from "@/lib/multiplayer/partyEditions.server";
+import { catalogParty } from "@/lib/multiplayer/catalogParty";
 import { modCountsByGame } from "@/lib/mods";
 import { AdminGamesTable } from "@/components/admin/AdminGamesTable";
 import { getGameHealth, HEALTH_WINDOW_DAYS } from "@/lib/admin/gameOpsHealth";
@@ -24,7 +26,8 @@ export default async function AdminGamesPage() {
 
   // Attached per row rather than passed as a second map: a Map cannot cross
   // the server/client boundary, and the table already carries the game.
-  const rows = games.map((g) => ({ ...g, health: health.get(g.slug) }));
+  const editions = await partyEditionsForGames(games);
+  const rows = games.map((g) => ({ ...g, partyLaunchable: catalogParty(g, editions.get(g.slug)).launchable, health: health.get(g.slug) }));
 
   return (
     <div className="space-y-6 px-4 py-6 sm:px-6 lg:px-8">

@@ -231,7 +231,7 @@ export function createGameCard(game, playingNow) {
   card.appendChild(footer);
 
   const partyGame = game.editionSlug ? { ...game, slug: priceSlug } : game;
-  if (game.editionSlug ? game.editionParty : catalogGameSupportsOnlineParty(game)) {
+  if (game.partyLaunchable !== false && (game.editionSlug ? game.editionParty : catalogGameSupportsOnlineParty(game))) {
     const partyButton = document.createElement("button");
     partyButton.type = "button";
     partyButton.className = "catalog-party-button";

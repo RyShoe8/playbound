@@ -134,6 +134,7 @@ export type PlatformInstallEntry = IntegrationEntry & { platform: InstallPlatfor
 
 export const campaignLevels = ["Verified","Supported","Partial","Unsupported","Not applicable","Needs review"] as const;
 export type GameIntegrationReport = {
+  partyCheck?: import("../multiplayer/partyCoverage").PartyCheck;
   campaignReview?: import("../events/campaignReview").CampaignReview;
   artworkReview?:string[];
   experience?: { label: string; status: "configured" | "review" | "na"; detail: string }[];

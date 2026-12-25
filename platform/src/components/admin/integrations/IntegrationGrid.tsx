@@ -1,5 +1,6 @@
 "use client";
 import { countGames } from "@/lib/catalogCounts";
+import { partyCoverage, partyLabels, type PartyFilter } from "@/lib/multiplayer/partyCoverage";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -15,6 +16,7 @@ import {
   type IntegrationSystem,
 } from "@/lib/integrations/types";
 import { IntegrationStatusBadge } from "./IntegrationStatusBadge";
+import { PartyComparison } from "./PartyComparison";
 
 const CATALOG_STATUSES = ["all", "campaign scope", "published", "playtest", "ready", "testing", "draft", "watchlist"] as const;
 
@@ -28,6 +30,17 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
   const [level, setLevel] = useState("");
   const [capture, setCapture] = useState("");
   const reviewing = system === "campaigns";
+  const [partyFilter, setPartyFilter] = useState<PartyFilter>("all");
+  const party = system === "party";
+  const scope = useMemo(() => reports.filter(r => catalogStatus === "all" || r.catalogStatus === catalogStatus ||
+    (catalogStatus === "campaign scope" && ["published","ready","testing"].includes(r.catalogStatus))), [reports, catalogStatus]);
+  const coverage = useMemo(() => partyCoverage(scope, catalogStatus === "published"), [scope, catalogStatus]);
+  function showParty(group: PartyFilter) {
+    setSystem("party");
+    setPartyFilter(group);
+    setStatus("any");
+    setQuery("");
+  }
   const assessment = (r: GameIntegrationReport) => r.campaignReview?.declined ? "Declined" : r.campaignReview?.level ??
     (r.systems.campaigns.status === "na" ? "Not applicable" : "Needs review");
 
@@ -37,10 +50,8 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
     const systems = system === "any" ? INTEGRATION_SYSTEMS : [system];
     const matches = (s: IntegrationStatus) =>
       status === "any" ? true : status === "gaps" ? s === "todo" || s === "failed" || s === "blocked" : s === status;
-    const filtered = reports.filter(
+    const filtered = (coverage.get(party ? partyFilter : "all") ?? []).filter(
       (r) =>
-        (catalogStatus === "all" || r.catalogStatus === catalogStatus ||
-          (catalogStatus === "campaign scope" && ["published","ready","testing"].includes(r.catalogStatus))) &&
         (!reviewing || !capture || r.campaignReview?.capture === capture) &&
         (!reviewing || !level || (level === "queued" ? r.campaignReview?.queued : assessment(r) === level)) &&
         (!q || r.title.toLowerCase().includes(q) || r.slug.includes(q)) &&
@@ -50,7 +61,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
       filtered.sort((a, b) => (a.campaignReview?.priority ?? Number.MAX_SAFE_INTEGER) - (b.campaignReview?.priority ?? Number.MAX_SAFE_INTEGER));
     }
     return filtered;
-  }, [reports, query, catalogStatus, system, status, reviewing, level, capture]);
+  }, [coverage, party, partyFilter, query, system, status, reviewing, level, capture]);
 
   const totals = useMemo(() => {
     const out = {} as Record<IntegrationSystem, number>;
@@ -64,6 +75,21 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
 
   return (
     <div className="space-y-3">
+      {!reviewing && <section className="rounded-xl border border-border p-4 space-y-3" aria-label="Party coverage">
+        <h2 className="font-semibold">Party launch · {catalogStatus === "all" ? "all statuses" : catalogStatus} · {coverage.get("launchable")?.length} of {coverage.get("all")?.length} games eligible</h2>
+        <p className="text-sm text-muted-foreground">Eligible games have a network mode, couch streaming, or launch together. Each game counts once across active public editions. This checks configuration only. A successful match and server availability require separate checks.</p>
+        <div className="flex flex-wrap gap-2">
+          {(["all", "launchable", ...Object.keys(partyLabels)] as PartyFilter[]).map(group => (
+            <button type="button" key={group} aria-pressed={party && partyFilter === group}
+              className="rounded-lg border border-border px-3 py-2 text-sm hover:bg-secondary aria-pressed:border-primary aria-pressed:bg-primary/10"
+              onClick={() => showParty(group)}>
+              {group === "all" ? "All games" : group === "launchable" ? "Eligible" : partyLabels[group]}
+              <strong className={group === "conflict" && coverage.get(group)?.length ? "ml-2 text-amber-500" : "ml-2"}>{coverage.get(group)?.length}</strong>
+            </button>
+          ))}
+        </div>
+        {catalogStatus === "published" && <PartyComparison eligible={coverage.get("launchable") ?? []} />}
+      </section>}
       <div className="flex flex-wrap items-center gap-2">
         <input
           value={query}
@@ -81,6 +107,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
           if(next === "campaigns" && catalogStatus === "published") setCatalogStatus("campaign scope");
           if(next !== "campaigns" && catalogStatus === "campaign scope") setCatalogStatus("published");
           setSystem(next);
+          setPartyFilter("all");
         }} className={select}>
           <option value="any">Any system</option>
           {INTEGRATION_SYSTEMS.map((s) => (
@@ -121,7 +148,8 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
             <tr>
               <th className="sticky left-0 z-10 bg-secondary px-3 py-2 font-semibold">Game</th>
               <th className="px-2 py-2 font-semibold">Done</th>
-              {reviewing ? <><th>Assessment</th><th>Format</th><th className="text-left">Evidence and next check</th></> : INTEGRATION_SYSTEMS.map((s) => (
+              {party ? <><th>Party eligibility</th><th>Configured modes</th><th>Evidence and next check</th></> :
+              reviewing ? <><th>Assessment</th><th>Format</th><th className="text-left">Evidence and next check</th></> : INTEGRATION_SYSTEMS.map((s) => (
                 <th key={s} className="px-1 py-2 text-center text-xs font-semibold" title={`${INTEGRATION_SYSTEM_LABELS[s]}: ${totals[s]} to do, blocked or failed in this view`}>
                   {INTEGRATION_SYSTEM_SHORT[s]}
                   <div className="text-[10px] font-normal text-muted-foreground">{totals[s] || ""}</div>
@@ -139,7 +167,17 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
                   <div className="text-[11px] text-muted-foreground">{r.catalogStatus}</div>
                 </td>
                 <td className="px-2 py-1.5 text-xs tabular-nums text-muted-foreground">{r.done}/{r.total}</td>
-                {reviewing ? <>
+                {party ? <>
+                  <td className="pr-3 py-2"><IntegrationStatusBadge status={r.systems.party.status} />
+                    <div>{r.partyCheck && partyLabels[r.partyCheck.state]}</div></td>
+                  <td className="pr-3 capitalize">{r.partyCheck?.modes.join(", ") || "—"}</td>
+                  <td className="py-2 text-sm">{r.systems.party.detail}
+                    <div className="flex gap-3 text-xs text-primary">
+                      <Link prefetch={false} href={`/admin/games/${r.slug}/multiplayer`}>Multiplayer settings</Link>
+                      <Link prefetch={false} href={`/admin/games/${r.slug}/install`}>Install settings</Link>
+                    </div>
+                  </td>
+                </> : reviewing ? <>
                   <td className="whitespace-nowrap px-3 text-center font-semibold">{assessment(r)}</td>
                   <td className="px-2"><span className="capitalize">{r.campaignReview?.format ?? "—"}</span>
                     <div className="text-xs text-muted-foreground">{r.campaignReview?.capture}</div>

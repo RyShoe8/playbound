@@ -30,7 +30,7 @@ import {
 import type { LaunchMethod } from "@/lib/data/types";
 import { launcherJoinUrl, launcherPlayUrl } from "@/lib/launcher";
 import { isBrowserGame } from "@/lib/gameLaunch";
-import { supportsMultiplayer, supportsLauncherParty } from "@/lib/multiplayer/support";
+import { supportsLauncherParty } from "@/lib/multiplayer/support";
 import { useCompatibilityFilter } from "@/hooks/useCompatibilityFilter";
 import { isGameCompatible } from "@/lib/compatibility/compatibility";
 import { launcherDownloadUrlForOs } from "@/lib/launcherDownload";
@@ -64,6 +64,7 @@ export type PartyGameOption = {
   platforms?: string[];
   steamDeck?: boolean;
   launcherInstall?: { enabled?: boolean; kind?: string } | null;
+  partyLaunchable?: boolean;
   status?: string;
   maxPlayers?: number | null;
   /**
@@ -213,7 +214,6 @@ export function PartyView({
     const couchSlugs = new Set(party.couchCapableGames || party.couchOnlyGames || []);
     return filterGamesForParty(
       games
-        .filter((g) => supportsMultiplayer(g))
         .filter((g) => supportsLauncherParty(g))
         .filter((g) => mode === "all" || isGameCompatible(g, device.type))
         .filter((g) => fitsPartySize(g.maxPlayers, party.members?.length || 1))

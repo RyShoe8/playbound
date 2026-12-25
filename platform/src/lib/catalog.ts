@@ -1,4 +1,4 @@
-import { uniqueGames } from "./catalogCounts";
+import { visibleCatalogGames } from "./catalogCounts";
 import { rankGames } from "../../public/library-owned/gameSearch.mjs";
 import { gameEngine } from "./gameEngines";
 import { withInputGuide } from "./controls/inputGuides";
@@ -855,10 +855,7 @@ const loadPublishedAndTestingGames = cache(async () => [...await instanceMemo("c
 
 /** Visible catalog. Pass `includeTesting` for admin viewers (published + testing + ready). */
 export async function listGames(opts?: { includeTesting?: boolean }): Promise<Game[]> {
-  const games = uniqueGames(await (opts?.includeTesting ? loadPublishedAndTestingGames() : loadPublishedGames()));
-  // Keep the old standalone download available until its parent is visible.
-  return games.some(g=>g.slug==="mechwarrior-3") && games.some(g=>g.slug==="unmech3")
-    ? games.filter(g=>g.slug!=="unmech3") : games;
+  return visibleCatalogGames(await (opts?.includeTesting ? loadPublishedAndTestingGames() : loadPublishedGames()));
 }
 
 /**
