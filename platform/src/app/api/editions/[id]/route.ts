@@ -10,7 +10,6 @@ import { requireAdminSession } from "@/lib/requireAdmin";
 import { isNewGameAssignment, notifyCatalogItemAssigned, resolveGameOwnerUserId } from "@/lib/gameOwnerAssignment";
 import { getEditionById, isVirtualId, parseSeedEditionId } from "@/lib/editions";
 import { resolveInstallAction } from "@/lib/editionInstall";
-import { requestDiscordProvision } from "@/lib/discordProvision";
 import { getGame } from "@/lib/catalog";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 
@@ -127,19 +126,6 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         { gameSlug: body.gameSlug, _id: { $ne: existing._id } },
         { $set: { isDefault: false } }
       );
-    }
-
-    const parentDoc = await CatalogGame.findOne({ slug: existing.gameSlug })
-      .select("published status")
-      .lean();
-    const parentPublished =
-      parentDoc?.published === true || parentDoc?.status === "published";
-    if (
-      parentPublished &&
-      existing.visibility === "public" &&
-      existing.status === "active"
-    ) {
-      void requestDiscordProvision(existing.gameSlug);
     }
 
     revalidateTag("editions", { expire: 0 });

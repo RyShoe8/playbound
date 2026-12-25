@@ -7,6 +7,8 @@ import re
 import stat
 import tempfile
 
+MAPS = ('PEI', 'Washington', 'Yukon', 'Russia', 'Germany')
+
 
 def settings(text, port):
     if not isinstance(text, str) or len(text.encode()) > 16384:
@@ -16,7 +18,7 @@ def settings(text, port):
         raise ValueError('Undeclared Unturned setting')
     if not isinstance(value['name'], str) or not 1 <= len(value['name']) <= 100 or re.search(r'[\x00-\x1f\x7f]', value['name']):
         raise ValueError('Invalid Unturned name')
-    if value['map'] not in ('PEI', 'Washington', 'Yukon', 'Russia', 'Germany') or value['perspective'] not in ('Both', 'First', 'Third', 'Vehicle'):
+    if value['map'] not in MAPS or value['perspective'] not in ('Both', 'First', 'Third', 'Vehicle'):
         raise ValueError('Invalid Unturned map or perspective')
     if type(value['pve']) is not bool or type(value['cheats']) is not bool or type(value['maxPlayers']) is not int or not 2 <= value['maxPlayers'] <= 64:
         raise ValueError('Invalid Unturned gameplay settings')
@@ -74,6 +76,46 @@ def prepare(root, value, port, private_token=None):
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
+
+
+# Unturned opens these for writing while it loads a map, although it never
+# changes them, and stops loading when that is refused.
+MAP_FOLDERS = ('Environment', 'Level', 'Terrain', 'Spawns')
+
+
+def map_files(asset_directory, name):
+    """Open the map's small data files; each start gets private copies of them.
+
+    Returns (descriptor, sandbox path) pairs. The caller closes the descriptors.
+    """
+    if name not in MAPS:
+        raise ValueError('Invalid Unturned map')
+    flags = os.O_RDONLY | os.O_NOFOLLOW
+    files, total = [], 0
+    try:
+        for folder in MAP_FOLDERS:
+            directory = os.open('Maps/'+name+'/'+folder, flags | os.O_DIRECTORY, dir_fd=asset_directory)
+            try:
+                for item in sorted(os.listdir(directory)):
+                    if not item.endswith('.dat'):
+                        continue
+                    if not re.fullmatch(r'[A-Za-z0-9_]{1,64}\.dat', item):
+                        raise ValueError('Unexpected Unturned map file')
+                    descriptor = os.open(item, flags | os.O_NONBLOCK, dir_fd=directory)
+                    files.append((descriptor, '/game-data/Maps/'+name+'/'+folder+'/'+item))
+                    info = os.fstat(descriptor)
+                    total += info.st_size
+                    if not stat.S_ISREG(info.st_mode) or len(files) > 128 or total > 16*1024**2:
+                        raise ValueError('Unexpected Unturned map file')
+            finally:
+                os.close(directory)
+        if not files:
+            raise ValueError('Unturned map files are missing')
+    except BaseException:
+        for descriptor, _ in files:
+            os.close(descriptor)
+        raise
+    return files
 
 
 def arguments():

@@ -62,7 +62,6 @@ import { GameHeading } from "@/components/catalog/GameHeading";
 import { CatalogNav } from "@/components/catalog/CatalogNav";
 import { visibleCategories } from "@/lib/discussion/categories";
 import { resolvedGameUgcFilter } from "@/lib/gameUgcScope";
-import { getDiscordPresence } from "@/lib/discordPresence";
 import { withOutboundUtm } from "@/lib/utm";
 import { AcceptPlayInviteEffect } from "@/components/friends/AcceptPlayInviteEffect";
 import { GameMultiplayerSection } from "@/components/GameMultiplayerSection";
@@ -1054,7 +1053,6 @@ async function DiscussionTabSection({
   isSignedIn: boolean;
   query: { category?: string; sort?: string; filter?: string; q?: string };
 }) {
-  const presence = await getDiscordPresence(game.communityLinks?.playboundDiscord?.guildId);
   const categories = visibleCategories(game);
   const filter = query.filter ?? "all";
   const sort = query.sort ?? "activity";
@@ -1114,7 +1112,6 @@ async function DiscussionTabSection({
       pinned={filter === "pinned" ? [] : pinned.map(mapTopic)}
       communityLinks={game.communityLinks}
       query={query}
-      presence={presence}
     />
   );
 }

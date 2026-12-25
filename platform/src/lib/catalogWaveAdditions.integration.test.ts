@@ -106,9 +106,11 @@ describe("insert-only waves", () => {
 
   it("rolls back all games on an edition insert failure", async () => {
     const before = await contents();
+    // A batch without editions never reaches the edition write.
+    const batch = wave.operations.some(op => op.kind === "edition") ? wave : parseAdditions(example);
     const fail = vi.spyOn(Edition, "insertMany").mockRejectedValueOnce(new Error("edition write failed"));
     try {
-      await expect(insertAdditions(await prepareAdditions(wave))).rejects.toThrow("edition write failed");
+      await expect(insertAdditions(await prepareAdditions(batch))).rejects.toThrow("edition write failed");
     } finally { fail.mockRestore(); }
     expect(await contents()).toEqual(before);
   });

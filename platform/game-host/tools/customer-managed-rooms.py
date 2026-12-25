@@ -488,6 +488,11 @@ def launch(game,port,c,root,work,server=Path("/server")):
                 continue
             output.write(key+' '+str(value)+'\n')
     env['LD_LIBRARY_PATH']=':'.join(map(str,[runtime,runtime/'bin/linux64',runtime/'bin']))
+    if game=='no-more-room-in-hell':
+        # Steam locks this file. The mirrored link points into the read-only
+        # game copy, where the lock is refused and sign-in fails.
+        (runtime/'steam_appid.txt').unlink(missing_ok=True)
+        (runtime/'steam_appid.txt').write_text('224260')
     if game=='tf2-classified':
         env['SteamAppId']=env['SteamGameId']='3557020'
         (runtime/folder/'gameinfo.txt').write_bytes((root/folder/'gameinfo.txt').read_bytes())

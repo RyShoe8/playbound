@@ -1735,6 +1735,21 @@ export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfi
     ],
     unavailable: { password: "PlayBound does not yet pass a Firestorm join password to players." },
   },
+  "mechwarrior-living-legends": {
+    slug: "mechwarrior-living-legends",
+    settings: [
+      { key: "map", label: "Map", feature: "map", type: "enum", default: "TC_Marshes", options: ([
+        ["TC", "Terrain Control", ["Marshes", "Altay", "Bogs", "Canyons", "DeathValley", "Dune", "Dustbowl", "Enkeladus", "Forsaken", "Frostbite", "Harvest", "Inferno", "IvoryTower", "Kagoshima", "Mirage", "Oasis", "Outskirts", "Palisades", "Sandblasted", "Scorched", "StoneRose", "Taiga", "ThunderRift", "Tukayyid", "ValleyForge", "Wildlands"]],
+        ["TSA", "Team Solaris Arena", ["ClearCut", "Extremity", "Frostbite", "Marshes", "Mirage", "Palisades", "Sandblasted", "ThunderRift"]],
+        ["SA", "Solaris Arena", ["Gladiator", "Glory", "HelsGate", "Jungle", "Vista"]],
+      ] as const).flatMap(([prefix, mode, maps]) => maps.map(map => ({ value: `${prefix}_${map}`, label: `${map.replace(/([a-z])([A-Z])/g, "$1 $2")} · ${mode}` }))),
+        apply: "restart", backend: "config-file", help: "Each map comes with its own mode." },
+      { key: "maxPlayers", label: "Player slots", feature: "slots", type: "number", default: 16, min: 2, max: 32, apply: "restart", backend: "config-file" },
+    ],
+    unavailable: {
+      password: "PlayBound does not yet pass a Living Legends join password to players.",
+    },
+  },
   "quake-ii-original": {
     slug: "quake-ii-original",
     controlChannel: "rcon-quake2",

@@ -4,7 +4,7 @@ vi.mock("@/lib/site", () => ({ IS_PRODUCTION: true, SITE_URL: "https://playbound
 
 const abort = () => Object.assign(new Error("This operation was aborted"), { name: "AbortError" });
 
-describe("Discord provisioning against a worker that may be asleep", () => {
+describe("Discord announcements against a worker that may be asleep", () => {
   beforeEach(() => {
     process.env.DISCORD_BOT_WEBHOOK_URL = "https://bot.example.com/";
     process.env.BOT_WEBHOOK_SECRET = "secret";
@@ -18,27 +18,15 @@ describe("Discord provisioning against a worker that may be asleep", () => {
     delete process.env.BOT_WEBHOOK_SECRET;
   });
 
-  it("retries a timed-out provision once, which finds the worker awake", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockRejectedValueOnce(abort())
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ channelId: "123" }) });
-    vi.stubGlobal("fetch", fetchMock);
-    const { requestDiscordProvision } = await import("./discordProvision");
-    await expect(requestDiscordProvision("hydorah")).resolves.toEqual({ channelId: "123" });
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock.mock.calls[0][0]).toBe("https://bot.example.com/provision");
-  });
-
   it("does not retry a real failure, and still swallows it", async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 500, json: async () => ({ error: "bot exploded" }) });
     vi.stubGlobal("fetch", fetchMock);
-    const { requestDiscordProvision } = await import("./discordProvision");
-    await expect(requestDiscordProvision("hydorah")).resolves.toBeNull();
+    const { requestNewGameDiscordAnnounce } = await import("./discordProvision");
+    await expect(requestNewGameDiscordAnnounce({ slug: "hydorah", title: "Hydorah" })).resolves.toBe(false);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("retries the announcement the same way", async () => {
+  it("retries a timed-out announcement once, which finds the worker awake", async () => {
     const fetchMock = vi
       .fn()
       .mockRejectedValueOnce(abort())

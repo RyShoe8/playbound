@@ -124,7 +124,7 @@ describe("computeGameIntegrations", () => {
     expect(pulse({ launchMethods: ["browser"], browserPlayable: true })?.status).toBe("na");
     expect(report({}).systems).not.toHaveProperty("pulse");
   });
-  it.each([["marathon-2","direct-ip"],["beyond-all-reason","official"]] as const)("keeps %s party-only and respects explicit hosting evidence",(slug,adapterType)=>{
+  it.each([["marathon-2","direct-ip"],["beyond-all-reason","official"],["risk-of-rain-2","official"]] as const)("keeps %s party-only and respects explicit hosting evidence",(slug,adapterType)=>{
     const input={game:game({slug,tags:["Dedicated Servers"]}),editions:[],modCount:0};
     const registry={...none,adapter:()=>({registered:true,adapterType})};
     const status=(over:Partial<RegistryLookups>)=>computeGameIntegrations(input,{...registry,...over}).systems.dedicatedServer.status;

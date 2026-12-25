@@ -244,14 +244,6 @@ export interface GameCommunityLinks {
     verifiedSourceUrl?: string;
     verifiedAt?: string;
   };
-  playboundDiscord?: {
-    guildId?: string;
-    channelId?: string;
-    channelName: string;
-    inviteCode?: string;
-    inviteUrl: string;
-    provisionedAt?: string;
-  };
 }
 
 export interface Developer {

@@ -76,8 +76,8 @@ AUXILIARY_PROFILES = {
     'renegade-x': (28500,28506,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
     'firestorm': (28520,28547,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
     'unfortunate-spacemen': (28490,28498,2,((1,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
-    'fistful-of-frags': (27650,27659,1,((1000,socket.IPPROTO_UDP),)),
-    'no-more-room-in-hell': (27660,27669,1,((1000,socket.IPPROTO_UDP),)),
+    'fistful-of-frags': (27650,27659,1,((1000,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
+    'no-more-room-in-hell': (27660,27669,1,((1000,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
     'arma-3': (2402,2420,6,tuple((i,socket.IPPROTO_UDP) for i in (1,2,3,4,None))+((None,socket.IPPROTO_TCP),)),
     'red-eclipse': (28801,28839,2,((1,socket.IPPROTO_UDP),)),
     # Remastered's dedicated transport also creates a client peer with bind(0).

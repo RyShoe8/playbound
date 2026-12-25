@@ -375,6 +375,30 @@ class RuntimeBoundaries(unittest.TestCase):
                     self.assertGreater(client,command.index('/server'))
                 if helper=='source':self.assertIn('/fixture/data/private-cfg',command)
 
+    def test_unturned_gets_writable_copies_of_its_map_files(self):
+        module.select_game('unturned')
+        value={'name':'Fixture','maxPlayers':8,'map':'PEI','perspective':'Both','pve':False,'cheats':False}
+        target='/game-data/Maps/PEI/Environment/Bounds.dat'
+        command=module.command(Path('/fixture/data'),7,27075,2048,None,value,asset_directory=9,writable_files=[(21,target)])
+        index=command.index('--bind-data')
+        self.assertEqual(command[index:index+3],['--bind-data','21',target])
+        self.assertGreater(index,command.index('/game-data'))
+        self.assertEqual(command[-4:],['--','/usr/bin/python3','-I','/unturned-bootstrap.py'])
+
+    def test_fistful_of_frags_gets_the_steam_library_it_loads(self):
+        module.select_game('fistful-of-frags')
+        with patch.object(module,'config_bytes'):
+            command=module.command(Path('/fixture/data'),7,27650,2048,None,{'name':'Fixture','maxPlayers':8},asset_directory=9)
+        index=command.index('/server/.steam/sdk64/steamclient.so')
+        self.assertEqual(command[index-2:index],['--ro-bind','/proc/self/fd/9/linux64/steamclient.so'])
+        self.assertGreater(index,command.index('/server'))
+
+    def test_unturned_stops_gracefully_from_an_existing_binding(self):
+        contract=type('Contract',(),{'arguments':staticmethod(lambda:['/game-data/Unturned_Headless.x86_64'])})
+        with patch.object(module,'trusted_module',return_value=contract):
+            self.assertEqual(module.legacy_control_commands({'profile':'unturned-unix-v1'}),[
+                ['/usr/bin/python3','-I','/unturned-bootstrap.py'],['/game-data/Unturned_Headless.x86_64']])
+
     def test_dst_keeps_private_cluster_and_fixed_port_triple(self):
         import json
         local=importlib.util.spec_from_file_location('dst_contract',Path(__file__).with_name('customer-dst.py'))

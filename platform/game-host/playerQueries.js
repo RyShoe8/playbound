@@ -163,6 +163,30 @@ export function parseOpenMercInfo(packet, gamePort) {
   return maxPlayers >= 2 && maxPlayers <= 32 && count <= maxPlayers ? { players: count, maxPlayers, bots: 0 } : null;
 }
 
+/** Crysis Wars, the MechWarrior: Living Legends engine, answers GameSpy's binary
+ * query on the game port: a zero byte, our four-byte stamp, then key/value pairs. */
+export function parseCrysisWarsInfo(packet, stamp, gamePort) {
+  if (!Buffer.isBuffer(packet) || packet.length > 8192 || packet[0] !== 0 || !packet.subarray(1, 5).equals(stamp)) return null;
+  const parts = packet.toString("latin1", 5).split("\0"), fields = Object.create(null);
+  for (let i = 0; i + 1 < parts.length && parts[i]; i += 2) {
+    if (Object.hasOwn(fields, parts[i])) return null;
+    fields[parts[i]] = parts[i + 1];
+  }
+  if (fields.gamename !== "crysiswars" || fields.hostport !== String(gamePort)
+    || !/^\d{1,3}$/.test(fields.numplayers || "") || !/^\d{1,3}$/.test(fields.maxplayers || "")) return null;
+  const players = Number(fields.numplayers), maxPlayers = Number(fields.maxplayers);
+  return maxPlayers > 0 && players <= maxPlayers ? { players, maxPlayers, bots: 0 } : null;
+}
+
+export async function queryCrysisWars(gamePort) {
+  const stamp = randomBytes(4);
+  const reply = await udpRequest(gamePort, Buffer.concat([Buffer.from([0xfe, 0xfd, 0]), stamp, Buffer.from([0xff, 0xff, 0xff])]), {
+    requirePeerMatch: true,
+    accept: packet => parseCrysisWarsInfo(packet, stamp, gamePort) !== null,
+  });
+  return reply ? parseCrysisWarsInfo(reply, stamp, gamePort) : null;
+}
+
 export async function queryOpenMerc(gamePort) {
   if (!Number.isInteger(gamePort) || gamePort < 1 || gamePort >= 65535) return null;
   const reply = await udpRequest(gamePort + 1, Buffer.from("\\info\\"), {
@@ -785,6 +809,7 @@ const TCP_CLIENT_GAMES = new Set(["openrct2","freeciv", "battle-for-wesnoth", "t
 export const LOCAL_QUERY_GAMES = new Set([
   "minecraft-java", "minecraft-bedrock", "minecraft", "7-days-to-die", "palworld", "satisfactory", "project-zomboid", "valheim", "rust", "ark-survival-evolved", "red-eclipse", "battlefield-1943-reborn",
   "deus-ex-goty-edition",
+  "mechwarrior-living-legends",
   "soldier-of-fortune-platinum-edition",
   ...QUAKE3_GAMES, ...A2S_GAMES, "unreal-tournament", "openspades", "fistful-of-frags", "no-more-room-in-hell", "mindustry", "assaultcube", "space-station-14", "morrowind",
   "openttd", "bzflag", "teeworlds", "ddnet", "veloren", "supertuxkart", "flightgear", "freedoom", "bombsquad",
@@ -864,6 +889,7 @@ export async function queryRoomOccupancy(room) {
   if (slug === "arma-cold-war-assault-remastered") return queryArmaCwr(room.port);
   if (slug === "deus-ex-goty-edition") return !room.editionSlug || ["hx-coop", "playbound-hx-coop"].includes(room.editionSlug) ? queryHxOccupancy(room.port) : null;
   if (slug === "soldier-of-fortune-platinum-edition") return room.editionSlug === "openmerc" ? queryOpenMerc(room.port) : null;
+  if (slug === "mechwarrior-living-legends") return queryCrysisWars(room.port);
   if (slug === "aneurism-iv") return queryAnivOccupancy(room);
   if (slug === "rimworld-together") {
     const snapshot = await rimworldOccupancy(room);

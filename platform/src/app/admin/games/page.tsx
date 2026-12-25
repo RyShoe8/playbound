@@ -5,7 +5,6 @@ import { Plus } from "@/components/icons";
 import { listAllGames } from "@/lib/catalog";
 import { editionCountsByGame, editionControllerSupportByGame } from "@/lib/editions";
 import { modCountsByGame } from "@/lib/mods";
-import { ProvisionDiscordAllButton } from "@/components/admin/ProvisionDiscordAllButton";
 import { AdminGamesTable } from "@/components/admin/AdminGamesTable";
 import { getGameHealth, HEALTH_WINDOW_DAYS } from "@/lib/admin/gameOpsHealth";
 
@@ -35,7 +34,6 @@ export default async function AdminGamesPage() {
           <p className="mt-1 text-muted-foreground">Create, edit, and publish catalog entries in MongoDB.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <ProvisionDiscordAllButton />
           <Link
             href="/admin/games/new"
             prefetch={false}

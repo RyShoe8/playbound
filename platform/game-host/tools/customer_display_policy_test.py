@@ -29,6 +29,8 @@ class DisplayPolicyContract(unittest.TestCase):
             self.assertNotIn('change_profile', policy)
             self.assertIn('  /{game-data,runtime}/Servers/PlayBound/** rwkl,', policy)
             self.assertIn('  deny /{game-data,runtime}/Servers/PlayBound/** mx,', policy)
+            self.assertIn('  /game-data/Maps/*/{Environment,Level,Terrain,Spawns}/*.dat rwk,', policy)
+            self.assertIn('  deny /game-data/Maps/*/{Environment,Level,Terrain,Spawns}/*.dat mx,', policy)
             self.assertNotIn('complain', policy)
         self.assertEqual(len(names), 256)
         self.assertEqual(len(displays), 256)

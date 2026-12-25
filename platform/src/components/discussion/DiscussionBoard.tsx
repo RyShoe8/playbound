@@ -41,7 +41,6 @@ export function DiscussionBoard({
   pinned,
   communityLinks,
   query,
-  presence,
 }: {
   gameSlug?: string;
   modSlug?: string;
@@ -61,7 +60,6 @@ export function DiscussionBoard({
     filter?: string;
     q?: string;
   };
-  presence?: { online?: number; members?: number } | null;
 }) {
   const categoryPath = (gearCategory || "gear").toLowerCase();
   const root = gearSlug
@@ -117,7 +115,6 @@ export function DiscussionBoard({
             gameSlug={gameSlug}
             gameTitle={gameTitle}
             communityLinks={communityLinks}
-            presence={presence}
             compact
           />
         ) : null}
