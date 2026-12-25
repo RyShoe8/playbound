@@ -8,7 +8,9 @@ const { verifiedGogLaunch, gogDosBoxArgs } = require("./gogPresence");
 const { refreshEditionFixes } = require("../launchFixes/refresh");
 
 async function fixture(t, product, stem) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "PlayBound GOG "));
+  // Windows runners can supply an 8.3 alias for TEMP. The launcher resolves
+  // the executable before building absolute config paths, so do the same here.
+  const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "PlayBound GOG ")));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const exe = path.join(root, "DOSBOX", "DOSBox.exe");
   const base = path.join(root, stem + ".conf");
