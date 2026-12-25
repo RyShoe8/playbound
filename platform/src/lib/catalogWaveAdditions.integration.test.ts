@@ -6,6 +6,7 @@ import { parsePendingWave } from "../../scripts/insert-catalog-wave";
 import { insertAdditions, parseAdditions, prepareAdditions } from "../../scripts/catalog-wave-additions";
 import CatalogGame from "./models/CatalogGame";
 import Edition from "./models/Edition";
+import CatalogMod from "./models/CatalogMod";
 
 const newGame = {
   kind: "game", key: "new-game", expected: null,
@@ -25,18 +26,30 @@ const newEdition = {
     installConfig: { playbound_installer: { kind: "direct-zip", url: "https://example.org/game.zip" } },
   },
 };
-const example = { id: "example-insert", mode: "insert-only", operations: [newGame, newEdition] };
+const newMod = {
+  kind: "mod", key: "new-mod", expected: null,
+  insert: {
+    status: "draft", title: "New Mod", tagline: "A new test mod", description: "For local testing.",
+    baseGameSlug: "curated", developerSlug: "test-team", license: "Freeware", releaseYear: 2000, sizeMB: 1,
+    website: "https://example.org/mod", downloadKind: "direct-zip", directUrl: "https://example.org/mod.zip",
+    archiveSha256: "a".repeat(64), installRelativePath: ".",
+  },
+};
+const example = { id: "example-insert", mode: "insert-only", operations: [newGame, newEdition, newMod] };
 const pending = JSON.parse(readFileSync("scripts/catalog-wave.pending.json", "utf8"));
 // Exercise the current batch before shipping, and keep testing after the Action clears it.
 const wave = parseAdditions(pending.mode === "insert-only" ? pending : example);
+// Games that a mod in the batch joins must already be in the catalog.
+const present = [...new Set(["curated", ...wave.operations.flatMap(op => op.kind === "mod" ? [op.insert.baseGameSlug] : [])])];
 let mongo: MongoMemoryReplSet;
 
 beforeAll(async () => {
   mongo = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
   await mongoose.connect(mongo.getUri(), { dbName: "wave-isolated-test" });
-  await Promise.all([CatalogGame.init(), Edition.init()]);
+  await Promise.all([CatalogGame.init(), Edition.init(), CatalogMod.init()]);
   await CatalogGame.collection.insertOne({ slug: "curated", title: "Curated", published: true, status: "published",
     launcherInstall: { fixes: { exeHint: "custom.exe" } }, custom: { unchanged: true } });
+  for (const slug of present.slice(1)) await CatalogGame.collection.insertOne({ slug, title: slug, published: true, status: "published" });
   await Edition.collection.insertOne({ gameSlug: "curated", slug: "edition", name: "Keep", visibility: "public" });
 }, 120_000);
 afterAll(async () => { await mongoose.disconnect(); await mongo?.stop(); });
@@ -44,7 +57,8 @@ afterAll(async () => { await mongoose.disconnect(); await mongo?.stop(); });
 async function contents() {
   const games = await CatalogGame.collection.find().sort({ slug: 1 }).toArray();
   const editions = await Edition.collection.find().sort({ slug: 1 }).toArray();
-  return mongoose.mongo.BSON.serialize({ games, editions });
+  const mods = await CatalogMod.collection.find().sort({ slug: 1 }).toArray();
+  return mongoose.mongo.BSON.serialize({ games, editions, mods });
 }
 
 describe("insert-only waves", () => {
@@ -57,6 +71,10 @@ describe("insert-only waves", () => {
     for (const op of [newGame, { ...newEdition, key: "missing/engine" }, { ...newEdition, key: "new-game/official" },
       { ...newEdition, insert: { ...newEdition.insert, isStandalone: false } },
       { ...newEdition, insert: { ...newEdition.insert, visibility: "public" } },
+      { ...newMod, insert: { ...newMod.insert, status: "published" } },
+      { ...newMod, insert: { ...newMod.insert, archiveSha256: null } },
+      { ...newEdition, insert: { ...newEdition.insert, installConfig: { playbound_installer: {
+        kind: "github-installer", repo: "someone/else", assetPattern: "Setup" } } } },
       { kind: "game", key: "curated", expected: {}, set: { title: "Changed" } }]) {
       await expect(parsePendingWave({ ...example, operations: [newGame, op] })).rejects.toThrow();
     }
@@ -71,6 +89,19 @@ describe("insert-only waves", () => {
       await expect(insertAdditions(batch)).rejects.toThrow(/identity conflict/);
       expect(await contents()).toEqual(before);
     }
+  });
+
+  it("adds a mod only to a game that exists and never over another mod", async () => {
+    const only = (insert = {}) => prepareAdditions(parseAdditions({ ...example, operations: [
+      { ...newMod, insert: { ...newMod.insert, ...insert } }] }));
+    const before = await contents();
+    await expect(insertAdditions(await only({ baseGameSlug: "missing-game" }))).rejects.toThrow(/Unknown base game/);
+    expect(await contents()).toEqual(before);
+    expect(await insertAdditions(await only())).toMatchObject({ insertedMods: ["new-mod"] });
+    expect(await insertAdditions(await only())).toMatchObject({ insertedMods: [], existingMods: ["new-mod"] });
+    await CatalogMod.collection.updateOne({ slug: "new-mod" }, { $set: { published: true, status: "published" } });
+    await expect(insertAdditions(await only())).rejects.toThrow(/Mod identity conflict/);
+    await CatalogMod.collection.deleteOne({ slug: "new-mod" });
   });
 
   it("rolls back all games on an edition insert failure", async () => {
@@ -88,10 +119,15 @@ describe("insert-only waves", () => {
     const result = await insertAdditions(batch);
     expect(result.insertedGames).toHaveLength(batch.games.length);
     expect(result.insertedEditions).toHaveLength(batch.editions.length);
-    expect(await CatalogGame.countDocuments()).toBe(1 + batch.games.length);
+    expect(await CatalogGame.countDocuments()).toBe(present.length + batch.games.length);
     expect(await Edition.countDocuments()).toBe(1 + batch.editions.length);
+    expect(result.insertedMods).toHaveLength(batch.mods.length);
     for (const op of wave.operations) {
-      if (op.kind === "game") {
+      if (op.kind === "mod") {
+        expect(await CatalogMod.findOne({ slug: op.key }).lean()).toMatchObject({
+          published: false, status: "draft", baseGameSlug: op.insert.baseGameSlug, archiveSha256: op.insert.archiveSha256,
+        });
+      } else if (op.kind === "game") {
         expect(await CatalogGame.findOne({ slug: op.key }).lean()).toMatchObject({
           published: false, status: op.insert.status, title: op.insert.title, complete: false,
         });
@@ -105,8 +141,9 @@ describe("insert-only waves", () => {
       }
     }
     const originals = mongoose.mongo.BSON.serialize({
-      games: await CatalogGame.collection.find({ slug: "curated" }).toArray(),
+      games: await CatalogGame.collection.find({ slug: { $in: present } }).sort({ slug: 1 }).toArray(),
       editions: await Edition.collection.find({ gameSlug: "curated" }).toArray(),
+      mods: [],
     });
     expect(originals).toEqual(before);
     const after = await contents();
