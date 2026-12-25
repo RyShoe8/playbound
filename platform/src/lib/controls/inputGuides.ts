@@ -198,12 +198,15 @@ export const inputGuides: Readonly<Record<string, Guide>> = {
       ["Right click", "Hold for orders or inspect dropped gear", "LT"], ["Ctrl", "Hold for squad selection", "LB"],
       ["Shift", "Hold for inventory shortcut", "RB"], ["I", "Open inventory while holding Shift", "Y"],
     ]),
-  "arma-3": desktopGuide("Bohemia infantry field manual", "https://community.bistudio.com/wiki/Arma_3%3A_Field_Manual_-_Infantry_Controls",
-    "Infantry only. Keep free look on a shoulder so you can check the tree line without turning your rifle. Leave squad orders on the keyboard.", [
-      ["WASD", "Move", "Left stick"], ["Mouse", "Look", "Right stick"], ["Left Shift", "Sprint", "Left stick click"],
-      ["Q", "Lean left", "LB"], ["E", "Lean right", "RB"], ["Left Alt", "Hold for free look", "LT"],
-      ["Z", "Go prone", "B"], ["Left click", "Fire", "RT"], ["R", "Reload", "X"],
-    ]),
+  "arma-3": {
+    ...desktopGuide("Bohemia infantry field manual", "https://community.bistudio.com/wiki/Arma_3%3A_Field_Manual_-_Infantry_Controls",
+      "Partial controller support. Set up infantry controls in the game. Keep a keyboard handy for squad orders and menus. Available bindings vary by platform.", [
+        ["WASD", "Move", "Left stick"], ["Mouse", "Look", "Right stick"], ["Left Shift", "Sprint", "Left stick click"],
+        ["Q", "Lean left", "LB"], ["E", "Lean right", "RB"], ["Left Alt", "Hold for free look", "LT"],
+        ["Z", "Go prone", "B"], ["Left click", "Fire", "RT"], ["R", "Reload", "X"],
+      ]),
+    mode: "setup",
+  },
   "project-reality-bf2": desktopGuide("Project Reality default controls", "https://www.realitymod.org/manual/en/set-up.html",
     "Keep local voice separate from squad radio. Test both in Mumble before leaving the spawn screen. Vehicle controls vary.", [
       ["WASD", "Move", "Left stick"], ["Mouse", "Look", "Right stick"], ["Left click", "Fire", "RT"],

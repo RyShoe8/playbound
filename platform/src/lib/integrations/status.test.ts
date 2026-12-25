@@ -470,7 +470,19 @@ describe("catalog check-ins", () => {
   });
 });
 
-it.each(["arma-3", "dune-2000", "empire-total-war", "might-and-magic-7-for-blood-and-honor", "project-reality-bf2",
+it("keeps Arma 3's partial gamepad setup alongside keyboard controls", () => {
+  const base = game({ slug: "arma-3", hasControllerSupport: true });
+  const guided = withInputGuide(base);
+  expect(guided.hasControllerSupport).toBe(true);
+  expect(guided.controls?.schemes.find(s => s.scheme === "keyboard")?.bindings.length).toBeGreaterThan(3);
+  expect(guided.controls?.schemes.find(s => s.scheme === "controller")).toMatchObject({
+    supported: true, layout: "Suggested layout", notes: expect.stringContaining("Partial controller support"),
+  });
+  expect(computeGameIntegrations({ game: guided, editions: [], modCount: 0 }, none).systems.controls.status).toBe("live");
+  expect(withInputGuide({ ...base, hasControllerSupport: false }).hasControllerSupport).toBe(false);
+});
+
+it.each(["dune-2000", "empire-total-war", "might-and-magic-7-for-blood-and-honor", "project-reality-bf2",
   "graalonline", "steel-and-rubble-line-of-contact", "total-annihilation-commander-pack"])("%s pairs its desktop defaults with a manual layout", slug => {
   const guided = withInputGuide(game({ slug }));
   const keyboard = guided.controls?.schemes.find(s => s.scheme === "keyboard");
