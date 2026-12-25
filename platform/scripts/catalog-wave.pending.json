@@ -1,4 +1,11 @@
 {
-  "id": null,
-  "operations": []
+  "id": "feudlock-editorial-review-2026-12-25",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "feudlock",
+      "expected": { "qualityBar.lastVerified": "" },
+      "set": { "qualityBar.lastVerified": "2026-12-25" }
+    }
+  ]
 }
