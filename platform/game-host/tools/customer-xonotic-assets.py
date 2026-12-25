@@ -33,7 +33,7 @@ ROOM_PINS = {
     "sonic-robo-blast-2-kart": "f5909527090687d8498e21a7f4b58af898c304b0ec211b034cd9344d5e0099eb",
     "openspades": "da1d526035480d0c8681dd62fc25b56e63df15300d7ffec0c478a51f3e76a5d8",
     "unreal-tournament": "5f6c2c7c8f9da40a3a7eb9aeaf862c68458320844f59c6be9ad69e143630ae1c",
-    "fistful-of-frags": "99bea62754397067b323431fba8c4e3aee8dd11eb0bc8c89e554fdd1139a608c",
+    "fistful-of-frags": "6bc4d0b2a583f53e6cd253f61077b8ba2240f1354d15a461fa78330998d70541",
     "no-more-room-in-hell": "18479753bf1fc2467d710058178ea09323c3390b5bf9ced9342f6f114d5bf43f"
 }
 CACHED_FAMILIES = frozenset((*ROOM_PINS,'counter-strike-2','red-eclipse', 'open-fortress', 'team-fortress-2', 'goldeneye-source', 'arma-cold-war-assault-remastered'))
