@@ -8,10 +8,11 @@ describe("planned Dedicated games", () => {
     expect(PENDING_DEDICATED_GAMES.map((game) => game.gameSlug)).toEqual([
       "dayz", "swat-4-gold-edition", "mechwarrior-living-legends",
       "project-reality-bf2", "star-wars-jedi-knight-jedi-academy", "monster-hunter-frontier", "s-t-a-l-k-e-r-call-of-pripyat", "s-t-a-l-k-e-r-shadow-of-chernobyl",
-      "risk-of-rain-2", "starbound", "stardew-valley",
+      "return-to-castle-wolfenstein", "starbound", "stardew-valley",
     ]);
     expect(PENDING_DEDICATED_GAMES.every((game) => game.requirement.length > 30)).toBe(true);
     expect(isPendingDedicatedGame("witchbrook")).toBe(false);
+    expect(isPendingDedicatedGame("risk-of-rain-2")).toBe(false);
   });
 
   it("blocks base and edition profiles for pending games", () => {

@@ -331,6 +331,9 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
       ["hawken-hawkening", "planetside-2", "project-celeste", "pokemon-blaze-online", "pokemmo"].includes(slug) &&
       isNonDedicatedCatalogGame(slug)) {
     systems.dedicatedServer = e("na", "Players join the operator's service. No rentable server package for this client.", "Official adapter / nonDedicatedCatalog");
+  } else if (slug === "risk-of-rain-2" && isNonDedicatedCatalogGame(slug)) {
+    // dailyInstallationUpdates.js watches this depot and reports new files for review.
+    systems.dedicatedServer = e("na", "The publisher's Steam server tool has no files to download. Players host their own lobby. The daily release check watches for new files.", "https://steamdb.info/app/1180760/depots/");
   } else if (adapter.registered && isNonDedicatedCatalogGame(slug) && slug==="marathon-2" && adapter.adapterType==="direct-ip") {
     systems.dedicatedServer = e("na", "A player gathers the match. An Aleph One hub relays traffic and cannot start an unattended match.", "https://alephone.lhowon.org/");
   } else if (adapter.registered && isNonDedicatedCatalogGame(slug) && slug==="beyond-all-reason" && adapter.adapterType==="official") {

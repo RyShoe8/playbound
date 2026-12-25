@@ -11,6 +11,7 @@ describe("dedicated server catalog exclusions", () => {
     ["pokemmo", "PokeMMO"], ["pokemon-blaze-online", "Pokémon Blaze Online"],
     ["project-celeste", "Project Celeste"],
     ["quake-ii", "Quake II (Original)"],
+    ["risk-of-rain-2", "Risk of Rain 2"],
     ["stalker-call-of-pripyat", "S.T.A.L.K.E.R.: Call of Pripyat"],
     ["stalker-clear-sky", "S.T.A.L.K.E.R.: Clear Sky"],
     ["stalker-shadow-of-chernobyl", "S.T.A.L.K.E.R.: Shadow of Chernobyl"],
