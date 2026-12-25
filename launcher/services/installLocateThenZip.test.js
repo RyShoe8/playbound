@@ -95,6 +95,21 @@ test("the official GOG SWGB edition uses its player.exe launch contract", () => 
   assert.match(body, /xlogo1\.avi.*xintro\.avi.*battlegrounds_x1\.exe/s);
 });
 
+test("add-ons finish downloading before an existing install is replaced", () => {
+  const body = fn("installLocateThenZip");
+  const download = body.indexOf("processAddons(entry, addonsDir, selectedAddons)");
+  const replace = body.indexOf("fsp.rm(gameDir, { recursive: true, force: true })");
+  const merge = body.indexOf("mergeInto(addonsDir, gameDir)");
+  assert.ok(download > 0 && download < replace && replace < merge);
+  assert.match(MAIN, /installLocateThenZip\(slug, entry, editionExtra, selectedAddons\)/);
+});
+
+test("cancelling the folder picker opens a page only when the entry names one", () => {
+  const body = fn("installLocateThenZip");
+  assert.match(body, /\/eqgame\/i\.test\(baseExeHint\) \? "https:\/\/wiki\.project1999\.com\/" : null/);
+  assert.match(body, /if \(wiki\) await safeOpenExternal/);
+});
+
 /** Run the real installLocateThenZip against folders on disk, with only downloads and prompts replaced. */
 function runInstall(t, entry, { state = {}, knownExe = null, picked = null, extractArchive } = {}) {
   const os = require("node:os");

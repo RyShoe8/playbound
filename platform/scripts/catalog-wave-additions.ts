@@ -36,6 +36,7 @@ const edition = z.strictObject({
   developerSlug: page.developerSlug, developerName: page.developerName, credits: page.credits.optional(),
   longDescription: page.longDescription, whyWePickedIt: page.whyWePickedIt,
   bestFor: page.bestFor.optional(), notFor: page.notFor.optional(), faq: page.faq.optional(),
+  sortOrder: page.sortOrder.optional(),
 });
 // A mod joins a game that is already in the catalog.
 const mod = modPayloadSchema.pick({
@@ -95,6 +96,7 @@ export function parseAdditions(raw: unknown) {
     for (const [field, value] of Object.entries(recipe)) {
       if ((field.startsWith("url") || field === "overlayUrl") && value) urlKey(String(value));
     }
+    for (const addon of Array.isArray(recipe.addons) ? recipe.addons : []) urlKey(String(addon?.url));
     for (const step of Array.isArray(recipe.extraOverlays) ? recipe.extraOverlays : []) urlKey(String(step?.url));
     // Running a mod's own setup program is allowed only for the exact file that was reviewed.
     const ownedBase = recipe.kind === "locate-then-zip" ||

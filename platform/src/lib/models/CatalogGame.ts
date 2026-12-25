@@ -55,7 +55,7 @@ const LauncherInstallSchema = new Schema(
       fileName: { type: String, required: true }, required: Boolean,
       platforms: { type: [{ type: String, enum: ["win32", "darwin", "linux"] }], default: undefined },
       architectures: { type: [{ type: String, enum: ["x64", "arm64", "ia32"] }], default: undefined },
-      sha256: { type: String, match: /^[a-f0-9]{64}$/i }, extract: Boolean, dest: String,
+      sha256: { type: String, match: /^[a-f0-9]{64}$/i }, extract: Boolean, dest: String, reuse: Boolean,
     }, { _id: false })], default: undefined },
     steamPrerequisites: {
       type: [
@@ -74,6 +74,7 @@ const LauncherInstallSchema = new Schema(
     registryTitles: { type: [String], default: [] },
     installRoot: { type: String, default: null },
     connectArgs: { type: [String], default: [] },
+    launchArgs: { type: [String], default: undefined },
     note: { type: String, default: null },
     detectedVersion: { type: String, default: null },
     lastVersionCheckAt: { type: Date, default: null },

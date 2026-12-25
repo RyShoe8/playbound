@@ -10,7 +10,7 @@ import {
   normalizeVerificationLevel,
 } from "@/lib/editionTypes";
 import { hardwareRequirementsBlockSchema } from "@/lib/hardware/schema";
-import { normalizeTags, soundtrackSchema } from "@/lib/gamePayload";
+import { installAddonsSchema, launchArgsSchema, normalizeTags, soundtrackSchema } from "@/lib/gamePayload";
 
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -140,7 +140,8 @@ const installConfigSchema = z
         fileNameLinux: z.string().trim().max(200).nullish(),
         versionLabel: z.string().trim().max(100).nullish(),
         knownExePaths: z.array(z.string().trim().max(300)).max(20).optional(),
-        launchArgs: z.array(z.string().trim().max(200)).max(20).optional(),
+        launchArgs: launchArgsSchema.optional(),
+        addons: installAddonsSchema.optional(),
         installRoot: z.string().trim().max(300).nullish(),
         connectArgs: z.array(z.string().trim().max(200)).max(20).optional(),
         note: z.string().trim().max(500).nullish(),

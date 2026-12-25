@@ -43,6 +43,8 @@ describe("edition recipe parity with game recipes", () => {
       urlLinux: "https://x.test/l", fileName: "f", fileNameMac: "mac.dmg", fileNameLinux: "linux.tar.gz", archiveInstallerName: "ai", uploadId: "u", versionLabel: "v", steamAppId: "123",
       steamPrerequisites: [{ appId: "1", name: "n" }], knownExePaths: ["k"], registryTitles: ["r"],
       installRoot: "i", connectArgs: ["c"], note: "n", overlayUrl: "https://x.test/o", overlayFileName: "of",
+      launchArgs: ["-mod", "m"],
+      addons: [{ id: "a", name: "A", url: "https://x.test/a.7z", fileName: "a.7z", sha256: "0".repeat(64), extract: true, reuse: true }],
       overlayDest: "od", unwrapSingleRoot: true, needsAdmin: true, needsDirectDrawWrapper: true, needsDotNetMajor: 8,
       fixes: { exeHint: "Game.exe", env: [{ name: "__COMPAT_LAYER", value: "HighDpiAware", platforms: ["win32"] }] },
     };

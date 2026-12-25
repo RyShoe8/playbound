@@ -56,6 +56,12 @@ export type LauncherInstallAddon = {
   sha256?: string;
   extract?: boolean;
   dest?: string;
+  /**
+   * Take this add-on from another installed edition that already has it, rather
+   * than downloading it again. Needs `extract` and `sha256`. For large packs
+   * several editions share, such as FreeSpace 2's MediaVPs.
+   */
+  reuse?: boolean;
 };
 
 export type SteamPrerequisite = {
