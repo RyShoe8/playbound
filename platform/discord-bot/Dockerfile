@@ -3,7 +3,7 @@ FROM node:20-alpine
 WORKDIR /app
 COPY package.json ./
 RUN npm install --omit=dev --no-audit --no-fund
-COPY index.js smoke-voice.js ./
+COPY index.js smoke-voice.js gameRooms.js retire-game-rooms.js ./
 
 USER node
 EXPOSE 8787

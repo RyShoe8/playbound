@@ -681,17 +681,8 @@ function mapCommunityLinks(raw: unknown): Game["communityLinks"] | undefined {
       verifiedSourceUrl?: string | null;
       verifiedAt?: Date | string | null;
     };
-    playboundDiscord?: {
-      guildId?: string | null;
-      channelId?: string | null;
-      channelName?: string | null;
-      inviteCode?: string | null;
-      inviteUrl?: string | null;
-      provisionedAt?: Date | string | null;
-    };
   };
   const official = links.officialDiscord;
-  const playbound = links.playboundDiscord;
   const out: NonNullable<Game["communityLinks"]> = {};
   if (official?.inviteUrl) {
     out.officialDiscord = {
@@ -704,19 +695,7 @@ function mapCommunityLinks(raw: unknown): Game["communityLinks"] | undefined {
         : undefined,
     };
   }
-  if (playbound?.inviteUrl && playbound.channelName) {
-    out.playboundDiscord = {
-      guildId: playbound.guildId || undefined,
-      channelId: playbound.channelId || undefined,
-      channelName: playbound.channelName,
-      inviteCode: playbound.inviteCode || undefined,
-      inviteUrl: playbound.inviteUrl,
-      provisionedAt: playbound.provisionedAt
-        ? new Date(playbound.provisionedAt).toISOString()
-        : undefined,
-    };
-  }
-  return out.officialDiscord || out.playboundDiscord ? out : undefined;
+  return out.officialDiscord ? out : undefined;
 }
 
 // The fallback list must agree with detail lookup when legacy rows share a slug.

@@ -17,7 +17,7 @@ export const PENDING_DEDICATED_GAMES = [
   {
     gameSlug: "mechwarrior-living-legends",
     title: "MechWarrior Living Legends",
-    requirement: "Stage the matching dedicated server release and verify map rotation, network ports and the player query.",
+    requirement: "Release 0.20.2 passed startup, map, port and player query checks in private staging. Install it on the PlayBound host, check that a player can join, and add the isolated runtime that rentals need.",
   },
   {
     gameSlug: "project-reality-bf2",
@@ -45,9 +45,9 @@ export const PENDING_DEDICATED_GAMES = [
     requirement: "No matching server runtime staged. Verify the Shadow of Chornobyl game data, patch and multiplayer connection. Existing LAN parties use a player host.",
   },
   {
-    gameSlug: "risk-of-rain-2",
-    title: "Risk of Rain 2",
-    requirement: "Steam app 1180760 build 20243729 has an empty public Windows depot (1180761). Verify a usable server executable before testing joins.",
+    gameSlug: "return-to-castle-wolfenstein",
+    title: "Return to Castle Wolfenstein",
+    requirement: "Supply the pk3 files from the Main folder of an owned copy. Then stage an iortcw multiplayer server and verify its port, player query and saved settings.",
   },
   {
     gameSlug: "starbound",

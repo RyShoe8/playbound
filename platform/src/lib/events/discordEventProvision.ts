@@ -4,8 +4,7 @@
  *
  * Events follow the same channel lifecycle as parties (see
  * playTogether/discordPartyProvision.ts): the channel is named after the
- * event and renamed when the event is, it lives in a shared Event Rooms category
- * while no game is chosen, and it moves into the game's area once one is.
+ * event and renamed when the event is, it lives in the shared Event Rooms category.
  */
 
 import type { Document } from "mongoose";

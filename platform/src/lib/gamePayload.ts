@@ -668,35 +668,6 @@ export const gamePayloadSchema = z.object({
         })
         .optional()
         .nullable(),
-      playboundDiscord: z
-        .object({
-          guildId: z
-            .union([z.string().trim().max(40), z.literal(""), z.null()])
-            .optional()
-            .transform((v) => (!v ? null : v)),
-          channelId: z
-            .union([z.string().trim().max(40), z.literal(""), z.null()])
-            .optional()
-            .transform((v) => (!v ? null : v)),
-          channelName: z
-            .union([z.string().trim().max(80), z.literal(""), z.null()])
-            .optional()
-            .transform((v) => (!v ? null : v)),
-          inviteCode: z
-            .union([z.string().trim().max(40), z.literal(""), z.null()])
-            .optional()
-            .transform((v) => (!v ? null : v)),
-          inviteUrl: z
-            .union([z.string().trim().url().max(500), z.literal(""), z.null()])
-            .optional()
-            .transform((v) => (!v ? null : v)),
-          provisionedAt: z
-            .union([z.string().trim().max(40), z.literal(""), z.null()])
-            .optional()
-            .transform((v) => (!v ? null : v)),
-        })
-        .optional()
-        .nullable(),
     })
     .optional()
     .nullable(),
@@ -809,16 +780,6 @@ export function toPayloadCommunityLinks(
           verifiedAt: links.officialDiscord.verifiedAt ?? null,
         }
       : null,
-    playboundDiscord: links.playboundDiscord
-      ? {
-          guildId: links.playboundDiscord.guildId ?? null,
-          channelId: links.playboundDiscord.channelId ?? null,
-          channelName: links.playboundDiscord.channelName ?? null,
-          inviteCode: links.playboundDiscord.inviteCode ?? null,
-          inviteUrl: links.playboundDiscord.inviteUrl ?? null,
-          provisionedAt: links.playboundDiscord.provisionedAt ?? null,
-        }
-      : null,
   };
 }
 
@@ -832,22 +793,10 @@ function emptyOfficial() {
   };
 }
 
-function emptyPlaybound() {
-  return {
-    guildId: null as string | null,
-    channelId: null as string | null,
-    channelName: null as string | null,
-    inviteCode: null as string | null,
-    inviteUrl: null as string | null,
-    provisionedAt: null as string | null,
-  };
-}
-
 export function patchCommunityLinks(
   current: CommunityLinksPayload | null | undefined,
   patch: {
     officialDiscord?: Partial<ReturnType<typeof emptyOfficial>>;
-    playboundDiscord?: Partial<ReturnType<typeof emptyPlaybound>>;
   }
 ): CommunityLinksPayload {
   return {
@@ -855,11 +804,6 @@ export function patchCommunityLinks(
       ...emptyOfficial(),
       ...(current?.officialDiscord ?? {}),
       ...(patch.officialDiscord ?? {}),
-    },
-    playboundDiscord: {
-      ...emptyPlaybound(),
-      ...(current?.playboundDiscord ?? {}),
-      ...(patch.playboundDiscord ?? {}),
     },
   };
 }

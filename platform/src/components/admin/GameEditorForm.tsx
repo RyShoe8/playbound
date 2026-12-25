@@ -1513,8 +1513,7 @@ export function GameEditorForm({
         <AdminCollapsibleSection {...groupProps("details")} title="Community">
           <div>
             <p className="text-[11px] text-muted-foreground">
-              Official Discord must be verified against the developer&apos;s site or repo. PlayBound
-              channel fields are filled manually until the Discord bot provisions them.
+              Official Discord must be verified against the developer&apos;s site or repo.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -1569,112 +1568,8 @@ export function GameEditorForm({
             />
             Official Discord verified
           </label>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className={label}>PlayBound channel name</label>
-              <input
-                value={form.communityLinks?.playboundDiscord?.channelName ?? ""}
-                onChange={(e) =>
-                  patch(
-                    "communityLinks",
-                    patchCommunityLinks(form.communityLinks, {
-                      playboundDiscord: { channelName: e.target.value || null },
-                    })
-                  )
-                }
-                placeholder="openra"
-                className={field}
-              />
-            </div>
-            <div>
-              <label className={label}>PlayBound invite URL</label>
-              <input
-                value={form.communityLinks?.playboundDiscord?.inviteUrl ?? ""}
-                onChange={(e) =>
-                  patch(
-                    "communityLinks",
-                    patchCommunityLinks(form.communityLinks, {
-                      playboundDiscord: { inviteUrl: e.target.value || null },
-                    })
-                  )
-                }
-                placeholder="https://discord.gg/…"
-                className={field}
-              />
-            </div>
-            <div>
-              <label className={label}>Channel ID</label>
-              <input
-                value={form.communityLinks?.playboundDiscord?.channelId ?? ""}
-                onChange={(e) =>
-                  patch(
-                    "communityLinks",
-                    patchCommunityLinks(form.communityLinks, {
-                      playboundDiscord: { channelId: e.target.value || null },
-                    })
-                  )
-                }
-                className={field}
-              />
-            </div>
-            <div>
-              <label className={label}>Guild ID</label>
-              <input
-                value={form.communityLinks?.playboundDiscord?.guildId ?? ""}
-                onChange={(e) =>
-                  patch(
-                    "communityLinks",
-                    patchCommunityLinks(form.communityLinks, {
-                      playboundDiscord: { guildId: e.target.value || null },
-                    })
-                  )
-                }
-                className={field}
-              />
-            </div>
-          </div>
           {mode === "edit" && (
             <div className="flex flex-col items-start gap-1">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={async () => {
-                  setError("");
-                  setBusy(true);
-                  try {
-                    const res = await fetch(`/api/admin/games/${initial.slug}/provision-discord`, {
-                      method: "POST",
-                    });
-                    const data = await res.json().catch(() => null);
-                    if (!res.ok) {
-                      setError(data?.error ?? `Provision failed (${res.status})`);
-                    } else if (data?.playboundDiscord) {
-                      patch(
-                        "communityLinks",
-                        patchCommunityLinks(form.communityLinks, {
-                          playboundDiscord: {
-                            guildId: data.playboundDiscord.guildId ?? null,
-                            channelId: data.playboundDiscord.channelId ?? null,
-                            channelName: data.playboundDiscord.channelName ?? null,
-                            inviteCode: data.playboundDiscord.inviteCode ?? null,
-                            inviteUrl: data.playboundDiscord.inviteUrl ?? null,
-                            provisionedAt: data.playboundDiscord.provisionedAt
-                              ? String(data.playboundDiscord.provisionedAt)
-                              : new Date().toISOString(),
-                          },
-                        })
-                      );
-                    }
-                  } catch (err) {
-                    setError(err instanceof Error ? err.message : "Couldn't reach the Discord bot webhook.");
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-                className="rounded-full border border-border bg-secondary px-3 py-1.5 text-xs font-bold disabled:opacity-60"
-              >
-                Provision PlayBound Channel
-              </button>
               {form.status === "published" && (
                 <button
                   type="button"
@@ -1688,7 +1583,7 @@ export function GameEditorForm({
                       });
                       const data = await res.json().catch(() => null);
                       if (!res.ok || !data?.ok) {
-                        setError(data?.error ?? `Discord repair incomplete: channel ${data?.channel ? "ready" : "failed"}, announcement ${data?.announcement ? "sent" : "pending"}. Retry once the bot is available.`);
+                        setError(data?.error ?? `The Discord announcement is still pending. Retry once the bot is available.`);
                       }
                     } catch (err) {
                       setError(err instanceof Error ? err.message : "Could not reach Discord.");
@@ -1698,7 +1593,7 @@ export function GameEditorForm({
                   }}
                   className="rounded-full border border-border bg-secondary px-3 py-1.5 text-xs font-bold disabled:opacity-60"
                 >
-                  Repair channel and announcement
+                  Send missed Discord announcement
                 </button>
               )}
             </div>

@@ -41,6 +41,18 @@ Rentals run with the discord and Rx_TCPLink plugins turned off. Both read the ga
 
 The client joins with UDK.exe address:port, as documented at https://wiki.totemarts.games/wiki/Command_Line. Client and server must be the same release, so stage a new server whenever Game Centre ships a client update. The daily release check reports a new server build.
 
+## MechWarrior: Living Legends
+
+The team's launcher updates the game file by file from mechlivinglegends.net, and that copy includes the Crysis Wars dedicated server. On the staging host run the following from game-host/tools with a new directory. It downloads release 0.20.2 (9.8 GB), checks the publisher manifest and every file, and executes nothing.
+
+    python3 -I stage-mechwarrior-living-legends.py "$MWLL_STAGE"
+
+Party and community rooms read it from /opt/playbound-host/games/mechwarrior-living-legends. Rooms never write there. mwllRoom.py starts each room under Wine 9.0 with its own configuration, logs and Wine prefix, a private Xvfb display, and one UDP port from 28560 to 28569. The game port also answers the player query. The web and remote consoles stay off because they listen on every address.
+
+In a cloud container without a game client, all 39 shipped maps loaded with 0.20.2 and answered the query. Two rooms ran side by side. An idle room used about 540 MB of memory and a tenth of a core. A first start took about 30 seconds and later starts about 15. SIGINT closed the room and every Wine helper within four seconds. SIGTERM left helpers behind. One start in the first map sweep never opened its port and left its display running, and the cause was not found. Helpers now end with the room, and the next 66 starts all worked.
+
+The game stays in PENDING_DEDICATED_GAMES and out of the website's lists of hosted games. Before opening it, install it on the live host, check the port lease, and have a player join from the real client on the same release. Then add its ports to DEDICATED_ONLY_GAMES in catalog.ts, and to PARTY_DEDICATED_GAMES for parties. Rentals also need an isolated customer runtime, which does not exist yet.
+
 ## Monster Hunter Frontier
 
 Use the Linux package and SCHEMA.sql from https://github.com/Mezeporta/Erupe/releases/tag/v9.4.1 and the quest archive linked in the release README saved as quests.7z. The archive hash records the staged bytes only. It does not establish content rights or client compatibility.

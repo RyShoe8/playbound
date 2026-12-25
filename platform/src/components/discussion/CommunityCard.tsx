@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { GameCommunityLinks } from "@/lib/data/types";
 import { TelemetryAnchor } from "@/components/TelemetryAnchor";
+import { SITE_DISCORD_INVITE } from "@/lib/site";
 import { withOutboundUtm } from "@/lib/utm";
 
 export function CommunityCard({
@@ -8,16 +9,13 @@ export function CommunityCard({
   gameTitle,
   communityLinks,
   compact,
-  presence,
 }: {
   gameSlug: string;
   gameTitle: string;
   communityLinks?: GameCommunityLinks | null;
   compact?: boolean;
-  presence?: { online?: number; members?: number } | null;
 }) {
   const official = communityLinks?.officialDiscord;
-  const playbound = communityLinks?.playboundDiscord;
   const showOfficial = official?.verified && official.inviteUrl;
   const officialHref = showOfficial
     ? withOutboundUtm(official!.inviteUrl, {
@@ -25,12 +23,11 @@ export function CommunityCard({
         content: gameSlug,
       })
     : null;
-  const playboundHref = playbound?.inviteUrl
-    ? withOutboundUtm(playbound.inviteUrl, {
-        campaign: "discord_playbound",
-        content: gameSlug,
-      })
-    : null;
+  /* One server for every game: games and editions have no rooms of their own. */
+  const playboundHref = withOutboundUtm(SITE_DISCORD_INVITE, {
+    campaign: "discord_playbound",
+    content: gameSlug,
+  });
 
   return (
     <div
@@ -83,8 +80,7 @@ export function CommunityCard({
         </div>
       ) : null}
 
-      {playboundHref ? (
-        <TelemetryAnchor
+      <TelemetryAnchor
           href={playboundHref}
           target="_blank"
           rel="noopener noreferrer"
@@ -97,27 +93,17 @@ export function CommunityCard({
           }
         >
           {compact ? (
-            `Join #${playbound?.channelName || gameSlug} ↗`
+            "PlayBound Discord ↗"
           ) : (
             <>
               <p className="font-semibold">PlayBound Discord</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Chat with PlayBound players in #{playbound?.channelName || gameSlug}.
+                Meet other PlayBound players and find someone to play {gameTitle} with.
               </p>
-              {(presence?.members != null || presence?.online != null) && (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {presence.members != null ? `${presence.members.toLocaleString()} members` : null}
-                  {presence.members != null && presence.online != null ? " · " : null}
-                  {presence.online != null ? `${presence.online.toLocaleString()} online` : null}
-                </p>
-              )}
-              <p className="mt-2 text-sm font-semibold text-primary">
-                Join #{playbound?.channelName || gameSlug} ↗
-              </p>
+              <p className="mt-2 text-sm font-semibold text-primary">Join PlayBound Discord ↗</p>
             </>
           )}
-        </TelemetryAnchor>
-      ) : null}
+      </TelemetryAnchor>
 
       {!compact && (
         <p className="text-xs text-muted-foreground">
