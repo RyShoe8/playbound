@@ -13,8 +13,18 @@ describe("dedicated server startup evidence", () => {
     const health = probe(null);
     expect(inspectRecipe(health, "demo").verified).toBe(true);
     expect(inspectRecipe(health, "demo", false, "base-only")).toMatchObject({
-      testedAt: null, testPassed: null, testLabel: "No edition startup test", verified: false,
+      testedAt: null, testPassed: null, testLabel: "No separate edition startup result on this host", verified: false,
     });
+  });
+
+  it("distinguishes missing local evidence from unavailable or stale host data", () => {
+    const health = probe(null);
+    expect(inspectRecipe({ gameStatus: health.gameStatus }, "demo")).toMatchObject({
+      testLabel: "No startup result on this host", verified: false, testPassed: null,
+    });
+    for (const row of [inspectRecipe(undefined, "demo"), inspectRecipe(health, "demo", true)]) {
+      expect(row).toMatchObject({ testLabel: "Current host check unavailable", ready: false, verified: false });
+    }
   });
 
   it.each([

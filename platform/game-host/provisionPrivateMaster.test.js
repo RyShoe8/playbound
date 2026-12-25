@@ -9,6 +9,23 @@ const binaries = [root + "/jre64/bin/java"];
 const mounted = inventoryProbe(() => "12 7 0:32 / " + root + " rw - autofs systemd-1 rw");
 const receipt = {directory, verifiedAt:"2026-12-01", sha256:"a".repeat(64)};
 
+test("Arma 3 accepts only the portable package pinned by the VPS provisioner", async () => {
+  const { readFileSync } = await import("node:fs");
+  const provisioner = readFileSync(new URL("./tools/provision-rogly-master.py", import.meta.url), "utf8");
+  const binary = "/usr/local/libexec/playbound-isolated-arma-3-data-v1/arma3server_x64";
+  const entry = {directory:"portable-arma-3",sha256:"74476e115304490df2dc6f9afa09c216ed283484b471bde34d4f47b2295f8a47",
+    key:"artifacts/server-masters/v1/portable/portable-arma-3/2a0397af2d343badf97940a2b1ba11ef8dcd53bfb76692b1ce58bf832d18b7ae/linux.tar.zst",bytes:2785164305,verifiedAt:"2026-12-01"};
+  for (const pin of [entry.sha256, String(entry.bytes), entry.key.split("/").at(-2)]) assert.ok(provisioner.includes(pin));
+  const check = candidate => volumeRevision("arma-3",[binary],()=>true, file => {
+    if (file === "/var/lib/playbound-master-receipts/portable-arma-3.json") return JSON.stringify(candidate);
+    throw Error("unexpected path");
+  });
+  assert.equal(check(entry),"volume-"+entry.sha256);
+  for (const change of [{directory:"other"},{sha256:"a".repeat(64)},{bytes:123},{key:"other"},{verifiedAt:null}]) {
+    assert.equal(check({...entry,...change}), null);
+  }
+});
+
 test("inventory checks mount metadata without starting a download", () => {
   assert.equal(mounted(binaries), true);
   assert.equal(mounted([root + "-other/java"]), false);

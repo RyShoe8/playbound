@@ -859,7 +859,8 @@ export async function queryRoomOccupancy(room) {
   if (slug === "valheim") return await queryValheimLog(room) ?? queryA2sOccupancy(room.port + 1, { appId: 892970 });
   if (slug === "red-eclipse") return queryRedEclipse(room.port);
   if (slug === "unfortunate-spacemen") return queryA2sOccupancy(room.port+1, {appId:408900,zeroAppFolder:"UnfortunateSpacemen"});
-  if (slug === "arma-3") return queryA2sOccupancy(room.port + 1, { appId: 107410 });
+  // The stock dedicated server reports ID 0 and folder Arma3 in its waiting lobby.
+  if (slug === "arma-3") return queryA2sOccupancy(room.port + 1, { appId: 107410, zeroAppFolder: "Arma3" });
   if (slug === "arma-cold-war-assault-remastered") return queryArmaCwr(room.port);
   if (slug === "deus-ex-goty-edition") return !room.editionSlug || ["hx-coop", "playbound-hx-coop"].includes(room.editionSlug) ? queryHxOccupancy(room.port) : null;
   if (slug === "soldier-of-fortune-platinum-edition") return room.editionSlug === "openmerc" ? queryOpenMerc(room.port) : null;

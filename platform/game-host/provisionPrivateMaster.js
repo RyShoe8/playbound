@@ -58,8 +58,14 @@ export function volumeRevision(slug, binaries, mounted = inventoryProbe(), read 
   const directory = "playbound-isolated-" + slug + "-data-v1";
   if (volumeOf(binaries[0]) !== directory || !mounted(binaries)) return null;
   try {
-    const receipt = JSON.parse(read("/var/lib/playbound-master-receipts/" + directory + ".json"));
-    return receipt.directory === directory && /^[0-9a-f]{64}$/.test(receipt.sha256) && receipt.verifiedAt
+    // The private Arma volume uses the portable receipt. Match the immutable
+    // pins in tools/provision-rogly-master.py without accessing root's registry.
+    const receiptName = slug === "arma-3" ? "portable-arma-3" : directory;
+    const receipt = JSON.parse(read("/var/lib/playbound-master-receipts/" + receiptName + ".json"));
+    if (slug === "arma-3" && (receipt.bytes !== 2785164305 ||
+        receipt.key !== "artifacts/server-masters/v1/portable/portable-arma-3/2a0397af2d343badf97940a2b1ba11ef8dcd53bfb76692b1ce58bf832d18b7ae/linux.tar.zst" ||
+        receipt.sha256 !== "74476e115304490df2dc6f9afa09c216ed283484b471bde34d4f47b2295f8a47")) return null;
+    return receipt.directory === receiptName && /^[0-9a-f]{64}$/.test(receipt.sha256) && receipt.verifiedAt
       ? "volume-" + receipt.sha256 : null;
   } catch { return null; }
 }

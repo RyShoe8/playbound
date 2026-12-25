@@ -1610,7 +1610,7 @@ async function testGameLifecycle(gameSlug) {
     return { ok: false, error, durationMs: Date.now() - started };
   }
 
-  const audit = managedTestOptions(gameSlug, crypto.randomBytes(12).toString("hex"),
+  const audit = resolved.recipe.startupTestOptions?.() ?? managedTestOptions(gameSlug, crypto.randomBytes(12).toString("hex"),
     () => fs.readFileSync(path.join(GAMES_ROOT, "openrct2", "park.sv6")), steamToken);
   if (audit.communityServerId && byManaged.has(audit.communityServerId)) throw Error("Startup test identity collision");
   const result = await startRoom({

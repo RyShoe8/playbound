@@ -1,5 +1,6 @@
 import fs from "node:fs";
-import path from "node:path";
+// Published volumes always use Linux paths, including during cross-platform tests.
+import { posix as path } from "node:path";
 
 const VOLUME = /^\/usr\/local\/libexec\/(playbound-isolated-[a-z0-9-]+)(?:\/|$)/;
 

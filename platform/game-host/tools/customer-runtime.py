@@ -192,6 +192,9 @@ def config_bytes(text, port):
                 raise ValueError('Invalid Arma 3 limits')
             if values['mission'] not in ('MP_COOP_m01.Stratis','MP_COOP_m02.Stratis','MP_COOP_m03.Altis','MP_COOP_m04.Stratis','MP_Warlords_01.Altis'):
                 raise ValueError('Invalid Arma 3 mission')
+            # Keep the saved mission ID and translate only in the generated config.
+            if values['mission'] == 'MP_Warlords_01.Altis':
+                values['mission'] = 'MP_Warlords_official_01.Altis'
             return ('hostname="{name}";\npassword="{password}";\nmaxPlayers={maxPlayers};\n'
                     'verifySignatures=2;\nBattlEye=1;\npersistent=0;\n'
                     'class Missions {{ class PlayBound {{ template="{mission}"; difficulty="Regular"; }}; }};\n').format(**values).encode()
@@ -637,6 +640,11 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
             *(['--ro-bind','/usr/local/libexec/playbound-customer-rvgl','/rvgl-bootstrap.py','--ro-bind','/usr/local/libexec/playbound-customer-display','/display-helper.py'] if GAME=='re-volt-rvgl' else []),
             '--proc', '/proc', '--dev', '/dev', '--size', '2684354560' if GAME in ('unfortunate-spacemen','renegade-x','firestorm') else '1610612736' if GAME=='alien-swarm-reactive-drop' else '1073741824' if GAME in ('ark-survival-ascended','enshrouded') or GAME in ('openra','openhv','earth-2140-trilogy') and settings['family']!='openra' else '268435456' if GAME in ('hypersomnia','rimworld-together') else '67108864', '--tmpfs', '/tmp', '--bind', str(data), '/server', '--ro-bind-data', str(fd), '/server/base/private.cfg' if GAME=='star-wars-jedi-knight-ii' else '/server/baseoa/playbound.cfg' if GAME == 'openarena' else '/server/data/server.cfg' if GAME == 'xonotic' else '/server/servinit.cfg' if GAME == 'red-eclipse' else '/server/legacy/playbound.cfg' if GAME == 'wolfenstein-enemy-territory' else '/server/main/playbound.cfg' if GAME=='medal-of-honor-allied-assault' else '/server/autohost/playbound.json' if GAME=='warzone-2100' else '/server/user/conf.d/50-playbound.json' if GAME=='hypersomnia' else '/server/server.cfg',
             *world_mounts(GAME, asset_directory),
+            # The root Steam library is 32-bit. Keep both x64 lookups on the
+            # pinned build and isolate BattlEye's launch directory per room.
+            *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so',
+               '--size','67108864','--tmpfs','/game-data/battleye',
+               '--ro-bind','/proc/self/fd/'+str(asset_directory)+'/battleye/beserver_x64.so','/game-data/battleye/beserver_x64.so'] if GAME=='arma-3' else []),
             *([*barotrauma_binds(asset_directory,data),'--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME=='barotrauma' else []),
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory),'/runtime','--bind',str(data/'private-cfg'),'/runtime/'+('tf' if GAME=='team-fortress-2' else 'cstrike' if GAME=='counter-strike-source' else 'game/csgo')+'/cfg','--bind',str(data/'private-logs'),'/runtime/'+('tf' if GAME=='team-fortress-2' else 'cstrike' if GAME=='counter-strike-source' else 'game/csgo')+'/logs'] if GAME in ('team-fortress-2','counter-strike-2','counter-strike-source') else []),
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME in ('tf2-classified','team-fortress-2','counter-strike-2') else []),
@@ -655,7 +663,7 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
             *(['--ro-bind-data', str(dns_fd), '/etc/resolv.conf'] if dns_fd is not None else []),
             *(['--perms','0444','--ro-bind-data', str(identity_fd), '/etc/passwd'] if identity_fd is not None else []),
             '--clearenv', '--setenv', 'PATH', '/usr/bin:/usr/games', '--setenv', 'HOME', '/server', '--setenv', 'XDG_DATA_HOME', '/server', '--setenv', 'XDG_CONFIG_HOME', '/server', '--setenv', 'LANG', 'C.UTF-8', '--chdir', '/server/runtime' if GAME=='barotrauma' else '/game-data' if GAME in ('arma-3','assaultcube','medal-of-honor-allied-assault','freedoom','unvanquished','openra','openhv','earth-2140-trilogy','space-station-14','necesse','red-eclipse') else '/server',
-            *(['--setenv','LD_LIBRARY_PATH','/game-data'] if GAME=='arma-3' else []),
+            *(['--setenv','LD_LIBRARY_PATH','/game-data/linux64:/game-data'] if GAME=='arma-3' else []),
             *(['--setenv','LD_LIBRARY_PATH','/game-data/bin64/lib64:/game-data/linux64'] if GAME=='dont-starve-together' else []),
             *(['--setenv','LD_LIBRARY_PATH','/game-data/bin/amd64'] if GAME=='red-eclipse' else []),
             *(['--setenv','LD_LIBRARY_PATH','/game-data/bin'] if GAME=='counter-strike-source' else []),
@@ -1103,7 +1111,7 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
                 directory(root/'data'/'autohost',uid=account['uid'],mode=0o700)
             if GAME == 'freeciv':
                 directory(root/'data'/'saves',uid=account['uid'],mode=0o700)
-            if GAME in WORLD_ROOMS or GAME == 'freedoom':
+            if GAME in WORLD_ROOMS or GAME in ('freedoom','arma-3'):
                 identity_fd=identity_database(account['uid'],account['gid'])
             if GAME == 'freedoom':
                 for name in ('.config','.config/zandronum','saves'):

@@ -45,7 +45,10 @@ def socket_owners():
                 f=line.split()
                 if f[3]!=('0A' if proto=='tcp' else '07'):continue
                 ip,port=f[1].split(':')
-                if ip.endswith('7F') and not suffix or ip=='00000000000000000000000001000000':continue
+                # Java can bind 127.0.0.1 as ::ffff:127.0.0.1 in tcp6.
+                # A staging listener must never qualify for a public lease.
+                if ip=='00000000000000000000000001000000':continue
+                if ip.endswith('7F') and (not suffix or ip.startswith('0000000000000000FFFF0000')):continue
                 sockets.setdefault((proto,int(port,16)),set()).add(f[9])
     return sockets
 
@@ -105,8 +108,11 @@ def plan(rows,blocked,owner):
         # Spacemen uses Steam networking. Only its server query socket binds locally.
         # Require ownership of that exact socket before opening the single-port lease.
         primary = port+1 if game == 'unfortunate-spacemen' else port
+        # Bedrock requires TCP signaling. Its UDP client transport alone
+        # cannot demonstrate a working server on this edition.
+        bound = ('tcp',primary) in actual if game=='minecraft-bedrock' else any(p==primary for _,p in actual)
         state='quarantined' if key in blocked else 'relay' if not expected else (
-            'open' if any(p==primary for _,p in actual) else 'unbound')
+            'open' if bound else 'unbound')
         if state!='open':actual=set()
         for addr in actual:leases[addr]=key
         report.append(dict(key=key,game=game,limits=sorted(set(PROFILES[game]['limits'].values())),kind=r.get('kind'),port=port,state=state,

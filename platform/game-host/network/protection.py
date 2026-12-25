@@ -1,5 +1,6 @@
 """Bounded room network observer. No packet capture or remote dependencies."""
 import sys, time, sqlite3, subprocess, json
+from contextlib import closing
 from pathlib import Path
 from collections import defaultdict
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -213,8 +214,12 @@ def run():
     # Stamped before validating, so an edit made in between is seen on the next pass.
     loaded=stamp()
     reload_profiles()
+    with closing(database(ROOT/'samples.db')) as db:
+        monitor_rooms(db, loaded)
+
+
+def monitor_rooms(db, loaded):
     warned=None
-    db=database(ROOT/'samples.db')
     events=[e for e in load('events',[]) if time.time()-e['at']<90*86400]
     seq=None
     states={}
