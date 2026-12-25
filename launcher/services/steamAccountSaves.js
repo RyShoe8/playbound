@@ -132,6 +132,14 @@ function captureSteamAccount({ steamRoot = steamBaseDir(), platform = process.pl
   return Object.freeze({ steamRoot: path.resolve(steamRoot), accountId });
 }
 
+/** The SteamID64 of the account signed in to Steam on this PC, or null. */
+function currentSteamId64(options) {
+  try {
+    const account = captureSteamAccount(options);
+    return account ? String(INDIVIDUAL_BASE + BigInt(account.accountId)) : null;
+  } catch { return null; }
+}
+
 function validAppId(value) { return typeof value === "string" && /^[1-9]\d{0,9}$/.test(value) && BigInt(value) <= 0xffffffffn; }
 function validChild(value) { return typeof value === "string" && value.length <= 250 && value.split("/").every(p => /^[A-Za-z0-9_-]+$/.test(p)); }
 
@@ -217,5 +225,5 @@ async function checkSaveOwnership(filter, owner, assertCurrent, beforeAssert = n
   assertSaveOwnership(filter, owner, assertCurrent);
 }
 
-module.exports = { accountIdFromSteamId64, parseLoginUsers, captureSteamAccount, resolveSteamAccountSave,
+module.exports = { accountIdFromSteamId64, parseLoginUsers, captureSteamAccount, currentSteamId64, resolveSteamAccountSave,
   assertSteamSnapshotOwner, storageEditionFor, assertSaveOwnership, checkSaveOwnership };

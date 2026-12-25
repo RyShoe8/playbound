@@ -98,6 +98,8 @@ export function wireWebPages() {
       panel?.dialog.close();
       return void api.navigateTo("multiPass");
     }
+    // The page needs an account first. It opens again after signing in.
+    if (message.type === "close") return void panel?.dialog.close();
     if (message.type === "servers") {
       panel?.dialog.close();
       setStatus("Checking your plan. A new payment can take a minute to show.");

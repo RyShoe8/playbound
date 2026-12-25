@@ -714,7 +714,6 @@ if (!gotLock) {
 
 const CONNECTED_LIBRARY_MSG = "Signed in. Your installs sync automatically.";
 
-let authWin = null;
 let friendsWin = null;
 let isAppQuitting = false;
 let lastLibrarySyncAt = 0;
@@ -737,6 +736,7 @@ function persistLauncherToken(token, { notify = true } = {}) {
   if (trimmed !== settings.launcherToken) delete settings.cachedUsername;
   if (!trimmed) {
     delete settings.launcherToken;
+    void webPages.signOut();
   } else {
     settings.launcherToken = trimmed;
   }
@@ -970,6 +970,7 @@ async function refreshAdminUpdateChannel() {
 }
 
 function clearLocalToken(message) {
+  void webPages.signOut();
   const settings = loadSettings();
   delete settings.launcherToken;
   delete settings.cachedUsername;
@@ -1180,101 +1181,6 @@ function scheduleLibrarySync() {
   librarySyncTimer = setInterval(sync, LIBRARY_SYNC_INTERVAL_MS);
 }
 
-function clearAuthWindowSecrets() {
-  if (!authWin || authWin.isDestroyed()) return;
-  try {
-    authWin.webContents.clearHistory();
-  } catch {
-    /* ignore */
-  }
-  try {
-    void authWin.loadURL("about:blank");
-  } catch {
-    /* ignore */
-  }
-}
-
-/**
- * Open launcher account linking in the system browser.
- *
- * An Electron BrowserWindow does not share Chrome/Edge cookies, so Google users
- * who already signed up on playbound.club were forced through a second Google
- * login (often Windows Hello / passkeys). The system browser reuses their site
- * session; LauncherAuthHandoff then fires playbound://link?code=… which the OS
- * routes back into this process.
- *
- * Falls back to an in-app window only if shell.openExternal fails.
- */
-function openAuthWindow(targetUrl) {
-  const authUrl = targetUrl || `${getApiBase()}/launcher/auth?from=app`;
-
-  const openEmbeddedFallback = () => {
-    try {
-      if (authWin && !authWin.isDestroyed()) {
-        authWin.focus();
-        void authWin.loadURL(authUrl);
-        return;
-      }
-      authWin = new BrowserWindow({
-        width: 520,
-        height: 740,
-        parent: win && !win.isDestroyed() ? win : undefined,
-        modal: false,
-        title: "Sign in to PlayBound",
-        autoHideMenuBar: true,
-        backgroundColor: "#0c0a12",
-        webPreferences: {
-          contextIsolation: true,
-          nodeIntegration: false,
-          sandbox: true,
-        },
-      });
-
-      const handleUrl = (url) => {
-        // Only consume a one-time sign-in handoff from the embedded auth
-        // flow. Never register the stable app's URL scheme in a preview.
-        const handoff = extractLinkHandoff(url) || (require("./services/preview").preview &&
-          createDeepLinks("playbound").extractLinkHandoff(url));
-        if (!handoff) return false;
-        clearAuthWindowSecrets();
-        void connectWithHandoff(handoff).finally(() => {
-          if (authWin && !authWin.isDestroyed()) authWin.close();
-        });
-        return true;
-      };
-
-      authWin.webContents.on("will-navigate", (e, url) => {
-        if (handleUrl(url)) e.preventDefault();
-      });
-      authWin.webContents.on("will-redirect", (e, url) => {
-        if (handleUrl(url)) e.preventDefault();
-      });
-      authWin.webContents.on("did-fail-load", (_e, _code, _desc, validatedURL) => {
-        handleUrl(validatedURL);
-      });
-      authWin.on("closed", () => {
-        authWin = null;
-      });
-      void authWin.loadURL(authUrl);
-    } catch (err) {
-      console.warn("Auth window failed:", err?.message || err);
-    }
-  };
-
-  if (require("./services/preview").preview) return openEmbeddedFallback();
-  void safeOpenExternal(authUrl)
-    .then(() => {
-      notifyAccount({
-        connected: Boolean(loadSettings().launcherToken),
-        message: "Finish signing in in your browser — this app will connect automatically.",
-      });
-    })
-    .catch((err) => {
-      console.warn("System browser auth failed, using embedded window:", err?.message || err);
-      openEmbeddedFallback();
-    });
-}
-
 async function handleSyncDeepLink() {
   showMainWindow();
   context = null;
@@ -1308,7 +1214,7 @@ function handleDeepLink(parsed) {
   }
   if (parsed.action === "friend-size") { setFriendSize(true); return; }
   if (parsed.action === "auth") {
-    openAuthWindow();
+    void signInWindow.open();
     return;
   }
   if (parsed.action === "sync") {
@@ -1318,7 +1224,8 @@ function handleDeepLink(parsed) {
   if (parsed.action === "link") {
     showMainWindow();
     if (parsed.code) {
-      void connectWithHandoff(parsed);
+      // Google sign-in finishes in the browser. Close the window it started from.
+      void connectWithHandoff(parsed).then((result) => { if (result.connected) signInWindow.connected(); });
     }
     return;
   }
@@ -12956,6 +12863,21 @@ ipcMain.handle("owned-store-library", async (event, body) => {
   }
   return result;
 });
+const importOwnedStore=require("./services/ownedImport").createOwnedImport({
+  request:launcherJson,
+  signIn:require("./services/storeSignIn").createStoreSignIn({BrowserWindow,session,getWindow:()=>win}),
+  steamId:()=>require("./services/steamAccountSaves").currentSteamId64(),
+  galaxy:achievements=>connectedStores.galaxy(app,achievements),
+  parseLibrary:connectedStores.parseLibrary,
+});
+ipcMain.handle("import-owned-store",async(event,store)=>{
+  requireTrustedIpc(event);
+  const token=loadSettings().launcherToken;
+  if(!token)throw Error("Sign in to PlayBound to import your games.");
+  const result=await importOwnedStore(store);
+  if(loadSettings().launcherToken!==token)throw Error("Your account changed. Import your games again.");
+  return result;
+});
 ipcMain.handle("get-cloud-library", async () => {
   const settings = loadSettings();
   const token = settings.launcherToken;
@@ -14033,25 +13955,11 @@ ipcMain.handle("clear-launcher-token", async () => {
   return { connected: false, canUseAdminChannel: false };
 });
 /*
- * Where each account CTA lands, keyed by intent rather than URL.
- *
- * The renderer asks for an intent and main builds the address, so a
- * compromised renderer cannot aim this BrowserWindow — which has access to
- * the session cookie the handoff reads — at an arbitrary origin.
- *
- * "sign-up" exists because the friends screen pitches parties to people who
- * have no account: sending them to the sign-in page was the wrong door. It
- * carries the launcher through to the handoff so the app still links up once
- * the account exists.
+ * The renderer names what it wants and signInWindow.js picks the address, so a
+ * compromised renderer cannot aim that window at an arbitrary origin.
  */
-const AUTH_INTENT_PATHS = {
-  "sign-in": "/launcher/auth?from=app",
-  "sign-up": "/signup?from=party&launcher=1",
-};
-
 ipcMain.handle("sign-in", (_event, intent) => {
-  const path = AUTH_INTENT_PATHS[intent] || AUTH_INTENT_PATHS["sign-in"];
-  openAuthWindow(`${getApiBase()}${path}`);
+  void signInWindow.open(intent === "sign-up" ? "sign-up" : "sign-in");
   return true;
 });
 ipcMain.handle("sync-library-now", async (_event, opts) =>
@@ -16234,7 +16142,7 @@ ipcMain.handle("get-discord-status", async () => {
 });
 
 ipcMain.handle("link-discord", () => {
-  openAuthWindow(`${getApiBase()}/api/auth/discord/start?from=launcher`);
+  void signInWindow.open("discord");
   return { ok: true };
 });
 
@@ -16965,7 +16873,7 @@ function setupAutoUpdater() {
     },
     busy: () => Boolean(isAppQuitting || !win || win.isDestroyed() || !win.isVisible() ||
       activeInstallTask || installQueue.length || modQueueJobs.size || activeLaunches.size ||
-      storePresence.current() || experience.playing() || friendsPopoutOpen() || authWin || autoUpdateRunning),
+      storePresence.current() || experience.playing() || friendsPopoutOpen() || signInWindow.isOpen() || autoUpdateRunning),
     mayInstall: version => loadSettings().automaticRestartAttempt !== version,
     install(version, automatic) {
       if (automatic) saveSettings({...loadSettings(),automaticRestartAttempt:version});
@@ -18151,10 +18059,19 @@ app.on("web-contents-created", (_event, contents) => {
 const webPages = require("./services/webPages").createWebPages({
   session, dialog, getSite: getApiBase, getToken: () => loadSettings().launcherToken, getWindow: () => win,
   openBrowser: (url) => safeOpenExternal(url, { skipUtm: true, browser: true }),
-  signIn: () => openAuthWindow(),
+  signIn: (after) => void signInWindow.open("sign-in", after),
   deepLink: (url) => handleDeepLink(parseDeepLink(url)),
 });
 setOpenInside(webPages.open);
+const signInWindow = require("./services/signInWindow").createSignInWindow({
+  BrowserWindow, webPages, getSite: getApiBase, getWindow: () => win,
+  openBrowser: (url) => safeOpenExternal(url, { skipUtm: true, browser: true }),
+  // A preview never registers the stable app's links, but its own window may still use one.
+  handoff: (url) => extractLinkHandoff(url) || (require("./services/preview").preview &&
+    createDeepLinks("playbound").extractLinkHandoff(url)),
+  connect: connectWithHandoff,
+  notify: (message) => notifyAccount({ connected: Boolean(loadSettings().launcherToken), message }),
+});
 
 function createWindow() {
   const { width: workWidth, height: workHeight } = screen.getPrimaryDisplay().workAreaSize;
@@ -18695,9 +18612,8 @@ if (gotLock) {
       clearInterval(librarySyncTimer);
       librarySyncTimer = null;
     }
-    if (authWin && !authWin.isDestroyed()) {
-      authWin.destroy();
-      authWin = null;
+    if (signInWindow.isOpen()) {
+      signInWindow.destroy();
     }
     if (friendsWin && !friendsWin.isDestroyed()) {
       friendsWin.destroy();

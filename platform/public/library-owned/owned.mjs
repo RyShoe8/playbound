@@ -38,6 +38,55 @@ export function coverSources(game) {
   return [...new Set([game.coverUrl, exact, base + "custom-title-lookup?title=" + encodeURIComponent(game.title)].filter(Boolean))];
 }
 
+const STORE_ROWS=[
+  ["steam","Steam","Every game you own on Steam, installed or not."],
+  ["gog","GOG","Every game you own on GOG, installed or not."],
+  ["epic","Epic Games","Pick your games from the list Epic keeps on this PC."],
+];
+/** One-click imports, launcher only. Store sign-in happens in a launcher window when it's needed. */
+export function mountStoreImports(root,{connected=()=>true,onImported=()=>{},onEpic}={}) {
+  const desktop=window.playbound;
+  root.classList.add("pb-store-imports");
+  root.replaceChildren();
+  const make=(host,tag,text)=>{const el=document.createElement(tag);el.textContent=text||"";host.append(el);return el;};
+  make(root,"strong","Import games you own");
+  if(!connected()){
+    make(root,"p","Sign in to PlayBound first, so your games are there on every device.");
+    const button=make(root,"button","Sign in to PlayBound");
+    button.type="button";button.onclick=()=>void desktop.signIn();
+    return;
+  }
+  make(root,"p","We read Steam and GOG Galaxy on this PC when we can. If a store needs you to sign in, its own page opens here in PlayBound. We don’t save your password.");
+  const buttons=[];
+  const status=document.createElement("p");
+  status.setAttribute("role","status");
+  for(const [store,name,about] of STORE_ROWS){
+    if(store==="epic"&&!onEpic)continue;
+    const row=make(root,"div");
+    const copy=make(row,"div");
+    make(copy,"b",name);make(copy,"small",about);
+    const button=make(row,"button",store==="epic"?"Choose games":"Import");
+    button.type="button";button.setAttribute("aria-label",(store==="epic"?"Choose games from ":"Import games from ")+name);
+    buttons.push(button);
+    button.onclick=async()=>{
+      for(const item of buttons)item.disabled=true;
+      status.textContent=store==="epic"?"Reading your Epic list…":"Importing from "+name+". If a window opens, sign in there.";
+      try{
+        if(store==="epic"){await onEpic();status.textContent="";return;}
+        const result=await desktop.importOwnedStore(store);
+        if(result.status==="canceled"){status.textContent="Import canceled. Nothing changed.";return;}
+        status.textContent=result.count.toLocaleString()+(result.count===1?" game":" games")+" imported from "+name+
+          (result.account?" (account ending "+result.account+")":"")+". Find "+(result.count===1?"it":"them")+" in Owned.";
+        await onImported(store);
+      }catch(error){
+        // Electron puts its own words in front of the message.
+        status.textContent=String(error?.message||error).replace(/^Error invoking remote method '[^']*': (?:\w*Error: )?/,"")||"Couldn’t import your games. Try again.";
+      }finally{for(const item of buttons)item.disabled=false;}
+    };
+  }
+  root.append(status);
+}
+
 // The same panel is mounted by Profile, Owned and the achievements tab.
 async function api(path,body) {
   const res=await fetch(path,body ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)} : {cache:"no-store"});
@@ -94,6 +143,14 @@ export async function mountOwned(root, request, openLink, localLibraries, option
     tools.append(devices,files);
     area.insertBefore(status,connect);
   }
+  // In the launcher, one click replaces pasting a profile link.
+  const oneClick=!!desktop?.importOwnedStore;
+  if(oneClick){
+    area.querySelector("details:not([data-steam])").append(steam);
+    steam.open=false;
+    steam.querySelector("summary").textContent="Add a public Steam profile by link";
+    local.querySelector("strong").textContent="Playnite, Heroic and other libraries";
+  }
   let busy=false;
   function add(host,tag,text) {
     const el=document.createElement(tag);el.textContent=text;host.append(el);return el;
@@ -108,7 +165,7 @@ export async function mountOwned(root, request, openLink, localLibraries, option
   function button(host,text,fn){
     const el=add(host,"button",text);el.type="button";el.onclick=()=>work(fn);return el;
   }
-  const names={"steam-profile":"Steam",steam:"Steam",galaxy:"GOG Galaxy",playnite:"Playnite","heroic-gog":"GOG · Heroic","heroic-epic":"Epic · Heroic","heroic-amazon":"Amazon · Heroic",file:"File",legendary:"Epic · Legendary","epic-reviewed":"Epic · Confirmed by you"};
+  const names={"steam-profile":"Steam","steam-account":"Steam",steam:"Steam","gog-account":"GOG",galaxy:"GOG Galaxy",playnite:"Playnite","heroic-gog":"GOG · Heroic","heroic-epic":"Epic · Heroic","heroic-amazon":"Amazon · Heroic",file:"File",legendary:"Epic · Legendary","epic-reviewed":"Epic · Confirmed by you"};
   function libraryRow(list,item,name,{accounts},_main,expanded){
     const box=add(list,"article","");
     const identity=item.steamId || item.hint;
@@ -150,8 +207,8 @@ export async function mountOwned(root, request, openLink, localLibraries, option
       connect.open=!accounts.length;
       connect.querySelector("summary").textContent=accounts.length?"Connect another account":"Connect an account";
     }
-    steam.open=web || !main;
-    steam.querySelector("summary").hidden=web || !main;
+    if(!oneClick)steam.open=web || !main;
+    steam.querySelector("summary").hidden=web || (!oneClick && !main);
     const layout=options.profileLayout;
     if(layout&&!main)layout.account(list,null,"Steam").body.append(steam);
     for(const item of accounts){
@@ -284,6 +341,19 @@ export async function mountOwned(root, request, openLink, localLibraries, option
       return found?"Select a library to import.":"No libraries found. Refresh your store or import a file below.";
     };
     button(local,"Sync libraries on this device",async()=>preview(await localLibraries()));
+    if(oneClick){
+      const stores=document.createElement("div");
+      list.after(stores);
+      const epic=()=>work(async()=>{
+        await preview((await localLibraries()).filter(file=>/epic|legendary/i.test(file.name||file.issue||"")));
+        local.scrollIntoView({block:"nearest"});
+        const review=choices.querySelector("details");
+        if(review)review.open=true;
+        return choices.childElementCount?"Tick the Epic games you own, then save.":"No Epic games found on this PC. Open the Epic launcher, sign in, then try again.";
+      });
+      mountStoreImports(stores,{connected:options.connected,onImported:refresh,onEpic:epic});
+      if(options.chooseEpic)void epic();
+    }
     if(desktop?.legendaryLibrary)button(local,"Read Epic with Legendary",async()=>preview([await desktop.legendaryLibrary()]));
   }
   const devicePath="/api/library/store-devices";

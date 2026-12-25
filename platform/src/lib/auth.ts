@@ -8,6 +8,7 @@ import dbConnect from "@/lib/db";
 import User from "@/lib/models/User";
 import { resolveOAuthUser } from "@/lib/oauthUser";
 import { recaptchaErrorMessage, verifyRecaptcha } from "@/lib/recaptcha";
+import { signInWithCode } from "@/lib/account/emailCode";
 import { SITE_URL } from "@/lib/site";
 
 if (process.env.NEXTAUTH_URL && !/^https?:\/\/[a-zA-Z0-9.-]+/i.test(process.env.NEXTAUTH_URL)) {
@@ -129,6 +130,16 @@ export const authOptions: NextAuthOptions = {
         }
       },
     }),
+    CredentialsProvider({
+      id: "email-code",
+      name: "Email code",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        code: { label: "Code", type: "text" },
+      },
+      // Bots are checked when the code is requested. Guesses are limited per code.
+      authorize: (credentials) => signInWithCode(credentials?.email, credentials?.code),
+    }),
   ],
   session: {
     strategy: "jwt",
@@ -191,7 +202,7 @@ export const authOptions: NextAuthOptions = {
      * that code in ?error=, which the login page renders as a message.
      */
     async signIn({ user, account, profile }) {
-      if (!account || account.provider === "credentials") return true;
+      if (!account || account.type === "credentials") return true;
 
       const email = user.email ?? profile?.email ?? "";
       // Google sets email_verified on the profile; treat anything else as

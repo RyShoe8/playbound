@@ -176,4 +176,5 @@ async function matchInstalls(libraries,handoffs){
   const urls=uniqueOwnedStoreGames(libraries).flatMap(game=>ownedStoreActions({...game,playniteId:undefined}).map(([,url])=>url));
   return handoffs.find(urls);
 }
-module.exports={controller,readLocal,gogAwards,legendary,epicCandidates,galaxy,matchInstalls};
+const parseLibrary=async(text,name)=>(await shared("owned")).parseLibraryFile(text,name);
+module.exports={parseLibrary,controller,readLocal,gogAwards,legendary,epicCandidates,galaxy,matchInstalls};

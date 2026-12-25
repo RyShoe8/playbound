@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Mail, UserPlus } from "@/components/icons";
 import { AuthDivider, GoogleSignInButton } from "@/components/GoogleSignInButton";
+import { EmailCodeForm } from "@/components/EmailCodeForm";
 import { RecaptchaNotice } from "@/components/RecaptchaNotice";
 import { RecaptchaBlockedNote } from "@/components/RecaptchaBlockedNote";
 import { getRecaptchaToken, recaptchaConfigured } from "@/lib/recaptchaClient";
@@ -78,7 +79,7 @@ export default function SignupPage() {
           email,
           password,
           newsletterOptIn,
-          recaptchaToken,
+          recaptchaToken: recaptchaToken ?? undefined,
         }),
       });
       const data = await res.json().catch(() => null);
@@ -96,6 +97,17 @@ export default function SignupPage() {
       setState("error");
       setMessage("Couldn't reach the server — try again in a moment.");
     }
+  }
+
+  if (state === "done" && fromLauncher) {
+    return (
+      <div className="mx-auto flex min-h-[70vh] max-w-sm flex-col justify-center gap-4 px-4 text-center">
+        <Mail className="mx-auto size-10 text-play" />
+        <h1 className="text-2xl font-extrabold">Confirm your email</h1>
+        <p className="text-sm text-muted-foreground">Get a code by email to finish here and sign in.</p>
+        <EmailCodeForm callbackUrl={LAUNCHER_HANDOFF} initialEmail={email} />
+      </div>
+    );
   }
 
   if (state === "done") {
@@ -125,7 +137,7 @@ export default function SignupPage() {
         <p className="mt-1 text-sm text-muted-foreground">
           {fromInvite
             ? "Finish signing up to connect with your friend on PlayBound."
-            : fromCta === "party"
+            : fromCta === "party" && !fromLauncher
               ? "Accounts are free. You need one to start a party and play with friends."
               : "Your account is free. Discover games and connect with friends."}
         </p>
@@ -141,7 +153,7 @@ export default function SignupPage() {
               ? `/welcome?next=${encodeURIComponent(partyNext)}`
               : "/welcome"
         }
-        label="Sign up with Google"
+        label={fromLauncher ? "Google (opens your browser)" : "Sign up with Google"}
       />
       <AuthDivider />
 

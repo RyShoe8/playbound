@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { getServerSession } from "next-auth/next";
 import { KeyRound, LogIn } from "@/components/icons";
 import { authOptions } from "@/lib/auth";
+import { GoogleBrowserSignIn } from "@/components/GoogleBrowserSignIn";
 import { LauncherAuthHandoff } from "@/components/LauncherAuthHandoff";
 
 export const metadata: Metadata = {
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 export default async function LauncherAuthPage({
   searchParams,
 }: {
-  searchParams: Promise<{ from?: string }>;
+  searchParams: Promise<{ from?: string; provider?: string }>;
 }) {
   // Per-request by nature: live data, the signed-in viewer, or both.
   // Reads the database before it reads anything request-scoped, which
@@ -25,6 +26,9 @@ export default async function LauncherAuthPage({
   const fromApp = sp.from === "app";
   const session = await getServerSession(authOptions);
   const callbackPath = fromApp ? "/launcher/auth?from=app" : "/launcher/auth";
+
+  // Only the launcher sends this, after someone picked Google in its own window.
+  if (!session?.user && fromApp && sp.provider === "google") return <GoogleBrowserSignIn callbackUrl={callbackPath} />;
 
   if (!session?.user) {
     return (
