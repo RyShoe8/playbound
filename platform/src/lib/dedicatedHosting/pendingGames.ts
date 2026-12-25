@@ -17,7 +17,7 @@ export const PENDING_DEDICATED_GAMES = [
   {
     gameSlug: "mechwarrior-living-legends",
     title: "MechWarrior Living Legends",
-    requirement: "Release 0.20.2 passed private staging checks and the PlayBound host ran a test room. Record a current startup result, verify a player can join and validate isolation before rentals.",
+    requirement: "Release 0.20.2 passed a private test with a temporary user, read-only game files, player counts and clean shutdown. Verify a matching client can join and validate isolation between customer rooms before rentals.",
   },
   {
     gameSlug: "project-reality-bf2",
@@ -65,7 +65,7 @@ export const PENDING_DEDICATED_GAMES = [
 export const pendingEditions: ReadonlyMap<string, string> = new Map([
   ["star-wars-dark-forces-remaster:co-op-edition", "Windows party hosts can run the dedicated co-op executable with their own Dark Forces data. Verify an isolated server, mission start, player counts and hosting permission before offering managed rentals."],
   ["grand-theft-auto-v:fivem", "Requires FXServer, a private Cfx.re server registration key, and confirmation of commercial hosting rights before offering rentals."],
-  ["minecraft:java", "Java passed private startup, player count, world restore and agent restart checks. Verify the current server JAR and approve customer hosting before rentals."],
+  ["minecraft:java", "Java 26.4.1 passed private startup, player count, world upgrade, restore and rollback checks. Customer hosting still needs approval."],
   ["minecraft:bedrock", "Bedrock passed private signaling, console player count, world restore and agent restart checks. Customer hosting still needs approval."],
   ["arma-3:cold-war-rearmed-iii", "Validate a private room with the Cold War Rearmed III mod and its missions. The base server check only covers unmodded Arma 3."],
 ]);

@@ -38,7 +38,7 @@ const awaitingRuntime: InstallationCoverageRow[] = [
   { id: "arma-3:cold-war-rearmed-iii", name: "Arma 3 · Cold War Rearmed III", category: "review",
     reason: pendingEditions.get("arma-3:cold-war-rearmed-iii")! },
   { id: "minecraft:java", name: "Minecraft · Java Edition", category: "review",
-    reason: "Java 26.4 passed private staging startup, status and world restore with Java 25. Daily discovery monitors Mojang stable releases. Two simultaneous staging rooms used distinct UIDs and ports and independently restored and reopened their own worlds. Two concurrent managed rooms retained their processes and status queries across an agent restart and stopped with a world save. Customer enrollment is pending. New JARs need compatibility review before promotion." },
+    reason: "Minecraft 26.4.1 passed private startup, status, save and restore on Java 25 with a copy of a 26.4 world. Rollback used the original 26.4 backup. Earlier tests covered separate room identities and ports and recovery across agent restart. Customer approval is pending. Daily discovery monitors Mojang releases for compatibility review." },
   { id: "minecraft:bedrock", name: "Minecraft · Bedrock Edition", category: "review",
     reason: "Official Bedrock Linux 1.26.70.3 passed private signaling, console player count, clean shutdown, world backup, restore and restart. Approved for private staging. Two simultaneous staging rooms used distinct UIDs and ports and independently restored and reopened their worlds. Two concurrent managed rooms retained their processes, console player counts and graceful stop after an agent restart. Customer enrollment is pending." },
   { id: "grand-theft-auto-v:fivem", name: "Grand Theft Auto V · FiveM", category: "review",

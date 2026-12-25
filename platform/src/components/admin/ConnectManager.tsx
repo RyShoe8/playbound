@@ -100,6 +100,7 @@ type OverviewData = {
     slug: string;
     title: string;
     hasRecipe: boolean;
+    privateStaging?: boolean;
     requirement?: string | null;
     capacityBlock?: string | null;
     archived: boolean;
@@ -757,7 +758,8 @@ export function ConnectManager({ view = "game-servers", games = false, occupancy
                     <div className="min-w-0 flex-1">
                       <p className="break-words text-sm font-medium">{game.title}</p>
                       <p className="text-xs text-muted-foreground">
-                        {!game.hasRecipe ? "Recipe needed" : game.archived ? "Available from Rogly" : game.ready ? "Files ready" : game.installed ? "Binary only" : "Files missing"}
+                        {!game.hasRecipe && game.privateStaging ? "Private staging only" :
+                          !game.hasRecipe ? "Recipe needed" : game.archived ? "Available from Rogly" : game.ready ? "Files ready" : game.installed ? "Binary only" : "Files missing"}
                       </p>
                       {game.requirement && <p className="text-xs text-muted-foreground">{game.requirement}</p>}
                       {game.capacityBlock && <p className="text-xs text-amber-400">{game.capacityBlock}</p>}

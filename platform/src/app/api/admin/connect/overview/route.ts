@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdminViewSession } from "@/lib/requireAdmin";
 import { DEDICATED_ONLY_GAMES, HOSTABLE_GAMES, HOSTABLE_SLUG_ALIASES } from "@/lib/gameHost/catalog";
 import {inspectRecipe} from "@/lib/gameHost/readiness";
-import { dedicatedOverviewSlugs, overviewRecipeStatus, pendingOverviewEditions, startupCapacityBlock } from "@/lib/gameHost/adminOverviewGames";
+import { dedicatedOverviewSlugs, overviewRecipeStatus, overviewRequirements, pendingOverviewEditions, startupCapacityBlock } from "@/lib/gameHost/adminOverviewGames";
 import {
   fetchGameHostHealth,
   fetchGameHostMetrics,
@@ -15,7 +15,7 @@ import { clientVersionForHostableGame, expectedServerVersionForHostableGame, hos
 import { listActivePartiesForConnectAdmin } from "@/lib/playTogether/adminActiveParties";
 import dbConnect from "@/lib/db";
 import CommunityHostingConfig from "@/lib/models/CommunityHostingConfig";
-import { PENDING_DEDICATED_GAMES, pendingEditions, pendingGameRequirement, isPendingEditionOnlyGame } from "@/lib/dedicatedHosting/pendingGames";
+import { PENDING_DEDICATED_GAMES, pendingEditions, isPendingEditionOnlyGame } from "@/lib/dedicatedHosting/pendingGames";
 import Edition from "@/lib/models/Edition";
 import CatalogGame from "@/lib/models/CatalogGame";
 import { isNonDedicatedCatalogGame } from "@/lib/gameHost/nonDedicatedCatalog";
@@ -139,7 +139,7 @@ export async function GET() {
     const serverVersion = versions?.serverVersion ?? health?.gameVersions?.[slug] ?? expectedServerVersionForHostableGame(slug);
     return {
       slug,
-      requirement: pendingEditions.get(slug) ?? pendingGameRequirement(slug),
+      ...overviewRequirements(slug),
       capacityBlock: startupCapacityBlock(slug, metrics?.memory?.totalBytes),
       title: editionTitles.get(slug) ?? DEDICATED_ONLY_GAMES[slug]?.title ?? titleBySlug.get(slug) ?? game?.title ?? slug.replace(/-/g, " "),
       ...availability,

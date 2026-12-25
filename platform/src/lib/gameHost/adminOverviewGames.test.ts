@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { dedicatedOverviewSlugs, overviewRecipeStatus, pendingOverviewEditions, startupCapacityBlock } from "./adminOverviewGames";
+import { dedicatedOverviewSlugs, overviewRecipeStatus, overviewRequirements, pendingOverviewEditions, startupCapacityBlock } from "./adminOverviewGames";
+
+it.each(["java", "bedrock"])("keeps Minecraft %s staging separate from a missing production recipe", edition => {
+  const row = overviewRequirements("minecraft:" + edition);
+  expect(row.privateStaging).toBe(true);
+  expect(row.requirement).toContain("Customer hosting still needs approval");
+  expect(overviewRequirements("minecraft-" + edition)).toEqual(row);
+  expect(overviewRecipeStatus(false).hasRecipe).toBe(false);
+  expect(overviewRequirements("grand-theft-auto-v-legacy:fivem")).toMatchObject({
+    privateStaging: false, requirement: expect.stringContaining("Cfx.re"),
+  });
+});
 
 it("explains an undersized host without guessing when metrics are missing", () => {
   const MiB = 2 ** 20;

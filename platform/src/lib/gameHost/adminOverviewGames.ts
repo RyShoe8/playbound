@@ -1,5 +1,15 @@
 import { worldMinimumMiB } from "../../../game-host/worldRooms.js";
-import { pendingEditions, pendingRuntimeEditions } from "../dedicatedHosting/pendingGames";
+import { pendingEditions, pendingGameRequirement, pendingRuntimeEditions } from "../dedicatedHosting/pendingGames";
+
+// Private Java and Bedrock recipes only appear on staging agents. A production
+// host with those flags off must not invite the operator to install or test them.
+export function overviewRequirements(slug: string) {
+  const key = pendingRuntimeEditions[slug] ?? slug;
+  return {
+    requirement: pendingEditions.get(key) ?? pendingGameRequirement(slug),
+    privateStaging: key === "minecraft:java" || key === "minecraft:bedrock",
+  };
+}
 
 // Only rule out a test that cannot fit even on an empty machine. The agent
 // handles current memory pressure and simultaneous starts at launch time.
