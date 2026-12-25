@@ -1,3 +1,4 @@
+import type { JoinBuild } from "@/lib/multiplayer/sessionManager";
 import { createMultiplayerSession, getMultiplayerSessionByCode, getMultiplayerSessionById, joinMultiplayerSession, postSessionSignal, pollSessionSignals, updateSessionStatus, deleteMultiplayerSession, type MultiplayerSession, type SignalingMessage } from "@/lib/multiplayer/sessionManager";
 
 export type { SignalingMessage };
@@ -28,8 +29,8 @@ export function getSessionById(sessionId: string): Promise<HoloCureSession | nul
   return getMultiplayerSessionById(sessionId);
 }
 
-export function joinSession(joinCode: string) {
-  return joinMultiplayerSession(joinCode);
+export function joinSession(joinCode: string, build: JoinBuild = {}) {
+  return joinMultiplayerSession(joinCode, "holocure", build);
 }
 
 export function postSignalingMessage(
