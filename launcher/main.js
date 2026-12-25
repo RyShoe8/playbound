@@ -4212,6 +4212,19 @@ function matchUninstallDump(entry, dump) {
 
 let reviewedLibraryCandidates = new Map();
 let latestLibraryScan = 0;
+
+// Standalone editions (a fan server with its own launcher) already on this PC.
+// The catalog lists where each one installs; `find` picks the detection method.
+function findDetectableEditions(entry, record, find) {
+  const found = [];
+  for (const edition of Array.isArray(entry?.editions) ? entry.editions : []) {
+    if (!edition?.slug || !edition.detect || exeOnDisk(record?.editions?.[edition.slug])) continue;
+    const exe = find({ slug: entry.slug, title: edition.name, ...edition.detect });
+    if (exe) found.push({ slug: edition.slug, name: edition.name, type: edition.type, exe });
+  }
+  return found;
+}
+
 async function listLibraryScanCandidates(includeFolder = false) {
   _steamLibraryDirs = null;
   const scanId = ++latestLibraryScan;
@@ -4258,6 +4271,23 @@ async function listLibraryScanCandidates(includeFolder = false) {
       });
     }
   }
+  for (const entry of catalog) {
+    const editions = entry?.slug ? findDetectableEditions(entry, installed[entry.slug], (recipe) =>
+      findKnownPathOnly(recipe) || matchUninstallDump(recipe, dump)) : [];
+    if (!editions.length) continue;
+    // One row per game: every edition found joins the same library card. A server
+    // can keep its own client in a folder named after the game, so beside one
+    // only the base game's listed path counts as the base game.
+    const candidate = found.find((row) => row.slug === entry.slug);
+    const base = candidate && findKnownPathOnly(entry);
+    if (base && normalizeFsPath(base) === normalizeFsPath(candidate.exe)) {
+      candidate.editions = editions;
+      continue;
+    }
+    if (candidate) found.splice(found.indexOf(candidate), 1);
+    found.push({ slug: entry.slug, title: `${entry.title || entry.slug} (${editions.map((edition) => edition.name).join(", ")})`,
+      exe: editions[0].exe, editions, editionsOnly: true });
+  }
   if (process.platform === "win32") {
     const inventory = require("./services/storeInventory").readStoreInventory({
       steamRoots: steamLibraryDirs(), epicManifestRoots: scanRoots.epicManifestRoots, gameRoots: scanRoots.gameRoots,
@@ -4265,7 +4295,7 @@ async function listLibraryScanCandidates(includeFolder = false) {
       uninstallRows: dump, findExecutable,
     });
     const installedRecords = Object.values(installed).flatMap((record) => [record, ...Object.values(record?.editions || {})]);
-    const knownPaths = new Set([...found, ...installedRecords]
+    const knownPaths = new Set([...found, ...found.flatMap((row) => row.editions || []), ...installedRecords]
       .filter((item) => item?.exe).map((item) => normalizeFsPath(item.exe)));
     for (const item of inventory) {
       // Preserve store identity when a catalog folder found the same install.
@@ -4275,7 +4305,7 @@ async function listLibraryScanCandidates(includeFolder = false) {
         return relative && relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
       };
       if (installedRecords.some((record) => inInstall(record?.exe) && exeOnDisk(record))) continue;
-      const catalogMatch = found.find((candidate) => inInstall(candidate.exe));
+      const catalogMatch = found.find((candidate) => !candidate.editionsOnly && inInstall(candidate.exe));
       const matchedGogTask = catalogMatch && item.store === "gog" && item.gogPrimary &&
         catalog.some(entry => entry?.slug === catalogMatch.slug && entry.gogPresenceId === item.storeId);
       if (catalogMatch && (matchedGogTask || ["steam", "epic", "ea"].includes(item.store))) {
@@ -4448,9 +4478,22 @@ async function addScannedLibraryGames(slugs, progress, detected) {
   const installedAt = new Date().toISOString();
   for (const { slug, candidate, custom, entry, dir } of verified) {
     const previous = state[slug];
-    if (previous?.pending || exeOnDisk(previous)) continue;
-    const key = entry?.editionSlug || (custom ? "default" : DEFAULT_EDITION_SLUG);
+    if (previous?.pending || (exeOnDisk(previous) && !candidate.editions?.length)) continue;
     const game = ensureGameInstallRecord(previous);
+    const editions = (candidate.editions || []).filter((edition) =>
+      !exeOnDisk(game.editions[edition.slug]) && fs.existsSync(edition.exe));
+    for (const { slug: editionSlug, name: editionName, type: editionType, exe } of editions) {
+      game.editions = { ...game.editions, [editionSlug]: { ...game.editions[editionSlug], exe, dir: path.dirname(exe), installedAt,
+        importedExisting: true, editionSlug, editionName, editionType, version: "detected", pending: false, scanning: false } };
+    }
+    if (candidate.editionsOnly || exeOnDisk(previous)) {
+      if (!editions.length) continue;
+      state[slug] = syncGameInstallSummary(game);
+      journal.push({slug, before:previous || null, after:importRecordDigest(game)});
+      added.push({slug,title:candidate.title});
+      continue;
+    }
+    const key = entry?.editionSlug || (custom ? "default" : DEFAULT_EDITION_SLUG);
     const edition = {
       ...game.editions[key], exe: candidate.exe, dir, installedAt, importedExisting: true,
       editionSlug: key, editionName: entry?.editionName || candidate.provider || (candidate.steamId ? "Steam" : "Official"),
@@ -4559,6 +4602,15 @@ async function scanCatalogInstalls(entries, scan, folders, registry, defer) {
         dir: known === detected?.exe ? detected.dir : resolveInstallDir(entry, known),
         importedExisting: true,
       });
+      found += 1;
+    }
+  }
+  // After the base games, so an edition never hides its own base from the pass above.
+  for (const entry of catalog === entries && !defer?.() ? entries : []) {
+    if (!entry?.slug || !entry.editions?.some((edition) => edition?.detect)) continue;
+    for (const edition of findDetectableEditions(entry, loadState()[entry.slug], findKnownPathOnly)) {
+      markInstalled(entry.slug, { version: "detected", exe: edition.exe, dir: path.dirname(edition.exe), importedExisting: true,
+        editionSlug: edition.slug, editionName: edition.name, editionType: edition.type });
       found += 1;
     }
   }

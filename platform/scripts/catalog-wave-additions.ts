@@ -104,8 +104,13 @@ export function parseAdditions(raw: unknown) {
     // A project's own setup program, taken from the releases of the repository the page links to.
     const projectSetup = recipe.kind === "github-installer" && recipe.repo && recipe.assetPattern &&
       op.insert.links.github === "https://github.com/" + recipe.repo;
+    // A community server's own launcher setup, served over HTTPS from the site the page links to.
+    const site = (value: unknown) => new URL(String(value)).hostname.split(".").slice(-2).join(".");
+    const serverSetup = recipe.kind === "direct-installer" && recipe.url && op.insert.links.website &&
+      site(recipe.url) === site(op.insert.links.website) &&
+      Array.isArray(recipe.knownExePaths) && recipe.knownExePaths.length > 0;
     if (op.insert.isStandalone
-      ? recipe.requiresBaseDir || !(recipe.kind === "direct-zip" ? recipe.url : projectSetup)
+      ? recipe.requiresBaseDir || !(recipe.kind === "direct-zip" ? recipe.url : projectSetup || serverSetup)
       : !ownedBase || recipe.requiresBaseDir !== true || !recipe.overlayUrl) {
       throw new Error("Invalid edition base requirement: " + op.key);
     }

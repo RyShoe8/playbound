@@ -54,8 +54,9 @@ and playtesting steps still apply.
 An edition can carry its whole page: branding, long description, FAQ, credits
 and requirements. An edition of an owned game uses `locate-then-zip`, or
 `locate-then-nsis` with `checksumMd5` when the mod only comes as an NSIS setup
-program. A standalone edition uses `direct-zip`, or `github-installer` from the
-repository its page links to. See `extraOverlays`, `baseRootDirs` and `expectedPaths` in
+program. A standalone edition uses `direct-zip`, `github-installer` from the
+repository its page links to, or `direct-installer` for a community server's own
+launcher setup, served from the website its page links to. See `extraOverlays`, `baseRootDirs` and `expectedPaths` in
 `src/lib/editionTypes.ts` for patches and for games whose program sits in a
 subfolder.
 

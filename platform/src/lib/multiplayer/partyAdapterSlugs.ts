@@ -148,6 +148,7 @@ export const guidedPartySlugs: ReadonlySet<string> = new Set([
   "ark-survival-ascended",
   "ark-survival-evolved",
   "arma-3",
+  "dark-age-of-camelot",
   "dayz",
   "defilade",
   "descent",

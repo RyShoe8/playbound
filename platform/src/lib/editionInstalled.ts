@@ -11,6 +11,19 @@ export function editionNeedsBase(e: Edition) {
   return !isBaseRelease(e) && e.installMethod !== "browser" && !e.isStandalone;
 }
 
+/**
+ * Where a standalone edition's own installer puts it, so the launcher's library
+ * scan can recognize a copy it did not install. An edition built on the base
+ * game is left out: its files cannot be told apart from the base install.
+ */
+export function editionDetection(e: Edition) {
+  const recipe = e.installConfig?.playbound_installer;
+  if (!e.isStandalone || !/^(?:direct|github)-installer$/.test(recipe?.kind ?? "")) return {};
+  const knownExePaths = recipe?.knownExePaths ?? [], registryTitles = recipe?.registryTitles ?? [];
+  if (!knownExePaths.length) return {};
+  return { detect: { knownExePaths, registryTitles, ...(recipe?.exeHint ? { exeHint: recipe.exeHint } : {}) } };
+}
+
 export function baseReleaseSlugs(editions: Edition[]) {
   return [...new Set(["official", "base", "default", "__base__",
     ...editions.filter(e => isBaseRelease(e) && !editionNeedsBase(e)).map(e => e.slug)])];
