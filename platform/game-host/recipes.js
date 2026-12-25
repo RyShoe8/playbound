@@ -14,6 +14,7 @@ import { coldMaster, coldLayout, masterReceipt, statRevision, verifiedRevision }
 import { createDedicatedRecipes } from "./dedicatedRecipes.js";
 import { firestormRoom, managedRecipes } from "./managedRooms.js";
 import { withFirestormParties } from "./firestormRuntime.js";
+import { MWLL_DEFAULT_SETTINGS, mwllRecipe } from "./mwllRuntime.js";
 import { tournamentRecipe } from "./ut99.js";
 import { openSpadesRecipe } from "./openSpades.js";
 import { outcastRecipe } from "./jediOutcast.js";
@@ -216,6 +217,7 @@ const RECIPE_DEFAULT_SETTINGS = {
   "alien-swarm-reactive-drop": { map: "lobby", maxPlayers: 8, mp_timelimit: 0 },
   "renegade-x": {maxPlayers:8, map:"CNC-Canyon"},
   firestorm: {maxPlayers:16, map:"CQ-Rift"},
+  "mechwarrior-living-legends": MWLL_DEFAULT_SETTINGS,
   "unfortunate-spacemen": { maxPlayers: 8 },
   ddnet: {map:"Tutorial", maxPlayers:8}, openrct2:{maxPlayers:8},
   openspades: { map: "classicgen", gameMode: "ctf", maxPlayers: 16 },
@@ -256,6 +258,7 @@ const RECIPE_SETTING_TYPES = {
   "alien-swarm-reactive-drop": { map: "string", maxPlayers: "number", mp_timelimit: "number" },
   "renegade-x": {maxPlayers:"number",map:"string"},
   firestorm: {maxPlayers:"number",map:"string"},
+  "mechwarrior-living-legends": typesOf(MWLL_DEFAULT_SETTINGS),
   "unfortunate-spacemen": { maxPlayers: "number" },
   ddnet: {map:"string", maxPlayers:"number"}, openrct2:{maxPlayers:"number"},
   openspades: { map: "string", gameMode: "string", maxPlayers: "number" },
@@ -2116,6 +2119,7 @@ const privateRecipes = managedRecipes(GAMES_ROOT);
 for (const slug of ["valheim", "rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded"]) if (recipes[slug]) delete privateRecipes[slug];
 Object.assign(recipes, privateRecipes);
 recipes.firestorm = withFirestormParties(recipes.firestorm, { root: GAMES_ROOT, home: HOST_HOME, ...firestormRoom });
+recipes["mechwarrior-living-legends"] = mwllRecipe({ root: GAMES_ROOT, home: HOST_HOME });
 if (process.env.PLAYBOUND_UT99_STAGING === "1") recipes["unreal-tournament"] = tournamentRecipe(GAMES_ROOT);
 if (process.env.PLAYBOUND_OPENSPADES_STAGING === "1") recipes.openspades = openSpadesRecipe(GAMES_ROOT);
 if (process.env.PLAYBOUND_SOURCE_STAGING === "1") Object.assign(recipes, sourceRecipes(GAMES_ROOT));
@@ -2138,6 +2142,7 @@ const HOST_TITLES = {
   openmohaa: "OpenMOHAA",
   "medal-of-honor-allied-assault": "Medal of Honor: Allied Assault / OpenMOHAA",
   "re-volt-rvgl": "Re-Volt (RVGL)",
+  "mechwarrior-living-legends": "MechWarrior: Living Legends",
   "counter-strike-2": "Counter-Strike 2",
   cs2: "Counter-Strike 2",
   bombsquad: "BombSquad",

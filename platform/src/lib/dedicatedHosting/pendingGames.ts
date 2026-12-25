@@ -17,7 +17,7 @@ export const PENDING_DEDICATED_GAMES = [
   {
     gameSlug: "mechwarrior-living-legends",
     title: "MechWarrior Living Legends",
-    requirement: "Stage the matching dedicated server release and verify map rotation, network ports and the player query.",
+    requirement: "Release 0.20.2 passed startup, map, port and player query checks in private staging. Install it on the PlayBound host, check that a player can join, and add the isolated runtime that rentals need.",
   },
   {
     gameSlug: "project-reality-bf2",

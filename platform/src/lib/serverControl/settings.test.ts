@@ -24,6 +24,14 @@ describe("server setting profiles", () => {
     ]);
   });
 
+  it("offers exactly the Living Legends maps the agent can start", () => {
+    const map = getServerSettingProfile("mechwarrior-living-legends")?.settings.find(s => s.key === "map");
+    if (map?.type !== "enum") throw new Error("Missing map selector");
+    const agent = fs.readFileSync(fileURLToPath(new URL("../../../game-host/mwllRuntime.js", import.meta.url)), "utf8");
+    expect(map.options.map(o => o.value).sort()).toEqual([...agent.matchAll(/"((?:TC|TSA|SA)_\w+)"/g)].map(m => m[1]).sort());
+    expect(map.options.find(o => o.value === "TSA_ThunderRift")?.label).toBe("Thunder Rift · Team Solaris Arena");
+  });
+
   it("describes what the agent already does, not something new", () => {
     /*
      * The agent runs on the VPS as its own deployable and cannot import this
@@ -317,6 +325,7 @@ describe("coverage of the games PlayBound hosts", () => {
     openspades: "Private Piqueserver only. Not enrolled for customer hosting.",
     "fistful-of-frags": "Loopback-only Source staging until tenant isolation and public joins pass.",
     "no-more-room-in-hell": "Loopback-only Source staging until tenant isolation and public joins pass.",
+    "mechwarrior-living-legends": "Passed private staging. Not installed on the live host, and no player has joined yet.",
     "star-wars-dark-forces-remaster":
       "The Co-op Edition's server needs the player's own Dark Forces data, so it runs on the leader's PC. Its settings reach it through the launcher's config file.",
     "zero-k":
