@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { coverage, preparedCatalog } from "./hosting-coverage.mjs";
+import { awaitingHost, coverage, preparedCatalog } from "./hosting-coverage.mjs";
 import { recipes } from "../../platform/game-host/recipes.js";
 
 const catalog = createRequire(import.meta.url)("../services/selfHosted/games.json");
@@ -82,14 +82,25 @@ test("every recipe and configuration appears once, including edition-only aliase
   assert.match(rows.find(r=>r.slug==="assaultcube").windowsCheck,/32-bit/);
   assert.ok(rows.every(r => !!r.ubuntu.length !== !!r.optional.length));
   assert.deepEqual(rows.flatMap(r => r.optional).sort(), Object.keys(createRequire(import.meta.url)("../services/selfHosted/forgeGames.json")).sort());
-  assert.equal(rows.length, new Set(Object.values(recipes)).size);
-  assert.deepEqual(rows.flatMap(r => [r.slug, ...r.aliases]).sort(), Object.keys(recipes).sort());
+  const released = Object.keys(recipes).filter(slug => !awaitingHost.has(slug));
+  assert.equal(rows.length, new Set(released.map(slug => recipes[slug])).size);
+  assert.deepEqual(rows.flatMap(r => [r.slug, ...r.aliases]).sort(), released.sort());
   assert.deepEqual(rows.flatMap(r => r.ubuntu).sort(), Object.keys(catalog).sort());
   assert.deepEqual(rows.flatMap(r => r.windows).sort(), Object.keys(catalog).filter(k => catalog[k].windows).concat("bombsquad","wolfenstein-enemy-territory","freedoom:zandronum").sort());
   assert.deepEqual(rows.find(r => r.slug === "ddnet").ubuntu, ["teeworlds:ddnet"]);
   assert.deepEqual(rows.find(r => r.slug === "openrct2").ubuntu, ["rollercoaster-tycoon:openrct2"]);
   assert.deepEqual(rows.find(r => r.slug === "rimworld-together").ubuntu, ["rimworld:rimworld-together"]);
   assert.ok(rows.every(r => r.next && !r.staged));
+});
+
+test("recipes awaiting their first host check stay blocked and have no machine profile", () => {
+  const pending = fs.readFileSync(new URL("../../platform/src/lib/dedicatedHosting/pendingGames.ts", import.meta.url), "utf8");
+  const forge = createRequire(import.meta.url)("../services/selfHosted/forgeGames.json");
+  for (const slug of awaitingHost) {
+    assert.ok(Object.hasOwn(recipes, slug), slug);
+    assert.ok(pending.includes(`gameSlug: "${slug}"`), slug);
+    assert.ok(!Object.hasOwn(catalog, slug) && !Object.hasOwn(forge, slug), slug);
+  }
 });
 
 test("the private package starts with its staged files alone", {skip:process.platform !== "linux"}, async t => {
