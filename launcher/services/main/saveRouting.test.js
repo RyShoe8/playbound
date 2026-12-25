@@ -70,9 +70,10 @@ test("actual tracked spawn awaits capture with resolved executable/args/cwd and 
 });
 
 test("actual exit callback forwards tracked edition and controller instead of recapturing summary", () => {
-  const calls = [];
+  const calls = [], undone = [];
   const context = { experience: {end(slug){assert.equal(slug,"game");}}, require: () => ({ restore() {} }), lastCropRect: null, cropMeasuredForSlug: null, cropMeasurePromise: null, lastGameMonitor: null,
     stopCropTracking() {}, telemetry: { editionExited() {} }, editionInfoFor: () => ({}),
+    undoPlayConfigs: (...args) => undone.push(args),
     snapshotSavesAfterPlay: (...args) => calls.push(args), saveOperations: {}, reportSaveOperation() {},
     deviceControllerStorage: { onGameExited() {} }, app: { getPath: () => "synthetic" },
     gamepadBridge: { deactivatePlayBoundControls() {} }, notifyPlayBoundControlsState() {}, couchHost: null, win: null,
@@ -80,4 +81,5 @@ test("actual exit callback forwards tracked edition and controller instead of re
   vm.createContext(context); vm.runInContext(extract("sendGameExited"), context);
   context.sendGameExited("game", "tracked-edition");
   assert.deepEqual(calls[0], ["game", "tracked-edition", context.saveOperations, context.reportSaveOperation]);
+  assert.deepEqual(undone, [["game", "tracked-edition"]]);
 });

@@ -284,6 +284,13 @@ describe("launch fixes", () => {
     expect(launchFixesSchema.safeParse({ options: [{ ...widescreen, whenOn: [{ writer: "seed-file", params: { resource: "x" } }] }] }).success).toBe(false);
     expect(launchFixesSchema.safeParse({ options: [{ ...widescreen, id: "wide-screen" }] }).success).toBe(false);
   });
+  it("accepts one line of text for a mod list and rejects anything else", () => {
+    const parse = (params: unknown) => launchFixesSchema.safeParse({ configs: [{ writer: "text-line", path: "%APPDATA%/Game/mods.txt", params }] }).success;
+    expect(parse({ line: "mod my_mod.pack;", encoding: "utf16le", whilePlaying: true })).toBe(true);
+    expect(parse({ line: "one\ntwo" })).toBe(false);
+    expect(parse({ line: "mod my_mod.pack;", encoding: "latin1" })).toBe(false);
+    expect(parse({})).toBe(false);
+  });
   it("accepts platform presets and rejects unknown compatibility runtimes", () => {
     expect(launchFixesSchema.safeParse({ compatibility: { darwin: { preferredRunners: ["crossover", "wine"] } } }).success).toBe(true);
     expect(launchFixesSchema.safeParse({ compatibility: { preferredRunners: ["arbitrary-command"] } }).success).toBe(false);

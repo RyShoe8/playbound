@@ -266,6 +266,7 @@ export const LAUNCH_FIX_WRITERS = [
   "copy-file",
   "json-merge",
   "ini-set",
+  "text-line",
   "openbor-cfg",
   "openbor-pak-replace",
   "openciv3-display",
@@ -315,6 +316,13 @@ const hardwareDefaultsParams = z.object({
   }
 });
 
+const textLineParams = z.object({
+  line: z.string().trim().min(1).max(500).regex(/^[^\r\n]*$/),
+  encoding: z.enum(["utf8", "utf16le"]).optional(),
+  remove: z.boolean().optional(),
+  whilePlaying: z.boolean().optional(),
+}).strict();
+
 const configRule = z
   .object({
     writer: z.enum(LAUNCH_FIX_WRITERS),
@@ -325,6 +333,9 @@ const configRule = z
     excludeEditions: editionList,
   })
   .strict().superRefine((rule, ctx) => {
+    if (rule.writer === "text-line" && !textLineParams.safeParse(rule.params).success) {
+      ctx.addIssue({ code: "custom", message: "A text line needs one line of text, and optionally encoding (utf8 or utf16le), remove or whilePlaying" });
+    }
     if (rule.writer !== "hardware-defaults") return;
     if (typeof rule.path !== "string" || !hardwareDefaultsParams.safeParse(rule.params).success) {
       ctx.addIssue({ code: "custom", message: "Hardware defaults require one path, a JSON/INI/XML format, and valid hardware profiles" });
