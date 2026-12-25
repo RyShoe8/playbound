@@ -12,14 +12,17 @@ export async function GET(req: Request) {
 
   try {
     await dbConnect();
+    // The launcher needs our public Discord app id to show a game on the player's profile.
+    const clientId = process.env.DISCORD_CLIENT_ID || null;
     const connection = await DiscordConnection.findOne({ userId }).lean();
     
     if (!connection) {
-      return NextResponse.json({ linked: false });
+      return NextResponse.json({ linked: false, clientId });
     }
 
     return NextResponse.json({
       linked: true,
+      clientId,
       username: connection.username,
       globalName: connection.globalName,
       avatar: connection.avatar,
