@@ -109,6 +109,8 @@ class ManagedRooms(unittest.TestCase):
                 from unittest.mock import patch
                 if game=='tf2-classified':
                     (root/folder/'gameinfo.txt').write_text('original')
+                if game=='no-more-room-in-hell':
+                    (root/'steam_appid.txt').write_text('original')
                 with patch('os.getuid',return_value=40001),patch('subprocess.Popen') as display,patch.object(Path,'is_socket',return_value=True):
                     display.return_value.poll.return_value=None
                     cwd,args,env=room['launch'](game,last,c,root,work)
@@ -121,6 +123,10 @@ class ManagedRooms(unittest.TestCase):
                         self.assertIn('tf_bot_quota_mode fill\ntf_bot_quota 16',(cwd/folder/'cfg/playbound-private.cfg').read_text())
                     if game=='fistful-of-frags':
                         self.assertIn('fof_sv_bot_dynamicjoin 1\nfof_sv_bot_slotpct 0.5',(cwd/folder/'cfg/playbound-private.cfg').read_text())
+                    if game=='no-more-room-in-hell':
+                        self.assertFalse((cwd/'steam_appid.txt').is_symlink())
+                        self.assertEqual((cwd/'steam_appid.txt').read_text(),'224260')
+                        self.assertEqual((root/'steam_appid.txt').read_text(),'original')
                     self.assertIn('sv_lan 0',(cwd/folder/'cfg/playbound-private.cfg').read_text())
                     self.assertFalse((root/folder/'cfg/playbound-private.cfg').exists())
                     self.assertIn(str(last+1000),args)

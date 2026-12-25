@@ -37,6 +37,29 @@ class UnturnedPrivateSettings(unittest.TestCase):
         self.assertIn('PvE\n', file.read_text())
         self.assertNotIn('PvP\n', file.read_text())
 
+    def test_map_files_are_only_small_data_files_of_the_chosen_map(self):
+        import os
+        for folder in module.MAP_FOLDERS:
+            (self.root/'Maps/PEI'/folder).mkdir(parents=True)
+            (self.root/'Maps/PEI'/folder/'Flags_Data.dat').write_bytes(folder.encode())
+        (self.root/'Maps/PEI/Terrain/Heightmap.png').write_bytes(b'large')
+        assets = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY)
+        self.addCleanup(os.close, assets)
+        files = module.map_files(assets, 'PEI')
+        try:
+            self.assertEqual([path for _, path in files],
+                             ['/game-data/Maps/PEI/'+folder+'/Flags_Data.dat' for folder in module.MAP_FOLDERS])
+            self.assertEqual([os.read(descriptor, 64).decode() for descriptor, _ in files], list(module.MAP_FOLDERS))
+        finally:
+            for descriptor, _ in files:
+                os.close(descriptor)
+        with self.assertRaises(ValueError): module.map_files(assets, '../PEI')
+        with self.assertRaises(FileNotFoundError): module.map_files(assets, 'Russia')
+        (self.root/'Maps/PEI/Level/Objects.dat').symlink_to('/etc/passwd')
+        opened = len(os.listdir('/proc/self/fd'))
+        with self.assertRaises(OSError): module.map_files(assets, 'PEI')
+        self.assertEqual(len(os.listdir('/proc/self/fd')), opened)
+
     def test_bad_or_linked_tokens_do_not_change_config(self):
         module.prepare(self.root, self.value, 27075)
         file = self.root/'Server/Commands.dat'
