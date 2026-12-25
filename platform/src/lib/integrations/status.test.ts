@@ -343,6 +343,23 @@ it("flags the Cosmic Platformer test row for deletion without passing its placeh
   expect(report.systems.install).toMatchObject({ status: "failed", detail: expect.stringContaining("Review for deletion") });
 });
 
+it("documents Sport Animals gameplay without advertising a native or automatic controller layout", () => {
+  const original = game({ slug: "sport-animals", controls: {
+    schemes: [], unlistedControllerSource: "https://store.steampowered.com/app/3950190/",
+  } });
+  const guided = withInputGuide(original);
+  const controls = computeGameIntegrations({ game: guided, editions: [], modCount: 0 }, none).systems.controls;
+  expect(controls.status).toBe("live");
+  expect(controls.detail).toContain("manual remapping");
+  expect(guided.hasControllerSupport).toBeUndefined();
+  expect(guided.controls?.schemes.map(s => s.scheme)).toEqual(["keyboard"]);
+  expect(guided.controls?.schemes[0].bindings.map(b => b.input)).toEqual([
+    "W / A / S / D", "Mouse", "Left mouse button", "Left Shift", "Space", "E", "Tab", "Esc", "R",
+  ]);
+  expect(guided.controls?.manualLayout).toContainEqual({ input: "LT", action: "Dash (Left Shift)" });
+  expect(withInputGuide(guided)).toBe(guided);
+});
+
 it("counts Gangsters through its matching GOG task and keeps its mouse layout manual", () => {
   const original = game({
     slug: "gangsters-organized-crime",

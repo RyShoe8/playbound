@@ -146,6 +146,24 @@ function desktopGuide(label: string, sourceUrl: string, notes: string,
 
 export const inputGuides: Readonly<Record<string, Guide>> = {
   ...pcPadGuides,
+  // Steam build 26778537, sharedassets0.assets, Default Input > Player.
+  // The separate Unity sample actions are not the game's bindings.
+  "sport-animals": desktopGuide(
+    "Sport Animals · Windows default controls (Steam build 26778537)",
+    "https://store.steampowered.com/app/3950190/Sport_Animals/",
+    "Try a dash, jump and throw in practice before joining a lobby. For an optional Steam Input layout, map the left stick to WASD and the right stick to the mouse.",
+    [
+      ["W / A / S / D", "Move forward, left, back or right", "Left stick"],
+      ["Mouse", "Look around and aim", "Right stick"],
+      ["Left mouse button", "Throw the ball", "RT"],
+      ["Left Shift", "Dash", "LT"],
+      ["Space", "Jump", "A"],
+      ["E", "Emote", "Y"],
+      ["Tab", "Scoreboard", "View"],
+      ["Esc", "Pause", "Menu"],
+      ["R", "Reset", "D-pad down"],
+    ],
+  ),
   "gangsters-organized-crime": desktopGuide(
     "Gangsters instruction manual · Using the mouse",
     "https://www.scribd.com/document/211002430/Gangsters-Instuction-Manual",
