@@ -1,6 +1,7 @@
 // IDs from product_id on the corresponding GOG product pages. A purchase
 // or a library import alone never establishes a playing session.
 const games = new Map<string, [string, string]>([
+  ["gangsters-organized-crime", ["gangsters_organized_crime", "1207659108"]],
   ["x-com-ufo-defense", ["xcom_ufo_defense", "1445250340"]],
   ["simcity-2000", ["simcity_2000_special_edition", "1207658969"]],
   ["ninja-masters-haoh-ninpo-cho", ["ninja_mastershaoh_ninpo_cho", "1400947825"]],

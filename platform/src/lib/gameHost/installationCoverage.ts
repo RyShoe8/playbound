@@ -1,5 +1,5 @@
 import { DEDICATED_ONLY_GAMES, HOSTABLE_GAMES, HOSTABLE_SLUG_ALIASES } from "./catalog";
-import { pendingEditions } from "../dedicatedHosting/pendingGames";
+import { pendingEditions, pendingRuntimeEditions as runtimeEditions } from "../dedicatedHosting/pendingGames";
 import { INSTALLATION_UPDATE_KEYS } from "./installationKeys";
 import type { InstallationCoverageRow, InstallationUpdateSnapshot } from "./installationTypes";
 
@@ -33,6 +33,10 @@ const EDITIONS: InstallationCoverageRow[] = [
 // Catalog entries that need a distinct hosting runtime. Keep these visible
 // to operators even on nodes which have no corresponding update handler.
 const awaitingRuntime: InstallationCoverageRow[] = [
+  { id: "star-wars-dark-forces-remaster:co-op-edition", name: "Star Wars: Dark Forces Remaster · Co-op Edition", category: "review",
+    reason: pendingEditions.get("star-wars-dark-forces-remaster:co-op-edition")! },
+  { id: "arma-3:cold-war-rearmed-iii", name: "Arma 3 · Cold War Rearmed III", category: "review",
+    reason: pendingEditions.get("arma-3:cold-war-rearmed-iii")! },
   { id: "minecraft:java", name: "Minecraft · Java Edition", category: "review",
     reason: "Java 26.4 passed private staging startup, status and world restore with Java 25. Daily discovery monitors Mojang stable releases. Two simultaneous staging rooms used distinct UIDs and ports and independently restored and reopened their own worlds. Two concurrent managed rooms retained their processes and status queries across an agent restart and stopped with a world save. Customer enrollment is pending. New JARs need compatibility review before promotion." },
   { id: "minecraft:bedrock", name: "Minecraft · Bedrock Edition", category: "review",
@@ -45,7 +49,6 @@ const awaitingRuntime: InstallationCoverageRow[] = [
     reason: "The official Windows server depot installed and validated in private staging. The private Wine runtime reached its running state and answered a Steam query with the configured four slots. The Windows console shutdown saved world0.ksd and exited cleanly twice. The restored world matched its backup and answered a new query. Customer isolation and a matching client join still need verification." },
 ];
 
-const runtimeEditions: Record<string, string> = { "grand-theft-auto-v-legacy:fivem": "grand-theft-auto-v:fivem", "minecraft-java": "minecraft:java", "minecraft-bedrock": "minecraft:bedrock" };
 const normalize = (slug: string) => Object.hasOwn(runtimeEditions, slug) ? runtimeEditions[slug] : Object.hasOwn(HOSTABLE_SLUG_ALIASES, slug) ? HOSTABLE_SLUG_ALIASES[slug] : slug === "deus-ex" ? "deus-ex-goty-edition" : slug === "open-fortress" ? "team-fortress-2" : slug;
 const title = (slug: string) => slug === "aneurism-iv" ? "ANEURISM IV" : slug.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 

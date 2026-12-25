@@ -11,16 +11,20 @@ export const worldRooms = Object.freeze({
   "enshrouded": {"port":33130,"end":33144,"stride":2,"cap":8,"engine":"enshrouded_server.exe","home":"enshrouded-servers","memoryMiB":8192},
 });
 
+// Shared by the agent and admin preflight. Keep 1 GiB free for host services.
+export function worldMinimumMiB(game) {
+  return Object.hasOwn(worldRooms, game) ? worldRooms[game].memoryMiB + 1024 : 0;
+}
+
 export function worldMemoryError(game, rooms, reserved, meminfo = () => readFileSync("/proc/meminfo","utf8")) {
   if (!Object.hasOwn(worldRooms,game)) return null;
   let available;
   try { available = Number(/^MemAvailable:\s+(\d+) kB/m.exec(meminfo())?.[1]) / 1024; }
   catch { return "Unable to verify available world memory"; }
-  const required = worldRooms[game].memoryMiB;
-  // Reserve a full envelope for rooms still loading. Keep 1 GiB free for host services.
+  // Reserve a full envelope for rooms still loading.
   for (const room of rooms) {
     if (Object.hasOwn(worldRooms,room.gameSlug)) reserved += worldRooms[room.gameSlug].memoryMiB;
   }
-  if (!(available >= required + reserved + 1024)) return "Insufficient available memory for this world on this host";
+  if (!(available >= worldMinimumMiB(game) + reserved)) return "Insufficient available memory for this world on this host";
   return null;
 }

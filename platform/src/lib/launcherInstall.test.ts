@@ -19,6 +19,7 @@ describe("GOG catalog routes", () => {
     ["x-com-ufo-defense", "xcom_ufo_defense", "1445250340", true],
     ["ninja-masters-haoh-ninpo-cho", "ninja_mastershaoh_ninpo_cho", "1400947825", false],
     ["shock-troopers", "shock_troopers", "1633815479", false],
+    ["gangsters-organized-crime", "gangsters_organized_crime", "1207659108", false],
   ] as const)("selects the primary task only for the matching product %s", (slug, page, product, dos) => {
     const url = "https://www.gog.com/en/game/" + page;
     const read = (fixes?: { gogDosBox?: boolean } | null, destination = url) => toLauncherCatalogEntry({

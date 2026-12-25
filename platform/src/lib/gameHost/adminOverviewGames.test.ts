@@ -1,5 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { dedicatedOverviewSlugs, overviewRecipeStatus } from "./adminOverviewGames";
+import { dedicatedOverviewSlugs, overviewRecipeStatus, pendingOverviewEditions, startupCapacityBlock } from "./adminOverviewGames";
+
+it("explains an undersized host without guessing when metrics are missing", () => {
+  const MiB = 2 ** 20;
+  expect(startupCapacityBlock("ark-survival-ascended", 11960 * MiB)).toContain("13312 MiB");
+  expect(startupCapacityBlock("ark-survival-ascended", 13312 * MiB)).toBeNull();
+  expect(startupCapacityBlock("ark-survival-ascended")).toBeNull();
+  expect(startupCapacityBlock("ark-survival-evolved", 11960 * MiB)).toBeNull();
+  expect(startupCapacityBlock("openra", 4096 * MiB)).toBeNull();
+});
+
+it("lists only the pending editions with a catalog parent and no separate VPS entry", () => {
+  const rows = pendingOverviewEditions([
+    { gameSlug: "star-wars-dark-forces-remaster", slug: "co-op-edition", name: "Co-op Edition" },
+    { gameSlug: "arma-3", slug: "cold-war-rearmed-iii", name: "CWR III" },
+    { gameSlug: "arma-3", slug: "other", name: "Other" },
+    { gameSlug: "minecraft", slug: "java", name: "Java" },
+    { gameSlug: "grand-theft-auto-v", slug: "fivem", name: "FiveM" },
+  ], new Map([["arma-3", "Arma 3"], ["star-wars-dark-forces-remaster", "Dark Forces"], ["minecraft", "Minecraft"]]),
+  ["arma-3", "minecraft-java"]);
+  expect([...rows]).toEqual([
+    ["star-wars-dark-forces-remaster:co-op-edition", "Dark Forces · Co-op Edition"],
+    ["arma-3:cold-war-rearmed-iii", "Arma 3 · CWR III"],
+  ]);
+});
 
 describe("admin recipe availability", () => {
   it("recognizes agent-only staging, including a recipe missing its executable", () => {

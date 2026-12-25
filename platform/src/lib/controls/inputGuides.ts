@@ -146,6 +146,16 @@ function desktopGuide(label: string, sourceUrl: string, notes: string,
 
 export const inputGuides: Readonly<Record<string, Guide>> = {
   ...pcPadGuides,
+  "gangsters-organized-crime": desktopGuide(
+    "Gangsters instruction manual · Using the mouse",
+    "https://www.scribd.com/document/211002430/Gangsters-Instuction-Manual",
+    "For the original PC game, set the right stick to mouse movement. Hold RT while you draw a box around city blocks. Hold LT instead to pan across town. Click the question mark, then a control, for help. OpenGangsters has its own menus.",
+    [
+      ["Move mouse", "Point at a block or menu item", "Right stick"],
+      ["Left mouse button", "Select, or hold and drag to mark an area", "RT"],
+      ["Right mouse button", "Hold and move the pointer to scroll the map", "LT"],
+    ],
+  ),
   feudlock: {
     mode: "keyboard",
     notes: "Press the period key to find an idle villager. Tap H to return to your Town Center.",

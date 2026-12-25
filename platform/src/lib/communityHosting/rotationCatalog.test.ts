@@ -7,16 +7,17 @@ const edition = (gameSlug: string, slug: string) => ({gameSlug, slug, status: "a
 afterEach(() => setCatalogIntegrations([]));
 
 it("excludes pending rooms even with saved profiles, a dedicated tag and a ready parent", () => {
-  const keys = ["arma-3:cold-war-rearmed-iii", "minecraft:java", "minecraft:bedrock", "grand-theft-auto-v:fivem"];
-  const games = ["arma-3", "minecraft", "grand-theft-auto-v", "dayz"].map(game);
+  const keys = ["arma-3:cold-war-rearmed-iii", "minecraft:java", "minecraft:bedrock", "grand-theft-auto-v:fivem",
+    "star-wars-dark-forces-remaster:co-op-edition"];
+  const games = ["arma-3", "minecraft", "grand-theft-auto-v", "dayz", "star-wars-dark-forces-remaster"].map(game);
   const editions = keys.map(key => {
     const [slug, id] = key.split(":");
     return { ...edition(slug, id), features: ["Dedicated Servers"] };
   });
   const rows = rotationCatalog(games, editions, [], keys.map(key => ({ key, gameSlug: key.split(":")[0] })), new Set([
-    "arma-3", "minecraft-java", "minecraft-bedrock", "grand-theft-auto-v", "dayz"
+    "arma-3", "minecraft-java", "minecraft-bedrock", "grand-theft-auto-v", "dayz", "star-wars-dark-forces-remaster"
   ]));
-  for (const key of [...keys, "dayz:base", "grand-theft-auto-v:base", "minecraft:base"]) {
+  for (const key of [...keys, "dayz:base", "grand-theft-auto-v:base", "minecraft:base", "star-wars-dark-forces-remaster:base"]) {
     expect(rows.has(key), key).toBe(false);
   }
 });

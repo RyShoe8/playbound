@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdminViewSession } from "@/lib/requireAdmin";
 import { DEDICATED_ONLY_GAMES, HOSTABLE_GAMES, HOSTABLE_SLUG_ALIASES } from "@/lib/gameHost/catalog";
 import {inspectRecipe} from "@/lib/gameHost/readiness";
-import { dedicatedOverviewSlugs, overviewRecipeStatus } from "@/lib/gameHost/adminOverviewGames";
+import { dedicatedOverviewSlugs, overviewRecipeStatus, pendingOverviewEditions, startupCapacityBlock } from "@/lib/gameHost/adminOverviewGames";
 import {
   fetchGameHostHealth,
   fetchGameHostMetrics,
@@ -102,12 +102,18 @@ export async function GET() {
   const versionBySlug = Object.fromEntries(versionRows.map((v) => [v.slug, v]));
   // The database's Dedicated Servers taxonomy includes games awaiting a VPS
   // recipe or installed files. They must remain visible for operator testing.
-  const [catalogGames, fiveM] = await Promise.all([
+  const [catalogGames, editions] = await Promise.all([
     CatalogGame.find({ $or: [
       { features: "Dedicated Servers" },
       { slug: { $in: PENDING_DEDICATED_GAMES.map(g => g.gameSlug) } },
     ] }).select({ slug: 1, title: 1 }).lean(),
-    Edition.exists({ gameSlug: "grand-theft-auto-v", slug: "fivem", status: "active", suppressesSeed: { $ne: true } }),
+    pendingEditions.size ? Edition.find({
+      $or: Array.from(pendingEditions.keys(), key => {
+        const [gameSlug, slug] = key.split(":");
+        return { gameSlug, slug };
+      }),
+      status: "active", suppressesSeed: { $ne: true },
+    }).select("gameSlug slug name").lean() : [],
   ]);
   const gameSlugs = dedicatedOverviewSlugs(
     Object.keys({ ...HOSTABLE_GAMES, ...DEDICATED_ONLY_GAMES }),
@@ -117,11 +123,11 @@ export async function GET() {
   ).filter((slug) => !isNonDedicatedCatalogGame(slug));
   // Admin inventory includes draft/testing/watchlist titles. Public catalog
   // visibility must not decide whether an operator can test a VPS recipe.
-  const catalogTitles = await CatalogGame.find({ slug: { $in: gameSlugs } })
+  const catalogTitles = await CatalogGame.find({ slug: { $in: [...gameSlugs, ...editions.map(ed => ed.gameSlug)] } })
     .select({ slug: 1, title: 1 }).lean();
   const titleBySlug = new Map(catalogTitles.map((game) => [game.slug, game.title]));
-  // GTA Online has no dedicated recipe. Keep the FiveM review edition-specific.
-  if (fiveM && !gameSlugs.includes("grand-theft-auto-v:fivem")) gameSlugs.push("grand-theft-auto-v:fivem");
+  const editionTitles = pendingOverviewEditions(editions, titleBySlug, gameSlugs);
+  for (const key of editionTitles.keys()) if (!gameSlugs.includes(key)) gameSlugs.push(key);
   const games = gameSlugs.filter((slug) => !isNonDedicatedCatalogGame(slug, titleBySlug.get(slug))).map((slug) => {
     const game = HOSTABLE_GAMES[slug] ?? DEDICATED_ONLY_GAMES[slug];
     const agentAlias = Object.keys(HOSTABLE_SLUG_ALIASES).find((alias) => HOSTABLE_SLUG_ALIASES[alias] === slug && gameStatus[alias]);
@@ -134,7 +140,8 @@ export async function GET() {
     return {
       slug,
       requirement: pendingEditions.get(slug) ?? pendingGameRequirement(slug),
-      title: slug === "grand-theft-auto-v:fivem" ? "Grand Theft Auto V · FiveM" : DEDICATED_ONLY_GAMES[slug]?.title ?? titleBySlug.get(slug) ?? game?.title ?? slug.replace(/-/g, " "),
+      capacityBlock: startupCapacityBlock(slug, metrics?.memory?.totalBytes),
+      title: editionTitles.get(slug) ?? DEDICATED_ONLY_GAMES[slug]?.title ?? titleBySlug.get(slug) ?? game?.title ?? slug.replace(/-/g, " "),
       ...availability,
       defaultPort: game?.defaultPort ?? null,
       protocol: game?.protocol ?? null,

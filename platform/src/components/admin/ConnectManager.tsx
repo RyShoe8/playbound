@@ -101,6 +101,7 @@ type OverviewData = {
     title: string;
     hasRecipe: boolean;
     requirement?: string | null;
+    capacityBlock?: string | null;
     archived: boolean;
     installed: boolean;
     ready: boolean;
@@ -394,7 +395,7 @@ export function ConnectManager({ view = "game-servers", games = false, occupancy
     switch (filter) {
       case "ready": return game.ready;
       case "missing": return !game.ready;
-      case "blocked": return Boolean(startupBlock(test));
+      case "blocked": return Boolean(game.capacityBlock || startupBlock(test));
       case "failed": return test?.ok === false && !startupBlock(test);
       default: return true;
     }
@@ -756,9 +757,10 @@ export function ConnectManager({ view = "game-servers", games = false, occupancy
                     <div className="min-w-0 flex-1">
                       <p className="break-words text-sm font-medium">{game.title}</p>
                       <p className="text-xs text-muted-foreground">
-                        {!game.hasRecipe ? "Recipe needed" : game.archived ? "Available from Rogly" : game.ready ? "Ready for a start test" : game.installed ? "Binary only" : "Files missing"}
+                        {!game.hasRecipe ? "Recipe needed" : game.archived ? "Available from Rogly" : game.ready ? "Files ready" : game.installed ? "Binary only" : "Files missing"}
                       </p>
                       {game.requirement && <p className="text-xs text-muted-foreground">{game.requirement}</p>}
+                      {game.capacityBlock && <p className="text-xs text-amber-400">{game.capacityBlock}</p>}
                       {lastTest === game.slug && testStatus && <p role="status" className="text-sm break-words">{testStatus}</p>}
                       {lastTest !== game.slug && spawnEntry && <p className="text-xs">{spawnEntry.ok ? "Test passed" : startupBlock(spawnEntry) || spawnEntry.error || "Test failed"}</p>}
                       {spawnEntry?.ok && Number.isFinite(spawnEntry.resources?.rssBytes) && (spawnEntry.resources?.rssBytes ?? 0) > 0 &&
@@ -785,13 +787,13 @@ export function ConnectManager({ view = "game-servers", games = false, occupancy
                       type="button"
                       onClick={() => void runTestSpawn(game.slug)}
                       title={game.slug === "aneurism-iv" ? "Test through its persistent community server; this game uses a private Steam token" : undefined}
-                      disabled={ensureBusy || testBusy || testAllBusy || !game.hasRecipe || (!game.installed && !game.archived) || isTesting || game.slug === "aneurism-iv"}
+                      disabled={ensureBusy || testBusy || testAllBusy || !game.hasRecipe || (!game.installed && !game.archived) || isTesting || game.slug === "aneurism-iv" || Boolean(game.capacityBlock)}
                       className="shrink-0 rounded-md border border-border px-2 py-1 text-xs font-medium hover:bg-secondary disabled:opacity-50"
                     >
                       {isTesting ? (
                         <Loader2 className="size-3.5 animate-spin" />
                       ) : (
-                        game.slug === "aneurism-iv" ? "Community only" : !game.hasRecipe || (!game.installed && !game.archived) ? "Unavailable" : game.archived ? "Restore & test" : "Test"
+                        game.capacityBlock ? "Needs RAM" : game.slug === "aneurism-iv" ? "Community only" : !game.hasRecipe || (!game.installed && !game.archived) ? "Unavailable" : game.archived ? "Restore & test" : "Test"
                       )}
                     </button>
                   </div>

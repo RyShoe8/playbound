@@ -335,6 +335,22 @@ it("keeps provider-managed progress distinct from launcher backups and unreviewe
   }
 });
 
+it("counts Gangsters through its matching GOG task and keeps its mouse layout manual", () => {
+  const original = game({
+    slug: "gangsters-organized-crime",
+    launcherInstall: { enabled: true, kind: "external", url: "https://www.gog.com/en/game/gangsters_organized_crime", knownExePaths: ["Gangster.exe"] },
+    controls: { schemes: [{ scheme: "keyboard", supported: true, bindings: [{ action: "Select", input: "Click" }] }],
+      unlistedControllerSource: "https://www.gog.com/en/game/gangsters_organized_crime" },
+  });
+  const guided = withInputGuide(original);
+  const report = computeGameIntegrations({ game: guided, editions: [], modCount: 0 }, none).systems;
+  expect(report.playerCounter).toMatchObject({ status: "live", source: "Presence / GOG play task" });
+  expect(report.controls.status).toBe("live");
+  expect(guided.controls?.manualLayout?.map(b => b.input)).toEqual(["Right stick", "RT", "LT"]);
+  expect(guided.hasControllerSupport).not.toBe(true);
+  expect(guided.controls?.schemes).toEqual(original.controls?.schemes);
+});
+
 it("restricts the PlayBound-only count to trackable multiplayer installs", () => {
   const g = game({ features: ["Multiplayer"] });
   const counter = (over: Partial<Game>) => computeGameIntegrations({
