@@ -36,7 +36,6 @@ const edition = z.strictObject({
   developerSlug: page.developerSlug, developerName: page.developerName, credits: page.credits.optional(),
   longDescription: page.longDescription, whyWePickedIt: page.whyWePickedIt,
   bestFor: page.bestFor.optional(), notFor: page.notFor.optional(), faq: page.faq.optional(),
-  languages: page.languages.optional(), hardwareRequirements: page.hardwareRequirements,
   sortOrder: page.sortOrder.optional(),
 });
 // A mod joins a game that is already in the catalog.
