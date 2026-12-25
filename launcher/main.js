@@ -146,6 +146,7 @@ const daggerfallBaseFirst = require("./services/daggerfallBaseFirst");
 const gamepadBridge = require("./services/gamepadBridge");
 const { resolveControlsForGame, resolveQuitHint } = require("./services/gameControls");
 const { setOpenInside, CATALOG_LIVE_STATS_TTL_MS, CATALOG_TTL_MS, DEFAULT_API_BASE, DEFAULT_EDITION_SLUG, DEFAULT_GAMES_DIR, INSTALLED_SLUG_ALIASES, PROTOCOL, UPDATER_FEED_URL, apiFetch, assertDownloadUrl, assertOpenExternalUrl, catalogEntryFromEdition, cloudSaves, collectHardwareProfile, configureYoutubeEmbedIdentity, editionInstallDir, ensureGameInstallRecord, ensureUnixExecutable, exeOnDisk, expandWinPath, extract7z, extractDmg, extractLinkHandoff, extractPkg, extractZip, fetchCatalogLiveStats, fetchControlProfile, fetchLauncherEditions, findExecutable, findInstallerInDir, findNamedPortableExe, findYSoccerOnlineJar, gamesRoot, getApiBase, getAvailableDiskSpace, getRemoteDeviceId, getRemoteDeviceName, httpStatusFromInstallError, installErrorCode, installQueue, isAllowedApiBase, launcherApiHeaders, launcherJson, listEditionEntries, listFixedDriveRoots, liveStatsDisk, loadCachedCatalog, loadCachedCatalogFile, loadSettings, loadState, normalizeFsPath, normalizeProcessImageName, parseDeepLink, pathUnderRoot, playableExePath, probeServerLatency, takeRollbackDir, setCarryPlayerFiles, promoteStagingDir, pullCompatibilityPreference, pushCompatibilityPreference, pushDiscoveryPreference, registerCatalogEntryHosts, registerDownloadHostFromUrl, rememberLocatedRoot, repairUnixExtractedBinaries, reportInstall, resolveDownload, resolveEditionForInstall, resolveEventMedia, resolveMediaUrl, resolvePlayerPictures, resolveModDownload, runLibrarySync, safeOpenExternal, saveCatalogCache, saveData, saveLiveStatsDiskCache, saveSettings, saveState, sevenZipBinary, shouldSkipScanDir, shouldSyncHardwareProfile, steamAppIdForEntry, stripRegQuotes, syncGameInstallSummary, uninstallExeCache, unpackNestedArchives, unwrapSingleRootDirectory, verifyChecksumMd5, verifyChecksumSha256, writeJarLauncher } = require("./services/main/core");
+const { activityFor, createDiscordProfile } = require("./services/discordProfile");
 const { ensureSteamRunning, isDiscordUrl, parseDiscordInviteCode, steamAppIdFor, steamBaseDir } = require("./services/main/steam");
 const { epicStoreOpenUrl } = require("./services/epicLauncher");
 const { SOLARUS_REPAIR_SLUGS, elevationRemembered, findDirContainingFile, flattenWadFiles, flightGearAddonLaunchArgs, isAuriePatched, isBaseGameReady, isExecutableLocked, isFlightGearAircraftMod, listUninstallRegistryDump, looksLikeElevationRefusal, maybeRepairWolfensteinEtInstall, maybeRepairZeldaMudoraInstall, modUsesUserDataFolder, persistEditionExe, prepareClassicDosInstall, rememberElevation, removeEditionModPatch, resolveInsideGameDir, resolveModTargetDir, runAuriePatcher } = require("./services/main/gameFixes");
@@ -1788,6 +1789,7 @@ function buildSettingsPayload() {
     partyInviteTrayNotifications:
       settings.partyInviteTrayNotifications !== false,
     autoUpdates: settings.autoUpdates !== false,
+    discordProfile: settings.discordProfile !== false,
   };
 }
 
@@ -15187,6 +15189,7 @@ ipcMain.handle("save-settings", (_event, patch) => {
   }
   if (typeof patch.remotePlayHost === "boolean") settings.remotePlayHost=patch.remotePlayHost;
   if (typeof patch.autoUpdates === "boolean") settings.autoUpdates = patch.autoUpdates;
+  if (typeof patch.discordProfile === "boolean") settings.discordProfile = patch.discordProfile;
   if (patch.apiBase != null) {
     if (isAllowedApiBase(patch.apiBase)) {
       settings.apiBase = String(patch.apiBase).replace(/\/$/, "");
@@ -15210,6 +15213,7 @@ ipcMain.handle("save-settings", (_event, patch) => {
   }
   saveSettings(settings);
   if (deviceChange) void registerRemotePlayDevice();
+  if (typeof patch.discordProfile === "boolean") void updateDiscordProfile(discordGame.slug);
   if (Array.isArray(patch.matchableImports)) scheduleQuietLibrarySyncRetry();
   applyUpdaterChannel();
   return {
@@ -16178,6 +16182,14 @@ ipcMain.handle("get-discord-status", async () => {
   }
 });
 
+ipcMain.handle("set-discord-pings", async (_event, on) => {
+  try {
+    return await launcherJson("/api/account/discord", { method: "PATCH", body: { pings: on === true } });
+  } catch (err) {
+    return { error: err.message };
+  }
+});
+
 ipcMain.handle("link-discord", () => {
   void signInWindow.open("discord");
   return { ok: true };
@@ -16441,6 +16453,7 @@ ipcMain.handle("set-appear-offline", async (_event, appearOffline) => {
       body: JSON.stringify({ appearOffline: Boolean(appearOffline) }),
     });
     if (!res.ok) throw new Error("Failed to update visibility");
+    void updateDiscordProfile(discordGame.slug);
     return await res.json();
   } catch (err) {
     return { error: err.message };
@@ -16467,7 +16480,9 @@ ipcMain.handle("set-presence-visibility", async (_event, patch = {}) => {
       if (patch[key] !== undefined) body[key] = Boolean(patch[key]);
     }
     if (Object.keys(body).length === 0) return { error: "No fields to update" };
-    return await launcherJson("/api/presence/visibility", { method: "PATCH", body });
+    const saved = await launcherJson("/api/presence/visibility", { method: "PATCH", body });
+    void updateDiscordProfile(discordGame.slug);
+    return saved;
   } catch (err) {
     return { error: err.message };
   }
@@ -16584,10 +16599,46 @@ function schedulePresenceRetry() {
   }, 15_000);
 }
 
+/*
+ * The game on the player's Discord profile. It follows the same switches as
+ * their PlayBound activity, and shows nothing until those are known.
+ */
+const discordProfile = createDiscordProfile();
+const discordGame = { slug: null, startedAt: 0 };
+let discordClientId = null;
+let discordUpdate = 0;
+async function updateDiscordProfile(slug) {
+  const update = ++discordUpdate;
+  if (slug !== discordGame.slug) Object.assign(discordGame, { slug: slug || null, startedAt: Date.now() });
+  const settings = loadSettings();
+  const entry = slug ? catalogEntry(slug) : null;
+  const base = { siteUrl: getApiBase(), startedAt: discordGame.startedAt, party: null };
+  if (!settings.launcherToken || settings.discordProfile === false || !activityFor(entry, base) || !isDiscordInstalled()) {
+    return discordProfile.show(null);
+  }
+  try {
+    const [visibility, account, mine] = await Promise.all([
+      launcherJson("/api/presence/visibility"),
+      discordClientId ? null : launcherJson("/api/account/discord"),
+      launcherJson("/api/parties?discoverable=0").catch(() => null),
+    ]);
+    if (update !== discordUpdate) return false;
+    discordClientId = discordClientId || account?.clientId || null;
+    if (visibility.appearOffline || visibility.hideActivityFromFriends) return discordProfile.show(null);
+    const party = mine?.myParties?.find((row) => row.gameSlug === slug);
+    return discordProfile.show(activityFor(entry, {
+      ...base, party: party ? { id: party.id, size: party.members.length, max: party.maxSize } : null,
+    }), discordClientId);
+  } catch {
+    return update === discordUpdate && discordProfile.show(null);
+  }
+}
+
 async function beatLauncherPresence() {
   const settings = loadSettings();
   if (!settings.launcherToken) return;
   const playingSlug = (await presenceGame(activeLaunches)) || storePresence.current();
+  void updateDiscordProfile(playingSlug);
   const installingSlug = activeInstallTask?.slug || null;
   const body = {
     status: playingSlug ? "playing" : installingSlug ? "installing" : "online",
@@ -16610,6 +16661,8 @@ function startLauncherPresenceLoop(immediate = true) {
 }
 
 function stopLauncherPresenceLoop() {
+  discordUpdate++;
+  discordProfile.clear();
   presenceGeneration++;
   presenceChain = Promise.resolve();
   if (presenceTimer) {
@@ -16637,6 +16690,7 @@ ipcMain.handle("get-playing-game", () => playingGameSlug());
 ipcMain.handle("presence-heartbeat", async (_event, payload = {}) => {
   try {
     const playingSlug = (await presenceGame(activeLaunches)) || storePresence.current();
+    void updateDiscordProfile(playingSlug);
     const reported = payload.gameId && (catalogEntry(payload.gameId)?.gogPresenceId || clientTargets(payload.gameId, catalogEntry(payload.gameId)?.gameplayClients)) && payload.status === "playing"
       ? { ...payload, gameId: playingSlug, status: playingSlug ? "playing" : "online" } : payload;
     const body = {

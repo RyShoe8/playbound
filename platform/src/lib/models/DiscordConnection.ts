@@ -9,6 +9,11 @@ const DiscordConnectionSchema = new Schema({
   accessToken: { type: String, required: true },
   refreshToken: { type: String, required: true },
   expiresAt: { type: Date, required: true },
+  /** Direct messages from the bot. Off until the person turns them on. */
+  pings: { type: Boolean, default: false, index: true },
+  pingsSince: { type: Date, default: null },
+  /** Set by the bot when Discord refuses its messages to this person. */
+  pingsBlockedAt: { type: Date, default: null },
   linkedAt: { type: Date, default: Date.now },
 });
 

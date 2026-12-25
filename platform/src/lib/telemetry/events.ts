@@ -178,7 +178,7 @@ export type TelemetryEventMap = {
   exe_located: { gameSlug?: string } & Extra;
   exe_locate_failed: { gameSlug?: string } & Extra;
   party_created: { partyId?: string; gameSlug?: string; visibility?: string } & Extra;
-  party_joined: { partyId?: string; gameSlug?: string } & Extra;
+  party_joined: { partyId?: string; gameSlug?: string; via?: string } & Extra;
   party_left: { partyId?: string; gameSlug?: string; ended?: boolean } & Extra;
   party_ended: { partyId?: string; gameSlug?: string; reason?: string } & Extra;
   party_member_dropped_offline: { partyId?: string; gameSlug?: string; reason?: string } & Extra;

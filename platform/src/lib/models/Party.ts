@@ -256,6 +256,8 @@ const PartySchema = new Schema(
     passwordSalt: { type: String, default: null },
     passwordHash: { type: String, default: null },
     voiceEnabled: { type: Boolean, default: true },
+    /** Opened from /play in another Discord server. Public by link, but kept out of #find-players. */
+    unlistedOnDiscord: { type: Boolean, default: undefined },
 
     maxSize: {
       type: Number,
@@ -477,6 +479,7 @@ export type PartyDoc = {
   passwordSalt?: string | null;
   passwordHash?: string | null;
   voiceEnabled?: boolean;
+  unlistedOnDiscord?: boolean;
   maxSize: number;
   /** "self" | "dedicated" | "public"; null means the game's default for parties predating host modes. */
   hostMode?: "self" | "dedicated" | "public" | null;

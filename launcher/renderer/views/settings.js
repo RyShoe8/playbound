@@ -141,9 +141,24 @@ function mountHub(container, requested) {
 
 
 /** Help › Discord: connect the account used for party voice, or join the server. */
-function mountDiscord(card) {
+function mountDiscord(card, settings) {
   const link = card.querySelector("#set-btn-discord-link");
   const status = card.querySelector("#set-discord-status");
+  const pingsRow = card.querySelector("#set-discord-pings-row");
+  const pings = card.querySelector("#set-discord-pings");
+  const pingsStatus = card.querySelector("#set-discord-pings-status");
+  const profile = card.querySelector("#set-discord-profile");
+  profile.checked = settings.discordProfile !== false;
+  profile.onchange = () => void window.playbound.saveSettings({ discordProfile: profile.checked });
+  pings.onchange = async () => {
+    const on = pings.checked;
+    pings.disabled = true;
+    pingsStatus.textContent = on ? "Sending you a first message…" : "";
+    const saved = await window.playbound.setDiscordPings(on);
+    pings.disabled = false;
+    if (saved?.error) pings.checked = !on;
+    pingsStatus.textContent = saved?.error || (on ? "Check Discord for a message from PlayBound." : "");
+  };
   card.querySelector("#set-btn-discord-join").onclick = () => window.playbound.openDiscordInvite(DISCORD_INVITE);
   async function fill() {
     if (!state.accountState.connected) {
@@ -153,6 +168,9 @@ function mountDiscord(card) {
     }
     const discord = await window.playbound.getDiscordStatus();
     if (!card.isConnected) return;
+    pingsRow.style.display = discord?.linked ? "flex" : "none";
+    pings.checked = Boolean(discord?.pings);
+    if (discord?.pingsBlocked) pingsStatus.textContent = "Discord stopped letting us message you. Join our server, then turn this off and on again.";
     if (discord?.linked) {
       status.textContent = `Connected as ${discord.globalName || discord.username || "your Discord account"}.`;
       link.lastChild.textContent = "Switch account";
@@ -325,6 +343,16 @@ async function renderSettingsView(requested) {
         <button type="button" class="btn-primary btn-sm" id="set-btn-discord-link">${navIconSvg("discord")}Connect Discord</button>
         <button type="button" class="btn-secondary btn-sm" id="set-btn-discord-join">Join our server</button>
       </div>
+      <label style="display: none; align-items: center; gap: 8px; margin-top: 12px; cursor: pointer;" id="set-discord-pings-row">
+        <input type="checkbox" id="set-discord-pings" />
+        <span style="font-size: 13px; color: var(--text);">Message me on Discord when a teammate or opponent arrives, someone invites you to play, or your event is about to start</span>
+      </label>
+      <p class="settings-hint" id="set-discord-pings-status" role="status"></p>
+      <label style="display: flex; align-items: center; gap: 8px; margin-top: 12px; cursor: pointer;">
+        <input type="checkbox" id="set-discord-profile" />
+        <span style="font-size: 13px; color: var(--text);">Show the game I'm playing on my Discord profile</span>
+      </label>
+      <p class="settings-hint">Needs the Discord app open on this computer. Appear offline and Hide what I'm playing also hide it there.</p>
     </div>
 
     <div class="settings-group" data-preference="help">
@@ -501,7 +529,7 @@ async function renderSettingsView(requested) {
   }
 
   mountBundledSoftware(container.querySelector("#set-software"));
-  mountDiscord(container.querySelector("#set-discord"));
+  mountDiscord(container.querySelector("#set-discord"), settings);
 
   document.getElementById("set-btn-check-update")?.addEventListener("click", async () => {
     const checkBtn = document.getElementById("set-btn-check-update");

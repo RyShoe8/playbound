@@ -15,7 +15,7 @@ export async function POST(req: Request, ctx: RouteContext) {
     const { id } = await ctx.params;
     const body = await req.json().catch(() => ({}));
     const password = typeof body?.password === "string" ? body.password : undefined;
-    const result = await joinParty(id, userId, password);
+    const result = await joinParty(id, userId, password, body?.via === "discord" ? "discord" : undefined);
     if ("error" in result) {
       return NextResponse.json({ error: result.error }, { status: result.status });
     }

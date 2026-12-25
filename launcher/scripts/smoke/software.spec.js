@@ -53,6 +53,23 @@ test('This PC lists bundled software and Help connects Discord', async ({}, test
     await expect(settings.getByText('Not connected yet.')).toBeVisible();
     await expect(settings.getByRole('button', { name: 'Connect Discord' })).toBeEnabled();
     await expect(settings.getByRole('button', { name: 'Join our server' })).toBeVisible();
+    const pings = settings.getByLabel(/Message me on Discord/);
+    const profile = settings.getByLabel(/on my Discord profile/);
+    await expect(pings).toBeHidden();
+    await expect(profile).toBeChecked();
+    await profile.uncheck();
+    await expect.poll(async () => (await page.evaluate(() => window.playbound.getSettings())).discordProfile).toBe(false);
+    await settings.getByRole('button', { name: 'Connect Discord' }).click();
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(settings.getByText('Connected as smoke.')).toBeVisible();
+    await expect(pings).not.toBeChecked();
+    // click, not check: the first try is refused and the box goes back.
+    await pings.click();
+    await expect(settings.getByText('Join the PlayBound Discord first.')).toBeVisible();
+    await expect(pings).not.toBeChecked();
+    await pings.click();
+    await expect(settings.getByText('Check Discord for a message from PlayBound.')).toBeVisible();
+    await expect(pings).toBeChecked();
     await page.screenshot(picture(testInfo.outputPath('help.png')));
   } finally {
     if (app) await app.close();

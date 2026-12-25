@@ -256,6 +256,7 @@ contextBridge.exposeInMainWorld("playbound", {
   setLfg: (enabled, gameSlug) => ipcRenderer.invoke("set-lfg", enabled, gameSlug || null),
   getDiscordStatus: () => ipcRenderer.invoke("get-discord-status"),
   linkDiscord: () => ipcRenderer.invoke("link-discord"),
+  setDiscordPings: (on) => ipcRenderer.invoke("set-discord-pings", on === true),
   // Catalog / servers / mods
   getCatalog: (opts) => ipcRenderer.invoke("get-catalog", opts || {}),
   getHomeFeed: () => ipcRenderer.invoke("get-home-feed"),
