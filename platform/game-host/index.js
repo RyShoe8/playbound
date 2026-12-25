@@ -59,6 +59,7 @@ import { resolveModdbPackage } from "./moddbResolve.js";
 import { createManagedConsoleInput, hasManagedConsole, consoleIdentity, writeManagedConsole, createManagedRegistry, createManagedJobs, createPartyRegistry, isSameProcess, processIdentity, processGroupMembers, rehydrateManagedRoom, recoveredManagedRoomExited, missingManagedRuntimeReason } from "./managedRegistry.js";
 import { processMetrics } from "./processMetrics.js";
 import { createPortReservations, isLinuxPortBound, startupReadyTimeout } from "./portReadiness.js";
+import { closeIdleRooms } from "./idleRooms.js";
 import { LOCAL_QUERY_GAMES, queryRoomOccupancy } from "./playerQueries.js";
 import { spawnRimworld, sendRimworldCommand, queryRimworldBrowser } from "./rimworldControl.js";
 import { validAnivEnvelope, spawnAniv, waitForAniv, anivStatus, queryAnivLogs, retainAnivLogs } from "./anivControl.js";
@@ -2454,16 +2455,15 @@ const server = http.createServer(async (req, res) => {
 });
 
 setInterval(() => {
-  const now = Date.now();
   reapExitedManagedRooms();
-  for (const room of rooms.values()) {
-    if (room.communityServerId) continue; // fleet scheduler owns managed idle policy
-    const lastActive = room.lastActivityAt || room.createdAt;
-    if (now - lastActive > IDLE_MS) {
+  void closeIdleRooms(rooms, {
+    limitMs: IDLE_MS,
+    count: queryRoomOccupancy,
+    stop: room => {
       console.log(`idle-stop ${room.roomId} ${room.gameSlug}:${room.port}`);
       stopRoom(room);
-    }
-  }
+    },
+  }).catch(error => console.error("idle check failed", error));
 }, 60_000).unref();
 
 let retainingLogs = false;

@@ -223,7 +223,7 @@ cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/forgeControl.js" "$AGENT_SRC/forgeRuntim
   "$AGENT_SRC/goldenEyeRuntime.js" \
   "$AGENT_SRC/sofRuntime.js" \
   "$AGENT_SRC/firestormRuntime.js" \
-  "$AGENT_SRC/mwllRuntime.js" "$AGENT_SRC/mwllRoom.py" \
+  "$AGENT_SRC/idleRooms.js" "$AGENT_SRC/mwllRuntime.js" "$AGENT_SRC/mwllRoom.py" \
   "$AGENT_SRC/hxUpdates.js" \
   "$AGENT_SRC/hxArchive.py" \
   "$AGENT_SRC/etLegacyInstall.js" "$AGENT_SRC/metrics.js" "$AGENT_SRC/spawnTests.js" \
