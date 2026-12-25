@@ -1,5 +1,6 @@
 import { hasOperation } from "./campaignOperations";
 import { campaignHonors } from "./campaignHonors";
+import {routeFor} from "./campaignRoutes";
 import {sharedObjective} from "./campaignFormats";
 import {botName,missionBriefing,closingDispatch} from "./missionBriefing";
 import {campaignTemplate} from "./campaignTemplates";
@@ -16,7 +17,7 @@ const evidence = z.object({
   objective:z.object({name:key,before:metric.optional(),after:metric.optional(),target:metric.optional(),met:z.boolean()}).optional(),
   tickets:z.array(z.object({team:key,remaining:metric})).length(2).optional(),
   players:z.array(z.object({
-    id:key,team:key,extracted:z.boolean().optional(),position:z.number().int().min(1).max(128).optional(),kills:metric.optional(),losses:metric.optional(),score:metric.optional(),
+    id:key,team:key,campaignStats:z.tuple([metric,metric,metric]).optional(),extracted:z.boolean().optional(),position:z.number().int().min(1).max(128).optional(),kills:metric.optional(),losses:metric.optional(),score:metric.optional(),
     assists:metric.optional(), bot:z.boolean().optional(), outcome:z.enum(["Won","Lost"]).optional(),decisionSeconds:z.number().int().min(0).max(86400).optional()
   })).min(1).max(128)
 });
@@ -48,7 +49,7 @@ export function planCampaign(input:unknown,reader?:ResultReader):Campaign {
   campaignTemplate(c.gameSlug,c.editionSlug,c.template);
   const sides=new Set(c.players.map(p=>p.team)).size;
   if (hasOperation(c.gameSlug) && c.players.some(p=>p.bot)) throw Error("Reserve human campaign seats only");
-  if(new Set(c.players.map(p=>p.id)).size!==c.players.length || (sharedObjective(c.gameSlug)?sides!==1:sides<2))
+  if(new Set(c.players.map(p=>p.id)).size!==c.players.length || ((!!routeFor(c.template.key)||sharedObjective(c.gameSlug))?sides!==1:sides<2))
     throw Error("Assign each player once and check the team count for this campaign");
   if (c.gameSlug==="project-reality-bf2" && (sides!==2 || c.players.length>100) ||
       c.gameSlug==="dune-2000" && c.players.length!==2 ||
@@ -117,10 +118,11 @@ export function editStory(current:Campaign, userId:string, index:number, field:"
   return next;
 }
 export function campaignSummary(c:Campaign,viewer?:string|null){
+  const route=routeFor(c.template.key);
   const mine=c.players.find(p=>p.id===viewer)?.team;
   function standing(last:boolean, games:number) {
     if(!games) return "";
-    if(sharedObjective(c.gameSlug))return standings.values().next().value+" of "+games+" objectives completed.";
+    if(route||sharedObjective(c.gameSlug))return standings.values().next().value+" of "+games+" objectives completed.";
     const [first,second]=[...standings].sort((a,b)=>b[1]-a[1]);
     const lead=first[1]-second[1];
     if(!lead) return last ? "The campaign ends in a tie." : "The teams are level.";
@@ -142,7 +144,12 @@ export function campaignSummary(c:Campaign,viewer?:string|null){
         if(rescued.length)notes.push("Rescued "+rescued.join(", ")+".");
       }else if(result.objective){
         const o=result.objective;
-        if(o.before!=null && o.after!=null && o.target!=null)
+        if(route){
+          const crew=result.players.map(p=>c.players.find(member=>member.id===p.id)?.name).join(" and ");
+          const action=route.slug==="mindustry"?"captured":route.slug==="freedoom"?"reached the exit in":"won";
+          notes[0]=crew+" "+(o.met?action:"fell short in")+" "+o.name+".";
+        }
+        else if(o.before!=null && o.after!=null && o.target!=null)
           notes.push(o.name+" went from "+o.before+" to "+o.after+" against a target of "+o.target+".");
         else notes.push(o.name+(o.met?" completed.":" missed."));
       }
@@ -180,23 +187,24 @@ export function campaignSummary(c:Campaign,viewer?:string|null){
       durationSeconds:result?.durationSeconds,
       complete:!!result, winner:result?.winner ?? null,
       tickets:result?.tickets, objective:result?.objective,
-      stats:result?.players.map(({id,team,position,kills,losses,score,assists,bot,outcome,decisionSeconds,extracted})=>({
-        name:bot ? botName(c,id)+" (bot)" : c.players.find(p=>p.id===id)!.name,team,position,kills,losses,score,assists,bot,
+      stats:result?.players.map(({id,team,campaignStats,position,kills,losses,score,assists,bot,outcome,decisionSeconds,extracted})=>({
+        name:bot ? botName(c,id)+" (bot)" : c.players.find(p=>p.id===id)!.name,team,campaignStats,position,kills,losses,score,assists,bot,
         decision:outcome && decisionSeconds!=null
           ? outcome+" at "+Math.floor(decisionSeconds/60)+":"+String(decisionSeconds%60).padStart(2,"0")
           : c.gameSlug==="no-more-room-in-hell" ? (extracted?"Rescued":"Left behind")
-          : hasOperation(c.gameSlug) ? outcome??"Draw" : undefined
+          : route || hasOperation(c.gameSlug) ? outcome??"Draw" : undefined
       })) ?? [],
     };
   });
   const totals=c.players.map(p=>{
     const rows=c.chapters.flatMap(ch=>ch.evidence?.players.filter(r=>r.id===p.id && !r.bot)??[]);
     return {name:p.name,team:p.team,played:rows.length,wins:rows.filter(r=>r.outcome==="Won").length,
+      ...(route?{campaignStats:[0,1,2].map(i=>rows.reduce((n,r)=>n+(r.campaignStats?.[i]??0),0))}:{}),
       kills:rows.reduce((n,r)=>n+(r.kills??0),0),deaths:rows.reduce((n,r)=>n+(r.losses??0),0),
       assists:rows.reduce((n,r)=>n+(r.assists??0),0),xp:rows.reduce((n,r)=>n+(r.score??0),0)};
   }).filter(p=>p.played>0);
   return {name:c.name,revision:c.revision,next:c.next,totals,achievements:campaignHonors(c,viewer),mission:missionBriefing(c,viewer),ending:closingDispatch(c,viewer),
     standing:standing(c.chapters.length===c.next,c.next),template:{...c.template,...template.presentation},teams:[...standings].map(([team,wins])=>({team,wins,mine:mine===team,
-    record:chapters.slice(0,c.next).map(ch=>!ch.winner?(sharedObjective(c.gameSlug)?"Missed":"Draw"):ch.winner===team?"Win":"Loss"),
+    record:chapters.slice(0,c.next).map(ch=>!ch.winner?((route||sharedObjective(c.gameSlug))?"Missed":"Draw"):ch.winner===team?"Win":"Loss"),
     members:c.players.filter(p=>p.team===team).map(p=>p.bot?botName(c,p.id)+" (bot)":p.name)})).sort((a,b)=>Number(b.mine)-Number(a.mine)),chapters};
 }

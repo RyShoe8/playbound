@@ -6,9 +6,9 @@ import { missions, previewCards, campaignGames, matchesCampaign, campaignPart, c
 import {launcherScheme} from "@/lib/preview";
 import {useEffect,useRef,useState} from "react";
 
-type List={enabled:boolean;solo?:string[];signIn?:boolean;startable?:string[];valorant?:boolean;items?:{id:string;name:string;total:number;next:number;game:string}[]};
+type List={enabled:boolean;solo?:string[];signIn?:boolean;routes?:string[];startable?:string[];valorant?:boolean;items?:{id:string;name:string;total:number;next:number;game:string}[]};
 type Progress={solo?:boolean;offerHighlights?:boolean;needsName?:boolean;online?:boolean;seatCode?:string;next:number;starting:boolean;ready:boolean;needsProfile:boolean;available:boolean;scheduled:boolean;message?:string;arrived:string[];complete:boolean;
-  sittingOut?:boolean;waiting?:string[];canInvite?:boolean;people?:number};
+  fullCrew?:boolean;sittingOut?:boolean;waiting?:string[];canInvite?:boolean;people?:number};
 async function send(body:object) {
   const res=await fetch("/api/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   const data=await res.json();
@@ -39,7 +39,7 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
     if(!plan)return;
     wait(true);
     try{
-      const data=await send({action:"create",game,...plan,...(game==="valorant"?{region}:{})});
+      const data=await send({action:"create",game,...(card.collection?{route:card.key}:{}),...plan,...(game==="valorant"?{region}:{})});
       router.push("/events/"+data.id);
     }catch(e){message((e as Error).message);wait(false);}
   }
@@ -66,14 +66,14 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
     {!cards.length && <p>No matches. Try another title or choose All games.</p>}
     <div className="pb-mission-list">{cards.map(m=><article key={m.key} data-collection={m.collection} data-operation={m.key}>
       <small>{m.game}</small><h3>{m.title}</h3><strong>{countParts(m.slug,m.chapters)} · {m.label}</strong><p>{m.story}</p>
-      {m.previewOnly&&<small>Preview only · Signups closed</small>}
+      {m.previewOnly&&(!m.collection || (list && !list.signIn && !list.routes?.includes(m.key)))&&<small>Preview only · Signups closed</small>}
       {m.slug==="valorant"&&!list?.valorant&&<small>Preview only · Live signups closed</small>}
       {m.slug==="valorant"&&list?.valorant&&<><Link className="underline" href="/events/riot">Link Riot account</Link>
         <label> Region <select aria-label="VALORANT region" value={region} onChange={e=>setRegion(e.target.value)}>
           {["na","eu","ap","kr","br","latam"].map(v=><option key={v} value={v}>{v.toUpperCase()}</option>)}</select></label></>}
       {m.slug==="openra" && <p className="pb-auto-recaps"><strong>Automatic mission recaps</strong> In eligible duels, both players can opt in. Watch the highlights on your profile for 30 days.</p>}
       <div>{!m.previewOnly&&list?.solo?.includes(m.slug)&&<PlayFirst card={m} guest={!!list.signIn}/>}
-      {!m.previewOnly&&list?.enabled&&list.startable?.includes(m.slug)&&<button type="button" disabled={pending} onClick={()=>void start(m)}>Start with your party</button>}
+      {list?.enabled&&(m.collection?list.routes?.includes(m.key):!m.previewOnly&&list.startable?.includes(m.slug))&&<button type="button" disabled={pending} onClick={()=>void start(m)}>Start with your party</button>}
       {!m.previewOnly&&list?.enabled&&list.startable?.includes(m.slug)&&m.slug!=="valorant"&&<button type="button" disabled={pending} onClick={()=>void find(m.slug)}>{campaignWait(m.slug).status.includes("opponent")?"Find an Opponent":"Find a Teammate"}</button>}
       <Link href={"/games/"+m.slug}>View game</Link>
       <Link className="campaign-preview-link" href={"/events/campaigns/"+m.key}>View campaign</Link></div>
@@ -170,7 +170,7 @@ export function MissionReady({id,gameSlug,next,onAdvance,invites=true}:{id:strin
       progress.sittingOut?<strong>Your group is playing this {part}. You’re in the next one.</strong>:
       progress.starting?<strong>Starting the {part} server…</strong>:
       progress.ready?<><strong>{progress.solo?"Getting your room ready…":progress.waiting?"Waiting for "+progress.waiting.join(", "):needed.status}</strong>
-        {!!progress.waiting?.length&&<button type="button" disabled={busy} onClick={()=>void ready(true)}>{progress.arrived.length>1?"Start with the "+progress.arrived.length+" ready":"Start without them"}</button>}</>:<>
+        {!progress.fullCrew&&!!progress.waiting?.length&&<button type="button" disabled={busy} onClick={()=>void ready(true)}>{progress.arrived.length>1?"Start with the "+progress.arrived.length+" ready":"Start without them"}</button>}</>:<>
       {progress.needsName&&<label>Factorio username<input autoComplete="off" maxLength={32} value={factoryName} onChange={e=>setFactoryName(e.target.value)}/></label>}
       {progress.needsProfile&&<label>OpenRA profile number<input inputMode="numeric" value={profile} onChange={e=>choose(e.target.value.replace(/\D/g,"").slice(0,10))}/></label>}
       {progress.offerHighlights&&<label className="pb-recap-consent"><input type="checkbox" checked={highlights}

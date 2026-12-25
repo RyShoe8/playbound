@@ -9557,7 +9557,9 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
    * address — which is why it is answered before the host check below.
    */
   const arbiterArgs = join?.arbiter ? arbiterLaunchArgs(slug) : null;
-  if (arbiterArgs) {
+  if (opts?.campaignSeat) {
+    args = await require("./services/campaignAssets").campaignArgs(slug,edSlug,resolvedJoin,opts.campaignSeat,info.exe,app.getPath("userData"));
+  } else if (arbiterArgs) {
     args = args.filter((a) => !/^--connect(?:=|$)/i.test(String(a)));
     args.push(...applyConnectTemplates(arbiterArgs, join, edSlug));
   } else if (resolvedJoin?.host && Array.isArray(connectArgs) && connectArgs.length > 0) {

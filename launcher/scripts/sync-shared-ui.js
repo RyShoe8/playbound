@@ -26,6 +26,9 @@ module.exports = async function syncSharedUI() {
   const source = path.resolve(__dirname, "../../platform/public/library-owned");
   const destination = path.resolve(__dirname, "../renderer/library-owned");
   await fs.mkdir(destination, { recursive: true });
+  for (const name of ["campaignTracker.json","campaignTracker.cfg","campaignRoutes.json"]) {
+    await fs.copyFile(path.join(source,"../../game-host",name),path.join(destination,name));
+  }
   for (const file of files) {
     await fs.copyFile(path.join(source, file), path.join(destination, file));
   }

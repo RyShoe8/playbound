@@ -65,6 +65,9 @@ test("campaign shows the chosen template, persists the host story and preserves 
     await expect(desk.locator('[data-operation="coop-erekir"] [data-slug]')).toHaveCount(0);
     await search.fill("");
     await expect(desk.locator('[data-operation^="coop-"]:visible')).toHaveCount(32);
+    await expect(desk.locator('[data-operation="coop-serpulo"] [data-slug]')).toBeVisible();
+    await expect(desk.locator('[data-operation="coop-serpulo"]')).not.toContainText("Signups closed");
+    await expect(desk.locator('[data-operation="series-mindustry"] [data-slug]')).toBeHidden();
     await expect(page.locator("#btn-create-event")).toBeHidden();
     await expect(card).toBeVisible();
     await page.locator('[data-event-filter="all"]').click();

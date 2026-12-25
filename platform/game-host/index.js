@@ -24,6 +24,7 @@ import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import {managedTestOptions, spacemenTestToken} from "./managedRooms.js";
 import path from "node:path";
+import {verifiedRoutes,observeRoute} from "./campaignRouteRooms.js";
 import {mindustryInput} from "./campaignCoop.js";
 import {campaignEndpoint,prepareMission} from "./campaignRooms.js";
 import { worldRooms, worldMemoryError } from "./worldRooms.js";
@@ -1338,6 +1339,7 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
       }
     };
 
+    observeRoute(mission,child.stdout);
     child.stdout?.on("data", (buf) => {
       room.lastActivityAt = Date.now();
       pushLog(buf);
@@ -1725,6 +1727,7 @@ const server = http.createServer(async (req, res) => {
       games: listInstalled(),
       gameStatus: listGameHostStatus(),
       occupancyQueries:[...LOCAL_QUERY_GAMES],
+      campaignRoutes:verifiedRoutes(),
       campaignRooms:process.env.PLAYBOUND_CAMPAIGN_ROOMS==="1",
       // This build accepts a co-op mission with one seat.
       campaignSolo:process.env.PLAYBOUND_CAMPAIGN_ROOMS==="1",

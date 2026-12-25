@@ -4,6 +4,7 @@ import Link from "next/link";
 import {campaignAssets, readerChecks} from "@/lib/events/campaignAssets";
 import type {CampaignPreviewData} from "@/lib/events/campaignPreview";
 import {previewCards, type MissionCard} from "../../../public/library-owned/campaignSamples.mjs";
+import {routeFor} from "@/lib/events/campaignRoutes";
 import {coopStories} from "../../../public/library-owned/coopStories.mjs";
 
 async function inspect(card: MissionCard, signal: AbortSignal) {
@@ -22,6 +23,7 @@ async function inspect(card: MissionCard, signal: AbortSignal) {
 function AssetReport({card}:{card:MissionCard}) {
   const [checks, setChecks] = useState<Awaited<ReturnType<typeof inspect>>>();
   const [failed,setFailed] = useState(false);
+  const plan = routeFor(card.key);
   const route = coopStories.find(row => row.key === card.key);
   useEffect(()=>{
     const controller = new AbortController();
@@ -32,9 +34,13 @@ function AssetReport({card}:{card:MissionCard}) {
   },[card]);
   return <div className="space-y-3 text-sm">
     <Link href={"/events/campaigns/"+card.key} className="font-bold text-primary">View {card.title} →</Link>
-    <p>{card.label} · {card.chapters} missions{card.previewOnly && " · Preview only"}</p>
+    <p>{card.label} · {card.chapters} missions{card.previewOnly && !card.collection && " · Preview only"}</p>
     {route && <p><a className="underline" href={route.url}>Source {route.version}</a> · {route.author} · {route.capture}</p>}
     {route && <p>Requires {route.requires.join(" · ")}</p>}
+    {plan && <div className="rounded-lg border border-border p-3">
+      <strong>{plan.edition} · {plan.build} · {plan.seats} players</strong>
+      <ol>{plan.maps.map((map,i)=><li key={i}>{i+1}. {plan.story.chapters[i].name} · <code>{map}</code></li>)}</ol>
+    </div>}
     <p role="status">{failed ? "Preview unavailable. Try refreshing." : checks ?
       checks.filter(([,ok])=>ok).length+" of "+checks.length+" preview checks passed" : "Checking campaign files…"}</p>
     <ul className="grid gap-1 sm:grid-cols-2">

@@ -9,6 +9,7 @@ type Rows = Awaited<ReturnType<typeof campaignAvailability>>;
 
 export function CampaignManagement({ initial, canManage }: { initial: Rows; canManage: boolean }) {
   const [rows, setRows] = useState(initial);
+  const [filter,setFilter]=useState("");
   const [pending, setPending] = useState("");
   const [error, setError] = useState("");
 
@@ -42,12 +43,14 @@ export function CampaignManagement({ initial, canManage }: { initial: Rows; canM
       <span>{sharedIssue}. Active campaigns will open when rooms are ready.</span>
       <Link className="font-semibold underline" href="/admin/connect/game-servers#capabilities">Check servers</Link>
     </div>}
-    <ul className="divide-y divide-border border-t border-border">
-      {rows.map(row => <li key={row.key} className="flex items-center justify-between gap-3 py-3">
+    <input type="search" aria-label="Filter campaigns" placeholder="Find a game or campaign" value={filter}
+      onChange={e=>setFilter(e.target.value)} className="mb-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"/>
+    <ul className="max-h-[32rem] overflow-auto divide-y divide-border border-t border-border">
+      {rows.filter(row=>(row.game+" "+row.title).toLowerCase().includes(filter.trim().toLowerCase())).map(row => <li key={row.key} className="flex items-center justify-between gap-3 py-3">
         <div className="min-w-0">
           <Link className="font-semibold hover:underline" href={"/events/campaigns/" + row.key}>{row.title}</Link>
           <span className="block text-xs text-muted-foreground sm:ml-2 sm:inline">{row.game}</span>
-          {!sharedIssue && row.issue && (row.active || row.slug==="valorant") && <p className="text-xs text-amber-500">{row.issue} · {row.slug==="valorant"
+          {!sharedIssue && row.issue && <p className="text-xs text-amber-500">{row.issue} · {row.slug==="valorant"
             ? <Link className="underline" href="/events/riot">View account setup</Link>
             : <Link className="underline" href="/admin/connect/game-servers#capabilities">Check servers</Link>}</p>}
         </div>

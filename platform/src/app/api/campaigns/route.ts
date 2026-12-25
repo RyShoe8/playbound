@@ -1,3 +1,4 @@
+import {routeFor} from "@/lib/events/campaignRoutes";
 import {previewCampaign} from "@/lib/events/campaignPreview";
 import {z} from "zod";
 import {inPreview} from "@/lib/preview";
@@ -30,7 +31,7 @@ const command=z.union([
   z.object({action:z.literal("room"),game}).strict(),
   z.object({action:z.literal("go"),id:campaignId}).strict(),
   z.object({action:z.literal("solo"),game}).strict(),
-  z.object({action:z.literal("create"),game,region:shard.optional(),days:z.union([z.literal(1),z.literal(7)]).optional(),schedule:z.array(z.string().datetime().nullable()).min(2).max(12).optional()}).strict(),
+  z.object({action:z.literal("create"),game:game.or(z.enum(["freedoom","battle-for-wesnoth"])),route:z.string().min(1).max(100).optional(),region:shard.optional(),days:z.union([z.literal(1),z.literal(7)]).optional(),schedule:z.array(z.string().datetime().nullable()).min(2).max(12).optional()}).strict(),
   z.object({action:z.literal("invite"),id:campaignId,friendId:campaignId.optional()}).strict(),
   z.object({action:z.literal("enter"),id:campaignId,code:z.string().regex(/^[0-9a-f]{24}$/)}).strict(),
   z.object({action:z.enum(["ready","progress","join"]),id:campaignId,/** Start with whoever is ready. */go:z.boolean().optional(),highlights:z.boolean().optional(),factoryName:z.string().trim().regex(factoryName).optional(),profile:z.number().int().positive().max(2147483647).optional()}).strict()
@@ -51,8 +52,8 @@ export async function GET(req:Request){
   const table=await campaignTable();
   const rows=await table.find({"campaign.players.id":id,$or:[{"runner.party":{$exists:true}},{"campaign.source":"local-demo"}]},
     {projection:{"campaign.name":1,"campaign.gameSlug":1,"campaign.next":1,"campaign.template.key":1,"campaign.chapters.mapId":1}}).sort({_id:-1}).limit(30).toArray();
-  const {startable,solo}=await openCampaigns();
-  return respond({enabled:startable.length>0,startable,solo,valorant:startable.includes("valorant"),items:rows.map(row=>({id:row._id,total:row.campaign.chapters.length,name:row.campaign.name+(row.campaign.template?.key==="northline-duel"?" · Duel":""),next:row.campaign.next,game:row.campaign.gameSlug}))});
+  const {startable,solo,routes=[]}=await openCampaigns();
+  return respond({enabled:startable.length+routes.length>0,routes,startable,solo,valorant:startable.includes("valorant"),items:rows.map(row=>({id:row._id,total:row.campaign.chapters.length,name:row.campaign.name+(row.campaign.template?.key==="northline-duel"?" · Duel":""),next:row.campaign.next,game:row.campaign.gameSlug}))});
 }
 export async function POST(req:Request){
   if(!siteRoomsEnabled())return respond({error:"Campaign rooms are offline."},404);
@@ -102,16 +103,19 @@ export async function POST(req:Request){
         "Each player needs their own OpenRA profile number.":"Campaign changed. Refreshing…"},409);
     }
   }
-  if(!(await startableGames()).includes(input.game))
+  const open=await openCampaigns();
+  const route=routeFor(input.route);
+  if(input.route ? !route || route.slug!==input.game || !open.routes?.includes(route.key) : !open.startable.includes(input.game))
     return respond({error:"This campaign isn’t accepting new groups right now."},409);
   const val=input.game==="valorant";
   if(val&&(!riotConfigured()||!input.region))return respond({error:"VALORANT linking or region unavailable."},409);
   const party=await Party.findOne({leaderId:id,gameSlug:input.game,status:{$in:["forming","ready"]}}).select("members.userId editionSlug openRaMod").lean();
-  if(!party||(input.game==="openra"&&party.openRaMod&&party.openRaMod!=="ra")||!["","base","official",...(input.game==="openra"?["ra","red-alert"]:input.game==="wolfenstein-enemy-territory"?["et-legacy"]:[])].includes(party.editionSlug||""))
+  if(!party||(input.game==="openra"&&party.openRaMod&&party.openRaMod!=="ra")||!["","base","official",...(route?[route.edition]:[]),...(input.game==="openra"?["ra","red-alert"]:input.game==="wolfenstein-enemy-territory"?["et-legacy"]:[])].includes(party.editionSlug||""))
     return respond({error:"Lead a party for this game and select its supported edition."},409);
   const key=String(party._id);
   const ids=[...new Set([id,...party.members.map((m:{userId:unknown})=>String(m.userId))])];
-  const limit=val?10:input.game==="openra"?2:6;
+  const limit=route?.seats??(val?10:input.game==="openra"?2:6);
+  if(route && ids.length!==limit)return respond({error:"This campaign needs exactly "+limit+" signed-in players."},409);
   if(val&&ids.length!==10)return respond({error:"Bring ten linked players for a 5v5 custom game."},409);
   if(ids.length<2||ids.length>limit)return respond({error:limit===2?"OpenRA needs exactly two signed-in players.":"Bring two to six signed-in players."},409);
   const users=await User.find({_id:{$in:ids}}).select("username").lean();
@@ -119,7 +123,7 @@ export async function POST(req:Request){
   if(players.some(p=>!p.name))return respond({error:"Each player needs a PlayBound account."},409);
   const now=new Date();
   // Keep legacy day intervals. New campaigns only gate missions the party explicitly dated.
-  const campaign=val?planValorant(key,id,players,now,input.days??1):scheduleMissions(input.game,key,id,players,now,input.days??1);
+  const campaign=val?planValorant(key,id,players,now,input.days??1):scheduleMissions(input.game,key,id,players,now,input.days??1,route?.key);
   if((input.days !== undefined && input.schedule !== undefined) ||
      (input.days === undefined && !applyMissionSchedule(campaign,input.schedule,now)))
     return respond({error:"Put any dates you choose in order. You can leave dates blank."},400);
@@ -128,7 +132,7 @@ export async function POST(req:Request){
   if(val)runner.valorant={region:input.region!};
   const template=campaignTemplate(input.game,campaign.editionSlug,campaign.template);
   const previous=await table.findOneAndUpdate({_id:key},{$setOnInsert:{campaign,runner}},{upsert:true,returnDocument:"after"});
-  if(!previous||previous.campaign.gameSlug!==input.game||previous.campaign.organizerId!==id)return respond({error:"This party already has a different campaign."},409);
+  if(!previous||previous.campaign.template.key!==campaign.template.key||previous.campaign.gameSlug!==input.game||previous.campaign.organizerId!==id)return respond({error:"This party already has a different campaign."},409);
   const saved=previous.campaign;
   await PlatformEvent.updateOne({_id:key,eventType:"campaign",organizerId:id},{$setOnInsert:{
     title:saved.name,eventType:"campaign",managedCampaign:true,description:template.summary,gameSlug:saved.gameSlug,editionSlug:saved.editionSlug,

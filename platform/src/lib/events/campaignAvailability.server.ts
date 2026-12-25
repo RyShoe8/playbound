@@ -3,10 +3,12 @@ import dbConnect from "@/lib/db";
 import { fetchGameHostHealth, getGameHostPublicIp, type GameHostHealth } from "@/lib/gameHost/client";
 import { inspectRecipe } from "@/lib/gameHost/readiness";
 import { inPreview } from "@/lib/preview";
-import { missions } from "../../../public/library-owned/campaignSamples.mjs";
+import { routeFor } from "./campaignRoutes";
+import { previewCards } from "../../../public/library-owned/campaignSamples.mjs";
 import { manifest } from "./campaignMissions";
 import { riotSetupIssue } from "./valorant.server";
 
+export const managedCampaigns = previewCards.filter(m=>!m.previewOnly || routeFor(m.key));
 type Setting = { _id: string; active: boolean; updatedBy: string; updatedAt: Date };
 const initial = new Set(["dead-letter", "northline"]);
 const soloGames = new Set(["mindustry"]);
@@ -19,7 +21,7 @@ async function settings() {
 }
 
 export async function setCampaignActive(key: string, active: boolean, actor: string) {
-  if (!missions.some(m => m.key === key)) throw Error("Unknown campaign");
+  if (!managedCampaigns.some(m => m.key === key)) throw Error("Unknown campaign");
   await (await settings()).updateOne({ _id: key }, {
     $set: { active, updatedBy: actor, updatedAt: new Date() },
   }, { upsert: true });
@@ -29,11 +31,12 @@ export function siteRoomsEnabled() {
   return inPreview("party") && process.env.PLAYBOUND_CAMPAIGN_ROOMS === "1";
 }
 
-function roomIssue(slug: string, health?: GameHostHealth) {
+function roomIssue(slug: string, health?: GameHostHealth,key?:string) {
   if (slug === "valorant") return riotSetupIssue();
   if (!health?.ok) return "Game host unavailable";
   if (!health.campaignRooms) return "Rooms are off on the game host";
   if (!health.publicIp && !getGameHostPublicIp()) return "Missing game server address";
+  if (routeFor(key)) return health.campaignRoutes?.includes(key!) ? null : "Campaign verification needed on the game host";
   const state = inspectRecipe(health, slug);
   if (!state.ready) return state.reason;
   const { build } = manifest(slug);
@@ -48,18 +51,18 @@ export async function campaignAvailability() {
     settings().then(table => table.find({}, { projection: { active: 1 } }).toArray()),
     site ? fetchGameHostHealth() : null,
   ]);
-  return missions.map(({ key, slug, title, game }) => {
+  return managedCampaigns.map(({ key, slug, title, game }) => {
     const active = overrides.find(row => row._id === key)?.active ?? initial.has(key);
-    const issue = site ? roomIssue(slug, host?.configured ? host.health : undefined) : "Rooms are off on the site";
-    const solo = soloGames.has(slug) && !!host?.configured && host.health.campaignSolo === true;
+    const issue = site ? roomIssue(slug, host?.configured ? host.health : undefined,key) : "Rooms are off on the site";
+    const solo = !routeFor(key) && soloGames.has(slug) && !!host?.configured && host.health.campaignSolo === true;
     return { key, slug, title, game, active, issue, solo };
   });
 }
 
-export async function openCampaigns(): Promise<{ startable: string[]; solo: string[] }> {
-  if (!siteRoomsEnabled()) return { startable: [], solo: [] };
+export async function openCampaigns(): Promise<{ routes:string[]; startable: string[]; solo: string[] }> {
+  if (!siteRoomsEnabled()) return { routes:[], startable: [], solo: [] };
   const rows = (await campaignAvailability()).filter(row => row.active && !row.issue);
-  return { startable: rows.map(row => row.slug), solo: rows.filter(row => row.solo).map(row => row.slug) };
+  return { routes:rows.filter(row=>routeFor(row.key)).map(row=>row.key), startable: rows.filter(row=>!routeFor(row.key)).map(row => row.slug), solo: rows.filter(row => row.solo).map(row => row.slug) };
 }
 
 export async function startableGames() {

@@ -32,7 +32,7 @@ it.each(previewCards)("embeds the public recap and each $title mission in order"
   expect(data.stats.missions).toHaveLength(data.chapters.length);
   expect(html).toContain('aria-label="Show example results"');
   if(card.previewOnly){
-    expect(html).toContain("Preview only");
+    expect(html).toContain(card.collection?"Check the campaign desk for availability.":"Preview only");
     expect(missions.some(m=>m.key===card.key)).toBe(false);
     expect(html).not.toContain("Start with your party");
     expect(html).not.toContain("No dates required");

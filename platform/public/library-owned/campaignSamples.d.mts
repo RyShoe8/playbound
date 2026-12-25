@@ -9,6 +9,8 @@ export type MissionCard = {
   chapters: number;
   sample: string;
   collection?: string;
+  requirements?:string;
+  joinSteps?:string;
   credit?: string;
   gameplay?: boolean;
   previewOnly?:boolean;
@@ -34,3 +36,5 @@ export function campaignScores(players: readonly {name:string;team:string}[], et
 };
 
 export function planWithGroup(card:MissionCard): Promise<{schedule?:(string | null)[]} | null>;
+
+export const routeMetrics: Record<"battle-for-wesnoth"|"freedoom"|"mindustry",string[]>;

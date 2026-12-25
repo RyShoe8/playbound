@@ -367,6 +367,10 @@ if(process.env.PLAYBOUND_SMOKE_MACHINES==="1"){
  };
 }
 if (process.env.PLAYBOUND_SMOKE_CAMPAIGN) {
+  handlers["campaign-mission"]=(_event,input)=>{
+    if(!input)return {enabled:true,startable:[],routes:["coop-serpulo"]};
+    throw Error("The fixture cannot start a real room");
+  };
   const event={id:"688000000000000000000002",title:"Northline",gameSlug:"smoke-fixture",eventType:"campaign",status:"live",
     startsAt:"2030-01-01T20:00:00Z",endsAt:"2030-01-06T20:00:00Z",description:"Only one rail line crosses the mountains."};
   const campaign={name:event.title,revision:2,next:1,

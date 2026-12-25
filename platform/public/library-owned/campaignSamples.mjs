@@ -113,6 +113,13 @@ export const previewCards = [...missions, {
   gameplay: true,
   previewOnly: true,
   collection: route.slug,
+  requirements: route.requires.join(" · "),
+  joinSteps: route.slug==="battle-for-wesnoth"?
+    (route.key==="coop-world-conquest"?"Choose World Conquest for four players. ":"Install the named campaign and dependencies from Wesnoth’s Add-ons menu. ")+
+    "The leader creates or loads the campaign with PlayBound tracking enabled. Each player takes a human side. Save at each transition.":
+    route.slug==="freedoom"?"Use the Zandronum edition. Stay together through the exit and the next map loading.":
+    "Join from PlayBound and enter /pb followed by your own seat code in chat. Both engineers must be connected.",
+
   credit: route.author,
 }))];
 
@@ -156,6 +163,7 @@ export function campaignProgress(slug) {
 }
 
 export function campaignFacts(card) {
+  if(card.collection)return [["What you need",card.requirements],["How to join",card.joinSteps],["Party play","Check the campaign desk for availability."]];
   if(card.previewOnly)return [[countParts(card.slug,card.chapters),"Explore each mission on the map."],["How to win",card.setup],["Preview only","Read the orders and see example results. Signups are closed."]];
   return [
     [countParts(card.slug, card.chapters), "Play back to back or come back another night. Your party leader can add dates for individual " + campaignPart(card.slug).many + " if you want."],
@@ -228,7 +236,18 @@ export function recapSample(card) {
 }
 
 // A missing measurement and a measured zero mean different things.
+export const routeMetrics = {
+  "battle-for-wesnoth":["Recruits","Moves","Attacks"],
+  freedoom:["Attacks","Deaths","Active seconds"],
+  mindustry:["Blocks built","Blocks removed","Deaths"],
+};
+
 export function campaignScores(players, et, totals, gameSlug) {
+  if (Object.hasOwn(routeMetrics,gameSlug) && players.some(p=>p.campaignStats)) {
+    return { labels: [...(totals?["Won","Played"]:["Result"]), ...routeMetrics[gameSlug]],
+      rows: players.map(p=>({name:p.name,team:p.team,
+        values:[...(totals?[p.wins,p.played]:[p.decision]),...(p.campaignStats??["—","—","—"])].map(v=>String(v??"—"))})) };
+  }
   const valorant = gameSlug === "valorant";
   const fields = totals
     ? [["wins","Won"],["played","Played"],...(et || valorant ? [["kills","Kills"],["deaths","Deaths"]] : []),...(et ? [["assists","Assists"],["xp","XP"]] : [])]

@@ -1,3 +1,4 @@
+import {routeTemplates} from "../events/campaignRoutes";
 import Library from "../models/OwnedStoreLibrary";
 import type {PlatformGame} from "./platformAchievements";
 import dbConnect from "../db";
@@ -44,7 +45,7 @@ export async function readGamingProfile(userId:string, offset=0, catalog?:Profil
       {$project:{...fields, player:"$$REMOVE", slug:"$properties.gameSlug", event:1}},
     ]),
     campaignTable().then(table=> table.find({"campaign.players.id":userId, "campaign.next":{$gt:0},
-      "campaign.source":{$in:["etlegacy-objective-v1","openra-server-replay-v1"]}},
+      "campaign.source":{$in:["etlegacy-objective-v1","openra-server-replay-v1",...routeTemplates.map(t=>t.key+"-v1")]}},
       {projection:{campaign:1}}).toArray()),
     sharedLaunches(userId),
   ]);

@@ -64,7 +64,9 @@ export async function campaignAnalytics(from: Date | null, now: Date) {
       "campaign.chapters.0.startsAt": { ...(from ? { $gte: from.toISOString() } : {}), $lte: today },
     } },
     { $project: {
-      game: "$campaign.gameSlug",
+      // Keep legacy rows keyed by game. New stories can share a game and chapter number.
+      game: { $cond: [{ $regexMatch: { input: { $ifNull: ["$campaign.template.key",""] }, regex: "^coop-" } },
+        "$campaign.template.key", "$campaign.gameSlug"] },
       "campaign.chapters.startsAt": 1, "campaign.chapters.name": 1,
       "campaign.chapters.evidence.players.id": 1, "campaign.chapters.evidence.players.bot": 1,
       final: { $arrayElemAt: ["$campaign.chapters.startsAt", -1] },

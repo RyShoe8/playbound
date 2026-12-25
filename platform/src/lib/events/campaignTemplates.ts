@@ -1,3 +1,4 @@
+import {routeTemplates} from "./campaignRoutes";
 import {seriesTemplates} from "./campaignFormats";
 // Authored per game and edition. Keep published versions append-only. A reader
 // for an exact build remains mandatory. A template never grants stats access.
@@ -42,7 +43,7 @@ const authored:readonly CampaignTemplate[]=[
     losses:(name,count)=>name+" took the heaviest losses, with "+count+" "+(count===1?"unit":"units")+" lost.",
   }
 ];
-export const campaignTemplates:readonly CampaignTemplate[]=[...authored,...seriesTemplates,{
+export const campaignTemplates:readonly CampaignTemplate[]=[...authored,...seriesTemplates,...routeTemplates,{
   ...authored.find(t=>t.key==="northline")!,key:"northline-duel",
   chapters:[
     {name:"Blitz",briefing:"The first train leaves at dawn. Move fast enough to catch the other commander counting ore trucks."},

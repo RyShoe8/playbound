@@ -284,3 +284,40 @@ it("scores three VALORANT custom games, tolerates concurrent check-ins and stops
     keys.forEach((k,i)=>{if(saved[i]===undefined)delete process.env[k];else process.env[k]=saved[i];});
   }
 });
+
+it.each([["battle-for-wesnoth","coop-wings-of-victory"],["freedoom","coop-first-freedoom"],["mindustry","coop-erekir"]])(
+  "retains the %s campaign identity across retries, room cleanup and reconnects",async(game,route)=>{
+    const table=()=>client.db("playbound_missions").collection<CampaignDocument>("event_campaigns");
+    const tick=()=>automation(table(),campaignHost).tick;
+    const people=[{id:"alpha",name:"Alice"},{id:"bravo",name:"Bob"}];
+    const start=Date.parse("2026-05-02T12:00:00Z");
+    const campaign=scheduleMissions(game,route,"alpha",people,new Date(start),1,route);
+    await table().insertOne({_id:route,campaign,runner:newRunner("party")});
+    for(const [i,stage] of [0,0,1,2].entries()){
+      const now=start+i*86400000;
+      await tick()(route,now,{id:"alpha",ready:true,go:true,alone:true});
+      expect((await table().findOne({_id:route}))!.runner?.mission).toBeUndefined();
+      await tick()(route,now,{id:"bravo",ready:true});
+      const order=(await table().findOne({_id:route}))!.runner!.mission!.order;
+      const {attempt,seats,map,build}=order;
+      expect(order).toMatchObject({route,stage});
+      for(const [index,{id}] of people.entries()){
+        const {connect}=await tick()(route,now+1,{id,join:true});
+        expect(connect).toMatchObject({route,stage,ticket:seats[index],editionSlug:campaign.editionSlug});
+      }
+      const dir=game==="mindustry"?join(home,"mindustry","pb-campaign-"+attempt):join(home,"campaigns",attempt);
+      mkdirSync(dir,{recursive:true});
+      writeFileSync(join(dir,"pb-room.json"),JSON.stringify({attempt,route,stage,map,seats,build}));
+      writeFileSync(join(dir,"pb-final.json"),JSON.stringify({...order,seconds:45,value:i===0?0:1,stats:[[5,1,3],[0,6,3]]}));
+      await client.close();
+      client=await mongo.MongoClient.connect(database.getUri());
+      await tick()(route,now+67000);
+      const saved=(await table().findOne({_id:route}))!;
+      expect(saved.campaign.next,saved.runner?.message).toBe(i);
+      expect(existsSync(dir)).toBe(false);
+      expect(rooms.has("campaign-"+attempt)).toBe(false);
+    }
+    const saved=(await table().findOne({_id:route}))!;
+    expect(saved.runner?.ended).toBe(true);
+    expect(campaignSummary(saved.campaign).totals[0].campaignStats).toEqual([15,3,9]);
+});

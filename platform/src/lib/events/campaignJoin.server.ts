@@ -17,7 +17,7 @@ const fail = (error: string, status = 409): Failure => ({ error, status });
 /** Why nobody can be added, or null. Two-sided campaigns keep the players they started with. */
 function closed(doc: CampaignDocument): string | null {
   const c = doc.campaign;
-  const plan = coopPlan(c.gameSlug);
+  const plan = coopPlan(c.gameSlug,c.template.key);
   if (!plan || !doc.runner) return "This campaign keeps the players it started with.";
   if (doc.runner.ended || c.next >= c.chapters.length) return "This campaign is finished.";
   if (c.players.length >= plan.size) return "This campaign is full.";
@@ -100,7 +100,7 @@ export async function enterCampaign(id: string, code: string, userId: string): P
     // They are expected at the time already planned for the next mission, and get its reminders.
     const planned = await PlatformEvent.find({ "campaign.id": id, "campaign.mission": c.next, status: { $nin: ["cancelled", "completed"] } }).select("_id").lean<{ _id: unknown }[]>();
     await Promise.all(planned.map(event => EventRsvp.updateOne({ eventId: event._id, userId }, { $set: { status: "going" } }, { upsert: true })));
-    await PlatformEvent.updateOne({ _id: id }, { $max: { maxParticipants: coopPlan(c.gameSlug)?.size ?? 0 } });
+    await PlatformEvent.updateOne({ _id: id }, { $max: { maxParticipants: coopPlan(c.gameSlug,c.template.key)?.size ?? 0 } });
     return { id };
   }
   return fail("The campaign is busy. Try again.");

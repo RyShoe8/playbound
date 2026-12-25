@@ -1,0 +1,35 @@
+#library "PBCREW"
+#include "zcommon.acs"
+
+// Server-side only. Require the same two active seats for the whole tally.
+// The agent also waits for the expected next map, not just UNLOADING.
+int attacks[64];
+int deaths[64];
+int active[64];
+int down[64];
+
+script 931 OPEN {
+  Log(s:"PB-CREW-READY");
+  while (TRUE) {
+    for(int i=0;i<2;i++) {
+      if(!PlayerInGame(i) || PlayerIsSpectator(i))continue;
+      active[i]++;
+      int pressed=GetPlayerInput(i,INPUT_BUTTONS) & (BT_ATTACK|BT_ALTATTACK);
+      if(pressed && !down[i])attacks[i]++;
+      down[i]=pressed;
+    }
+    Delay(1);
+  }
+}
+
+script 932 DEATH {
+  int p=PlayerNumber();
+  if(p>=0)deaths[p]++;
+}
+
+script 933 UNLOADING {
+  for(int i=0;i<2;i++) {
+    if(!PlayerInGame(i)||PlayerIsSpectator(i)||active[i]<35)terminate;
+    Log(s:"PB-CREW-EXIT ",n:i+1,s:" ",d:attacks[i],s:" ",d:deaths[i],s:" ",d:active[i]/35);
+  }
+}

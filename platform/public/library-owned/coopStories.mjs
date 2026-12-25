@@ -1,4 +1,4 @@
-// Authored preview routes only. These cannot create a room or submit results.
+// Shared story data. Room and result permissions are checked separately on the server.
 export const coopStories = [
   {
     "key": "coop-wings-of-victory",
@@ -182,9 +182,9 @@ export const coopStories = [
         "goal": "Cover the descent from both lips of the ravine."
       },
       {
-        "name": "Sand",
-        "scene": "You find a cup half buried in a dune. There is fresh mud on the rim.",
-        "goal": "Pool the best finds with the company leading the search."
+        "name": "Caves",
+        "scene": "The water has worn a groove through solid rock. Far below, the echo of your buckets comes back one beat late.",
+        "goal": "Send a scout to the first fork and cover the company filling the skins."
       }
     ],
     "requires": [
@@ -991,7 +991,7 @@ export const coopStories = [
         "goal": "Trace the supply lines and give the defenses reliable power."
       },
       {
-        "name": "The Craters",
+        "name": "Cratered Battleground",
         "scene": "The foreman drew a straight line across the plan. In the field there is a lake in the way.",
         "goal": "Build a protected supply route around the water."
       }
