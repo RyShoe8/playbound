@@ -7,6 +7,9 @@ import LauncherPage from "../launcher/page";
 import PulsePage, { metadata } from "./page";
 
 vi.mock("@/lib/catalog", () => ({ listGames: async () => [] }));
+vi.mock("next/cache", async (importOriginal) => ({
+  ...await importOriginal<typeof import("next/cache")>(), cacheLife: vi.fn(), cacheTag: vi.fn(),
+}));
 vi.mock("@/lib/catalogFeatures", () => ({ catalogFeatures: vi.fn() }));
 vi.mock("@/components/LauncherHeroDownload", () => ({ LauncherHeroDownload: () => null }));
 
