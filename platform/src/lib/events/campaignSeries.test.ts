@@ -76,7 +76,7 @@ it.each(seriesGames.filter(game=>!hasOperation(game)))("stores an attributed res
   const reports=await campaignReportDates();
   for(const build of ["v1","v2"]){
     const result=campaignCheck(game,[],false,reports,()=>build);
-    if(game==="factorio"||game==="mindustry")expect(result?.status).toBe("blocked");
+    if(game==="factorio"||game==="mindustry"||game==="battle-for-wesnoth")expect(result?.status).toBe("blocked");
     else expect(result).toBeUndefined();
   }
 });

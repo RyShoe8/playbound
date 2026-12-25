@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { campaignAnalytics, campaignNextSteps } from "@/lib/admin/campaignAnalytics";
 import { ADMIN_TZ_COOKIE, normalizeTimeZone, zonedDaysAgo } from "@/lib/admin/zonedTime";
 import { StatTile } from "@/components/ui/bits";
-import { campaignPart, missions } from "../../../../../public/library-owned/campaignSamples.mjs";
+import { campaignPart, previewCards } from "../../../../../public/library-owned/campaignSamples.mjs";
 
 function rate(count: number, eligible: number) {
   return eligible ? Math.round(100 * count / eligible) + "%" : "—";
@@ -61,12 +61,12 @@ export default async function CampaignAnalyticsPage({ searchParams }: {
       {!groups && <p className="rounded-2xl border border-border bg-card p-5">No groups started a campaign in this period.</p>}
       <div className="grid items-start gap-4 xl:grid-cols-2">
         {rows.map(row => {
-          const card = missions.find(m => m.slug === row.slug);
+          const card = previewCards.find(m => (m.collection ? m.key : m.slug) === row.slug);
           return <section key={row.slug} className="rounded-2xl border border-border bg-card p-5">
             <p className="text-xs font-semibold text-muted-foreground">{card?.game}</p>
             <h2 className="mt-1 text-xl font-bold">{card?.title ?? row.slug}</h2>
             <p className="mb-5 mt-1 text-sm">{row.groups} {row.groups === 1 ? "group" : "groups"} · {row.players} players · {row.finished} finished</p>
-            <h3 className="mb-3 text-sm font-semibold">Groups that finished each {campaignPart(row.slug).one}</h3>
+            <h3 className="mb-3 text-sm font-semibold">Groups that finished each {campaignPart(card?.slug??row.slug).one}</h3>
             <ol className="space-y-3">
               {row.chapters.map(ch => <li key={ch._id.index}>
                 <div className="flex items-baseline justify-between gap-2 text-sm">

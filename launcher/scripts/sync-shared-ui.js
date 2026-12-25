@@ -7,6 +7,9 @@ const path = require("node:path");
 // the same files before Playwright and packaging so a prior build can't win.
 const files = [
   "friendDirectory.mjs", "friendDirectory.css", "campaignSamples.mjs",
+  "coopStories.mjs", "freedoom-COPYING.txt",
+  "coop-freedoom.svg", "coop-mindustry.svg", "coop-battle-for-wesnoth.svg",
+  "coop-freedoom-route.svg", "coop-mindustry-route.svg", "coop-battle-for-wesnoth-route.svg",
   "tournamentPreview.mjs",
   "owned.mjs", "storeModel.mjs", "inputDevices.mjs", "steamArt.mjs", "gameSearch.mjs",
   "owned.css", "shelf.css", "sync.mjs", "gameIdentity.mjs", "serverTools.mjs",
@@ -23,6 +26,9 @@ module.exports = async function syncSharedUI() {
   const source = path.resolve(__dirname, "../../platform/public/library-owned");
   const destination = path.resolve(__dirname, "../renderer/library-owned");
   await fs.mkdir(destination, { recursive: true });
+  for (const name of ["campaignTracker.json","campaignTracker.cfg","campaignRoutes.json"]) {
+    await fs.copyFile(path.join(source,"../../game-host",name),path.join(destination,name));
+  }
   for (const file of files) {
     await fs.copyFile(path.join(source, file), path.join(destination, file));
   }

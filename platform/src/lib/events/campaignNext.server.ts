@@ -96,7 +96,7 @@ export async function campaignNext(id: string, userId: string, now = Date.now())
   const c = doc.campaign;
   const part = campaignPart(c.gameSlug);
   const chapter = c.chapters[c.next];
-  const plan = coopPlan(c.gameSlug);
+  const plan = coopPlan(c.gameSlug,c.template.key);
   const people = c.players.filter(p => !p.bot);
   const [event, planned, room, suggestions] = await Promise.all([
     PlatformEvent.findById(id).select("status").lean<{ status?: string }>(),
@@ -156,7 +156,7 @@ export async function planMission(id: string, userId: string, startsAt: string, 
     $setOnInsert: {
       scheduleKey, title: `${c.name}: ${next.title}`, eventType: "party", gameSlug: c.gameSlug, editionSlug: c.editionSlug,
       visibility: "unlisted", hostType: "community", publishedAt: new Date(now), campaign: { id, mission: c.next },
-      maxParticipants: coopPlan(c.gameSlug)?.size ?? people.length,
+      maxParticipants: coopPlan(c.gameSlug,c.template.key)?.size ?? people.length,
     },
   }, { upsert: true, returnDocument: "after", runValidators: true });
   await Promise.all(people.map(p => EventRsvp.updateOne({ eventId: event!._id, userId: p.id }, { $set: { status: "going" } }, { upsert: true })));
@@ -207,7 +207,7 @@ export async function openRoom(id: string, userId: string, now = Date.now()): Pr
     return joined;
   }
   if (!next.open) return fail(`You can open the party room when this ${next.one} is over.`);
-  const made = await makeRoom(c.gameSlug, userId, id, coopPlan(c.gameSlug)?.size ?? Math.max(2, c.players.filter(p => !p.bot).length), `${c.name}: ${next.title}`);
+  const made = await makeRoom(c.gameSlug, userId, id, coopPlan(c.gameSlug,c.template.key)?.size ?? Math.max(2, c.players.filter(p => !p.bot).length), `${c.name}: ${next.title}`);
   if ("error" in made) return made;
   await recordChoice(id, userId, "room");
   const people = c.players.filter(p => !p.bot);

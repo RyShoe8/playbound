@@ -206,3 +206,25 @@ it("counts runs once, excludes demos, deduplicates humans and separates chapters
   expect(stats.campaigns.find(c => c.slug === "openra")).toMatchObject({groups:1,due:1,finished:1,players:2});
   expect((await campaignAnalytics(now,now)).campaigns).toEqual([]);
 });
+
+it("keeps two planets independent of each other and the original Mindustry campaign",async()=>{
+  const game="mindustry",route="coop-erekir",other="coop-serpulo";
+  const guest=new Types.ObjectId();
+  for(const [uid,username] of [[leader,"Captain"],[guest,"Pilot"]] as const)
+    await User.collection.updateOne({_id:uid},{$set:{username,email:username+"@example.test"}},{upsert:true});
+  expect((await change(route,true)).ok).toBe(true);
+  const create=(key?:string)=>POST(request({action:"create",game,route:key}));
+  expect((await create(route)).status).toBe(409);
+  const host={...health(),campaignRoutes:[other,route]};
+  vi.mocked(fetchGameHostHealth).mockResolvedValue({configured:true,health:host});
+  const lobby=new Types.ObjectId();
+  await Party.collection.insertOne({_id:lobby,leaderId:leader,gameSlug:game,status:"ready",members:[{userId:guest}]});
+  expect((await create(other)).status).toBe(409);
+  expect((await create()).status).toBe(409);
+  expect(await (await create(route)).json()).toEqual({id:String(lobby)});
+  expect((await change(other,true)).ok).toBe(true);
+  expect((await create(other)).status).toBe(409);
+  const stats=await campaignAnalytics(null,new Date(Date.now()+1000));
+  expect(stats.campaigns.find(c=>c.slug===route)?.groups).toBe(1);
+  expect(stats.campaigns.find(c=>c.slug===other)).toBeUndefined();
+});

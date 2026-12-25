@@ -29,3 +29,29 @@ test("Red Alert honors the installed edition without accepting unrelated titles 
   assert.throws(()=>campaignJoin({...ra,host:"bad host"},editions,exe));
   assert.throws(()=>campaignJoin(ra,{ra2:editions.ra2},exe));
 });
+
+test("campaign seats select the right edition, reject mixed routes and keep the ticket private",async t=>{
+  const fs=require("node:fs"), path=require("node:path");
+  const {campaignArgs}=require("./campaignAssets");
+  const dir=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"pb-seat-"));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const ticket="a".repeat(12);
+  for(const [route,gameSlug,editionSlug] of [["coop-first-freedoom","freedoom","zandronum"],
+    ["coop-second-freedoom","freedoom","zandronum"],["coop-erekir","mindustry","official"],
+    ["coop-wings-of-victory","battle-for-wesnoth","official"]]){
+    const input={...endpoint,gameSlug,editionSlug,route,stage:1,ticket};
+    const installs={[editionSlug]:{exe:"test.exe"}};
+    assert.throws(()=>campaignJoin({...input,stage:3},installs,exe));
+    assert.throws(()=>campaignJoin({...input,ticket:"wrong"},installs,exe));
+    assert.throws(()=>campaignJoin({...input,route:"coop-unknown"},installs,exe));
+    const plan=campaignJoin(input,installs,exe);
+    assert.deepEqual(plan.join,endpoint);
+    if(gameSlug==="freedoom"){
+      assert.throws(()=>campaignJoin(input,{official:{exe:"doom.exe"}},exe));
+      const args=await campaignArgs(gameSlug,editionSlug,endpoint,plan.options.campaignSeat,"zandronum.exe",dir);
+      assert.equal(args[1],route==="coop-first-freedoom"?"freedoom1.wad":"freedoom2.wad");
+      assert.equal(fs.readFileSync(args[3],"ascii").slice(0,2),"PK");
+      assert.equal(args[5],"PB"+ticket);
+    }
+  }
+});

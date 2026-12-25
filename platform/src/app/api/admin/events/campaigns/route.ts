@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { requireAdminSession } from "@/lib/requireAdmin";
 import { setCampaignActive } from "@/lib/events/campaignAvailability.server";
-import { missions } from "../../../../../../public/library-owned/campaignSamples.mjs";
+import { managedCampaigns } from "@/lib/events/campaignAvailability.server";
 
 const setting = z.object({
-  key: z.string().refine(key => missions.some(m => m.key === key)),
+  key: z.string().refine(key => managedCampaigns.some(m => m.key === key)),
   active: z.boolean(),
 }).strict();
 

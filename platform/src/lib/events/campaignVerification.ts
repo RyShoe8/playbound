@@ -1,3 +1,4 @@
+import {routeTemplates,routeFor} from "./campaignRoutes";
 import { seriesTemplates, sharedObjective } from "./campaignFormats";
 import { campaignTemplate } from "./campaignTemplates";
 import { manifest } from "./campaignMissions";
@@ -45,14 +46,14 @@ export function verifyCampaign(plan: Plan, route: Route, reports: Record<string,
     return entry("blocked", "Register the exact campaign template and edition.");
   }
   if (!plan.source || plan.source === "local-demo" || !plan.build) return entry("blocked", "Register a trusted result reader for this build.");
-  if (plan.size < 2 || (sharedObjective(plan.gameSlug) ? new Set(plan.teams).size !== 1 : new Set(plan.teams).size < 2) || !plan.maps.length ||
+  if (plan.size < 2 || ((routeFor(plan.template.key)||sharedObjective(plan.gameSlug)) ? new Set(plan.teams).size !== 1 : new Set(plan.teams).size < 2) || !plan.maps.length ||
       plan.maps.length !== template.chapters.length || plan.maps.some(id => !id.trim())) {
     return entry("blocked", "Check team assignments and map IDs for each campaign chapter.");
   }
   if (route.kind === "Dedicated") {
     if (route.stale) return entry("blocked", "Refresh server inventory before verifying this campaign.");
     const hosts = route.hosts.filter(h => h.slug === plan.gameSlug && h.ready && h.verified &&
-      hostedCampaign(h.slug, h.edition)?.editionSlug === plan.editionSlug);
+      (routeFor(plan.template.key) ? (!h.edition || h.edition==="base" ? "official" : h.edition)===plan.editionSlug : hostedCampaign(h.slug, h.edition)?.editionSlug === plan.editionSlug));
     if (!hosts.length) return entry("blocked", "Verify the campaign edition on a dedicated server.");
     if (!hosts.some(h => h.version === plan.build)) return entry("blocked", "Verify host build " + plan.build + " against the result reader.");
   } else if (!route.build || route.build !== plan.build) {
@@ -78,6 +79,15 @@ export function campaignCheck(
   const checks = external.filter(p => p.plan.gameSlug === slug).map(({kind, plan}) =>
     verifyCampaign(plan, {kind, build: detectedBuild(plan.editionSlug)}, reports));
   if (hosted) checks.push(verifyCampaign(hosted, {kind: "Dedicated", hosts, stale}, reports));
+  const stories=routeTemplates.filter(t=>t.gameSlug===slug).map(t=>
+    verifyCampaign(manifest(slug,t.key),{kind:"Dedicated",hosts,stale},reports));
+  if(stories.length){
+    const accepted=stories.filter(c=>c.status==="live").length;
+    const sample=stories.find(c=>c.status!=="live")??stories[0];
+    const detail=accepted+" of "+stories.length+" co-op campaigns have accepted results. "+(accepted===stories.length?"":sample.detail);
+    if(checks.length)checks[0]={...checks[0],detail:checks[0].detail+" · "+detail};
+    else checks.push({...sample,detail});
+  }
   if (!checks.length && reports) {
     for (const t of seriesTemplates.filter(t=>t.gameSlug===slug)) {
       for (const editionSlug of t.editions) {

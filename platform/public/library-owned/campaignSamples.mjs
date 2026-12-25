@@ -1,3 +1,11 @@
+import { coopStories } from "./coopStories.mjs";
+
+const coopGames = {
+  "battle-for-wesnoth": ["The Battle for Wesnoth", "Follow the scenario objectives together. Keep every required leader alive."],
+  freedoom: ["Freedoom", "Find the keys, regroup at the exit and finish the map together."],
+  mindustry: ["Mindustry", "Protect your core and capture each sector before moving on."],
+};
+
 export const missions = [
   {
     "slug": "wolfenstein-enemy-territory",
@@ -92,7 +100,35 @@ export const previewCards = [...missions, {
   "sample": "Is anybody there?",
   "setup": "Work through the map objectives together. At least one player must escape before the rescue window closes.",
   "previewOnly": true
-}];
+}, ...coopStories.map(route => ({
+  key: route.key,
+  slug: route.slug,
+  title: route.title,
+  game: coopGames[route.slug][0],
+  label: "Co-op · " + route.seats + " players",
+  story: route.story,
+  setup: coopGames[route.slug][1],
+  chapters: route.chapters.length,
+  sample: route.chapters[0].name,
+  gameplay: true,
+  previewOnly: true,
+  collection: route.slug,
+  requirements: route.requires.join(" · "),
+  joinSteps: route.slug==="battle-for-wesnoth"?
+    (route.key==="coop-world-conquest"?"Choose World Conquest for four players. ":"Install the named campaign and dependencies from Wesnoth’s Add-ons menu. ")+
+    "The leader creates or loads the campaign with PlayBound tracking enabled. Each player takes a human side. Save at each transition.":
+    route.slug==="freedoom"?"Use the Zandronum edition. Stay together through the exit and the next map loading.":
+    "Join from PlayBound and enter /pb followed by your own seat code in chat. Both engineers must be connected.",
+
+  credit: route.author,
+}))];
+
+export const campaignGames = [...new Set(previewCards.map(card => card.game))];
+
+export function matchesCampaign(card, game, search) {
+  return (!game || card.game === game) &&
+    (card.title + " " + card.game).toLowerCase().includes(search.trim().toLowerCase());
+}
 
 // It is a campaign in every genre. What one part of it is called depends on
 // how the game is played. Stored data keeps the neutral name "chapters".
@@ -127,6 +163,7 @@ export function campaignProgress(slug) {
 }
 
 export function campaignFacts(card) {
+  if(card.collection)return [["What you need",card.requirements],["How to join",card.joinSteps],["Party play","Check the campaign desk for availability."]];
   if(card.previewOnly)return [[countParts(card.slug,card.chapters),"Explore each mission on the map."],["How to win",card.setup],["Preview only","Read the orders and see example results. Signups are closed."]];
   return [
     [countParts(card.slug, card.chapters), "Play back to back or come back another night. Your party leader can add dates for individual " + campaignPart(card.slug).many + " if you want."],
@@ -170,6 +207,13 @@ const maps = {
 };
 
 export function missionMap(card, chapters) {
+  if (card.collection) {
+    const positions = [[19,62],[50,27],[81,57]];
+    return {
+      caption: "Campaign route · Select a stop for orders and results.",
+      stops: chapters.map(({name}, i) => ({name, x: positions[i][0], y: positions[i][1]})),
+    };
+  }
   const map = maps[card.key];
   if (!map || !chapters.every(c => Object.hasOwn(map.pins, c.name))) return null;
   return {
@@ -187,12 +231,23 @@ export function recapSample(card) {
     path: "/library-owned/recaps/" + card.key + ".mp4",
     poster: "/library-owned/recaps/" + card.key + ".jpg",
     label: card.title + " · " + card.sample,
-    note: card.gameplay ? "Gameplay sample · Bot exhibition" : "Illustrated sample · Fictional match",
+    note: card.credit || (card.gameplay ? "Gameplay sample · Bot exhibition" : "Illustrated sample · Fictional match"),
   };
 }
 
 // A missing measurement and a measured zero mean different things.
+export const routeMetrics = {
+  "battle-for-wesnoth":["Recruits","Moves","Attacks"],
+  freedoom:["Attacks","Deaths","Active seconds"],
+  mindustry:["Blocks built","Blocks removed","Deaths"],
+};
+
 export function campaignScores(players, et, totals, gameSlug) {
+  if (Object.hasOwn(routeMetrics,gameSlug) && players.some(p=>p.campaignStats)) {
+    return { labels: [...(totals?["Won","Played"]:["Result"]), ...routeMetrics[gameSlug]],
+      rows: players.map(p=>({name:p.name,team:p.team,
+        values:[...(totals?[p.wins,p.played]:[p.decision]),...(p.campaignStats??["—","—","—"])].map(v=>String(v??"—"))})) };
+  }
   const valorant = gameSlug === "valorant";
   const fields = totals
     ? [["wins","Won"],["played","Played"],...(et || valorant ? [["kills","Kills"],["deaths","Deaths"]] : []),...(et ? [["assists","Assists"],["xp","XP"]] : [])]

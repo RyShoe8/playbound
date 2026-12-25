@@ -1,3 +1,4 @@
+import {routeFor} from "./campaignRoutes";
 import {coopOrder,coopPlan,coopReader,factoryName} from "./campaignCoop";
 import {randomBytes} from "node:crypto";
 import {pilot,eligible,type RecapTicket} from "./recapPolicy";
@@ -29,11 +30,12 @@ function readyCrew(c:Campaign,runner:Runner,now:number,go=false){
 }
 const crewOf=(c:Campaign,mission?:Runner["mission"])=>mission?.crew?c.players.filter(p=>mission.crew!.includes(p.id)):c.players;
 function missions(c:Campaign,runner:Runner,now:number,go=false):Order|null {
-  const plan=manifest(c.gameSlug);
+  const plan=manifest(c.gameSlug,c.template.key);
   const ch=c.chapters[c.next];
   if(!ch || Date.parse(ch.startsAt)>now)return null;
-  if(coopPlan(c.gameSlug)){
+  if(coopPlan(c.gameSlug,c.template.key)){
     const crew=readyCrew(c,runner,now,go);
+    if(routeFor(c.template.key) && crew?.length!==plan.size)return null;
     return crew&&coopOrder(c,runner.factoryNames??{},crew);
   }
   if(ch.mapId!==plan.maps[c.next] || c.template.key!==plan.template.key || c.players.length!==plan.size ||
@@ -49,10 +51,10 @@ export function runnerView(c:Campaign,r:Runner,id:string,now:number){
   if(me===-1)throw Error("Campaign members only");
   const m=r.mission;
   const seat=crewOf(c,m).findIndex(p=>p.id===id);
-  const coop=!!coopPlan(c.gameSlug);
+  const coop=!!coopPlan(c.gameSlug,c.template.key);
   const waiting=coop&&!m?c.players.filter(p=>!(r.ready[p.id]>now)).map(p=>p.name):[];
-  return {...(m&&seat===-1?{sittingOut:true}:{}),...(waiting.length?{waiting}:{}),
-    ...(coop&&!m&&!r.ended&&c.next<c.chapters.length&&c.organizerId===id&&c.players.length<coopPlan(c.gameSlug)!.size?{canInvite:true}:{}),
+  return {...(routeFor(c.template.key)?{fullCrew:true}:{}),...(m&&seat===-1?{sittingOut:true}:{}),...(waiting.length?{waiting}:{}),
+    ...(coop&&!m&&!r.ended&&c.next<c.chapters.length&&c.organizerId===id&&c.players.length<coopPlan(c.gameSlug,c.template.key)!.size?{canInvite:true}:{}),
     people:c.players.length,next:c.next,solo:c.players.length===1,revision:c.revision,complete:r.ended||c.next===c.chapters.length,
     ...(pilot(c)?{offerHighlights:true}:{}),
     needsName:c.gameSlug==="factorio"&&!r.factoryNames?.[id],
@@ -113,12 +115,12 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
       const go=!!actor?.go&&r.ready[actor.id]>now;
       const order=missions(c,r,now,go);
       if(order){
-        const coop=coopPlan(c.gameSlug)?readyCrew(c,r,now,go)!:undefined;
+        const coop=coopPlan(c.gameSlug,c.template.key)?readyCrew(c,r,now,go)!:undefined;
         // One person alone in a group campaign needs a game server that allows it.
         if(coop?.length===1&&c.players.length>1&&!actor?.alone)throw Error("Needs a teammate");
         r.mission={order,began:now,...(coop?{crew:coop.map(p=>p.id)}:{})};
         r.pollAt=0;
-        await save(beginChapter(c,order.attempt,missionReader(c.gameSlug)),true);
+        await save(beginChapter(c,order.attempt,missionReader(c.gameSlug,c.template.key)),true);
       } else if(actor?.ready && r.ready[actor.id] > now) await save(c,true);
     }
     if(r.mission && r.pollAt<=now) {
@@ -147,10 +149,14 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
           if(snapshot.report){
             let next:Campaign|undefined;
             try{
-              const reader=coopPlan(c.gameSlug)?coopReader(c,order,snapshot.report,began,now,crewOf(c,mission)):c.gameSlug==="openra"?
+              const reader=coopPlan(c.gameSlug,c.template.key)?coopReader(c,order,snapshot.report,began,now,crewOf(c,mission)):c.gameSlug==="openra"?
                 duelReader(snapshot.report,order.attempt,order.map,c.players.map(p=>({...p,profile:r.profiles[p.id]})),began,now):
                 etReader(c,snapshot.report,began,now);
               next=await applyFinal(c,reader,order.attempt,crewOf(c,mission).map(p=>p.id));
+              if(routeFor(c.template.key) && !next.chapters[c.next].evidence?.objective?.met){
+                next=undefined;
+                r.message="Mission lost. Ready up to retry this stage.";
+              }
             }catch{
               r.message="Couldn’t verify this result. The score is unchanged. Replay this mission.";
             }
@@ -197,7 +203,8 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
     const seat=crewOf(c,m).findIndex(p=>p.id===actor?.id);
     const connect=actor?.join&&seat>=0&&m?.port&&!m.stop&&!r.ended?{
       host:m.host,port:m.port,gameSlug:c.gameSlug,editionSlug:c.editionSlug,
-      ...(coopPlan(c.gameSlug)?{}:c.gameSlug==="openra"?{mod:"ra"}:{ticket:m.order.seats[seat]})
+      ...(m.order.route?{route:m.order.route,stage:m.order.stage,ticket:m.order.seats[seat]}:
+        coopPlan(c.gameSlug,c.template.key)?{}:c.gameSlug==="openra"?{mod:"ra"}:{ticket:m.order.seats[seat]})
     }:undefined;
     return {done:!!r.ended&&!r.mission,connect,view:actor?runnerView(c,r,actor.id,now):undefined};
   }

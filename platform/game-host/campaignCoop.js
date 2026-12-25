@@ -1,3 +1,4 @@
+import {sectorStartup} from "./campaignRouteRooms.js";
 import fs from "node:fs";
 import path from "node:path";
 import {verifyMindustryInstallation} from "./mindustryUpdates.js";
@@ -66,6 +67,7 @@ end)
 
 // The server handles /pb privately. Never post a seat code to global chat.
 export function mindustryInput(spec,port){
+  if(spec.route)return sectorStartup(spec,port);
   const stage=coopStage(spec);
   if(spec.gameSlug!=="mindustry"||!Number.isInteger(port)||port<1||port>65535)throw Error("Invalid Mindustry startup");
   const script=`(function(){

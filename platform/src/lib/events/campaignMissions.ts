@@ -35,28 +35,28 @@ export function applyMissionSchedule(campaign: Pick<Campaign, "chapters">, sched
   return true;
 }
 
-export function manifest(game:string) {
+export function manifest(game:string,key?:string) {
   if(game===etBuild.gameSlug)return {...etBuild,maps:etMaps,template:{key:"dead-letter",version:1},teams:["Fox","Baker"],size:6};
   if(game===openRaBuild.gameSlug)return {...openRaBuild,maps:duelMaps,template:{key:"northline-duel",version:1},teams:["North","South"],size:2};
-  const coop=coopPlan(game);
+  const coop=coopPlan(game,key);
   if(coop)return coop;
   throw Error("Unsupported campaign");
 }
 
-export function scheduleMissions(game:string,eventId:string,organizerId:string,people:{id:string;name:string}[],start:Date,days=1){
-  const plan=manifest(game);
-  const coop=coopPlan(game);
+export function scheduleMissions(game:string,eventId:string,organizerId:string,people:{id:string;name:string}[],start:Date,days=1,key?:string){
+  const plan=manifest(game,key);
+  const coop=coopPlan(game,key);
   // One player can take a co-op campaign. Two sides always need two people.
-  if(people.length<(coop?1:2) || people.length>plan.size || people.some(p=>p.id.startsWith("bot-")) ||
+  if((key && (plan.template.key!==key || people.length!==plan.size)) || people.length<(coop?1:2) || people.length>plan.size || people.some(p=>p.id.startsWith("bot-")) ||
     !people.some(p=>p.id===organizerId) || ![1,7].includes(days))throw Error("Invalid campaign party or schedule");
   const players=Array.from({length:coop?people.length:plan.size},(_,i)=>({
     ...(people[i]??{id:"bot-"+i,name:callSigns[i],bot:true}),team:plan.teams[i%plan.teams.length]
   }));
   const schedule=plan.maps.map((mapId,i)=>({mapId,briefing:coop?.stages[i].briefing,startsAt:new Date(start.getTime()+i*days*86400000).toISOString()}));
-  return planFromTemplate({...plan,eventId,organizerId,players,schedule},missionReader(game));
+  return planFromTemplate({...plan,eventId,organizerId,players,schedule},missionReader(game,key));
 }
-export function missionReader(game:string):ResultReader{
-  return {...manifest(game),readFinal:async()=>{throw Error("A completed recording is required");}};
+export function missionReader(game:string,key?:string):ResultReader{
+  return {...manifest(game,key),readFinal:async()=>{throw Error("A completed recording is required");}};
 }
 const count=z.number().int().min(0).max(1000000);
 const finalReport=z.object({

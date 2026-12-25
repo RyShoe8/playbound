@@ -1,3 +1,5 @@
+import {routeFor} from "./campaignRoutes";
+import {routeChapters} from "./coopPreview";
 import {seriesBriefing,seriesEnding} from "./campaignStories";
 import type { Campaign } from "./campaign";
 import {campaignTemplate} from "./campaignTemplates";
@@ -167,6 +169,16 @@ const rail:Rail[]=[
 export function missionBriefing(c:Campaign,viewer?:string|null){
   const i=c.next;
   const chapter=c.chapters[i];
+  const route=routeFor(c.template.key);
+  if(route){
+    if(!chapter)return;
+    const seat=c.players.findIndex(p=>p.id===viewer);
+    const setup=route.slug==="mindustry"?"Enter /pb with your private code. The sector starts when both engineers are connected.":
+      route.slug==="freedoom"?"Join through PlayBound with Zandronum. Keep both players in the level through the exit and intermission.":
+      "Install "+route.story.requires.join(" and ")+". The leader hosts the multiplayer campaign in this lobby with PlayBound tracking enabled. Take one human side each. Save the next scenario before leaving.";
+    const briefing=routeChapters(route.story,setup,c.players.map(p=>p.name))[i].sides[Math.max(0,seat)];
+    return {...briefing,story:route.story.chapters[i].scene+"\n\n"+chapter.briefing};
+  }
   const et=c.template.key==="dead-letter";
   if((!et&&c.template.key!=="northline-duel")||c.template.version!==1)return seriesBriefing(c,viewer);
   const me=c.players.find(p=>p.id===viewer&&!p.bot);
@@ -207,6 +219,8 @@ export function missionBriefing(c:Campaign,viewer?:string|null){
 }
 
 export function closingDispatch(c:Campaign,viewer?:string|null){
+  if(routeFor(c.template.key))return c.next===c.chapters.length ?
+    c.players.map(p=>p.name).join(", ")+" cleared "+c.chapters[c.next-1].name+". All three objectives are complete.":undefined;
   if(c.chapters.length===3)return seriesEnding(c,viewer);
   if(c.next!==5||c.chapters.length!==5||!["dead-letter","northline-duel"].includes(c.template.key))return;
   const player=c.players.find(p=>p.id===viewer&&!p.bot);

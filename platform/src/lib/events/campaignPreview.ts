@@ -1,3 +1,5 @@
+import { coopStories } from "../../../public/library-owned/coopStories.mjs";
+import { coopPreview } from "./coopPreview";
 import { exampleStats } from "./campaignExampleStats";
 import { hasOperation } from "./campaignOperations";
 import { planFromTemplate } from "./campaign";
@@ -24,6 +26,9 @@ function previewOperation(gameSlug:string,key:string,players:{id:string;name:str
 export function previewCampaign(key: string) {
   const card = missions.find(m => m.key === key);
   if (!card) return null;
+  // Several routes share a game with a live template. Resolve by key first.
+  const route = coopStories.find(story => story.key === key);
+  if (route) return coopPreview(route, card);
   const players = [{id:"one",name:"Ace"}, {id:"two",name:"Skye"}];
   const start = new Date("2026-01-01T00:00:00Z");
   const campaign = hasOperation(card.slug) ? previewOperation(card.slug,key,players,start)

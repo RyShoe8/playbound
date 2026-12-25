@@ -103,6 +103,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
       item(item(chart,"figcaption",part.title+" map"),"span");
       const route=item(chart,"nav",null,"pb-route");
       route.dataset.route=story.template.key;
+      if (data.card.collection) route.dataset.collection=data.card.collection;
       route.setAttribute("aria-label","Select a "+part.one+" on the map");
       map.stops.forEach(({name,x,y},i)=>{
         const pin=item(route,"button");
@@ -366,21 +367,43 @@ export function showCampaign(host, data, changed, openGame, refresh) {
 
 export async function showMissionDesk(host,open,enhance,viewGame,username){
   if(!host)return;
-  const {previewCards:missions, missionMap, recapSample, campaignFacts, campaignPart, campaignProgress, countParts, savedCampaignLabel, planWithGroup} = await campaignUI();
+  const {previewCards:missions, campaignGames, matchesCampaign, missionMap, recapSample, campaignFacts, campaignPart, campaignProgress, countParts, savedCampaignLabel, planWithGroup} = await campaignUI();
   if (!host.isConnected) return;
   host.className="pb-campaign-desk pb-campaign-catalog";
   host.innerHTML=`<div class="pb-mission-intro"><div><p class="site-eyebrow">Campaigns</p><h2>One crew. One campaign.</h2>
     <p>${campaignProgress()}</p></div>
     </div>
     <div class="pb-mission-saved"></div>
+    <div class="pb-campaign-search">
+      <select aria-label="Filter by game"><option value="">All games</option></select>
+      <input type="search" aria-label="Search campaigns" placeholder="Find a campaign">
+      <span aria-live="polite"></span>
+    </div>
     <div class="pb-mission-list">${missions.map(m=>`<article data-operation="${m.key}">
       <small>${m.game}</small><h3>${m.title}</h3><strong>${countParts(m.slug,m.chapters)} · ${m.label}</strong><p>${m.story}</p>
-      ${m.previewOnly ? "<small>Preview only · Signups closed</small>" : ""}
+      ${m.previewOnly ? "<small data-closed>Preview only · Signups closed</small>" : ""}
       ${m.slug==="openra" ? '<p class="pb-auto-recaps"><strong>Automatic mission recaps</strong> In eligible duels, both players can opt in. Watch the highlights on your profile for 30 days.</p>' : ''}
-      <div><button type="button" hidden data-slug="${m.slug}">Create ${m.title}</button>
+      <div>${m.previewOnly ? "" : `<button type="button" hidden data-slug="${m.slug}">Create ${m.title}</button>`}
       <button type="button" data-game="${m.slug}">View game</button>
       <button type="button" data-preview="${m.key}">View campaign</button></div></article>`).join("")}</div>
     <p role="status">Checking campaign availability…</p>`;
+  const filters=host.querySelector(".pb-campaign-search");
+  const picker=filters.querySelector("select");
+  const search=filters.querySelector("input");
+  for (const game of campaignGames) picker.add(new Option(game,game));
+  const cards=Array.from(host.querySelectorAll("[data-operation]"));
+  function filterCards(){
+    let shown=0;
+    cards.forEach((node,i)=>{
+      const card=missions[i];
+      if (card.collection) node.dataset.collection=card.collection;
+      node.hidden=!matchesCampaign(card,picker.value,search.value);
+      if (!node.hidden) shown++;
+    });
+    filters.querySelector("span").textContent=shown+" of "+missions.length;
+  }
+  picker.onchange=search.oninput=filterCards;
+  filterCards();
   for(const button of host.querySelectorAll("[data-game]"))button.onclick=()=>viewGame(button.dataset.game);
   for(const button of host.querySelectorAll("[data-preview]"))button.onclick=async()=>{
     const card=missions.find(m=>m.key===button.dataset.preview);
@@ -440,21 +463,30 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
     btn.onclick=()=>open(row.id);
     host.querySelector(".pb-mission-saved").append(btn);
   }
-  if(!data?.enabled || !Array.isArray(data.startable) || !data.startable.length){
+  if(!data?.enabled || !Array.isArray(data.startable) || (!data.startable.length&&!data.routes?.length)){
     notice.textContent="Campaign rooms are currently unavailable. Explore the games while you wait.";
     return;
   }
   notice.textContent="Lead a party in the matching game to start a campaign.";
+  for(const card of missions.filter(m=>m.collection && data.routes?.includes(m.key))){
+    const row=host.querySelector('[data-operation="'+card.key+'"]');
+    const create=document.createElement("button");
+    create.type="button"; create.hidden=true; create.dataset.slug=card.slug;
+    create.textContent="Start with your party";
+    row.querySelector("[data-closed]")?.remove();
+    row.querySelector("[data-preview]").before(create);
+  }
   const startButtons=host.querySelectorAll("[data-slug]");
   for(const btn of startButtons){
-    if(!data.startable.includes(btn.dataset.slug)||missions.find(m=>m.slug===btn.dataset.slug)?.previewOnly)continue;
+    const card=missions.find(m=>m.key===btn.closest("[data-operation]")?.dataset.operation);
+    if(!card || (card.collection ? !data.routes?.includes(card.key) : card.previewOnly||!data.startable.includes(card.slug)))continue;
     btn.hidden=false;
     btn.onclick=async()=>{
-      const plan=await planWithGroup(missions.find(m=>m.slug===btn.dataset.slug));
+      const plan=await planWithGroup(card);
       if(!plan || !btn.isConnected)return;
       startButtons.forEach(b=>b.disabled=true);
       try{
-        const row=await window.playbound.campaigns({action:"create",game:btn.dataset.slug,...plan,...(btn.dataset.slug==="valorant"?{region:region.value}:{})});
+        const row=await window.playbound.campaigns({action:"create",game:card.slug,...(card.collection?{route:card.key}:{}),...plan,...(btn.dataset.slug==="valorant"?{region:region.value}:{})});
         if(row?.id)open(row.id);
         else throw Error(row?.error||"Create a party for this game first.");
       }catch(err){notice.textContent=err.message;}
@@ -664,7 +696,7 @@ function watchMission(host,id,slug,index,refresh){
       label.hidden=!result.needsProfile||live||result.scheduled;
       finished=!!result.complete;
       button.hidden=(result.online&&result.available)||result.scheduled||result.starting||finished||!!result.ready&&!live;
-      go.hidden=!result.ready||!result.waiting?.length;
+      go.hidden=!!result.fullCrew||!result.ready||!result.waiting?.length;
       go.textContent=result.arrived?.length>1?"Start with the "+result.arrived.length+" ready":"Start without them";
       invite.hidden=!result.canInvite;
       if(result.sittingOut)button.hidden=true;
