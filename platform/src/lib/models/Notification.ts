@@ -38,6 +38,8 @@ const NotificationSchema = new Schema(
     href: { type: String, maxlength: 500, default: "/friends" },
     dedupeKey: { type: String, default: null },
     readAt: { type: Date, default: null },
+    /** Set by the Discord bot when it forwards this as a direct message. */
+    discordPingedAt: { type: Date, default: undefined },
     meta: {
       type: Schema.Types.Mixed,
       default: {},

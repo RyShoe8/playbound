@@ -14,7 +14,8 @@
  *
  * Channel layout: games and editions have no rooms of their own. The bot only
  * creates temporary party voice, temporary event rooms, #events and
- * #dedicated-server-support.
+ * #dedicated-server-support. The other rooms are made once by setup-server.js;
+ * the bot finds #find-players and #new-games by name.
  */
 
 import http from "node:http";
@@ -28,6 +29,9 @@ import {
   EmbedBuilder,
 } from "discord.js";
 import { MongoClient } from "mongodb";
+import { syncCards, syncEvents } from "./feed.js";
+import { CANNOT_DM, forwardPings } from "./pings.js";
+import { registerPlay, runPlay, suggestGames } from "./play.js";
 
 const TOKEN = process.env.DISCORD_BOT_TOKEN;
 const GUILD_ID = process.env.DISCORD_GUILD_ID;
@@ -115,42 +119,22 @@ function partyTextChannelName(raw, fallbackId) {
   return `party-${safe && safe !== "party" ? safe : shortId}-chat`.slice(0, 100);
 }
 
-/**
- * Event channel names. Same shape parties use, kept as helpers so the create
- * and rename paths cannot drift apart.
- */
-function eventNameSlug(raw, fallbackId) {
-  const safe = String(raw || "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 80);
-  const shortId = String(fallbackId || "").replace(/[^a-z0-9]/gi, "").slice(-6);
-  if (safe && shortId) return `${safe.slice(0, 72)}-${shortId}`;
-  if (safe) return safe;
-  return shortId || "event";
+/** Titles made before Game Nights were retired can still carry the words. */
+function eventTitle(raw) {
+  return String(raw || "")
+    .replace(/^[⚡📅🎮\s]+/u, "")
+    .replace(/^Pop-Up\s*(Game\s*Night:\s*)?/i, "")
+    .replace(/^Game\s*Night:\s*/i, "")
+    .replace(/\s*Game\s*Night$/i, "")
+    .trim() || "Event";
 }
 
-function formatGameNightTitle(raw) {
-  let title = String(raw || "").trim();
-  title = title.replace(/^[⚡📅🎮\s]+/, "");
-  title = title.replace(/^Pop-Up\s*(Game\s*Night:\s*)?/i, "");
-  title = title.replace(/^Game\s*Night:\s*/i, "");
-  if (!title.toLowerCase().includes("game night")) {
-    title = `${title} Game Night`;
-  }
-  return title.trim();
+function eventVoiceChannelName(raw) {
+  return `🔊 ${eventTitle(raw)}`.slice(0, 90);
 }
 
-function eventVoiceChannelName(raw, fallbackId) {
-  const formatted = formatGameNightTitle(raw);
-  return `🔊 ${formatted}`.slice(0, 90);
-}
-
-function eventTextChannelName(raw, fallbackId) {
-  const formatted = formatGameNightTitle(raw);
-  const slugified = formatted
+function eventTextChannelName(raw) {
+  const slugified = eventTitle(raw)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
@@ -338,6 +322,11 @@ function isGameOrEventCategoryName(name) {
   );
 }
 
+/** A text room made by setup-server.js, or null. */
+function findRoom(guild, name) {
+  return guild.channels.cache.find((c) => c.type === ChannelType.GuildText && c.name === name) || null;
+}
+
 /** Server #general. */
 async function findServerGeneral(guild) {
   const configured = process.env.DISCORD_GENERAL_CHANNEL_ID;
@@ -353,7 +342,7 @@ async function findServerGeneral(guild) {
   return preferred || generals[0] || null;
 }
 
-/** Server #events — dedicated channel for scheduled events and pop-up game nights. */
+/** Server #events — dedicated channel for tournaments and campaigns. */
 async function ensureEventsChannel(guild) {
   const configured = process.env.DISCORD_EVENTS_CHANNEL_ID;
   if (configured) {
@@ -415,9 +404,9 @@ async function announceNewCatalogGame(payload) {
     : null;
 
   const guild = await client.guilds.fetch(GUILD_ID);
-  const channel = await findServerGeneral(guild);
+  const channel = findRoom(guild, "new-games") || (await findServerGeneral(guild));
   if (!channel?.isTextBased()) {
-    throw new Error("Could not find server #general");
+    throw new Error("Could not find #new-games or #general");
   }
 
   const embed = new EmbedBuilder()
@@ -500,6 +489,13 @@ client.once("clientReady", async () => {
   }
 
   try {
+    await registerPlay(new REST({ version: "10" }).setToken(TOKEN), client.user.id);
+    console.log("Registered /play for every server and account");
+  } catch (err) {
+    console.error("/play registration failed:", err?.rawError || err?.message || err);
+  }
+
+  try {
     const guild = await client.guilds.fetch(GUILD_ID);
     if (guild) {
       await syncEventChannelsOnStartup(guild);
@@ -508,13 +504,75 @@ client.once("clientReady", async () => {
     console.warn("Startup event channels sync error:", err?.message || err);
   }
 
+  repeat("feed", 60_000, syncFeed);
+  repeat("games", 60 * 60_000, loadPlayGames);
+  repeat("pings", 15_000, () => forwardPings({ db: mongo.db(), siteUrl: SITE_URL, send: sendDirect }));
 });
+
+/** Runs a job now and then `everyMs` after it finishes. The same failure is logged once, not every minute. */
+function repeat(name, everyMs, job) {
+  let lastError = "";
+  const run = async () => {
+    try {
+      await job();
+      if (lastError) console.log(`[${name}] working again`);
+      lastError = "";
+    } catch (err) {
+      const message = String(err?.message || err);
+      if (message !== lastError) console.warn(`[${name}]`, message);
+      lastError = message;
+    }
+    setTimeout(run, everyMs);
+  };
+  void run();
+}
+
+async function askSite(path) {
+  const res = await fetch(`${SITE_URL}${path}`, {
+    headers: { authorization: `Bearer ${WEBHOOK_SECRET}` },
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!res.ok) throw new Error(`${path} returned ${res.status}`);
+  return res.json();
+}
+
+/** Any failure to reach the site leaves Discord as it is. */
+async function syncFeed() {
+  const { cards, events } = await askSite("/api/discord/sync");
+  const guild = await client.guilds.fetch(GUILD_ID);
+  const problems = [];
+  const channel = findRoom(guild, "find-players");
+  if (channel) await syncCards(channel, client.user.id, cards).catch((err) => problems.push(`#find-players: ${err?.message || err}`));
+  await syncEvents(guild, client.user.id, SITE_URL, events).catch((err) => problems.push(`calendar: ${err?.message || err}`));
+  if (problems.length) throw new Error(problems.join("; "));
+}
+
+let playGames = [];
+async function loadPlayGames() {
+  playGames = (await askSite("/api/discord/games")).games;
+}
+
+async function sendDirect(discordId, message) {
+  const user = await client.users.fetch(String(discordId));
+  return user.send(message);
+}
 
 client.on("error", (err) => {
   console.error("Discord client error:", err?.message || err);
 });
 
 client.on("interactionCreate", async (interaction) => {
+  if (interaction.commandName === "play") {
+    try {
+      if (interaction.isAutocomplete()) await suggestGames(interaction, playGames);
+      else if (interaction.isChatInputCommand()) {
+        await runPlay(interaction, { games: playGames, db: mongo.db(), homeGuildId: GUILD_ID, siteUrl: SITE_URL });
+      }
+    } catch (err) {
+      console.warn("[play]", err?.message || err);
+    }
+    return;
+  }
   if (!interaction.isChatInputCommand()) return;
   const slug = interaction.options.getString("slug", true).toLowerCase();
   const game = await games.findOne({
@@ -632,6 +690,32 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // The first message to someone who just turned pings on. It also proves we can reach them.
+  if (req.method === "POST" && req.url === "/pings/start") {
+    if (!requireSecret(req, res)) return;
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    try {
+      const { discordId } = JSON.parse(body || "{}");
+      if (!/^\d{15,25}$/.test(String(discordId))) {
+        res.writeHead(400, { "content-type": "application/json" });
+        res.end(JSON.stringify({ error: "discordId required" }));
+        return;
+      }
+      await sendDirect(discordId, {
+        content: "You’re set. PlayBound will message you here when someone is ready to play with you or your event is about to start. Turn it off any time in your PlayBound profile.",
+      });
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ success: true }));
+    } catch (err) {
+      const blocked = err?.code === CANNOT_DM;
+      if (!blocked) console.error("pings/start", err?.message || err);
+      res.writeHead(blocked ? 409 : 500, { "content-type": "application/json" });
+      res.end(JSON.stringify({ error: blocked ? "cannot_dm" : "Could not send the message" }));
+    }
+    return;
+  }
+
   if (req.method === "POST" && req.url === "/provision") {
     if (!requireSecret(req, res)) return;
     let body = "";
@@ -689,7 +773,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Temporary event voice (+ optional text) for Game Nights / tournaments.
+  // Temporary event voice (+ optional text) for campaigns and tournaments.
   if (req.method === "POST" && req.url === "/events/voice") {
     if (!requireSecret(req, res)) return;
     let body = "";
@@ -705,8 +789,8 @@ const server = http.createServer(async (req, res) => {
       // caller timed out after Discord created a channel, a retry reuses it
       // instead of leaving duplicate rooms behind.
       await guild.channels.fetch();
-      const voiceName = eventVoiceChannelName(title, eventId);
-      const textName = eventTextChannelName(title, eventId);
+      const voiceName = eventVoiceChannelName(title);
+      const textName = eventTextChannelName(title);
       let voice = guild.channels.cache.find(
         (channel) => channel.type === ChannelType.GuildVoice && channel.name === voiceName
       );
@@ -930,14 +1014,14 @@ const server = http.createServer(async (req, res) => {
       if (voiceChannelId) {
         const voice = await guild.channels.fetch(String(voiceChannelId)).catch(() => null);
         if (voice?.type === ChannelType.GuildVoice) {
-          renamed.voice = eventVoiceChannelName(title, eventId);
+          renamed.voice = eventVoiceChannelName(title);
           await voice.setName(renamed.voice, "PlayBound event rename");
         }
       }
       if (textChannelId) {
         const text = await guild.channels.fetch(String(textChannelId)).catch(() => null);
         if (text?.type === ChannelType.GuildText) {
-          renamed.text = eventTextChannelName(title, eventId);
+          renamed.text = eventTextChannelName(title);
           await text.setName(renamed.text, "PlayBound event rename");
         }
       }
