@@ -115,7 +115,7 @@ test("registry discovery reads versioned names and installs that record only the
 });
 
 test("Add Game finds each installed server edition and files it under its base game", async () => {
-  const source = fs.readFileSync(path.join(__dirname, "../main.js"), "utf8");
+  const source = fs.readFileSync(path.join(__dirname, "../main.js"), "utf8").replace(/\r\n/g, "\n");
   const start = source.indexOf("let reviewedLibraryCandidates");
   const stored = {};
   const first = path.resolve("servers/First Launcher.exe"), second = path.resolve("elsewhere/Second Launcher.exe");
