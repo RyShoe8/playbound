@@ -33,7 +33,6 @@ import {
   ShoppingBag,
   Store,
   MonitorPlay,
-  Bot,
   Loader2,
   BadgePercent,
   Megaphone,
@@ -170,12 +169,6 @@ const GLOBAL_GAME_CHILDREN: NavChild[] = [
     icon: Tags,
     href: "/admin/games/mod-classifications",
     match: (p) => p.startsWith("/admin/games/mod-classifications"),
-  },
-  {
-    label: "Discord",
-    icon: Bot,
-    href: "/admin/games/discord",
-    match: (p) => p.startsWith("/admin/games/discord"),
   },
 ];
 

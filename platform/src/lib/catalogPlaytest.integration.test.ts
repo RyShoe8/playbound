@@ -7,7 +7,6 @@ const effects = vi.hoisted(() => ({
   includeTesting: false,
   queue: vi.fn(),
   deliver: vi.fn(),
-  provision: vi.fn(),
   invalidate: vi.fn(),
 }));
 
@@ -36,7 +35,6 @@ vi.mock("@/lib/developers", () => ({
 }));
 vi.mock("@/lib/renameGameSlug", () => ({ cascadeGameSlugRename: vi.fn(), staticReferenceWarning: vi.fn() }));
 vi.mock("@/lib/discordGameAnnouncement", () => ({ queueGameAnnouncement: effects.queue, deliverGameAnnouncement: effects.deliver }));
-vi.mock("@/lib/discordProvision", () => ({ requestDiscordProvision: effects.provision, hasPlayboundDiscordChannel: () => true }));
 
 import CatalogGame from "./models/CatalogGame";
 import Edition from "./models/Edition";
@@ -137,7 +135,6 @@ describe("private Playtest game backend", () => {
     });
     expect(effects.queue).not.toHaveBeenCalled();
     expect(effects.deliver).not.toHaveBeenCalled();
-    expect(effects.provision).not.toHaveBeenCalled();
     expect(effects.invalidate).toHaveBeenCalledWith("catalog", { expire: 0 });
   });
 

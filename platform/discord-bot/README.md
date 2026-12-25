@@ -1,6 +1,6 @@
 # PlayBound Discord bot
 
-Long-lived worker for channel provisioning, welcome pins, slash commands, and Game of the Week posts.
+Long-lived worker for party voice, event rooms, new-game posts, dedicated server support and slash commands. Games and editions have no rooms of their own.
 
 ## Deploy (Render)
 
@@ -52,38 +52,15 @@ Example invite URL (replace CLIENT_ID and GUILD_ID):
 https://discord.com/oauth2/authorize?client_id=CLIENT_ID&permissions=268446720&scope=bot%20applications.commands&guild_id=GUILD_ID
 ```
 
-If slash-command registration logs `Missing Access`, the bot is missing `applications.commands` — re-invite with that URL. Channel provisioning still works once the bot is in the server with Manage Channels.
+If slash-command registration logs `Missing Access`, the bot is missing `applications.commands` — re-invite with that URL.
 
-## Auto channel provisioning
+## Retired game and edition rooms
 
-On boot the bot backfills published catalog games that need PlayBound channels (rate-limited). Publishing a game from admin, or saving a public active edition under a published game, also triggers provision.
-
-### Layout
-
-**Single game** (fewer than 2 public active editions): one `#slug` text channel under `GAME CHANNELS — A–M` or `N–Z`.
-
-**Multi-edition franchise** (2+ public active editions), e.g. EverQuest:
-
-```
-EverQuest                    (category)
-  ├── #general               (game hub / invite stored on CatalogGame)
-  ├── #official              (edition channel)
-  ├── #project-quarm
-  └── #project-99
-```
-
-Edition invites are stored on each Edition as `playboundDiscord` (separate from `links.discord`, which is the edition’s external community server).
-
-Manual triggers:
-
-- Per game: admin game editor → **Provision PlayBound Channel**
-- All missing: admin Games list → **Provision missing channels**
-- HTTP: `POST /provision-all` with `Authorization: Bearer $BOT_WEBHOOK_SECRET`
-- HTTP: `POST /provision` body `{ "slug": "everquest" }`
-
-## Provision from admin
-
-`POST /api/admin/games/[slug]/provision-discord` on the Next app forwards to this worker when `DISCORD_BOT_WEBHOOK_URL` + `BOT_WEBHOOK_SECRET` are set on Vercel.
+The bot used to keep a channel for every published game and edition. It no longer
+creates any, and party voice stays under **PlayBound Parties**. To remove the old
+rooms, use `retire-game-rooms.js`: `plan` lists them, `export` saves their
+messages, and `delete` removes only the rooms in the saved file. The room behind the public
+invite is kept as `#welcome`; never delete that one, or the invite dies.
 
 ## Dedicated server support
 
@@ -96,9 +73,9 @@ the bot's Manage Channels/Create Instant Invite permissions.
 
 ## New catalog game in #general
 
-When a game is **created already published** or **first published** on production (`VERCEL_ENV=production`), the Next app POSTs `/announce-game` to this worker. The bot posts **one embed** in the server’s `#general` (not franchise `#general` channels under game categories): hero image, `thatOneThing`, and the title linked to the game page — no extra content links.
+When a game is **created already published** or **first published** on production (`VERCEL_ENV=production`), the Next app POSTs `/announce-game` to this worker. The bot posts **one embed** in the server’s `#general`: hero image, `thatOneThing`, and the title linked to the game page — no extra content links.
 
-New publications are queued in the game document before delivery. The site retries pending announcements every 15 minutes; the bot records delivery against that exact publication so a timed-out HTTP response cannot produce a second post. The hourly channel sweep repairs missing channels. For an older publication that missed both actions before this queue existed, use **Repair channel and announcement** in that game's admin editor. Already delivered queued publications are not reposted.
+New publications are queued in the game document before delivery. The site retries pending announcements every 15 minutes; the bot records delivery against that exact publication so a timed-out HTTP response cannot produce a second post. For an older publication that missed its post, use **Send missed Discord announcement** in that game's admin editor. Already delivered queued publications are not reposted.
 
 Optional env: `DISCORD_GENERAL_CHANNEL_ID` to pin the exact channel.
 

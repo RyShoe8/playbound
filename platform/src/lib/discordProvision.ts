@@ -1,7 +1,8 @@
 import { IS_PRODUCTION, SITE_URL } from "@/lib/site";
 
 /**
- * Fire-and-forget Discord channel provisioning via the Render bot worker.
+ * New-game announcements in the PlayBound Discord, sent through the bot worker.
+ * Games and editions have no rooms of their own.
  * No-ops when webhook env is unset so local/preview deploys stay quiet.
  */
 
@@ -10,12 +11,10 @@ const TIMEOUT_MS = 12_000;
  * The bot runs as a worker that can be spun down when idle, so the first request
  * after a quiet spell may take longer than twelve seconds just to wake it. That
  * request was being abandoned — Hydorah was published, the channel call and the
- * announcement both timed out, and nothing retried either. Calls that must land
- * (provision, announce) wait longer and try once more after a timeout, which
+ * announcement both timed out, and nothing retried either. Announcements wait longer and try once more after a timeout, which
  * finds the worker awake.
  */
 const PATIENT_TIMEOUT_MS = 30_000;
-const RECONCILE_TIMEOUT_MS = 240_000;
 
 let warnedMissing = false;
 
@@ -85,45 +84,6 @@ async function postBotOnce(
   } finally {
     clearTimeout(timer);
   }
-}
-
-/** Provision (or link) a single published game's Discord channel. */
-export async function requestDiscordProvision(slug: string): Promise<unknown> {
-  if (!slug) return null;
-  try {
-    const res = await postBot("/provision", { slug }, { patient: true });
-    if (res) console.log(`[discordProvision] ${slug}: channel provisioned successfully`);
-    return res;
-  } catch (err) {
-    console.error(`[discordProvision] ${slug}:`, err instanceof Error ? err.message : err);
-    return null;
-  }
-}
-
-/** Backfill all published games missing a PlayBound Discord channel. */
-export async function requestDiscordProvisionAll(): Promise<unknown> {
-  return postBot("/provision-all", {});
-}
-
-/**
- * Repair drift between game slugs/titles and existing Discord channels.
- *
- * Renames and re-parents channels, and moves unpublished games' channels into
- * an archive category. Never deletes and never creates — pass dryRun to get
- * the same report with nothing applied.
- */
-export async function requestDiscordReconcile(
-  opts: { dryRun?: boolean } = {}
-): Promise<unknown> {
-  // The bot answers only after walking every channel with rate-limit pauses,
-  // which takes far longer than the 12s default; the cron has 300s.
-  return postBotOnce("/reconcile", { dryRun: Boolean(opts.dryRun) }, RECONCILE_TIMEOUT_MS);
-}
-
-export function hasPlayboundDiscordChannel(doc: {
-  communityLinks?: { playboundDiscord?: { channelId?: string | null } | null } | null;
-}): boolean {
-  return Boolean(doc.communityLinks?.playboundDiscord?.channelId);
 }
 
 function absoluteCatalogMedia(url?: string | null): string | null {

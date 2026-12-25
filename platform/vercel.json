@@ -22,10 +22,6 @@
       "schedule": "*/5 * * * *"
     },
     {
-      "path": "/api/cron/discord-channels",
-      "schedule": "20 * * * *"
-    },
-    {
       "path": "/api/cron/discord-announcements",
       "schedule": "*/15 * * * *"
     },

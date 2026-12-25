@@ -64,7 +64,7 @@ export const SITE_SOCIAL_SUBTITLE =
 /** Host for share artwork. Never a dev or preview origin — see publicHostFrom. */
 export const SITE_PUBLIC_HOST = publicHostFrom(SITE_URL);
 
-/** Public Discord invite (sidebar + Organization.sameAs). */
+/** Public Discord invite (sidebar + Organization.sameAs). It opens #welcome and dies if that room is deleted. */
 export const SITE_DISCORD_INVITE = "https://discord.gg/yc7WdxATar";
 
 /**

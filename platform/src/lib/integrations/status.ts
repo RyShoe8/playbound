@@ -454,12 +454,9 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
       : e("na", "No soundtrack information recorded", "soundtrack");
 
   // Discord
-  const published = game.status === "published";
-  systems.discord = game.communityLinks?.playboundDiscord?.channelId
-    ? e("live", "PlayBound channel provisioned", "communityLinks.playboundDiscord")
-    : published
-      ? e("todo", "Published, but no PlayBound channel", "communityLinks.playboundDiscord")
-      : e("na", "Created when the game is published");
+  systems.discord = game.communityLinks?.officialDiscord?.inviteUrl
+    ? e("live", "Official Discord linked", "communityLinks.officialDiscord")
+    : e("na", "No official Discord recorded", "communityLinks.officialDiscord");
 
   // The add-game pipeline records what it could not finish or what broke.
   // Those outcomes are not visible in the config, so they override.

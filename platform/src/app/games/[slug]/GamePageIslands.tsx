@@ -26,7 +26,6 @@ import LibraryEntry from "@/lib/models/LibraryEntry";
 import { collectionsFeaturing, listGames } from "@/lib/catalog";
 import { getDiscoveryContext } from "@/lib/access/discover";
 import { filterGamesByMode } from "@/lib/access/discoveryMode";
-import { getDiscordPresence } from "@/lib/discordPresence";
 import { getEditionLiveStats } from "@/lib/liveActivity";
 import { resolvedGameUgcFilter } from "@/lib/gameUgcScope";
 import { issueForGame } from "@/lib/weekly";
@@ -319,13 +318,11 @@ export function GameSimilarFallback() {
 }
 
 export async function GameCommunityAside({ game }: { game: Game }) {
-  const presence = await getDiscordPresence(game.communityLinks?.playboundDiscord?.guildId);
   return (
     <CommunityCard
       gameSlug={game.slug}
       gameTitle={game.title}
       communityLinks={game.communityLinks}
-      presence={presence}
     />
   );
 }
