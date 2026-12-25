@@ -4335,6 +4335,7 @@ async function listLibraryScanCandidates(includeFolder = false) {
   if (process.platform === "win32") {
     const inventory = require("./services/storeInventory").readStoreInventory({
       steamRoots: steamLibraryDirs(), epicManifestRoots: scanRoots.epicManifestRoots, gameRoots: scanRoots.gameRoots,
+      gogProducts: new Set(catalog.map(entry => entry?.gogPresenceId).filter(Boolean)),
       uninstallRows: dump, findExecutable,
     });
     const installedRecords = Object.values(installed).flatMap((record) => [record, ...Object.values(record?.editions || {})]);
@@ -4349,7 +4350,9 @@ async function listLibraryScanCandidates(includeFolder = false) {
       };
       if (installedRecords.some((record) => inInstall(record?.exe) && exeOnDisk(record))) continue;
       const catalogMatch = found.find((candidate) => inInstall(candidate.exe));
-      if (catalogMatch && ["steam", "epic", "ea"].includes(item.store)) {
+      const matchedGogTask = catalogMatch && item.store === "gog" && item.gogPrimary &&
+        catalog.some(entry => entry?.slug === catalogMatch.slug && entry.gogPresenceId === item.storeId);
+      if (catalogMatch && (matchedGogTask || ["steam", "epic", "ea"].includes(item.store))) {
         Object.assign(catalogMatch, { exe: item.store === "steam" ? catalogMatch.exe : item.exe, store: item.store, storeId: item.storeId, storeNamespace: item.storeNamespace, storeItemId: item.storeItemId, dir: item.dir });
         knownPaths.add(normalizeFsPath(item.exe));
       }
@@ -8074,6 +8077,7 @@ async function findInStoreInventory(entry, { uninstallRows } = {}) {
       epicManifestRoots: roots.epicManifestRoots,
       gameRoots: roots.gameRoots,
       uninstallRows: rows,
+      gogProducts: new Set([entry.gogPresenceId]),
       findExecutable: (dir) => findExecutable(dir, exeHintFor(entry)),
       accept: (record) => storeRecordMatchesEntry(entry, record, ctx),
     });
@@ -9899,6 +9903,14 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   // bindings written before it reads them, so a HOTAS works on first launch.
   await require("./services/flightAdapters").autoApplyFlightDevices(slug, info.dir, { appData: app.getPath("appData") });
 
+  if (launchCatalogFixes?.gogDosBox === true) {
+    const config = await require("./services/main/gogPresence").gogDosBoxArgs(entry?.gogPresenceId, launchPath, {
+      fixes: launchCatalogFixes, edition: info.editionSlug || edSlug, custom: game.custom || info.custom,
+      store: info.store, mod: opts?.modLaunch, join, args,
+    });
+    if (config) args = config;
+  }
+
   const swos = slug === "sensible-world-of-soccer" && process.platform === "win32" &&
     !opts?.modLaunch && (!edSlug || edSlug === "official")
     ? require("./services/gogSwos").resolveSwos(launchPath) : null;
@@ -11052,8 +11064,12 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
   }
   exePath = ensureUnixExecutable(exePath);
   const isJar = /\.jar$/i.test(exePath);
-  const gogId = catalogEntry(slug)?.gogPresenceId;
-  const verifiedGog = gogId ? process.platform === "win32" && !opts.custom &&
+  const gogId = (opts.editionSlug || DEFAULT_EDITION_SLUG) === DEFAULT_EDITION_SLUG
+    ? catalogEntry(slug)?.gogPresenceId : undefined;
+  const steamId = gogId && steamAppIdFor(catalogEntry(slug));
+  const steamNative = steamId && !/^(dosbox.*|scummvm|retroarch)\.exe$/i.test(path.basename(exePath)) &&
+    steamAppIdFromLibraryPath(exePath) === String(steamId);
+  const verifiedGog = gogId && !steamNative ? process.platform === "win32" && !opts.custom &&
     await require("./services/main/gogPresence").verifiedGogLaunch(gogId, exePath, args) : undefined;
   const EARLY_WATCH_MS = 2000;
   const BOOTSTRAP_GRACE_MS = Math.max(0, Number(opts.bootstrapGraceMs) || 0);

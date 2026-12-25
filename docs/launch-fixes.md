@@ -18,6 +18,7 @@ Every key is optional.
 
 | Key | What it does | Example |
 | --- | --- | --- |
+| `gogDosBox` | For a reviewed Windows GOG product, use the installed primary DOSBox task’s matching base and single-player configs. Requires a matching product ID and an unmodified official launch with no arguments. No settings are written. | `true` |
 | `amigaKickstart` | Prompt once for a player-supplied A500 ROM before launching a PUAE disk. Use `"aros"` to remove the requirement on an edition. | `"1.3"` |
 | `requiresSteam` | Check for the Steam desktop app before a separate download, globally or by platform | `{ "win32": true }` |
 | `exeHint` | Which binary to pick at install, once or per platform | `{ "win32": "Game.exe" }` |

@@ -122,6 +122,9 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
     const steam = /^\d+$/.test(recipe.steamAppId ?? "") ||
       /^https?:\/\/store\.steampowered\.com\/app\/\d+(?:\/|$)/i.test(recipe.url ?? "") ||
       /^steam:\/\/(?:install|store|run|rungameid)\/\d+/i.test(recipe.url ?? "");
+    if (steam && /^https:\/\/www\.gog\.com\/(?:[a-z]{2}\/)?game\/[\w-]+\/?$/i.test(recipe.url ?? "")) {
+      return { status: "live", detail: "Install through GOG or locate an existing copy. Steam library detection is also available." };
+    }
     if (steam) return { status: "live", detail: "Install through Steam (purchase if required); detect the installed copy from Steam's library" };
     const hints = platform === "windows"
       ? present(recipe.exeHint) || Boolean(recipe.knownExePaths?.length || recipe.registryTitles?.length)

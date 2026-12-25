@@ -479,6 +479,11 @@ export function toLauncherCatalogEntry(input: {
   const disk = diskDefaults.get(input.slug);
   const cleared = li.fixes === null || (li.fixes && !Object.keys(li.fixes).length);
   entry.fixes = disk && !cleared ? { ...disk, ...li.fixes } : li.fixes ?? null;
+  // The GOG product ID must match the acquisition URL. Steam installs of
+  // the same title and editions with their own engines keep their own args.
+  if (!cleared && (gogId === "1445250340" || gogId === "1207658969")) {
+    entry.fixes = { gogDosBox: true, ...entry.fixes };
+  }
   return entry;
 }
 

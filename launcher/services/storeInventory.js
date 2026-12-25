@@ -9,22 +9,49 @@ function inside(root, file) {
   return relative && relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
 }
 
+function gogInstall(dir, id) {
+  try {
+    const file = path.join(dir, "goggame-" + id + ".info");
+    const stat = fs.lstatSync(file);
+    if (!stat.isFile() || stat.size > 2 * 1024 * 1024) return null;
+    const info = JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
+    if (String(info.gameId) !== id || (info.rootGameId && String(info.rootGameId) !== id)) return null;
+    const tasks = Array.isArray(info.playTasks) ? info.playTasks.filter(t => t?.isPrimary === true && t.type === "FileTask") : [];
+    const relative = tasks.length === 1 ? tasks[0].path : null;
+    const result = { title: info.name };
+    if (typeof relative !== "string" || !/\.exe$/i.test(relative) || /^[\\/]|:/.test(relative) ||
+        relative.split(/[\\/]/).includes("..")) return result;
+    const exe = path.resolve(dir, ...relative.split(/[\\/]/));
+    if (inside(dir, exe) && fs.existsSync(exe) && fs.statSync(exe).isFile() && inside(fs.realpathSync(dir), fs.realpathSync(exe)) &&
+        !/unins|setup|crash|report/i.test(path.basename(exe))) result.exe = exe;
+    return result;
+  } catch { return null; }
+}
+
 /** Enumerate installed records, not owned accounts or arbitrary disk executables. */
 /**
  * `accept(record)`, when given, is asked before any executable lookup, so a
  * search for one game does not walk every other installed game's folder.
  */
-function readStoreInventory({ steamRoots = [], epicManifestRoots = [], gameRoots = [], uninstallRows = [], findExecutable, accept }) {
+function readStoreInventory({ steamRoots = [], epicManifestRoots = [], gameRoots = [], uninstallRows = [], findExecutable, accept, gogProducts }) {
   const records = [];
   const seen = new Set();
   const isFile = (file) => { try { return fs.statSync(file).isFile(); } catch { return false; } };
-  function add(record, preferred, exact = false) {
+  function add(record, preferred, exact = false, metadata) {
     if (typeof record.title !== "string" || !record.title.trim() || typeof record.dir !== "string" || !path.isAbsolute(record.dir)) return;
     try { if (!fs.statSync(record.dir).isDirectory()) return; } catch { return; }
     if (/dedicated server|redistributable|steamworks shared|proton|steam linux runtime/i.test(record.title)) return;
     const key = record.dir.toLowerCase();
     if (seen.has(key)) return;
     if (typeof accept === "function" && !accept(record)) return;
+    // Only override a registered icon for an explicitly reviewed catalog product.
+    if (metadata || (record.store === "gog" && gogProducts?.has(record.storeId))) {
+      const install = metadata || gogInstall(record.dir, record.storeId);
+      if (install?.exe) {
+        preferred = install.exe;
+        record.gogPrimary = true;
+      }
+    }
     const exe = preferred && inside(record.dir, preferred) && isFile(preferred) && !/unins|setup|crash|report/i.test(path.basename(preferred))
       ? preferred : exact ? null : findExecutable(record.dir);
     if (!exe || !inside(record.dir, exe) || !isFile(exe)) return;
@@ -87,13 +114,9 @@ function readStoreInventory({ steamRoots = [], epicManifestRoots = [], gameRoots
       let names;
       try { names = fs.readdirSync(dir); } catch { continue; }
       for (const name of names.filter((name) => /^goggame-\d+\.info$/i.test(name))) {
-        try {
-          const info = JSON.parse(fs.readFileSync(path.join(dir, name), "utf8").replace(/^\uFEFF/, ""));
-          const id = /^goggame-(\d+)\.info$/i.exec(name)[1];
-          if (String(info.gameId) !== id || (info.rootGameId && String(info.rootGameId) !== id)) continue;
-          const task = info.playTasks?.find((task) => task.isPrimary && task.type === "FileTask" && /\.exe$/i.test(task.path));
-          add({ slug: `custom-gog-${id}`, title: info.name, dir, store: "gog", storeId: id }, task ? path.resolve(dir, task.path) : null);
-        } catch { /* Ignore broken metadata, keep scanning sibling games. */ }
+        const id = /^goggame-(\d+)\.info$/i.exec(name)[1];
+        const metadata = gogInstall(dir, id);
+        if (metadata) add({ slug: `custom-gog-${id}`, title: metadata.title, dir, store: "gog", storeId: id }, null, false, metadata);
       }
     }
   }

@@ -155,11 +155,12 @@ test("standard folder discovery accepts short exact titles and nested Xbox Conte
   assert.equal(context.findExeInStoreTitleDirs({ title: "Prey" }, [path.join(root, "XboxGames")]), null);
 });
 
-test("Epic's manifest executable and launch route survive a catalog folder match", async () => {
+for (const [store, storeId] of [["epic", "Artifact"], ["gog", "1207658969"]]) {
+test(store + " manifest executable and launch route survive a catalog folder match", async () => {
   const source = fs.readFileSync(path.join(__dirname, "../main.js"), "utf8");
   const start = source.indexOf("let reviewedLibraryCandidates");
-  const entry = { slug: "catalog-game", title: "Catalog Game" };
-  const dir = path.resolve("epic-installed");
+  const entry = { slug: "catalog-game", title: "Catalog Game", gogPresenceId: store === "gog" ? storeId : undefined };
+  const dir = path.resolve(store + "-installed");
   const exe = path.join(dir, "Binaries", "game.exe");
   const stored = {};
   const context = { path, process: { platform: "win32" }, catalog: [entry], setImmediate, win: null,
@@ -170,7 +171,7 @@ test("Epic's manifest executable and launch route survive a catalog folder match
     findExecutable: () => null, normalizeFsPath: (value) => value.toLowerCase(), catalogEntry: () => entry,
     markInstalledFromExe: (slug, _entry, detected) => { stored[slug] = { exe: detected, editions: { default: { exe: detected } } }; },
     require: () => ({ standardInstallationRoots: () => ({gameRoots: []}), readStoreInventory: () => [
-      { slug: "custom-epic-artifact", title: "Catalog Game", store: "epic", storeId: "Artifact", dir, exe },
+      { slug: "custom-" + store + "-" + storeId, title: "Catalog Game", store, storeId, gogPrimary: store === "gog", dir, exe },
     ] }),
   };
   scannerContext(context);
@@ -181,10 +182,11 @@ test("Epic's manifest executable and launch route survive a catalog folder match
   assert.equal(found.games[0].slug, entry.slug);
   await context.addScannedLibraryGames([entry.slug]);
   assert.equal(stored[entry.slug].exe, exe);
-  assert.equal(stored[entry.slug].store, "epic");
-  assert.equal(stored[entry.slug].editions.default.storeId, "Artifact");
+  assert.equal(stored[entry.slug].store, store);
+  assert.equal(stored[entry.slug].editions.default.storeId, storeId);
   assert.equal(stored[entry.slug].editions.default.dir, dir);
 });
+}
 
 test("Hand To Hand Wizardry resolves the installed Epic game from the manifest", t => {
   const { root, write, findExecutable } = fixture(t);

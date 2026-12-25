@@ -3,6 +3,7 @@ import { toLauncherCatalogEntry, LAUNCHER_INSTALL_KINDS } from "./launcherInstal
 import { launcherInstallBySlug } from "./data/launcherInstall";
 import { ARENA_GAMEFILES_URL } from "./data/tesArenaAssets";
 import handoffs from "./data/gameplayHandoffs.json";
+import { launchFixesSchema } from "./launchFixes";
 
 const base = {
   slug: "x",
@@ -11,6 +12,28 @@ const base = {
   sizeMB: 100,
   art: { from: "#000", to: "#fff" },
 };
+
+describe("GOG catalog routes", () => {
+  it.each([
+    ["simcity-2000", "simcity_2000_special_edition", "1207658969", true],
+    ["x-com-ufo-defense", "xcom_ufo_defense", "1445250340", true],
+    ["ninja-masters-haoh-ninpo-cho", "ninja_mastershaoh_ninpo_cho", "1400947825", false],
+    ["shock-troopers", "shock_troopers", "1633815479", false],
+  ] as const)("selects the primary task only for the matching product %s", (slug, page, product, dos) => {
+    const url = "https://www.gog.com/en/game/" + page;
+    const read = (fixes?: { gogDosBox?: boolean } | null, destination = url) => toLauncherCatalogEntry({
+      ...base, slug, launcherInstall: { kind: "external", enabled: true, url: destination, fixes },
+    });
+    expect(read()?.gogPresenceId).toBe(product);
+    expect(Boolean(read()?.fixes?.gogDosBox)).toBe(dos);
+    expect(read(null)?.fixes?.gogDosBox).toBeUndefined();
+    expect(read({})?.fixes?.gogDosBox).toBeUndefined();
+    expect(read({ gogDosBox: false })?.fixes?.gogDosBox).toBe(false);
+    expect(read(undefined, url + "_other")?.gogPresenceId).toBeUndefined();
+    expect(read(undefined, "steam://install/7760")?.fixes?.gogDosBox).toBeUndefined();
+    expect(launchFixesSchema.parse({ gogDosBox: dos }).gogDosBox).toBe(dos);
+  });
+});
 
 describe("Windows gameplay clients", () => {
   it.each(Object.entries(handoffs))("keeps %s presence separate from the launcher command", (slug, image) => {
