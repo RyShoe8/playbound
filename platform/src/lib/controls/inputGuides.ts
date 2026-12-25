@@ -146,6 +146,12 @@ function desktopGuide(label: string, sourceUrl: string, notes: string,
 
 export const inputGuides: Readonly<Record<string, Guide>> = {
   ...pcPadGuides,
+  "pirates-online-classic": desktopGuide("Pirates Online Classic controls", "https://piratesclassic.online/help",
+    "Stop auto-run with a movement key before boarding. Keep chat and sign-in on the keyboard.", [
+      ["WASD", "Move and turn", "Left stick"], ["Mouse", "Look around", "Right stick"],
+      ["Left click", "Interact", "LT"], ["Ctrl", "Draw weapon or attack", "RT"],
+      ["R", "Auto-run", "Left stick click"], ["Tab", "Open sea chest", "View"], ["Esc", "Main menu", "Menu"],
+    ]),
 
 
   "graalonline": desktopGuide("GraalOnline Zone tutorial", "https://www.graalonline.com/zone/about/wiki?page=Worlds%2FZone%2FTutorial",

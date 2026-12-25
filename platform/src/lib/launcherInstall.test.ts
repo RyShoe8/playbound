@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { toLauncherCatalogEntry, LAUNCHER_INSTALL_KINDS } from "./launcherInstall";
 import { launcherInstallBySlug } from "./data/launcherInstall";
 import { ARENA_GAMEFILES_URL } from "./data/tesArenaAssets";
+import handoffs from "./data/gameplayHandoffs.json";
 
 const base = {
   slug: "x",
@@ -10,6 +11,23 @@ const base = {
   sizeMB: 100,
   art: { from: "#000", to: "#fff" },
 };
+
+describe("Windows gameplay clients", () => {
+  it.each(Object.entries(handoffs))("keeps %s presence separate from the launcher command", (slug, image) => {
+    const launcherInstall = { enabled: true, kind: "external" as const, url: "https://example.com/", exeHint: "Launcher.exe" };
+    const entry = toLauncherCatalogEntry({ ...base, slug, launcherInstall });
+    expect(entry).toMatchObject({ gameplayClients: [image], probeGameplayClient: true, exeHint: "Launcher.exe" });
+    const disabled = toLauncherCatalogEntry({ ...base, slug, launcherInstall: { ...launcherInstall, enabled: false } });
+    expect(disabled?.probeGameplayClient).toBeUndefined();
+    expect(disabled?.gameplayClients).toBeUndefined();
+  });
+  it("does not probe shared executable names or unrelated titles", () => {
+    for (const slug of ["command-conquer-generals-zero-hour", "ark-survival-evolved", "other"]) {
+      const entry = toLauncherCatalogEntry({ ...base, slug, launcherInstall: { enabled: true, kind: "external", url: "https://example.com/" } });
+      expect(entry?.probeGameplayClient).toBeUndefined();
+    }
+  });
+});
 
 describe("owner-supplied installs", () => {
   it("tells the launcher to ask for an existing copy", () => {

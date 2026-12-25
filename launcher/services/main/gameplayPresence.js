@@ -21,9 +21,17 @@ function clientTargets(slug, clients) {
   return undefined;
 }
 
-function gameImages(slug, clients) {
+function gameImages(slug, clients, probeGameplayClient = false) {
   const image = handoffs.get(slug);
   if (image && matchesClient(clients, image)) return [image];
+  // Never use a launch path, command, glob or general-purpose runtime as
+  // the target. A catalog handoff has exactly one reviewed Windows image.
+  if (!image && slug !== frontier && !managedTitles.has(slug) && probeGameplayClient === true &&
+      Array.isArray(clients) && clients.length === 1 && typeof clients[0] === "string" &&
+      /^[\w][\w .'-]{0,115}\.exe$/i.test(clients[0]) &&
+      !/^(?:steam|launcher|setup|javaw?|dosbox|retroarch|pythonw?|game)\.exe$/i.test(clients[0])) {
+    return [clients[0]];
+  }
   return slug === frontier ? [runner] : [];
 }
 
@@ -44,7 +52,7 @@ async function presenceGame(launches, probe = runnerActive) {
           launch.child.signalCode == null && !launch.child.killed) return slug;
       continue;
     }
-    const [image] = gameImages(slug, launch.gameplayClients);
+    const [image] = gameImages(slug, launch.gameplayClients, launch.probeGameplayClient);
     if (image) {
       if (await probe(image) && launches.get(slug) === launch) return slug;
       continue;

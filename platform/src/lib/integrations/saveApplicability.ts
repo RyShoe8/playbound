@@ -1,6 +1,9 @@
 // Reviewed in the rollout inventory or against sources below. Only explicit outcomes
 // qualify. Missing rules and unresolved research still require review.
 const accountProgress = new Set([
+  // The realm stores ACCOUNT_AV_SET and the avatar objects in Astron's database.
+  // https://github.com/PiratesOnlineClassic/pirates-online-classic/blob/e59b72694a0a52c2775ed3c69762664ac4cb5502/pirates/uberdog/ClientServicesManagerUD.py
+  "pirates-online-classic",
   // https://returnofreckoning.com/en/how-to-install - the realm stores characters, the client stores preferences.
   "return-of-reckoning",
   // https://villagersandheroes.com/forums/threads/how-to-play-cross-platform-if-you-are-a-steam-player.7709/
@@ -108,6 +111,9 @@ const sessionOnly = new Set([
 // These games still need work. Never use these notes to infer support or
 // bypass a missing file rule. Reviewed against the catalog builds only.
 const saveReviewNotes = new Map<string, string>([
+  // https://steamdb.info/app/2448570/ufs/ and https://www.pcgamingwiki.com/wiki/Total_Annihilation
+  ["road-rash-30th-anniversary-edition", "Steam 2448570 lists *.RRS in the game folder. Check the GOG build separately. Save and reload a career in a clean profile before enabling backup."],
+  ["total-annihilation-commander-pack", "Check SAVEGAME under the installed base game with a campaign save and a clean restore. Keep Open Annihilation and TA Reborn data separate."],
   ["hand-to-hand-wizardry", "VFS VGX3 uses in-session respawn checkpoints. Verify persistence on the Epic build before syncing. Never back up Unity settings as game progress."],
   ["1942", "RetroDNA saves high scores on disk. Identify a score-only file or delta for the installed Amiga version. Never upload the original disk image."],
   ["defilade", "Check the installed build and Frontline resume file after quitting to the menu. Do not assume all modes save mid-match."],

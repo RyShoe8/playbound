@@ -53,6 +53,7 @@ const MULTIPLAYER_PATTERNS: readonly RegExp[] = [
 import { dedicatedIntegration } from "../gameHost/catalog";
 import { enrolledRentalKeys } from "../gameHost/stagingGames";
 import { guidedPartySlugs, isCouchPartySlug, isPartyAdapterSlug } from "./partyAdapterSlugs";
+import { catalogIntegrations } from "../integrations/overlay";
 
 type MultiplayerInput = {
   slug?: string;
@@ -173,6 +174,13 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
     // still cannot establish an install or launch a player into a party.
     if (game.slug && guidedPartySlugs.has(game.slug) && isPartyAdapterSlug(game.slug) &&
         install.knownExePaths?.some(p => p.trim())) return true;
+    // After purchase, Connect can start a detected GOG client
+    // and the players still have to select the same LAN lobby.
+    const cfg = catalogIntegrations(game.slug);
+    if (cfg?.party?.enabled && cfg.multiplayer?.adapterType === "virtual-lan" &&
+        cfg.multiplayer.virtualLan?.inGameSteps?.length &&
+        /^https:\/\/www\.gog\.com\/en\/game\/[\w-]+\/?$/i.test(install.url || "") &&
+        install.knownExePaths?.some(file => /[\\/][^\\/]+\.exe$/i.test(file))) return true;
     // A supported couch game can stream an owned copy after Locate, regardless
     // of whether it was bought on Steam or GOG.
     if (isCouchPartySlug(game.slug) || (dedicatedParty(game) && install.knownExePaths?.length)) return true;

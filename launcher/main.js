@@ -9423,7 +9423,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
       editionSlug: info.editionSlug || edSlug,
     });
     const targets = process.platform === "win32" && !info.custom ? clientTargets(slug, entry?.gameplayClients) : undefined;
-    const storeExe = (targets && gameImages(slug, targets)[0]) || info.exe;
+    const storeExe = (targets && gameImages(slug, targets, entry?.probeGameplayClient)[0]) || info.exe;
     const tracked = targets ? storePresence.watch(slug, targets, storeExe) : null;
     const stop = require("./services/storeLaunchWatch").watchStoreLaunch({
       isRunning: () => !!storeExe && confirmedStoreProcess(probeImagesRunning([normalizeProcessImageName(storeExe)])),
@@ -11125,7 +11125,7 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
         ...(wrapDos ? ["dosbox-staging.exe", "dosbox.exe"] : []),
         ...hintProcessNames(entryExeHint(entry)),
         ...extraWatch,
-        ...gameImages(slug, gameplayClients),
+        ...gameImages(slug, gameplayClients, entry?.probeGameplayClient),
         ...successImages,
       ].filter(Boolean)
     ),
@@ -11137,6 +11137,7 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
     managedRom: opts.managedRom,
     verifiedGog,
     gameplayClients,
+    probeGameplayClient: entry?.probeGameplayClient,
     executable: exePath,
     inputMode: opts.inputMode,
     editionSlug: opts.editionSlug,
