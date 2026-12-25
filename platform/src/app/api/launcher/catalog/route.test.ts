@@ -29,6 +29,22 @@ describe("launcher party catalog", () => {
     expect(privateCatalog.games[0]).toMatchObject({ partyLaunchable: false, isMultiplayer: false });
   });
 
+  it("tells the launcher where a standalone server edition installs, and nothing for one that needs the base game", async () => {
+    const recipe = { kind: "direct-installer", url: "https://example.org/setup.exe", exeHint: "Server Launcher",
+      knownExePaths: ["C:\\Server Launcher\\Server Launcher.exe"], registryTitles: ["Server Launcher"] };
+    const edition = { visibility: "public", status: "active", features: ["Multiplayer"], installMethod: "playbound_installer",
+      installConfig: { playbound_installer: recipe } };
+    fixture.games = [{ slug: "old-mmo", title: "Old MMO", features: ["Multiplayer"], platforms: ["Windows"],
+      launchMethods: ["install"], art: { from: "#000", to: "#111" },
+      launcherInstall: { enabled: true, kind: "external", url: "https://example.org/" } }];
+    fixture.editions.set("old-mmo", [{ ...edition, slug: "server", name: "Server", isStandalone: true },
+      { ...edition, slug: "patch", name: "Patch", isStandalone: false }]);
+    const catalog = await (await GET(new Request("https://playbound.club/api/launcher/catalog"))).json();
+    expect(catalog.games[0].editions[0].detect).toEqual({ exeHint: "Server Launcher",
+      knownExePaths: recipe.knownExePaths, registryTitles: ["Server Launcher"] });
+    expect(catalog.games[0].editions[1]).not.toHaveProperty("detect");
+  });
+
   it("offers an actual browser multiplayer build but not an ordinary website handoff", async () => {
     const game = { slug: "bigboard", title: "Bigboard", features: ["Multiplayer"], platforms: ["Web"],
       browserPlayable: true, website: "https://bigboard.games/", art: { from: "#000", to: "#111" } };

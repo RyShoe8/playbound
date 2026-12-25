@@ -13,6 +13,7 @@ import {
   absoluteMediaUrl,
   hasServerBrowser,
 } from "@/lib/launcherInstall";
+import { editionDetection } from "@/lib/editionInstalled";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 import { gameAccessTiers, tierFor } from "@/lib/access/tiers";
 import { accessFieldsForLauncher } from "@/lib/launcherCommerce";
@@ -61,6 +62,7 @@ export async function GET(req: Request) {
           features: Array.isArray(e.features) ? e.features : [],
           tags: Array.isArray(e.tags) ? e.tags : [],
           hasControllerSupport: supportsController(e) || (e.hasControllerSupport !== false && supportsController(g)),
+          ...editionDetection(e),
         }));
 
         // PC-installable games: full launcher recipe

@@ -114,6 +114,59 @@ test("registry discovery reads versioned names and installs that record only the
   assert.equal(context.matchUninstallDump({ ...entry, knownExePaths: [] }, [row]), null);
 });
 
+test("Add Game finds each installed server edition and files it under its base game", async () => {
+  const source = fs.readFileSync(path.join(__dirname, "../main.js"), "utf8").replace(/\r\n/g, "\n");
+  const start = source.indexOf("let reviewedLibraryCandidates");
+  const stored = {};
+  const first = path.resolve("servers/First Launcher.exe"), second = path.resolve("elsewhere/Second Launcher.exe");
+  const disk = new Set([first, second]);
+  const entry = { slug: "old-mmo", title: "Old MMO", editions: [
+    { slug: "first", name: "First", type: "community", detect: { knownExePaths: [first] } },
+    { slug: "second", name: "Second", type: "community", detect: { knownExePaths: [], registryTitles: ["Second Launcher"] } },
+    { slug: "third", name: "Third", type: "community", detect: { knownExePaths: ["missing.exe"] } },
+    { slug: "patch", name: "Needs the base game", type: "community" },
+  ] };
+  const context = { path, setImmediate, win: null, catalog: [entry], loadState: () => stored,
+    saveState: (next) => Object.assign(stored, next), exeOnDisk: (record) => Boolean(record?.exe && disk.has(record.exe)),
+    findKnownPathOnly: (recipe) => recipe.knownExePaths?.find((exe) => disk.has(exe)) || null,
+    findExeInSlugGamesDir: () => null, findSteamInstallExe: () => null, findExeInStoreTitleDirs: () => null,
+    listUninstallRegistryDump: async () => [{ DisplayName: "Second Launcher" }],
+    matchUninstallDump: (recipe, dump) => recipe.registryTitles?.includes(dump[0].DisplayName) ? second : null,
+    steamLibraryDirs: () => [], findExecutable: () => null, normalizeFsPath: (s) => s, catalogEntry: () => entry,
+    fs: { existsSync: (file) => disk.has(file), promises: { async access() {} } },
+    // Windows also lists the second server's launcher as a program of its own.
+    require: () => ({ standardInstallationRoots: () => ({ gameRoots: [] }),
+      readStoreInventory: () => [{ slug: "custom-second", title: "Second Launcher", dir: path.dirname(second), exe: second }] }),
+    storeRecordMatchesEntry: () => false, storeMatchContext: () => ({}), resolveInstallDir: (_entry, exe) => path.dirname(exe) };
+  scannerContext(context);
+  context.fs = { existsSync: (file) => disk.has(file), promises: { async access() {} } };
+  prepareScanContext(source, context);
+  vm.runInContext(source.slice(start, source.indexOf("/**\n * One-shot:", start)), context);
+  const scan = async () => (await context.listLibraryScanCandidates()).games.map(({ slug, title }) => ({ slug, title }));
+  assert.deepEqual(structuredClone(await scan()), [{ slug: "old-mmo", title: "Old MMO (First, Second)" }]);
+  assert.equal((await context.addScannedLibraryGames(["old-mmo"])).added.length, 1);
+  assert.deepEqual(Object.keys(stored["old-mmo"].editions), ["first", "second"]);
+  assert.equal(stored["old-mmo"].editions.second.exe, second);
+  assert.equal(stored["old-mmo"].editions.first.importedExisting, true);
+  assert.deepEqual(structuredClone(await scan()), []);
+  // A server installed later still joins a game that is already in the library.
+  delete stored["old-mmo"].editions.second;
+  assert.deepEqual(structuredClone(await scan()), [{ slug: "old-mmo", title: "Old MMO (Second)" }]);
+  await context.addScannedLibraryGames(["old-mmo"]);
+  assert.deepEqual(Object.keys(stored["old-mmo"].editions), ["first", "second"]);
+  // A server's own client in a folder named after the game is not the base game.
+  delete stored["old-mmo"];
+  const client = path.resolve("Old MMO/game.exe");
+  disk.add(client);
+  context.findExeInStoreTitleDirs = () => client;
+  assert.deepEqual(structuredClone(await scan()), [{ slug: "old-mmo", title: "Old MMO (First, Second)" }]);
+  // The base game at its own listed path joins the library with the servers.
+  entry.knownExePaths = [client];
+  assert.deepEqual(structuredClone(await scan()), [{ slug: "old-mmo", title: "Old MMO" }]);
+  await context.addScannedLibraryGames(["old-mmo"]);
+  assert.deepEqual(Object.keys(stored["old-mmo"].editions).sort(), ["default", "first", "second"]);
+});
+
 function prepareScanContext(source, context) {
   context.totemArts = require("./totemArts");
   vm.createContext(context);

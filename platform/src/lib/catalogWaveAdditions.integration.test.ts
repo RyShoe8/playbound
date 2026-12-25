@@ -75,6 +75,9 @@ describe("insert-only waves", () => {
       { ...newMod, insert: { ...newMod.insert, archiveSha256: null } },
       { ...newEdition, insert: { ...newEdition.insert, installConfig: { playbound_installer: {
         kind: "github-installer", repo: "someone/else", assetPattern: "Setup" } } } },
+      // A server's setup has to come from the server's own site.
+      { ...newEdition, insert: { ...newEdition.insert, links: { website: "https://example.org/" }, installConfig: { playbound_installer: {
+        kind: "direct-installer", url: "https://elsewhere.test/setup.exe", knownExePaths: ["Launcher.exe"] } } } },
       { kind: "game", key: "curated", expected: {}, set: { title: "Changed" } }]) {
       await expect(parsePendingWave({ ...example, operations: [newGame, op] })).rejects.toThrow();
     }
