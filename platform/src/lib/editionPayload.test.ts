@@ -76,3 +76,28 @@ it("counts distinct curated mods in a PlayBound installer", () => {
   expect(valid(["one", "one"])).toBe(false);
   expect(valid(["one", "two"])).toBe(true);
 });
+
+describe("owned-base mod recipes", () => {
+  const recipe = {
+    kind: "locate-then-zip", requiresBaseDir: true, overlayUrl: "https://example.test/mod.zip",
+    baseRootDirs: ["Bin32", "FCData"], expectedPaths: ["Mods/Example", "Bin32/Game.exe"],
+    extraOverlays: [{ url: "https://example.test/patch.rar", fileName: "patch.rar", dest: "Mods", checksumMd5: "0123456789abcdef0123456789abcdef", installerName: "Patch 1.1.exe" }],
+  };
+  const parse = (extra: Record<string, unknown> = {}) => editionUpdateSchema.safeParse({
+    gameSlug: "game-x", slug: "ed-x", name: "Name", type: "community", installMethod: "playbound_installer",
+    installConfig: { playbound_installer: { ...recipe, ...extra } },
+  });
+
+  it("keeps the base root, patches and expected files", () => {
+    expect(parse().data?.installConfig.playbound_installer).toEqual(recipe);
+  });
+
+  it("refuses paths that leave the game folder and insecure patches", () => {
+    for (const path of ["../other", "Mods/../../other", "C:\\Windows", "/etc", "\\\\server\\share"]) {
+      expect(parse({ expectedPaths: [path] }).success, path).toBe(false);
+      expect(parse({ extraOverlays: [{ url: "https://example.test/p.zip", dest: path }] }).success, path).toBe(false);
+    }
+    expect(parse({ extraOverlays: [{ url: "http://example.test/p.zip" }] }).success).toBe(false);
+    expect(parse({ extraOverlays: [{ url: "https://example.test/p.zip", installerName: "a\\b.exe" }] }).success).toBe(false);
+  });
+});

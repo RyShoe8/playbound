@@ -1,4 +1,5 @@
 const { test, expect, _electron } = require('@playwright/test');
+const picture = require('./picture');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -41,7 +42,7 @@ test('ARMA party picker uses the shared dropdown and a missing mod does not rein
     await expect(picker.locator('.premium-select-btn')).toHaveText('MFCTI');
     await expect(picker.locator('.premium-select-btn')).toBeInViewport();
     await expect(picker.locator('.premium-select-btn')).toBeFocused();
-    await page.screenshot({ path: testInfo.outputPath('arma-party.png') });
+    await page.screenshot(picture(testInfo.outputPath('arma-party.png')));
     await page.setViewportSize({ width: 500, height: 800 });
     await picker.locator('.premium-select-btn').scrollIntoViewIfNeeded();
     await expect(picker.locator('.premium-select-btn')).toBeInViewport();
@@ -49,7 +50,7 @@ test('ARMA party picker uses the shared dropdown and a missing mod does not rein
       const bounds = el.getBoundingClientRect();
       return bounds.left >= 0 && bounds.right <= window.innerWidth;
     })).toBe(true);
-    await page.screenshot({ path: testInfo.outputPath('arma-party-narrow.png') });
+    await page.screenshot(picture(testInfo.outputPath('arma-party-narrow.png')));
 
     await page.evaluate(async () => {
       const { api } = await import('./shared.js');

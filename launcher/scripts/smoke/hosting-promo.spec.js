@@ -1,4 +1,5 @@
 const { test, expect, _electron } = require('@playwright/test');
+const picture = require('./picture');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 
 test('My Servers plans Arena by tier, Forge by machine and Orbit by cloud size',async ({},testInfo)=>{
@@ -26,7 +27,7 @@ for (const [name, games] of [['Arena', /dedicated server games/], ['Forge', /on 
     await expect(page.locator('.ps-shelf li:visible')).toHaveCount(2);
     await page.locator('.ps-filters').getByRole('button',{name:/^Maps/}).click();
     await expect(page.locator('.ps-shelf li:visible')).toHaveText(/OpenArena/);
-    await page.screenshot({path:testInfo.outputPath('showcase.png')});
+    await page.screenshot(picture(testInfo.outputPath('showcase.png')));
     await expect(page.locator('.ps-questions details')).toHaveCount(3);
     await expect(page.getByRole('heading',{name:'Hosting support'})).toBeAttached();
     await page.locator('.ps [data-open-panel]').click();
@@ -102,7 +103,7 @@ for (const [name, games] of [['Arena', /dedicated server games/], ['Forge', /on 
     await flow.getByRole('button',{name:'Monthly'}).click();
     await expect(flow.locator('.hf-price')).toContainText('$9.99');
     await expect(side).toContainText('private pilot');
-    await page.screenshot({path:testInfo.outputPath('forge.png')});
+    await page.screenshot(picture(testInfo.outputPath('forge.png')));
     await tab('Orbit').click();
     await expect(side.locator('.hf-chosen li')).toHaveCount(2);
     await expect(flow.locator('.hf-place')).toHaveCount(6);
@@ -110,14 +111,14 @@ for (const [name, games] of [['Arena', /dedicated server games/], ['Forge', /on 
     await flow.locator('.hf-place').first().click();
     await expect(flow.locator('.hf-plan h2')).toHaveText('Your Orbit plan');
     await expect(side).toContainText('Amazon');
-    await page.screenshot({path:testInfo.outputPath('orbit.png')});
+    await page.screenshot(picture(testInfo.outputPath('orbit.png')));
     await flow.getByRole('button',{name:'Try the control panel'}).click();
     const demo=page.locator('[data-practice]');
     await demo.locator('nav [data-tab="Maps"]').click();
     await expect(demo).toContainText('Stormkeep');
     await demo.locator('nav [data-tab="Players"]').click();
     await expect(demo).toContainText('Sidewinder');
-    await demo.screenshot({path:testInfo.outputPath('demo.png')});
+    await demo.screenshot(picture(testInfo.outputPath('demo.png')));
   } finally {
     if(app) await app.close();
     fs.rmSync(root,{recursive:true,force:true,maxRetries:5});

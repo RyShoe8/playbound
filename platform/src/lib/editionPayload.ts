@@ -69,6 +69,12 @@ const installStepSchema = z.object({
   command: z.string().trim().max(500).nullish(),
 });
 
+/** One file name, never a path. */
+const installFileName = z.string().trim().min(1).max(200).regex(/^(?!\.{1,2}$)[^\\/:*?"<>|]+$/, "Use a file name without folders");
+/** A path inside the installed game: no drive, no leading slash, no "..". */
+const relativeInstallPath = z.string().trim().max(300)
+  .regex(/^(?![\\/])(?!.*(?:^|[\\/])\.\.(?:[\\/]|$))[^:*?"<>|]*$/, "Use a path inside the game folder");
+
 /**
  * Per-method install configuration.
  *
@@ -152,6 +158,15 @@ const installConfigSchema = z
         needsDosBox: z.boolean().optional(),
         requiresBaseDir: z.boolean().optional(),
         baseExeHint: z.string().trim().max(200).optional(),
+        baseRootDirs: z.array(z.string().trim().regex(/^[A-Za-z0-9._-]+$/)).min(1).max(8).optional(),
+        extraOverlays: z.array(z.object({
+          url: z.string().trim().max(500).regex(/^https:\/\/\S+$/),
+          fileName: installFileName.nullish(),
+          dest: relativeInstallPath.nullish(),
+          checksumMd5: z.string().trim().regex(/^[a-f0-9]{32}$/i).nullish(),
+          installerName: installFileName.nullish(),
+        })).max(5).optional(),
+        expectedPaths: z.array(relativeInstallPath).max(20).optional(),
         baseCopySubdirs: z.array(z.string().trim().regex(/^[A-Za-z0-9._-]+$/)).min(1).max(8).optional(),
         overlayBrowseUrl: z.string().trim().max(500).nullish(),
         steps: z.array(installStepSchema).max(30).optional(),

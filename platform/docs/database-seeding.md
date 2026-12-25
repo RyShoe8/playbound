@@ -51,6 +51,13 @@ same batch. A game must start as `draft` or `playtest`. Editions start
 hidden, coming soon, unverified and non-default. The normal admin review
 and playtesting steps still apply.
 
+An edition can carry its whole page: branding, long description, FAQ, credits
+and requirements. An edition of an owned game uses `locate-then-zip`, or
+`locate-then-nsis` with `checksumMd5` when the mod only comes as an NSIS setup
+program. See `extraOverlays`, `baseRootDirs` and `expectedPaths` in
+`src/lib/editionTypes.ts` for patches and for games whose program sits in a
+subfolder.
+
 Run `npm run insert:catalog-wave -- --check` and
 `npm test -- src/lib/catalogWaveAdditions.integration.test.ts` to check the
 actual pending file against an isolated local replica set. The production
