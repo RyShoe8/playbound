@@ -21,9 +21,17 @@ function clientTargets(slug, clients) {
   return undefined;
 }
 
-function gameImages(slug, clients) {
+function gameImages(slug, clients, probeGameplayClient = false) {
   const image = handoffs.get(slug);
   if (image && matchesClient(clients, image)) return [image];
+  // Never use a launch path, command, glob or general-purpose runtime as
+  // the target. A catalog handoff has exactly one reviewed Windows image.
+  if (!image && slug !== frontier && !managedTitles.has(slug) && probeGameplayClient === true &&
+      Array.isArray(clients) && clients.length === 1 && typeof clients[0] === "string" &&
+      /^[\w][\w .'-]{0,115}\.exe$/i.test(clients[0]) &&
+      !/^(?:steam|launcher|setup|javaw?|dosbox|retroarch|pythonw?|game)\.exe$/i.test(clients[0])) {
+    return [clients[0]];
+  }
   return slug === frontier ? [runner] : [];
 }
 
@@ -44,7 +52,7 @@ async function presenceGame(launches, probe = runnerActive) {
           launch.child.signalCode == null && !launch.child.killed) return slug;
       continue;
     }
-    const [image] = gameImages(slug, launch.gameplayClients);
+    const [image] = gameImages(slug, launch.gameplayClients, launch.probeGameplayClient);
     if (image) {
       if (await probe(image) && launches.get(slug) === launch) return slug;
       continue;
@@ -80,6 +88,22 @@ function matchesClient(clients, exe) {
   return clients.some(client => typeof client === "string" && client.toLowerCase() === name);
 }
 
+// tasklist accepts an image name. The window helper requires the full path
+// and independently checks for one matching live window owner. Never focus
+// the bootstrapper when the reviewed client lives somewhere else.
+function gameplayWindowPath(executable, image) {
+  const path = require("node:path");
+  if (typeof executable !== "string" || !path.isAbsolute(executable) || !/\.exe$/i.test(executable)) return null;
+  if (!image || matchesClient([image], executable)) return executable;
+  if (typeof image !== "string" || !/^[\w][\w .'-]{0,115}\.exe$/i.test(image)) return null;
+  const dir = path.dirname(executable);
+  if (dir === path.parse(dir).root) return null;
+  const client = path.join(dir, image);
+  try {
+    return require("node:fs").lstatSync(client).isFile() ? client : null;
+  } catch { return null; }
+}
+
 function createStorePresence(notify) {
   const sessions = new Map();
   return {
@@ -107,4 +131,4 @@ function confirmedStoreProcess(result) {
   return result?.certain === true && result.running === true;
 }
 
-module.exports = { clientTargets, confirmedStoreProcess, gameImages, presenceGame, presenceFields, matchesClient, createStorePresence };
+module.exports = { clientTargets, confirmedStoreProcess, gameImages, gameplayWindowPath, presenceGame, presenceFields, matchesClient, createStorePresence };

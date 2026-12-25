@@ -2552,7 +2552,7 @@ function explicitPartySupport(...records) {
 }
 
 function editionSupportsParty(ed, game, opts = {}) {
-  if (!ed) return false;
+  if (!ed || (opts.catalogEntry?.partyLaunchable ?? game?.partyLaunchable) === false) return false;
   const explicit = explicitPartySupport(ed.catalogRecord, ed.installedRecord, ed);
   if (explicit !== null) return explicit;
   const catEd = ed.catalogRecord || ed.installedRecord || ed;
@@ -2576,6 +2576,8 @@ function gameSupportsParty(game, opts = {}) {
   const slug = game?.slug;
   if (!slug) return false;
   const cat = opts?.catalogEntry;
+  const launchable = cat?.partyLaunchable ?? game?.partyLaunchable;
+  if (typeof launchable === "boolean") return launchable;
   const allEds = opts?.editions || game?.editions || [];
 
   let isMp = false;

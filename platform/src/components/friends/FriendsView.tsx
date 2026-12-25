@@ -2,7 +2,7 @@
 import { WorkspaceSections, useWorkspaceSection } from "@/components/shell/WorkspaceSections";
 import { watchInvites, type PlayInvite, compatibleGames, leadAction, requestCards, type WindowRow } from "../../../public/library-owned/friendDirectory.mjs";
 import "../../../public/library-owned/friendDirectory.css";
-import { supportsMultiplayer } from "@/lib/multiplayer/support";
+import { supportsLauncherParty } from "@/lib/multiplayer/support";
 
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useEffect, useState, useRef, type ReactNode } from "react";
@@ -491,7 +491,7 @@ export function FriendsView({
   }
 
   const selected = friends.filter(f => picked.includes(f.id));
-  const shared = compatibleGames(selected, games.filter(supportsMultiplayer));
+  const shared = compatibleGames(selected, games.filter(supportsLauncherParty));
   const free = friends.filter(f => f.presence.lookingForPlayers || windows.some(w => w.id === f.id && w.free));
   const lead = leadAction(friends, activeParty, discoverableParties, free,
     windows.find(w => w.match && friends.some(f => f.id === w.id)), incomingRequests.length,

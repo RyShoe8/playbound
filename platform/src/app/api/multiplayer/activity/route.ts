@@ -7,7 +7,7 @@ import { listEditionsForGame } from "@/lib/editions";
 import { gameRequiresPurchase } from "@/lib/access/resolver";
 import { countLookingToPartyByGame } from "@/lib/playTogether/lookingToParty";
 import { getGameLiveStats } from "@/lib/liveActivity";
-import { supportsLauncherParty } from "@/lib/multiplayer/support";
+import { catalogParty } from "@/lib/multiplayer/catalogParty";
 import { OPEN_PARTY_STATUSES } from "@/lib/playTogether/party/serialize";
 import { PARTY_MAX_SIZE } from "@/lib/playTogether/types";
 import {
@@ -89,7 +89,7 @@ export async function GET(req: Request) {
         platformPlayerCount: stats.platformPlayers || 0,
         isMmo,
         supportsDirectJoin: game.slug !== "firestorm" && game.launchMethods.includes("server"),
-        supportsParty: supportsLauncherParty({ ...game, editions: ["rimworld", "stalker-anomaly"].includes(game.slug) ? await listEditionsForGame(game) : [] }),
+        supportsParty: catalogParty(game, await listEditionsForGame(game, { includeInactive: false })).launchable,
         score: openPartyCount * 20 + usersLooking * 10 + (stats.multiplayerPlayers || 0),
         updatedAt: new Date().toISOString(),
       };

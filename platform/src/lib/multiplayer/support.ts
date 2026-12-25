@@ -53,8 +53,10 @@ const MULTIPLAYER_PATTERNS: readonly RegExp[] = [
 import { dedicatedIntegration } from "../gameHost/catalog";
 import { enrolledRentalKeys } from "../gameHost/stagingGames";
 import { guidedPartySlugs, isCouchPartySlug, isPartyAdapterSlug } from "./partyAdapterSlugs";
+import { catalogIntegrations } from "../integrations/overlay";
 
 type MultiplayerInput = {
+  partyLaunchable?: boolean;
   slug?: string;
   features?: string[];
   tags?: string[];
@@ -140,6 +142,7 @@ export function supportsMultiplayer(game: MultiplayerInput | null | undefined): 
 const UNPARTYABLE_KINDS = new Set(["external"]);
 
 type LauncherPartyInput = MultiplayerInput & {
+  integrations?: { party?: { enabled?: boolean } } | null;
   launcherInstall?: { enabled?: boolean; kind?: string; url?: string | null; knownExePaths?: string[] } | null;
   browserPlayable?: boolean;
   website?: string;
@@ -152,15 +155,20 @@ type LauncherPartyInput = MultiplayerInput & {
  * A store/homepage handoff alone is not proof of a playable browser build.
  */
 export function supportsLauncherParty(game: LauncherPartyInput | null | undefined): boolean {
-  if (!game || !supportsMultiplayer(game)) return false;
+  if (!game) return false;
+  if (typeof game.partyLaunchable === "boolean") return game.partyLaunchable;
+  if ((game.integrations?.party ?? catalogIntegrations(game.slug)?.party)?.enabled === false) return false;
+  if (!supportsMultiplayer(game)) return false;
   const install = game.launcherInstall;
+  if (game.slug === "rimworld") return Boolean(install?.enabled && install.kind &&
+    game.editions?.some(ed => ed.slug === "rimworld-together"));
   if (game.browserPlayable && (!install?.enabled || install.kind === "external")) {
     try {
       const url = new URL(install?.enabled ? install.url || "" : game.website || "");
       return url.protocol === "https:" && !url.username && !url.password;
     } catch { return false; }
   }
-  if (!install?.enabled) return false;
+  if (!install?.enabled || !install.kind) return false;
   if (install.kind === "external") {
     // Steam store URLs use the same install/detection path as steam:// links.
     // Parse the host, rather than accepting a Steam URL embedded in another URL.
@@ -173,6 +181,13 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
     // still cannot establish an install or launch a player into a party.
     if (game.slug && guidedPartySlugs.has(game.slug) && isPartyAdapterSlug(game.slug) &&
         install.knownExePaths?.some(p => p.trim())) return true;
+    // After purchase, Connect can start a detected GOG client
+    // and the players still have to select the same LAN lobby.
+    const cfg = catalogIntegrations(game.slug);
+    if (cfg?.party?.enabled && cfg.multiplayer?.adapterType === "virtual-lan" &&
+        cfg.multiplayer.virtualLan?.inGameSteps?.length &&
+        /^https:\/\/www\.gog\.com\/en\/game\/[\w-]+\/?$/i.test(install.url || "") &&
+        install.knownExePaths?.some(file => /[\\/][^\\/]+\.exe$/i.test(file))) return true;
     // A supported couch game can stream an owned copy after Locate, regardless
     // of whether it was bought on Steam or GOG.
     if (isCouchPartySlug(game.slug) || (dedicatedParty(game) && install.knownExePaths?.length)) return true;
@@ -189,7 +204,6 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
       /^https:\/\/www\.gog\.com\/en\/game\/fear_platinum\/?$/i.test(install.url || "") &&
       install.knownExePaths?.some((file) => /(?:^|[\\/])fear\.exe$/i.test(file))
     ) return true;
-    if (game.slug === "rimworld" && game.editions?.some(editionSupportsPartyPlay) && install.knownExePaths?.length) return true;
     if (install.url?.startsWith("steam://")) return true;
     // GOG Galaxy is only the acquisition step for these ROMs. Once owned,
     // PlayBound locates the ZIP and runs RetroArch netplay for the party.
@@ -275,6 +289,7 @@ export function gameSupportsParty(
   editions?: EditionMultiplayerInput[] | null
 ): boolean {
   if (!game) return false;
+  if (typeof game.partyLaunchable === "boolean") return game.partyLaunchable;
   if (supportsMultiplayer(game) || (editions && dedicatedParty({ ...game, editions }))) return true;
   if (Array.isArray(editions) && editions.some((ed) => editionSupportsMultiplayer(ed, game))) {
     return true;

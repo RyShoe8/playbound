@@ -1,6 +1,7 @@
 import { supportsLauncherParty, supportsMultiplayer } from "@/lib/multiplayer/support";
 import { guidedPartySlugs } from "@/lib/multiplayer/partyAdapterSlugs";
 import { hostModesFor } from "@/lib/multiplayer/hostModes";
+import { catalogIntegrations } from "@/lib/integrations/overlay";
 
 /**
  * The "Does {game} have multiplayer?" answer, written from what PlayBound can
@@ -82,7 +83,12 @@ export function multiplayerFaqAnswer(game: MultiplayerFaqInput): string {
       : `Yes. ${t} has multiplayer.`
   );
 
-  const guided = guidedPartySlugs.has(game.slug) && modes.every(m => m === "couch") && supportsLauncherParty(game);
+  const cfg = catalogIntegrations(game.slug);
+  const adapter = cfg?.multiplayer;
+  const connect = cfg?.party?.enabled !== false && supportsLauncherParty(game);
+  const lan = connect && cfg?.party?.enabled && adapter?.adapterType === "virtual-lan" && adapter.virtualLan?.inGameSteps?.length;
+  const guided = connect && modes.every(m => m === "couch") && (guidedPartySlugs.has(game.slug) ||
+    (cfg?.party?.enabled && adapter?.adapterType === "official" && adapter.client?.inGameJoinPrompt && adapter.client.inGameSteps?.length));
   const sharedOnly = modes.length === 1 && modes[0] === "couch";
   const ways: string[] = [];
   if (modes.includes("public")) ways.push("join a public community server from the PlayBound server browser");
@@ -90,7 +96,9 @@ export function multiplayerFaqAnswer(game: MultiplayerFaqInput): string {
   if (modes.includes("self")) ways.push("host a game on your own PC");
   if (modes.includes("couch")) ways.push("play together on one PC with phones or extra gamepads as controllers");
 
-  if (guided) {
+  if (lan && modes.every(mode => mode === "self")) {
+    parts.push("Start a party in PlayBound Connect with everyone on the same game version. Open the game’s LAN menu, have one player host and join that match from the other PCs.");
+  } else if (guided) {
     parts.push("Start a party in PlayBound Connect and follow the game’s join instructions together. Your group still joins through the game.");
     if (modes.includes("couch")) parts.push("You can also stream local play from one computer.");
   } else if (sharedOnly && !hint) {
@@ -98,7 +106,7 @@ export function multiplayerFaqAnswer(game: MultiplayerFaqInput): string {
   } else if (ways.length > 0) {
     parts.push(`You can ${joinList(ways)}.`);
     if (hint) parts.push(`Multiplayer comes through ${hint.label}, which every player installs.`);
-    if (supportsLauncherParty(game) || hint) {
+    if (connect || hint) {
       parts.push(
         "PlayBound Connect handles the setup: start a party with your friends, pick how you want to play, and everyone launches into the same game from the PlayBound launcher" +
           (modes.includes("dedicated") ? ", with the dedicated server started for you if you choose one." : ".")

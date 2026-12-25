@@ -7,15 +7,14 @@ vi.mock("@/lib/requestIncludesTesting", () => ({ requestIncludesTesting: testVie
 vi.mock("@/lib/servers/providers/firestorm", () => ({ firestormDirectory: directory }));
 vi.mock("@/lib/catalog", () => ({
   getGame: async (slug: string, options?: { includeTesting?: boolean }) => options?.includeTesting
-    ? { slug, title: "Firestorm", launchMethods: ["install","server"] } : undefined,
+    ? { slug, title: "Firestorm", platforms: ["Windows"], launcherInstall: { enabled: true, kind: "direct-zip" }, launchMethods: ["install","server"] } : undefined,
 }));
 vi.mock("@/lib/db", () => ({ default: async () => {} }));
 vi.mock("@/lib/models/Party", () => ({ default: {} }));
-vi.mock("@/lib/editions", () => ({}));
+vi.mock("@/lib/editions", () => ({ listEditionsForGame: async () => [] }));
 vi.mock("@/lib/access/resolver", () => ({ gameRequiresPurchase: () => false }));
 vi.mock("@/lib/playTogether/lookingToParty", () => ({}));
 vi.mock("@/lib/liveActivity", () => ({ getGameLiveStats: async () => ({}) }));
-vi.mock("@/lib/multiplayer/support", () => ({ supportsLauncherParty: () => true }));
 vi.mock("@/lib/playTogether/party/serialize", () => ({ OPEN_PARTY_STATUSES: [] }));
 vi.mock("@/lib/multiplayer/activity", () => ({}));
 

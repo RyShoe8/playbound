@@ -1,4 +1,5 @@
 import { FeatureStory } from "@/components/FeatureStory";
+import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
@@ -133,7 +134,10 @@ const steps = [
   },
 ];
 
-export default async function LauncherPage() {
+async function launcherSummary() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalog", "games", "editions");
   /*
    * The full catalog, not the viewer's slice of it.
    *
@@ -144,6 +148,16 @@ export default async function LauncherPage() {
    */
   const games = await listGames();
   const { installable, installableCount, enhancements } = await catalogFeatures(games);
+  // Cache only the public tiles and totals. The full catalog exceeds the cache entry limit.
+  return {
+    installable: installable.map(({ slug, title, art, coverImage, status }) => ({ slug, title, art, coverImage, status })),
+    installableCount,
+    enhancements,
+  };
+}
+
+export default async function LauncherPage() {
+  const { installable, installableCount, enhancements } = await launcherSummary();
 
   return (
     <div className="space-y-14 px-4 py-6 sm:px-6 lg:px-8">

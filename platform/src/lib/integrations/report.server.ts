@@ -3,7 +3,7 @@ import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
 import { toGame } from "@/lib/catalog";
 import { normalizeStatus } from "@/lib/catalogStatus";
-import { listAllEditions, listAllEditionsForGame } from "@/lib/editions";
+import { listAllEditions, listAllEditionsForGame, listedEditionsFromStored, filterRetiredEditions } from "@/lib/editions";
 import { modCountsByGame } from "@/lib/mods";
 import { loadServerInventory } from "@/lib/gameHost/catalogSnapshot";
 import { isDoneStatus } from "./types";
@@ -35,7 +35,7 @@ export async function loadIntegrationReports(
       .select(SKIP)
       .sort({ title: 1 })
       .lean(),
-    opts.slug ? listAllEditionsForGame(opts.slug) : listAllEditions(true),
+    opts.slug ? listAllEditionsForGame(opts.slug, { strict: true }) : listAllEditions(true, { strict: true }),
     modCountsByGame({ includeUnpublished: true }),
     process.env.ARENA_STATUS_LEGACY === "1" ? null : loadServerInventory(),
     activatableControlProfileCoverage().catch(
@@ -62,6 +62,7 @@ export async function loadIntegrationReports(
     const report = computeGameIntegrations(
       {
         game,
+        partyEditions: listedEditionsFromStored(game, filterRetiredEditions(game.slug, editionsByGame.get(game.slug) ?? []), { includeInactive: false }),
         campaign: campaignCheck(game.slug, options, !inventory || inventory.stale || inventory.degraded, reports,
           edition => {
             const ed = editionsByGame.get(game.slug)?.find(e => e.slug === edition && e.status !== "archived");

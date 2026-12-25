@@ -11,7 +11,8 @@ import { publicAvailability } from "@/lib/friends/publicAvailability";
 import { scheduledLookingEnd } from "@/lib/friends/availability";
 import { selectMatchGame, type MatchInstall } from "@/lib/friends/matchGame";
 import { listGames } from "@/lib/catalog";
-import { supportsMultiplayer } from "@/lib/multiplayer/support";
+import { catalogParty } from "@/lib/multiplayer/catalogParty";
+import { partyEditionsForGames } from "@/lib/multiplayer/partyEditions.server";
 import { gameRequiresPurchase } from "@/lib/access/resolver";
 import { requiredPartyEditionSlug } from "./partyEdition";
 import { isBaseEditionSlug } from "./editionMatch";
@@ -93,7 +94,8 @@ export async function matchAvailablePlayers(): Promise<LtpMatchResult> {
       ImportedDeviceLibrary.find({userId:{$in:ids}, "games.matchable":true}).select("userId platform games")
         .lean<{userId:unknown;platform:string;games:{slug:string;title:string;matchable?:boolean}[]}[]>(),
     ]);
-    const catalog = games.filter(supportsMultiplayer).map(g => ({ slug: g.slug, title: g.title, requiredEditionSlug: requiredPartyEditionSlug(g.slug),
+    const editions = await partyEditionsForGames(games);
+    const catalog = games.filter(g => catalogParty(g, editions.get(g.slug)).launchable).map(g => ({ slug: g.slug, title: g.title, requiredEditionSlug: requiredPartyEditionSlug(g.slug),
       genres: g.genres || [], free: g.launchMethods.includes("install") && !gameRequiresPurchase(g.access) }));
     const installs = new Map<string, MatchInstall[]>();
     for (const row of library) {

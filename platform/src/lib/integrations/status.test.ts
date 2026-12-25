@@ -71,6 +71,23 @@ describe("computeGameIntegrations", () => {
     expect(check(["Split-screen multiplayer"], { ...none, canUseCouch: () => true }).status).toBe("na");
   });
 
+  it.each(["old-school-rally", "super-woden-rally-edge"])("keeps %s race results open without inventing a network lobby", slug => {
+    const local = { ...game({ slug, features: ["Split-screen multiplayer"] }),
+      integrations: { originalMultiplayer: "local" as const, couch: { mode: "local" as const } } };
+    const reg = { ...none, canUseCouch: () => true, adapter: () => ({ registered: true, adapterType: "official" as const }) };
+    const check = (editions: Edition[]) => computeGameIntegrations({game: local, editions, modCount: 0}, reg).systems.campaigns;
+    expect(check([])).toMatchObject({ status: "todo", detail: expect.stringContaining("Shared screen") });
+    expect(check([]).detail).not.toContain("Online");
+    expect(check([{ gameSlug: slug, slug: "net", tags: ["Online co-op"] } as Edition]).detail).toContain("Online");
+  });
+  it("distinguishes a Pirates keyboard guide from a verified native controller or local save", () => {
+    const pirate = withInputGuide(game({ slug: "pirates-online-classic", features: ["MMO"],
+      launcherInstall: { enabled: true, kind: "direct-zip", url: "https://example.com/launcher.zip" } }));
+    const report = computeGameIntegrations({ game: pirate, editions: [], modCount: 0 }, none);
+    expect(report.systems.cloudSaves).toMatchObject({ status: "na", detail: expect.stringContaining("account or server") });
+    expect(report.systems.controls.detail).toContain("manual remapping");
+    expect(pirate.hasControllerSupport).toBeUndefined();
+  });
   it("recognizes server-side RoR characters and soundtrack credits without implying a download", () => {
     const report = computeGameIntegrations({
       game: game({slug: "return-of-reckoning", features: ["Multiplayer"], soundtrack: {
@@ -230,10 +247,22 @@ describe("computeGameIntegrations", () => {
     expect(report("s-t-a-l-k-e-r-call-of-pripyat").status).toBe("todo");
   });
 
-  it("flags a multiplayer game with no adapter as to do", () => {
+  it("separates launch together from missing adapter work", () => {
     const r = computeGameIntegrations({ game: game({ features: ["Multiplayer"] }), editions: [], modCount: 0 }, none);
     expect(r.systems.multiplayer.status).toBe("todo");
-    expect(r.systems.party.status).toBe("todo");
+    expect(r.systems.party.status).toBe("live");
+    expect(r.partyCheck?.state).toBe("together");
+    const missing = computeGameIntegrations({ game: game({ features: ["Multiplayer"], launcherInstall: undefined }), editions: [], modCount: 0 }, none);
+    expect(missing.systems.party.status).toBe("todo");
+  });
+
+  it("keeps a pipeline failure visible without changing actual party eligibility", () => {
+    const g = { ...game({ features: ["Multiplayer"] }), integrations: {
+      status: { party: { status: "failed" as const, detail: "Previous pipeline failed" } },
+    } };
+    const r = computeGameIntegrations({ game: g, editions: [], modCount: 0 }, none);
+    expect(r.systems.party).toMatchObject({ status: "live", detail: expect.stringContaining("Previous pipeline failed") });
+    expect(r.partyCheck?.launchable).toBe(true);
   });
 
   it("reads party, LAN, server and counter wiring from the registries", () => {

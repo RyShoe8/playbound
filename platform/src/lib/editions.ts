@@ -563,7 +563,7 @@ export function deriveVirtualEdition(game: Game): Edition {
 }
 
 /** Editions removed from seed but possibly still stored in Mongo. */
-function filterRetiredEditions(gameSlug: string, editions: Edition[]): Edition[] {
+export function filterRetiredEditions(gameSlug: string, editions: Edition[]): Edition[] {
   if (
     gameSlug === "super-sidekicks" ||
     gameSlug === "baseball-stars-2" ||
@@ -723,6 +723,8 @@ export const baseGameIncludesOfficialUgc = cache(async (gameSlug: string): Promi
 });
 
 export interface EditionQuery {
+  /** Batch consumers that cannot safely substitute seed data. */
+  strictBatch?: boolean;
   /** Include hidden editions (admin surfaces). */
   includeHidden?: boolean;
   /** Include archived/deprecated ones. Default true — they stay browsable. */
@@ -880,6 +882,7 @@ export async function listEditionsForGames(
     stateBySlug = await fetchEditionStateForGames(games.map((game) => game.slug));
   } catch (err) {
     console.error("[editions] batch read failed:", err);
+    if (opts.strictBatch) throw err;
     for (const game of games) {
       const seeds = seedEditions.filter((s) => s.gameSlug === game.slug);
       result.set(
@@ -994,7 +997,7 @@ export async function getEditionById(rawId: string): Promise<Edition | undefined
 }
 
 /** All stored editions for a game including hidden — admin list. */
-export async function listAllEditionsForGame(gameSlug: string): Promise<Edition[]> {
+export async function listAllEditionsForGame(gameSlug: string, options?: { strict?: boolean }): Promise<Edition[]> {
   try {
     const { editions: stored, occupiedSeedSlugs } = await fetchEditionStateForGame(gameSlug);
     /*
@@ -1009,6 +1012,7 @@ export async function listAllEditionsForGame(gameSlug: string): Promise<Edition[
     return mergeStoredAndSeedEditions(gameSlug, stored, occupiedSeedSlugs).sort(compareEditions);
   } catch (err) {
     console.error("[editions] listAll failed:", err);
+    if (options?.strict) throw err;
     const seeds = seedEditions.filter((s) => s.gameSlug === gameSlug).map(seedToEdition);
     return filterRetiredEditions(gameSlug, seeds).sort(compareEditions);
   }
@@ -1080,7 +1084,7 @@ export async function listAllPublicEditions(): Promise<Edition[]> {
   }
 }
 
-export async function listAllEditions(includeHidden = true): Promise<Edition[]> {
+export async function listAllEditions(includeHidden = true, options?: { strict?: boolean }): Promise<Edition[]> {
   try {
     const filter = includeHidden ? {} : { visibility: { $ne: "hidden" } };
     // Deleted seeds and rows saved under an old slug must not reappear as seeds.
@@ -1091,6 +1095,7 @@ export async function listAllEditions(includeHidden = true): Promise<Edition[]> 
     return [...fromDb, ...seeds];
   } catch (err) {
     console.error("[editions] listAllEditions failed:", err);
+    if (options?.strict) throw err;
     return seedEditions.map(seedToEdition);
   }
 }

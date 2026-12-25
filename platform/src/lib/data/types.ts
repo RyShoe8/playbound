@@ -96,6 +96,8 @@ export interface GameFaq {
  * editorial (curation flags) — no fabricated metrics.
  */
 export interface Game {
+  /** Server-resolved launch eligibility for client cards and filters. Never persisted. */
+  partyLaunchable?: boolean;
   slug: string;
   title: string;
   tagline: string;

@@ -1,3 +1,5 @@
+import { withPartyEligibility } from "@/lib/multiplayer/catalogParty";
+import { partyEditionsForGames } from "@/lib/multiplayer/partyEditions.server";
 import { countGames } from "@/lib/catalogCounts";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -22,6 +24,7 @@ export const metadata: Metadata = pageMetadata({
 export default async function DiscoverPage() {
   const includeTesting = await viewerCanSeeTesting();
   const [games, popular, newest] = await Promise.all([listGames({ includeTesting }), weeklyPopular(), listGamesNewestFirst()]);
+  const editions = await partyEditionsForGames(games);
 
   return (
     <div className="space-y-4 px-4 py-6 sm:px-6 lg:px-8">
@@ -59,7 +62,7 @@ export default async function DiscoverPage() {
 
       {/* Client-side filters + grid */}
       <Suspense fallback={<DiscoverLoading />}>
-        <DiscoverFilters games={games.map(toDiscoverListingGame)}
+        <DiscoverFilters games={games.map(game => toDiscoverListingGame(withPartyEligibility(game, editions.get(game.slug))))}
           popular={[...new Set(popular.map(({ game }) => game.slug))]} newest={newest.slice(0, 30).map(game => game.slug)} />
       </Suspense>
 

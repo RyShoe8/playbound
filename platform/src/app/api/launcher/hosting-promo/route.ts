@@ -54,5 +54,5 @@ export async function GET(req: Request) {
   return NextResponse.json({
     ...plans[0],plans,planner,places:hostingPlaces(tiers,planner.plans),panelTour,boost:marketing.boost,statePaths:CONTIGUOUS_US_STATE_PATHS,partyImage:origin+"/hosting-party.png",
     partyGames:marketing.partyGames.map(({slug,title,coverImage,origin,editions})=>({slug,title,cover:absolute(coverImage),origin,editions})),
-  },{headers:{"Cache-Control":"public, s-maxage=120, stale-while-revalidate=60","Access-Control-Allow-Origin":"*"}});
+  },{headers:{"Cache-Control":"public, s-maxage=60, stale-while-revalidate=60","Access-Control-Allow-Origin":"*"}});
 }

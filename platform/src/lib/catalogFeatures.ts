@@ -1,6 +1,7 @@
+import { withPartyEligibility } from "./multiplayer/catalogParty";
 import type { Game } from "./data/types";
 import { countGames, uniqueGames } from "./catalogCounts";
-import { listEditionsForGames } from "./editions";
+import { partyEditionsForGames } from "@/lib/multiplayer/partyEditions.server";
 import { activatableControlProfileCoverage } from "./controlProfiles/service";
 import { summarizeCatalogEnhancements } from "./launcherEnhancements";
 import { isLauncherInstallable } from "./launcher";
@@ -10,17 +11,19 @@ import { isLauncherInstallable } from "./launcher";
 export async function catalogFeatures(games: Game[]) {
   const roster = uniqueGames(games);
   const [editionsByGame, controlCoverage] = await Promise.all([
-    listEditionsForGames(roster, { includeInactive: false }),
+    partyEditionsForGames(roster),
     activatableControlProfileCoverage().catch(() => ({})),
   ]);
+  const gamesWithParty = roster.map(game => withPartyEligibility(game, editionsByGame.get(game.slug)));
   const enhancements = summarizeCatalogEnhancements(
-    roster,
+    gamesWithParty,
     editionsByGame,
     controlCoverage,
   );
   const installable = roster.filter(isLauncherInstallable);
   return {
     installable,
+    gamesWithParty,
     editionsByGame,
     enhancements,
     installableCount: countGames(installable),
