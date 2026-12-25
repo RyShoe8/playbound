@@ -2,36 +2,41 @@
   "files": [
     {
       "path": "GameAssembly.so",
-      "bytes": 141110160,
-      "sha256": "e3085f4aba32cd3f68a42c572abbda701b02915f7fbd6e7b819e7c335310fae7"
+      "bytes": 224642640,
+      "sha256": "aded9128620eaadb5894bc9a494b0b5171252969c9d78e02dfd492e8ed0a9d7f"
     },
     {
       "path": "UnityPlayer.so",
-      "bytes": 30922576,
-      "sha256": "6fb129e99e63b3f06669aed0d5df6106a27cda4e26946a0c1239e3320439658a"
+      "bytes": 44769760,
+      "sha256": "44d7c85cc9319e73bd520436059b559b54ae9f95866cc68980711dcd46700116"
     },
     {
       "path": "aniv_server.x86_64",
-      "bytes": 14800,
-      "sha256": "2f4534b3534d61c843a7f20cbd5df7c2deef9fb0211d60ea362cda7bdecdeabc"
+      "bytes": 5160,
+      "sha256": "ce250bf51ab8d2c7aa6e7d178e77a52e3161bfe75dc3ca7df37395066e9e459a"
+    },
+    {
+      "path": "aniv_server_Data/Plugins/AnyCPU/libgilzoide-sqlite-net.so",
+      "bytes": 2343824,
+      "sha256": "47df915720e96c67378b00b7872251772e1257c29292547c65da73cae339ad69"
+    },
+    {
+      "path": "aniv_server_Data/Plugins/AnyCPU/libsteam_api.so",
+      "bytes": 383432,
+      "sha256": "ec4797f76a206eb0af627af0f0788eb5a2eabf5dee38ee0a6affbaa44a645f4e"
+    },
+    {
+      "path": "aniv_server_Data/Plugins/Steamworks.NET.txt",
+      "bytes": 243,
+      "sha256": "edf8378ee4ac6db86441a2235f5c576b1f6ffe5508b8bb6dd9b33f086eea72f4"
     },
     {
       "path": "aniv_server_Data/Plugins/lib_burst_generated.so",
-      "bytes": 127928,
-      "sha256": "6527bdd003f02f244366c6910199af515a2795cb4c154ef76b20054f44c925b1"
+      "bytes": 1351936,
+      "sha256": "4bbfb5c8cd3543a5d92f9bcf6d8d430024486d8f48b2e95d25db122f670fc276"
     },
     {
-      "path": "aniv_server_Data/Plugins/libgilzoide-sqlite-net.so",
-      "bytes": 1756832,
-      "sha256": "22ce9c084a584c30995b3f8a53bb5c48ac83079ee41d2192eff71bc5a0a4d193"
-    },
-    {
-      "path": "aniv_server_Data/Plugins/libsteam_api.so",
-      "bytes": 386864,
-      "sha256": "b343f8be18ad3b2ddb26f64f157f0cb6a8f84777f129160c7fb2cf83d6aba787"
-    },
-    {
-      "path": "aniv_server_Data/Plugins/steamclient.so",
+      "path": "aniv_server_Data/Plugins/x86_64/steamclient.so",
       "bytes": 45067032,
       "sha256": "d8fbc2925af26522c3316f8bad2ac307b4726391a6174c220ca760fc3a421591"
     },
@@ -42,78 +47,1068 @@
     },
     {
       "path": "aniv_server_Data/Resources/unity default resources",
-      "bytes": 1564240,
-      "sha256": "a11e3e24520676183b3750564b4d9f5a90e8f41fd3523cbfb0c49f3989453da2"
+      "bytes": 5919584,
+      "sha256": "696b9afaee02b5d45978634f1450ef18423c19177933b997fd8ee364d70cdd61"
     },
     {
       "path": "aniv_server_Data/RuntimeInitializeOnLoads.json",
-      "bytes": 5468,
-      "sha256": "cd1cbe82109e3a773980235e2c0d0730a24b8b1e8c9248d3601ff53ee652d093"
+      "bytes": 37457,
+      "sha256": "dd28002f6d70ca2f9765d631e4e8535727b75cad56ddd0bb3660b24c411c608a"
     },
     {
       "path": "aniv_server_Data/ScriptingAssemblies.json",
-      "bytes": 5288,
-      "sha256": "967def5b6c8bc7f3b0a7aada3eccdfda8277f6def3b7227769879c487bfa1059"
+      "bytes": 7500,
+      "sha256": "587009762f537658c3c5b7af683186d597a95013b5ba21af3a6ecd9dcf7534b2"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/Stereoform/core/bank.json",
+      "bytes": 11355369,
+      "sha256": "d71881bcbc5471eb286a55e240cb4301fd84811b1d79d90af000990b36f780d3"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/Stereoform/core/catalog.json",
+      "bytes": 814344,
+      "sha256": "cc121c14e2e2560086c385d1d704ac28a33a518654910f5b9766b1dd1e405bcd"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/ThirdPartyNotices/BitcountSingle-OFL.txt",
+      "bytes": 4494,
+      "sha256": "6628a68e71c8defe76479fba321c6bbd235fc4f6834ba923a9d1fd8466ae89fb"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/ThirdPartyNotices/CutiveMono-OFL.txt",
+      "bytes": 4483,
+      "sha256": "63c56c2492039478a1e3556fdf92ae4cd0ed9d89439848911a44c27af5e48281"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/ThirdPartyNotices/LibertinusMono-OFL.txt",
+      "bytes": 5092,
+      "sha256": "91fbc033c26d8d8bd37728d6c118b39b42debdef477be45b65d14ffb38207d45"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/ThirdPartyNotices/Localization/noto-fonts-OFL.txt",
+      "bytes": 4471,
+      "sha256": "3c05a56499a20ee045a6d36834b6a9e1108f359eede10d7c1613bc4524d01eef"
     },
     {
       "path": "aniv_server_Data/StreamingAssets/aa/AddressablesLink/link.xml",
-      "bytes": 5331,
-      "sha256": "b0764a63a171ef0c59942a7662245825e0f6da207d606821ed9501aa8101575b"
+      "bytes": 60134,
+      "sha256": "f9600fb6e2d8d385345d79fd015af2b2a9de8312aaeb8092b0ec34dc48ac6eb7"
     },
     {
-      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/defaultlocalgroup_assets_all_bc0c1a8a4a5d7112cf37c3670ce99c40.bundle",
-      "bytes": 1755879,
-      "sha256": "d9dacd190c365c612c1b7703aeb96729da7d6879fb729d35273a33ec687ca81f"
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/base_assets_all_516ba3752e26d6fd5bede199d5056f26.bundle",
+      "bytes": 290915097,
+      "sha256": "b0d8843963ce258a48264cea1e3b3f0e2b8987f62931c182f7d9cd83486a1edc"
     },
     {
-      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-assets-shared_assets_all.bundle",
-      "bytes": 15410,
-      "sha256": "3b2a5be3e69e81a0f186cd797550b6f3c3ab539d9e7336597debe67bcbc3eafe"
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/cb8d9f177c5ea896196c9ca8094ac0bb_monoscripts_41d7b28f06e309462e2c6bcec2afedd0.bundle",
+      "bytes": 21346,
+      "sha256": "bfda48106dd3ef4f59401b910bc4fea4231493e382ae26830eddc7ab2c205c40"
     },
     {
-      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-locales_assets_all.bundle",
-      "bytes": 2673,
-      "sha256": "0c63e45fe348cc0d7b18463122003381edbc0d9fb2377697094630ae284d4350"
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/cb8d9f177c5ea896196c9ca8094ac0bb_unitybuiltinassets_29e23daa47eff0e49df7069e1181f014.bundle",
+      "bytes": 39052,
+      "sha256": "8ed52c6c5157e1690fda0c31d0ceab640ce95e4af54d651201657684240aa3f6"
     },
     {
-      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-string-tables-czech(cs)_assets_all.bundle",
-      "bytes": 24737,
-      "sha256": "b248dfab9de7305e7470380abd7483c8141daa59e902221f9335bebbb1436337"
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/defaultlocalgroup_assets_all_cea820228b45a1af45c5ad32544f9b9c.bundle",
+      "bytes": 8328799,
+      "sha256": "63febc9fa117889d44f1eb4b98f659fc1842aaf25614c46a79a9a9c6d1532e6c"
     },
     {
-      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-string-tables-english(en)_assets_all.bundle",
-      "bytes": 22893,
-      "sha256": "6231ba8f0ec3998c73a21a61a83680cd45962b088609a855691e9dc42004fecf"
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/gamecontent_assets_emote-definition_ac1eefe0af1ff87ef04191af3532ca9c.bundle",
+      "bytes": 113117,
+      "sha256": "9e017de1ae6ae49952e44fbac527313dd9b7c5fd12836c93dd7a723f0c9c333b"
     },
     {
-      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-string-tables-french(fr)_assets_all.bundle",
-      "bytes": 24600,
-      "sha256": "4990d9adbf30d8af0b14fcf21d2c319c1079ac5e254e995211b8bee555240e4b"
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/gamecontent_assets_entity-definition_bf97b49e3b99d9bc9533b2ea6aaf5d58.bundle",
+      "bytes": 1898714,
+      "sha256": "7bcb3545a59131736ee0e538cf8119fa35865e1537dce7b6c3e0719cc857135f"
     },
     {
-      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-string-tables-portuguese(pt)_assets_all.bundle",
-      "bytes": 24182,
-      "sha256": "680e1d680aaa2b3237280c4ace00a2c9f3b180fd8b61342564b647be6bf7e99b"
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/gamecontent_assets_fate-definition_34cbf94ceff5735eb9f5b839c22f5f56.bundle",
+      "bytes": 1497696,
+      "sha256": "d4617e6be7e41a91d8ae73e631f4166624b90df7a463f280860930181be921d9"
     },
     {
-      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-string-tables-russian(ru)_assets_all.bundle",
-      "bytes": 26615,
-      "sha256": "ba6bc81bfc2b8b41500bc1e0222a4cb7fad5790765c03dd2688e4b2f07f4f980"
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/gamecontent_assets_game-audio_4f6486c087418609c6303bce6e922720.bundle",
+      "bytes": 4026,
+      "sha256": "62b176f3f75860f977fb0fa501a3cab1936c01ce92140f51c298ead1d919a148"
     },
     {
-      "path": "aniv_server_Data/StreamingAssets/aa/catalog.json",
-      "bytes": 161804,
-      "sha256": "67da75f65551f5f3df93c45dac8ea017e470e8136ef78cca64c00ca1c60662a4"
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/gamecontent_assets_map-archetypes_51b11987f18f223ef952900f6c90ff98.bundle",
+      "bytes": 8421,
+      "sha256": "0af4bb90f1b44f758308758c9a162e14d817f5eafce4470260c2e2c2b14a9b02"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/gamecontent_assets_radio-station_d8fd0ddb0ceca83a2e40308da2f53742.bundle",
+      "bytes": 2453,
+      "sha256": "c558972f0ca832dd3529da7a4171cce5c07d8365888f2ffdac196588588a6188"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/gamecontent_assets_steam-inventory-definition_ea5bed3761799e1e1c6be7ab8e590791.bundle",
+      "bytes": 1416849,
+      "sha256": "ac43af88f46844adb62c6b2a4266389ee9b0ede970b8d071567920608fa83b37"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-ar_assets_all_dc1bcaa28bba1f9f60abb68a084eb647.bundle",
+      "bytes": 3290,
+      "sha256": "e793f9fb5a33792bd9adf10fc2abb3b1b4fd39110acd5127b5634dc8fb949c9b"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-cs_assets_all_b6ca803d8bce817af8002d02c50ebb4b.bundle",
+      "bytes": 46754,
+      "sha256": "900591ef94807f6b6303595a4385238f32a998778a1ee08e94146701537ea722"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-en-xa_assets_all_27e5e68d61e0c7c9f7a3e7928330ebdf.bundle",
+      "bytes": 3891,
+      "sha256": "7c653329788c30ff2c0a2f13452a3c940087f6cb7f4bb7aef9a2c68ea4992015"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-en_assets_all_884ee39dd3eb1ad1d4a8a60fdeefa142.bundle",
+      "bytes": 44585,
+      "sha256": "e03e373de0e141946fd48cc5dad60c64bd811bfb1dbe6fe68761217ac2183bd5"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-fonts-latin_assets_all_5d0634d0a50ab52704f9cbf1040732cf.bundle",
+      "bytes": 336614,
+      "sha256": "de59f1c470def447071a6d1a7964044a4bca383baca7f5d86e02aa96281f80fb"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-fonts-notosansarabic-regular_assets_all_7f693ed6056a4d13a92cdbbb80201e60.bundle",
+      "bytes": 129647,
+      "sha256": "0f113d511279061694ca3e31275f9129d8d301b007da162bb6b34b4ec41b7278"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-fonts-notosanscjkjp-regular_assets_all_e7e82e1b4bbbb61bf26e942eeedea4e7.bundle",
+      "bytes": 14772369,
+      "sha256": "ce71e262b0e38372b076268efe2e4ee8fa298cb23817efb6abec4970efb1dab3"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-fonts-notosanscjkkr-regular_assets_all_d3100d04af5d35fda38df9b6289f4413.bundle",
+      "bytes": 14760885,
+      "sha256": "e79eaf2f7a9005ddcbde2c5c9db8577db4dd56a6e7fd225e775a33fb924c728a"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-fonts-notosanscjksc-regular_assets_all_1cb96283599eeb657bb5484c025c25f4.bundle",
+      "bytes": 14733592,
+      "sha256": "43d68ebac8687854fa32978b8cb5eff95aa57b19e90ab492851622fe9fb6b435"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-fonts-notosanscjktc-regular_assets_all_c359efa2bd793788e168b8d979453344.bundle",
+      "bytes": 14750178,
+      "sha256": "680cbba93d16db8b0c95e13e6c59dd6d86dd7e622fc2f7a68bb936e0065e8629"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-fr_assets_all_5073035abe40464b48be065e736438d5.bundle",
+      "bytes": 46283,
+      "sha256": "2210c802f6698b18b23d532c364b447968f4691ca9a3bafbc7d1754ba14ba777"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-ja_assets_all_f02c53e5dea71499b7fb340984f8ee5e.bundle",
+      "bytes": 3279,
+      "sha256": "85f9e06a4d07050e6c4bde863e29114b112c27bb1d21650a6ba50eb014a64bcc"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-ko_assets_all_079227b0435fd5ac7203922027f4200e.bundle",
+      "bytes": 3266,
+      "sha256": "f4b44a9a4f9a0d0d76a49d78e2bf19744f4bdfb8943c4a28b336fbd2c5db7310"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-pt_assets_all_7ca7a60ef2ad4083583098f5069bd7ff.bundle",
+      "bytes": 45571,
+      "sha256": "15a08ec82aa562fd9d7523a4a8a6ca9555827ab5c0e1c9a5504546f77d6da658"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-ru_assets_all_0e43b3b279b6fafcdf9239aefe8acf9a.bundle",
+      "bytes": 51940,
+      "sha256": "7a61b18a3e6839e4d19476ab586b50671c4193eeae28bb035770102f8f96ead3"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-shared_assets_all_02bf7ef5c3b1942eb5068e6e363385c0.bundle",
+      "bytes": 67716,
+      "sha256": "d1b8cffc27b1712fc3c07815892803bad9c1e200348ffd6220fb08fab99cbdb8"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-zh-hans_assets_all_5f2dccf42fcf3b9b6fc7335ccb9ddffd.bundle",
+      "bytes": 3274,
+      "sha256": "b769f570536ab393b294002cea52018c1efbd6e2844d7ee45c4b1fdf303f9c8f"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/localization-zh-hant_assets_all_40d57103b6eaf7d93e53b449ee1a2b1b.bundle",
+      "bytes": 3277,
+      "sha256": "51a126580b63b73b9397062eb1814f0c5b072e72b37906383e84485b207cd2f6"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maparchetypes_assets_all_64c4e88224ef1204d858957ea0104cf4.bundle",
+      "bytes": 2913782,
+      "sha256": "3aae4b2a282b0b5741641aada4d0956d7bed746436c84414348952e591e8e97e"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_development_entitytest_generated_nm_entity_test.vertexmesh_55e3f9d5f1a752a2ff3784ea92571618.bundle",
+      "bytes": 396728,
+      "sha256": "863e84772d128af4d36311984b62435ba6626079081b7387d913ee57ace706b5"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_development_entitytest_nm_entity_test_lightingdata.asset_3404a6c44c6d1d473d0cf82bb8bd85e2.bundle",
+      "bytes": 2892,
+      "sha256": "b1ace48f2090991bf2dff88a9f169d78ff9d57bb5a2bdccfec7a6aecb0bf534a"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_development_entitytest_nm_entity_test_lightmap-0_comp_dir.png_347dda081895bc507d85a7b6b9131d7f.bundle",
+      "bytes": 623005,
+      "sha256": "40fce8a8494bdf480e8bc4714dc0012789ff9fd643c723c32a5a414cc3346bd3"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_development_entitytest_nm_entity_test_lightmap-0_comp_light.exr_160bcf631037770418de4220982cf330.bundle",
+      "bytes": 942042,
+      "sha256": "de8719822dc10a9bda65a94d714e07dd2157ab66faad05ec986fd2ffe2f7d8cd"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_development_entitytest_nm_entity_test_lightmap-0_comp_shadowmask.png_8da79f69a0f66aa51e02234a8c372deb.bundle",
+      "bytes": 13236,
+      "sha256": "9ce8b01abcabe87e7345c9523fdfa1ed76ea6ffb15915eeeb11157ddd52a710c"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_development_entitytest_nm_entity_test_lightmap-1_comp_dir.png_b45bbde866c2739bc87decbf6a2c1159.bundle",
+      "bytes": 255772,
+      "sha256": "8895477392310c58b5a7b36fbf95028d7dd73bbcf5ead42edcae7a27f9cbb0c9"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_development_entitytest_nm_entity_test_lightmap-1_comp_light.exr_4834ac61bcde594c5018cd774b6b7b09.bundle",
+      "bytes": 504910,
+      "sha256": "5780ce69cee8e2c6170730235d7beaf3dd00f9bfb04e1438e42b71f4887ca0a9"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_development_entitytest_nm_entity_test_lightmap-1_comp_shadowmask.png_fba3b45f289569703982aec1aefab8ad.bundle",
+      "bytes": 13236,
+      "sha256": "9f82bb6b15857a3bbddd90c5dbd629b34e78bcfa9a52447836fa62982508484b"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_development_entitytest_nm_entity_test_navigation.asset_a995207a552887e28debf3c5676b9f85.bundle",
+      "bytes": 13778,
+      "sha256": "46ace1b82145787eb8742875d378e44be235ca39a15050ad40f4694607b0b0e2"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_development_entitytest_nm_entity_test_nm_entity_testbakingset-default.celldata.bytes_d905ff2a9427fc173b997c711c700a75.bundle",
+      "bytes": 3051024,
+      "sha256": "715b7144232d8295d6ee2fc7e6e6d54b179ccb31fa458cffaa07408b21aaf9a4"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_development_entitytest_nm_entity_test_nm_entity_testbakingset-default.celloptionaldata.bytes_a2cc066eed5a00b47e3dc48ae0c12282.bundle",
+      "bytes": 1426466,
+      "sha256": "4af8f7ee14694594c6b2ddfa5779fd0038ed3e0f3b551989b5a5a106c03305f6"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_development_entitytest_nm_entity_test_nm_entity_testbakingset-default.cellprobeocclusiondata.bytes_c625a9a1a433a0d887ce04e412d8e8f4.bundle",
+      "bytes": 9332,
+      "sha256": "a2db562dc9ef7ed6335be59d793efe9c5fc041f657fbb9c4571c3ed29f5611bb"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_development_entitytest_nm_entity_test_nm_entity_testbakingset.asset_58d1d5907c91bb2113882189064f5645.bundle",
+      "bytes": 6434,
+      "sha256": "8a3d7917cbdfbadc18036b971cfc37074802d3cf070d5f08e6c347352e34a98e"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_development_entitytest_nm_entity_test_nm_entity_testbakingset.cellbricksdata.bytes_9123aab61bcb1d0cb0e6a8c44fde9c09.bundle",
+      "bytes": 22704,
+      "sha256": "58603d8cf3167bbd60295810e65bc588bf72af7f2d070c575c86487da732884a"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_development_entitytest_nm_entity_test_nm_entity_testbakingset.cellshareddata.bytes_cd50e17537b97a947d6a262d3f51e025.bundle",
+      "bytes": 6138,
+      "sha256": "a4e448b180ed597f37601a34b3c5be00eaa8d2e61d50a5e2721adce7132f32a2"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_development_entitytest_nm_entity_test_nm_entity_testbakingset.cellsupportdata.bytes_e1e35e9c6541afc05fdcce9ea046aae0.bundle",
+      "bytes": 1134290,
+      "sha256": "4fdc5d1a5d5971dad8c95e50ccef12f0bd62b86053f66fdcf9eb2b127caee559"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_development_entitytest_nm_entity_test_occlusioncullingdata.asset_fd199ef06f819bde29e3a12f4b182707.bundle",
+      "bytes": 7738,
+      "sha256": "48a88b76566446bf29fa5150eec474bbe3c1ec0f174508007350448329dd0131"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_development_entitytest_nm_entity_test_vertexgeometry.asset_4a7bcb61ca630203ca38806980fd3189.bundle",
+      "bytes": 51546,
+      "sha256": "1fbf6d16ef83070ddce735bae688196735325cebf2729fda87a25b4d2c5d6efc"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightingdata.asset_048a57dd3b4d0d6763630e406296d64d.bundle",
+      "bytes": 2907,
+      "sha256": "0bfc76250ca927a86ef2114874eaac55d80ccfddc967c663732146a557f18b8f"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-0_comp_dir.png_a78afe3fb15e4474ec78211f82357c7c.bundle",
+      "bytes": 3636773,
+      "sha256": "585d23ed74b3d1e33e374786bbf86db12488957205f2a6bca78695bc1bd0bc0c"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-0_comp_light.exr_d087471512016240ff6f4479b4fe4f01.bundle",
+      "bytes": 3918511,
+      "sha256": "56793445722db314e6024305207309adac5c3d35be56dab1e11f025f0e40fe72"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-10_comp_dir.png_e78fe88a3b01ac932be9d1a5ea30c7d2.bundle",
+      "bytes": 2223524,
+      "sha256": "952a3543e1ff4afcab7cc92f27af280747dd2675a2c112c2545fd152fffc8056"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-10_comp_light.exr_5e5bf4557da7954c65d433e1517355c2.bundle",
+      "bytes": 2497661,
+      "sha256": "e4db5a93612c29d3dae4570df83b6228290568db8a54e8114817c385b43bd394"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-11_comp_dir.png_da402cba8ebcba1a0c5421d5daeb2a05.bundle",
+      "bytes": 2266320,
+      "sha256": "e50e95ebe9d61ac35b1aa01c44f3d0eba955d313c00c039b32751224cbd47ebb"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-11_comp_light.exr_89f9bf4f383e0f2ed8de8a4c21f1dd4a.bundle",
+      "bytes": 2470276,
+      "sha256": "ec941984f859823cb8e63a2857e8e4d8e8a851f406d1eaa2024216d0f33ce7a9"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-12_comp_dir.png_46da60f2fcdcf5a66a25988475e26fa8.bundle",
+      "bytes": 2127161,
+      "sha256": "edf2e877b97e0b803b86bc9f10570336aaa5b0edc5d0991317c9821c40edec24"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-12_comp_light.exr_0c826be24f6c351e6f849c487bf64acd.bundle",
+      "bytes": 2472321,
+      "sha256": "115feb0d3e79056045419fbb767c69931e6bbadf9baa32710a90c492c86ec885"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-13_comp_dir.png_e4cac777f421de5528d92b2bef0abef8.bundle",
+      "bytes": 2054290,
+      "sha256": "95798f38ddcf78aa94cd7f4b7013e7b5ab74ef63599490913ece314a99d83651"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-13_comp_light.exr_90c4fc585fcbfd9c321dc422899e9d61.bundle",
+      "bytes": 2471225,
+      "sha256": "08236e30e91ecba14b22e994075f2a70a447252928dc2152b5b4687c9ff7b00a"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-14_comp_dir.png_f34fb8641f8bfd7a9ff0b065d718cd75.bundle",
+      "bytes": 2024901,
+      "sha256": "1e24f0438dd062abf95610cc1fedf1e3e62eaf80198cf93914ad28ed0d6bbd7f"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-14_comp_light.exr_b515c9b329b7776f136045f1a3b7a307.bundle",
+      "bytes": 2294826,
+      "sha256": "982226d1cd3c72e19e84cfd322883f598e4e13b308474d2703f8167fbb0ded28"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-15_comp_dir.png_17da0a1b688f69b1411a6c31ab0c66bd.bundle",
+      "bytes": 2312144,
+      "sha256": "af8400d109c335e76839a8cb3884177a7a3cac134694e2be88eb99fe12e5e5ed"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-15_comp_light.exr_9b397164fe58f3f20305e11a95455d9d.bundle",
+      "bytes": 2532367,
+      "sha256": "8aed30caaca1f1651504fa029a41aeafe60c94e78934cc23508f53d6d82591c3"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-16_comp_dir.png_28505fa53a142ebcc77431a2f2269015.bundle",
+      "bytes": 1879645,
+      "sha256": "790b87331aafad1d0434570042181b432b44a1deb70461a83ea385e49b789cf0"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-16_comp_light.exr_f3255f72a3e04d32907729b61ffe7c08.bundle",
+      "bytes": 2120293,
+      "sha256": "d1a93c2909564f4448fd1e4691d53569ee854f656297d0680ef4c308b374749c"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-17_comp_dir.png_a6f34e6d9cb40206830b32137496dc23.bundle",
+      "bytes": 500327,
+      "sha256": "1b02b561e2915c7c1c76a9642d28ad8fe7137c3cdd4631b7bf3b72a4b11d95a0"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-17_comp_light.exr_9a60c9aea7cb7ad278b26274b68828f8.bundle",
+      "bytes": 587196,
+      "sha256": "84eaee5809091c756d18a97870ee0ea0f07827da52ce40c6c055c5ce99cde9a4"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-18_comp_dir.png_594854f8cbf231fa4a107e548800f1bb.bundle",
+      "bytes": 596249,
+      "sha256": "a2b6013a9e1e33e5aeeff7e9554ebfee766fed11f48df162d2026f6178fac716"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-18_comp_light.exr_f7600417ca1de6b7387f45d2f6905504.bundle",
+      "bytes": 640219,
+      "sha256": "8ab1d6565c07bfa524d3dc1f23a962c72fc0bffd12838a9f6c6b7f867645a927"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-19_comp_dir.png_08cd3ad194fdfe90378b84a39d0d5474.bundle",
+      "bytes": 221930,
+      "sha256": "c242396ffa6454e5e1e07e132cafe83824831680d7d30e0db875358f1790e6f3"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-19_comp_light.exr_7cae04c94f4a67612641f80b3cb4599b.bundle",
+      "bytes": 252627,
+      "sha256": "be94c48ab19be8b013ccf5842001be5740b4993e45bcfc4018c95c3741cdfc30"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-1_comp_dir.png_cb9b09f572804f5780fd8c09cb64aa45.bundle",
+      "bytes": 3644396,
+      "sha256": "820a1ca455903fe80c97e0b7abe725634da56872c12fbfbf6ec9769851c20607"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-1_comp_light.exr_cc6f995c32ff04d15322b8050d23b2a0.bundle",
+      "bytes": 4004784,
+      "sha256": "3c3635e6ab1e01011e90a8c1bc464f464b38c8c931474cdb7a8b365245815ccb"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-2_comp_dir.png_a1f56bcb1d5da43de162f675836b5f87.bundle",
+      "bytes": 3368853,
+      "sha256": "8f0fe98f76605dae664f884c82af703907918fa79e7aa2cf28d0a72d89d81027"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-2_comp_light.exr_4c6da65eb277371ae88047baee28c62e.bundle",
+      "bytes": 3684736,
+      "sha256": "831146d9524b28f6b2310ebff47a6a0bbbc6954e9097043fc2c3b2d6fe5642dc"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-3_comp_dir.png_82e8e805287d559833eae7d88b680692.bundle",
+      "bytes": 2743907,
+      "sha256": "b7057a175ddab24cfe677e0d094bc46ffc6b6d4b44043bf2cf8ee2b30325ea8d"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-3_comp_light.exr_47baa8788f8879c4eaf5457bdc0f3e8c.bundle",
+      "bytes": 3102861,
+      "sha256": "70e4a2b0d5c67d7312c9ff496c793ee7582d1ca6300a17911bd0b154d2875c0c"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-4_comp_dir.png_22466015be5e78eb4cca944ec6103eb5.bundle",
+      "bytes": 3100062,
+      "sha256": "0a46122a96b0c248fe239261f0d5fc3a2afbad774f6d6d91b2ed63f5e50cbc07"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-4_comp_light.exr_b0640175cfb988a2e4849de4c2852f2b.bundle",
+      "bytes": 3328299,
+      "sha256": "29bd53ec02d7d794d029a446070f5767218f9dd58551d75f3759a92e005e2ccc"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-5_comp_dir.png_1b270d8bd4e6cfc821e18e2697a999bd.bundle",
+      "bytes": 3177756,
+      "sha256": "d73132e520574935c97cdeeb3c84b765ba8e64f03d08e0ce25823756fc89ad34"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-5_comp_light.exr_c46daefe101c6a90cf797da204b23174.bundle",
+      "bytes": 3526738,
+      "sha256": "59e2ecff76cc504bc294394ad6a924ce6f47330dafeae1dcaf0f16eb21718ed6"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-6_comp_dir.png_faf2c2a195d85d5d17b0bc92db9e00c2.bundle",
+      "bytes": 2498456,
+      "sha256": "e678e2a5f50b073657f40466f002a5beb1e62fefd96126c8ba76c0d1bfde2f43"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-6_comp_light.exr_c59f0cd342500bdf6180c4ee257ba2aa.bundle",
+      "bytes": 2876363,
+      "sha256": "e6fcbc3f42230626bc65c58bfebcb086c65c8e4e85bca117b2475ead8b61d4f4"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-7_comp_dir.png_3dcbb597183e84aefc19f6eff9f9fe80.bundle",
+      "bytes": 2086182,
+      "sha256": "05fb84e9f5d4e9d2610b722a01dc822c1f0d34ce81f13aa44ea212c3fb45bdfc"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-7_comp_light.exr_fc15c7502b5ad89b555c21d8ed9921d9.bundle",
+      "bytes": 2322268,
+      "sha256": "f41cf84cc250a8cb3de86c7c18caa3a6ee689025ef278c954bb2743be585322c"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-8_comp_dir.png_a0b3e45773fbc293e57a1556d57501f1.bundle",
+      "bytes": 2222320,
+      "sha256": "fa570354897c249f17d3d29d3edfebe01c6d19e6419b96b59e86b98c69969875"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-8_comp_light.exr_ca23de7e62aa5ccca7a250ede3578113.bundle",
+      "bytes": 2540466,
+      "sha256": "dd6c6b873095f23c8f4befa0866ece2cd6d26c17bc82c0145a026840c18ce25c"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-9_comp_dir.png_b2968ff9777156a3e870530ecb173de8.bundle",
+      "bytes": 2016981,
+      "sha256": "cf5cd2e6b1ad3a74ebb9ef019093f0984a5941360ca405976650ebff908a0cc3"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_lightmap-9_comp_light.exr_3f4bd43ea550be1748b59f7aaf675ffb.bundle",
+      "bytes": 2257310,
+      "sha256": "7ee88b9fd60c4442c714fa6b20889a62649d1a819d66ea8073e55be4bce127ae"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_navigation.asset_8fd0cdd3b2efd785949a9366bf5a9564.bundle",
+      "bytes": 487439,
+      "sha256": "2de5477c19ae8f4a74a271e9505dda4a5cc0baf0a1d88fcc3174c6476df90bc9"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_nm_miserybakingset-default.celldata.bytes_8d2c213265f6aa79ae27d872df3d9676.bundle",
+      "bytes": 17097997,
+      "sha256": "5628a4ce2efc6e5842bcc2705aba1aae2fdfb57e8c9edabe78c97310cdf38093"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_nm_miserybakingset-default.celloptionaldata.bytes_60c3c21a4217fdb47981915490fb1c2f.bundle",
+      "bytes": 13778376,
+      "sha256": "7a0d034bfe038ee35e445d454eaf3f920e5d8addd11cb2b5539627176033f3f5"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_nm_miserybakingset-default.cellprobeocclusiondata.bytes_73d092e851793986d4d9c144a2ad5102.bundle",
+      "bytes": 40595,
+      "sha256": "9e94c583346302a8103508602c4b513211beca20b9fea1301cd453ce8f675877"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_nm_miserybakingset.asset_f5524090427bb21e6622835c9ece7747.bundle",
+      "bytes": 7090,
+      "sha256": "bfe643c8fa191b3036efc4063dead2aebfdcfb933f9a5408dc07e61b368d0f3a"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_nm_miserybakingset.cellbricksdata.bytes_0bb08fac678bc137532449d184486a45.bundle",
+      "bytes": 147247,
+      "sha256": "e789c1603a578dfd625c99dd50af7bc33e0ae56b6d36fa625b3f4e2ef671f84c"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_nm_miserybakingset.cellshareddata.bytes_647e60f6f0c428307dcc6092d1829b15.bundle",
+      "bytes": 230091,
+      "sha256": "ee1b36f0246ca36dfc8e54dd770ec89ecc8d696a50b7e8ab2f6a6636df896571"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_nm_miserybakingset.cellsupportdata.bytes_e912f8ce2799dc501a2b567e7440f85e.bundle",
+      "bytes": 9039716,
+      "sha256": "b9e307edf485ca7ea5a801c4dcd15777380f64dda797e6ff69f3d4a96f5cc29f"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_occlusioncullingdata.asset_67fa3e33cb6f1392ccdadbb1d2940a66.bundle",
+      "bytes": 837111,
+      "sha256": "798754209337445502eb0b75ee048ecb11618f59c20cb361417e8a0c51b2a27a"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_misery_compiled_nm_misery_vertexgeometry.asset_173f61c280f6276afdc46988ac13bbe1.bundle",
+      "bytes": 603080,
+      "sha256": "cfcc12e54608536b0b1a22f8ae466a8fa1e4feb68801158cbc74419a37787dbc"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightingdata.asset_5c2c4b223a6fef376ae6f2dfc0e00d8a.bundle",
+      "bytes": 2889,
+      "sha256": "85379b396e9129069373fb7d208a2633c66c1fc7d4d27b1e6ff3d22732665ba5"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-0_comp_dir.png_cba87e083a6f8ba66fb4debccb635fa9.bundle",
+      "bytes": 4131621,
+      "sha256": "e6b45cd5b395dc03314dac65cbf85965347c27e59db7eca7d44e934492829369"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-0_comp_light.exr_ca2a5ecd1e21bc7509a4b08baa7f549f.bundle",
+      "bytes": 4921199,
+      "sha256": "487924b615433e5cfc5461f41e74b51209cbd7a13f8deef67dec6e975814b7ed"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-10_comp_dir.png_2676d6df3f60f9984f2aa116beaad43b.bundle",
+      "bytes": 3928794,
+      "sha256": "2c5069e3af7936a5ca75d9165be3367089f1e8ff750b8eed70ed4e01ac2e7a16"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-10_comp_light.exr_68dc6b18357f828781273535d1f895f9.bundle",
+      "bytes": 4319611,
+      "sha256": "29e213d315cb04c8cff5138eea87bb0ae9e0d1639776446c86a1336b0cefac67"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-11_comp_dir.png_4a8a2a6c7fa2f37f858cb87db11c936c.bundle",
+      "bytes": 4213432,
+      "sha256": "e0844006eaade85a209636185cd48413896c2c0dc8e39a8ff97172e93e08bcd8"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-11_comp_light.exr_8c7021c6b90f79e8672ee326f4e88e82.bundle",
+      "bytes": 4687096,
+      "sha256": "d4f4b564e9149ce1698ce50b8386d4d6b78ed0e27a288288e4934f8a109670f3"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-12_comp_dir.png_4d26ebe4ea60272da3eded5e7920388f.bundle",
+      "bytes": 3661791,
+      "sha256": "8d8ff2f14a7d2664948325b2696fcdddfe4da6895c6a6c61ad6d241c1403b3d2"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-12_comp_light.exr_5a7e94d7bd061e5bd06fa9216f3adfa0.bundle",
+      "bytes": 4067232,
+      "sha256": "e820a59056a1b5197b0870ec9fee09f307bd7c2761f18e1db24e8e820f48429f"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-13_comp_dir.png_cc46ed6caa8dc13ef6f3d5e8853bf496.bundle",
+      "bytes": 3287252,
+      "sha256": "f2b12c8081d81d93885eda4d35a91056260fa1a11b23c56eea1a50e19fd2aaa7"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-13_comp_light.exr_d89a5a298ab4dcc224ef21dd7a71576e.bundle",
+      "bytes": 3621964,
+      "sha256": "b265604a9ac434ee6fcda5cb52ec789a1789d8cde33da3c5613e81a710687ee9"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-14_comp_dir.png_b15e080bc76eced438b7fc32e43873ee.bundle",
+      "bytes": 3553767,
+      "sha256": "841d419ffa324930853a85a1fde559c4504372041cd3402a8eee3ec3da1801dc"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-14_comp_light.exr_251cc441fea4bf65fd88cfb7876f30f4.bundle",
+      "bytes": 4056236,
+      "sha256": "f13c0a74a648caaac51d748736ce4681d051a70b9397e4cec94a4e8651fde304"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-15_comp_dir.png_a459c6f5fe43313ade769e8d98957c0f.bundle",
+      "bytes": 3138925,
+      "sha256": "7a14c9148bd61584345312cfaf4b97ef8b76e66d0eeb9684b0208683453b5fe9"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-15_comp_light.exr_e9d10d803e6d2ee7bc9fc671b6bab038.bundle",
+      "bytes": 3691447,
+      "sha256": "51e737ab57e65b87c4f7e4a2532e0702227c1a4139b6ba19d3bac9e4f9d96284"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-16_comp_dir.png_cb677d6602ac4c579a44b3be9f6dd7d8.bundle",
+      "bytes": 3236047,
+      "sha256": "23cdd0720e2281707e664b8e094741f79dead7387017639918c0d2d339ee261a"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-16_comp_light.exr_1241a3cd64e17984cdff362eafcf10ed.bundle",
+      "bytes": 3682301,
+      "sha256": "7ce85407b4d8915214dd57bd669695d492c2473febe684cb6f13f38154a72868"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-17_comp_dir.png_5028d8dba9c7ab981f47562a2a99733f.bundle",
+      "bytes": 3850617,
+      "sha256": "5aa9e1d10e97d0fabf82787968cdbb06ae1d5e64bff6b2d467cf21ad8641ae22"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-17_comp_light.exr_75e5790eb43df1e4123f690710b9a703.bundle",
+      "bytes": 4292233,
+      "sha256": "0ed7ac316ebbf0ca2e7f4bf036debad9ebc4c93efdd98b12d5250899cf54b5ec"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-18_comp_dir.png_137df9d01bf2511d89e1c08eb2833ec7.bundle",
+      "bytes": 3758981,
+      "sha256": "1f1f600f467998ae037d75ed5ff1930def7a8ced90e9c4d84657efaa9ebc2f34"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-18_comp_light.exr_10b884b3a7632b1ab671a82fe77f1683.bundle",
+      "bytes": 4242834,
+      "sha256": "140617334b55552d5160fedc208ddc8c9a4928ec231a702a8787d71b3d16f04e"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-19_comp_dir.png_de2b0b3cb51ba22301daab7da560c979.bundle",
+      "bytes": 3796458,
+      "sha256": "e93bb60067156a28e2a79a1c5052234d215c7248ad2886eb77d0bf77fc6de036"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-19_comp_light.exr_e5707d2879fd7e73cf2f1419caea52c6.bundle",
+      "bytes": 4363265,
+      "sha256": "aee67195642c7f31acab204a33dc200c51df1c90385fe3f4488d84466228f577"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-1_comp_dir.png_428eb8a0547a8ae8aff23ed22b348925.bundle",
+      "bytes": 3820558,
+      "sha256": "5ebd356d9ce2cf4959bb1f68da68c682bccb07771b7d838f2c39aa90f6af8ef2"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-1_comp_light.exr_2ab50cb7584c43172fdd394fa2cb39fa.bundle",
+      "bytes": 4355443,
+      "sha256": "fe4827c646a6f0dd3e8546b4f41983a853b5c26844b177e9204cf26a66f8c193"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-20_comp_dir.png_918c8b18a80350f745d4636b991252fb.bundle",
+      "bytes": 3703009,
+      "sha256": "750ea8cb240b906ea81cad91e0374f33ba994cb7eaf40d08a2449b86ec40c3f0"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-20_comp_light.exr_a58f9d2039a6456c21c2fae7ad5783f4.bundle",
+      "bytes": 4109041,
+      "sha256": "fe540d7f1d34a60d718d81c6833182364b0b527ddd435c116be3f7d3cd912713"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-21_comp_dir.png_9116912ce27ef2f6741280ff6f1c766c.bundle",
+      "bytes": 4192812,
+      "sha256": "51a92aaccc0933341b163648446c8732559242ac58109b233f2ec4ff40305207"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-21_comp_light.exr_32abc242eaa8c03e835d8995ff15dbaa.bundle",
+      "bytes": 4643241,
+      "sha256": "5f6f44851265c8138369967878ef459a7321476d3555c52e9177fffd6db0767d"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-22_comp_dir.png_416fbb5d6364d930cfce426b467c16b8.bundle",
+      "bytes": 3320162,
+      "sha256": "d5e537f6886e7f2303fed9c2b01262b8071e301eaf8e5e61477b0e807baf83dd"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-22_comp_light.exr_4766cbab9b6c4ab785446e1a6450cd50.bundle",
+      "bytes": 3755683,
+      "sha256": "5328cb55d149a3e3583e016679e7f7492e0979804a1cc3c5f89d8e37d5c6afff"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-23_comp_dir.png_9ebd2112d09cc8efc0053d253e485537.bundle",
+      "bytes": 3211599,
+      "sha256": "cd046c4eebafa899a90283ccfca20b75b03fc9b50a00495d777fa0279ad0340b"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-23_comp_light.exr_668eb4eaa9298b76dda13c713537353a.bundle",
+      "bytes": 3533317,
+      "sha256": "0790b889999278f518b1cf9b6d28821af293092db74d3ac58817b651d0227265"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-24_comp_dir.png_812b80d70a26e2544761ad5bfda6d88f.bundle",
+      "bytes": 3777652,
+      "sha256": "69fd46df13c98c94daec02c433d4e021b937ac0240b9f66b42957177ab749a16"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-24_comp_light.exr_29529cff75a5fd7d484e4059fbf3773d.bundle",
+      "bytes": 4259282,
+      "sha256": "f34742836665deafabe6f948dc52674af7ec3ca21a2e7b7952477aec1deaebf5"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-25_comp_dir.png_7c6715f3ba535a992a9a697b33dd7951.bundle",
+      "bytes": 3212410,
+      "sha256": "691d0cc04efa406979c393f2946cdf4f5b549a9bc1b0f67066eba69ed0247d0a"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-25_comp_light.exr_d5c8c846e5cbaa1dce8dbd08d0412a05.bundle",
+      "bytes": 3491981,
+      "sha256": "360034caeb4a6e4b04e8e86457d45ac6786dfd451526191ae622ea1a8ca75bd4"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-26_comp_dir.png_7af9ff9dcb7a5dfc2c9df7515b860dd2.bundle",
+      "bytes": 3202870,
+      "sha256": "de9373a90cfd7e60f2f775799cfea7f918a184c7bbcb5f21e00d61ed57746d26"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-26_comp_light.exr_af281d073fc2861f2e589d774a8238c9.bundle",
+      "bytes": 3552266,
+      "sha256": "1b01c1270ed7265fb388e2b4c34286d7ff1265a975a0f039181ebeabdc718765"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-27_comp_dir.png_3e03320d7697685fac0f1ccbec5eda5a.bundle",
+      "bytes": 2872797,
+      "sha256": "f67e22afe85a67c1d5d659bfa65b021eaf8996c7d145d985bded6ad312295d4c"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-27_comp_light.exr_f279c7478e7f3b18f30ef4a62bc2bdf0.bundle",
+      "bytes": 3190173,
+      "sha256": "24ff4e88c7d8e80dd1f39f40482369c3c162e70a9425c7f353f92f6313448517"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-28_comp_dir.png_f34c257f91cbbebb4464001b7e4d2055.bundle",
+      "bytes": 3439417,
+      "sha256": "f79a344f56e0676db6c22bcae0874af00d9c5226844d0f6a6baf1e2355d37be2"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-28_comp_light.exr_68e2456d1f53ac6882bf76f493dbf6f5.bundle",
+      "bytes": 3937792,
+      "sha256": "c1ebe11d6738cd0d471c82230f44a845a7985aef5c985dc870ac45f2c81f62c5"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-29_comp_dir.png_e890b50acfebb3ee9aaa1564a4f02781.bundle",
+      "bytes": 2609054,
+      "sha256": "b0fc553b8a2ad8e77646e80a2a6918697647bfdb6978925878eda6384b537709"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-29_comp_light.exr_2cc26a6866ca1fd55068cbb209f49b42.bundle",
+      "bytes": 2968978,
+      "sha256": "731e8186d0a54f2ec1b97f8f57b75642251eea1a4913aaf75be2c9459e7c22d9"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-2_comp_dir.png_307a46de003ab5b258495b352dae3ee4.bundle",
+      "bytes": 3444781,
+      "sha256": "48a8a2723f58735589b48e4fe62c54959453a5133a1ff222b32f0f4ce5e84c3d"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-2_comp_light.exr_8e9bbac8c0092f303347e3231bbe53ae.bundle",
+      "bytes": 4203843,
+      "sha256": "3006a14a2a5cb1b94791f236a31c21110523df0c953ac048ff30cf037c198bcc"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-30_comp_dir.png_74c379152d8e8989a5820cd99f8b9653.bundle",
+      "bytes": 1850737,
+      "sha256": "a686f438c038614c0c5738faf14947ced5aea238dff3f239e22a11305e6201d5"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-30_comp_light.exr_b94582272dce8ad4f25eb9cfd31356e2.bundle",
+      "bytes": 2000246,
+      "sha256": "676612230f7509de094f61125530d676dc6d53ea4103e7a759cd744a9c30ed7e"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-31_comp_dir.png_8f362cab64daa9536e70040ef266e479.bundle",
+      "bytes": 1483063,
+      "sha256": "85c75d0db6b390a833627e2fcb0699bafbe526127bd37f744c4748144e36078d"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-31_comp_light.exr_47497917a84b72bc63e500f0e1729d5c.bundle",
+      "bytes": 1719705,
+      "sha256": "f650d3a5a1575ffcc37e2a29619aa2f66e4acc968118ad559d716d331910629c"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-32_comp_dir.png_dbf5469b21712112e4e7386163165793.bundle",
+      "bytes": 2405255,
+      "sha256": "d7731bfb89c26fa087ae95876e485a39f0ef319ff533733b7eea55413d0c7ad2"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-32_comp_light.exr_b8be2209f801ab2088b0196b61eca074.bundle",
+      "bytes": 2578601,
+      "sha256": "3e673e09837aa9c38d82820e24dcf7d7f1afbf662a50748d3610ac633488c71b"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-33_comp_dir.png_c5a1a100e0d8a52c320f22aedd870524.bundle",
+      "bytes": 1954556,
+      "sha256": "b48e78c3ae2269d5870faecf4487b9f65e5707088a9596bc9453d0f62a34fa7b"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-33_comp_light.exr_0e84af2ab986686666670e78bd37f49c.bundle",
+      "bytes": 2351859,
+      "sha256": "2d5ec52f9c49938347ed4d8bff25f27331ac007043f695e5c42d623309903ba8"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-34_comp_dir.png_05d97c134a5780f8f002fc681abf00af.bundle",
+      "bytes": 1975197,
+      "sha256": "29111e3f58c673dedeaf9a0cb0629e55d4e6b10eb4ca6edb8d4a0771948f0004"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-34_comp_light.exr_030176668f5309cc6ba3af9058a91601.bundle",
+      "bytes": 2477869,
+      "sha256": "e26d1cab5cda0e31ef053bcecac506b16c3faa306ca84757935d9f0c1dce9681"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-35_comp_dir.png_7af3b900ab7f88e9635c37340688f3c1.bundle",
+      "bytes": 1338594,
+      "sha256": "0753200aa57dace95c55cf0369087964dd8df7605355e6fe6d4a8fe7fc157339"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-35_comp_light.exr_cfb1a65f4ec0db997b09f1cd7efc97cf.bundle",
+      "bytes": 1583356,
+      "sha256": "c1d56693e4bc9cbc1e9a738600637ac6ed2071c4f6df61c4666dfc7cc3235e22"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-36_comp_dir.png_6840fb35886c4e2351974214ed9d8248.bundle",
+      "bytes": 1372636,
+      "sha256": "48af975cac8edd477c2a8f89e53271410e8adbb15d670f84e511094a040da655"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-36_comp_light.exr_afbba136a9bf89c547ded6f28c35bc5f.bundle",
+      "bytes": 1515224,
+      "sha256": "39e50dbfb70dc129c094ecc86830abf5c244373d8e08d97c649d37a62bb62dae"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-37_comp_dir.png_326c6047a638a5dda0459e3da2250a7e.bundle",
+      "bytes": 1060321,
+      "sha256": "826b227d626c190a132383001d9cfc5a4fccf4a721c4d9d66d457f08189a51f5"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-37_comp_light.exr_829b4915bf4a8451c6e8c67b19e5234d.bundle",
+      "bytes": 1146184,
+      "sha256": "a13f72ca4c4ed33f9a043350b1b69e51ebe22eae02891b9f2bf4a44a63f5cafd"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-38_comp_dir.png_6a00b0dd20785da1ca82afc7bd21ac92.bundle",
+      "bytes": 1197514,
+      "sha256": "4d1253c059b92b45f3d282749f86f9cc68fccdb0a02a8780b90fc0b4323f7136"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-38_comp_light.exr_1b1fefe2debe88d60c972aa407640854.bundle",
+      "bytes": 1443138,
+      "sha256": "4ae03e3b7d40e74e19577767c9c42d08f8e44038013d4c51968c678698736866"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-3_comp_dir.png_f53cd0484a095a31f76f9c19ef1e761f.bundle",
+      "bytes": 1761818,
+      "sha256": "c66414c92f3c521a1057438235c37c6325d281a1634c6eaf9de739881ca57a32"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-3_comp_light.exr_7c18ba536eeb2f4df42ae8e4ef6d7006.bundle",
+      "bytes": 2281507,
+      "sha256": "3aebc6a704bd85d5e3d7a79ced7143f3e3ca70a76d0c8797e8ad9cca42e776ec"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-4_comp_dir.png_992472a404fcc31b2ee089036d1d9ff9.bundle",
+      "bytes": 3590787,
+      "sha256": "536a9d7deabace3f7c48a1e52966afc50b38cc16578d54e0675b8504013c3e83"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-4_comp_light.exr_d11595b2b94fc4bf000155cb84006424.bundle",
+      "bytes": 4517352,
+      "sha256": "b0aebe93313c3d0dee4f044f9b00b24b06b94e1d05ee526bff309ccfd0abd28d"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-5_comp_dir.png_462b56b8831063e232caf55088422636.bundle",
+      "bytes": 3877354,
+      "sha256": "a547026bde3267135ca79c8cb82c3e195419cc58e88809ab2d008332ad7445a7"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-5_comp_light.exr_8ecac15b4ec43a5502135c03398a9109.bundle",
+      "bytes": 4533444,
+      "sha256": "0896012e49285cb7dccded8007a74c4b268363d9e7185797cd6e7383e80544ca"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-6_comp_dir.png_6f492796b20e823c036120b13be9db13.bundle",
+      "bytes": 3803737,
+      "sha256": "f95a6bc2e01431dd2fbe6606c5a8ae6c9b6d861040f277a11f0ebc0d5810f8df"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-6_comp_light.exr_8a0a2f37d25e9299102bc8f5292117c8.bundle",
+      "bytes": 4509266,
+      "sha256": "529d552964be8f71c19c315f2e40049c36397d252e1978661ed6d86540307b87"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-7_comp_dir.png_22a98e482e0b9e1e0be4ace73713eecb.bundle",
+      "bytes": 4034857,
+      "sha256": "d05f2c79a8d6bcd20f0546ef73fa88a87c1b408fc0591dc4b527f2dddd09b51c"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-7_comp_light.exr_381c2aa9b001fc55315079c22d5d0e87.bundle",
+      "bytes": 4732325,
+      "sha256": "adacdb9955fdeebed5feb0ccffca611edc7327c0e8ba87a18fe3e2405424cbb7"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-8_comp_dir.png_4f23efc23db1f24b16ac1d5fda9261d2.bundle",
+      "bytes": 4174737,
+      "sha256": "c62a7c1e9144c2729a9bf9fc92ed627b4ee365b12310d387f848e5fda7030f97"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-8_comp_light.exr_974a60977c6db35658ab0ebddcba2823.bundle",
+      "bytes": 4808643,
+      "sha256": "968fbc16c2fee111d149a99ac148382524dc2b5664a9512f7027ce442672d369"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-9_comp_dir.png_adcdabbd234e19c5a19af71bd006d3e2.bundle",
+      "bytes": 3872249,
+      "sha256": "d503eb6f48f3ae076f42feb55e78caff733a7f91dcda800350f809374841363a"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_lightmap-9_comp_light.exr_02f78f36c2e23889be989b4986531cad.bundle",
+      "bytes": 4153510,
+      "sha256": "f2eabb5e081118501bed77dc42b2d6c1f8d4e2fc0e8c9e931e10b59b121dd7f1"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_navigation.asset_e403d42d0287d8df671aaf3b7a6c0b16.bundle",
+      "bytes": 641213,
+      "sha256": "ae05eb5c04c9a31ef0268f05ee5c0fdefb39cc915e5266e48acfd5e37ce3b7c0"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_nm_nightmarebakingset-default.celldata.bytes_32d7173943cbe46f117c5fb3557c696b.bundle",
+      "bytes": 114880374,
+      "sha256": "2871f237b158374e8f865af4495b0d5dd3b3f472648d72a6dc8d4a126bf971f1"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_nm_nightmarebakingset-default.celloptionaldata.bytes_8d1a8886d927ae19c10dd63d757d1b20.bundle",
+      "bytes": 52252213,
+      "sha256": "21eadddad0cc59af00d2416f7a94a94e77a184f1cb25e1e38d70bdea75d6debf"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_nm_nightmarebakingset-default.cellprobeocclusiondata.bytes_6823398208b6c3cfd8d0b2a999f5c381.bundle",
+      "bytes": 289254,
+      "sha256": "e652ec38873a67cc1a9d16b85ddb9f7bea62f847f8f859f9a6f8bedafe08fb32"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_nm_nightmarebakingset.asset_29f4372cd28752963a2e5f03a288c4e2.bundle",
+      "bytes": 11933,
+      "sha256": "5c59a060bf6c2d7af408ee341dbc6032e1c2d4ad2046eb9ca11d1da75edf492e"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_nm_nightmarebakingset.cellbricksdata.bytes_d89c6227ea37d8ee31f3e2829c3964d6.bundle",
+      "bytes": 1088732,
+      "sha256": "2ecbc6bbef56c4644236ce7e48e4102bb78f6c7f36599595a554dd5e6a83fb49"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_nm_nightmarebakingset.cellshareddata.bytes_ff3e7eb0008ba0bdb1ba15796b4fd6e3.bundle",
+      "bytes": 1058084,
+      "sha256": "9b2300d81b7ab9b1ea310aae44fdd1956e56d17f0edb604efbd5b43a42f59dd9"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_nm_nightmarebakingset.cellsupportdata.bytes_ad8aac61f5707123ac006b1833f1230b.bundle",
+      "bytes": 59888273,
+      "sha256": "7236f0ff469000df8e1456c5f7914c875d12aa2b28e0a687c60d7956ee85daad"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_occlusioncullingdata.asset_dc66cb199c4846466f98f669ea57a5e8.bundle",
+      "bytes": 2628519,
+      "sha256": "f420f39bde2903b852ed39c593dcc2f6bfeff5b311b3b135f6d4fcd96a9e5ac8"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_assets_scenes_maps_gameplay_nightmare_compiled_nm_nightmare_vertexgeometry.asset_61627d41fb70f0c865d1f9d727c68dd0.bundle",
+      "bytes": 26809697,
+      "sha256": "19645ecd5260448bbffad66f67cc6f439faf9def3bd2f634354e9db764c841f5"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_maps_nm_entity_test_definition_3f024ad8e7b2d16ccc8e26e05dc1a383.bundle",
+      "bytes": 2845,
+      "sha256": "310cc73376cd45fe4ce64b54b1fa4d7143bef42e56845ce7e3957f22d5a6a669"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_maps_nm_misery_definition_54a302573636feb16be7aa7210438e9f.bundle",
+      "bytes": 2859,
+      "sha256": "f3eaeaff0dfecb1e82c33ee73cc592fcd90f1a97a9eccaa237fb38595bca2c30"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_maps_nm_nightmare_definition_107dfa12ea0ad9bf4cbf703d03e9aaaa.bundle",
+      "bytes": 2876,
+      "sha256": "320aa151b1b8a991731dcd4342733d51618ad3014d915060f4a65ffe3a251230"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_maps_thumbnails_0bf72a3391a1642238db8b34e8e419a0_598630647c2ab34aa3faf15c81e9d567.bundle",
+      "bytes": 4511602,
+      "sha256": "e28b9b646b28aa1291c765d801ca13d66556bc2a251ee758b59849e4ec43d4cc"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_maps_thumbnails_cfd571b85f8cf4fe8b1d841edc61d74d_ff495d5a7d57e16469615d08eb411362.bundle",
+      "bytes": 6498324,
+      "sha256": "73dcabc8f8391c359e35b271cce35d25e86c2c086e12c381df2b2d3c47ee2285"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_spatial_nm_entity_test_a00043319372ad872850048237bfe663.bundle",
+      "bytes": 530985,
+      "sha256": "23dccfdd5791b589fcdbb090d78064f3fc83efc8aa508590280cf7e8d44b1a33"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_spatial_nm_misery_1cc47bfa1cf77dc19bb76a115ba1a0fe.bundle",
+      "bytes": 11927012,
+      "sha256": "63b79a98fe67be6d801b78757fdc7bd669e82a988dd5399ec1d9b5a06e32e8a1"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_assets_spatial_nm_nightmare_a845cc37586756edf9b35aa7e24cd30b.bundle",
+      "bytes": 6433985,
+      "sha256": "ee16546291b13804321660da20fc700711117b5421413a6f38d68033178a28e3"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_scenes_maps_scenes_5ef6baac484ef50cc394295f538c02bd_6f2a0d66a77c69c2acbedddc2e932ae6.bundle",
+      "bytes": 53708437,
+      "sha256": "c6f9e6e2ab56891981e5d79d3349a80306ae841130c1c7da54bceea946bcf7a2"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_scenes_maps_scenes_81f68fd8e1dfb79f78e4644295433855_14758ba5005fa4b4e30a3c7325c3b28d.bundle",
+      "bytes": 74537294,
+      "sha256": "d3cb58e3067a176c8a57dc38c509937f68493a38f5281625b75c7ea67c81ca14"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/maps_scenes_maps_scenes_b4570fb74fa2443d9a73d49e8db70ed7_bf8506b219bf23407d2e1ec52274cab0.bundle",
+      "bytes": 280867,
+      "sha256": "44c9b2ce0766bdbb6f7168dc08921390c5b2957fbceba3c9eebebce1fded234c"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/catalog.bin",
+      "bytes": 1944868,
+      "sha256": "d9fd4486a822f0e19bbc69bd33e92ea8a97abeeae729f842ff29fec95e299aff"
+    },
+    {
+      "path": "aniv_server_Data/StreamingAssets/aa/catalog.hash",
+      "bytes": 32,
+      "sha256": "b1b21b36a2970d8221323f549a11214b727cbb8407dd8bbe21bdf06ef32c6704"
     },
     {
       "path": "aniv_server_Data/StreamingAssets/aa/settings.json",
-      "bytes": 1602,
-      "sha256": "5410fd78176575d07d7a643846ab457f97153d62460b851dc4f480b479873cc2"
+      "bytes": 812,
+      "sha256": "ccd89e611614a9bc573ccd05fd583f335c460ad6aa21955c1a146f97636aa351"
     },
     {
       "path": "aniv_server_Data/StreamingAssets/aneurism-build-manifest.json",
-      "bytes": 434,
-      "sha256": "896d6b96eec29c9efc551cb21b5da05006da5f94df764378b43ca34b407cd8a4"
+      "bytes": 457,
+      "sha256": "b7f850afd3b038fa58b2e2d86e697987ac7470d7cbd30efe51499d287123e3ff"
     },
     {
       "path": "aniv_server_Data/app.info",
@@ -122,18 +1117,23 @@
     },
     {
       "path": "aniv_server_Data/boot.config",
-      "bytes": 181,
-      "sha256": "1e141eb972aad987e2db57d4c3e557d796f3c3d74bbac73c4685a0966c351c8a"
+      "bytes": 185,
+      "sha256": "75055ec450039967f14c4fec52aa763c346096cf63411a5c34218b77888d1806"
     },
     {
       "path": "aniv_server_Data/data.unity3d",
-      "bytes": 161949602,
-      "sha256": "b79e35ecde3610c298068e869738a08411168dc829080b0b3eb92ac93fdf85ec"
+      "bytes": 7142243,
+      "sha256": "0e734b26aaca9f86c4e166f665b196ef5185c8561eea2ff7919b7b5dba804b32"
     },
     {
       "path": "aniv_server_Data/il2cpp_data/Metadata/global-metadata.dat",
-      "bytes": 21232524,
-      "sha256": "8668c4b422e20d649e50442bb793efbba4d0971f5928ca8dfc8d5a1bbec8e7d5"
+      "bytes": 28405484,
+      "sha256": "7b6698aaac590d640f3087fba78b3ca00e902f1205afef4d1e9f7b5f89feb0e2"
+    },
+    {
+      "path": "aniv_server_Data/il2cpp_data/Resources/Microsoft.Extensions.Logging.Abstractions.dll-resources.dat",
+      "bytes": 476,
+      "sha256": "dae9ba51b800f4de095c6b1b379afa2d572a123396ec87eae6e49fd2ff0d7435"
     },
     {
       "path": "aniv_server_Data/il2cpp_data/Resources/Newtonsoft.Json.dll-resources.dat",
@@ -141,9 +1141,24 @@
       "sha256": "531de49e73ddea25554c9f656f54da2a665946f3fec57048e0cfe3b9e49b03f8"
     },
     {
+      "path": "aniv_server_Data/il2cpp_data/Resources/Npgsql.dll-resources.dat",
+      "bytes": 6283,
+      "sha256": "6c41e2cfd59fe63d6591e8bbc9b780419a76b688384ecf7b15e9087887f44611"
+    },
+    {
+      "path": "aniv_server_Data/il2cpp_data/Resources/System.Collections.Immutable.dll-resources.dat",
+      "bytes": 2481,
+      "sha256": "6fcf90f3020066640061632210960ceec731265abb922315da893978e37c4e72"
+    },
+    {
       "path": "aniv_server_Data/il2cpp_data/Resources/System.Data.dll-resources.dat",
       "bytes": 93718,
       "sha256": "98a7950ec6de3242c2e190dfa630188dfa32511a125542b94baa952d1c757d49"
+    },
+    {
+      "path": "aniv_server_Data/il2cpp_data/Resources/System.Diagnostics.DiagnosticSource.dll-resources.dat",
+      "bytes": 2236,
+      "sha256": "d63c05eb4618e5a027547055969e258a35b4fbdafde730c1128267dc7bdb33c3"
     },
     {
       "path": "aniv_server_Data/il2cpp_data/Resources/System.Drawing.dll-resources.dat",
@@ -156,44 +1171,34 @@
       "sha256": "9b5ba240a4075b000ba02bb98cc6caa996577b91d001565df8c2fdebe5141411"
     },
     {
+      "path": "aniv_server_Data/il2cpp_data/Resources/System.Text.Encodings.Web.dll-resources.dat",
+      "bytes": 435,
+      "sha256": "92b408fe6fb1381f4d001dc78cc94d35d3cbb36314fa61b70083fdc01bbafb1d"
+    },
+    {
+      "path": "aniv_server_Data/il2cpp_data/Resources/System.Text.Json.dll-resources.dat",
+      "bytes": 33482,
+      "sha256": "a131e72344d8f235aa212fad8bd9be00ff9dc8594c5cd8b5356039d16dbb450a"
+    },
+    {
+      "path": "aniv_server_Data/il2cpp_data/Resources/System.Threading.Channels.dll-resources.dat",
+      "bytes": 792,
+      "sha256": "3cd345910c3a477f73cb4a5416de1457b318fee844b86527bfc0c1c3a9431986"
+    },
+    {
       "path": "aniv_server_Data/il2cpp_data/Resources/mscorlib.dll-resources.dat",
       "bytes": 337563,
       "sha256": "c5baa176a5b72cd545266340e42102d393a5e43d38c95796bc828918bb95277f"
     },
     {
       "path": "aniv_server_Data/resources.resource",
-      "bytes": 91796576,
-      "sha256": "132cc12b0bb9adeac8ca94d88df0914cc4a166c1006727c7fa8950a483366b15"
+      "bytes": 5005433,
+      "sha256": "e48d0ae635504ed6efda12eac27dbaa0d888343e2fd767f1eec509e6372a28c5"
     },
     {
       "path": "aniv_server_Data/sharedassets0.resource",
-      "bytes": 9430642,
-      "sha256": "d9700329ed2826a4eeaf0f79b1692fb6cbbdff00f028c9632f3434bc05280234"
-    },
-    {
-      "path": "aniv_server_Data/sharedassets1.resource",
-      "bytes": 167217981,
-      "sha256": "339ccb9adb946ff4aa321aab8f0693bbf40be663f2a27e18445238ac2c20633a"
-    },
-    {
-      "path": "aniv_server_Data/sharedassets2.resource",
-      "bytes": 139424,
-      "sha256": "2d8b4337aa6e10bb888f1cdc2e60d5f26fe07091acaa678bf857adf8d8490d70"
-    },
-    {
-      "path": "aniv_server_Data/sharedassets3.resource",
-      "bytes": 80800,
-      "sha256": "40c49611550b7ba8af0d62b10be865eaa7d964fbe6cecab5a4b62fc8669efdd0"
-    },
-    {
-      "path": "aniv_server_Data/sharedassets4.resource",
-      "bytes": 89621280,
-      "sha256": "c90cabdc4b929dea92c35e4f7fab5674c0ca9e6669693d5e776c4f19d7fa0077"
-    },
-    {
-      "path": "aniv_server_Data/sharedassets7.resource",
-      "bytes": 4262208,
-      "sha256": "11fa3320b5452e11357462d48be760a630937c63c9d99b1eaa604c2e0272b18d"
+      "bytes": 7890869,
+      "sha256": "b69e56484062bc683705adc2c2842928cdaa8f8e91db1ab38258fc58c07b7ecf"
     },
     {
       "path": "libsteamwebrtc.so",
