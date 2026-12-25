@@ -17,6 +17,10 @@ export function selectGameRooms({ channels, games, editions, keepId = "" }) {
   // openmw and re-volt are the bot's short names for Morrowind and Re-Volt RVGL.
   const roomNames = new Set([...games, ...editions].map((row) => channelName(row.slug)).concat("openmw", "re-volt"));
   const titles = new Set(games.map((g) => norm(String(g.title || "").trim().slice(0, 100))));
+  // The bot gave every room it made a topic linking to its game page, which still
+  // identifies rooms whose edition has since been renamed or removed.
+  const isGameRoom = (c) =>
+    storedIds.has(c.id) || roomNames.has(c.name) || /https?:\/\/\S+\/games\//.test(c.topic || "");
   const isBucket = (c) => /^GAME CHANNELS/i.test(c.name);
   const reserved = (name) => /^playbound|^event/i.test(name.trim());
   const categories = channels.filter(
@@ -25,7 +29,7 @@ export function selectGameRooms({ channels, games, editions, keepId = "" }) {
       (isBucket(c) ||
         (!reserved(c.name) &&
           titles.has(norm(c.name)) &&
-          channels.some((child) => child.parent_id === c.id && (storedIds.has(child.id) || roomNames.has(child.name)))))
+          channels.some((child) => child.parent_id === c.id && isGameRoom(child))))
   );
   const gameCategory = new Map(categories.map((c) => [c.id, c]));
 
@@ -39,7 +43,7 @@ export function selectGameRooms({ channels, games, editions, keepId = "" }) {
     const row = { id: c.id, name: c.name, category: channels.find((p) => p.id === c.parent_id)?.name ?? null };
     if (c.id === keepId) kept = row;
     else if (parent && c.type === VOICE) voice.push(row);
-    else if (c.type === TEXT && !PROTECTED.has(c.name) && (storedIds.has(c.id) || (parent && (isBucket(parent) || roomNames.has(c.name))))) rooms.push(row);
+    else if (c.type === TEXT && !PROTECTED.has(c.name) && (storedIds.has(c.id) || (parent && (isBucket(parent) || isGameRoom(c))))) rooms.push(row);
     else leftAlone.push(row);
   }
   return { rooms, voice, leftAlone, kept, categories: categories.map(({ id, name }) => ({ id, name })) };
