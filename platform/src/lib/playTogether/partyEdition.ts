@@ -1,4 +1,5 @@
 import { editionSupportsPartyPlay } from "@/lib/multiplayer/support";
+import { editionPartyClients } from "@/lib/multiplayer/partyClients";
 
 export type PartyEditionOption = {
   slug: string;
@@ -14,6 +15,7 @@ const REQUIRED_PARTY_EDITIONS: Readonly<Record<string, string>> = {
   "battlefield-1943": "reborn",
   "rollercoaster-tycoon": "openrct2",
   "final-fantasy-xi": "horizon",
+  ...editionPartyClients,
   "stalker-anomaly": "xrrazom-slim",
   freedoom: "zandronum",
   rimworld: "rimworld-together",
@@ -23,8 +25,6 @@ const REQUIRED_PARTY_EDITIONS: Readonly<Record<string, string>> = {
   // OpenMW is the SP remaster default; parties need TES3MP.
   morrowind: "tes3mp",
   "resident-evil": "shattered",
-  // The Remaster is single-player; the fan-made Co-op Edition is the networked build.
-  "star-wars-dark-forces-remaster": "co-op-edition",
 };
 
 /** Editions whose network protocol is the only one supported by a party adapter. */

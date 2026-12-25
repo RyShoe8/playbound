@@ -4,6 +4,10 @@ import type { Edition } from "@/lib/editionTypes";
 import { catalogParty } from "./catalogParty";
 import { comparePartyLists, partyCoverage, partyLabels } from "./partyCoverage";
 import { supportsLauncherParty } from "./support";
+import { preferredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
+import { getOfficialPartySteps } from "./adapters";
+import { catalogIntegrationEntries, setCatalogIntegrations } from "@/lib/integrations/overlay";
+import { partyMaxPlayersBySlug } from "@/lib/data/partyMaxPlayers";
 
 const game = {
   slug: "party-test", features: ["Multiplayer"], launchMethods: ["install"], platforms: ["Windows"],
@@ -64,6 +68,33 @@ describe("catalog party eligibility", () => {
     expect(catalogParty(parent, [edition])).toMatchObject({ launchable: true, state: "network" });
     for (const override of [{ visibility: "hidden" }, { visibility: "private" }, { status: "coming_soon" }, { status: "archived" }]) {
       expect(catalogParty(parent, [{ ...edition, ...override } as Edition]).launchable).toBe(false);
+    }
+  });
+
+  it("offers the owned GOG game to parties only through a public OpenGangsters client", () => {
+    const parent = { ...game, slug: "gangsters-organized-crime", features: ["Singleplayer"],
+      launcherInstall: { enabled: true, kind: "external" as const, url: "https://www.gog.com/en/game/gangsters_organized_crime" } };
+    const edition = { slug: "opengangsters", features: ["Multiplayer"], status: "active", visibility: "public",
+      installMethod: "playbound_installer", installConfig: { playbound_installer: { kind: "github-installer", repo: "daleeb/OpenGangsters" } } } as Edition;
+    expect(catalogParty(parent)).toMatchObject({ launchable: false, state: "solo" });
+    expect(catalogParty(parent, [edition])).toMatchObject({ launchable: true, state: "together", modes: [] });
+    expect(preferredPartyEditionSlug([edition], null, parent.slug)).toBe(edition.slug);
+    for (const override of [{ visibility: "hidden" }, { status: "archived" }, { slug: "another" }, { features: ["Singleplayer"] }, { installConfig: {} }]) {
+      expect(catalogParty(parent, [{ ...edition, ...override } as Edition]).launchable).toBe(false);
+    }
+  });
+
+  it("limits the four-seat Windows lobby guide to the OpenGangsters edition", () => {
+    const saved = catalogIntegrationEntries();
+    const slug = "gangsters-organized-crime";
+    const steps = ["Open Multiplayer on Windows and enter the host's invite code."];
+    try {
+      setCatalogIntegrations([[slug, { multiplayer: { adapterType: "official", client: { inGameSteps: steps } } }]]);
+      expect(getOfficialPartySteps(slug, null)).toEqual([]);
+      expect(getOfficialPartySteps(slug, null, "opengangsters")).toEqual(steps);
+      expect(partyMaxPlayersBySlug[slug]).toBe(4);
+    } finally {
+      setCatalogIntegrations(saved);
     }
   });
 

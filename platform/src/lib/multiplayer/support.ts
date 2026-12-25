@@ -56,6 +56,7 @@ import { guidedPartySlugs, isCouchPartySlug, isPartyAdapterSlug } from "./partyA
 import { catalogIntegrations } from "../integrations/overlay";
 import type { EditionInstallConfig } from "../editionTypes";
 import { desktopRecipeVerdict } from "../integrations/installPlatforms";
+import { editionPartyClients } from "./partyClients";
 
 type MultiplayerInput = {
   partyLaunchable?: boolean;
@@ -76,7 +77,7 @@ type MultiplayerInput = {
  */
 export function isEditionDrivenPartyGame(slug?: string | null): boolean {
   return slug === "stalker-anomaly" || slug === "rimworld" || slug === "daggerfall" || slug === "resident-evil"
-    || slug === "star-wars-dark-forces-remaster";
+    || Boolean(slug && Object.hasOwn(editionPartyClients, slug));
 }
 
 // A dedicated game can be picked by a party even if its catalog tags are
@@ -212,7 +213,9 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
     // edition's installed client (or the manually located Dogma Rising copy).
     if (game.slug === "dragons-dogma-online" && game.editions?.some(editionSupportsPartyPlay)) return true;
     if (game.slug === "stalker-anomaly") return Boolean(game.editions?.some(e => e.slug === "xrrazom-slim" && editionSupportsPartyPlay(e)));
-    if (game.slug === "star-wars-dark-forces-remaster") return Boolean(game.editions?.some(e => e.slug === "co-op-edition" && editionSupportsPartyPlay(e)));
+    const client = game.slug && editionPartyClients[game.slug];
+    if (client) return Boolean(game.editions?.some(e => e.slug === client && editionSupportsPartyPlay(e)
+      && (client !== "opengangsters" || partyInstaller(e))));
     if (game.slug === "resident-evil" && game.editions?.some(editionSupportsPartyPlay)) return true;
     // GOG is the acquisition step; after the player installs Platinum and
     // locates FEAR.exe, PlayBound starts FEARMP.exe for a LAN party.

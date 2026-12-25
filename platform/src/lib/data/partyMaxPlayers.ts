@@ -5,6 +5,7 @@
  * from larger parties; unknown slugs fall back to PARTY_MAX_SIZE in fitsPartySize.
  */
 export const partyMaxPlayersBySlug: Readonly<Record<string, number>> = {
+  "gangsters-organized-crime": 4,
   "offroad-recomp": 4,
   "formula-max": 4,
   "carnage3d": 4,

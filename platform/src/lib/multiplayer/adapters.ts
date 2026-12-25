@@ -12,6 +12,7 @@
  */
 
 import { catalogIntegrationEntries, catalogIntegrations } from "@/lib/integrations/overlay";
+import { editionPartyClients } from "./partyClients";
 
 export type MultiplayerAdapterType =
   | "playbound-native"
@@ -3500,6 +3501,7 @@ function minecraftPartySteps(edition?: string | null): string[] {
 export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode | null, editionSlug?: string | null): string[] {
   if (hostMode !== null) return [];
   if (gameSlug === "resident-evil" && editionSlug !== "shattered") return [];
+  if (editionPartyClients[gameSlug] && editionSlug !== editionPartyClients[gameSlug]) return [];
   const adapter = getMultiplayerAdapter(gameSlug);
   if (adapter.adapterType !== "official") return [];
   if (gameSlug === "mechwarrior-3" && editionSlug === "unmech3") return nativeLobbies.unmech3.slice(1);
