@@ -85,6 +85,8 @@ export default async function MultiplayerPage({searchParams}: {searchParams:Prom
         }
       >
         <MultiplayerHome
+          roomOffers={process.env.PLAYBOUND_ROOM_OFFERS === "1"}
+          roomsEnabled={process.env.PLAYBOUND_ROOMS_READ === "1" && process.env.PLAYBOUND_ROOMS_WEB === "1"}
           installedGameSlugs={installedGameSlugs}
           installedModSlugs={installedModSlugs}
           signedIn={Boolean(session?.user)}

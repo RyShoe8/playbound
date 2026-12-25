@@ -159,8 +159,9 @@ function paintMultiplayerView(container) {
   if (_liveLookingCount !== null) summary.totalUsersLooking = _liveLookingCount;
   const stat = (n) => (hasActivity ? Number(n || 0).toLocaleString() : "—");
   const ltpActive = state.multiplayerState.ltpActive;
-  const ltpDrawerOpen = state.multiplayerState.ltpDrawerOpen;
-  const createPartyOpen = state.multiplayerState.createPartyOpen;
+  const inParty = Boolean((partyStore.current || _activeParty)?.id);
+  const ltpDrawerOpen = !inParty && state.multiplayerState.ltpDrawerOpen;
+  const createPartyOpen = !inParty && state.multiplayerState.createPartyOpen;
 
   container.innerHTML = `
     <div class="mp-hub-container">
@@ -178,7 +179,7 @@ function paintMultiplayerView(container) {
             </p>
           </div>
 
-          <div class="mp-hub-actions">
+          <div class="mp-hub-actions" ${inParty ? 'style="display:none"' : ""}>
             <button type="button" id="mp-btn-start-party" class="btn-primary mp-action-btn">
               ${uiIcon("plus", "", 17)}
               ${createPartyOpen ? "Close Party Panel" : "Start Party"}
@@ -283,7 +284,7 @@ function paintMultiplayerView(container) {
               <span class="dot" style="background:#fbbf24;"></span> Looking to Party Matchmaking
             </div>
             <h3>What games do you want to play right now?</h3>
-            <p>Select games you want to play. PlayBound will match you with players searching for overlapping games or direct you into open parties.</p>
+            <p>${_cachedActivity?.roomOffers ? "Signed-in players can see your name, installed games and picks for an hour. Pick games for public room suggestions." : "Select games you want to play. PlayBound will match you with players searching for overlapping games or direct you into open parties."}</p>
           </div>
           <button type="button" class="mp-drawer-close" id="mp-close-ltp-drawer">${uiIcon("x")}</button>
         </div>
@@ -294,7 +295,7 @@ function paintMultiplayerView(container) {
             <div class="mp-ltp-chips-row" id="mp-ltp-chips-row">
               ${
                 state.multiplayerState.ltpSelectedSlugs.length === 0
-                  ? `<span class="mp-ltp-empty-hint">No games selected (you will match for any game)</span>`
+                  ? `<span class="mp-ltp-empty-hint">No games selected</span>`
                   : state.multiplayerState.ltpSelectedSlugs
                       .map((slug) => {
                         const g = (_cachedActivity?.games || []).find((x) => x.gameSlug === slug);
@@ -418,7 +419,7 @@ function bindHeaderListeners() {
   });
 
   document.getElementById("mp-btn-go-party")?.addEventListener("click", () => {
-    api.navigateTo?.("friends", { partyId: partyStore.current?.id });
+    api.navigateTo?.("friends", { partyId: (partyStore.current || _activeParty)?.id });
   });
 
   // Create party submit
@@ -525,7 +526,7 @@ function wireLtpChipListeners() {
       if (chipsRow) {
         chipsRow.innerHTML =
           state.multiplayerState.ltpSelectedSlugs.length === 0
-            ? `<span class="mp-ltp-empty-hint">No games selected (you will match for any game)</span>`
+            ? `<span class="mp-ltp-empty-hint">No games selected</span>`
             : state.multiplayerState.ltpSelectedSlugs
                 .map((s) => {
                   const g = (_cachedActivity?.games || []).find((x) => x.gameSlug === s);
@@ -557,7 +558,7 @@ function wireLtpChipRemoveListeners() {
       if (chipsRow) {
         chipsRow.innerHTML =
           state.multiplayerState.ltpSelectedSlugs.length === 0
-            ? `<span class="mp-ltp-empty-hint">No games selected (you will match for any game)</span>`
+            ? `<span class="mp-ltp-empty-hint">No games selected</span>`
             : state.multiplayerState.ltpSelectedSlugs
                 .map((s) => {
                   const g = (_cachedActivity?.games || []).find((x) => x.gameSlug === s);
@@ -583,6 +584,55 @@ function paintTabContent() {
   if (container) paintOverviewTab(container);
 }
 
+async function paintRooms(panel, cursor = "") {
+  if (!panel?.isConnected) return;
+  panel.hidden = false;
+  panel.textContent = "Loading public rooms…";
+  const page = await window.playbound.getRoomDirectory(cursor).catch(() => null);
+  if (!panel.isConnected) return;
+  const rooms = (page?.items || []).filter(room =>
+    !state.multiplayerState.installedOnly || state._installedGameSlugs?.has(room.game));
+  panel.innerHTML = '<div class="section-header"><h2>Public rooms</h2><button class="btn-secondary">Refresh</button></div>';
+  panel.querySelector("button").onclick = () => paintRooms(panel);
+  if (!page?.sources?.fresh || page.sources.stale || page.sources.unavailable) {
+    const note = document.createElement("p");
+    note.textContent = page?.sources?.fresh ? "Some listings are out of date." : "No fresh listings available. Try the server browser below.";
+    panel.append(note);
+  } else if (!rooms.length) {
+    panel.append("No matching rooms on this page.");
+  }
+  for (const room of rooms) {
+    const row = document.createElement("div");
+    row.className = "section-header";
+    const counts = room.occupied == null ? "Count unknown" : room.occupied + (room.capacity ? " / " + room.capacity : "") + " players";
+    const label = document.createElement("span");
+    label.textContent = [room.gameTitle, room.edition, room.title, room.map, counts, room.sourceLabel].filter(Boolean).join(" · ");
+    const button = document.createElement("button");
+    button.className = "btn-secondary btn-sm";
+    button.textContent = (partyStore.current || _activeParty)?.id ? "Open party" : "View in browser";
+    button.onclick = async () => {
+      const party = partyStore.current || _activeParty;
+      if (party?.id) return api.navigateTo("friends", { partyId: party.id });
+      if (!(Date.parse(room.expiresAt) > Date.now())) return paintRooms(panel);
+      state.serversState.search = room.title;
+      const search = document.getElementById("servers-search");
+      if (search) search.value = room.title;
+      await wireServersBrowser(null, room.game);
+      document.getElementById("mp-overview-servers-sec")?.scrollIntoView({block:"start"});
+      search?.focus({preventScroll:true});
+    };
+    row.append(label, button);
+    panel.append(row);
+  }
+  if (page?.cursor) {
+    const next = document.createElement("button");
+    next.className = "btn-secondary";
+    next.textContent = "Next rooms";
+    next.onclick = () => paintRooms(panel, page.cursor);
+    panel.append(next);
+  }
+}
+
 function paintOverviewTab(container) {
   let openParties = _cachedParties.filter((p) => p.visibility === "public" && p.status !== "closed");
   if (state.multiplayerState.installedOnly && state._installedGameSlugs) {
@@ -592,6 +642,7 @@ function paintOverviewTab(container) {
   container.innerHTML = `
     <!-- Open Parties Section -->
     <section class="site-multiplayer-main">
+    <section hidden id="mp-rooms" class="site-panel site-pad mp-section"></section>
     <section class="site-panel site-pad"><h2>Play with friends</h2><p>See who’s online, invite your people, and pick up your party.</p><button class="btn-secondary" id="mp-open-friends">Friends →</button></section>
     <div class="mp-section site-panel site-pad">
       <div class="section-header">
@@ -618,11 +669,16 @@ function paintOverviewTab(container) {
     </div>
   `;
 
+  if (_cachedActivity?.roomsEnabled && window.playbound.getRoomDirectory) {
+    void paintRooms(container.querySelector("#mp-rooms"));
+  }
   bindPartyCardActions(container);
   document.getElementById("mp-open-friends")?.addEventListener("click", () => api.navigateTo("friends"));
 
 
 
+  state.serversState.partyId = _activeParty?.id;
+  state.serversState.roomOffers = Boolean(_cachedActivity?.roomOffers);
   // Wire embedded server browser
   void wireServersBrowser(null, state.serversState.selectedSlug);
 }

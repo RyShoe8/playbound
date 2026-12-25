@@ -626,7 +626,7 @@ async function OverviewTab({
         <Suspense fallback={null}>
           <PhoneFold label="Show what it adds"><GameEnhancementsSection game={game} editions={editions} /></PhoneFold>
         </Suspense>
-        {supportsMultiplayer(game) && <GameMultiplayerSection gameSlug={game.slug} />}
+        {supportsMultiplayer(game) && <GameMultiplayerSection gameSlug={game.slug} roomOffers={process.env.PLAYBOUND_ROOM_OFFERS === "1"} />}
         <Suspense fallback={null}><GameHeroPartyButton game={game} phone /></Suspense>
         {(!!game.bestFor?.length || !!game.notFor?.length) && (
           <section id="player-fit" className="game-panel game-fit scroll-mt-24">

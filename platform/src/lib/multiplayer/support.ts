@@ -98,14 +98,14 @@ export function supportsOnlineMultiplayer(game: MultiplayerInput | null | undefi
   // Couch-mode games are local co-op on paper but play online through the party, so they get a party too.
   if (isCouchPartySlug(game.slug)) return true;
   const values = [...(game.features ?? []), ...(game.tags ?? [])];
-  if (values.some((value) => /^(multiplayer|online multiplayer|online co-op|dedicated servers|matchmaking|mmo|mmorpg|pvp|cross-play|crossplay|lan support|lan)$/i.test(value.trim())) || hasServerBrowser(game)) return true;
+  if (values.some((value) => /^(multiplayer|online multiplayer|online co-op|dedicated servers|matchmaking|mmo|mmorpg|pvp|cross-play|crossplay|lan support|lan)$/i.test(value.trim())) || hasServerLaunchMethod(game)) return true;
   const hasCoop = values.some((value) => /^(co-op|coop|cooperative)$/i.test(value.trim()));
   const localOnly = values.some((value) => /^(couch co-op|split-screen co-op|local co-op|local multiplayer|hotseat)$/i.test(value.trim()));
   return hasCoop && !localOnly;
 }
 
-/** A game with a server list is multiplayer whatever its features say. */
-export function hasServerBrowser(game: { launchMethods?: string[] } | null | undefined): boolean {
+/** Legacy metadata describes how to launch, not whether a directory exists. */
+export function hasServerLaunchMethod(game: { launchMethods?: string[] } | null | undefined): boolean {
   return Boolean(game?.launchMethods?.includes("server"));
 }
 
@@ -123,7 +123,7 @@ export function supportsMultiplayer(game: MultiplayerInput | null | undefined): 
     return Boolean((game as { isMultiplayer?: boolean }).isMultiplayer);
   }
   if (typeof game.multiplayer === "boolean") return game.multiplayer;
-  if (hasServerBrowser(game)) return true;
+  if (hasServerLaunchMethod(game)) return true;
   const labels = [...(game.features ?? []), ...(game.tags ?? [])];
   const haystack = labels.join(" | ");
   if (MULTIPLAYER_PATTERNS.some((pattern) => pattern.test(haystack))) return true;

@@ -4,6 +4,8 @@ const schema = new Schema({
   timezone: { type: String, required: true },
   publishLooking: { type: Boolean, default: false, index: true },
   window: { type: { startsAt: Date, endsAt: Date }, default: null },
+  pausedUntil: Date,
+  roomWatches: { type: [String], default: undefined },
   preferences: { type: Schema.Types.Mixed },
   weekly: { type: [{ _id: false, day: Number, startMinute: Number, endMinute: Number }], default: [] },
 }, { timestamps: true });

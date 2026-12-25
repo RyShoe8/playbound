@@ -624,7 +624,7 @@ export function serverProviderSlugs(): string[] {
 function mergeHosted(hosted: readonly GameServer[], servers: readonly GameServer[]): GameServer[] {
   const ownedAddresses = new Set(hosted.map((s) => `${s.host}:${s.port}`));
   // A registered PlayBound room may also appear on the game's public master.
-  return [...hosted, ...servers.filter((s) => !ownedAddresses.has(`${s.host}:${s.port}`))];
+  return [...hosted, ...servers.filter((s) => /^(?:wesnoth|hw):/.test(s.id) || !ownedAddresses.has(`${s.host}:${s.port}`))];
 }
 
 type Totals = { players: number; servers: number };

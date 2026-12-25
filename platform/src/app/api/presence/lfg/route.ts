@@ -1,7 +1,9 @@
+import PlayAvailability from "@/lib/models/PlayAvailability";
+import { scheduledLookingEnd } from "@/lib/friends/availability";
+import { serializeAvailability } from "@/lib/friends/availabilityService";
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import Presence from "@/lib/models/Presence";
-import PlayAvailability from "@/lib/models/PlayAvailability";
 import Friend from "@/lib/models/Friend";
 import User from "@/lib/models/User";
 import { getFriendsUserId } from "@/lib/friendsAuth";
@@ -26,7 +28,14 @@ export async function POST(req: Request) {
     await dbConnect();
 
     if (!enabled) {
-      await PlayAvailability.updateOne({ userId }, { $set: { publishLooking: false } });
+      // Stop the active listing while preserving the audience of future weekly windows.
+      const saved = await PlayAvailability.findOne({userId}).lean();
+      if (saved?.publishLooking) {
+        const until = scheduledLookingEnd(serializeAvailability(saved));
+        if (until) await PlayAvailability.updateOne({userId,updatedAt:saved.updatedAt}, {
+          $set: saved.weekly?.length ? { pausedUntil:new Date(until) } : { publishLooking:false },
+        });
+      }
       await Presence.findOneAndUpdate(
         { userId },
         {
