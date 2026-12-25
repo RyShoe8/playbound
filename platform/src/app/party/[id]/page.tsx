@@ -12,24 +12,25 @@ import { privateMetadata } from "@/lib/seo";
 export const metadata = privateMetadata("Join Party");
 
 /** Shareable entry point. The existing Friends screen remains the party lobby. */
-export default function PartyLinkPage(props:{params:Promise<{id:string}>}) {
+export default function PartyLinkPage(props:{params:Promise<{id:string}>;searchParams:Promise<{via?:string}>}) {
   return <Suspense fallback={<p className="p-6" role="status">Opening party…</p>}><PartyLink {...props}/></Suspense>;
 }
-async function PartyLink({ params }: { params: Promise<{ id: string }> }) {
+async function PartyLink({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ via?: string }> }) {
   const { id } = await params;
+  const via = (await searchParams).via === "discord" ? "?via=discord" : "";
   if (!Types.ObjectId.isValid(id)) notFound();
   await dbConnect();
   const party = await Party.findById(id).select("visibility status").lean();
   if (!party || party.status === "ended") notFound();
 
   const prefix = "";
-  const destination = `${prefix}/friends?party=${encodeURIComponent(id)}`;
+  const destination = `${prefix}/friends?party=${encodeURIComponent(id)}${via && "&via=discord"}`;
   if (await getFriendsUserId()) redirect(destination);
 
   if (inPreview("party") && party.visibility === "public") return <VisitorRoom id={id} />;
   const friendsOnly = party.visibility === "friends";
-  const signupHref = `/signup?from=party&next=${encodeURIComponent(`${prefix}/party/${id}`)}`;
-  const loginHref = `/login?callbackUrl=${encodeURIComponent(`${prefix}/party/${id}`)}`;
+  const signupHref = `/signup?from=party&next=${encodeURIComponent(`${prefix}/party/${id}${via}`)}`;
+  const loginHref = `/login?callbackUrl=${encodeURIComponent(`${prefix}/party/${id}${via}`)}`;
   return (
     <div className="mx-auto flex min-h-[65vh] max-w-xl flex-col justify-center px-4 py-12 text-center sm:px-6">
       <div className="rounded-2xl border border-border bg-card p-8">

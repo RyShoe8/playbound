@@ -27,6 +27,7 @@ import { allocatePartySlots, releasePartySlots } from "@/lib/dedicatedHosting/en
 import { canJoinParty, canLeaveParty, canRemoveMember, nextLeader, derivePartyStatus } from "@/lib/playTogether/partyRules";
 import { preloadPartyGame } from "./connect";
 import { SKIP_VOICE, acceptedFriendIds, ensureLeaderMembership, findActiveLeaderParty, isMongoDuplicateKey, leaveOtherActiveParties, releaseActiveMembership, releasePartyMemberships, reserveActiveMembership, toRuleParty } from "./people";
+import { notifyLeaderOfArrival } from "@/lib/discord/pings.server";
 import { hashPartyPassword, partyPayloadForDoc } from "./serialize";
 
 /** How long a campaign room keeps the place of someone whose device went quiet. */
@@ -69,6 +70,8 @@ export async function createParty(opts: {
    * one of its admins. Zero or absent: free community hosting.
    */
   subscriptionSlots?: number | null;
+  /** Opened from /play in another Discord server: never listed in ours. */
+  unlistedOnDiscord?: boolean;
 }): Promise<
   | ({ party: PartyPayload; status: 201 | 200; existing?: boolean } & PartyVoiceFollowup)
   | { error: string; status: 400 | 404 }
@@ -226,6 +229,7 @@ export async function createParty(opts: {
       passwordSalt,
       passwordHash,
       voiceEnabled: wantVoice,
+      ...(opts.unlistedOnDiscord ? { unlistedOnDiscord: true } : {}),
       maxSize: Math.min(Math.max(opts.maxSize || PARTY_MAX_SIZE, 2), gameSlug === "stalker-anomaly" ? 5 : PARTY_STRUCTURAL_MAX),
       /*
        * Validated against the game rather than trusted: a mode the game does
@@ -316,7 +320,9 @@ export async function createParty(opts: {
 export async function joinParty(
   partyId: string,
   userId: string,
-  password?: string
+  password?: string,
+  /** The link they followed, for counting. */
+  via?: "discord"
 ): Promise<
   | ({ party: PartyPayload; status: 200 } & PartyVoiceFollowup)
   | { error: string; status: 400 | 403 | 404 }
@@ -542,7 +548,9 @@ export async function joinParty(
     partyId: party.id,
     gameSlug: party.gameSlug || null,
     userId,
+    ...(via ? { via } : {}),
   });
+  await notifyLeaderOfArrival(rp.leaderId, userId, party);
   return {
     party,
     status: 200,

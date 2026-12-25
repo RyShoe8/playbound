@@ -268,6 +268,7 @@ export function FriendsView({
   const router = useRouter();
   const pathname = usePathname();
   const partyParam = searchParams.get("party");
+  const viaParam = searchParams.get("via") === "discord" ? "discord" : undefined;
   const gameParam = searchParams.get("game");
   const editionParam = searchParams.get("edition");
   const joiningPartyRef = useRef<string | null>(null);
@@ -321,9 +322,10 @@ export function FriendsView({
       if (partyParam && joiningPartyRef.current !== partyParam) {
         joiningPartyRef.current = partyParam;
         const alreadyJoined = usePartyStore.getState().activeParty?.id === partyParam;
-        void (alreadyJoined ? Promise.resolve() : joinParty(partyParam)).finally(() => {
+        void (alreadyJoined ? Promise.resolve() : joinParty(partyParam, undefined, viaParam)).finally(() => {
           const next = new URLSearchParams(window.location.search);
           next.delete("party");
+          next.delete("via");
           next.delete("section");
           const q = next.toString();
           router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
@@ -349,7 +351,7 @@ export function FriendsView({
       stopPolling();
       stopPartyPolling();
     };
-  }, [status, startPolling, stopPolling, startPartyPolling, stopPartyPolling, partyParam, gameParam, editionParam, games, joinParty, pathname, router]);
+  }, [status, startPolling, stopPolling, startPartyPolling, stopPartyPolling, partyParam, viaParam, gameParam, editionParam, games, joinParty, pathname, router]);
 
   async function patchVisibility(patch: Record<string, boolean>) {
     setAppearBusy(true);

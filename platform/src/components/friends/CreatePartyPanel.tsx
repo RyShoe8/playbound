@@ -17,7 +17,7 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { requiredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
 
 const VISIBILITY_OPTIONS: { value: Exclude<PartyVisibility, "event">; hint: string }[] = [
-  { value: "public", hint: "Anyone signed in can join. Listed on Events." },
+  { value: "public", hint: "Anyone signed in can join. Listed on Events, and in the PlayBound Discord without names." },
   { value: "friends", hint: "Only your friends can join." },
   { value: "password", hint: "Anyone with the password can join. Not listed publicly." },
   { value: "invite_only", hint: "People you invite can join." },

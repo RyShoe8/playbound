@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { OwnedStoreImportButton } from "./OwnedStoreLibraryPanel";
 import { SectionHeader } from "@/components/ui/bits";
 import { useDiscordStore } from "@/stores/discordStore";
 import { CheckCircle2 } from "@/components/icons";
+import { Checkbox } from "@/components/ui/Checkbox";
+import { SITE_DISCORD_INVITE } from "@/lib/site";
 
 export function ConnectedAccounts({
   googleConnected,
@@ -99,7 +101,43 @@ export function ConnectedAccounts({
             ) : null}
           </div>
         </div>
+        {discordLinked && discordProfile ? <DiscordPings /> : null}
       </div>
     </section>
+  );
+}
+
+/** Discord messages reach a phone, which the site can’t do yet. Off until turned on. */
+function DiscordPings() {
+  const { discordProfile, setPings } = useDiscordStore();
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<{ error: string; joinServer?: boolean } | null>(null);
+  const blocked = discordProfile?.pingsBlocked
+    ? { error: "Discord stopped letting us message you. Join the PlayBound Discord, then turn this off and on again.", joinServer: true }
+    : null;
+  const shown = problem || blocked;
+
+  async function change(on: boolean) {
+    setBusy(true);
+    setProblem(await setPings(on));
+    setBusy(false);
+  }
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-4">
+      <Checkbox
+        checked={Boolean(discordProfile?.pings)}
+        disabled={busy}
+        onCheckedChange={(on) => void change(on)}
+        label="Message me on Discord"
+        description="When a teammate or opponent arrives, someone invites you to play, or your event is about to start."
+      />
+      {shown ? (
+        <p role="alert" className="mt-2 text-xs text-destructive">
+          {shown.error}{" "}
+          {shown.joinServer ? <a href={SITE_DISCORD_INVITE} target="_blank" rel="noopener noreferrer" className="font-semibold underline">Join the PlayBound Discord</a> : null}
+        </p>
+      ) : null}
+    </div>
   );
 }
