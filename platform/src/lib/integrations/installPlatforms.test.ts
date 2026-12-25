@@ -2,6 +2,13 @@ import { describe, expect, it } from "vitest";
 import { checkInstallPlatforms, desktopRecipeVerdict } from "./installPlatforms";
 
 describe("checkInstallPlatforms", () => {
+  it("distinguishes the GOG storefront from Steam library detection", () => {
+    const recipe = { enabled: true, kind: "external", steamAppId: "7760", url: "https://www.gog.com/en/game/xcom_ufo_defense" };
+    const verdict = desktopRecipeVerdict(recipe, "windows");
+    expect(verdict?.detail).toContain("Install through GOG");
+    expect(verdict?.detail).toContain("Steam library detection");
+    expect(desktopRecipeVerdict({ ...recipe, url: "steam://install/7760" }, "windows")?.detail).toContain("Install through Steam");
+  });
   it("counts only the explicit Windows cartridge locator for Hind Strike", () => {
     const game = {slug:"hindstrike-homebrew-retroarch", platforms:["Windows","Linux"], launcherInstall:{enabled:true,kind:"external"}};
     const [win, linux] = checkInstallPlatforms(game);

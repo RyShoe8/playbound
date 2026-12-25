@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { setCatalogIntegrations } from "@/lib/integrations/overlay";
+import { supportsLauncherParty } from "@/lib/multiplayer/support";
 import { multiplayerFaqAnswer, withAccurateMultiplayerFaq } from "@/lib/multiplayerFaq";
 
 const mk = (slug: string, title: string, o: Record<string, unknown> = {}) => ({
@@ -11,6 +13,37 @@ const mk = (slug: string, title: string, o: Record<string, unknown> = {}) => ({
 });
 
 describe("multiplayer FAQ answer", () => {
+  it("requires an enabled catalog LAN route and executable for located GOG clients", () => {
+    const slug = "total-annihilation-commander-pack";
+    const install = { enabled: true, kind: "external", url: "https://www.gog.com/en/game/total_annihilation_commander_pack", knownExePaths: ["C:/GOG Games/Total Annihilation/TotalA.exe"] };
+    const game = mk(slug, "Total Annihilation", { features: ["Multiplayer"], launcherInstall: install });
+    const multiplayer = { adapterType: "virtual-lan", virtualLan: { inGameSteps: ["Choose TCP/IP"] } };
+    try {
+      setCatalogIntegrations([[slug, { multiplayer, party: { enabled: true } }]]);
+      expect(supportsLauncherParty(game)).toBe(true);
+      expect(multiplayerFaqAnswer(game)).toContain("LAN menu");
+      expect(supportsLauncherParty({ ...game, launcherInstall: { ...install, knownExePaths: [] } })).toBe(false);
+      setCatalogIntegrations([[slug, { multiplayer, party: { enabled: false } }]]);
+      expect(supportsLauncherParty(game)).toBe(false);
+    } finally {
+      setCatalogIntegrations([]);
+    }
+  });
+
+  it("explains a realm handoff without promising a dedicated room", () => {
+    const slug = "pirates-online-classic";
+    try {
+      setCatalogIntegrations([[slug, { party: { enabled: true }, multiplayer: {
+        adapterType: "official", client: { inGameJoinPrompt: true, inGameSteps: ["Choose the same district"] },
+      } }]]);
+      const answer = multiplayerFaqAnswer(mk(slug, "Pirates Online Classic", { features: ["MMO"], launcherInstall: { enabled: true, kind: "direct-zip" } }));
+      expect(answer).toContain("joins through the game");
+      expect(answer).not.toMatch(/not available|dedicated server/);
+    } finally {
+      setCatalogIntegrations([]);
+    }
+  });
+
   it("distinguishes guided lobby joins from streaming a shared screen", () => {
     const install = { enabled: true, kind: "external", url: "https://findiestudio.com/", knownExePaths: ["Arcane Merchant.exe"] };
     const online = multiplayerFaqAnswer(mk("arcane-merchant", "Arcane Merchant", {launcherInstall:install}));

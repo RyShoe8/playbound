@@ -368,7 +368,13 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   const routes = new Set<string>();
   if (botRecipes.size || input.hasServerOption) routes.add("Dedicated");
   if (adapter.registered && ["direct-ip", "virtual-lan"].includes(adapter.adapterType)) routes.add("Direct IP / LAN");
-  if (adapter.registered && ["official", "playbound-native"].includes(adapter.adapterType)) routes.add("Online");
+  if (adapter.registered && ["official", "playbound-native"].includes(adapter.adapterType)) {
+    // A shared-screen adapter can carry local setup prompts. Keep the
+    // result review open without suggesting it provides an online lobby.
+    const shared = adapter.adapterType === "official" && couch &&
+      game.integrations?.originalMultiplayer === "local" && game.integrations.couch?.mode === "local";
+    routes.add(shared ? "Shared screen" : "Online");
+  }
   function reviewTransport(text: string, mp: boolean, local: boolean) {
     if (/direct[- ]?ip|\blan\b/i.test(text)) routes.add("Direct IP / LAN");
     if (DEDICATED_TAGS.test(text)) routes.add("Dedicated");

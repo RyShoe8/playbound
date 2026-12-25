@@ -3,6 +3,20 @@ const {execFile} = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
+const {gameImages, gameplayWindowPath, matchesClient} = require("./main/gameplayPresence");
+
+function windowTarget(slug, launch, storePath) {
+  if (!launch?.child?.pid) return { pid: 0, exe: storePath };
+  if (launch.probeGameplayClient === true && !launch.custom) {
+    const [image] = gameImages(slug, launch.gameplayClients, true);
+    if (image && !matchesClient([image], launch.executable)) {
+      // The launcher PID belongs to the patcher. Require the same exact-path,
+      // native-layout checks as a store game for its replacement process.
+      return { pid: 0, exe: gameplayWindowPath(launch.executable, image) };
+    }
+  }
+  return { pid: launch.child.pid, exe: launch.executable };
+}
 
 function sampleCPU(cpus=os.cpus()){
   let idle=0,total=0;
@@ -79,16 +93,15 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
     if (w && !w.isDestroyed()) w.webContents.send("play-experience",data);
   };
   function windowAction(slug, action, display = "native", monitor = 0) {
-    const processInfo=launches().get(slug);
-    const pid=processInfo?.child?.pid||0;
-    const exe=pid?processInfo.executable:storePaths.get(slug);
+    const store=action==="watch"?pending.get(slug):null;
+    if(action==="watch")pending.delete(slug);
+    const {pid,exe}=windowTarget(slug,launches().get(slug),storePaths.get(slug));
+    if (!pid) display="native";
     if (process.platform!=="win32" || !exe || !path.isAbsolute(exe) || !/\.exe$/i.test(exe)) return Promise.resolve(false);
     const script=[process.resourcesPath&&path.join(process.resourcesPath,"scripts","game-window.ps1"),
       path.join(__dirname,"../resources/scripts/game-window.ps1")].find(p=>p&&path.isAbsolute(p)&&fs.existsSync(p));
     if (!script) return Promise.resolve(false);
     const powershell=path.join(process.env.SystemRoot||"C:\\Windows","System32","WindowsPowerShell","v1.0","powershell.exe");
-    const store=action==="watch"?pending.get(slug):null;
-    if(action==="watch")pending.delete(slug);
     const flags=store && Date.now()-store.at<120000 ? [store.vendor,String(store.at)] : [];
     return new Promise(resolve=>execFile(powershell,["-NoProfile","-NonInteractive","-ExecutionPolicy","RemoteSigned","-File",script,
       String(pid),exe,action,display,String(monitor),...flags],{windowsHide:true,timeout:action==="preview"?4600:18000,maxBuffer:192000},
@@ -142,7 +155,7 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
     if(action==="pulse-enabled")return getPulseEnabled();
     if(action==="gpu")return require("./gameMetrics").gpu();
     if(action==="fps"){
-      const pid=launches().get(data.slug)?.child?.pid;
+      const {pid}=windowTarget(data.slug,launches().get(data.slug));
       if(!sessions.has(data.slug)||!pid)return null;
       return require("./gameMetrics").sampleFps(pid).catch(()=>null);
     }
@@ -197,7 +210,7 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
         paused:transfer.paused(),queue:queue(),win:process.platform==="win32",
         memory: Math.round(100*(1-memory.free/memory.total)),cores:os.availableParallelism(),
         sessions:[...sessions.values()].map(x=>({...x,title:entry(x.slug)?.title||installed()[x.slug]?.title||x.slug,
-          focus:process.platform==="win32"&&(!x.store||storePaths.has(x.slug))})),history:s.localPlayHistory||{}};
+          focus:process.platform==="win32"&&Boolean(windowTarget(x.slug,launches().get(x.slug),storePaths.get(x.slug)).exe)})),history:s.localPlayHistory||{}};
     }
     if(!["profile","restore","read"].includes(action)) throw Error("Unsupported action");
     const k=key(data.slug,data.edition);
@@ -221,4 +234,4 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
     pulseEnabled:getPulseEnabled,
     playing:()=>sessions.size>0,holding:()=>sessions.size>0 && (holdWhilePlaying ??= prefs().hold)};
 }
-module.exports={vendorFor,sampleCPU,cpuPercent,createExperience,preferences,profile,key};
+module.exports={vendorFor,sampleCPU,cpuPercent,createExperience,preferences,profile,key,windowTarget};

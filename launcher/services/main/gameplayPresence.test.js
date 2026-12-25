@@ -77,6 +77,44 @@ test("edition clients require real game images and exclude local imports", async
 });
 
 const clientFixtures = require("../../../platform/src/lib/data/gameplayClients.json");
+const handoffFixtures = require("../../../platform/src/lib/data/gameplayHandoffs.json");
+test("catalog handoffs count only the running game and stop with it", async () => {
+  for (const [slug, image] of Object.entries(handoffFixtures)) {
+    const clients = [image];
+    const launch = { executable: "Launcher.exe", gameplayClients: clients, probeGameplayClient: true };
+    const launches = new Map([[slug, launch]]);
+    assert.deepEqual(gameImages(slug, clients, true), clients);
+    assert.equal(await presenceGame(launches, exe => exe === launch.executable), null);
+    assert.equal(await presenceGame(launches, exe => exe === image), slug);
+    assert.equal(await presenceGame(launches, () => false), null);
+    assert.equal(await presenceGame(launches, () => { launches.clear(); return true; }), null);
+    assert.equal(await presenceGame(new Map([[slug, { ...launch, custom: true }]]), () => true), null);
+    assert.deepEqual(gameImages(slug, clients), []);
+    assert.deepEqual(gameImages(slug, undefined, true), []);
+    const store = createStorePresence(() => {});
+    assert.equal(store.watch(slug, clients, "Steam.exe"), null);
+    const watch = store.watch(slug, clients, image);
+    assert.equal(store.current(), null);
+    watch.start();
+    assert.equal(store.current(), slug);
+    watch.end();
+    assert.equal(store.current(), null);
+  }
+});
+test("presence ignores invalid handoffs, shared runtimes and removed catalog rules", async () => {
+  for (const items of [["Steam.exe"], ["Launcher.exe"], ["javaw.exe"], ["../abc.exe"], ["C:/Games/Foo.exe"],
+    ["a*.exe"], ["a.exe", "b.exe"], ["run.exe -server"], [], [12]]) {
+    assert.deepEqual(gameImages("example", items, true), []);
+  }
+  for (const slug of ["command-conquer-generals-zero-hour", "ark-survival-evolved", "road-rash-30th-anniversary-edition", "starcom-unknown-space", "total-annihilation-commander-pack"]) {
+    const gameplayClients = clientFixtures[slug];
+    const launch = { executable: "Launcher.exe", gameplayClients };
+    const active = new Map([[slug, launch]]);
+    assert.equal(await presenceGame(active, () => true), null);
+    launch.executable = "C:/Games/" + gameplayClients[0];
+    assert.equal(await presenceGame(active, () => false), slug);
+  }
+});
 test("publisher and store handoffs require their game client", async () => {
   for (const key of ["minecraft", "dragons-dogma-online", "project-reality-bf2", "valorant"]) {
     const gameplayClients = clientFixtures[key];

@@ -1,5 +1,5 @@
 import { gogPresenceProduct } from "./gogPresence";
-import { windowsGameplayClients } from "./gameplayClients";
+import { hasGameplayHandoff, windowsGameplayClients } from "./gameplayClients";
 import type { LaunchFixes } from "@/lib/launchFixes";
 
 /** Catalog fixes remain authoritative even when installation uses a fallback recipe. */
@@ -180,6 +180,7 @@ export type LauncherInstall = {
 export type LauncherCatalogEntry = {
   /** Reviewed Windows game images for presence only. Never an install or launch path. */
   gameplayClients?: string[];
+  probeGameplayClient?: boolean;
   gogPresenceId?: string;
   slug: string;
   title: string;
@@ -410,7 +411,10 @@ export function toLauncherCatalogEntry(input: {
   const gogId = gogPresenceProduct(input.slug, li);
   if (gogId) entry.gogPresenceId = gogId;
   const clients = windowsGameplayClients(input.slug);
-  if (clients?.length && li.enabled) entry.gameplayClients = clients;
+  if (clients?.length && li.enabled) {
+    entry.gameplayClients = clients;
+    if (hasGameplayHandoff(input.slug)) entry.probeGameplayClient = true;
+  }
   const cover = absoluteMediaUrl(input.coverImage, input.origin || "https://playbound.club");
   if (cover) entry.coverImage = cover;
   if (li.repo) entry.repo = li.repo;
@@ -475,6 +479,11 @@ export function toLauncherCatalogEntry(input: {
   const disk = diskDefaults.get(input.slug);
   const cleared = li.fixes === null || (li.fixes && !Object.keys(li.fixes).length);
   entry.fixes = disk && !cleared ? { ...disk, ...li.fixes } : li.fixes ?? null;
+  // The GOG product ID must match the acquisition URL. Steam installs of
+  // the same title and editions with their own engines keep their own args.
+  if (!cleared && (gogId === "1445250340" || gogId === "1207658969")) {
+    entry.fixes = { gogDosBox: true, ...entry.fixes };
+  }
   return entry;
 }
 

@@ -71,6 +71,23 @@ describe("computeGameIntegrations", () => {
     expect(check(["Split-screen multiplayer"], { ...none, canUseCouch: () => true }).status).toBe("na");
   });
 
+  it.each(["old-school-rally", "super-woden-rally-edge"])("keeps %s race results open without inventing a network lobby", slug => {
+    const local = { ...game({ slug, features: ["Split-screen multiplayer"] }),
+      integrations: { originalMultiplayer: "local" as const, couch: { mode: "local" as const } } };
+    const reg = { ...none, canUseCouch: () => true, adapter: () => ({ registered: true, adapterType: "official" as const }) };
+    const check = (editions: Edition[]) => computeGameIntegrations({game: local, editions, modCount: 0}, reg).systems.campaigns;
+    expect(check([])).toMatchObject({ status: "todo", detail: expect.stringContaining("Shared screen") });
+    expect(check([]).detail).not.toContain("Online");
+    expect(check([{ gameSlug: slug, slug: "net", tags: ["Online co-op"] } as Edition]).detail).toContain("Online");
+  });
+  it("distinguishes a Pirates keyboard guide from a verified native controller or local save", () => {
+    const pirate = withInputGuide(game({ slug: "pirates-online-classic", features: ["MMO"],
+      launcherInstall: { enabled: true, kind: "direct-zip", url: "https://example.com/launcher.zip" } }));
+    const report = computeGameIntegrations({ game: pirate, editions: [], modCount: 0 }, none);
+    expect(report.systems.cloudSaves).toMatchObject({ status: "na", detail: expect.stringContaining("account or server") });
+    expect(report.systems.controls.detail).toContain("manual remapping");
+    expect(pirate.hasControllerSupport).toBeUndefined();
+  });
   it("recognizes server-side RoR characters and soundtrack credits without implying a download", () => {
     const report = computeGameIntegrations({
       game: game({slug: "return-of-reckoning", features: ["Multiplayer"], soundtrack: {

@@ -19,6 +19,10 @@ describe("desktop save portability", () => {
     expect(saveExclusion("cityrt")).toContain("browser");
     expect(saveExclusion("asphalt-legends")).toContain("account");
     expect(saveExclusion("teeworlds")).toContain("No persistent");
+    expect(saveExclusion("pirates-online-classic")).toContain("account or server");
+    for (const slug of ["last-resort", "road-rash-30th-anniversary-edition", "total-annihilation-commander-pack"]) {
+      expect(saveExclusion(slug)).toBeNull();
+    }
   });
   it.each([
     ["the-simpsons-arcade-game", "Mr. Plow Edition"],
