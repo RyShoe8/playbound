@@ -156,6 +156,26 @@ function attachLauncherInstall(game: Game, doc?: LeanGame): Game {
 
 function resolveLauncherInstall(game: Game, doc?: LeanGame): Game {
   const fromDoc = doc?.launcherInstall as LauncherInstall | null | undefined;
+  // These imports point at web games. Only repair their original empty
+  // desktop setup, leaving later install instructions or packages intact.
+  const webGame = game.slug === "far-worlds" && game.website === "https://farworlds.com/play"
+    ? game.website
+    : game.slug === "vidrip-party" && game.website === "https://vidrip.party/get/?s=playbound"
+      ? "https://vidrip.party/?s=playbound" : null;
+  if (webGame && !fromDoc && !game.installSteps?.length && game.launchMethods.length === 1 &&
+      game.launchMethods[0] === "install" && game.platforms.length === 1 && game.platforms[0] === "Windows") {
+    return { ...game, website: webGame, browserPlayable: true, launchMethods: ["browser"],
+      platforms: ["Web"], launcherInstall: undefined };
+  }
+  // The first itch upload is a press kit. Pin the actual playable Windows
+  // ZIP and never substitute another upload if the developer removes it.
+  if (game.slug === "green-and-grey" && fromDoc?.enabled && fromDoc.kind === "external" &&
+      fromDoc.url === "https://prayer90.itch.io/green-and-grey" && !fromDoc.uploadId &&
+      !fromDoc.repo && !fromDoc.steamAppId && !fromDoc.exeHint && !fromDoc.knownExePaths?.length &&
+      !fromDoc.urlMac && !fromDoc.urlLinux && game.platforms.length === 1 && game.platforms[0] === "Windows") {
+    return { ...game, launcherInstall: { ...fromDoc, kind: "itch-zip", uploadId: "11726350",
+      exeHint: "greenandgrey_0.392.exe", knownExePaths: ["greenandgrey_0.392.exe"] } };
+  }
   // The project link was imported with generic installer steps for all three
   // desktops. Upstream only distributes Windows and Linux x64 engine archives.
   // Leave custom packages, manual detection, disabled installs and forks alone.
