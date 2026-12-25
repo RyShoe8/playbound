@@ -1,7 +1,7 @@
 "use client";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { Check, CircleAlert, Plus, X } from "@/components/icons";
 import type { GameFaq, InstallStep, QualityBar } from "@/lib/data/types";
 import type { ReadinessField } from "@/lib/enrich";
@@ -227,11 +227,14 @@ export function StringListEditor({
 /** The four-criterion assessment. */
 export function QualityBarEditor({
   value,
+  verdictHighlight,
   onChange,
 }: {
   value: QualityBar | null;
-  onChange: (next: QualityBar) => void;
+  verdictHighlight?: string;
+  onChange: (next: QualityBar, highlight?: string) => void;
 }) {
+  const verdictId = useId();
   const bar: QualityBar = value ?? {
     genuinelyFree: false,
     finished: false,
@@ -243,6 +246,7 @@ export function QualityBarEditor({
   };
 
   const met = QUALITY_BAR.filter((c) => bar[c.key]).length;
+  const verdict = [bar.verdict, verdictHighlight].filter(Boolean).join("\n\n");
 
   return (
     <section className="rounded-xl border border-border bg-card p-4">
@@ -277,18 +281,23 @@ export function QualityBarEditor({
       </div>
 
       <div className="mt-4">
-        <label className={label}>
-          Verdict — one self-contained sentence ({bar.verdict.length} chars, 40+ needed)
+        <label className={label} htmlFor={verdictId}>
+          Verdict ({bar.verdict.trim().length} chars in the opening paragraph, 40+ needed)
         </label>
-        <p className="text-[11px] text-muted-foreground">
-          This is the line that gets quoted. Write it so it stands alone with no
-          surrounding context, e.g. &ldquo;X clears the PlayBound Bar: worth the cost,
-          ready to play, tested by PlayBound, and built around a hook worth sharing.&rdquo;
+        <p id={verdictId + "-hint"} className="text-[11px] text-muted-foreground">
+          Start with a verdict that stands on its own. If PlayBound or a community edition
+          changes how the game plays, leave a blank line and explain what players gain.
+          Credit the people who made it possible.
         </p>
         <textarea
-          rows={3}
-          value={bar.verdict}
-          onChange={(e) => onChange({ ...bar, verdict: e.target.value })}
+          id={verdictId}
+          aria-describedby={verdictId + "-hint"}
+          rows={5}
+          value={verdict}
+          onChange={(e) => {
+            const [lead, extra] = splitVerdict(e.target.value);
+            onChange({ ...bar, verdict: lead }, extra);
+          }}
           className={area}
         />
       </div>
@@ -308,6 +317,14 @@ export function QualityBarEditor({
       </div>
     </section>
   );
+}
+
+// Web, launcher and public feeds still use the opening quote and continuation
+// separately. Keep unfinished newlines while typing and explicitly clear removed copy.
+export function splitVerdict(text: string): [string, string] {
+  const boundary = text.indexOf("\n\n");
+  if (boundary <= 0 || boundary + 2 === text.length) return [text, ""];
+  return [text.slice(0, boundary), text.slice(boundary + 2)];
 }
 
 /** Reusable editor for structured step lists (install, first play, multiplayer). */

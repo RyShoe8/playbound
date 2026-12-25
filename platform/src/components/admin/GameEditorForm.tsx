@@ -31,7 +31,6 @@ import {
 } from "@/lib/launcherInstall";
 import type { LauncherInstallKind } from "@/lib/launcherInstall";
 import { editorialReadiness, ensureDerivedGameFields } from "@/lib/enrich";
-import type { QualityBar } from "@/lib/data/types";
 import { CATALOG_STATUSES, type CatalogStatus, normalizeStatus } from "@/lib/catalogStatus";
 import { classifyMediaUrl } from "@/lib/mediaEmbed";
 import {
@@ -1268,16 +1267,12 @@ export function GameEditorForm({
 
           <QualityBarEditor
             value={form.qualityBar ?? null}
-            onChange={(next: QualityBar) => patch("qualityBar", next)}
-          />
-
-          <ProseField
-            title="Our Verdict · PlayBound highlight (optional)"
-            hint="What did we make better for this player? Tell a friend what they can do now, in the language of this game. Check the feature and edition first. Credit community work, skip internal notes, and leave blank if the verdict already covers it."
-            value={form.verdictHighlight ?? ""}
-            minWords={0}
-            rows={3}
-            onChange={(v) => patch("verdictHighlight", v)}
+            verdictHighlight={form.verdictHighlight}
+            onChange={(qualityBar, highlight) => setForm((prev) => ({
+              ...prev,
+              qualityBar,
+              verdictHighlight: highlight ?? prev.verdictHighlight,
+            }))}
           />
 
           <ProseField
