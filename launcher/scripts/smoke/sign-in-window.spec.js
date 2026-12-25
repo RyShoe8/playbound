@@ -64,7 +64,9 @@ test('signing in and importing owned games stay inside the launcher', async ({},
     await window.locator('#finish').click();
     await closed;
     await expect(page.locator('.web-panel strong')).toHaveText('Fixture /profile');
-    expect(JSON.parse(fs.readFileSync(path.join(root, 'settings.json'), 'utf8')).launcherToken).toBeTruthy();
+    // services/settings.js saves the token encrypted as launcherTokenEnc where the system can (Windows, macOS).
+    const saved = JSON.parse(fs.readFileSync(path.join(root, 'settings.json'), 'utf8'));
+    expect(saved.launcherTokenEnc || saved.launcherToken).toBeTruthy();
     expect(seen.filter((at) => at.startsWith('/api/library/token/exchange'))).toHaveLength(1);
     await page.locator('.web-panel [data-web="close"]').click();
 
