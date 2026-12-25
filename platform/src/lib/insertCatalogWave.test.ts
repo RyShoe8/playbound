@@ -132,3 +132,30 @@ describe("one FAQ answer", () => {
     expect(() => parseWave(wave("Old.", "New.", "editions.4.a"))).toThrow();
   });
 });
+
+describe("insert-only editions of an owned game", () => {
+  const wave = (recipe: Record<string, unknown>, extra: Record<string, unknown> = {}) => ({
+    id: "example-insert", mode: "insert-only", operations: [
+      { kind: "game", key: "new-game", expected: null, insert: {
+        status: "draft", title: "New Game", tagline: "A test", description: "For testing.", developerSlug: "team",
+        releaseYear: 2000, sizeMB: 1, license: "Commercial", launchMethods: ["install"], website: "https://example.org/game",
+        systemRequirements: { min: "Windows", recommended: "Unpublished" } } },
+      { kind: "edition", key: "new-game/mod", expected: null, insert: {
+        name: "Mod", shortDescription: "A mod", description: "A mod.", isStandalone: false, platforms: ["Windows"], links: {},
+        firstPlaySteps: [], version: "1", license: "Free", verificationNote: "",
+        installConfig: { playbound_installer: { requiresBaseDir: true, overlayUrl: "https://example.org/mod.exe", ...recipe } }, ...extra } },
+    ],
+  });
+
+  it("runs a mod's setup program only for a pinned file", async () => {
+    const pin = "0123456789abcdef0123456789abcdef";
+    await expect(parsePendingWave(wave({ kind: "locate-then-nsis" }))).rejects.toThrow(/base requirement/);
+    await expect(parsePendingWave(wave({ kind: "locate-then-nsis", checksumMd5: pin }))).resolves.toBeTruthy();
+    await expect(parsePendingWave(wave({ kind: "locate-then-zip", extraOverlays: [{ url: "http://example.org/p.zip" }] }))).rejects.toThrow();
+  });
+
+  it("carries the page text but never visibility", async () => {
+    await expect(parsePendingWave(wave({ kind: "locate-then-zip" }, { longDescription: "About.", bestFor: ["a"] }))).resolves.toBeTruthy();
+    await expect(parsePendingWave(wave({ kind: "locate-then-zip" }, { visibility: "public" }))).rejects.toThrow();
+  });
+});
