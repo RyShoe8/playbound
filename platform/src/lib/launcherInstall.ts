@@ -1,4 +1,4 @@
-import { gogPresenceProduct } from "./gogPresence";
+import { gogPresenceProduct, usesGogDosBox } from "./gogPresence";
 import { hasGameplayHandoff, windowsGameplayClients } from "./gameplayClients";
 import type { LaunchFixes } from "@/lib/launchFixes";
 
@@ -481,7 +481,7 @@ export function toLauncherCatalogEntry(input: {
   entry.fixes = disk && !cleared ? { ...disk, ...li.fixes } : li.fixes ?? null;
   // The GOG product ID must match the acquisition URL. Steam installs of
   // the same title and editions with their own engines keep their own args.
-  if (!cleared && (gogId === "1445250340" || gogId === "1207658969")) {
+  if (usesGogDosBox(gogId, li.fixes)) {
     entry.fixes = { gogDosBox: true, ...entry.fixes };
   }
   return entry;

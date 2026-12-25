@@ -335,6 +335,14 @@ it("keeps provider-managed progress distinct from launcher backups and unreviewe
   }
 });
 
+it("flags the Cosmic Platformer test row for deletion without passing its placeholder installer", () => {
+  const website = "https://example.com/cosmic-platformer";
+  const placeholder = game({ slug: "cosmic-platformer", website, status: "watchlist", githubRepo: "example/cosmic-platformer",
+    launcherInstall: { enabled: true, kind: "external", url: website } });
+  const report = computeGameIntegrations({ game: placeholder, editions: [], modCount: 0 }, none);
+  expect(report.systems.install).toMatchObject({ status: "failed", detail: expect.stringContaining("Review for deletion") });
+});
+
 it("counts Gangsters through its matching GOG task and keeps its mouse layout manual", () => {
   const original = game({
     slug: "gangsters-organized-crime",

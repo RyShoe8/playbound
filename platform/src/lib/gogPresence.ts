@@ -1,3 +1,5 @@
+import type { LaunchFixes } from "./launchFixes";
+
 // IDs from product_id on the corresponding GOG product pages. A purchase
 // or a library import alone never establishes a playing session.
 const games = new Map<string, [string, string]>([
@@ -23,4 +25,10 @@ export function gogPresenceProduct(slug: string, recipe?: { enabled?: boolean; k
   const game = games.get(slug);
   if (!game || !recipe?.enabled || recipe.kind !== "external") return;
   if (recipe.url === "https://www.gog.com/en/game/" + game[0]) return game[1];
+}
+
+// A null or empty fixes object revokes the inherited launch recipe.
+export function usesGogDosBox(product: string | undefined, fixes?: LaunchFixes | null) {
+  if (fixes === null || (fixes && !Object.keys(fixes).length) || fixes?.gogDosBox === false) return false;
+  return product === "1445250340" || product === "1207658969" || product === "1207659193";
 }

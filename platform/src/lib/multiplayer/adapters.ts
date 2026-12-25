@@ -274,6 +274,12 @@ const optionalLan = new Map<string, string[]>([
   ["s-t-a-l-k-e-r-clear-sky", ["Match patches and mods. The leader creates a local multiplayer game with Public Server off and shares their NetBird IPv4 address and port.","In Multiplayer choose Direct IP and enter the leader's NetBird details. Enter the server password if prompted."]],
 ]);
 
+nativeLobbies["populous-the-beginning"] = [
+  "Populous: The Beginning",
+  "Install the PopRe Matchmaker and point it at your GOG Populous folder.",
+  ...nativeLobbies["populous-reincarnated"].slice(1),
+];
+
 const guidedParties = Object.fromEntries(
   Object.entries(nativeLobbies).map(([gameSlug, [title, ...inGameSteps]]) => [gameSlug, {
     gameSlug, title,
@@ -2165,25 +2171,6 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       "Official Ballistica headless server; clients enter the private host and port in-game (Gather → Manual). Ballistica's public party list is in-client only — there is no official complete HTTP master for PlayBound's server browser, so we do not invent player counts.",
   },
 
-  "populous-the-beginning": {
-    gameSlug: "populous-the-beginning",
-    title: "Populous: The Beginning",
-    tier: "tier1_improved",
-    adapterType: "direct-ip",
-    protocol: "udp",
-    client: {
-      inGameJoinPrompt: true,
-      inGameSteps: [
-        "Install the Populous Reincarnated Matchmaker edition",
-        "Open the Matchmaker and point it at your GOG Populous folder",
-        "Log in on PopRe.net, then host or join from the Matchmaker lobby",
-      ],
-    },
-    notes:
-      "Online play goes through Populous Reincarnated's Matchmaker (popre.net), not a PlayBound VPS recipe. " +
-      "Party Join copies reachability and shows Matchmaker steps; there is no CLI connect string.",
-  },
-
   wolfenstein: {
     gameSlug: "wolfenstein",
     title: "Wolfenstein 3D via ECWolf",
@@ -3066,25 +3053,6 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     notes: "Cross-platform RVGL engine with automated dedicated and direct P2P lobby hosting.",
   },
 
-  "chris-sawyers-locomotion": {
-    gameSlug: "chris-sawyers-locomotion",
-    title: "Chris Sawyer's Locomotion",
-    tier: "tier1_improved",
-    adapterType: "direct-ip",
-    protocol: "tcp",
-    client: {
-      launchArguments: ["--connect", "{host}:{port}"],
-      inGameSteps: ["Multiplayer", "Join Direct IP"],
-    },
-    selfHost: {
-      port: 2300,
-      protocol: "both",
-      verified: true,
-      inGameSteps: ["Two Player", "Host TCP/IP Network Game"],
-    },
-    notes: "Locomotion transport simulation with OpenLoco local TCP/IP multiplayer.",
-  },
-
   "renegade-x": {
     gameSlug: "renegade-x",
     title: "Renegade X",
@@ -3101,25 +3069,6 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       inGameSteps: ["Host LAN / Internet Server"],
     },
     notes: "Unreal Engine 3 C&C Renegade reboot with player-hosted servers (Windows only).",
-  },
-
-  gemrb: {
-    gameSlug: "gemrb",
-    title: "GemRB",
-    tier: "tier1_improved",
-    adapterType: "direct-ip",
-    protocol: "tcp",
-    client: {
-      launchArguments: ["--connect={host}:{port}"],
-      inGameSteps: ["Multiplayer", "TCP/IP Connection"],
-    },
-    selfHost: {
-      port: 47624,
-      protocol: "tcp",
-      verified: true,
-      inGameSteps: ["Multiplayer", "Host Party Game"],
-    },
-    notes: "Infinity Engine reimplementation with local party host TCP/IP multiplayer.",
   },
 
   exult: {

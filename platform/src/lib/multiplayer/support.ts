@@ -57,6 +57,8 @@ import { catalogIntegrations } from "../integrations/overlay";
 import type { EditionInstallConfig } from "../editionTypes";
 import { desktopRecipeVerdict } from "../integrations/installPlatforms";
 import { editionPartyClients } from "./partyClients";
+import { gogPresenceProduct, usesGogDosBox } from "../gogPresence";
+import type { LaunchFixes } from "../launchFixes";
 
 type MultiplayerInput = {
   partyLaunchable?: boolean;
@@ -146,7 +148,7 @@ const UNPARTYABLE_KINDS = new Set(["external"]);
 
 type LauncherPartyInput = MultiplayerInput & {
   integrations?: { party?: { enabled?: boolean } } | null;
-  launcherInstall?: { enabled?: boolean; kind?: string; url?: string | null; knownExePaths?: string[]; steamAppId?: string | null } | null;
+  launcherInstall?: { enabled?: boolean; kind?: string; url?: string | null; knownExePaths?: string[]; steamAppId?: string | null; fixes?: LaunchFixes | null } | null;
   browserPlayable?: boolean;
   website?: string;
 };
@@ -173,6 +175,22 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
   }
   if (!install?.enabled || !install.kind) return false;
   if (install.kind === "external") {
+    // The original DOS release uses the installed GOG task and manual IPX.
+    // A different store link or a revoked DOSBox recipe cannot launch it.
+    if (game.slug === "syndicate-wars") {
+      return usesGogDosBox(gogPresenceProduct(game.slug, install), install.fixes);
+    }
+    // PopRe hosts the lobby. Require both the locatable game and a public
+    // Matchmaker handoff rather than treating the base game as a host.
+    if (game.slug === "populous-the-beginning") {
+      const matchmaker = editionPartyClients[game.slug];
+      return install.url === "https://www.gog.com/en/game/populous_the_beginning" &&
+        !!install.knownExePaths?.some(path => /(?:^|[\\/])(?:d3d)?poptb\.exe$/i.test(path)) &&
+        !!game.editions?.some(ed => ed.slug === matchmaker &&
+          ed.status === "active" && ed.visibility === "public" && editionSupportsPartyPlay(ed) &&
+          ed.installMethod === "external_installer" &&
+          ed.installConfig?.external_installer?.url === "https://www.popre.net/downloads.php");
+    }
     // An external parent can be an ownership prerequisite. The edition
     // supplies the actual desktop client, e.g. Reborn or OpenRCT2.
     if (!isEditionDrivenPartyGame(game.slug) && game.editions?.some(ed => partyInstaller(ed) &&

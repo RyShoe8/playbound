@@ -12,6 +12,7 @@ export type PartyEditionOption = {
 };
 
 const REQUIRED_PARTY_EDITIONS: Readonly<Record<string, string>> = {
+  "syndicate-wars": "official",
   "battlefield-1943": "reborn",
   "rollercoaster-tycoon": "openrct2",
   "final-fantasy-xi": "horizon",
@@ -32,6 +33,13 @@ export function requiredPartyEditionSlug(gameSlug?: string | null): string | nul
   return gameSlug ? REQUIRED_PARTY_EDITIONS[gameSlug] ?? null : null;
 }
 
+/** Keep the party creation form and server on the same network client. */
+export function partyLaunchEdition(gameSlug?: string | null, requested?: string | null) {
+  const required = requiredPartyEditionSlug(gameSlug);
+  if (gameSlug === "stalker-anomaly" || gameSlug === "populous-the-beginning" || required === "official") return required;
+  return requested || required;
+}
+
 /**
  * Keep a party on a network-capable edition, even when an older party record
  * still names the game's general-purpose singleplayer default.
@@ -42,6 +50,7 @@ export function preferredPartyEditionSlug(
   gameSlug?: string | null
 ): string | null {
   const requiredSlug = requiredPartyEditionSlug(gameSlug);
+  if (requiredSlug === "official") return requiredSlug;
   if (requiredSlug && editions.some((edition) => edition.slug === requiredSlug)) {
     return requiredSlug;
   }

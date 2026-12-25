@@ -133,6 +133,14 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
 
   // One-click install, per platform
   const installPlatforms = checkInstallPlatforms(game, editions);
+  if (game.status !== "published" && game.website?.startsWith("https://example.com/") &&
+      game.githubRepo?.startsWith("example/")) {
+    for (const route of installPlatforms) {
+      if (route.status === "failed") {
+        route.detail = "Test entry with placeholder website and repository. Review for deletion before adding an installer.";
+      }
+    }
+  }
   if (gradiusSource) {
     for (const route of installPlatforms) {
       if (route.platform === "windows" && route.status === "todo") {

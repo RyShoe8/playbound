@@ -16,6 +16,7 @@ const base = {
 describe("GOG catalog routes", () => {
   it.each([
     ["simcity-2000", "simcity_2000_special_edition", "1207658969", true],
+    ["syndicate-wars", "syndicate_wars", "1207659193", true],
     ["x-com-ufo-defense", "xcom_ufo_defense", "1445250340", true],
     ["ninja-masters-haoh-ninpo-cho", "ninja_mastershaoh_ninpo_cho", "1400947825", false],
     ["shock-troopers", "shock_troopers", "1633815479", false],

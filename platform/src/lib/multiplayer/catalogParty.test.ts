@@ -4,8 +4,9 @@ import type { Edition } from "@/lib/editionTypes";
 import { catalogParty } from "./catalogParty";
 import { comparePartyLists, partyCoverage, partyLabels } from "./partyCoverage";
 import { supportsLauncherParty } from "./support";
-import { preferredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
-import { getOfficialPartySteps } from "./adapters";
+import { partyLaunchEdition, preferredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
+import { getOfficialPartySteps, getMultiplayerAdapter } from "./adapters";
+import { hostModesFor } from "./hostModes";
 import { catalogIntegrationEntries, setCatalogIntegrations } from "@/lib/integrations/overlay";
 import { partyMaxPlayersBySlug } from "@/lib/data/partyMaxPlayers";
 
@@ -15,6 +16,49 @@ const game = {
 } as Game;
 
 describe("catalog party eligibility", () => {
+  it.each(["chris-sawyers-locomotion", "gemrb"])("does not assign unsupported host commands to %s", slug => {
+    const check = catalogParty({ ...game, slug, features: ["Singleplayer"] });
+    expect(check).toMatchObject({ state: "solo", launchable: false, multiplayer: false, modes: [] });
+    expect(getMultiplayerAdapter(slug).client?.launchArguments).toBeUndefined();
+    expect(getMultiplayerAdapter(slug).selfHost).toBeUndefined();
+  });
+
+  it.each(["sky-children-of-the-light", "warframe-mobile"])("keeps mobile invites separate from desktop parties for %s", slug => {
+    const mobile = { ...game, slug, platforms: ["Android", "iOS"], launcherInstall: undefined };
+    expect(getOfficialPartySteps(slug, null).length).toBeGreaterThan(0);
+    expect(catalogParty(mobile)).toMatchObject({ state: "mobile", launchable: false, multiplayer: true });
+    expect(catalogParty({ ...mobile, platforms: ["Windows", "iOS"] }).state).toBe("conflict");
+    expect(catalogParty({ ...mobile, integrations: { party: { enabled: true } } }).state).toBe("conflict");
+  });
+
+  it("ties Syndicate Wars IPX play to the GOG DOS release", () => {
+    const slug = "syndicate-wars";
+    const recipe = { enabled: true, kind: "external" as const, url: "https://www.gog.com/en/game/syndicate_wars" };
+    const read = (launcherInstall: Game["launcherInstall"]) => catalogParty({ ...game, slug, launcherInstall });
+    expect(read(recipe)).toMatchObject({ state: "network", launchable: true, modes: ["self"] });
+    expect(partyLaunchEdition(slug, "syndwarsfx")).toBe("official");
+    expect(hostModesFor(slug, "syndwarsfx")).toEqual([]);
+    expect(read({ ...recipe, url: recipe.url + "_other" }).launchable).toBe(false);
+    for (const fixes of [null, {}, { gogDosBox: false }]) expect(read({ ...recipe, fixes }).launchable).toBe(false);
+  });
+
+  it("guides Populous parties into the public Matchmaker without advertising a self-hosted server", () => {
+    const slug = "populous-the-beginning";
+    const launcherInstall = { enabled: true, kind: "external" as const, url: "https://www.gog.com/en/game/populous_the_beginning", knownExePaths: ["popTB.exe"] };
+    const parent = { ...game, slug, launcherInstall };
+    const edition = { slug: "populous-reincarnated", features: ["Multiplayer"], status: "active", visibility: "public",
+      installMethod: "external_installer", installConfig: { external_installer: { url: "https://www.popre.net/downloads.php" } } } as Edition;
+    expect(catalogParty(parent, [edition])).toMatchObject({ state: "together", launchable: true, modes: [] });
+    expect(partyLaunchEdition(slug, "official")).toBe(edition.slug);
+    expect(getOfficialPartySteps(slug, null, "official")).toEqual([]);
+    expect(getOfficialPartySteps(slug, null, edition.slug).join(" ")).toContain("hut number");
+    expect(catalogParty(parent).launchable).toBe(false);
+    for (const override of [{ visibility: "hidden" }, { status: "archived" }, { slug: "other" }, { installConfig: {} }]) {
+      expect(catalogParty(parent, [{ ...edition, ...override } as Edition]).launchable).toBe(false);
+    }
+    expect(catalogParty({ ...parent, launcherInstall: { ...launcherInstall, knownExePaths: ["setup.exe"] } }, [edition]).launchable).toBe(false);
+  });
+
   it("requires the Galactic Battlegrounds client behind the matching GOG shortcut", () => {
     const party = (id: string, exe: string) => supportsLauncherParty({ ...game, slug: "star-wars-galactic-battlegrounds-saga",
       launcherInstall: { enabled: true, kind: "external", url: "goggalaxy://openGameView/" + id, knownExePaths: [exe] } });

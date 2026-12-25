@@ -18,7 +18,7 @@ import { cleanupPartyDiscordVoice, type PartyVoiceFollowup } from "@/lib/playTog
 import { releasePartyHost } from "@/lib/gameHost/provision";
 import { releasePartyLan } from "@/lib/virtualLan/provision";
 import { canJoinMachineServer, defaultHostMode, isValidHostMode, type PartyHostMode } from "@/lib/multiplayer/hostModes";
-import { requiredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
+import { partyLaunchEdition } from "@/lib/playTogether/partyEdition";
 import { capacitySource, getPartySlotContext } from "@/lib/entitlements/pool";
 import { subscriptionsHeldBy } from "@/lib/entitlements/subscriber";
 import { baseSeats, canSeatAnother, joinNeedsBoost, partySizeLimit } from "@/lib/entitlements/slots";
@@ -84,8 +84,7 @@ export async function createParty(opts: {
   }
   const game = gameSlug ? await getGame(gameSlug, { includeTesting: true }) : null;
   if (gameSlug && !game) return { error: "Game not found", status: 404 };
-  const required = requiredPartyEditionSlug(gameSlug);
-  const partyEditionSlug = gameSlug === "stalker-anomaly" || required === "official" ? required : opts.editionSlug || required;
+  const partyEditionSlug = partyLaunchEdition(gameSlug, opts.editionSlug);
 
   if (opts.machineServer && (opts.hostMode !== "public" || !canJoinMachineServer(gameSlug, partyEditionSlug))) {
     return { error: "This game cannot join by address.", status: 400 };

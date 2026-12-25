@@ -27,7 +27,7 @@ async function fixture(t, product, stem) {
   return { root, exe, base, single, write, primary, read };
 }
 
-for (const [product, stem] of [["1207658969", "dosboxSC2000"], ["1445250340", "dosboxXCOMUD"]]) {
+for (const [product, stem] of [["1207658969", "dosboxSC2000"], ["1445250340", "dosboxXCOMUD"], ["1207659193", "dosboxSWARS"]]) {
   test("selects only installed primary GOG configs and verifies their order for " + product, async t => {
     const { base, single, exe, write, read } = await fixture(t, product, stem);
     const args = await read();
