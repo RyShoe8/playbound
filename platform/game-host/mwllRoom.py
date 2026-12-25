@@ -75,7 +75,8 @@ def helper(args, env, end):
 
 def private_logs(home, work):
     """Keep the engine's profile and logs with the room, not in the kept prefix where they pile up."""
-    documents = next((home / "wine/drive_c/users").glob("*/Documents"), None)
+    # Wine also makes a Documents folder for the shared Public user, which the engine ignores.
+    documents = next((d for d in (home / "wine/drive_c/users").glob("*/Documents") if d.parent.name != "Public"), None)
     if documents is None:
         raise ValueError("Unexpected Wine profile")
     games = documents / "My Games"
