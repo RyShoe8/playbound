@@ -1,4 +1,5 @@
 const { test, expect, _electron } = require('@playwright/test');
+const picture = require('./picture');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -25,7 +26,7 @@ for (const mode of ['matched', 'still-different', 'sync-failed']) {
         await expect(page.locator(".party-members")).toBeVisible();
         expect(await page.locator("#btn-party-ready").count()).toBeLessThanOrEqual(1);
         await page.locator(".pb-party-summary").evaluate(el=>el.scrollIntoView({block:"center"}));
-        await page.screenshot({path:testInfo.outputPath("lobby.png")});
+        await page.screenshot(picture(testInfo.outputPath("lobby.png")));
       }
       await versions.getByRole('button', { name: 'Update Fixture Mod' }).click();
       if (mode === 'matched') {

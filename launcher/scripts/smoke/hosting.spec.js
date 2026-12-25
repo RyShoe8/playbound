@@ -1,4 +1,5 @@
 const {test,expect,_electron} = require('@playwright/test');
+const picture = require('./picture');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -31,7 +32,7 @@ for (const role of ['owner','moderator']) test(`native hosting workspace (${role
         const settings=host.locator('[data-form="settings"]');
         await expect(settings.locator('[data-rule-review]')).toContainText('Keep saved setting → None');
         await expect(settings.getByRole('button',{name:'Apply & Restart'})).toBeEnabled();
-        await settings.screenshot({path:testInfo.outputPath('settings.png')});
+        await settings.screenshot(picture(testInfo.outputPath('settings.png')));
         expect(await settings.evaluate(form=>form.scrollWidth<=form.clientWidth+1)).toBe(true);
         await settings.getByRole('button',{name:'Undo Raid frequency'}).click();
         await expect(raids).toHaveValue('inherit');
@@ -95,7 +96,7 @@ for (const role of ['owner','moderator']) test(`native hosting workspace (${role
       expect(writes.find(w => w.path.endsWith('/maintenance')).body).toEqual({enabled:true,action:'restart',hourUTC:6,daysUTC:[1,2,3,4,5]});
       expect(writes.filter(w => w.path.endsWith('/maintenance')).at(-1).body.action).toBe('configuration-backup');
       await tabs.getByRole('button',{name:'Overview',exact:true}).click();
-      await page.screenshot({path:testInfo.outputPath('hosting-overview.png')});
+      await page.screenshot(picture(testInfo.outputPath('hosting-overview.png')));
     } else {
       await expect(tabs.getByRole('button',{name:'Console',exact:true})).toHaveCount(0);
       await expect(tabs.getByRole('button',{name:'Logs',exact:true})).toHaveCount(0);

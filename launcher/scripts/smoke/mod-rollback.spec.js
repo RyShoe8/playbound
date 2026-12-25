@@ -1,4 +1,5 @@
 const { test, expect, _electron } = require('@playwright/test');
+const picture = require('./picture');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -82,7 +83,7 @@ for (const mode of ['accepted', 'edited', 'interrupted']) {
         expect(saved.rollback).toBeUndefined();
       }
       expect(fs.readFileSync(path.join(target, 'settings.txt'), 'utf8')).toBe('preserve settings');
-      await page.screenshot({ path: testInfo.outputPath('mod-rollback.png') });
+      await page.screenshot(picture(testInfo.outputPath('mod-rollback.png')));
       expect(errors).toEqual([]);
     } finally {
       if (app) await app.close();

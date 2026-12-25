@@ -1,4 +1,5 @@
 const {test,expect,_electron}=require("@playwright/test");
+const picture = require('./picture');
 const fs=require("node:fs"),path=require("node:path"),os=require("node:os");
 test("World tools keep tribe data scoped and link roster to map",async({},testInfo)=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),"pb-world-"));
@@ -31,7 +32,7 @@ test("World tools keep tribe data scoped and link roster to map",async({},testIn
     await panel.getByRole("button",{name:"Tribe log"}).click();
     await panel.getByRole("combobox").selectOption("Red");
     await expect(panel.locator(".log")).toHaveCount(1);
-    await panel.screenshot({path:testInfo.outputPath('world.png')});
+    await panel.screenshot(picture(testInfo.outputPath('world.png')));
     await expect(panel.locator(".log")).toContainText("Beans reached");
     expect(await panel.evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBe(true);
     await page.evaluate(async()=>{
@@ -70,7 +71,7 @@ test("World tools keep tribe data scoped and link roster to map",async({},testIn
     await panel.getByText("Inspect saved inventory").click();
     await panel.getByText("View items").click();
     await expect(panel.locator(".log")).toContainText("minecraft:diamond");
-    await panel.screenshot({path:testInfo.outputPath("inventory.png")});
+    await panel.screenshot(picture(testInfo.outputPath("inventory.png")));
     expect(await panel.evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBe(true);
   }finally{await app.close();fs.rmSync(root,{recursive:true,force:true,maxRetries:4})}
 });

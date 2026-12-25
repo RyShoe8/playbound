@@ -1,4 +1,5 @@
 const { test, expect, _electron } = require('@playwright/test');
+const picture = require('./picture');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -24,7 +25,7 @@ test('graphics control explains the wrapper and saves both choices', async ({}, 
     await panel.getByRole('button', { name: 'Enable enhancement' }).click();
     await expect(panel.getByRole('status')).toContainText('Enabled.');
     await panel.scrollIntoViewIfNeeded();
-    await page.screenshot({ path: testInfo.outputPath('graphics-enabled.png') });
+    await page.screenshot(picture(testInfo.outputPath('graphics-enabled.png')));
     await panel.getByRole('button', { name: 'Disable enhancement' }).click();
     await expect(panel.getByRole('status')).toContainText('Disabled.');
   } finally {

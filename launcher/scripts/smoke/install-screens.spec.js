@@ -1,6 +1,7 @@
 // Install and setup screens render in PlayBound's style, on Windows and macOS.
 // Saves a screenshot of each so a change to any of them can be reviewed.
 const { test, expect, _electron } = require('@playwright/test');
+const picture = require('./picture');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -35,16 +36,16 @@ for (const setupOs of ['windows', 'macos']) {
       await expect(setup.locator('[data-pb-card="netbird"]')).toContainText('NetBird');
       await expect(setup.locator('[data-pb-card="netbird"] [data-pb-link="https://netbird.io"]')).toBeVisible();
       await page.waitForTimeout(400);
-      await page.screenshot({ path: testInfo.outputPath(`first-run-${setupOs}.png`) });
+      await page.screenshot(picture(testInfo.outputPath(`first-run-${setupOs}.png`)));
       if (setupOs === 'windows') {
         await expect(setup.locator('[data-pb-card="vigem"] [data-pb-link="https://github.com/nefarius/ViGEmBus"]')).toBeVisible();
         await setup.getByRole('button', { name: 'Install selected and continue' }).click();
         await expect(setup.locator('[data-pb-status="vigem"]')).toContainText('Installing');
-        await page.screenshot({ path: testInfo.outputPath('first-run-windows-installing.png') });
+        await page.screenshot(picture(testInfo.outputPath('first-run-windows-installing.png')));
         await ctx.application.evaluate(({ app }) => app.emit('smoke:finish-driver-install'));
         await expect(setup.locator('[data-pb-status="vigem"]')).toContainText('Ready');
         await expect(setup.locator('[data-pb-status="netbird"]')).toContainText('Ready', { timeout: 10000 });
-        await page.screenshot({ path: testInfo.outputPath('first-run-windows-done.png') });
+        await page.screenshot(picture(testInfo.outputPath('first-run-windows-done.png')));
         await expect(setup).toHaveCount(0, { timeout: 5000 });
       } else {
         // No bundled NetBird for Mac: the card links to NetBird's own install guide.
@@ -134,7 +135,7 @@ test('install, setup and launch prompts use PlayBound styling', async ({}, testI
       if (opts.component) await expect(prompt.locator(`[data-pb-link="${opts.component.url}"]`)).toBeVisible();
       expect(await prompt.locator('.pb-prompt-sheet').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
       await page.waitForTimeout(350);
-      await page.screenshot({ path: testInfo.outputPath(`prompt-${name}.png`) });
+      await page.screenshot(picture(testInfo.outputPath(`prompt-${name}.png`)));
       await page.keyboard.press('Escape');
       await expect(page.locator('.pb-prompt-overlay')).toHaveCount(0);
     }

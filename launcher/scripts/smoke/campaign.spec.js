@@ -1,4 +1,5 @@
 const {test,expect,_electron}=require("@playwright/test");
+const picture = require('./picture');
 const fs=require("node:fs"),os=require("node:os"),path=require("node:path");
 
 test("campaign shows the chosen template, persists the host story and preserves stats",async ({},info)=>{
@@ -80,7 +81,7 @@ test("campaign shows the chosen template, persists the host story and preserves 
       await expect(campaign.getByRole("button",{name:"OpenRA"})).toBeVisible();
       await expect.poll(()=>campaign.locator(".pb-intel").evaluate(node=>node.naturalWidth)).toBeGreaterThan(0);
     }
-    await page.screenshot({path:info.outputPath("operation.png")});
+    await page.screenshot(picture(info.outputPath("operation.png")));
     await campaign.getByRole("button",{name:"Edit recap"}).click();
     await campaign.getByRole("textbox").fill("Westguard fell back to the river.");
     await campaign.getByText("Save story").click();
@@ -92,13 +93,13 @@ test("campaign shows the chosen template, persists the host story and preserves 
     await expect(kills.first()).toBeVisible();
     if(full){
       await kills.first().evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
-      await page.screenshot({path:info.outputPath("results.png")});
+      await page.screenshot(picture(info.outputPath("results.png")));
       await page.locator("#btn-event-detail-back").click();
       await page.locator(".site-event-row").filter({hasText:"River Cup"}).click();
       const cup=page.locator(".view.active .pb-competition");
       await expect(cup).toContainText("Tournament bracket");
       await cup.evaluate(el=>el.scrollIntoView({behavior:"instant",block:"center"}));
-      await page.screenshot({path:info.outputPath("cup.png")});
+      await page.screenshot(picture(info.outputPath("cup.png")));
     }
   } finally {
     await app.close();

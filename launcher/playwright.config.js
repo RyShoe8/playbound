@@ -3,8 +3,9 @@ module.exports = defineConfig({
   globalSetup: require.resolve('./scripts/sync-shared-ui'),
   testDir: './scripts/smoke',
   // A cold Electron launch on shared Intel Mac runners can take 20–30s
-  // before the multi-screen scenarios even begin. Keep assertion limits intact.
-  timeout: process.platform === "darwin" && process.env.GITHUB_ACTIONS ? 180000 : 60000,
+  // before the multi-screen scenarios even begin, and the longest scenario has
+  // passed 180s. Keep assertion limits intact.
+  timeout: process.platform === "darwin" && process.env.GITHUB_ACTIONS ? 420000 : 60000,
   expect: { timeout: 15000 },
   workers: 1,
   retries: 0,

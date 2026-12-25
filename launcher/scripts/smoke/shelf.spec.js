@@ -1,4 +1,5 @@
 const {test,expect,_electron}=require("@playwright/test");
+const picture = require('./picture');
 const fs=require("node:fs"),os=require("node:os"),path=require("node:path");
 test("cover navigation, favorites and party shortcuts survive changing screens",async({},testInfo)=>{
   test.setTimeout(90000);
@@ -13,7 +14,7 @@ test("cover navigation, favorites and party shortcuts survive changing screens",
     await page.setViewportSize({width:1370,height:840});
     await expect(page.locator("#pb-recent button").first()).toBeVisible();
     await expect(page.locator("#pb-for-you")).toHaveCount(0);
-    await page.screenshot({path:testInfo.outputPath("home.png")});
+    await page.screenshot(picture(testInfo.outputPath("home.png")));
     await page.locator("#sidebar [data-view=library]").first().click();
     await expect(page.locator('[data-library-section="collections"]')).toHaveCount(0);
     await expect(page.getByRole("searchbox",{name:"Filter by game name"})).toBeVisible();
@@ -22,7 +23,7 @@ test("cover navigation, favorites and party shortcuts survive changing screens",
     await page.waitForFunction(()=>[...document.querySelectorAll(".pb-face img")].some(i=>i.naturalWidth));
     const controls=await page.locator(".pb-tools .premium-select").evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().top));
     expect(Math.max(...controls)-Math.min(...controls)).toBeLessThan(5);
-    await page.screenshot({path:testInfo.outputPath("shelf.png")});
+    await page.screenshot(picture(testInfo.outputPath("shelf.png")));
     const caption = grid.locator(".pb-face small").first();
     // Cover loading can replace the first card between resolving and evaluating.
     await expect.poll(() => caption.evaluate(el=>parseFloat(getComputedStyle(el).paddingLeft))).toBeGreaterThan(0);
@@ -39,7 +40,7 @@ test("cover navigation, favorites and party shortcuts survive changing screens",
     // A same-section refresh should not close Add games before ArrowDown.
     await page.evaluate(async()=>{const {api}=await import("./shared.js"); await api.renderLibraryView()});
     await expect(choices.first()).toBeVisible();
-    await page.screenshot({path:testInfo.outputPath("add-games.png")});
+    await page.screenshot(picture(testInfo.outputPath("add-games.png")));
     await page.keyboard.press("ArrowDown");
     await expect(choices.first()).toBeFocused();
     await page.keyboard.press("ArrowUp");
@@ -85,7 +86,7 @@ test("cover navigation, favorites and party shortcuts survive changing screens",
     await tile.click();
     await expect(grid.locator(".pb-current .btn-lib-party").first()).toBeVisible();
     await expect(grid.locator(".pb-current").getByLabel("Collection name")).toHaveCount(0);
-    await page.screenshot({path:testInfo.outputPath("hub.png")});
+    await page.screenshot(picture(testInfo.outputPath("hub.png")));
     await grid.getByRole("button",{name:/Favorite/}).click();
     await page.keyboard.press("Escape");
     await expect(tile.locator('strong [data-icon="favorites"]')).toBeVisible();

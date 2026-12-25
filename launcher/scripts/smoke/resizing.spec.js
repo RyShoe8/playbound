@@ -1,4 +1,5 @@
 const {test,expect,_electron} = require('@playwright/test');
+const picture = require('./picture');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -47,7 +48,7 @@ for (const signedOut of [false,true]) {
             expect(await page.locator('#view-multiplayer .server-table thead').evaluate(el => el.getBoundingClientRect().height)).toBeLessThan(55);
             if (!signedOut) {
               await page.locator('#view-multiplayer #servers-table-wrap').scrollIntoViewIfNeeded();
-              await page.screenshot({path:testInfo.outputPath(`multiplayer-${width}.png`)});
+              await page.screenshot(picture(testInfo.outputPath(`multiplayer-${width}.png`)));
             }
           }
           // This catches overflow inside the scrolling content, even when the
@@ -132,7 +133,7 @@ test('Friend Size switches on drag, opens friends, and restores a full launcher'
     const original = await companion.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
     await companion.setViewportSize({ width: original.width, height: 480 });
     await expect.poll(fits).toBe(true);
-    await companion.screenshot({ path: testInfo.outputPath('open-picker.png') });
+    await companion.screenshot(picture(testInfo.outputPath('open-picker.png')));
     await menu.getByRole('option').last().click();
     await companion.setViewportSize(original);
     await expect(gamePicker.getByRole('button')).toContainText('Picker game 39');
@@ -146,7 +147,7 @@ test('Friend Size switches on drag, opens friends, and restores a full launcher'
     }
     await expect(companion.locator('[data-play="picker-0"]')).toBeVisible();
     await expect(companion.locator('[data-game-details="picker-1"]')).toBeVisible();
-    await companion.screenshot({ path: testInfo.outputPath('friend-library.png') });
+    await companion.screenshot(picture(testInfo.outputPath('friend-library.png')));
     await companion.locator('#library-search').fill('game 1');
     await expect(companion.locator('#pick-library img')).toHaveCount(1);
     await expect.poll(() => companion.locator('#pick-library img').evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
