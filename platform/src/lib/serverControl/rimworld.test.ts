@@ -8,9 +8,10 @@ describe("RimWorld Together controls and party eligibility", () => {
     const vanilla = { slug: "rimworld", features: ["Singleplayer"], launcherInstall: {enabled:true,kind:"external",knownExePaths:["RimWorldWin64.exe"]} };
     expect(supportsMultiplayer(vanilla)).toBe(false);
     expect(supportsLauncherParty(vanilla)).toBe(false);
-    const withEdition = {...vanilla,editions:[{features:["Multiplayer"]}]};
+    const withEdition = {...vanilla,editions:[{slug:"rimworld-together",features:["Multiplayer"]}]};
     expect(supportsMultiplayer(withEdition)).toBe(true);
     expect(supportsLauncherParty(withEdition)).toBe(true);
+    expect(supportsLauncherParty({...vanilla,editions:[{slug:"other",features:["Multiplayer"]}]})).toBe(false);
   });
   it("uses encoded player identities for names containing spaces", () => {
     const id=Buffer.from("Jacky Daytona").toString("base64");
