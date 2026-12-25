@@ -1,4 +1,28 @@
 import { describe, it, expect } from "vitest";
+import { catalogIntegrationEntries, setCatalogIntegrations } from "@/lib/integrations/overlay";
+
+it("uses Unbound's lobby without provisioning the retail Zero Hour LAN", () => {
+  const slug = "command-conquer-generals-zero-hour";
+  const edition = "zero-hour-unbound";
+  const saved = catalogIntegrationEntries();
+  try {
+    setCatalogIntegrations([[slug, { multiplayer: { adapterType: "virtual-lan", virtualLan: { requiresBroadcast: true, inGameSteps: ["Retail"] } } }]]);
+    expect(lanPayloadFromDoc(slug, null).enabled).toBe(true);
+    expect(getOfficialPartySteps(slug, null)).toEqual([]);
+    expect(hostModesFor(slug, edition)).toEqual([]);
+    expect(defaultHostMode(slug, edition)).toBeNull();
+    expect(lanPayloadFromDoc(slug, null, null, edition).enabled).toBe(false);
+    expect(lanPayloadFromDoc(slug, "self", null, edition).enabled).toBe(false);
+    expect(getOfficialPartySteps(slug, null, edition).join(" ")).toContain("zerohourunbound.com/play");
+  } finally {
+    setCatalogIntegrations(saved);
+  }
+});
+
+it("limits the Cold War preset reminder to the Arma 3 edition", () => {
+  expect(lanPayloadFromDoc("arma-3", "self", null, "cold-war-rearmed-iii").steps.join(" ")).toContain("Cold War Rearmed");
+  expect(lanPayloadFromDoc("arma-3", "self").steps.join(" ")).not.toContain("Cold War Rearmed");
+});
 
 it("keeps LAN discovery opt-in for Among Us and Trackmania", () => {
   for (const slug of ["among-us", "trackmania"]) {

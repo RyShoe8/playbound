@@ -1,4 +1,307 @@
 {
-  "id": null,
-  "operations": []
+  "id": "published-edition-platforms-and-installs-20261225",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "gangsters-organized-crime/opengangsters",
+      "expected": {
+        "platforms": []
+      },
+      "set": {
+        "platforms": [
+          "Windows",
+          "Linux"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "simcity-2000/opensc2k",
+      "expected": {
+        "platforms": []
+      },
+      "set": {
+        "platforms": [
+          "Windows",
+          "macOS",
+          "Linux"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "x-com-ufo-defense/x-com-ufo-defense-3d",
+      "expected": {
+        "platforms": []
+      },
+      "set": {
+        "platforms": [
+          "Windows",
+          "Linux"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "command-conquer-generals-zero-hour/zero-hour-unbound",
+      "expected": {
+        "platforms": []
+      },
+      "set": {
+        "platforms": [
+          "Windows",
+          "macOS",
+          "Linux"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "heavy-gear-ii/world-studio",
+      "expected": {
+        "platforms": [],
+        "hasControllerSupport": null,
+        "firstPlaySteps": []
+      },
+      "set": {
+        "platforms": [
+          "Windows"
+        ],
+        "hasControllerSupport": false,
+        "firstPlaySteps": [
+          {
+            "platform": "windows",
+            "text": "Launch HG2 World Studio to edit a map. To play a match, choose Heavy Gear II from your library instead.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "minecraft/java",
+      "expected": {
+        "platforms": [],
+        "features": []
+      },
+      "set": {
+        "platforms": [
+          "Windows",
+          "macOS",
+          "Linux"
+        ],
+        "features": [
+          "Singleplayer",
+          "Multiplayer",
+          "Co-op",
+          "LAN Support",
+          "Mod Support"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "minecraft/bedrock",
+      "expected": {
+        "platforms": [],
+        "features": []
+      },
+      "set": {
+        "platforms": [
+          "Windows"
+        ],
+        "features": [
+          "Singleplayer",
+          "Multiplayer",
+          "Co-op",
+          "LAN Support",
+          "Controller Support"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "arma-3/cold-war-rearmed-iii",
+      "expected": {
+        "platforms": [],
+        "features": [
+          "Singleplayer",
+          "Community Content"
+        ],
+        "multiplayerGamingSteps": []
+      },
+      "set": {
+        "platforms": [
+          "Windows",
+          "macOS"
+        ],
+        "features": [
+          "Singleplayer",
+          "Community Content",
+          "Multiplayer",
+          "Co-op"
+        ],
+        "multiplayerGamingSteps": [
+          {
+            "platform": "all",
+            "text": "Subscribe to Cold War Rearmed III, its required items and the Cold War Rearmed III Missions pack. Enable the same preset as the host. The mod alone does not include the missions.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In Multiplayer, have the host choose a co-op mission. Join the same server, pick a playable slot and ready up.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-dark-forces-remaster/co-op-edition",
+      "expected": {
+        "installConfig.official_download": null,
+        "platforms": []
+      },
+      "set": {
+        "installConfig.official_download": {
+          "url": "https://www.moddb.com/mods/star-wars-dark-forces-co-op-edition/downloads/star-wars-dark-forces-co-op-edition-v020-public-beta-windows",
+          "sizeMB": 50
+        },
+        "platforms": [
+          "Windows"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "total-annihilation-commander-pack/open-annihilation",
+      "expected": {
+        "platforms": []
+      },
+      "set": {
+        "platforms": [
+          "Windows",
+          "macOS",
+          "Linux"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "total-annihilation-commander-pack/ta-reborn",
+      "expected": {
+        "platforms": [],
+        "installMethod": "official_download",
+        "installConfig": {
+          "official_download": {
+            "url": "https://ta-reborn.com/download/",
+            "sizeMB": 251
+          },
+          "browser": {
+            "playUrl": "https://ta-reborn.com/"
+          }
+        },
+        "firstPlaySteps": [
+          {
+            "platform": "all",
+            "text": "Install your own copy of Total Annihilation. Get TA Reborn from the official download page and choose the package for your system and processor.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Open the TA Reborn launcher and press Play. Check that it finds the original data. Try the tutorial before enabling mods.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "platforms": [
+          "Windows",
+          "macOS",
+          "Linux"
+        ],
+        "installMethod": "playbound_installer",
+        "installConfig": {
+          "official_download": {
+            "url": "https://ta-reborn.com/download/",
+            "sizeMB": 251
+          },
+          "playbound_installer": {
+            "kind": "github-zip",
+            "repo": "Jared-woodruff/TA-Reborn",
+            "assetPattern": "^TA-Reborn-[0-9.]+-windows-(?:x64|arm64)\\.zip$",
+            "assetPatternMac": "^TA-Reborn-[0-9.]+-macos-(?:x64|arm64)\\.zip$",
+            "assetPatternLinux": "^TA-Reborn-[0-9.]+-linux-(?:x64|arm64)\\.tar\\.gz$",
+            "exeHint": "ta-launcher.exe",
+            "unwrapSingleRoot": false,
+            "requiresBaseDir": true,
+            "sizeMB": 317,
+            "note": "Requires the original Total Annihilation data. Select your game folder in TA Reborn if it is not detected.",
+            "fixes": {
+              "exeHint": {
+                "win32": "ta-launcher.exe",
+                "darwin": "TA Reborn.app|ta-launcher",
+                "linux": "ta-launcher"
+              },
+              "saves": false
+            }
+          }
+        },
+        "firstPlaySteps": [
+          {
+            "platform": "all",
+            "text": "Install your own copy of Total Annihilation first. Select TA Reborn in PlayBound and install the edition. If you prefer a manual install, choose the package for your system on the TA Reborn downloads page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Open the TA Reborn launcher and press Play. Check that it finds the original data. Try the tutorial before enabling mods.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "arma-3",
+      "expected": {
+        "hasControllerSupport": null,
+        "launcherInstall.steamAppId": null
+      },
+      "set": {
+        "hasControllerSupport": true,
+        "launcherInstall.steamAppId": "107410"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "command-conquer-generals-zero-hour",
+      "expected": {
+        "launcherInstall.steamAppId": null
+      },
+      "set": {
+        "launcherInstall.steamAppId": "2732960"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "old-school-rally",
+      "expected": {
+        "launcherInstall.steamAppId": null
+      },
+      "set": {
+        "launcherInstall.steamAppId": "2824660"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "super-woden-rally-edge",
+      "expected": {
+        "launcherInstall.steamAppId": null
+      },
+      "set": {
+        "launcherInstall.steamAppId": "3218630"
+      }
+    }
+  ]
 }

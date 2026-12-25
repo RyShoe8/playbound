@@ -223,7 +223,8 @@ function serializeParty(
     lan: lanPayloadFromDoc(
       String(doc.gameSlug || ""),
       hostMode,
-      (doc.lan as Parameters<typeof lanPayloadFromDoc>[2]) || null
+      (doc.lan as Parameters<typeof lanPayloadFromDoc>[2]) || null,
+      (doc.editionSlug as string) || null
     ),
     couch: couchPayloadFromDoc(
       String(doc.gameSlug || ""),

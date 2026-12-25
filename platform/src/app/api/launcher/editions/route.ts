@@ -11,7 +11,7 @@ import { baseReleaseSlugs, editionNeedsBase } from "@/lib/editionInstalled";
 import { resolveInstallAction } from "@/lib/editionInstall";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 import { absoluteMediaUrl } from "@/lib/launcherInstall";
-import { isLauncherInstallable } from "@/lib/launcherEditionEligibility";
+import { isLauncherInstallable, launcherInstallMethod } from "@/lib/launcherEditionEligibility";
 import { supportsController } from "@/lib/controller/support";
 
 /**
@@ -129,7 +129,7 @@ export async function GET(req: Request) {
           ...(edition.branding.videos?.length ? { videos: edition.branding.videos.filter(Boolean) } : {}),
           sizeMB: edition.installConfig.playbound_installer?.sizeMB ?? edition.installConfig.official_download?.sizeMB ?? game.sizeMB,
 
-          installMethod: edition.installMethod,
+          installMethod: launcherInstallMethod(edition, handsOffToStores),
           // The recipe the launcher's existing install engine understands.
           installConfig: game.multiPassExclusive && installer ? {playbound_installer:privateRecipe(installer,origin,game.slug,edition.virtual?"base":edition.slug)} : edition.installConfig,
           installAction: game.multiPassExclusive ? undefined : resolveInstallAction(edition),

@@ -33,6 +33,7 @@ import { hasServerBrowser } from "@/lib/servers/browserGames";
 import { supportsPulseSelection } from "@/lib/servers/pulseCoverage";
 import {
   getMultiplayerAdapter,
+  usesUnboundLobby,
   MULTIPLAYER_ADAPTERS,
   type PartyHostMode,
   type SelfHostConfig,
@@ -261,6 +262,7 @@ export function canUsePublicServer(gameSlug: string): boolean {
  * the alternative.
  */
 export function hostModesFor(gameSlug: string, editionSlug?: string | null): PartyHostMode[] {
+  if (usesUnboundLobby(gameSlug, editionSlug)) return [];
   if (gameSlug === "syndicate-wars" && editionSlug && !["official", "base"].includes(editionSlug)) return [];
   if(gameSlug==="star-wars-jedi-knight-ii" && editionSlug && !["base","official","jk2mv"].includes(editionSlug))return [];
   // Original speaks Quake II's 1997 protocol. The parent adapter describes
@@ -320,6 +322,8 @@ export function resolvedHostMode(
   hosted?: { roomId?: string | null } | null,
   editionSlug?: string | null
 ): PartyHostMode | null {
+  // Older parties can carry over the original client's LAN selection.
+  if (usesUnboundLobby(gameSlug, editionSlug)) return hosted?.roomId ? "dedicated" : null;
   if (
     hostMode === "public" ||
     hostMode === "self" ||

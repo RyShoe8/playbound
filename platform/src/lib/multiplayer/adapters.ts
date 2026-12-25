@@ -3447,8 +3447,16 @@ function minecraftPartySteps(edition?: string | null): string[] {
   return ["Agree on Java Edition or Bedrock Edition with your party. Use a server that supports that edition.", "On Java, enter the address in Multiplayer. On Bedrock for Windows, add the address and port under Play → Servers."];
 }
 
+export function usesUnboundLobby(gameSlug: string, editionSlug?: string | null): boolean {
+  return gameSlug === "command-conquer-generals-zero-hour" && editionSlug === "zero-hour-unbound";
+}
+
 export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode | null, editionSlug?: string | null): string[] {
   if (hostMode !== null) return [];
+  if (usesUnboundLobby(gameSlug, editionSlug)) return [
+    "Start Zero Hour Unbound on the same build with matching mods. Have one player host a game.",
+    "Join the host's game through https://zerohourunbound.com/play and let the browser open Unbound.",
+  ];
   if (gameSlug === "resident-evil" && editionSlug !== "shattered") return [];
   if (editionPartyClients[gameSlug] && editionSlug !== editionPartyClients[gameSlug]) return [];
   const adapter = getMultiplayerAdapter(gameSlug);

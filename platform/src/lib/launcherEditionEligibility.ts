@@ -1,5 +1,21 @@
 import type { Edition } from "@/lib/editionTypes";
 
+// The existing launcher follows a manual link before consulting the base
+// installer. Its generic external fallback can otherwise reopen the base game.
+export function launcherInstallMethod(edition: Edition, handsOffToStores: boolean) {
+  const method = edition.installMethod;
+  if (!handsOffToStores) return method;
+  const cfg = edition.installConfig;
+  if (method === "itch" && /^https:\/\/[a-z0-9-]+\.itch\.io\/[a-z0-9_-]+\/?(?:[?#].*)?$/i.test(cfg?.itch?.pageUrl ?? "")) {
+    return "manual";
+  }
+  if (method === "external_installer" &&
+      /^https:\/\/steamcommunity\.com\/(?:sharedfiles|workshop)\/filedetails\/\?id=\d+(?:&.*)?$/i.test(cfg?.external_installer?.url ?? "")) {
+    return "manual";
+  }
+  return method;
+}
+
 /** Editions the desktop launcher can actually act on. */
 export function isLauncherInstallable(edition: Edition, handsOffToStores: boolean): boolean {
   if (edition.status === "archived" || edition.status === "coming_soon") return false;
@@ -17,7 +33,7 @@ export function isLauncherInstallable(edition: Edition, handsOffToStores: boolea
       edition.installMethod === "gog" ||
       edition.installMethod === "epic" ||
       edition.installMethod === "browser" ||
-      edition.installMethod === "manual")
+      launcherInstallMethod(edition, handsOffToStores) === "manual")
   );
 }
 
