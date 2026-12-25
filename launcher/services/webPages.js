@@ -5,7 +5,8 @@
  * Pages run in a <webview> with its own storage, a sandbox and no preload, so
  * a site never reaches the launcher's own bridge. PlayBound's pages are signed
  * in with the launcher's account: the token is added to PlayBound API requests
- * here, and page scripts never see it.
+ * here, and page scripts never see it. Pages the website builds on its server
+ * need its own session cookie, which the sign-in window leaves in this storage.
  */
 const PARTITION = "persist:playbound-web";
 
@@ -59,9 +60,9 @@ function createWebPages({ session, dialog, getSite, getToken, getWindow, openBro
   };
   let ready = false;
   function prepare() {
-    if (ready) return;
-    ready = true;
     const web = session.fromPartition(PARTITION);
+    if (ready) return web;
+    ready = true;
     // Stores and payment pages turn away browsers they do not recognize.
     web.setUserAgent(web.getUserAgent().replace(/ (?:Electron|playbound[\w-]*)\/\S+/gi, ""));
     const allowed = new Set(["fullscreen", "pointerLock", "clipboard-sanitized-write"]);
@@ -69,6 +70,13 @@ function createWebPages({ session, dialog, getSite, getToken, getWindow, openBro
     web.setPermissionCheckHandler((_contents, permission) => allowed.has(permission));
     web.webRequest.onBeforeSendHeaders({ urls: ["https://*/api/*", "http://localhost/api/*", "http://127.0.0.1/api/*"] },
       (details, done) => done({ requestHeaders: accountHeaders(details, site(), getToken()) }));
+    return web;
+  }
+
+  /** Forget the website's session, so web pages never outlive the launcher's account. */
+  async function signOut() {
+    try { await prepare().clearStorageData({ origin: site(), storages: ["cookies"] }); }
+    catch (error) { console.warn("Could not clear the web session:", error?.message || error); }
   }
 
   /** Show an address inside the launcher. False means it needs another app. */
@@ -95,8 +103,13 @@ function createWebPages({ session, dialog, getSite, getToken, getWindow, openBro
     const here = () => parse(contents.getURL())?.origin;
     function act(action) {
       if (action.type === "servers") return tell({ type: "servers" });
-      void contents.loadURL(action.back).catch(() => {});
-      signIn();
+      // Go back only once signed in. Loading it now would ask to sign in again.
+      const showing = contents.getURL();
+      if (!showing || showing === "about:blank") {
+        tell({ type: "close" });
+        return signIn(() => open(action.back));
+      }
+      signIn(() => { if (!contents.isDestroyed()) void contents.loadURL(action.back).catch(() => {}); });
     }
     const leave = (event, url) => {
       const action = siteAction(url, site());
@@ -135,7 +148,7 @@ function createWebPages({ session, dialog, getSite, getToken, getWindow, openBro
     contents.on("did-create-window", (child) => wire(child.webContents));
   }
 
-  return { attach, open };
+  return { attach, open, session: prepare, signOut, PAGE_CSS };
 }
 
 module.exports = { PARTITION, PAGE_CSS, staysInside, siteAction, accountHeaders, createWebPages };

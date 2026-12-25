@@ -98,6 +98,41 @@ function showLibrarySection(container, showOwned) {
   if (!showOwned) toggleOwnedImportPanel(false);
 }
 
+const isConnected = () => Boolean(state.accountState?.connected);
+
+/** The owned-games block at the top of the import panel. Installed games are listed under it. */
+async function ownedImportBlock() {
+  const { view, base } = await loadOwnedModule();
+  const block = document.createElement("div");
+  const css = document.createElement("link");
+  css.rel = "stylesheet"; css.href = new URL("owned.css", base).href;
+  const host = document.createElement("div");
+  block.append(css, host);
+  const paint = () => view.mountStoreImports(host, {
+    connected: isConnected,
+    onImported: () => {
+      cacheInvalidate("ownedStore");
+      cacheInvalidate("cloudLibrary");
+      if (!host.querySelector("[data-owned]")) {
+        const button = document.createElement("button");
+        button.type = "button"; button.dataset.owned = ""; button.textContent = "See owned games";
+        button.onclick = () => void api.navigateTo("library", { section: "owned", force: true });
+        host.append(button);
+      }
+    },
+  });
+  paint();
+  // Signing in happens in another window, so repaint when the account changes.
+  let owner = state.accountState?.userId;
+  document.addEventListener("pass-access", function changed() {
+    if (!host.isConnected) return document.removeEventListener("pass-access", changed);
+    if (owner === state.accountState?.userId) return;
+    owner = state.accountState?.userId;
+    paint();
+  });
+  return block;
+}
+
 /** Import, sync and remove store libraries; the games themselves are grid cards. */
 async function toggleOwnedImportPanel(forceOpen) {
   const panel = document.getElementById("library-owned");
@@ -118,10 +153,16 @@ async function toggleOwnedImportPanel(forceOpen) {
     panel.replaceChildren(css, host, close);
     await view.mountOwned(host, body => window.playbound.ownedStoreLibrary(body), url => window.playbound.openExternal(url),
       () => window.playbound.localStoreLibraries(), {
+        connected: isConnected,
         importOnly: true,
         reload: () => cacheInvoke("ownedStore", CACHE_TTL.cloudLibrary, () => window.playbound.ownedStoreLibrary()),
         onChange: () => { void renderLibraryList(); },
       });
+    if (!isConnected()) document.addEventListener("pass-access", function changed() {
+      if (panel.contains(host) && !isConnected()) return;
+      document.removeEventListener("pass-access", changed);
+      if (panel.contains(host)) void toggleOwnedImportPanel(true);
+    });
   } catch { panel.textContent = "Could not load store imports. Close and try again."; }
 }
 
@@ -138,7 +179,7 @@ function ensureLibraryShell() {
       <details class="pb-add-menu">
         <summary>${uiIcon("plus")}Add games${uiIcon("chevronDown")}</summary>
         <div>
-          <button type="button" data-add="scan">${uiIcon("search")}Find installed games</button>
+          <button type="button" data-add="scan">${uiIcon("search")}Import your games</button>
           <button type="button" data-add="import">${uiIcon("installed")}Connected accounts</button>
           <button type="button" data-add="folder">${uiIcon("folderSearch")}Scan a folder</button>
           <button type="button" data-add="manual">${uiIcon("pencil")}Add manually</button>
@@ -700,7 +741,7 @@ function paintShelf(list,rows){
       : editionCount ? editionCount + (editionCount===1 ? " edition" : " editions") : "";
     if (list.closest(".library-show-owned")) {
       const storeKey=/^custom-([^-]+)-/.exec(row.slug)?.[1];
-      const storeName=({steam:"Steam",gog:"GOG",epic:"Epic",xbox:"Xbox",flatpak:"Flatpak",ea:"EA",ubisoft:"Ubisoft",amazon:"Amazon"})[storeKey];
+      const storeName=({steam:"Steam",gog:"GOG",epic:"Epic",xbox:"Xbox",flatpak:"Flatpak",ea:"EA",ubisoft:"Ubisoft",amazon:"Amazon",battlenet:"Battle.net",humble:"Humble",itchio:"itch.io",playstation:"PlayStation"})[storeKey];
       const sources = row.stores?.join(" · ") || storeName || (storeKey ? "Imported" : "PlayBound");
       status.textContent=[sources,row.local || row.detected ? "Installed" : "",status.textContent].filter(Boolean).join(" · ");
       status.title=status.textContent;
@@ -934,6 +975,10 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false) {
   panel.classList.remove("hidden");
   panel.innerHTML = `<p class="view-sub">Scanning this ${isMacOS() ? "Mac" : "PC"} for installed games…</p><button type="button" class="btn-secondary btn-sm">Close</button>`;
   panel.querySelector("button").onclick = () => toggleLibraryAddPanel(false);
+  // Shown while the scan runs. Reattached below, so an import in progress keeps its status.
+  const owned = folder ? null : await ownedImportBlock().catch(() => null);
+  if (generation !== scanGeneration) return;
+  if (owned) panel.prepend(owned);
 
   const [installed, scanned, settings] = await Promise.all([
     window.playbound.getInstalled(),
@@ -950,7 +995,7 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false) {
 
   panel.innerHTML = `
     <div class="library-add-header">
-      <strong style="font-size:14px">Add game</strong>
+      <strong style="font-size:14px">Import your games</strong>
       <button type="button" class="btn-secondary btn-sm" id="library-add-close">Close</button>
     </div>
     <div id="library-scan-block" style="margin: 12px 0; padding: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 8px;">
@@ -982,6 +1027,8 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false) {
       <button type="button" class="btn-secondary btn-sm" id="btn-add-custom-exe">Add a missing game</button>
     </div>
   `;
+
+  if (owned) panel.querySelector(".library-add-header").after(owned);
 
   const sharing = panel.querySelector("#import-sharing");
   const shareable = (installed || []).filter(game => /^custom-(steam|gog|epic|flatpak|xbox)-/.test(game.slug));

@@ -65,6 +65,21 @@ export function verificationEmailHtml(username: string, verifyUrl: string) {
   `;
 }
 
+export function signInCodeEmailHtml(code: string) {
+  return `
+    <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
+      ${EMAIL_BRAND_HEADER}
+      <h2>Your sign-in code</h2>
+      <p>Enter this code in PlayBound to sign in.</p>
+      <p style="font-size:32px;font-weight:bold;letter-spacing:6px;">${code}</p>
+      <p style="color:#666;font-size:12px;">
+        The code works once and expires in 10 minutes. PlayBound staff will never ask for it.
+        If you didn't try to sign in, you can ignore this email.
+      </p>
+    </div>
+  `;
+}
+
 export function passwordResetEmailHtml(resetUrl: string) {
   return `
     <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">

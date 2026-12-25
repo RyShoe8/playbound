@@ -26,7 +26,7 @@ test("imports a large external Steam library, filters all games and undoes witho
     await page.locator('[data-view="library"]').first().click();
     await page.locator("#sidebar").getByRole("button", {name:"Owned", exact:true}).click();
     const addGames = page.locator(".pb-add-menu summary");
-    await expect(page.getByRole("button",{name:"Find installed games"})).toBeHidden();
+    await expect(page.getByRole("button",{name:"Import your games"})).toBeHidden();
     await expect(page.locator("#library-owned")).toBeHidden();
     await addGames.click();
     await page.locator(".pb-add-menu").getByRole("button",{name:"Connected accounts"}).click();
@@ -38,7 +38,7 @@ test("imports a large external Steam library, filters all games and undoes witho
     await expect(page.locator("#pb-ownership [data-import]")).toBeHidden();
     await expect(page.locator("#library-order")).toHaveCount(0);
     await addGames.click();
-    await page.locator(".pb-add-menu").getByRole("button",{name:"Find installed games"}).click();
+    await page.locator(".pb-add-menu").getByRole("button",{name:"Import your games"}).click();
     await page.getByRole("button",{name:"Add all 125 games"}).click();
     await expect(page.locator("#library-list .library-game-block")).toHaveCount(125);
     await expect(page.locator("#library-count")).toHaveText("125 games · 0 editions · 0 mods installed here");
@@ -66,7 +66,7 @@ test("imports a large external Steam library, filters all games and undoes witho
     await expect(page.locator("#library-genre option").first()).toHaveText("All genres (125)");
     await expect(page.locator("#library-list")).toContainText("Fixture 125");
     await addGames.click();
-    await page.locator(".pb-add-menu").getByRole("button",{name:"Find installed games"}).click();
+    await page.locator(".pb-add-menu").getByRole("button",{name:"Import your games"}).click();
     await expect(page.locator(".library-scan-pick")).toHaveCount(0);
     await page.getByRole("button",{name:"Undo last import"}).click();
     await expect(page.locator("#library-list")).toContainText("No games yet");

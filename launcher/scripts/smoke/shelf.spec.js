@@ -35,7 +35,7 @@ test("cover navigation, favorites and party shortcuts survive changing screens",
     await expect(add).toHaveText("Add games");
     await add.click();
     const choices = page.locator(".pb-add-menu button");
-    await expect(choices).toHaveText(["Find installed games","Connected accounts","Scan a folder","Add manually"]);
+    await expect(choices).toHaveText(["Import your games","Connected accounts","Scan a folder","Add manually"]);
     await expect(choices.last()).toBeVisible();
     // A same-section refresh should not close Add games before ArrowDown.
     await page.evaluate(async()=>{const {api}=await import("./shared.js"); await api.renderLibraryView()});

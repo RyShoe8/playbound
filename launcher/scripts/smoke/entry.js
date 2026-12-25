@@ -31,7 +31,11 @@ if(localTransfer) {
   fs.writeFileSync(path.join(root, "settings.json"),JSON.stringify({ gamesDir:path.join(root,"games"),
     apiBase:"http://localhost:1", launcherToken:"offline-test", remoteDeviceName:process.env.PB_TRANSFER_NAME || "Studio PC" }));
 }
+if (process.env.PLAYBOUND_SMOKE_SIGN_IN === "1") global.createStoreSignIn = require("../../services/storeSignIn").createStoreSignIn;
 global.fetch = async (raw,init) => {
+  // The sign-in test hands its code to its own loopback site.
+  if (process.env.PLAYBOUND_SMOKE_SIGN_IN === "1" && /^http:\/\/localhost:\d+\/api\/library\/token(?:\/exchange)?$/.test(String(raw))
+    && String(raw).startsWith(process.env.PLAYBOUND_SMOKE_SITE + "/")) return loopbackFetch(raw, init);
   if(localTransfer && init?.method==="POST"){
     const route=new URL(String(raw)).pathname;
     if(["/api/presence/start","/api/presence/heartbeat","/api/launcher/transfer"].includes(route)){

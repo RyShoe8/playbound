@@ -34,6 +34,7 @@ test("Add Game shows detected titles without fetching or rendering the catalog p
         return { added: [] };
       },
     } },
+    ownedImportBlock: async () => null,
     isMacOS: () => false, executableNoun: () => "executable", escapeHtml: (s) => s,
     setStatus: (s) => messages.push(s), api: { renderLibraryView() {} },
   };

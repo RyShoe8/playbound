@@ -2,12 +2,14 @@ export { rankGames } from "./gameSearch.mjs";
 import { steamArt } from "./steamArt.mjs";
 export { steamArt };
 export { installedGameOwner } from "./gameIdentity.mjs";
+// GOG Galaxy's own names for the stores a player connected to it.
+const GALAXY_STORES={epic:"Epic",xboxone:"Xbox",uplay:"Ubisoft",origin:"EA",battlenet:"Battle.net",amazon:"Amazon",humble:"Humble",itch:"itch.io",psn:"PlayStation",rockstar:"Rockstar"};
 export function parseLibraryFile(text, filename) {
   const value = JSON.parse(text.replace(/^\uFEFF/, ""));
   if (["playnite", "file", "galaxy", "legendary", "epic-reviewed"].includes(value?.source) && Array.isArray(value.games)) {
     return { source: value.source, ...(value.source==="galaxy" && value.accountRef ? {accountRef:value.accountRef} : {}), games: value.games.map(({store,id,title,playniteId,coverUrl,epicArtifact}) => ({
       ...(epicArtifact ? {epicArtifact} : {}),
-      store, id: String(id ?? ""), title, ...(coverUrl ? {coverUrl} : {}), ...(playniteId ? {playniteId} : {}),
+      store: value.source==="galaxy" ? GALAXY_STORES[store] || store : store, id: String(id ?? ""), title, ...(coverUrl ? {coverUrl} : {}), ...(playniteId ? {playniteId} : {}),
     })) };
   }
   const store = /gog/i.test(filename) ? "GOG" : /nile|amazon/i.test(filename) ? "Amazon" : /legendary|epic/i.test(filename) ? "Epic" : "";
@@ -36,6 +38,60 @@ export function coverSources(game) {
   const exact = microsoft ? base + "custom-xbox-" + game.id.toUpperCase() : store && /^[1-9]\d{0,15}$/.test(game.id) ? base + "custom-" + store + "-" + game.id : "";
   if (store === "steam" && exact) return steamArt(storeSlug(game), game.coverUrl, origin);
   return [...new Set([game.coverUrl, exact, base + "custom-title-lookup?title=" + encodeURIComponent(game.title)].filter(Boolean))];
+}
+
+const STORE_ROWS=[
+  ["steam","Steam","Every game you own on Steam, installed or not."],
+  ["gog","GOG","Every game you own on GOG, installed or not."],
+  ["epic","Epic Games","Every game you bought or claimed on Epic."],
+  ["ea","EA","Every PC game you own in the EA app."],
+  ["battlenet","Battle.net","Every game on your Battle.net account."],
+  ["amazon","Amazon Games","Every game in the Amazon Games app on this PC, Prime claims included."],
+  ["humble","Humble Bundle","Every game you can download from Humble."],
+  ["itch","itch.io","Every game you bought or claimed on itch.io."],
+  ["playstation","PlayStation","Every PS4 and PS5 game you bought or claimed."],
+];
+/** One-click imports, launcher only. Store sign-in happens in a launcher window when it's needed. */
+export function mountStoreImports(root,{connected=()=>true,onImported=()=>{}}={}) {
+  const desktop=window.playbound;
+  root.classList.add("pb-store-imports");
+  root.replaceChildren();
+  const make=(host,tag,text)=>{const el=document.createElement(tag);el.textContent=text||"";host.append(el);return el;};
+  make(root,"strong","Import games you own");
+  if(!connected()){
+    make(root,"p","Sign in to PlayBound first, so your games are there on every device.");
+    const button=make(root,"button","Sign in to PlayBound");
+    button.type="button";button.onclick=()=>void desktop.signIn();
+    return;
+  }
+  make(root,"p","We read what’s already on this PC when we can. If a store needs you to sign in, its own page opens here in PlayBound. We don’t save your password.");
+  const buttons=[];
+  const status=document.createElement("p");
+  status.setAttribute("role","status");
+  for(const [store,name,about] of STORE_ROWS){
+    const row=make(root,"div");
+    const copy=make(row,"div");
+    make(copy,"b",name);make(copy,"small",about);
+    const button=make(row,"button","Import");
+    button.type="button";button.setAttribute("aria-label","Import games from "+name);
+    buttons.push(button);
+    button.onclick=async()=>{
+      for(const item of buttons)item.disabled=true;
+      status.textContent="Importing from "+name+". If a window opens, sign in there.";
+      try{
+        const result=await desktop.importOwnedStore(store);
+        if(result.status==="canceled"){status.textContent="Import canceled. Nothing changed.";return;}
+        status.textContent=result.count.toLocaleString()+(result.count===1?" game":" games")+" imported from "+name+
+          (result.account?" (account ending "+result.account+")":"")+". Find "+(result.count===1?"it":"them")+" in Owned.";
+        await onImported(store);
+      }catch(error){
+        // Electron puts its own words in front of the message.
+        status.textContent=String(error?.message||error).replace(/^Error invoking remote method '[^']*': (?:\w*Error: )?/,"")||"Couldn’t import your games. Try again.";
+      }finally{for(const item of buttons)item.disabled=false;}
+    };
+  }
+  make(root,"small","Xbox, Ubisoft and Rockstar don’t offer a list we can read. Connect them in GOG Galaxy and import GOG, or use a Playnite export, and they come along. Installed games from any store are found below.");
+  root.append(status);
 }
 
 // The same panel is mounted by Profile, Owned and the achievements tab.
@@ -94,6 +150,14 @@ export async function mountOwned(root, request, openLink, localLibraries, option
     tools.append(devices,files);
     area.insertBefore(status,connect);
   }
+  // In the launcher, one click replaces pasting a profile link.
+  const oneClick=!!desktop?.importOwnedStore;
+  if(oneClick){
+    area.querySelector("details:not([data-steam])").append(steam);
+    steam.open=false;
+    steam.querySelector("summary").textContent="Add a public Steam profile by link";
+    local.querySelector("strong").textContent="Playnite, Heroic and other libraries";
+  }
   let busy=false;
   function add(host,tag,text) {
     const el=document.createElement(tag);el.textContent=text;host.append(el);return el;
@@ -108,7 +172,7 @@ export async function mountOwned(root, request, openLink, localLibraries, option
   function button(host,text,fn){
     const el=add(host,"button",text);el.type="button";el.onclick=()=>work(fn);return el;
   }
-  const names={"steam-profile":"Steam",steam:"Steam",galaxy:"GOG Galaxy",playnite:"Playnite","heroic-gog":"GOG · Heroic","heroic-epic":"Epic · Heroic","heroic-amazon":"Amazon · Heroic",file:"File",legendary:"Epic · Legendary","epic-reviewed":"Epic · Confirmed by you"};
+  const names={"steam-profile":"Steam","steam-account":"Steam",steam:"Steam","gog-account":"GOG","epic-account":"Epic","ea-account":"EA","battlenet-account":"Battle.net","amazon-account":"Amazon","humble-account":"Humble","itch-account":"itch.io","playstation-account":"PlayStation",galaxy:"GOG Galaxy",playnite:"Playnite","heroic-gog":"GOG · Heroic","heroic-epic":"Epic · Heroic","heroic-amazon":"Amazon · Heroic",file:"File",legendary:"Epic · Legendary","epic-reviewed":"Epic · Confirmed by you"};
   function libraryRow(list,item,name,{accounts},_main,expanded){
     const box=add(list,"article","");
     const identity=item.steamId || item.hint;
@@ -150,8 +214,8 @@ export async function mountOwned(root, request, openLink, localLibraries, option
       connect.open=!accounts.length;
       connect.querySelector("summary").textContent=accounts.length?"Connect another account":"Connect an account";
     }
-    steam.open=web || !main;
-    steam.querySelector("summary").hidden=web || !main;
+    if(!oneClick)steam.open=web || !main;
+    steam.querySelector("summary").hidden=web || (!oneClick && !main);
     const layout=options.profileLayout;
     if(layout&&!main)layout.account(list,null,"Steam").body.append(steam);
     for(const item of accounts){
@@ -284,6 +348,11 @@ export async function mountOwned(root, request, openLink, localLibraries, option
       return found?"Select a library to import.":"No libraries found. Refresh your store or import a file below.";
     };
     button(local,"Sync libraries on this device",async()=>preview(await localLibraries()));
+    if(oneClick){
+      const stores=document.createElement("div");
+      list.after(stores);
+      mountStoreImports(stores,{connected:options.connected,onImported:refresh});
+    }
     if(desktop?.legendaryLibrary)button(local,"Read Epic with Legendary",async()=>preview([await desktop.legendaryLibrary()]));
   }
   const devicePath="/api/library/store-devices";

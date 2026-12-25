@@ -56,6 +56,9 @@ const UserSchema = new Schema({
   emailVerified: { type: Boolean, default: false },
   verificationTokenHash: { type: String, select: false },
   verificationTokenExpires: { type: Date, select: false },
+  signInCodeHash: { type: String, select: false },
+  signInCodeExpires: { type: Date, select: false },
+  signInCodeAttempts: { type: Number, select: false },
   passwordResetTokenHash: { type: String, select: false },
   passwordResetTokenExpires: { type: Date, select: false },
   // Indexed: every launcher request looks a user up by this hash, and the

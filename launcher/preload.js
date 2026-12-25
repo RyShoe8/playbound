@@ -84,6 +84,7 @@ contextBridge.exposeInMainWorld("playbound", {
   disableStoreDevice: () => ipcRenderer.invoke("store-disable"),
   enableStoreDevice: () => ipcRenderer.invoke("store-enable"),
   onStoreLibraryChanged: callback => ipcRenderer.on("store-library-changed",()=>callback()),
+  importOwnedStore: (store) => ipcRenderer.invoke("import-owned-store", store),
   localStoreLibraries: () => ipcRenderer.invoke("local-store-libraries"),
   libraryShelf: (body) => ipcRenderer.invoke("library-shelf",body),
   addStoreCopy: url => ipcRenderer.invoke("add-store-copy",url),

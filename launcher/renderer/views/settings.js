@@ -225,7 +225,7 @@ async function renderSettingsView(requested) {
 
     <div class="settings-group" data-preference="account">
       <label class="settings-label">Account</label>
-      <p class="settings-hint">Sign in opens your browser so an existing playbound.club or Google session can connect without signing in again. Installs then sync automatically.</p>
+      <p class="settings-hint">Sign in here with your password or a code we email you. Your installs then sync automatically.</p>
       <div style="display: flex; gap: 10px; align-items: center;">
         <span class="dot ${state.accountState.connected ? "online" : ""}"></span>
         <span style="font-size: 13px; font-weight: 600;">${
@@ -238,9 +238,9 @@ async function renderSettingsView(requested) {
         <button class="btn-primary btn-sm" id="set-btn-signin">${state.accountState.connected ? "Switch account" : "Sign in"}</button>
         ${
           state.accountState.connected
-            ? '<button class="btn-secondary btn-sm" id="set-btn-picture">Change profile picture ↗</button><button class="btn-danger btn-sm" id="set-btn-signout">Sign out</button>'
+            ? '<button class="btn-secondary btn-sm" id="set-btn-picture">Change profile picture</button><button class="btn-danger btn-sm" id="set-btn-signout">Sign out</button>'
             : `<button type="button" class="btn-secondary btn-sm" id="set-btn-forgot">Forgot password</button>
-        <p class="settings-hint" style="flex-basis: 100%; margin: 4px 0 0;">Google accounts have no PlayBound password — use Sign in (browser) instead of Forgot password.</p>`
+        <p class="settings-hint" style="flex-basis: 100%; margin: 4px 0 0;">Made your account with Google? Sign in with an emailed code. No password needed.</p>`
         }
       </div>
     </div>
@@ -341,10 +341,7 @@ async function renderSettingsView(requested) {
   `;
 
   document.getElementById("set-btn-signin").addEventListener("click", () => window.playbound.signIn());
-  document.getElementById("set-btn-picture")?.addEventListener("click", () => {
-    const base = (state.accountState.apiBase || settings.apiBase || "https://playbound.club").replace(/\/$/, "");
-    window.playbound.openExternal(`${base}/profile?edit=1`);
-  });
+  document.getElementById("set-btn-picture")?.addEventListener("click", () => void choosePicture());
   document.getElementById("set-btn-forgot")?.addEventListener("click", () => {
     const base = (state.accountState.apiBase || settings.apiBase || "https://playbound.club").replace(/\/$/, "");
     window.playbound.openExternal(`${base}/forgot-password`);

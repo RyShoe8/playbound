@@ -55,6 +55,10 @@ test("Jump back in holds its position for long, short and missing descriptions",
     await page.locator(".gp-import").click();
     const steam = page.locator(".gp-service").filter({ has: page.getByText("Steam", { exact: true }) });
     const profileLink = steam.getByRole("textbox", { name: /Public Steam profile link/ });
+    // One-click imports come first. A link to a public profile is under Advanced imports.
+    await expect(steam.getByRole("button", { name: "Import games from Steam" })).toBeEnabled();
+    await steam.getByText("Advanced imports").click();
+    await steam.getByText("Add a public Steam profile by link").click();
     await profileLink.fill("steamcommunity.com/id/fixture");
     await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].webContents.send("account",{connected:true,message:"Library synced"}));
     await page.waitForTimeout(200);

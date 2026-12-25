@@ -112,3 +112,15 @@
   .pb-web-accounts input:not([type=checkbox]) { font-size: 16px; }
   .pb-web-accounts summary, .pb-web-accounts button { min-height: 44px; }
 }
+
+/* One-click store imports in the launcher. */
+.pb-store-imports { display:grid; gap:10px; border:1px solid #738eac52; border-radius:14px; background:#7286a00c; padding:14px; font-size:14px; line-height:1.5; }
+.pb-store-imports p { margin:0; font-size:13px; opacity:.85; }
+.pb-store-imports p:empty { display:none; }
+.pb-store-imports > div { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; border-top:1px solid #738eac33; padding-top:10px; }
+.pb-store-imports > div > div { display:grid; flex:1 1 220px; min-width:0; }
+.pb-store-imports small { font-size:13px; opacity:.85; }
+.pb-store-imports button { font:inherit; font-size:13px; font-weight:650; min-height:40px; min-width:112px; padding:8px 16px; border:0; border-radius:8px; background:#29bcff; color:#041626; cursor:pointer; justify-self:start; }
+.pb-store-imports button:hover, .pb-store-imports button:focus-visible { background:#70d3ff; }
+.pb-store-imports button:disabled { opacity:.5; cursor:default; }
+.library-add-panel .pb-store-imports { margin-top:12px; }
