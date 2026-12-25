@@ -26,6 +26,22 @@ class DispatchTest(unittest.TestCase):
             d.drain(100161)
             self.assertEqual(send.call_count,1)
 
+    def test_lease_replacement_is_not_an_outage(self):
+        path=d.ROOT/'roster'
+        path.write_text('{}')
+        with patch.object(d.time,'sleep',side_effect=lambda _:path.write_text('{"at":100001}')) as wait:
+            self.assertEqual(list(d.queue(100000)),[])
+            wait.assert_called_once()
+
+    def test_stuck_marker_missing_file_and_stale_lease_still_alert(self):
+        path=d.ROOT/'roster'
+        for value in ['{}',None,'{"at":99874}']:
+            if value is None:path.unlink()
+            else:path.write_text(value)
+            with patch.object(d.time,'sleep') as wait:
+                self.assertEqual([e['code'] for e in d.queue(100000)],['NETWORK_OFFLINE'])
+                self.assertEqual(wait.call_count,10 if value=='{}' else 0)
+
     def test_retry_and_redaction(self):
         (d.ROOT/'history').write_text(json.dumps([dict(at=99900,code='block',key='admin'),
             dict(at=99901,code='PORT_CONFLICT',detail='private')]))

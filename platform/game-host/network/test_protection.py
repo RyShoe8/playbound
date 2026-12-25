@@ -130,6 +130,45 @@ class GameListTest(unittest.TestCase):
             leases.write('roster',dict(rooms=rooms,boot=p.BOOT,at=int(p.time.time())))
             with self.assertRaises(Stop):p.run()
 
+    def test_repeated_room_changes_keep_measuring_surviving_rooms(self):
+        self.save(self.full)
+        clock=[100000]
+        samples=[]
+        # Room b alternates between counter 1 and counter 0. Room a always
+        # changes identity, so its previous tenant's rates must never appear.
+        def change():
+            samples.append(leases.load('protection',None))
+            roster=leases.load('roster',{})
+            if len(roster['rooms'])==2:
+                self.a=roster['rooms'].pop(0)
+            else:
+                roster['rooms'].insert(0,dict(self.a,instance=clock[0]))
+            leases.write('roster',roster)
+            clock[0]+=5
+        original=p.read_counts
+        def counts():
+            return {k:(clock[0]*(1+int(k[1:])),0) for k in original()}
+        with patch.object(p.time,'monotonic',lambda:clock[0]),patch.object(p.time,'time',lambda:clock[0]), \
+             patch.object(p,'read_counts',counts):
+            self.run_loop([change]*9)
+        for i,sample in enumerate(samples[1:],1):
+            self.assertTrue(sample['valid'])
+            self.assertEqual(sample['at'],100000+i*5)
+            self.assertEqual(list(sample['rooms']),['b'])
+            self.assertEqual(sample['rooms']['b']['pps'],2 if i%2 else 1)
+
+    def test_changed_instance_does_not_inherit_previous_counters(self):
+        self.save(self.full)
+        clock=[100000]
+        def replace():
+            roster=leases.load('roster',{})
+            roster['rooms'][0]['instance']=999
+            leases.write('roster',roster)
+            clock[0]+=5
+        with patch.object(p.time,'monotonic',lambda:clock[0]),patch.object(p.time,'time',lambda:clock[0]):
+            self.run_loop([replace])
+        self.assertEqual(list(json.loads((self.root/'protection').read_text())['rooms']),['b'])
+
     def test_added_game_is_picked_up_without_a_restart(self):
         self.save(self.without_firestorm())
         self.run_loop([lambda:None,lambda:self.save(self.full)])
