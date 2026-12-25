@@ -46,9 +46,13 @@ test('signing in and importing owned games stay inside the launcher', async ({},
     await expect(page.locator('#site-account-name')).toHaveText('Smoke User');
 
     // A page that needs the account asks for it once, in the launcher, then comes back.
-    const opened = application.waitForEvent('window');
     await page.evaluate((url) => window.playbound.openExternal(url), base + '/profile');
-    const window = await opened;
+    // The page's own panel counts as a window for a moment too, so pick by address.
+    let window;
+    await expect.poll(() => {
+      window = application.windows().find((each) => each !== page && !each.isClosed() && each.url().includes('/login'));
+      return Boolean(window);
+    }).toBe(true);
     await expect(window.locator('h1')).toHaveText('/login');
     await expect(page.locator('.web-panel')).toHaveCount(0);
 
