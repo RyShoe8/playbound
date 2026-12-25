@@ -87,5 +87,9 @@
   {
     "hostname": "playeaw.com",
     "pathname": "/icons/share.jpg"
+  },
+  {
+    "hostname": "cf.fsnebula.org",
+    "pathname": "/storage/**"
   }
 ]

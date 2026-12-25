@@ -51,6 +51,19 @@ const AS_READ = {
 };
 
 describe("launcherInstallSchema accepts what the API returns", () => {
+  it("keeps launch arguments and add-ons through an admin save", () => {
+    const fields = {
+      launchArgs: ["-mod", "Pack-1.0,Extra-2.0"],
+      addons: [{ id: "pack", name: "Pack", url: "https://example.org/pack.7z", fileName: "pack.7z",
+        sha256: "a".repeat(64), required: true, extract: true, reuse: true, dest: "Pack-1.0" }],
+    };
+    const payload = toPayloadLauncherInstall(launcherInstallSchema.parse({ ...AS_READ, ...fields }) as never);
+    expect(payload).toMatchObject(fields);
+    expect(launcherInstallSchema.parse(payload)).toMatchObject(fields);
+    // Absent stays absent, so seed values still fill in.
+    expect(toPayloadLauncherInstall(launcherInstallSchema.parse({ ...AS_READ, launchArgs: [], addons: null }) as never))
+      .toMatchObject({ launchArgs: undefined, addons: undefined });
+  });
   it("preserves native ARM64 downloads through a catalog edit round trip", () => {
     const fields = { fileNameMac: "client.dmg", fileNameLinux: "client.tar.gz", urlWinArm64: "https://example.org/win-arm64.zip", urlLinuxArm64: "https://example.org/linux-arm64.tar.gz" };
     const parsed = launcherInstallSchema.parse({ ...AS_READ, ...fields });

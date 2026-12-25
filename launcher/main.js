@@ -6397,10 +6397,10 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
     return {status:"installed",...installed,editionSlug:editionExtra.editionSlug};
   }
   if (entry.kind === "locate-then-zip") {
-    return installLocateThenZip(slug, entry, editionExtra);
+    return installLocateThenZip(slug, entry, editionExtra, selectedAddons);
   }
   if (entry.kind === "locate-then-nsis") {
-    return installLocateThenZip(slug, entry, editionExtra);
+    return installLocateThenZip(slug, entry, editionExtra, selectedAddons);
   }
 
   let gameDir =
@@ -7004,6 +7004,7 @@ async function applyOwnedCopySetup(slug, entry, gameDir, exe) {
 }
 
 async function processAddons(entry, gameDir, selectedAddons) {
+  const addonReuse = require("./services/addonReuse");
   for (const addon of require("./services/installAddons").selectedAddons(entry, selectedAddons)) {
     sendProgress({ phase: "downloading", addon: addon.name });
     // `dest` places a file in a subfolder (mod loaders expect exact layouts);
@@ -7013,14 +7014,30 @@ async function processAddons(entry, gameDir, selectedAddons) {
       throw new Error(`Addon "${addon.name || addon.id}" has an unsafe destination path`);
     }
     await fsp.mkdir(targetDir, { recursive: true });
+    if (await addonReuse.reuseAddon(addon, gameDir, targetDir, installedGameDirs())) continue;
     const dest = path.join(targetDir, addon.fileName);
     await downloadTo(addon.url, dest);
     if (addon.sha256) await verifyChecksumSha256(dest, addon.sha256);
-    if (addon.extract) {
+    if (addonReuse.canReuse(addon)) {
+      await addonReuse.extractReusable(addon, dest, gameDir, targetDir, extractArchive);
+      await fsp.rm(dest, { force: true });
+    } else if (addon.extract) {
       await extractArchive(dest, targetDir);
       await fsp.rm(dest, { force: true });
     }
   }
+}
+
+/** Every folder a game or edition is installed in, for add-ons shared between them. */
+function installedGameDirs() {
+  const dirs = new Set();
+  for (const record of Object.values(loadState())) {
+    if (!record || typeof record !== "object") continue;
+    for (const dir of [record.dir, ...listEditionEntries(record).map((edition) => edition.dir)]) {
+      if (typeof dir === "string" && dir) dirs.add(dir);
+    }
+  }
+  return [...dirs];
 }
 
 /**
@@ -7697,7 +7714,7 @@ async function installLocatedNsis(slug, entry, editionExtra, sourceDir) {
   }
 }
 
-async function installLocateThenZip(slug, entry, editionExtra) {
+async function installLocateThenZip(slug, entry, editionExtra, selectedAddons) {
   const gameDir =
     editionExtra.editionSlug && editionExtra.editionSlug !== DEFAULT_EDITION_SLUG
       ? editionInstallDir(slug, editionExtra.editionSlug)
@@ -7780,17 +7797,10 @@ async function installLocateThenZip(slug, entry, editionExtra) {
     });
     if (result.canceled || !result.filePaths?.[0]) {
       if (slug === "arma-cold-war-assault-remastered") return { status: "cancelled", note: "Select your installed GOG or Steam Remastered folder when you are ready." };
-      const wiki =
-        entry?.editionLinks?.wiki ||
-        entry?.note ||
-        "https://www.project1999.com/";
-      try {
-        await safeOpenExternal(
-          typeof wiki === "string" && wiki.startsWith("http") ? wiki : "https://wiki.project1999.com/"
-        );
-      } catch {
-        /* ignore */
-      }
+      const wiki = [entry?.editionLinks?.wiki, entry?.note].find(
+        (link) => typeof link === "string" && link.startsWith("http")
+      ) || (/eqgame/i.test(baseExeHint) ? "https://wiki.project1999.com/" : null);
+      if (wiki) await safeOpenExternal(wiki).catch(() => {});
       return {
         status: "cancelled",
         note: `Select the legal base-game folder containing ${baseExeHint}, then try Install again.`,
@@ -7877,6 +7887,21 @@ async function installLocateThenZip(slug, entry, editionExtra) {
     void telemetry.editionInstalled(editionInfoFor(slug, { version, ...editionExtra }));
     return { status: "installed", version, dir: gameDir, editionSlug: editionExtra.editionSlug };
   }
+  // Add-ons can be many large downloads. Finish them all in their own folder,
+  // so a dropped connection leaves an existing install as it was.
+  const addonsDir = `${gameDir}.playbound-addons`;
+  const hasAddons = require("./services/installAddons").selectedAddons(entry, selectedAddons).length > 0;
+  if (hasAddons) {
+    await fsp.rm(addonsDir, { recursive: true, force: true });
+    try {
+      await fsp.mkdir(addonsDir, { recursive: true });
+      await processAddons(entry, addonsDir, selectedAddons);
+    } catch (err) {
+      await fsp.rm(addonsDir, { recursive: true, force: true }).catch(() => {});
+      await removeFileWithRetries(downloadPath).catch(() => {});
+      throw err;
+    }
+  }
   sendProgress({ phase: "extracting" });
   await fsp.rm(gameDir, { recursive: true, force: true });
   await fsp.mkdir(path.dirname(gameDir), { recursive: true });
@@ -7891,7 +7916,9 @@ async function installLocateThenZip(slug, entry, editionExtra) {
       await fsp.cp(source, target, { recursive: true });
     }
   } else {
-    await fsp.cp(sourceDir, gameDir, { recursive: true });
+    // The source can be another edition's copy. Its add-ons are not the base game.
+    const isBaseFile = require("./services/addonReuse").baseFileFilter(sourceDir);
+    await fsp.cp(sourceDir, gameDir, { recursive: true, filter: isBaseFile });
   }
   // Merge overlay into the copied base game tree (do not delete gameDir).
   // Some overlays are game mods rather than root-level engine files. RimWorld
@@ -7902,6 +7929,7 @@ async function installLocateThenZip(slug, entry, editionExtra) {
   await fsp.mkdir(overlayDest, { recursive: true });
   await extractArchive(downloadPath, overlayDest);
   await removeFileWithRetries(downloadPath);
+  if (hasAddons) await require("./services/addonReuse").mergeInto(addonsDir, gameDir);
 
   // If the base game was copied flat into gameDir, but the overlay archive had
   // a GAME/ subfolder (e.g. Expanding Fronts), merge gameDir/GAME into gameDir.

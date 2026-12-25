@@ -733,6 +733,7 @@ function catalogEntryFromEdition(edition, baseEntry) {
     registerDownloadHostFromUrl(cfg.urlLinuxArm64);
     registerDownloadHostFromUrl(cfg.urlLinux);
     registerDownloadHostFromUrl(cfg.overlayUrl);
+    for (const addon of Array.isArray(cfg.addons) ? cfg.addons : []) registerDownloadHostFromUrl(addon?.url);
     // Mod-loader payloads are downloaded later (at install and again as a
     // launch-time repair), long after the catalog fetch that would normally
     // authorize their hosts, so register them up front.
@@ -791,6 +792,7 @@ function catalogEntryFromEdition(edition, baseEntry) {
       baseCopySubdirs: Array.isArray(cfg.baseCopySubdirs) ? cfg.baseCopySubdirs : undefined,
       overlayBrowseUrl: cfg.overlayBrowseUrl || undefined,
       checksumMd5: cfg.checksumMd5 || cfg.md5 || undefined,
+      addons: Array.isArray(cfg.addons) ? cfg.addons : undefined,
       modLoader: cfg.modLoader || undefined,
       fixes: cfg.fixes && typeof cfg.fixes === "object" ? cfg.fixes : undefined,
       art: Array.isArray(edition.art) ? edition.art : ["#312e81", "#a78bfa"],

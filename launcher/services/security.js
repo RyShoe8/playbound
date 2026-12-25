@@ -200,6 +200,7 @@ function createSecurity({ isPackaged, getApiBase }) {
         registerDownloadHostFromUrl(val.urlWinArm64);
         registerDownloadHostFromUrl(val.urlLinuxArm64);
         registerDownloadHostFromUrl(val.overlayUrl);
+        for (const addon of Array.isArray(val.addons) ? val.addons : []) registerDownloadHostFromUrl(addon?.url);
       }
     }
   }

@@ -25,6 +25,16 @@ const edition = z.strictObject({
   installConfig: z.strictObject({ playbound_installer: z.record(z.string(), z.unknown()) }),
   firstPlaySteps: z.array(z.strictObject({ platform: z.literal("all"), text: z.string() })),
   version: z.string(), license: z.string(), verificationNote: z.string(),
+  // Editorial fields. editionPayloadSchema checks their contents.
+  longDescription: z.string().optional(), whyWePickedIt: z.string().optional(),
+  bestFor: z.array(z.string()).optional(), notFor: z.array(z.string()).optional(),
+  faq: z.array(z.unknown()).optional(), features: z.array(z.string()).optional(),
+  tags: z.array(z.string()).optional(), aliases: z.array(z.string()).optional(),
+  languages: z.array(z.string()).optional(), branding: z.record(z.string(), z.unknown()).optional(),
+  developerSlug: z.string().optional(), developerName: z.string().optional(),
+  credits: z.array(z.unknown()).optional(), releaseYear: z.number().optional(),
+  requirements: z.record(z.string(), z.unknown()).optional(),
+  hardwareRequirements: z.record(z.string(), z.unknown()).optional(), sortOrder: z.number().optional(),
 });
 const manifest = z.strictObject({
   id: z.string().regex(/^[a-z0-9][a-z0-9-]{5,79}$/),
@@ -71,6 +81,7 @@ export function parseAdditions(raw: unknown) {
     for (const [field, value] of Object.entries(recipe)) {
       if ((field.startsWith("url") || field === "overlayUrl") && value) urlKey(String(value));
     }
+    for (const addon of Array.isArray(recipe.addons) ? recipe.addons : []) urlKey(String(addon?.url));
     if (op.insert.isStandalone
       ? recipe.kind !== "direct-zip" || recipe.requiresBaseDir || !recipe.url
       : recipe.kind !== "locate-then-zip" || recipe.requiresBaseDir !== true || !recipe.overlayUrl) {

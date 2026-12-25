@@ -167,6 +167,29 @@ const optionalPositiveInt = z
   .optional()
   .transform((v): number | undefined => v || undefined);
 
+/** Files installed beside the main download. Shared with edition recipes. */
+export const installAddonsSchema = z
+  .array(
+    z.object({
+      id: z.string().trim().min(1).max(120),
+      name: z.string().trim().min(1).max(200),
+      description: z.string().trim().max(500).optional(),
+      url: z.string().trim().max(500).regex(/^https?:\/\/\S+$/, "Add-ons need a full URL"),
+      fileName: z.string().trim().min(1).max(200),
+      required: z.boolean().optional(),
+      platforms: z.array(z.enum(["win32", "darwin", "linux"])).min(1).optional(),
+      architectures: z.array(z.enum(["x64", "arm64", "ia32"])).min(1).optional(),
+      sha256: z.string().regex(/^[a-f0-9]{64}$/i, "Must be a SHA-256").optional(),
+      extract: z.boolean().optional(),
+      dest: z.string().trim().max(200).optional(),
+      reuse: z.boolean().optional(),
+    })
+  )
+  .max(100);
+
+/** A FreeSpace Open mod list alone can pass 40 words, so this is generous. */
+export const launchArgsSchema = z.array(z.string().trim().max(1000)).max(60);
+
 export const launcherInstallSchema = z
   .object({
     enabled: z.boolean().default(true),
@@ -211,6 +234,8 @@ export const launcherInstallSchema = z
     registryTitles: z.array(z.string().trim().min(1).max(120)).max(10).default([]),
     installRoot: optionalTrimmed,
     connectArgs: z.array(z.string().trim().min(1).max(200)).max(20).default([]),
+    launchArgs: launchArgsSchema.nullish().transform((v) => (v?.length ? v : undefined)),
+    addons: installAddonsSchema.nullish().transform((v) => (v?.length ? v : undefined)),
     note: optionalTrimmed,
     detectedVersion: optionalTrimmed,
     versionCheckStatus: optionalTrimmed,
@@ -870,6 +895,8 @@ export function toPayloadLauncherInstall(
     registryTitles: li.registryTitles ?? [],
     installRoot: li.installRoot ?? null,
     connectArgs: li.connectArgs ?? [],
+    launchArgs: li.launchArgs?.length ? li.launchArgs : undefined,
+    addons: li.addons?.length ? li.addons : undefined,
     note: li.note ?? null,
     detectedVersion: li.detectedVersion ?? null,
     versionCheckStatus: li.versionCheckStatus ?? null,
