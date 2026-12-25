@@ -385,18 +385,13 @@ class RuntimeBoundaries(unittest.TestCase):
         self.assertGreater(index,command.index('/game-data'))
         self.assertEqual(command[-4:],['--','/usr/bin/python3','-I','/unturned-bootstrap.py'])
 
-    def test_source_rooms_get_the_steam_library_they_load(self):
-        for game,port,library,destination in (
-            ('fistful-of-frags',27650,'linux64/steamclient.so','sdk64'),
-            ('no-more-room-in-hell',27660,'bin/steamclient.so','sdk32'),
-        ):
-            with self.subTest(game=game):
-                module.select_game(game)
-                with patch.object(module,'config_bytes'):
-                    command=module.command(Path('/fixture/data'),7,port,2048,None,{'name':'Fixture','maxPlayers':8},asset_directory=9)
-                index=command.index('/server/.steam/'+destination+'/steamclient.so')
-                self.assertEqual(command[index-2:index],['--ro-bind','/proc/self/fd/9/'+library])
-                self.assertGreater(index,command.index('/server'))
+    def test_fistful_of_frags_gets_the_steam_library_it_loads(self):
+        module.select_game('fistful-of-frags')
+        with patch.object(module,'config_bytes'):
+            command=module.command(Path('/fixture/data'),7,27650,2048,None,{'name':'Fixture','maxPlayers':8},asset_directory=9)
+        index=command.index('/server/.steam/sdk64/steamclient.so')
+        self.assertEqual(command[index-2:index],['--ro-bind','/proc/self/fd/9/linux64/steamclient.so'])
+        self.assertGreater(index,command.index('/server'))
 
     def test_unturned_stops_gracefully_from_an_existing_binding(self):
         contract=type('Contract',(),{'arguments':staticmethod(lambda:['/game-data/Unturned_Headless.x86_64'])})

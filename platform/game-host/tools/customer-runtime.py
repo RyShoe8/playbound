@@ -659,7 +659,7 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
             # Wine resolves through /etc/alternatives; Xvfb needs the font config.
             *(['--ro-bind','/usr/local/libexec/playbound-customer-goldeneye','/goldeneye-bootstrap.py','--ro-bind','/etc/alternatives','/etc/alternatives','--ro-bind','/etc/fonts','/etc/fonts','--ro-bind','/etc/ld.so.cache','/etc/ld.so.cache',*trusted_module('pb_goldeneye','playbound-customer-goldeneye').mounts(asset_directory)] if GAME=='goldeneye-source' else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-deusex','/deusex-bootstrap.py','--ro-bind','/etc/alternatives','/etc/alternatives','--ro-bind','/etc/ld.so.cache','/etc/ld.so.cache',*trusted_module('pb_deusex','playbound-customer-deusex').mounts(asset_directory)] if GAME=='deus-ex-goty-edition' else []),
-            *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/bin/steamclient.so','/server/.steam/sdk32/steamclient.so'] if GAME in ('open-fortress','no-more-room-in-hell') else []),
+            *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/bin/steamclient.so','/server/.steam/sdk32/steamclient.so'] if GAME=='open-fortress' else []),
             *[part for filename in ['/etc/protocols','/etc/services','/etc/hosts','/etc/resolv.conf','/etc/ssl/certs'] if Path(filename).exists() for part in ['--ro-bind',filename,filename]],
             *(['--ro-bind','/etc/java-21-openjdk','/etc/java-21-openjdk'] if GAME == 'mindustry' else []),
             *(['--ro-bind-data', str(dns_fd), '/etc/resolv.conf'] if dns_fd is not None else []),

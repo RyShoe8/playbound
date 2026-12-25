@@ -80,8 +80,8 @@ PROFILES = {
     'goldeneye-source': (1, 1024 ** 3, 256),
     'deus-ex-goty-edition': (1, 1024 ** 3, 256),
     'battlefield-1942-anthology': (1, 1024 ** 3, 128),
-    # Washington alone peaks at just over 1 GB.
-    'unturned': (1, 2 * 1024 ** 3, 128),
+    # An empty Germany server already peaks at 1.6 GB.
+    'unturned': (1, 3 * 1024 ** 3, 128),
     'trackmania': (1, 1024 ** 3, 128),
     'team-fortress-2': (1, 1024 ** 3, 128),
     'counter-strike-2': (2, 3*1024 ** 3, 128),
