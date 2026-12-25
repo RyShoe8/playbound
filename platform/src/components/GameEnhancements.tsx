@@ -58,8 +58,8 @@ export const gamePresentation = cache(async (game: Game, editions: Edition[]) =>
     editions,
     controlProfiles: coverage[game.slug] ?? null,
   });
-  const items = supportsMultiplayer(game)
-    ? playTogetherItems(game.slug, codeRegistries, { maxPlayers: game.maxPlayers }) : [];
+  const items = game.partyLaunchable || supportsMultiplayer(game)
+    ? playTogetherItems(game.slug, codeRegistries, { maxPlayers: game.maxPlayers, partyLaunchable: game.partyLaunchable }) : [];
   return combinePlayDetails(items, enhancements, game.maxPlayers);
 });
 

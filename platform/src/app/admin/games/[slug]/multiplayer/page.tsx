@@ -6,8 +6,10 @@ import CatalogGame from "@/lib/models/CatalogGame";
 import { parseCatalogIntegrations } from "@/lib/integrations/catalogConfig";
 import { refreshCatalogIntegrations } from "@/lib/integrations/overlayLoader";
 import { getMultiplayerAdapter } from "@/lib/multiplayer/adapters";
-import { isPartyAdapterSlug } from "@/lib/multiplayer/partyAdapterSlugs";
-import { canUseCouch, canSelfHost, hostModesFor } from "@/lib/multiplayer/hostModes";
+import { catalogParty } from "@/lib/multiplayer/catalogParty";
+import { toGame } from "@/lib/catalog";
+import { listEditionsForGame } from "@/lib/editions";
+import { canUseCouch, canSelfHost } from "@/lib/multiplayer/hostModes";
 import { getPartyHostableGame } from "@/lib/gameHost/catalog";
 import { isPendingDedicatedGame } from "@/lib/dedicatedHosting/pendingGames";
 import { supportsSavedWorlds } from "@/lib/savedWorldGames";
@@ -24,15 +26,17 @@ export default async function AdminGameMultiplayerPage({ params }: { params: Pro
   const { slug } = await params;
   await dbConnect();
   await refreshCatalogIntegrations();
-  const doc = await CatalogGame.findOne({ slug }, { slug: 1, title: 1, integrations: 1 }).lean<{ slug: string; title: string; integrations?: unknown }>();
+  const doc = await CatalogGame.findOne({ slug }).lean();
   if (!doc) notFound();
+  const game = toGame(doc as Record<string, unknown>);
+  const party = catalogParty(game, await listEditionsForGame(game, { includeInactive: false }));
 
   const adapter = getMultiplayerAdapter(slug);
   const hosted = getPartyHostableGame(slug);
   const effective: Array<[string, string]> = [
     ["Adapter", `${adapter.adapterType} (${adapter.tier})`],
-    ["Start Party", isPartyAdapterSlug(slug) ? "Yes" : "No"],
-    ["Host modes", hostModesFor(slug).join(", ") || "None"],
+    ["Start Party", (party.launchable ? "Yes · " : "No · ") + party.detail],
+    ["Configured host modes", party.modes.join(", ") || "None"],
     ["Client can host", canSelfHost(slug) ? "Yes" : "No"],
     ["Couch streaming", canUseCouch(slug) ? "Yes" : "No"],
     ["LAN over Connect", adapter.adapterType === "virtual-lan" ? "Yes" : "No"],

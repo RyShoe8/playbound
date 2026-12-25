@@ -2,7 +2,8 @@ import { Metadata } from "next";
 import { WorkspaceSections } from "@/components/shell/WorkspaceSections";
 import { FriendsView } from "@/components/friends/FriendsView";
 import { listGames } from "@/lib/catalog";
-import { listEditionsForGames } from "@/lib/editions";
+import { partyEditionsForGames } from "@/lib/multiplayer/partyEditions.server";
+import { catalogParty } from "@/lib/multiplayer/catalogParty";
 import { viewerCanSeeTesting } from "@/lib/requestIncludesTesting";
 import { GENRES } from "@/lib/gamePayload";
 import { privateMetadata } from "@/lib/seo";
@@ -30,13 +31,14 @@ export default async function FriendsPage() {
    * and unindexed, so no cached copy can leak a testing entry to the public.
    */
   const games = await listGames({ includeTesting: await viewerCanSeeTesting() });
-  const editions = await listEditionsForGames(games, { includeInactive: false });
+  const editions = await partyEditionsForGames(games);
   return (
     <div className="w-full space-y-4 px-4 py-8 sm:px-6 lg:px-8">
       <div className="phone-hide"><WorkspaceSections area="play" active="friends" /></div>
       <FriendsView
         games={games.map((g) => ({
           slug: g.slug,
+          partyLaunchable: catalogParty(g, editions.get(g.slug)).launchable,
           editions: editions.get(g.slug) || [],
           title: g.title,
           coverImage:g.coverImage,
@@ -48,16 +50,7 @@ export default async function FriendsPage() {
           launcherInstall: g.launcherInstall,
           status: g.status,
           maxPlayers: g.slug === "stalker-anomaly" ? 5 : g.maxPlayers ?? null,
-          /*
-           * Carried so the party picker can drop singleplayer games. Passed
-           * rather than precomputed here because this same list also feeds
-           * AddFriends, which wants the whole catalog.
-           *
-           * Both fields matter: supportsMultiplayer reads tags as well as
-           * features (hotseat/LAN/split-screen never appear in features), and
-           * dropping tags here was why the web party picker offered fewer
-           * games than the launcher's, which gets both from the same catalog.
-           */
+          // Keep discovery metadata for Add Friends. The picker reads partyLaunchable.
           features: g.features,
           tags: g.tags,
           genres: g.genres,

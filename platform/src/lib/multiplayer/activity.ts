@@ -2,7 +2,7 @@ import { unstable_cache, revalidateTag } from "next/cache";
 import dbConnect from "@/lib/db";
 import Party from "@/lib/models/Party";
 import { listGames } from "@/lib/catalog";
-import { listEditionsForGames } from "@/lib/editions";
+import { partyEditionsForGames } from "@/lib/multiplayer/partyEditions.server";
 import { listDiscoverableGames } from "@/lib/access/discover";
 import { gameRequiresPurchase } from "@/lib/access/resolver";
 import { getLookingToPartyCounts } from "@/lib/playTogether/lookingToParty";
@@ -10,7 +10,7 @@ import { countActivePlatformPlayersByGame } from "@/lib/liveActivity";
 import { getPlayerCountForGame } from "@/lib/servers/registry";
 import { listAllJoinableCommunityServers } from "@/lib/communityHosting/discovery";
 import type { GameServer } from "@/lib/servers/types";
-import { supportsMultiplayer, supportsLauncherParty } from "@/lib/multiplayer/support";
+import { catalogParty } from "./catalogParty";
 import { OPEN_PARTY_STATUSES } from "@/lib/playTogether/party/serialize";
 import { PARTY_MAX_SIZE } from "@/lib/playTogether/types";
 
@@ -124,9 +124,12 @@ async function computeMultiplayerActivitySnapshot(): Promise<MultiplayerActivity
 
   // Filter to multiplayer games
   const discoverableSlugs = new Set(discoverable.map((g) => g.slug));
-  const editionsByGame = await listEditionsForGames(allGames, { includeInactive: false });
-  const multiplayerGames = allGames.map(g => ({ ...g, editions: editionsByGame.get(g.slug) || [] })).filter(
-    (g) => supportsMultiplayer(g) && (discoverableSlugs.size === 0 || discoverableSlugs.has(g.slug))
+  const editionsByGame = await partyEditionsForGames(allGames);
+  const multiplayerGames = allGames.map(g => {
+    const editions = editionsByGame.get(g.slug) || [];
+    return { ...g, editions, party: catalogParty(g, editions) };
+  }).filter(
+    (g) => g.party.multiplayer && (discoverableSlugs.size === 0 || discoverableSlugs.has(g.slug))
   );
 
   // Load stats for multiplayer games
@@ -203,7 +206,7 @@ async function computeMultiplayerActivitySnapshot(): Promise<MultiplayerActivity
       platformPlayerCount: stats.platformPlayers || 0,
       isMmo,
       supportsDirectJoin: game.slug === "rimworld" ? game.editions.some(e => e.slug === "rimworld-together") : game.slug !== "firestorm" && game.launchMethods.includes("server"),
-      supportsParty: supportsLauncherParty(game),
+      supportsParty: game.party.launchable,
       score,
       updatedAt: new Date().toISOString(),
     };

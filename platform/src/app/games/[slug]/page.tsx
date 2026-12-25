@@ -1,3 +1,4 @@
+import { withPartyEligibility } from "@/lib/multiplayer/catalogParty";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { GameEditorial } from "@/components/catalog/GameEditorial";
 import { OverviewDescription } from "@/components/catalog/OverviewDescription";
@@ -195,8 +196,8 @@ async function GamePageFrame({
   // One session read for testing-catalog access + signed-in UI.
   const session = await gamePageSession();
   const includeTesting = canAccessTesting(session?.user);
-  const game = await getGame(slug, { includeTesting });
-  if (!game) {
+  const parentGame = await getGame(slug, { includeTesting });
+  if (!parentGame) {
     // The game may have been renamed; send its old URL to the current one so
     // indexed links and shared pages keep working instead of 404ing.
     const canonical = await canonicalSlugFor(slug);
@@ -213,22 +214,23 @@ async function GamePageFrame({
   // Trailers and screenshots for the hero reel — ordered
   // videos-first. Empty for a game with no media, which is
   // what keeps the generated-art hero for those.
-  const heroMedia = heroMediaItems(game.videos, game.screenshots);
+  const heroMedia = heroMediaItems(parentGame.videos, parentGame.screenshots);
 
   // Critical path only: developer + editions for hero chooser and static schema.
-  const editionList = listPublicEditionsForGame(game);
+  const editionList = listPublicEditionsForGame(parentGame);
   const [developer, editions, gameMods, gameOffers, answers] = await Promise.all([
-    getDeveloper(game.developerSlug),
+    getDeveloper(parentGame.developerSlug),
     editionList,
     // Awaited here so the Mods tab can be hidden when a game has none. The tab
     // filter below used to call modsForGame() without awaiting and read .length
     // off the Promise, which is undefined — so the comparison never matched and
     // the tab showed on every game regardless. listMods is cached per request,
     // so ModsTab re-reading this costs nothing.
-    modsForGame(game.slug, { includeTesting }),
-    offersForGame(game.slug),
-    editionList.then(editions => answersFor({ game, editions })),
+    modsForGame(parentGame.slug, { includeTesting }),
+    offersForGame(parentGame.slug),
+    editionList.then(editions => answersFor({ game: parentGame, editions })),
   ]);
+  const game = withPartyEligibility(parentGame, editions);
   const choosable = hasChoosableEditions(editions);
   const hasBase = editions.some(e=>e.virtual || e.slug==="official" || (e.type==="official" && e.slug==="default"));
   const lastModified = latestModified(gamePageModified(game, editions, gameMods), answers.map(item => item.published));

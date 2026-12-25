@@ -33,6 +33,7 @@ it("links from Connect and the site footer", () => {
 it.each([false, true])("links once from the launcher with Pulse coverage %s", async (covered) => {
   vi.mocked(catalogFeatures).mockResolvedValueOnce({
     installable: [],
+    gamesWithParty: [],
     installableCount: 0,
     editionsByGame: new Map(),
     enhancements: covered ? [{

@@ -113,6 +113,7 @@ const mobileOsSnapshot = () => parseMobileOs(navigator.userAgent);
 const serverMobileOs = () => "other" as const;
 
 export type LibraryEditionItem = {
+  publicActive?: boolean;
   slug: string;
   name: string;
   /** The edition's page. Falls back to the game page when absent. */
@@ -795,7 +796,7 @@ function DesktopLibraryRow({
             <div className={cn("mt-1.5 space-y-1.5", !editionsOpen && "hidden")}>
               {editions.map((ed) => {
                 const isEdInstalled = installedEditionsSet.has(ed.slug);
-                const isEdParty = editionSupportsMultiplayer(ed, game);
+                const isEdParty = canParty && ed.publicActive && editionSupportsMultiplayer(ed, game);
                 return (
                   <div
                     key={ed.slug}

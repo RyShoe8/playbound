@@ -19,8 +19,8 @@ describe("launcher party catalog", () => {
       platforms: ["Windows"], launchMethods: ["install"], art: { from: "#000", to: "#111" },
       launcherInstall: { enabled: true, kind: "external", url: "https://www.gog.com/en/game/resident_evil" } }];
     fixture.editions.set("resident-evil", [
-      { slug: "shattered", name: "SHATTERED", visibility: "public", features: ["Multiplayer"] },
-      { slug: "bio-crisis", name: "Bio-Crisis", visibility: "public", features: ["Singleplayer"] },
+      { slug: "shattered", name: "SHATTERED", visibility: "public", status: "active", features: ["Multiplayer"] },
+      { slug: "bio-crisis", name: "Bio-Crisis", visibility: "public", status: "active", features: ["Singleplayer"] },
     ]);
     const catalog = await (await GET(new Request("https://playbound.club/api/launcher/catalog"))).json();
     expect(catalog.games[0]).toMatchObject({ partyLaunchable: true, isMultiplayer: true, hasServerBrowser: false });

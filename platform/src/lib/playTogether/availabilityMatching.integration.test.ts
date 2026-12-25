@@ -15,7 +15,9 @@ import { matchAvailablePlayers } from "./availabilityMatching";
 
 vi.mock("@/lib/db", () => ({ default: async () => {} }));
 vi.mock("@/lib/realtime/partyVersion", () => ({ bumpPartyVersion: vi.fn() }));
-vi.mock("@/lib/catalog", () => ({ getGame: async () => ({ slug: "openra", title: "OpenRA" }), listGames: async () => [{ slug: "openra", title: "OpenRA", genres: ["Strategy"], features: ["Multiplayer"], launchMethods: ["install"] }] }));
+vi.mock("@/lib/multiplayer/partyEditions.server", () => ({ partyEditionsForGames: async () => new Map() }));
+const party = vi.hoisted(() => ({ enabled: true }));
+vi.mock("@/lib/catalog", () => ({ getGame: async () => ({ slug: "openra", title: "OpenRA" }), listGames: async () => [{ slug: "openra", title: "OpenRA", genres: ["Strategy"], platforms: ["Windows"], launcherInstall: { kind: "direct-zip", enabled: true }, integrations: { party }, features: ["Multiplayer"], launchMethods: ["install"] }] }));
 vi.mock("./party", () => ({ createParty: async (options: { userId: string; importedSlug?:string; gameSlug: string; editionSlug?: string; availabilityMatch: unknown }) => {
   const doc = await Party.create({ leaderId: options.userId, members: [{ userId: options.userId, role: "leader" }],
     gameSlug: options.gameSlug, importedSlug:options.importedSlug, editionSlug: options.editionSlug, visibility: "public", status: "forming", availabilityMatch: options.availabilityMatch });
@@ -37,6 +39,16 @@ beforeEach(async () => {
   await PlayAvailability.create(ids.map(userId => ({ userId, timezone: "UTC", publishLooking: true,
     preferences: defaultPlayPreferences, window: { startsAt: new Date(Date.now() - 60000), endsAt: new Date(Date.now() + 3600000) } })));
   await LibraryEntry.create(ids.map(userId => ({ userId, gameSlug: "openra", installed: true, editionSlug: "ra" })));
+});
+
+it("does not create matches for a disabled party game even when both players installed it", async () => {
+  party.enabled = false;
+  try {
+    expect((await matchAvailablePlayers()).partiesCreated).toBe(0);
+    expect(await Party.countDocuments()).toBe(0);
+  } finally {
+    party.enabled = true;
+  }
 });
 
 it("matches unrelated available players, sends both the same party link, and never duplicates on retries", async () => {

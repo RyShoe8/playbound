@@ -1,3 +1,4 @@
+import { isPublicPartyEdition, withPartyEligibility } from "@/lib/multiplayer/catalogParty";
 import {membership} from "@/lib/multiPass/store";
 import {exclusiveLibrary} from "@/lib/multiPass/access";
 import { isBaseEditionSlug } from "@/lib/playTogether/editionMatch";
@@ -210,6 +211,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   );
 
   const editionsByGame: Record<string, {
+    publicActive: boolean;
     slug: string;
     name: string;
     href?: string;
@@ -226,6 +228,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
     const publicOnly = all.filter(edition => edition.visibility === "public");
     const editions = publicOnly.length ? publicOnly : all.slice(0, 1);
     editionsByGame[game.slug] = editions.map(e => ({
+      publicActive: isPublicPartyEdition(e),
       slug: e.slug,
       name: e.name,
       // The edition's own page, or the game page for a generated edition.
@@ -340,7 +343,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
    * A→Z by title. Only the Add Game picker was sorted before.
    */
   const localSlugs = new Set(entries.filter(entry => entry.installed).map(entry => entry.gameSlug));
-  const libraryGames = [...games].sort((a, b) => a.title.localeCompare(b.title));
+  const libraryGames = games.map(game => withPartyEligibility(game, editionGroups.get(game.slug))).sort((a, b) => a.title.localeCompare(b.title));
   const libraryOrphans = [...orphanEntries.filter(entry => !imported.has(entry.gameSlug)), ...importsWithArt, ...storeOrphans].sort((a, b) =>
     String(a.gameSlug).localeCompare(String(b.gameSlug))
   );

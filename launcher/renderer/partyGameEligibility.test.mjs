@@ -32,7 +32,9 @@ test("a website-only external game cannot be selected for a launcher party", () 
 });
 
 test("the site-provided party flag is authoritative", () => {
+  assert.equal(catalogGameSupportsOnlineParty({ partyLaunchable: false, isMultiplayer: true, features: ["Multiplayer"] }), false);
   assert.equal(catalogGameSupportsParty({ partyLaunchable: true, kind: "external" }), true);
+  assert.equal(catalogGameSupportsOnlineParty({ partyLaunchable: true, features: [] }), true);
   assert.equal(catalogGameSupportsParty({ partyLaunchable: false, isMultiplayer: true, kind: "direct-zip" }), false);
 });
 

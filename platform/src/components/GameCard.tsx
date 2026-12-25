@@ -299,7 +299,7 @@ export function GameCard({
 }) {
   const count = playingNow ?? 0;
   const partySlug = game.parentGameSlug || game.slug;
-  const canParty = game.editionSlug ? game.editionParty : supportsOnlineMultiplayer(game);
+  const canParty = game.editionSlug ? game.partyLaunchable !== false && game.editionParty : game.partyLaunchable ?? supportsOnlineMultiplayer(game);
   const partyQuery = new URLSearchParams({ game: partySlug });
   if (game.editionSlug) partyQuery.set("edition", game.editionSlug);
   const isBaseGameReq = isBaseGameRequirement(game.access);

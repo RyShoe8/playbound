@@ -18,13 +18,14 @@ export type DiscoverListingGame = Pick<Game,
   | "launchMethods" | "art" | "coverImage" | "browserPlayable"
   | "steamDeck" | "platforms" | "hardwareRequirements" | "access"
   | "status" | "website" | "multiPassExclusive"
-  | "hasControllerSupport"
+  | "hasControllerSupport" | "partyLaunchable"
 > & { platformRequirements?: Game["systemRequirements"]; parentGameSlug?: string; parentGameTitle?: string; editionSlug?: string; editionParty?: boolean; standaloneParty?: boolean; multiplayer?: boolean; isMultiplayer?: boolean };
 
 export function toDiscoverListingGame(game: Game): DiscoverListingGame {
   const multiplayer = game as Game & { multiplayer?: boolean; isMultiplayer?: boolean };
   return {
     slug: game.slug,
+    partyLaunchable: game.partyLaunchable,
     title: game.title,
     genres: game.genres,
     tags: game.tags,

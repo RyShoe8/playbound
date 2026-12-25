@@ -6,9 +6,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { availableAt, commonAvailability, emptyAvailability, type Availability } from "@/lib/friends/availability";
 import { pageHref } from "@/lib/designPreview";
-import { supportsMultiplayer } from "@/lib/multiplayer/support";
+import { supportsLauncherParty } from "@/lib/multiplayer/support";
 
-type Game = { slug: string; title: string; features?: string[]; tags?: string[] };
+type Game = { partyLaunchable?: boolean; slug: string; title: string; features?: string[]; tags?: string[] };
 type Friend = { id: string; username: string; recentGames?: string[]; availability: Availability; sharedGames: { slug: string; title: string }[] };
 const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const field = "rounded-lg border border-border bg-background px-3 py-2 text-sm";
@@ -88,7 +88,7 @@ export function PlayAvailabilityPanel({ games = [], compact = false, onWindows, 
   }));
   const chosen = friends.filter(friend => selected.includes(friend.id));
   const overlap = useMemo(() => selected.length ? commonAvailability([availability, ...friends.filter(friend => selected.includes(friend.id)).map(friend => friend.availability)], now, duration) : [], [availability, friends, selected, now, duration]);
-  const multiplayer = games.filter(supportsMultiplayer).sort((a, b) => a.title.localeCompare(b.title));
+  const multiplayer = games.filter(supportsLauncherParty).sort((a, b) => a.title.localeCompare(b.title));
   const shared = multiplayer.filter(item => chosen.length && chosen.every(friend => friend.sharedGames.some(sharedGame => sharedGame.slug === item.slug)));
   const format = (time: string) => new Date(time).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: availability.timezone });
   async function createEvent(at: number) {

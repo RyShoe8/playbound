@@ -51,7 +51,7 @@ import { supportsOnlineMultiplayer } from "@/lib/multiplayer/support";
 
 /** Sits with the main actions on a computer. On phones it moves below them, beside the multiplayer details. */
 export async function GameHeroPartyButton({ game, phone }: { game: Game; phone?: boolean }) {
-  if (!supportsOnlineMultiplayer(game)) return null;
+  if (!(game.partyLaunchable ?? supportsOnlineMultiplayer(game))) return null;
   return (
     <PartyAccess game={game} tier={tierFor(await gameAccessTiers(),game.slug)}>
     <Link

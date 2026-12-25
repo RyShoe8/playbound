@@ -247,10 +247,22 @@ describe("computeGameIntegrations", () => {
     expect(report("s-t-a-l-k-e-r-call-of-pripyat").status).toBe("todo");
   });
 
-  it("flags a multiplayer game with no adapter as to do", () => {
+  it("separates launch together from missing adapter work", () => {
     const r = computeGameIntegrations({ game: game({ features: ["Multiplayer"] }), editions: [], modCount: 0 }, none);
     expect(r.systems.multiplayer.status).toBe("todo");
-    expect(r.systems.party.status).toBe("todo");
+    expect(r.systems.party.status).toBe("live");
+    expect(r.partyCheck?.state).toBe("together");
+    const missing = computeGameIntegrations({ game: game({ features: ["Multiplayer"], launcherInstall: undefined }), editions: [], modCount: 0 }, none);
+    expect(missing.systems.party.status).toBe("todo");
+  });
+
+  it("keeps a pipeline failure visible without changing actual party eligibility", () => {
+    const g = { ...game({ features: ["Multiplayer"] }), integrations: {
+      status: { party: { status: "failed" as const, detail: "Previous pipeline failed" } },
+    } };
+    const r = computeGameIntegrations({ game: g, editions: [], modCount: 0 }, none);
+    expect(r.systems.party).toMatchObject({ status: "live", detail: expect.stringContaining("Previous pipeline failed") });
+    expect(r.partyCheck?.launchable).toBe(true);
   });
 
   it("reads party, LAN, server and counter wiring from the registries", () => {

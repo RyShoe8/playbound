@@ -1,3 +1,4 @@
+import { catalogParty, isPublicPartyEdition } from "@/lib/multiplayer/catalogParty";
 import { editionServerCapacity } from "@/lib/gameHost/serverCapacity";
 import {privateRecipe} from "@/lib/multiPass/recipe";
 import { completionTimes } from "@/lib/completionTimes";
@@ -50,6 +51,7 @@ export async function GET(req: Request) {
     for (const game of games) {
       const editions = byGame.get(game.slug) || [];
       const baseSlugs = baseReleaseSlugs(editions);
+      const party = catalogParty(game, editions);
       for (const edition of editions) {
         if (edition.visibility !== "public" && !(includeTesting && edition.visibility === "hidden")) continue;
         if (!isLauncherInstallable(edition, handsOffToStores)) continue;
@@ -67,7 +69,7 @@ export async function GET(req: Request) {
           serverCapacity: editionServerCapacity(game.slug, edition.slug),
           completionTimes: completionTimes(game.slug, edition.virtual ? undefined : edition.slug),
           editionType: edition.type,
-          editionParty: editionSupportsPartyPlay(edition),
+          editionParty: party.launchable && isPublicPartyEdition(edition) && editionSupportsPartyPlay(edition),
           isDefault: edition.isDefault,
           virtual: edition.virtual,
           isStandalone: Boolean(edition.isStandalone),
