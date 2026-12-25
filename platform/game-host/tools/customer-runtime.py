@@ -612,8 +612,11 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
             '--unshare-user', '--unshare-pid', '--unshare-ipc', '--unshare-uts', '--unshare-cgroup', '--disable-userns', '--cap-drop', 'ALL', '--die-with-parent',
             # Never bind all of /usr. It holds every game's download-on-demand volume,
             # and bubblewrap would wait for any that is still downloading.
+            # Give the synthetic parent its own mount so it can be sealed after setup.
+            '--tmpfs', '/usr',
             *[arg for item in ('/usr/bin','/usr/lib','/usr/lib64','/usr/share',
                 *(() if GAME in ('arma-3','star-wars-jedi-knight-ii') or GAME in MANAGED_ROOMS else ('/usr/games',))) for arg in ('--ro-bind',item,item)],
+            '--remount-ro', '/usr',
             *(['--ro-bind','/usr/local/libexec/playbound-customer-renegade-x','/rx-start.py',
                '--ro-bind','/usr/local/libexec/playbound-customer-rx-assets','/rx-assets.py'] if GAME=='renegade-x' else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-firestorm','/firestorm-start.py'] if GAME=='firestorm' else []),

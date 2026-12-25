@@ -385,6 +385,9 @@ class RuntimeBoundaries(unittest.TestCase):
                 targets=[command[index+2] for index,part in enumerate(command) if part in ('--bind','--ro-bind')]
                 self.assertIn('/usr/games',targets)
                 self.assertFalse({'/usr','/usr/local','/usr/local/libexec'} & set(targets))
+                pairs = list(zip(command, command[1:]))
+                self.assertLess(pairs.index(('--tmpfs','/usr')), pairs.index(('--ro-bind','/usr/bin')))
+                self.assertLess(pairs.index(('--ro-bind','/usr/games')), pairs.index(('--remount-ro','/usr')))
 
     def test_unturned_gets_writable_copies_of_its_map_files(self):
         module.select_game('unturned')
