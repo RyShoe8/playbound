@@ -320,7 +320,7 @@ export function ConnectManager({ view = "game-servers", games = false, occupancy
         setTestStatus(json.message || json.result?.error || `Spawn test failed for ${gameSlug}`);
         setError(json.message || json.result?.error || `Spawn test failed for ${gameSlug}`);
       } else {
-        setTestStatus(`${gameSlug} spawn OK · ${json.samplesRecorded ? "idle CPU/RAM saved" : json.sampleWarning || "no usable CPU/RAM reading"}`);
+        setTestStatus(`${gameSlug} started · ${json.samplesRecorded ? "Startup CPU and memory recorded" : json.sampleWarning || "No new startup reading saved"}`);
       }
       await load(true);
     } catch (err) {
@@ -357,8 +357,8 @@ export function ConnectManager({ view = "game-servers", games = false, occupancy
       } else {
         const results = json.result?.results || {};
         const tested = Object.values(results).filter((r) => !r.skipped).length;
-        const passed = Object.values(results).filter((r) => r.ok).length;
-        setTestStatus(`Finished: ${passed}/${tested} passed · ${json.samplesRecorded || 0} idle CPU/RAM samples saved${json.sampleWarning ? " · sample save failed" : ""}`);
+        const passed = Object.values(results).filter((r) => r.ok && !r.skipped).length;
+        setTestStatus(`${passed}/${tested} passed · ${json.samplesRecorded || 0} startup readings saved${json.sampleWarning ? " · sample save failed" : ""}`);
       }
       await load(true);
     } catch (err) {

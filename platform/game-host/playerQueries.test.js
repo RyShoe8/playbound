@@ -21,7 +21,25 @@ test("openMERC info uses its own query port and requires matching game port and 
   for (const invalid of [reply.replace("30912", "30914"), reply.replace("numplayers\\0", "numplayers\\9"), reply.replace("maxplayers\\8", "maxplayers\\33"), reply.replace("\\final\\", "\\wrong\\")]) {
     assert.equal(parseOpenMercInfo(Buffer.from(invalid), 30912), null);
   }
-  assert.equal(await queryRoomOccupancy({ gameSlug: "soldier-of-fortune-platinum-edition", editionSlug: "official", port: 30912 }), null);
+  assert.equal(await queryRoomOccupancy({ gameSlug: "soldier-of-fortune-platinum-edition", editionSlug: "unknown", port: 30912 }), null);
+});
+
+test("Platinum and openMERC read live counts from their own GameSpy listener", async (t) => {
+  const server = dgram.createSocket("udp4");
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.bind(0, "127.0.0.1", resolve);
+  });
+  t.after(() => server.close());
+  const port = server.address().port - 1;
+  server.on("message", (packet, peer) => {
+    if (packet.toString() !== "\\info\\") return;
+    server.send("\\hostname\\fixture\\hostport\\" + port + "\\numplayers\\2\\maxplayers\\12\\final\\\\queryid\\2.1", peer.port, peer.address);
+  });
+  for (const editionSlug of [undefined, "base", "official", "openmerc"]) {
+    const result = await queryRoomOccupancy({ gameSlug: "soldier-of-fortune-platinum-edition", editionSlug, port });
+    assert.deepEqual(result, { players: 2, maxPlayers: 12, bots: 0 });
+  }
 });
 
 test("HX info requires complete matching native occupancy and rejects missing or impossible counts", async () => {

@@ -11,6 +11,7 @@ import { softwareCheckoutEnabled } from "../selfHosted/billing";
 import { machineGames as hostGames, machineId } from "./hostGames";
 import { panelControls } from "./panelControls";
 import { publicSizing } from "./sizingReview";
+import { MIN_SETTLED_SAMPLES } from "../communityHosting/resourceMeasurement";
 import { normalizeStatus } from "@/lib/catalogStatus";
 import { cacheLife, cacheTag } from "next/cache";
 import dbConnect from "@/lib/db";
@@ -185,8 +186,8 @@ export async function plannerData(): Promise<PlannerData> {
         return false;
       const m = profile?.envelope;
       const sample =
-        profile?.sampleCount &&
-        profile.lastSampleAt &&
+        (profile?.sampleCount ?? 0) >= MIN_SETTLED_SAMPLES &&
+        profile?.lastSampleAt &&
         m &&
         m.cpuCores > 0 &&
         m.ramBytes > 0

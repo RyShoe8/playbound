@@ -52,7 +52,7 @@ type ProfileInfo = {
   lastVerifiedAt: string | null;
   capEnforced: boolean;
   samples: number;
-  idleTest: { cpuCores: number; ramBytes: number; at: string } | null;
+  startupTest: { cpuCores: number; ramBytes: number; at: string } | null;
   cpuCores: number;
   ramBytes: number;
   requiredUnits: number;

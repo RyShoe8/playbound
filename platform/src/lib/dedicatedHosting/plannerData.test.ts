@@ -117,6 +117,17 @@ it("keeps measured public games, excludes aliases, hidden editions and testing t
   expect(result.plans[0].packages).toEqual([{ slots: 8, price: 1299 }]);
   expect(Object.keys(result.plans[0].sizes)).toEqual(["openarena:base"]);
 });
+it("keeps incomplete live baselines out of the planner", async () => {
+  f.profiles.mockReturnValue(query([{
+    key: "openarena:base", gameSlug: "openarena", verification: "verified",
+    sampleCount: 2, lastSampleAt: new Date(),
+    envelope: { cpuCores: 1, ramBytes: 2 ** 30, measuredThroughPlayers: 0 },
+  }]));
+  const game = (await plannerData()).games.find(g => g.key === "openarena:base");
+  expect(game).toBeDefined();
+  expect(game?.sample).toBeUndefined();
+});
+
 it("does not sell a blocked profile without an explicit rental offer", async () => {
   f.offers.mockResolvedValue([]);
   f.profiles.mockReturnValue(

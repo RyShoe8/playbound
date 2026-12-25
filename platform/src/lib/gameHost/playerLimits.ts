@@ -23,13 +23,12 @@ export function recipePlayerLimit(recipe: string) {
   return knownRecipePlayerLimit(recipe) ?? 64;
 }
 
-const editionRecipes = new Map([
+export const editionRecipes: ReadonlyMap<string, string> = new Map([
   ["battlefield-1943:reborn", "battlefield-1943-reborn"],
   ["quake-ii-enhanced:original", "quake-ii-original"],
   ["team-fortress-2:open-fortress", "open-fortress"],
+  ...stagingGames.filter(t => t.edition).map(t => [t.game + ":" + t.edition, t.slug] as const),
 ]);
-
-for (const trial of stagingGames) if (trial.edition) editionRecipes.set(trial.game + ":" + trial.edition, trial.slug);
 
 export function editionRecipeSlug(profileKey: string) {
   return editionRecipes.get(profileKey);

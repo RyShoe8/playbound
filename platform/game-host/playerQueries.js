@@ -23,6 +23,7 @@ import { queryA2sOccupancy } from "./a2sQuery.js";
 import { rimworldOccupancy } from "./rimworldControl.js";
 import { queryAnivOccupancy } from "./anivControl.js";
 import { queryArmaCwr } from "./armaCwrQuery.js";
+import { isSofBase } from "./sofRuntime.js";
 
 const TIMEOUT_MS = 2500;
 
@@ -148,7 +149,7 @@ export async function queryRedEclipse(gamePort) {
   return reply ? parseRedEclipseStatus(reply) : null;
 }
 
-/** openMERC's GameSpy info socket lives on gameplay port + 1. */
+/** Platinum 1.07f and openMERC both answer GameSpy info on gameplay port + 1. */
 export function parseOpenMercInfo(packet, gamePort) {
   if (!Buffer.isBuffer(packet) || packet.length > 4096 || !Number.isInteger(gamePort)) return null;
   const text = packet.toString("latin1");
@@ -888,7 +889,7 @@ export async function queryRoomOccupancy(room) {
   if (slug === "arma-3") return queryA2sOccupancy(room.port + 1, { appId: 107410, zeroAppFolder: "Arma3" });
   if (slug === "arma-cold-war-assault-remastered") return queryArmaCwr(room.port);
   if (slug === "deus-ex-goty-edition") return !room.editionSlug || ["hx-coop", "playbound-hx-coop"].includes(room.editionSlug) ? queryHxOccupancy(room.port) : null;
-  if (slug === "soldier-of-fortune-platinum-edition") return room.editionSlug === "openmerc" ? queryOpenMerc(room.port) : null;
+  if (slug === "soldier-of-fortune-platinum-edition") return (isSofBase(room) || room.editionSlug === "openmerc") ? queryOpenMerc(room.port) : null;
   if (slug === "mechwarrior-living-legends") return queryCrysisWars(room.port);
   if (slug === "aneurism-iv") return queryAnivOccupancy(room);
   if (slug === "rimworld-together") {

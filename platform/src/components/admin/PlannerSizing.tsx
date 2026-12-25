@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { Review } from "@/lib/dedicatedHosting/sizingReview";
+import { MIN_SETTLED_SAMPLES, RESOURCE_WARMUP_MS } from "@/lib/communityHosting/resourceMeasurement";
 type Data = {
   latest?: Review;
   current: boolean;
@@ -26,10 +27,16 @@ const url = "/api/admin/hosting/sizing";
 export function PlannerSizing({
   profiles,
 }: {
-  profiles: { key: string; title: string; editionName: string | null }[];
+  profiles: {
+    key: string;
+    title: string;
+    editionName: string | null;
+    startupTest?: { cpuCores: number; ramBytes: number; at: string } | null;
+  }[];
 }) {
   const [key, setKey] = useState(""),
     [os, setOS] = useState("ubuntu");
+  const startup = profiles.find(profile => profile.key === key)?.startupTest;
   const [data, setData] = useState<Data | null>(null),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
@@ -166,11 +173,23 @@ export function PlannerSizing({
           }}
         >
           <p>
-            {data.version || "Unknown version"} · {data.count || 0} fleet
-            samples · {data.observed?.cpuCores || 0} cores ·{" "}
-            {Math.ceil((data.observed?.ramBytes || 0) / 1048576)} MiB through{" "}
-            {data.observed?.measuredThroughPlayers || 0} players.
+            {data.version || "Unknown version"} ·{" "}
+            {data.count >= MIN_SETTLED_SAMPLES && data.observed ? (
+              <>{data.count} settled readings · {data.observed.cpuCores} cores ·{" "}
+                {Math.ceil(data.observed.ramBytes / 1048576)} MiB through{" "}
+                {data.observed.measuredThroughPlayers} players.</>
+            ) : (
+              <>{data.count || 0}/{MIN_SETTLED_SAMPLES} settled readings. PlayBound measures running servers
+                after {RESOURCE_WARMUP_MS / 60_000} minutes when the player count is available.</>
+            )}
           </p>
+          {startup && (
+            <p className="text-muted-foreground">
+              VPS startup only · {new Date(startup.at).toLocaleDateString()} ·{" "}
+              {startup.cpuCores.toFixed(2)} cores · {Math.ceil(startup.ramBytes / 1048576)} MiB.
+              This reading stays separate from the capacity estimate.
+            </p>
+          )}
           {data.latest && (
             <p>
               {data.current ? "Current" : "Inactive"} ·{" "}
