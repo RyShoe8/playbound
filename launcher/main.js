@@ -7697,6 +7697,40 @@ async function installLocatedNsis(slug, entry, editionExtra, sourceDir) {
   }
 }
 
+/** Fetch one overlay package of an edition and check it against its published or pinned MD5. */
+async function downloadOverlayStep(slug, entry, editionExtra, step, index) {
+  let overlay;
+  if (step.url) {
+    overlay = { url: step.url, name: step.fileName || "overlay.zip", version: entry.versionLabel || "located+overlay" };
+    const moddb = require("./services/moddbDownload");
+    if (moddb.isModdbFilePage(step.url)) {
+      const resolved = await moddb.resolveModdbDownload(step.url);
+      overlay.url = resolved.url;
+      overlay.name = resolved.filename || overlay.name;
+      overlay.md5 = resolved.md5;
+    }
+  } else {
+    overlay = await resolveDownload(entry);
+  }
+
+  sendProgress({ phase: "resolving" });
+  const baseName = path.basename(step.fileName || overlay.name || "overlay.zip");
+  const fileName = index ? `${index}-${baseName}` : baseName;
+  const downloadPath = path.join(app.getPath("temp"), "playbound-launcher", fileName);
+  // Extra packages get their own id: the plain slug would resolve to the main one's mirrors.
+  const edition = editionExtra.editionSlug || DEFAULT_EDITION_SLUG;
+  const mainId = entry.editionId ? `${slug}--${edition}--${overlay.version || "unknown"}--${fileName}` : null;
+  await downloadResilientArtifact({
+    slug,
+    artifactId: index ? `${slug}--${edition}--extra-${index}--${fileName}` : mainId,
+    version: overlay.version,
+    directUrl: overlay.url,
+    dest: downloadPath,
+  });
+  if (step.checksumMd5 || overlay.md5) await verifyChecksumMd5(downloadPath, step.checksumMd5 || overlay.md5);
+  return { step, overlay, downloadPath };
+}
+
 async function installLocateThenZip(slug, entry, editionExtra) {
   const gameDir =
     editionExtra.editionSlug && editionExtra.editionSlug !== DEFAULT_EDITION_SLUG
@@ -7706,11 +7740,17 @@ async function installLocateThenZip(slug, entry, editionExtra) {
     (slug === "arma-cold-war-assault-remastered" ? exeHintFor(entry) : entry.baseExeHint) ||
     (/eqgame/i.test(entry.exeHint) ? "eqgame" : entry.exeHint) ||
     "eqgame";
+  const overlayPackages = require("./services/overlayPackages");
+  // A recipe that names its base root also needs an untouched one: another
+  // edition's copy can hold that mod's replacement DLLs.
+  const isEditionCopy = (dir) => entry.baseRootDirs && pathUnderRoot(dir, path.join(gamesRoot(), slug)) &&
+    !pathUnderRoot(dir, editionInstallDir(slug, DEFAULT_EDITION_SLUG));
   const hasRequiredBaseDirs = (dir) =>
     !Array.isArray(entry.baseCopySubdirs) || entry.baseCopySubdirs.every((name) => {
       const required = resolveInsideGameDir(dir, name);
       return required && fs.existsSync(required) && fs.statSync(required).isDirectory();
     });
+  const hasBaseRoot = (dir) => overlayPackages.findBaseRoot(dir, entry.baseRootDirs) === dir;
 
   let sourceDir = null;
   const state = loadState();
@@ -7725,10 +7765,12 @@ async function installLocateThenZip(slug, entry, editionExtra) {
         .map((e) => e.dir)),
     ].filter(Boolean);
 
-    for (const cand of candidates) {
+    for (const located of candidates) {
+      if (isEditionCopy(located)) continue;
+      const cand = overlayPackages.findBaseRoot(located, entry.baseRootDirs) || located;
       if (path.resolve(cand) === path.resolve(gameDir)) continue;
       if (fs.existsSync(cand)) {
-        if (hasRequiredBaseDirs(cand) && findExecutable(cand, baseExeHint)) {
+        if (hasBaseRoot(cand) && hasRequiredBaseDirs(cand) && findExecutable(cand, baseExeHint)) {
           sourceDir = cand;
           break;
         }
@@ -7737,7 +7779,7 @@ async function installLocateThenZip(slug, entry, editionExtra) {
             .readdirSync(cand, { withFileTypes: true })
             .filter((d) => d.isDirectory())
             .map((d) => path.join(cand, d.name))
-            .find((dir) => hasRequiredBaseDirs(dir) && Boolean(findExecutable(dir, baseExeHint)));
+            .find((dir) => hasBaseRoot(dir) && hasRequiredBaseDirs(dir) && Boolean(findExecutable(dir, baseExeHint)));
           if (nested) {
             sourceDir = nested;
             break;
@@ -7756,10 +7798,12 @@ async function installLocateThenZip(slug, entry, editionExtra) {
     const knownExe =
       findKnownExecutable(baseEntry) ||
       (baseEntry !== entry ? findKnownExecutable(entry) : null);
-    if (knownExe && fs.existsSync(knownExe)) {
+    if (knownExe && fs.existsSync(knownExe) && !isEditionCopy(knownExe)) {
       const parentDir = path.dirname(knownExe);
       const grandParent = path.dirname(parentDir);
-      if (
+      if (entry.baseRootDirs) {
+        sourceDir = overlayPackages.findBaseRoot(parentDir, entry.baseRootDirs);
+      } else if (
         path.basename(parentDir).toLowerCase() === "system" &&
         fs.existsSync(grandParent) &&
         hasRequiredBaseDirs(grandParent) && findExecutable(grandParent, baseExeHint)
@@ -7797,6 +7841,12 @@ async function installLocateThenZip(slug, entry, editionExtra) {
       };
     }
     sourceDir = result.filePaths[0];
+    if (entry.baseRootDirs) {
+      sourceDir = overlayPackages.findBaseRoot(sourceDir, entry.baseRootDirs);
+      if (!sourceDir) {
+        throw new Error(`That folder is not a complete ${entry.title || slug} install. Pick the folder that contains ${entry.baseRootDirs.join(" and ")}.`);
+      }
+    }
   }
 
   if (!findExecutable(sourceDir, baseExeHint)) {
@@ -7816,7 +7866,7 @@ async function installLocateThenZip(slug, entry, editionExtra) {
     throw new Error(`The owned base-game folder is missing ${entry.baseCopySubdirs.join(", ")}. Locate a complete installation and retry.`);
   }
 
-  if (entry.kind === "locate-then-nsis") {
+  if (entry.kind === "locate-then-nsis" && slug === "deus-ex-goty-edition") {
     return installLocatedNsis(slug, entry, editionExtra, sourceDir);
   }
 
@@ -7825,44 +7875,18 @@ async function installLocateThenZip(slug, entry, editionExtra) {
   }
 
   // Some editions pin a direct overlay URL (for example P99), while others
-  // track an upstream GitHub release (for example OpenMOHAA). Resolve the
+  // track an upstream GitHub release (for example OpenMOHAA). Download every
   // payload before copying the base game so a bad release configuration does
   // not leave behind a large, incomplete install.
-  let overlay;
-  const configuredOverlayUrl = entry.overlayUrl || entry.url;
-  if (configuredOverlayUrl) {
-    overlay = {
-      url: configuredOverlayUrl,
-      name: entry.overlayFileName || entry.fileName || "overlay.zip",
-      version: entry.versionLabel || "located+overlay",
-    };
-    const moddb = require("./services/moddbDownload");
-    if (moddb.isModdbFilePage(configuredOverlayUrl)) {
-      const resolved = await moddb.resolveModdbDownload(configuredOverlayUrl);
-      overlay.url = resolved.url;
-      overlay.name = resolved.filename || overlay.name;
-      overlay.md5 = resolved.md5;
-    }
-  } else if (entry.repo) {
-    overlay = await resolveDownload(entry);
-  } else {
+  const overlaySteps = overlayPackages.overlaySteps(entry);
+  if (!overlaySteps[0].url && !entry.repo) {
     throw new Error("No overlay download source configured for this edition.");
   }
-
-  sendProgress({ phase: "resolving" });
-  const overlayName = entry.overlayFileName || overlay.name || "overlay.zip";
-  const downloadPath = path.join(app.getPath("temp"), "playbound-launcher", overlayName);
-  const artifactId = entry.editionId
-    ? `${slug}--${editionExtra.editionSlug || DEFAULT_EDITION_SLUG}--${overlay.version || "unknown"}--${overlayName}`
-    : null;
-  await downloadResilientArtifact({
-    slug,
-    artifactId,
-    version: overlay.version,
-    directUrl: overlay.url,
-    dest: downloadPath,
-  });
-  if (entry.checksumMd5 || overlay.md5) await verifyChecksumMd5(downloadPath, entry.checksumMd5 || overlay.md5);
+  const downloads = [];
+  for (const [index, step] of overlaySteps.entries()) {
+    downloads.push(await downloadOverlayStep(slug, entry, editionExtra, step, index));
+  }
+  const { overlay, downloadPath } = downloads[0];
   if (slug === "arma-cold-war-assault-remastered") {
     sendProgress({ phase: "extracting" });
     const info = await require("./services/armaCwrInstall").installCwrEdition({
@@ -7893,15 +7917,31 @@ async function installLocateThenZip(slug, entry, editionExtra) {
   } else {
     await fsp.cp(sourceDir, gameDir, { recursive: true });
   }
-  // Merge overlay into the copied base game tree (do not delete gameDir).
+  // Merge overlays into the copied base game tree (do not delete gameDir).
   // Some overlays are game mods rather than root-level engine files. RimWorld
   // Together's release archive contains About/ and a version directory; it
   // belongs under Mods/<mod name>, not beside the RimWorld executable.
-  const overlayDest = resolveInsideGameDir(gameDir, entry.overlayDest || "");
-  if (!overlayDest) throw new Error("Edition overlay has an unsafe destination path");
-  await fsp.mkdir(overlayDest, { recursive: true });
-  await extractArchive(downloadPath, overlayDest);
-  await removeFileWithRetries(downloadPath);
+  try {
+    for (const { step, downloadPath: file } of downloads) {
+      const overlayDest = resolveInsideGameDir(gameDir, step.dest);
+      if (!overlayDest) throw new Error("Edition overlay has an unsafe destination path");
+      await overlayPackages.applyOverlayPackage({
+        file,
+        destDir: overlayDest,
+        installerName: step.installerName,
+        runInstaller: overlayPackages.installerRunner(entry, step),
+        extractArchive,
+        sevenZip: sevenZipBinary(),
+        onPercent: (pct) => sendProgress({ phase: "extracting", pct }),
+      });
+      await removeFileWithRetries(file);
+    }
+    overlayPackages.assertExpectedPaths(gameDir, entry.expectedPaths);
+  } catch (err) {
+    // Our own half-made copy. Left behind, a later scan would take it for an installed game.
+    await fsp.rm(gameDir, { recursive: true, force: true }).catch(() => {});
+    throw err;
+  }
 
   // If the base game was copied flat into gameDir, but the overlay archive had
   // a GAME/ subfolder (e.g. Expanding Fronts), merge gameDir/GAME into gameDir.

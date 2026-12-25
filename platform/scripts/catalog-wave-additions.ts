@@ -14,9 +14,11 @@ const game = gamePayloadSchema.pick({
   steamAppId: true, androidStoreUrl: true, access: true, coverImage: true, screenshots: true,
   videos: true, systemRequirements: true, hardwareRequirements: true, launcherInstall: true,
   installSteps: true, faq: true, bestFor: true, notFor: true, comparableTo: true,
-  thatOneThing: true, whyWePickedIt: true, longDescription: true,
+  thatOneThing: true, whyWePickedIt: true, longDescription: true, engine: true,
+  qualityBar: true, firstPlaySteps: true,
 }).extend({ status: z.enum(["draft", "playtest"]) }).strict();
 
+const page = editionPayloadSchema.shape;
 // The key is the only place a manifest can specify identity. State and ownership
 // are assigned here, never inherited from a model's public defaults.
 const edition = z.strictObject({
@@ -25,6 +27,12 @@ const edition = z.strictObject({
   installConfig: z.strictObject({ playbound_installer: z.record(z.string(), z.unknown()) }),
   firstPlaySteps: z.array(z.strictObject({ platform: z.literal("all"), text: z.string() })),
   version: z.string(), license: z.string(), verificationNote: z.string(),
+  // The rest of the edition page. prepareAdditions validates it in full.
+  branding: page.branding.optional(), features: page.features.optional(), tags: page.tags.optional(),
+  aliases: page.aliases.optional(), requirements: page.requirements, releaseYear: page.releaseYear,
+  developerSlug: page.developerSlug, developerName: page.developerName, credits: page.credits.optional(),
+  longDescription: page.longDescription, whyWePickedIt: page.whyWePickedIt,
+  bestFor: page.bestFor.optional(), notFor: page.notFor.optional(), faq: page.faq.optional(),
 });
 const manifest = z.strictObject({
   id: z.string().regex(/^[a-z0-9][a-z0-9-]{5,79}$/),
@@ -71,9 +79,13 @@ export function parseAdditions(raw: unknown) {
     for (const [field, value] of Object.entries(recipe)) {
       if ((field.startsWith("url") || field === "overlayUrl") && value) urlKey(String(value));
     }
+    for (const step of Array.isArray(recipe.extraOverlays) ? recipe.extraOverlays : []) urlKey(String(step?.url));
+    // Running a mod's own setup program is allowed only for the exact file that was reviewed.
+    const ownedBase = recipe.kind === "locate-then-zip" ||
+      (recipe.kind === "locate-then-nsis" && /^[a-f0-9]{32}$/i.test(String(recipe.checksumMd5 ?? "")));
     if (op.insert.isStandalone
       ? recipe.kind !== "direct-zip" || recipe.requiresBaseDir || !recipe.url
-      : recipe.kind !== "locate-then-zip" || recipe.requiresBaseDir !== true || !recipe.overlayUrl) {
+      : !ownedBase || recipe.requiresBaseDir !== true || !recipe.overlayUrl) {
       throw new Error("Invalid edition base requirement: " + op.key);
     }
   }

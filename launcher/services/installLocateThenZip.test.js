@@ -63,10 +63,11 @@ test("installLocateThenZip supports baseExeHint separate from target exeHint", (
 test("owned-base overlay resolves ModDB and copies only required folders", () => {
   const body = fn("installLocateThenZip");
   assert.match(body, /hasRequiredBaseDirs\(cand\)/);
-  assert.match(body, /moddb\.resolveModdbDownload\(configuredOverlayUrl\)/);
+  const download = fn("downloadOverlayStep");
+  assert.match(download, /moddb\.resolveModdbDownload\(step\.url\)/);
   assert.match(body, /entry\.baseCopySubdirs/);
   assert.match(body, /fsp\.cp\(source, target, \{ recursive: true \}\)/);
-  assert.match(body, /verifyChecksumMd5\(downloadPath, entry\.checksumMd5 \|\| overlay\.md5\)/);
+  assert.match(download, /verifyChecksumMd5\(downloadPath, step\.checksumMd5 \|\| overlay\.md5\)/);
   assert.match(MAIN, /lower\.endsWith\("\.rar"\) && process\.platform === "win32"[\s\S]*?spawn\("tar\.exe"/);
 });
 
@@ -92,4 +93,101 @@ test("the official GOG SWGB edition uses its player.exe launch contract", () => 
   assert.match(body, /star-wars-galactic-battlegrounds-saga/);
   assert.match(body, /player\.exe/);
   assert.match(body, /xlogo1\.avi.*xintro\.avi.*battlegrounds_x1\.exe/s);
+});
+
+/** Run the real installLocateThenZip against folders on disk, with only downloads and prompts replaced. */
+function runInstall(t, entry, { state = {}, knownExe = null, picked = null, extractArchive } = {}) {
+  const os = require("node:os");
+  const fsp = require("node:fs/promises");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "locate-then-zip-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const under = (full, root) => !path.relative(root, full).startsWith("..");
+  const installed = [];
+  const downloaded = [];
+  const findExecutable = (root, hint) => {
+    const hit = fs.readdirSync(root, { recursive: true }).find((f) => path.basename(f).toLowerCase() === String(hint).toLowerCase());
+    return hit ? path.join(root, hit) : null;
+  };
+  const scope = {
+    path, fs, fsp, DEFAULT_EDITION_SLUG: "official", findExecutable,
+    gamesRoot: () => path.join(dir, "games"),
+    editionInstallDir: (slug, edition) => path.join(dir, "games", slug, edition),
+    exeHintFor: (e) => e.exeHint,
+    resolveInsideGameDir: (root, rel) => path.resolve(root, rel || ""),
+    pathUnderRoot: under,
+    loadState: () => (typeof state === "function" ? state(dir) : state),
+    listEditionEntries: (record) => Object.entries(record.editions || {}).map(([editionSlug, e]) => ({ editionSlug, ...e })),
+    catalogEntry: () => null,
+    findKnownExecutable: () => (knownExe ? path.join(dir, knownExe) : null),
+    dialog: { showOpenDialog: async () => (picked ? { filePaths: [path.join(dir, picked)] } : { canceled: true }) },
+    win: undefined, safeOpenExternal: async () => {}, sendProgress: () => {},
+    app: { getPath: () => path.join(dir, "temp") },
+    downloadResilientArtifact: async ({ directUrl, dest }) => {
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(dest, directUrl);
+      downloaded.push(directUrl);
+    },
+    verifyChecksumMd5: async () => {}, resolveDownload: async () => null,
+    extractArchive, sevenZipBinary: () => null,
+    removeFileWithRetries: (f) => fsp.rm(f, { force: true }),
+    markInstalled: (slug, info) => installed.push(info),
+    reportInstall: () => {}, telemetry: { editionInstalled: () => {} }, editionInfoFor: () => ({}),
+    require: (id) => require(id.replace("./services/", "./")),
+    installLocatedNsis: () => assert.fail("only GMDX uses its own installer path"),
+  };
+  const source = `${fn("downloadOverlayStep")}\n${fn("installLocateThenZip")}\nreturn installLocateThenZip;`;
+  const install = new Function(...Object.keys(scope), source)(...Object.values(scope));
+  const write = (rel, text = "x") => {
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), text);
+  };
+  for (const file of ["Far Cry/Bin32/FarCry.exe", "Far Cry/FCData/data.pak", "Far Cry/system.cfg"]) write(file);
+  return {
+    dir, write, installed, downloaded,
+    game: path.join(dir, "games", "far-cry", "a-mod"),
+    run: () => install("far-cry", entry, { editionSlug: "a-mod" }),
+  };
+}
+
+const FAR_CRY_MOD = {
+  kind: "locate-then-zip", requiresBaseDir: true, editionId: "e1", versionLabel: "1.1",
+  overlayUrl: "https://example.test/mod.zip", extraOverlays: [{ url: "https://example.test/patch.zip", dest: "Mods" }],
+  exeHint: "FarCry.exe", baseExeHint: "FarCry.exe", baseRootDirs: ["Bin32", "FCData"],
+  expectedPaths: ["Mods/AMod/ModDesc.txt"],
+};
+const extractMod = async (file, dest) => {
+  const patch = /patch/.test(fs.readFileSync(file, "utf8"));
+  const root = patch ? path.join(dest, "AMod") : path.join(dest, "Mods", "AMod");
+  fs.mkdirSync(root, { recursive: true });
+  fs.writeFileSync(path.join(root, "ModDesc.txt"), patch ? "1.1" : "1.0");
+};
+
+test("a game whose program sits in a subfolder is copied whole, then patched in order", async (t) => {
+  const job = runInstall(t, FAR_CRY_MOD, { knownExe: "Far Cry/Bin32/FarCry.exe", extractArchive: extractMod });
+  const result = await job.run();
+  assert.equal(result.status, "installed");
+  assert.deepEqual(job.downloaded, ["https://example.test/mod.zip", "https://example.test/patch.zip"]);
+  assert.ok(fs.existsSync(path.join(job.game, "FCData", "data.pak")));
+  assert.ok(fs.existsSync(path.join(job.game, "system.cfg")));
+  assert.equal(fs.readFileSync(path.join(job.game, "Mods", "AMod", "ModDesc.txt"), "utf8"), "1.1");
+  assert.equal(job.installed[0].exe, path.join(job.game, "Bin32", "FarCry.exe"));
+  assert.ok(!fs.existsSync(path.join(job.dir, "Far Cry", "Mods")), "the player's own install is untouched");
+});
+
+test("another edition's copy is never used as the base when the recipe names a base root", async (t) => {
+  const job = runInstall(t, FAR_CRY_MOD, {
+    state: (dir) => ({ "far-cry": { dir: path.join(dir, "games/far-cry/vr"), editions: { vr: { dir: path.join(dir, "games/far-cry/vr") } } } }),
+    picked: "Far Cry/Bin32", extractArchive: extractMod,
+  });
+  for (const file of ["Bin32/FarCry.exe", "Bin32/d3d9.dll", "FCData/data.pak"]) job.write(`games/far-cry/vr/${file}`);
+  await job.run();
+  assert.ok(!fs.existsSync(path.join(job.game, "Bin32", "d3d9.dll")));
+  assert.ok(fs.existsSync(path.join(job.game, "FCData", "data.pak")));
+});
+
+test("a mod that lands in the wrong place is reported and its half-made copy removed", async (t) => {
+  const job = runInstall(t, FAR_CRY_MOD, { knownExe: "Far Cry/Bin32/FarCry.exe", extractArchive: async () => {} });
+  await assert.rejects(job.run(), /did not install completely/);
+  assert.equal(fs.existsSync(job.game), false);
+  assert.deepEqual(job.installed, []);
 });

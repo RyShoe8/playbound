@@ -255,6 +255,22 @@ export interface EditionInstallConfig {
      * already-located install directory.  Defaults to exeHint when absent.
      */
     baseExeHint?: string;
+    /**
+     * Folders that sit side by side at the top of the base game. Set these when
+     * the program lives in a subfolder (Bin32\\Game.exe), so the whole game is
+     * copied instead of that one folder. Another edition's copy is then never
+     * used as the base.
+     */
+    baseRootDirs?: string[];
+    /**
+     * Patches applied after overlayUrl, in this order. `installerName` names a
+     * setup program inside the archive. Clickteam setup programs are unpacked
+     * without running; an NSIS one runs only for "locate-then-nsis" with its
+     * checksumMd5 set here.
+     */
+    extraOverlays?: { url: string; fileName?: string | null; dest?: string | null; checksumMd5?: string | null; installerName?: string | null }[];
+    /** Files or folders that must exist in the finished copy, or the install is reported as failed. */
+    expectedPaths?: string[];
     /** Copy only these owned base-game folders before applying the edition archive. */
     baseCopySubdirs?: string[];
     /**
