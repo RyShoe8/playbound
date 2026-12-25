@@ -6,11 +6,233 @@ type Guide = {
   notes: string;
   bindings: ControlBinding[];
   sourceUrl?: string;
+  keyboard?: KeyboardReference;
+};
+
+// These stores document PC gamepad support. The layouts below are our
+// suggestions. They are useful even for fresh records with no keyboard guide.
+function padGuide(app: number, notes: string, bindings: Record<string, string>): Guide {
+  return {
+    mode: "setup",
+    sourceUrl: "https://store.steampowered.com/app/" + app + "/",
+    notes,
+    bindings: Object.entries(bindings).map(([input, action]) => ({ action, input })),
+  };
+}
+
+const driving = { "Left stick": "Steer", RT: "Accelerate", LT: "Brake" };
+const shooter = { "Left stick": "Move", "Right stick": "Look", RT: "Fire" };
+
+function metalSlug(edition: 2 | 4): Guide {
+  return {
+    mode: "setup",
+    sourceUrl: "https://www.gog.com/en/game/metal_slug_" + edition,
+    notes: "Set the three arcade actions in the game’s controller settings. Try jumping and firing together before starting a two-player run.",
+    bindings: [
+      { input: "D-pad", action: "Move, crouch or aim up" },
+      { input: "X", action: "Shoot" },
+      { input: "A", action: "Jump" },
+      { input: "B", action: "Throw grenade" },
+    ],
+  };
+}
+
+const pcPadGuides: Record<string, Guide> = {
+  zeldamon: {
+    mode: "native", sourceUrl: "https://zeldamon.pages.dev/src/input.js",
+    notes: "Press a button with the game tab focused. Labels use Xbox positions. The bottom face button confirms and either adjacent face button backs out.",
+    bindings: [
+      { input: "D-pad", action: "Move" }, { input: "A", action: "Talk or confirm" },
+      { input: "B / X", action: "Back" }, { input: "LB / LT", action: "Run" },
+      { input: "Menu / Y", action: "Start or menu" }, { input: "Left stick click", action: "Sneak" },
+      { input: "Right stick click", action: "Center camera" },
+    ],
+  },
+  "formula-max": {
+    mode: "native", sourceUrl: "https://le-capitaine.itch.io/formula-max",
+    notes: "Demo 8. Steer against a slide to drift. A side attack during a slide turns into a spin. Free look switches cruise on.",
+    bindings: [
+      { input: "Left stick", action: "Steer or adjust altitude" }, { input: "A / Cross", action: "Accelerate" },
+      { input: "X / Square", action: "Boost" }, { input: "B / Circle", action: "Toggle cruise" },
+      { input: "LT / RT", action: "Slide on track or roll in the air" }, { input: "LB / RB", action: "Side attack" },
+      { input: "D-pad", action: "Change camera" }, { input: "Right stick", action: "Free look and zoom" },
+    ],
+  },
+  "offroad-recomp": {
+    mode: "native", sourceUrl: "https://github.com/deten/offroad-recomp/blob/v0.17.1/src/core/config.cpp",
+    notes: "Default Xbox labels. Add a credit before starting an arcade race. Press F3 to test a pad or open Options > Controls to rebind.",
+    bindings: [
+      { input: "Left stick / D-pad", action: "Steer" }, { input: "RT", action: "Accelerate" },
+      { input: "A", action: "Nitro" }, { input: "Back / View", action: "Insert coin or console Start" },
+      { input: "LT", action: "Hold to rewind offline" }, { input: "LB", action: "Switch view" },
+      { input: "Menu", action: "Pause" },
+    ],
+  },
+  "metal-slug-2": metalSlug(2),
+  "metal-slug-4": metalSlug(4),
+
+  "star-wars-jedi-knight-jedi-academy": {
+    ...padGuide(6020,
+      "Check joystick settings before starting. Keep jump and Force on separate inputs so you can use a power in midair.",
+      { "Left stick": "Move", "Right stick": "Look", RT: "Attack", LT: "Alternate attack", A: "Jump", X: "Use", RB: "Use selected Force power", LB: "Next Force power" }),
+    keyboard: {
+      label: "Jedi Academy PC controls", notes: "Keyboard defaults for the original PC release.",
+      sourceUrl: "https://strategywiki.org/wiki/Star_Wars_Jedi_Knight%3A_Jedi_Academy/Controls",
+      keys: [
+        { input: "WASD", action: "Move" }, { input: "Mouse", action: "Look" }, { input: "Space", action: "Jump" },
+        { input: "Left click", action: "Attack" }, { input: "R", action: "Use" },
+        { input: "F", action: "Use selected Force power" }, { input: "E", action: "Next Force power" },
+      ],
+    },
+  },
+  "ardenfall": padGuide(1154960,
+    "Check the prompts in your installed build before starting a fight. Keep a mouse available for inventory screens.",
+    { "Left stick": "Move", "Right stick": "Look", RT: "Attack", A: "Jump", X: "Interact" }),
+  "caravan-sandwitch": padGuide(1582650,
+    "Take the van out on a straight road first. Check the camera both on foot and behind the wheel before lining up a jump.",
+    { "Left stick": "Walk or steer", "Right stick": "Look around", A: "Jump", X: "Interact", RT: "Accelerate the van", LT: "Brake" }),
+  "arcane-merchant": padGuide(4086760,
+    "Try placing one item on a shelf before opening the shop. Keep the confirm and cancel buttons next to each other for trading.",
+    { "Left stick": "Move", A: "Interact or confirm a purchase", B: "Back out of a trade", "D-pad": "Navigate shop menus" }),
+  "drift-legends-2": padGuide(3664010,
+    "Use the triggers for fine throttle control. Tap the handbrake to start a slide, then balance it with the throttle.",
+    { ...driving, A: "Handbrake" }),
+  "old-school-rally": padGuide(2824660,
+    "Keep the handbrake under your thumb for hairpins. If you use a manual gearbox, put both shifts on the shoulders.",
+    { ...driving, A: "Handbrake", LB: "Shift down", RB: "Shift up" }),
+  "parking-garage-rally-circuit": padGuide(2737300,
+    "Try a single turn before chaining drifts. Make sure a second pad controls a separate car before racing in split screen.",
+    { ...driving, A: "Drift" }),
+  "super-woden-rally-edge": padGuide(3218630,
+    "Test the handbrake in a tight corner first. Keep steering sensitivity low enough to hold a line on gravel.",
+    { ...driving, A: "Handbrake" }),
+  "no-plates": padGuide(5539470,
+    "Keep the weapon button separate from braking so you can return fire on the way into a corner. Check your build’s prompts.",
+    { ...driving, RB: "Fire weapon" }),
+  "risk-of-rain-2": padGuide(632360,
+    "Keep both thumbs on the sticks while rotating through your survivor’s four skills. Try it with Commando before changing survivors.",
+    { "Left stick": "Move", "Right stick": "Aim", RT: "Primary skill", LT: "Secondary skill", LB: "Utility skill", RB: "Special skill", A: "Jump", X: "Interact", Y: "Use equipment" }),
+  "easy-red-2": padGuide(1324780,
+    "Start as infantry. Vehicles and squad commands use separate controls, so check those prompts before taking the driver’s seat.",
+    { ...shooter, LT: "Aim down sights", X: "Reload", B: "Crouch", Y: "Switch weapon" }),
+  "mass-effect-legendary-edition": padGuide(1328670,
+    "This covers Shepard on foot. Check the current game’s prompts when switching between campaigns or taking the Mako out.",
+    { ...shooter, LT: "Aim", A: "Interact", RB: "Power wheel", LB: "Weapon wheel" }),
+  "star-wars-dark-forces-remaster": padGuide(2292260,
+    "Check that you can look up, jump and reach wall switches in the first Imperial base. Keep the map within easy reach.",
+    { ...shooter, A: "Jump", X: "Use door or switch", RB: "Next weapon", View: "Map" }),
+  "monday-night-combat": padGuide(63200,
+    "Check both fire modes and the jetpack on your chosen class. Keep a mouse available for menus.",
+    { ...shooter, LT: "Secondary fire", A: "Jump or use jetpack", Y: "Switch weapon" }),
+  "smith-and-winston": padGuide(942250,
+    "Practice moving sideways while aiming at the same block. For local co-op, check that each player controls a separate robot.",
+    { "Left stick": "Move", "Right stick": "Aim", RT: "Shoot", A: "Jump" }),
+  "zombies-ate-my-neighbors-and-ghoul-patrol": padGuide(1137970,
+    "For Zombies Ate My Neighbors, keep the water pistol and the inventory item on separate buttons. Check the layout again when switching to Ghoul Patrol.",
+    { "D-pad": "Move", A: "Fire weapon", B: "Use item", X: "Cycle weapons", Y: "Cycle items" }),
 };
 
 // Recommendations are PlayBound assignments, never publisher defaults or hardware tests.
 // PC action names follow the respective game's catalog controls and the launcher config writers.
+type KeyboardReference = { sourceUrl?: string; label: string; notes: string; keys: ControlBinding[] };
+
+// Each tuple pairs a documented desktop action with a suggested, optional pad input.
+function desktopGuide(label: string, sourceUrl: string, notes: string,
+  actions: [key: string, action: string, suggestion: string][]): Guide {
+  return { mode: "manual", notes, sourceUrl,
+    keyboard: { label, notes, keys: actions.map(([input, action]) => ({ input, action })) },
+    bindings: actions.map(([key, action, input]) => ({ input, action: action + " (" + key + ")" })) };
+}
+
 export const inputGuides: Readonly<Record<string, Guide>> = {
+  ...pcPadGuides,
+
+
+  "graalonline": desktopGuide("GraalOnline Zone tutorial", "https://www.graalonline.com/zone/about/wiki?page=Worlds%2FZone%2FTutorial",
+    "Zone on a QWERTY keyboard only. The action key changes with the object in front of you. Other Graal worlds use different controls.", [
+      ["Arrow keys", "Move", "D-pad"], ["Space", "Fire weapon", "RT"], ["Q", "Open menu", "Menu"],
+      ["A", "Crawl, pull or carry", "A"], ["F7", "Read private messages", "View"],
+    ]),
+  "steel-and-rubble-line-of-contact": desktopGuide("Version 9.33 orders and inventory", "https://vanadislab.itch.io/steel-and-rubble/devlog/1857651/version-933-is-out",
+    "Point to a soldier and hold the selection modifier while clicking to select the squad. Hold the order button to pick a stance or route.", [
+      ["Mouse", "Point at soldier or terrain", "Right stick"], ["Left click", "Select", "RT"],
+      ["Right click", "Hold for orders or inspect dropped gear", "LT"], ["Ctrl", "Hold for squad selection", "LB"],
+      ["Shift", "Hold for inventory shortcut", "RB"], ["I", "Open inventory while holding Shift", "Y"],
+    ]),
+  "arma-3": desktopGuide("Bohemia infantry field manual", "https://community.bistudio.com/wiki/Arma_3%3A_Field_Manual_-_Infantry_Controls",
+    "Infantry only. Keep free look on a shoulder so you can check the tree line without turning your rifle. Leave squad orders on the keyboard.", [
+      ["WASD", "Move", "Left stick"], ["Mouse", "Look", "Right stick"], ["Left Shift", "Sprint", "Left stick click"],
+      ["Q", "Lean left", "LB"], ["E", "Lean right", "RB"], ["Left Alt", "Hold for free look", "LT"],
+      ["Z", "Go prone", "B"], ["Left click", "Fire", "RT"], ["R", "Reload", "X"],
+    ]),
+  "project-reality-bf2": desktopGuide("Project Reality default controls", "https://www.realitymod.org/manual/en/set-up.html",
+    "Keep local voice separate from squad radio. Test both in Mumble before leaving the spawn screen. Vehicle controls vary.", [
+      ["WASD", "Move", "Left stick"], ["Mouse", "Look", "Right stick"], ["Left click", "Fire", "RT"],
+      ["Right click", "Alternate fire or sights", "LT"], ["R", "Reload", "X"], ["H", "Local voice", "LB"],
+      ["Numpad 0", "Squad radio", "RB"],
+    ]),
+  "might-and-magic-7-for-blood-and-honor": desktopGuide("Might and Magic VII manual, combat", "https://mocagh.org/nwc/mm7-manual.pdf#page=35",
+    "Combat shortcuts for the active character. Point at a creature before attacking. Set each caster’s quick spell in the spellbook.", [
+      ["Mouse", "Point at a target", "Right stick"], ["Left click", "Select or attack target", "RT"],
+      ["A", "Attack", "A"], ["S", "Cast quick spell", "X"], ["C", "Open spellbook", "Y"],
+    ]),
+  "dune-2000": desktopGuide("Dune 2000 PC orders", "https://files.gruntmods.com/wp-content/uploads/2014/10/Dune-2000-Gruntmods-Edition-Manual.pdf#page=24",
+    "Box a squad with the trigger. Hold the force-move modifier while clicking to drive a tank through infantry. Keep group assignment on the keyboard.", [
+      ["Mouse", "Point", "Right stick"], ["Left click", "Select or issue order", "RT"], ["Right click", "Deselect", "LT"],
+      ["Ctrl", "Hold for force fire", "LB"], ["Alt", "Hold for force move", "RB"], ["S", "Stop", "B"],
+    ]),
+  "empire-total-war": desktopGuide("Empire campaign shortcuts", "https://www.magicgameworld.com/total-war-empire-definitive-edition-keyboard-shortcuts-hotkeys/",
+    "Campaign map only. Leave End Turn on the keyboard so a stray press never gives your rivals another turn.", [
+      ["WASD", "Pan camera", "Left stick"], ["Mouse", "Point", "Right stick"], ["Left click", "Select", "RT"],
+      ["Right click", "Move selected piece", "LT"], ["X", "Raise camera", "RB"], ["Z", "Lower camera", "LB"],
+      ["Space", "Toggle faster animations", "Y"], ["Esc", "Open options", "Menu"],
+    ]),
+  "total-annihilation-commander-pack": desktopGuide("Total Annihilation manual", "https://taguide.tauniverse.com/pages/tamanual.html",
+    "Choose the right-click interface first. Hold Shift while selecting extra units or queuing building orders.", [
+      ["Mouse", "Point", "Right stick"], ["Left click", "Select units", "RT"], ["Right click", "Issue order", "LT"],
+      ["Shift", "Extend selection or queue", "LB"], ["S", "Stop", "B"], ["P", "Patrol", "Y"],
+    ]),
+  "star-wars-battlefront-ii-classic-2005": {
+    keyboard: {
+      label: "PC manual, page 3", notes: "Infantry controls in the original 2005 PC game.",
+      keys: [
+        { input: "WASD", action: "Move" }, { input: "Mouse", action: "Look" },
+        { input: "Left click", action: "Primary attack" }, { input: "Right click", action: "Secondary attack" },
+        { input: "Space", action: "Jump" }, { input: "C", action: "Crouch" },
+        { input: "R", action: "Reload" }, { input: "E", action: "Enter or exit vehicle" },
+        { input: "Shift", action: "Sprint" }, { input: "Q", action: "Target lock" },
+        { input: "Z", action: "Zoom" }, { input: "1 / 2", action: "Cycle primary / secondary weapon" },
+      ],
+    },
+    mode: "manual",
+    notes: "Use this layout for infantry in the original PC release. Vehicles and starfighters have their own settings under Controls.",
+    sourceUrl: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/6060/manuals/BF2_Manual-English.pdf",
+    bindings: [
+      { input: "Left stick", action: "Move (WASD)" },
+      { input: "Right stick", action: "Look (mouse)" },
+      { input: "RT", action: "Primary attack (left click)" },
+      { input: "LT", action: "Secondary attack (right click)" },
+      { input: "A", action: "Jump (Space)" },
+      { input: "B", action: "Crouch (C)" },
+      { input: "X", action: "Reload (R)" },
+      { input: "Y", action: "Enter or exit vehicle (E)" },
+      { input: "LB", action: "Sprint (Shift)" },
+      { input: "RB", action: "Target lock (Q)" },
+    ],
+  },
+  rimworld: {
+    mode: "manual",
+    sourceUrl: "https://rimworldwiki.com/wiki/Controls",
+    notes: "For a manual Steam Input layout, pause before dragging a selection box. Keep the keyboard close for shortcuts and naming colonists.",
+    bindings: [
+      { action: "Move the pointer (mouse)", input: "Right stick" },
+      { action: "Pan the map (WASD)", input: "Left stick" },
+      { action: "Select or drag (left click)", input: "RT" },
+      { action: "Orders menu (right click)", input: "LT" },
+      { action: "Pause or resume (Space)", input: "A" },
+      { action: "Zoom (mouse wheel up or down)", input: "RB / LB" },
+    ],
+  },
   "pixreveal": {
     mode: "manual",
     notes: "Use a slow pointer to pick a single square. Once the answers appear, use the D-pad to move between choices and A to submit.",
@@ -940,9 +1162,11 @@ export const inputGuides: Readonly<Record<string, Guide>> = {
 
 export function withInputGuide(game: Game): Game {
   const guide = Object.hasOwn(inputGuides, game.slug) ? inputGuides[game.slug] : undefined;
-  if (!guide || !game.controls?.schemes?.length || game.controls.guideMode) return game;
+  if (!guide || game.controls?.guideMode) return game;
+  const reference = guide.keyboard;
+  if (!game.controls?.schemes?.length && !Object.hasOwn(pcPadGuides, game.slug) && !reference) return game;
   const { mode, bindings } = guide;
-  const existing = game.controls.schemes;
+  const existing = game.controls?.schemes ?? [];
   const pad = existing.find(b => b.scheme === "controller");
   if (pad?.bindings?.length || pad?.verified || pad?.supported === false) return game;
   const specialist = mode === "flightstick" || mode === "wheel";
@@ -968,7 +1192,14 @@ export function withInputGuide(game: Game): Game {
   };
   // Reference layouts must not enable the native gamepad option.
   const schemes = existing.filter(b => b.scheme !== scheme);
-  let overall = game.controls.notes;
+  if (reference && !schemes.some(s => s.scheme === "keyboard")) {
+    schemes.push({
+      scheme: "keyboard", supported: true, layout: "Default layout",
+      notes: reference.notes, sourceUrl: reference.sourceUrl ?? guide.sourceUrl, sourceLabel: reference.label,
+      bindings: reference.keys,
+    });
+  }
+  let overall = game.controls?.notes;
   if (mode === "manual" || mode === "touch" || mode === "keyboard") {
     overall = [overall, notes].filter(Boolean).join(" ");
   } else {

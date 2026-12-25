@@ -1,6 +1,30 @@
 // Clients outside the launcher cannot provide a process heartbeat.
 // Only offer voluntary, separately labelled counts for reviewed routes.
+// Browser lobbies, shared runtimes and disc builds have no reliable
+// global population feed. Private playtests use the same expiring, voluntary
+// sessions as the public page with the existing admin-only access check.
+const manualSessions = [
+  "mechwarrior-3",
+  "bfme-arena",
+  "gartic-phone-the-telephone-game",
+  "graalonline",
+  "grand-prix-racing-online-a-free-online-f1-manager-game",
+  "sensible-world-of-soccer",
+  "top-eleven-be-a-football-manager",
+  "tribes-2",
+  "offroad-recomp",
+  "carnage3d",
+  "formula-max",
+  "dune-2000",
+  "metal-slug-2",
+  "metal-slug-4",
+  "road-rash-30th-anniversary-edition",
+  "feudlock",
+  "no-plates",
+];
+
 const supported = new Set([
+  ...manualSessions,
   "battle-drones", "bigboard", "call-of-duty-mobile", "frontline-zero",
   "gamebuddies-io", "wild-rift", "panzer-marshal", "pixreveal", "pokemon-redstone",
   // The revival's downloadable client is a patcher. Its process lifetime
@@ -17,12 +41,13 @@ const supported = new Set([
 // These clients have usable acquisition routes but no reliable process or
 // server count. Admins can check in during an internal catalog play session.
 const internalSessions = new Set([
+  ...manualSessions,
   "frontline-zero", "pokemon-redstone", "eden-daoc-net-fight-for-your-realm",
   "mechwarrior-living-legends", "populous-reincarnated",
 ]);
 
 export function hasInternalCheckins(slug: string, status?: string) {
-  return (status === "draft" || status === "watchlist") && internalSessions.has(slug) && supported.has(slug);
+  return (status === "draft" || status === "watchlist" || status === "playtest") && internalSessions.has(slug) && supported.has(slug);
 }
 
 export function hasCheckins(slug: string) {

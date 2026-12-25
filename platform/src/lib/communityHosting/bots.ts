@@ -10,5 +10,14 @@ export function serverBots(recipe: string) {
   const limited = mode.get(recipe);
   if (limited) return { kind: "mode", detail: limited } as const;
   if (none.has(recipe)) return { kind: "none", detail: "No automatic player bots in this server recipe." } as const;
+
+  // OpenJK exposes bot_minplayers in codemp/game/g_bot.c. This is a
+  // pending runtime, so do not advertise the fill switch before a live test.
+  if (recipe === "star-wars-jedi-knight-jedi-academy") {
+    return { kind: "review", detail: "OpenJK supports bot_minplayers. Test a bot-enabled map, duel exclusion and human-only counts with licensed Jedi Academy assets." } as const;
+  }
+  if (recipe === "s-t-a-l-k-e-r-call-of-pripyat" || recipe === "s-t-a-l-k-e-r-shadow-of-chernobyl") {
+    return { kind: "review", detail: "Check the original multiplayer server for this exact patch. Single-player NPCs and third-party bot mods do not establish automatic slot fill." } as const;
+  }
   return { kind: "review", detail: "Check native bot fill, supported modes and human player counts." } as const;
 }

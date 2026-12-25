@@ -50,6 +50,8 @@ export type ServerListResult = {
 export interface ServerProvider {
   slug: string;
   fetchServers: () => Promise<GameServer[]>;
+  /** The counter is the only upstream evidence. Failure must preserve the last snapshot. */
+  countOnly?: boolean;
   fetchPlayerCount?: () => Promise<{ players: number; servers: number }>;
 }
 

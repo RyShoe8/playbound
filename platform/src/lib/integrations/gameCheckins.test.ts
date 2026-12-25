@@ -77,7 +77,7 @@ it.each(["ready","testing"])("isolates %s activity and blocks both reads and wri
   expect(db.countDocuments.mock.calls.at(-1)?.[0].slug).toBe("battle-drones");
   db.user.mockResolvedValue({id:"player",includeTesting:false});
 });
-it.each(["watchlist","draft"])("isolates %s admin sessions from testers and release counts", async status => {
+it.each(["watchlist","draft","playtest"])("isolates %s admin sessions from testers and release counts", async status => {
   const target = context("frontline-zero");
   const url = origin + "/api/games/frontline-zero/checkin?scope=admin";
   const start = () => new Request(url,{method:"POST",headers:{origin,"content-type":"application/json"},body:JSON.stringify({action:"start"})});

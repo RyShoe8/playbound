@@ -259,3 +259,10 @@ it("requires the corresponding edition for an edition-only dedicated profile", (
   expect(supportsMultiplayer(game)).toBe(false);
   expect(supportsMultiplayer({ ...game, editions: [{ slug: "openrct2" }] })).toBe(true);
 });
+
+it.each(["arcane-merchant", "supertux"])("checks reviewed routes for %s after explicit multiplayer answers", slug => {
+  expect(supportsMultiplayer({slug})).toBe(true);
+  expect(supportsMultiplayer({slug, multiplayer:false})).toBe(false);
+  expect(supportsMultiplayer({slug, features:["Singleplayer"]})).toBe(false);
+  expect(supportsMultiplayer({slug, features:["Singleplayer", "Co-op"]})).toBe(true);
+});

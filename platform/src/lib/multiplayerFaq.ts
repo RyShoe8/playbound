@@ -1,4 +1,5 @@
 import { supportsLauncherParty, supportsMultiplayer } from "@/lib/multiplayer/support";
+import { guidedPartySlugs } from "@/lib/multiplayer/partyAdapterSlugs";
 import { hostModesFor } from "@/lib/multiplayer/hostModes";
 
 /**
@@ -67,6 +68,11 @@ export function multiplayerFaqAnswer(game: MultiplayerFaqInput): string {
     return `No. ${t} is a single-player game, so there is no multiplayer mode to join or host.`;
   }
 
+  // The host-mode matrix includes streaming, but PoolSim’s shared table
+  // is turn-based and online opponents still need the in-game challenge URL.
+  if (game.slug === "poolsim") {
+    return "Yes. Send a friend the in-game challenge link to play online, or choose Pass & play to take turns on one device. You can also watch a match in progress as a spectator.";
+  }
   const hint = FAQ_EDITION_HINT[game.slug];
   const modes = hostModesFor(game.slug, hint?.edition ?? null);
   const parts: string[] = [];
@@ -76,13 +82,20 @@ export function multiplayerFaqAnswer(game: MultiplayerFaqInput): string {
       : `Yes. ${t} has multiplayer.`
   );
 
+  const guided = guidedPartySlugs.has(game.slug) && modes.every(m => m === "couch") && supportsLauncherParty(game);
+  const sharedOnly = modes.length === 1 && modes[0] === "couch";
   const ways: string[] = [];
   if (modes.includes("public")) ways.push("join a public community server from the PlayBound server browser");
   if (modes.includes("dedicated")) ways.push("have PlayBound start a dedicated server for your group");
   if (modes.includes("self")) ways.push("host a game on your own PC");
   if (modes.includes("couch")) ways.push("play together on one PC with phones or extra gamepads as controllers");
 
-  if (ways.length > 0) {
+  if (guided) {
+    parts.push("Start a party in PlayBound Connect and follow the game’s join instructions together. Your group still joins through the game.");
+    if (modes.includes("couch")) parts.push("You can also stream local play from one computer.");
+  } else if (sharedOnly && !hint) {
+    parts.push("Start local multiplayer on the host’s computer. Choose Stream local play in your PlayBound Connect party to share that screen with friends.");
+  } else if (ways.length > 0) {
     parts.push(`You can ${joinList(ways)}.`);
     if (hint) parts.push(`Multiplayer comes through ${hint.label}, which every player installs.`);
     if (supportsLauncherParty(game) || hint) {

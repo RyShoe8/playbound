@@ -1,4 +1,136 @@
 {
+  "ardenfall": {
+    "win32": "%HOME%/AppData/LocalLow/Spellcast Studios/Ardenfall/Saves",
+    "files": [
+      "*.sav"
+    ],
+    "notice": "Windows saves in the standard Ardenfall folder. Let store sync finish first. Separate demo folders are excluded.",
+    "source": "https://steamdb.info/app/1154960/ufs/"
+  },
+  "dune-2000": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "DUNE2000.EXE",
+      "child": "GameSave",
+      "maxParents": 0
+    },
+    "files": [
+      "*.sav"
+    ],
+    "notice": "Local campaign saves beside DUNE2000.EXE. Multiplayer-only clients and Windows VirtualStore folders are excluded.",
+    "source": "https://www.pcgamingwiki.com/wiki/Dune_2000"
+  },
+  "offroad-recomp": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "offroad-recomp.exe",
+      "child": "recompdata",
+      "maxParents": 0
+    },
+    "linux": {
+      "ancestor": "{exeDir}",
+      "marker": "offroad-recomp",
+      "child": "recompdata",
+      "maxParents": 0
+    },
+    "files": [
+      "states/slot1.state",
+      "states/slot2.state",
+      "states/slot3.state",
+      "states/slot4.state",
+      "versions/*/states/slot1.state",
+      "versions/*/states/slot2.state",
+      "versions/*/states/slot3.state",
+      "versions/*/states/slot4.state"
+    ],
+    "notice": "Only four portable state slots per unmodified game revision. Restore with the same build and game data. Custom data directories and AppImage user folders are excluded.",
+    "source": "https://github.com/deten/offroad-recomp/blob/v0.17.1/src/app/app.cpp"
+  },
+  "might-and-magic-7-for-blood-and-honor": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "MM7.exe",
+      "child": "Saves",
+      "maxParents": 0
+    },
+    "files": [
+      "*.mm7"
+    ],
+    "notice": "Windows saves alongside MM7.exe. Keep the same patch and mods when restoring. Mod folders and Windows VirtualStore are separate.",
+    "source": "https://remote-config.gog.com/components/galaxy_client/clients/49843178952410577?component_version=2.0.0"
+  },
+  "metal-slug-2": {
+    "win32": "%LOCALAPPDATA%/mslug2",
+    "files": [
+      "UserDefault.xml"
+    ],
+    "notice": "Native Windows version. UserDefault.xml includes local preferences, so restoring also replaces those settings. Arcade archives and Steam achievements are separate.",
+    "source": "https://remote-config.gog.com/components/galaxy_client/clients/50019471012759610?component_version=2.0.0"
+  },
+  "super-woden-rally-edge": {
+    "win32": "%HOME%/AppData/LocalLow/ViJuDa/Super Woden Rally Edge/Save",
+    "files": [
+      "*.*"
+    ],
+    "notice": "Windows files in Rally Edge’s Save folder only. Other Super Woden games have separate saves.",
+    "source": "https://steamdb.info/app/3218630/ufs/"
+  },
+  "caravan-sandwitch": {
+    "win32": "%HOME%/AppData/Local/CaravanSandWitch/Saved/SaveGames",
+    "files": [
+      "*.sav"
+    ],
+    "notice": "Windows game saves only. Settings, logs and crash reports stay local.",
+    "source": "https://steamdb.info/app/1582650/ufs/"
+  },
+  "old-school-rally": {
+    "win32": "%HOME%/AppData/LocalLow/Frozen Lake Games/Old School Rally",
+    "files": [
+      "*.bin"
+    ],
+    "notice": "Windows career files only. Keep your current copy before restoring.",
+    "source": "https://steamdb.info/app/2824660/ufs/"
+  },
+  "arcane-merchant": {
+    "win32": "%HOME%/AppData/LocalLow/Findie Studios/Arcane Merchant",
+    "files": [
+      "Slot_*"
+    ],
+    "notice": "Windows shop slots only. Close the shop and wait for Steam Cloud before restoring.",
+    "source": "https://steamdb.info/app/4086760/ufs/"
+  },
+  "parking-garage-rally-circuit": {
+    "win32": "%APPDATA%/ParkingGarageRallyCircuit",
+    "files": [
+      "*.dat",
+      "game_context.cfg",
+      "records.cfg"
+    ],
+    "notice": "Windows game data and records only. Input and graphics settings stay on this PC.",
+    "source": "https://steamdb.info/app/2737300/ufs/"
+  },
+  "easy-red-2": {
+    "win32": "%HOME%/AppData/LocalLow/CorvoStudio/Easy Red 2",
+    "files": [
+      "*.er2",
+      "saves/*.er2"
+    ],
+    "notice": "Windows .er2 files only. Custom maps and workshop items require a separate backup.",
+    "source": "https://steamdb.info/app/1324780/ufs/"
+  },
+  "star-wars-battlefront-ii-classic-2005": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "BattlefrontII.exe",
+      "child": "SaveGames",
+      "maxParents": 0
+    },
+    "files": [
+      "*.profile"
+    ],
+    "notice": "Original 2005 Windows game only. Profile settings travel with progress. Windows VirtualStore and the 2017 game are excluded.",
+    "source": "https://www.pcgamingwiki.com/wiki/Star_Wars:_Battlefront_II"
+  },
   "airtime": {
     "win32": {
       "ancestor": "{exeDir}",

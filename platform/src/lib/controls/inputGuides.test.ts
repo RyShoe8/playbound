@@ -46,3 +46,32 @@ describe("catalog input guidance", () => {
     expect(withInputGuide(denied)).toBe(denied);
   });
 });
+
+describe("gamepad documentation without desktop defaults", () => {
+  it.each(["caravan-sandwitch", "smith-and-winston", "easy-red-2", "arcane-merchant", "metal-slug-4", "risk-of-rain-2"])(
+    "%s has a sourced suggestion and respects explicit overrides", slug => {
+      const base = { slug } as Game;
+      const guided = withInputGuide(base);
+      const pad = guided.controls?.schemes[0];
+      expect(pad).toMatchObject({ scheme: "controller", supported: true, layout: "Suggested layout" });
+      expect(pad?.sourceUrl).toMatch(/^https:/);
+      expect(pad?.verified).not.toBe(true);
+      expect(withInputGuide(guided)).toBe(guided);
+      const denied = { ...base, hasControllerSupport: false };
+      expect(withInputGuide(denied)).toBe(denied);
+    });
+  it("keeps the 2005 Battlefront manual separate from the suggested controller layout", () => {
+    const guided = withInputGuide({ slug: "star-wars-battlefront-ii-classic-2005" } as Game);
+    expect(guided.controls?.schemes.map(s => s.scheme)).toEqual(["keyboard"]);
+    expect(guided.controls?.manualLayout).toContainEqual({ input:"Y", action:"Enter or exit vehicle (E)" });
+    expect(guided.hasControllerSupport).not.toBe(true);
+  });
+});
+
+it("keeps Jedi Academy joystick suggestions separate from keyboard defaults", () => {
+  const guided = withInputGuide({ slug: "star-wars-jedi-knight-jedi-academy" } as Game);
+  expect(guided.controls?.schemes).toMatchObject([
+    { scheme: "keyboard", layout: "Default layout", sourceUrl: expect.stringContaining("strategywiki") },
+    { scheme: "controller", layout: "Suggested layout", sourceUrl: expect.stringContaining("6020") },
+  ]);
+});

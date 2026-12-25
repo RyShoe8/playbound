@@ -5,6 +5,17 @@
  * from larger parties; unknown slugs fall back to PARTY_MAX_SIZE in fitsPartySize.
  */
 export const partyMaxPlayersBySlug: Readonly<Record<string, number>> = {
+  "offroad-recomp": 4,
+  "formula-max": 4,
+  "carnage3d": 4,
+  "arcane-merchant": 4,
+  "metal-slug-2": 2,
+  "metal-slug-4": 2,
+  "sensible-world-of-soccer": 2,
+  "smith-and-winston": 2,
+  "zombies-ate-my-neighbors-and-ghoul-patrol": 2,
+  "parking-garage-rally-circuit": 8,
+  "no-plates": 32,
   "stalker-anomaly": 5,
   "star-wars-dark-forces-remaster": 8,
   "bang-average-football": 4,

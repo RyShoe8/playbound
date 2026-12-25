@@ -129,6 +129,46 @@ async function fetchRemoteWithLobbyAuth(slug: string): Promise<GameServer[]> {
 }
 
 const providers: Record<string, ServerProvider> = {
+  firestorm: {
+    slug: "firestorm",
+    // The same directory supplies party room names. It has no join addresses.
+    fetchServers: async () => [],
+    countOnly: true,
+    fetchPlayerCount: async () => {
+      const { firestormDirectory } = await import("./providers/firestorm");
+      const { players, servers } = await firestormDirectory();
+      return { players, servers };
+    },
+  },
+  // Steam concurrent players only. A valid zero is different from an unreleased app.
+  "arcane-merchant": {
+    slug: "arcane-merchant",
+    fetchServers: () => fetchSteamConcurrentPlayers(4086760, { label: "Arcane Merchant" }),
+  },
+  "mass-effect-legendary-edition": {
+    slug: "mass-effect-legendary-edition",
+    fetchServers: () => fetchSteamConcurrentPlayers(1328670, { label: "Mass Effect Legendary Edition" }),
+  },
+  "parking-garage-rally-circuit": {
+    slug: "parking-garage-rally-circuit",
+    fetchServers: () => fetchSteamConcurrentPlayers(2737300, { label: "Parking Garage Rally Circuit" }),
+  },
+  "star-wars-dark-forces-remaster": {
+    slug: "star-wars-dark-forces-remaster",
+    fetchServers: () => fetchSteamConcurrentPlayers(2292260, { label: "Star Wars: Dark Forces Remaster" }),
+  },
+  "monday-night-combat": {
+    slug: "monday-night-combat",
+    fetchServers: () => fetchSteamConcurrentPlayers(63200, { label: "Monday Night Combat" }),
+  },
+  "smith-and-winston": {
+    slug: "smith-and-winston",
+    fetchServers: () => fetchSteamConcurrentPlayers(942250, { label: "Smith and Winston" }),
+  },
+  "zombies-ate-my-neighbors-and-ghoul-patrol": {
+    slug: "zombies-ate-my-neighbors-and-ghoul-patrol",
+    fetchServers: () => fetchSteamConcurrentPlayers(1137970, { label: "Zombies Ate My Neighbors and Ghoul Patrol" }),
+  },
   "arma-cold-war-assault-remastered": { slug: "arma-cold-war-assault-remastered", fetchServers: fetchArmaCwrServers },
   srb2: { slug: "srb2", fetchServers: fetchSrb2Servers, fetchPlayerCount: fetchSrb2PlayerCount },
   srb2kart: { slug: "srb2kart", fetchServers: fetchSrb2KartServers, fetchPlayerCount: fetchSrb2KartPlayerCount },
@@ -639,6 +679,7 @@ export async function refreshServerListSnapshot(slug: string): Promise<{ slug: s
       // count (SRB2Kart's master lists addresses only) must not cost the list.
       provider.fetchPlayerCount ? provider.fetchPlayerCount().catch(() => null) : Promise.resolve(null),
     ]);
+    if (provider.countOnly && !playerCount) throw new Error("Player directory unavailable");
     const stored = servers.slice(0, MAX_SERVERS * 5);
     await ServerListSnapshot.updateOne(
       { slug },

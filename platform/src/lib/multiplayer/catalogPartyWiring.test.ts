@@ -116,3 +116,16 @@ it("keeps native parties usable even when PlayBound rentals are deferred", () =>
   expect(getOfficialPartySteps("grand-theft-auto-v-legacy", null, "fivem").join(" ")).toContain("cfx.re");
   expect(getOfficialPartySteps("grand-theft-auto-v-legacy", "dedicated", "fivem")).toEqual([]);
 });
+
+describe("shared screens and existing multiplayer routes", () => {
+  it.each(["carnage3d", "supertux", "metal-slug-2", "metal-slug-4", "sensible-world-of-soccer", "smith-and-winston",
+    "zombies-ate-my-neighbors-and-ghoul-patrol"])("offers only local streaming for %s", slug => {
+    expect(hostModesFor(slug)).toEqual(["couch"]);
+    expect(COUCH_PARTY_SLUGS.has(slug)).toBe(true);
+  });
+  it.each(["trackmania", "parking-garage-rally-circuit", "flatout-2", "heroes-of-might-and-magic-3-complete"])(
+    "keeps %s online with streaming as an explicit choice", slug => {
+      expect(hostModesFor(slug)).toContain("couch");
+      expect(resolvedHostMode(slug, null)).not.toBe("couch");
+    });
+});

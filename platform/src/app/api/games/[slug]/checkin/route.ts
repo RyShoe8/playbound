@@ -25,7 +25,7 @@ async function handle(req: Request, context: Context) {
   if (internal && (!viewer?.adminSession || !user)) {
     return new Response(null, { status: 404, headers: { "Cache-Control": "private, no-store" } });
   }
-  const allowed = internal ? ["draft", "watchlist"] : viewer?.includeTesting ? ["published", "testing", "ready"] : ["published"];
+  const allowed = internal ? ["draft", "watchlist", "playtest"] : viewer?.includeTesting ? ["published", "testing", "ready"] : ["published"];
   const game = await CatalogGame.findOne({ slug, status: { $in: allowed } }).select("status").lean();
   if (!game || !game.status || !allowed.includes(game.status) || (internal && !hasInternalCheckins(slug, game.status))) {
     return new Response(null, { status: 404, headers: { "Cache-Control": "private, no-store" } });

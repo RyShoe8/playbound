@@ -11,6 +11,23 @@ const mk = (slug: string, title: string, o: Record<string, unknown> = {}) => ({
 });
 
 describe("multiplayer FAQ answer", () => {
+  it("distinguishes guided lobby joins from streaming a shared screen", () => {
+    const install = { enabled: true, kind: "external", url: "https://findiestudio.com/", knownExePaths: ["Arcane Merchant.exe"] };
+    const online = multiplayerFaqAnswer(mk("arcane-merchant", "Arcane Merchant", {launcherInstall:install}));
+    expect(online).toContain("Start a party");
+    expect(online).toContain("joins through the game");
+    const local = multiplayerFaqAnswer(mk("supertux", "SuperTux"));
+    expect(local).toContain("Stream local play");
+    expect(local).not.toContain("everyone launches");
+  });
+
+  it("describes PoolSim turns, spectator mode and the invitation players need", () => {
+    const answer = multiplayerFaqAnswer(mk("poolsim", "PoolSim", {features: ["Online Multiplayer"]}));
+    expect(answer).toContain("Pass & play");
+    expect(answer).toContain("spectator");
+    expect(answer).toContain("challenge link");
+    expect(answer).not.toMatch(/automatically|gamepad/i);
+  });
   it("names PlayBound Connect and dedicated servers where the game has them", () => {
     const a = multiplayerFaqAnswer(
       mk("openra", "OpenRA", {

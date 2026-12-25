@@ -52,7 +52,7 @@ const MULTIPLAYER_PATTERNS: readonly RegExp[] = [
 
 import { dedicatedIntegration } from "../gameHost/catalog";
 import { enrolledRentalKeys } from "../gameHost/stagingGames";
-import { isCouchPartySlug, isPartyAdapterSlug } from "./partyAdapterSlugs";
+import { guidedPartySlugs, isCouchPartySlug, isPartyAdapterSlug } from "./partyAdapterSlugs";
 
 type MultiplayerInput = {
   slug?: string;
@@ -122,9 +122,13 @@ export function supportsMultiplayer(game: MultiplayerInput | null | undefined): 
   }
   if (typeof game.multiplayer === "boolean") return game.multiplayer;
   if (hasServerBrowser(game)) return true;
-
-  const haystack = [...(game.features ?? []), ...(game.tags ?? [])].join(" | ");
-  return MULTIPLAYER_PATTERNS.some((pattern) => pattern.test(haystack));
+  const labels = [...(game.features ?? []), ...(game.tags ?? [])];
+  const haystack = labels.join(" | ");
+  if (MULTIPLAYER_PATTERNS.some((pattern) => pattern.test(haystack))) return true;
+  // Do not infer multiplayer for an explicitly solo release from the wider
+  // game's party setup. Sparse records can fall back to a reviewed route.
+  if (!game.slug || labels.some(label => /^single[ -]?player$/i.test(label.trim()))) return false;
+  return (guidedPartySlugs.has(game.slug) && isPartyAdapterSlug(game.slug)) || isCouchPartySlug(game.slug);
 }
 
 /**
@@ -165,6 +169,10 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
       if (url.protocol === "https:" && url.hostname === "store.steampowered.com"
         && /^\/app\/\d+(?:\/|$)/.test(url.pathname)) return true;
     } catch { /* Not a store URL. */ }
+    // Guided lobbies can use a located desktop client. A plain publisher link
+    // still cannot establish an install or launch a player into a party.
+    if (game.slug && guidedPartySlugs.has(game.slug) && isPartyAdapterSlug(game.slug) &&
+        install.knownExePaths?.some(p => p.trim())) return true;
     // A supported couch game can stream an owned copy after Locate, regardless
     // of whether it was bought on Steam or GOG.
     if (isCouchPartySlug(game.slug) || (dedicatedParty(game) && install.knownExePaths?.length)) return true;

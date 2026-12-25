@@ -69,6 +69,10 @@ const retailClients = new Map<string, { id: string; systems: string[] }>([
   ["loria", "946660", "windows macos linux"],
   ["lovers-in-a-dangerous-spacetime", "252110", "windows macos linux"],
   ["monday-night-combat", "63200", "windows"],
+  ["arcane-merchant", "4086760", "windows"],
+  ["ardenfall", "1154960", "windows"],
+  ["smith-and-winston", "942250", "windows macos linux"],
+  ["zombies-ate-my-neighbors-and-ghoul-patrol", "1137970", "windows"],
   ["party-jousting", "437900", "windows"],
   ["relic-hunters-zero-remix", "382490", "windows macos linux"],
   ["starbound", "211820", "windows macos linux"],
@@ -105,7 +109,21 @@ const nativePackages = new Map(Object.entries({
     "mac": "STJr/SRB2/releases/download/SRB2_release_2.2.15/SRB2-2.2.15-macOS-Installer.dmg"
   }
 }));
+const windowsStoreHandoffs = new Map([
+  ["caravan-sandwitch", "https://store.epicgames.com/p/caravan-sandwitch-05ff58"],
+  ["metal-slug-2", "https://www.gog.com/en/game/metal_slug_2"],
+  ["metal-slug-4", "https://www.gog.com/en/game/metal_slug_4"],
+]);
+
 const desktopHints = new Map<string, string[]>([
+  // Steam launch configuration and Windows retail manifests.
+  ["arcane-merchant", ["Arcane Merchant.exe"]],
+  ["smith-and-winston", ["SmithAndWinston.exe"]],
+  ["caravan-sandwitch", ["CaravanSandWitch.exe"]],
+  ["ardenfall", ["Ardenfall.exe"]],
+  ["metal-slug-2", ["mslug2.exe"]],
+  ["metal-slug-4", ["mslug4.exe"]],
+  ["zombies-ate-my-neighbors-and-ghoul-patrol", ["ZAMN_GP.exe"]],
   // https://us.forums.blizzard.com/en/starcraft/t/solved-fix-menu-slowness-on-newer-macs-m-series/3862
   ["starcraft", ["/Applications/StarCraft/x86_64/StarCraft.app"]],
   // The Arena package spells its AppData directory "Competetive".
@@ -130,6 +148,38 @@ function attachLauncherInstall(game: Game, doc?: LeanGame): Game {
 
 function resolveLauncherInstall(game: Game, doc?: LeanGame): Game {
   const fromDoc = doc?.launcherInstall as LauncherInstall | null | undefined;
+  // The project link was imported with generic installer steps for all three
+  // desktops. Upstream only distributes Windows and Linux x64 engine archives.
+  // Leave custom packages, manual detection, disabled installs and forks alone.
+  if (game.slug === "offroad-recomp" && fromDoc?.enabled && fromDoc.kind === "external" &&
+      fromDoc.url === "https://github.com/deten/offroad-recomp" &&
+      !fromDoc.exeHint && !fromDoc.knownExePaths?.length && !fromDoc.steamAppId &&
+      (!fromDoc.repo || fromDoc.repo === "deten/offroad-recomp") &&
+      !fromDoc.urlLinux && !fromDoc.urlMac && !fromDoc.urlMacX64 && !fromDoc.urlLinuxArm64 &&
+      !fromDoc.assetPattern && !fromDoc.assetPatternLinux && !fromDoc.assetPatternMac) {
+    const launcherInstall: LauncherInstall = {
+      ...fromDoc,
+      enabled: true, kind: "github-zip", repo: "deten/offroad-recomp",
+      assetPattern: "^OffroadRecomp-v[0-9.]+-Windows-x64\\.zip$",
+      assetPatternLinux: "^OffroadRecomp-v[0-9.]+-Linux-x64\\.tar\\.gz$",
+      exeHint: "offroad-recomp", knownExePaths: ["offroad-recomp.exe", "offroad-recomp"],
+      unwrapSingleRoot: true,
+      note: "Installs the engine on Windows or Linux x64. Import your own compatible arcade, NES or SNES game data on first run.",
+    };
+    delete launcherInstall.url;
+    const genericSteps = game.installSteps?.some(step =>
+      step.platform === "macos" && step.text.startsWith("Open the downloaded .dmg"));
+    return {
+      ...game, launcherInstall,
+      platforms: game.platforms.filter(p => !/^(macos|mac|os x)$/i.test(p)),
+      installSteps: genericSteps || !game.installSteps?.length ? [
+        { platform: "all", text: "Install Offroad Recomp in PlayBound or download the x64 release for your system from the project’s GitHub releases." },
+        { platform: "windows", text: "For manual setup, extract the Windows ZIP to a writable folder and run offroad-recomp.exe." },
+        { platform: "linux", text: "For manual setup, extract the Linux tar.gz archive and run offroad-recomp from the extracted folder." },
+        { platform: "all", text: "On first launch, select your own compatible arcade, NES or SNES game files. Choose Options > Players to assign each driver a controller." },
+      ] : game.installSteps,
+    };
+  }
   const seed = seedBySlug.get(game.slug)?.launcherInstall || launcherInstallBySlug[game.slug];
   if (fromDoc?.enabled && fromDoc?.kind) {
     const merged: LauncherInstall = { ...fromDoc };
@@ -336,6 +386,19 @@ function resolveLauncherInstall(game: Game, doc?: LeanGame): Game {
     }
     return { ...game, launcherInstall: merged };
   }
+  // With no stored recipe, recognize only these exact Windows products.
+  // Keep the original acquisition URL, including the Epic giveaway.
+  const product = windowsStoreHandoffs.get(game.slug);
+  if (product && !seed && !fromDoc?.kind && fromDoc?.enabled !== false &&
+      [game.website, game.epicStoreUrl, game.gogStoreUrl].includes(product) &&
+      game.launchMethods.includes("install") &&
+      game.platforms?.some(p => p.toLowerCase() === "windows")) {
+    return { ...game, launcherInstall: withStoredLauncherFixes({
+      enabled: true, kind: "external", url: product,
+      knownExePaths: desktopHints.get(game.slug)?.slice(),
+      registryTitles: [game.title],
+    }, fromDoc) };
+  }
   const client = retailClient(game);
   if (seed) {
     const recipe = withStoredLauncherFixes(seed, fromDoc);
@@ -345,10 +408,13 @@ function resolveLauncherInstall(game: Game, doc?: LeanGame): Game {
     return repairControllerClaims(repairBrowserOnlyFromSeed({ ...game, launcherInstall }));
   }
   if (client && !fromDoc?.kind && fromDoc?.enabled !== false && game.launchMethods.includes("install")) {
-    const url = /^https:\/\/(?:www\.)?gog\.com\/(?:[a-z-]+\/)?game\/[\w-]+/i.test(game.website)
+    const keepStore = (game.slug === "smith-and-winston" || game.slug === "arcane-merchant") &&
+      /^https:\/\/(?:[\w-]+\.itch\.io|(?:www\.)?findiestudio[s]?\.com)\//i.test(game.website);
+    const url = keepStore || /^https:\/\/(?:www\.)?gog\.com\/(?:[a-z-]+\/)?game\/[\w-]+/i.test(game.website)
       ? game.website : "https://store.steampowered.com/app/" + client.id + "/";
     return { ...game, launcherInstall: withStoredLauncherFixes({
       enabled: true, kind: "external", url, steamAppId: client.id,
+      ...(desktopHints.has(game.slug) ? { knownExePaths: desktopHints.get(game.slug)?.slice() } : {}),
     }, fromDoc) };
   }
   return repairControllerClaims(repairBrowserOnlyFromSeed(game));

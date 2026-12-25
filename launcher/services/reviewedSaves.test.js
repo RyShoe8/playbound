@@ -133,6 +133,18 @@ delete ordinary["zero-k"];
 delete ordinary["beyond-all-reason"];
 const cases = { ...ordinary, "skyrim-gog": { ...skyrim, win32: "%DOCUMENTS%/My Games/Skyrim Special Edition GOG/Saves" } };
 const examples = {
+  "ardenfall": [["Field.sav"],"Player.log"],
+  "dune-2000": [["S0.sav"],"DUNE2000.EXE"],
+  "offroad-recomp": [["states/slot1.state","versions/nes/states/slot4.state"],"games/offroad.zip"],
+  "might-and-magic-7-for-blood-and-honor": [["save000.mm7", "autosave.mm7"], "mm7.ini"],
+  "metal-slug-2": [["UserDefault.xml"], "account.xml"],
+  "super-woden-rally-edge": [["profile.dat"], "subfolder/unrelated.txt"],
+  "caravan-sandwitch": [["Slot1.sav"],"CrashContext.xml"],
+  "old-school-rally": [["player.bin"],"Player.log"],
+  "arcane-merchant": [["Slot_1"],"Player.log"],
+  "parking-garage-rally-circuit": [["game_context.cfg","records.cfg","career.dat"],"settings.cfg"],
+  "easy-red-2": [["progress.er2","saves/test.er2"],"Player.log"],
+  "star-wars-battlefront-ii-classic-2005": [["Pilot.profile"],"BattlefrontII.exe"],
   airtime: [["PROFILE.INI"], "CONFIG.INI"],
   "metal-slug-x": [
     [

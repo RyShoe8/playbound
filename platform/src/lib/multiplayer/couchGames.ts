@@ -1,4 +1,13 @@
 export const LOCAL_COUCH_GAMES = new Set([
+  // https://github.com/codenamecpp/carnage3d/tree/test_4#readme
+  "formula-max",
+  "carnage3d",
+  "sensible-world-of-soccer",
+  "supertux",
+  "smith-and-winston",
+  "zombies-ate-my-neighbors-and-ghoul-patrol",
+  "metal-slug-2",
+  "metal-slug-4",
   // Standalone scenarios support multiple local humans when AI is unchecked.
   "panzer-marshal",
   "alpha-mission-ii",
@@ -37,6 +46,11 @@ export const LOCAL_COUCH_GAMES = new Set([
 
 /** Games with local simultaneous play alongside their online host modes. */
 export const ONLINE_COUCH_GAMES = new Set([
+  "trackmania",
+  "offroad-recomp",
+  "parking-garage-rally-circuit",
+  "flatout-2",
+  "heroes-of-might-and-magic-3-complete",
   "ark-survival-ascended",
   "poolsim",
   "opentyrian-2000",

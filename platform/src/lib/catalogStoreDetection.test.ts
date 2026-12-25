@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/db", () => ({ default: vi.fn() }));
 import { toGame } from "./catalog";
+import { computeGameIntegrations } from "./integrations/status";
+import { codeRegistries } from "./integrations/registries";
 import { checkInstallPlatforms } from "./integrations/installPlatforms";
 
 const recipe = { kind: "external", enabled: true, url: "https://www.gog.com/", knownExePaths: [] };
@@ -148,4 +150,88 @@ it("sends exact game clients independently of installer and store hints", async 
   });
   expect(last("https://www.gog.com/en/game/last_resort").gogPresenceId).toBe("2012333384");
   expect(last("https://www.gog.com/en/game/other").gogPresenceId).toBeUndefined();
+});
+
+describe("catalog integration handoffs", () => {
+  const epic = "https://store.epicgames.com/p/caravan-sandwitch-05ff58";
+  const desktop = { platforms: ["Windows"], launchMethods: ["install"] };
+  it.each([2, 4])("recognizes the exact GOG copy of Metal Slug %i", n => {
+    const website = "https://www.gog.com/en/game/metal_slug_" + n;
+    const doc = { ...desktop, slug:"metal-slug-" + n, title:"Metal Slug " + n, website };
+    expect(toGame(doc).launcherInstall).toMatchObject({kind:"external",url:website,knownExePaths:["mslug" + n + ".exe"]});
+    expect(toGame({...doc, website:"https://example.org/"}).launcherInstall?.enabled).not.toBe(true);
+  });
+
+  it("keeps the Epic copy, detects its client, and attaches a filtered save rule", () => {
+    const doc = { slug: "caravan-sandwitch", title: "Caravan SandWitch", website: epic, ...desktop };
+    const game = toGame(doc);
+    expect(game.launcherInstall).toMatchObject({
+      url: epic, kind: "external", knownExePaths: ["CaravanSandWitch.exe"],
+    });
+    expect(game.launcherInstall?.fixes?.saves).toMatchObject({win32:{path:{files:["*.sav"]}}});
+    expect(checkInstallPlatforms(game)[0]?.status).toBe("live");
+    expect(toGame({ ...doc, launcherInstall: {enabled:false} }).launcherInstall?.enabled).not.toBe(true);
+    const edited = toGame({ ...doc, launcherInstall: { ...recipe, url: "https://example.org/store", knownExePaths: ["Custom.exe"] } });
+    expect(edited.launcherInstall?.url).toBe("https://example.org/store");
+    expect(edited.launcherInstall?.knownExePaths).toContain("Custom.exe");
+  });
+
+  it.each([
+    ["smith-and-winston", "https://example.itch.io/smith-and-winston", "942250"],
+    ["arcane-merchant", "https://findiestudio.com/", "4086760"],
+    ["ardenfall", "https://www.gog.com/en/game/ardenfall", "1154960"],
+  ])("keeps the existing store for %s with secondary Steam detection", (slug, website, steamAppId) => {
+    const game = toGame({ slug, title: slug, website, ...desktop });
+    expect(game.launcherInstall).toMatchObject({ url:website, steamAppId });
+    expect(checkInstallPlatforms(game)[0]?.status).toBe("live");
+  });
+});
+
+describe("end-to-end integration reporting", () => {
+  it.each([
+    ["caravan-sandwitch", "https://store.epicgames.com/p/caravan-sandwitch-05ff58"],
+    ["easy-red-2", "https://store.steampowered.com/app/1324780/"],
+    ["star-wars-battlefront-ii-classic-2005", "https://store.steampowered.com/app/6060/"],
+    ["old-school-rally", "https://store.steampowered.com/app/2824660/"],
+    ["parking-garage-rally-circuit", "https://store.steampowered.com/app/2737300/"],
+    ["metal-slug-2", "https://www.gog.com/en/game/metal_slug_2"],
+    ["super-woden-rally-edge", "https://store.steampowered.com/app/3218630/"],
+  ])("reports %s installation, save coverage and controls from the resolved game", (slug, website) => {
+    const game = toGame({slug, title:slug, platforms:["Windows"], launchMethods:["install"], website,
+      controls: {schemes:[]}, ...(website.includes("steampowered") ? {launcherInstall:{...recipe,url:website}} : {})});
+    const {systems} = computeGameIntegrations({game, editions:[], modCount:0}, codeRegistries);
+    for (const system of [systems.install,systems.cloudSaves,systems.controls]) {
+      expect(system.status, system.detail).toBe("live");
+    }
+  });
+});
+
+it("upgrades only the bare Offroad project link to matching engine archives", () => {
+  const slug = "offroad-recomp";
+  const url = "https://github.com/deten/offroad-recomp";
+  const entry = read(slug, { url })!;
+  expect(entry.kind).toBe("github-zip");
+  expect(entry.url).toBeUndefined();
+
+  expect(entry.note).toContain("your own");
+  const doc = {slug, title: slug, platforms: ["Windows","macOS","Linux"], launchMethods: ["install"],
+    launcherInstall: { ...recipe, url }, installSteps: [{platform: "macos", text: "Open the downloaded .dmg and drag"}]};
+  const resolved = toGame(doc);
+  expect(resolved.platforms).toEqual(["Windows", "Linux"]);
+  expect(resolved.installSteps?.some(step => step.platform === "macos")).toBe(false);
+  expect(doc.platforms).toContain("macOS");
+  const custom = toGame({ ...doc, launcherInstall: { ...recipe, url, urlMac: "https://example.org/mac.dmg" } });
+  expect(custom.platforms).toContain("macOS");
+  expect(custom.launcherInstall?.kind).toBe("external");
+  const report = computeGameIntegrations({ game: resolved, editions: [], modCount: 0 }, codeRegistries);
+  for (const key of ["install", "controls", "cloudSaves", "party", "couch"] as const) {
+    expect(report.systems[key].status, report.systems[key].detail).toBe("live");
+  }
+  const archives = ["OffroadRecomp-v0.17.1-Linux-x64.AppImage", "OffroadRecomp-v0.17.1-Windows-x64.zip",
+    "OffroadRecomp-v0.17.1-Linux-x64.tar.gz", "SHA256SUMS.txt"];
+  expect(archives.filter(a => new RegExp(entry.assetPattern!).test(a))).toEqual([archives[1]]);
+  expect(archives.filter(a => new RegExp(entry.assetPatternLinux!).test(a))).toEqual([archives[2]]);
+  expect(read(slug, { url, exeHint: "Custom" })?.kind).toBe("external");
+  expect(read(slug, { url: url + "/fork" })?.kind).toBe("external");
+  expect(read("another", { url })?.kind).toBe("external");
 });

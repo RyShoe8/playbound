@@ -224,6 +224,10 @@ describe("computeGameIntegrations", () => {
     expect(report("battlefield-1943-reborn").status).toBe("live");
     expect(report("battlefield-1942-anthology").detail).toContain("Co-op");
     expect(report("factorio").status).toBe("na");
+    expect(report("monster-hunter-frontier").status).toBe("na");
+    expect(report("mechwarrior-living-legends").status).toBe("na");
+    expect(report("star-wars-jedi-knight-jedi-academy")).toMatchObject({status: "todo", detail: expect.stringContaining("bot_minplayers")});
+    expect(report("s-t-a-l-k-e-r-call-of-pripyat").status).toBe("todo");
   });
 
   it("flags a multiplayer game with no adapter as to do", () => {
@@ -400,4 +404,34 @@ it("reports client presence only for reviewed Windows routes without claiming oc
   expect(check("vintage-story", "Vintagestory.exe").detail).toContain("No server occupancy");
   expect(check("vintage-story", "").status).toBe("todo");
   expect(check("unknown", "Game.exe").status).toBe("todo");
+});
+
+describe("catalog check-ins", () => {
+  it.each(["published", "ready", "testing", "draft", "watchlist", "playtest"] as const)("keeps %s participation scoped and voluntary", status => {
+    const g = { ...game({slug:"mechwarrior-3", features:["Multiplayer"], launcherInstall:{kind:"external",enabled:true,url:"https://store.test/mech3",knownExePaths:["Mech3.exe"]}}), status };
+    const counter = computeGameIntegrations({game:g, editions:[], modCount:0}, none).systems.playerCounter;
+    expect(counter.status).toBe("live");
+    expect(counter.detail).toMatch(/voluntary/i);
+    if (["draft","watchlist","playtest"].includes(status)) expect(counter.detail).toContain("Admin-only");
+    if (["ready","testing"].includes(status)) expect(counter.detail).toContain("Private tester");
+  });
+});
+
+it.each(["arma-3", "dune-2000", "empire-total-war", "might-and-magic-7-for-blood-and-honor", "project-reality-bf2",
+  "graalonline", "steel-and-rubble-line-of-contact", "total-annihilation-commander-pack"])("%s pairs its desktop defaults with a manual layout", slug => {
+  const guided = withInputGuide(game({ slug }));
+  const keyboard = guided.controls?.schemes.find(s => s.scheme === "keyboard");
+  expect(keyboard?.sourceUrl).toMatch(/^https:/);
+  expect(keyboard?.bindings.length).toBeGreaterThan(3);
+  expect(guided.controls?.manualLayout?.length).toBe(keyboard?.bindings.length);
+  expect(guided.hasControllerSupport).not.toBe(true);
+  const result = computeGameIntegrations({ game: guided, editions: [], modCount: 0 }, none);
+  expect(result.systems.controls).toMatchObject({ status: "live", detail: expect.stringContaining("manual remapping") });
+});
+
+it.each(["formula-max", "offroad-recomp", "zeldamon"])("%s uses published gamepad controls with existing overrides preserved", slug => {
+  const base = game({ slug });
+  expect(withInputGuide(base).controls?.schemes[0]).toMatchObject({ scheme: "controller", layout: "Default layout" });
+  const blocked = { ...base, hasControllerSupport: false };
+  expect(withInputGuide(blocked)).toBe(blocked);
 });

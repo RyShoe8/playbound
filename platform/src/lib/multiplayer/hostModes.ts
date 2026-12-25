@@ -401,6 +401,17 @@ export function couchPayloadFromDoc(
 export function hostModeOptions(gameSlug: string, editionSlug?: string | null): HostModeOption[] {
   const availableModes = new Set(hostModesFor(gameSlug, editionSlug));
   const couchHint: Record<string, string> = {
+    trackmania: "Use Local and choose Hotseat to take turns or Split Screen for simultaneous racing. Check that the host account has access to the mode.",
+    "heroes-of-might-and-magic-3-complete": "Start a Hot Seat game. Assign each person a human color and take turns on the host’s screen. Everyone can see the current player’s map.",
+    "flatout-2": "Choose Party Mode for turn-based stunt events on one screen. Regular races use separate copies.",
+    "parking-garage-rally-circuit": "Choose local split screen with two to four controllers. Use an online lobby for up to eight drivers.",
+    "formula-max": "Use local multiplayer. Have each driver select their machine with a separate pad. Up to four can race together.",
+    "offroad-recomp": "Open Options > Players to assign a pad to each driver. Use up to three for arcade, two for SNES or four for NES.",
+    carnage3d: "On the host, copy gamedata/config/inputs.json.default to inputs.json and assign the pads. Launch the desktop game with -numplayers 2 for split screen, or use 3 or 4 for more players.",
+    "sensible-world-of-soccer": "Choose a friendly match and assign a different control device to each team. In DOSBox check both joysticks before kick-off.",
+    supertux: "Use SuperTux 0.7 or later. Configure a controller for each additional player and start local multiplayer on the host.",
+    "smith-and-winston": "Start local co-op on the host with a controller for the second player.",
+    "zombies-ate-my-neighbors-and-ghoul-patrol": "Select two-player mode in the chosen game and connect the second controller before starting.",
     "panzer-marshal": "Open a standalone scenario. Turn AI off for both sides and take turns on the host’s screen. The campaign is single-player.",
     poolsim: "Choose Pass & Play on the host’s device and take turns shooting. For separate tables and devices, use an online invitation instead.",
     "ark-survival-ascended": "Start a local world with two controllers connected. Press Start on the second pad to join in split screen. For separate copies, use a server instead.",

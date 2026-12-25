@@ -127,6 +127,19 @@ import { LOCAL_COUCH_GAMES, ONLINE_COUCH_GAMES } from "./couchGames";
 export const COUCH_PARTY_SLUGS: ReadonlySet<string> = new Set([...LOCAL_COUCH_GAMES, ...ONLINE_COUCH_GAMES]);
 
 export const guidedPartySlugs: ReadonlySet<string> = new Set([
+  "bfme-arena",
+  "offroad-recomp",
+  "arcane-merchant",
+  "cube-2-sauerbraten",
+  "gartic-phone-the-telephone-game",
+  "glest-and-glest-advanced-engine",
+  "megaglest",
+  "monday-night-combat",
+  "no-plates",
+  "parking-garage-rally-circuit",
+  "top-eleven-be-a-football-manager",
+  "tribes-2",
+  "volleyball-legends",
   "firestorm",
   "beyond-all-reason",
   "zero-k",

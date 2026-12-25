@@ -206,3 +206,22 @@ it.each(["dota-2","league-of-legends","valorant","red-eclipse"] as const)("proce
   const completed=await finish(false);
   expect(completed.chapters[0].evidence?.winner).toBe("team-"+teams[0]);
 });
+
+it("reopens an online-only assessment for a new host and preserves trusted results", () => {
+  const slug = "gartic-phone-the-telephone-game";
+  const entry = { status: "todo", source: "Campaign setup", detail: "Online · Review" } as const;
+  expect(campaignReview(slug, reviewEntry(slug, entry))?.level).toBe("Unsupported");
+  expect(reviewEntry(slug, entry).status).toBe("na");
+  for (const route of ["Dedicated, Online", "Online, Direct IP / LAN"]) {
+    const next = { ...entry, detail: route + " · Review" };
+    expect(reviewEntry(slug, next)).toBe(next);
+    expect(campaignReview(slug, next)).toBeUndefined();
+  }
+  for (const status of ["blocked", "live", "failed"] as const) {
+    const result = { ...entry, status };
+    expect(reviewEntry(slug, result)).toBe(result);
+  }
+  expect(campaignReview(slug, { ...entry, status: "live", source: "accepted" })?.level).toBe("Verified");
+  expect(reviewEntry("project-reality-bf2",entry)).toMatchObject({status:"todo",detail:expect.stringContaining("Tracker")});
+  expect(reviewEntry("mass-effect-legendary-edition",entry).detail).toContain("ME-Coop");
+});

@@ -25,7 +25,15 @@ export type CampaignReview = {
 
 export function campaignReview(slug: string, entry: IntegrationEntry): CampaignReview | undefined {
   if (!Object.hasOwn(audit, slug) || (entry.status === "na" && entry.detail === "No network multiplayer route for campaigns")) return undefined;
+
   const row = audit[slug as keyof typeof audit];
+  // These assessments cover the current online join or shared-input path.
+  // New host transports need their own result check, even before a reader exists.
+  if ("onlineOnly" in row && row.onlineOnly && entry.status !== "live") {
+    const scoped = entry.source === "Campaign setup" && entry.detail.split(" · ")[0] === "Online";
+    const reviewed = entry.source === "Technical review " + row.reviewed && entry.detail.startsWith("Unsupported · Online · ");
+    if (!scoped && !reviewed) return undefined;
+  }
   return {
     ...row,
     capture: resultCapture(slug),
@@ -35,7 +43,7 @@ export function campaignReview(slug: string, entry: IntegrationEntry): CampaignR
 
 export function reviewEntry(slug: string, entry: IntegrationEntry): IntegrationEntry {
   const assessment = campaignReview(slug, entry);
-  if (!assessment || entry.source !== "Campaign setup") return entry;
+  if (!assessment || entry.source !== "Campaign setup" || entry.status !== "todo") return entry;
   const transport = entry.detail.split(" · ")[0];
   return {
     status: assessment.level === "Unsupported" ? "na" : "todo",
