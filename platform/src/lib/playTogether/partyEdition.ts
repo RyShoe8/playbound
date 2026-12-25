@@ -11,6 +11,9 @@ export type PartyEditionOption = {
 };
 
 const REQUIRED_PARTY_EDITIONS: Readonly<Record<string, string>> = {
+  "battlefield-1943": "reborn",
+  "rollercoaster-tycoon": "openrct2",
+  "final-fantasy-xi": "horizon",
   "stalker-anomaly": "xrrazom-slim",
   freedoom: "zandronum",
   rimworld: "rimworld-together",

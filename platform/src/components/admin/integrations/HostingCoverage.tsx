@@ -43,20 +43,22 @@ export async function HostingCoverage({
       </div>
       <details className="mb-4">
         <summary className="cursor-pointer font-semibold">
-          Public guides · Ubuntu{" "}
-          {countGames(audit.machines.filter((g) => g.ubuntu))} games · Windows{" "}
-          {countGames(audit.machines.filter((g) => g.windows))} games
+          Game support · Arena {audit.products.arena} · Forge {audit.products.forge} · Orbit {audit.products.orbit}
         </summary>
         <p className="my-2 text-sm text-muted-foreground">
-          Arena shows priced packages. Ubuntu and Windows totals count standard
-          installations. Prepared hosts need a separately installed server.
-          Windows trials require local testing before a machine can offer them.
+          Each game counts once. Arena requires a priced package. Forge includes
+          prepared servers. Orbit requires a fresh Ubuntu install. Standard
+          installers cover {countGames(audit.machines.filter(g => g.ubuntu))} games on Ubuntu
+          and {countGames(audit.machines.filter(g => g.windows))} on Windows.
+          A prepared host needs its own files and a successful local check.
+          {!audit.enrollment?.forge && " Forge checkout is closed."}
+          {!audit.enrollment?.orbit && " Orbit checkout is closed."}
         </p>
         <div className="max-h-96 overflow-auto">
           <table className="w-full text-left text-sm">
             <thead className="sticky top-0 bg-card">
               <tr>
-                {["Game or edition", "Arena", "Ubuntu", "Windows"].map(
+                {["Game or edition", "Arena", "Forge · Ubuntu", "Forge · Windows", "Orbit · Ubuntu"].map(
                   (label) => (
                     <th key={label} scope="col" className="p-2">
                       {label}
@@ -92,10 +94,11 @@ export async function HostingCoverage({
                         : i === 0 && g.ubuntuPrepared
                           ? "Prepared host"
                           : i === 1 && g.windowsTrial
-                            ? "Windows trial"
+                            ? "Local setup"
                             : "Unavailable"}
                     </td>
                   ))}
+                  <td className="p-2">{g.ubuntu ? "Included" : "Unavailable"}</td>
                 </tr>
               ))}
             </tbody>

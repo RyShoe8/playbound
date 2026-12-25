@@ -54,6 +54,8 @@ import { dedicatedIntegration } from "../gameHost/catalog";
 import { enrolledRentalKeys } from "../gameHost/stagingGames";
 import { guidedPartySlugs, isCouchPartySlug, isPartyAdapterSlug } from "./partyAdapterSlugs";
 import { catalogIntegrations } from "../integrations/overlay";
+import type { EditionInstallConfig } from "../editionTypes";
+import { desktopRecipeVerdict } from "../integrations/installPlatforms";
 
 type MultiplayerInput = {
   partyLaunchable?: boolean;
@@ -143,7 +145,7 @@ const UNPARTYABLE_KINDS = new Set(["external"]);
 
 type LauncherPartyInput = MultiplayerInput & {
   integrations?: { party?: { enabled?: boolean } } | null;
-  launcherInstall?: { enabled?: boolean; kind?: string; url?: string | null; knownExePaths?: string[] } | null;
+  launcherInstall?: { enabled?: boolean; kind?: string; url?: string | null; knownExePaths?: string[]; steamAppId?: string | null } | null;
   browserPlayable?: boolean;
   website?: string;
 };
@@ -170,10 +172,25 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
   }
   if (!install?.enabled || !install.kind) return false;
   if (install.kind === "external") {
+    // An external parent can be an ownership prerequisite. The edition
+    // supplies the actual desktop client, e.g. Reborn or OpenRCT2.
+    if (!isEditionDrivenPartyGame(game.slug) && game.editions?.some(ed => partyInstaller(ed) &&
+      (game.slug === "rollercoaster-tycoon" ? ed.slug === "openrct2" :
+        game.slug === "battlefield-1943" ? ed.slug === "reborn" :
+        game.slug === "final-fantasy-xi" ? ed.slug === "horizon" :
+        editionSupportsPartyPlay(ed)))) return true;
     // Steam store URLs use the same install/detection path as steam:// links.
     // Parse the host, rather than accepting a Steam URL embedded in another URL.
     try {
       const url = new URL(install.url || "");
+      if (url.username || url.password) return false;
+      if (url.protocol === "https:" && game.slug !== "f-e-a-r-platinum" && !isEditionDrivenPartyGame(game.slug)) {
+        // The launcher can locate an installed Steam game by app ID even
+        // when its store page is elsewhere. Other clients need a real path.
+        if (/^[1-9]\d*$/.test(install.steamAppId || "")) return true;
+        if (game.slug && (isPartyAdapterSlug(game.slug) || ["star-wars-battlefront-ii-classic-2005", "league-of-legends"].includes(game.slug)) &&
+            install.knownExePaths?.some(file => /[\\/][^\\/]+\.(exe|app)$/i.test(file))) return true;
+      }
       if (url.protocol === "https:" && url.hostname === "store.steampowered.com"
         && /^\/app\/\d+(?:\/|$)/.test(url.pathname)) return true;
     } catch { /* Not a store URL. */ }
@@ -216,6 +233,10 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
 }
 
 export type EditionMultiplayerInput = {
+  status?: string;
+  visibility?: string;
+  installMethod?: string;
+  installConfig?: EditionInstallConfig;
   slug?: string;
   features?: string[];
   tags?: string[];
@@ -224,6 +245,16 @@ export type EditionMultiplayerInput = {
   shortDescription?: string;
   description?: string;
 };
+
+function partyInstaller(ed: EditionMultiplayerInput) {
+  if (ed.status !== "active" || ed.visibility !== "public" || ed.installMethod !== "playbound_installer") return false;
+  const li = ed.installConfig?.playbound_installer;
+  if (!li?.kind || desktopRecipeVerdict(li, "windows")?.status !== "live") return false;
+  const repo = /^[\w.-]+\/[\w.-]+$/.test(li.repo || "");
+  if (/^github-(zip|installer|jar|release)$/.test(li.kind)) return repo;
+  if (/^locate-then-(zip|nsis)$/.test(li.kind)) return repo || /^https:\/\//i.test(li.url || "");
+  return /^(direct-(zip|7z|installer|exe)|itch-zip)$/.test(li.kind);
+}
 
 /**
  * True when an edition is suitable for multiplayer party play.

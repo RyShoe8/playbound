@@ -149,6 +149,14 @@ export async function plannerData(): Promise<PlannerData> {
           ? editionIndex.get(key)
           : editions.find((e) => e.gameSlug === slug && e.slug === edition);
       const profile = profiles.find((p) => p.key === key);
+      // Only add implicit guides for independently playable server builds.
+      // An inherited tag on a soundtrack or a single-player parent does
+      // not create another server. Keep explicit reviewed offers intact.
+      if (source === "guide" && (
+        (!edition && ["freedoom", "morrowind"].includes(slug)) ||
+        (slug === "re-volt-rvgl" && edition !== "rvgl-online") ||
+        (slug === "wolfenstein-enemy-territory" && edition === "et-legacy")
+      )) return false;
       if (
         source !== "reviewed" &&
         !edition &&

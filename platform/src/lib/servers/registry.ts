@@ -141,6 +141,22 @@ const providers: Record<string, ServerProvider> = {
     },
   },
   // Steam concurrent players only. A valid zero is different from an unreleased app.
+  "crusader-no-remorse": {
+    slug: "crusader-no-remorse",
+    fetchServers: () => fetchSteamConcurrentPlayers(3066890, { label: "Crusader: No Remorse" }),
+  },
+  "far-cry": {
+    slug: "far-cry",
+    fetchServers: () => fetchSteamConcurrentPlayers(13520, { label: "Far Cry" }),
+  },
+  "iron-commando": {
+    slug: "iron-commando",
+    fetchServers: () => fetchSteamConcurrentPlayers(418640, { label: "Iron Commando" }),
+  },
+  "return-to-castle-wolfenstein": {
+    slug: "return-to-castle-wolfenstein",
+    fetchServers: () => fetchSteamConcurrentPlayers(9010, { label: "Return to Castle Wolfenstein" }),
+  },
   "arcane-merchant": {
     slug: "arcane-merchant",
     fetchServers: () => fetchSteamConcurrentPlayers(4086760, { label: "Arcane Merchant" }),

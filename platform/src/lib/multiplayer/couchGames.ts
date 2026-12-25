@@ -11,6 +11,13 @@ export const LOCAL_COUCH_GAMES = new Set([
   // Standalone scenarios support multiple local humans when AI is unchecked.
   "panzer-marshal",
   "alpha-mission-ii",
+  // Local multiplayer on the Windows editions. The host runs the game
+  // and streams the second player's seat, without a dedicated server.
+  "crossed-swords",
+  "iron-commando",
+  "kizuna-encounter-super-tag-battle",
+  "mutation-nation",
+  "ninja-commando",
   "boll-deluxe",
   "crimzon-clover-world-ignition",
   "king-of-the-monsters-2-the-next-thing",

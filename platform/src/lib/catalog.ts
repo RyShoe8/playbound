@@ -130,8 +130,10 @@ const desktopHints = new Map<string, string[]>([
   // https://github.com/dginovker/bfme-linux-fix/blob/main/README.md
   ["bfme-arena", ["%APPDATA%\\BFME Competetive Arena\\BfmeFoundationProject_OnlineArena.exe", "BfmeFoundationProject_OnlineArena.exe"]],
   ["hearthstone", ["%PROGRAMFILES(X86)%\\Hearthstone\\Hearthstone.exe", "%PROGRAMFILES%\\Hearthstone\\Hearthstone.exe", "Hearthstone.exe"]],
-  ["league-of-legends", ["/Applications/League of Legends.app"]],
+  ["league-of-legends", ["/Applications/League of Legends.app", "C:\\Riot Games\\League of Legends\\LeagueClient.exe"]],
+  ["star-wars-empire-at-war-gold-pack", ["GameData\\sweaw.exe", "Empire at War\\GameData\\sweaw.exe"]],
   // https://sites.google.com/view/marbleblastglc/system-requirements (Gold, both builds)
+  ["return-to-castle-wolfenstein", ["WolfMP.exe", "WolfSP.exe"]],
   ["marble-blast", ["MarbleBlast.exe", "MarbleBlastGold.exe"]],
   ["diablo-hellfire", ["Diablo.exe"]],
   ["disciples-2-gold", ["Disciple.exe", "Discipl2.exe"]],

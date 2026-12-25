@@ -11,6 +11,26 @@ const game = {
 } as Game;
 
 describe("catalog party eligibility", () => {
+  it("accepts playable public network builds on a store parent without exposing hidden or malformed builds", () => {
+    const parent = { ...game, launcherInstall: { enabled: true, kind: "external" as const, url: "https://example.org" } };
+    const edition = { slug: "coop", status: "active", visibility: "public", features: ["Multiplayer"],
+      installMethod: "playbound_installer", installConfig: { playbound_installer: { kind: "github-zip", repo: "org/game" } } } as Edition;
+    expect(catalogParty(parent, [edition]).launchable).toBe(true);
+    for (const override of [{ status: "archived" }, { visibility: "private" }, { features: ["Singleplayer"] },
+      { installConfig: { playbound_installer: { kind: "github-zip" } } },
+      { installConfig: { playbound_installer: { kind: "unknown", url: "https://example.org" } } }]) {
+      expect(catalogParty(parent, [{ ...edition, ...override } as Edition]).launchable).toBe(false);
+    }
+  });
+
+  it("requires a real Steam app ID or a supported local client on other storefronts", () => {
+    const install = { enabled: true, kind: "external", url: "https://example.org" };
+    for (const steamAppId of ["0", "abc", ""]) {
+      expect(supportsLauncherParty({ ...game, launcherInstall: { ...install, steamAppId } })).toBe(false);
+    }
+    expect(supportsLauncherParty({ ...game, launcherInstall: { ...install, steamAppId: "13520" } })).toBe(true);
+    expect(supportsLauncherParty({ ...game, launcherInstall: { ...install, steamAppId: "13520", enabled: false } })).toBe(false);
+  });
   it("detects different rosters even when all three totals agree", () => {
     const a = { slug: "a" }, b = { slug: "b" };
     const launcher = [{ ...a, partyLaunchable: false }, { ...b, partyLaunchable: true }];

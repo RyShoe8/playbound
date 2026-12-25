@@ -47,6 +47,8 @@ beforeEach(() => {
         "quake-ii-enhanced",
         "cs2",
         "re-volt-rvgl",
+        "freedoom",
+        "morrowind",
         "0ad",
       ].map((slug) => ({
         slug,
@@ -57,6 +59,8 @@ beforeEach(() => {
   );
   f.editions.mockReturnValue(
     query([
+      { slug: "soundtrack", gameSlug: "re-volt-rvgl", status: "active", visibility: "public",
+        name: "Soundtrack", features: ["Dedicated Servers"] },
       {
         slug: "original",
         gameSlug: "quake-ii-enhanced",

@@ -265,6 +265,7 @@ export function hostModesFor(gameSlug: string, editionSlug?: string | null): Par
   // Original speaks Quake II's 1997 protocol. The parent adapter describes
   // Enhanced's own online rooms, which this client cannot join.
   if (gameSlug === "battlefield-1943") return editionSlug === "reborn" ? ["dedicated"] : [];
+  if (gameSlug === "rollercoaster-tycoon" && editionSlug !== "openrct2") return [];
   if (gameSlug === "quake-ii-enhanced" && editionSlug === "original") return ["dedicated"];
   if (gameSlug === "stalker-anomaly") return editionSlug === "xrrazom-slim" ? ["self"] : [];
   if (gameSlug === "star-wars-dark-forces-remaster") return editionSlug === "co-op-edition" ? ["self"] : [];

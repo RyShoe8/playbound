@@ -9,6 +9,9 @@ import { catalogIntegrations } from "@/lib/integrations/overlay";
  * say "online" (OpenTyrian plays through the virtual LAN and was missing it).
  */
 export const PARTY_ADAPTER_SLUGS: ReadonlySet<string> = new Set<string>([
+  "rollercoaster-tycoon",
+  "far-cry",
+  "return-to-castle-wolfenstein",
   "reticulating-splines",
   "arma-cold-war-assault-remastered",
   "f-e-a-r-platinum",

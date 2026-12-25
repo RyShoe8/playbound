@@ -146,6 +146,29 @@ function desktopGuide(label: string, sourceUrl: string, notes: string,
 
 export const inputGuides: Readonly<Record<string, Guide>> = {
   ...pcPadGuides,
+  feudlock: {
+    mode: "keyboard",
+    notes: "Press the period key to find an idle villager. Tap H to return to your Town Center.",
+    sourceUrl: "https://feudlock.com/",
+    bindings: [],
+    keyboard: {
+      label: "FeudLock in-game controls",
+      notes: "Select a villager first to open the building options.",
+      keys: [
+        { input: "Left click or drag", action: "Select units" },
+        { input: "Double click", action: "Select units of the same type" },
+        { input: "Right click", action: "Move, gather, build or attack" },
+        { input: "Q / E", action: "Build with a villager" },
+        { input: "WASD", action: "Move the camera" },
+        { input: "H", action: "Jump to your Town Center" },
+        { input: ".", action: "Find the next idle villager" },
+        { input: "F", action: "Attack move" },
+        { input: "J", action: "Jump to the last attack" },
+        { input: "G", action: "Mark a location" },
+        { input: "Enter", action: "Chat" },
+      ],
+    },
+  },
   "pirates-online-classic": desktopGuide("Pirates Online Classic controls", "https://piratesclassic.online/help",
     "Stop auto-run with a movement key before boarding. Keep chat and sign-in on the keyboard.", [
       ["WASD", "Move and turn", "Left stick"], ["Mouse", "Look around", "Right stick"],
@@ -1167,7 +1190,11 @@ export const inputGuides: Readonly<Record<string, Guide>> = {
 };
 
 export function withInputGuide(game: Game): Game {
-  const guide = Object.hasOwn(inputGuides, game.slug) ? inputGuides[game.slug] : undefined;
+  // The browser port was renamed. Never apply its layout to a PC release.
+  const key = game.slug === "no-one-lives-forever" && game.browserPlayable &&
+    /^https:\/\/playnolf\.com(?:\/|$)/i.test(game.website || "")
+    ? "no-one-lives-forever-browser" : game.slug;
+  const guide = Object.hasOwn(inputGuides, key) ? inputGuides[key] : undefined;
   if (!guide || game.controls?.guideMode) return game;
   const reference = guide.keyboard;
   if (!game.controls?.schemes?.length && !Object.hasOwn(pcPadGuides, game.slug) && !reference) return game;

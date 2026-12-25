@@ -517,6 +517,40 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     },
     notes: "Publisher-operated worlds only. PlayBound coordinates the party; it does not host a server, bypass queues, or automatically join a squad.",
   },
+  "far-cry": {
+    gameSlug: "far-cry",
+    title: "Far Cry",
+    tier: "tier1_improved",
+    adapterType: "virtual-lan",
+    protocol: "udp",
+    client: { inGameJoinPrompt: true },
+    virtualLan: {
+      requiresBroadcast: false,
+      hostPort: 49001,
+      inGameSteps: [
+        "Use the same Far Cry patch and map files as the leader.",
+        "Leader: open Multiplayer, select LAN and create the game.",
+        "Friends: join by Direct IP using the leader’s PlayBound network address. On older builds, open the console and type \\connect followed by a space and that address.",
+      ],
+    },
+  },
+  "return-to-castle-wolfenstein": {
+    gameSlug: "return-to-castle-wolfenstein",
+    title: "Return to Castle Wolfenstein",
+    tier: "tier1_improved",
+    adapterType: "virtual-lan",
+    protocol: "udp",
+    client: { inGameJoinPrompt: true },
+    virtualLan: {
+      requiresBroadcast: false,
+      hostPort: 27960,
+      inGameSteps: [
+        "Select Multiplayer (WolfMP.exe) and use the same version and mod as the leader.",
+        "Leader: create a LAN server and choose a map.",
+        "Friends: open the multiplayer console and type /connect followed by a space and the leader’s PlayBound network address.",
+      ],
+    },
+  },
   "f-e-a-r-platinum": {
     gameSlug: "f-e-a-r-platinum",
     title: "F.E.A.R. Platinum",
@@ -2433,6 +2467,20 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       "One persistent world on HorizonXI — no lobby to host. PlayBound provides party launch and presence; players group in-game. Horizon is single-box (one account per IP), so a party of housemates needs an IP exception from its Discord.",
   },
 
+  "rollercoaster-tycoon": {
+    gameSlug: "rollercoaster-tycoon",
+    title: "OpenRCT2",
+    tier: "tier1_improved",
+    adapterType: "direct-ip",
+    protocol: "tcp",
+    client: {
+      launchArguments: ["join", "{host}", "--port", "{port}"],
+      inGameSteps: ["Open Multiplayer in OpenRCT2.", "Add the park server address and join with the same game version as your friends."],
+    },
+    selfHost: { port: 11753, protocol: "tcp", verified: false,
+      inGameSteps: ["Select Multiplayer, then Start Server.", "Choose a park and share the server address with your party."] },
+    notes: "Requires the OpenRCT2 edition. The original single-player executable cannot join a park.",
+  },
   "battlefield-1943": {
     gameSlug: "battlefield-1943",
     title: "Battlefield 1943 Reborn",

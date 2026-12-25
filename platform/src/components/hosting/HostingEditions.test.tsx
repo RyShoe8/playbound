@@ -12,6 +12,20 @@ vi.mock("@/lib/serverControl/settings", () => ({
     edition === "classic" ? { maps: { rotation: true } } : undefined,
   CONTROL_FEATURE_LABELS: {},
 }));
+it("uses the server recipe for aliases and keeps owner imports off Orbit", () => {
+  const games = [
+    { slug: "morrowind", edition: "tes3mp" },
+    { slug: "deus-ex-goty-edition", edition: "playbound-hx-coop" },
+    { slug: "bombsquad", edition: "" },
+  ].map(g => ({ ...g, key: g.slug, title: g.slug, name: g.slug, uncapped: false }));
+  const html = renderToStaticMarkup(<HostingEditions profiles={games}
+    planner={{ games, online: true, plans: [], software: { forge: true, orbit: true } }} />);
+  const [, tes, hx, bomb] = html.split("<article");
+  expect(tes).toContain("TES3MP");
+  expect(hx).toContain("Import your Deus Ex files");
+  expect(hx).not.toContain("Orbit");
+  expect(bomb).toContain("Forge &amp; Orbit");
+});
 it("shows installed software only on supported base recipes", () => {
   const games = ["openarena", "luanti", "teeworlds", "flightgear", "custom"].map((slug) => ({
     slug: slug === "custom" ? "teeworlds" : slug,
