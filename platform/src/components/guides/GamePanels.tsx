@@ -234,7 +234,7 @@ function CopyCost({ games }: { games: GuideGame[] }) {
       </label>
       <div className="copy-faces" aria-hidden="true">
         {faces.slice(0, copies).map((face) => (
-          <Image key={face} alt="" src={`/guides/faces/${face}.svg`} width={48} height={48} />
+          <Image key={face} alt={`${face} avatar`} src={`/guides/faces/${face}.svg`} width={48} height={48} />
         ))}
       </div>
       <div aria-live="polite">
