@@ -49,7 +49,28 @@ internal static class GalaxyLibrary {
             return status==101?rows:null;
         } finally { if(stmt!=IntPtr.Zero)sqlite3_finalize(stmt); }
     }
+    // The Amazon Games app keeps every game its account owns in this file, installed or not.
+    static int Amazon() {
+        var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Amazon Games","Data","Games","Sql","GameProductInfo.sqlite");
+        if (!File.Exists(file)) return 0;
+        IntPtr db, statement = IntPtr.Zero;
+        if (sqlite3_open_v2(Utf8(file),out db,1,IntPtr.Zero)!=0) { sqlite3_close(db); return 1; }
+        try {
+            if (sqlite3_prepare_v2(db,Utf8("SELECT ProductIdStr, ProductTitle FROM DbSet LIMIT 10001"),-1,out statement,IntPtr.Zero)!=0) return 1;
+            var games=new List<object>(); int status;
+            while ((status=sqlite3_step(statement))==100) {
+                string id=Marshal.PtrToStringUni(sqlite3_column_text16(statement,0)), title=Marshal.PtrToStringUni(sqlite3_column_text16(statement,1));
+                if (String.IsNullOrWhiteSpace(id) || String.IsNullOrWhiteSpace(title)) continue;
+                if (games.Count==10000) return 4;
+                games.Add(new {store="Amazon", id, title=title.Trim()});
+            }
+            if (status!=101) return 1;
+            Console.OutputEncoding=new UTF8Encoding(false);
+            Console.Write(new JavaScriptSerializer {MaxJsonLength=Int32.MaxValue}.Serialize(new {source="amazon-account",games})); return 0;
+        } finally { if (statement!=IntPtr.Zero) sqlite3_finalize(statement); sqlite3_close(db); }
+    }
     static int Main(string[] args) {
+        if (args.Length==1 && args[0]=="--amazon") return Amazon();
         var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),"GOG.com","Galaxy","storage","galaxy-2.0.db");
         if (!File.Exists(file)) return 0;
         IntPtr db, statement = IntPtr.Zero;

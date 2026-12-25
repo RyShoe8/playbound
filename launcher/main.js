@@ -12868,6 +12868,8 @@ const importOwnedStore=require("./services/ownedImport").createOwnedImport({
   signIn:require("./services/storeSignIn").createStoreSignIn({BrowserWindow,session,getWindow:()=>win}),
   steamId:()=>require("./services/steamAccountSaves").currentSteamId64(),
   galaxy:achievements=>connectedStores.galaxy(app,achievements),
+  amazon:()=>connectedStores.amazon(app),
+  epicCatalog:connectedStores.epicCatalog,
   parseLibrary:connectedStores.parseLibrary,
 });
 ipcMain.handle("import-owned-store",async(event,store)=>{

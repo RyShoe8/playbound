@@ -18,9 +18,21 @@ function roots(app){
   if(process.platform==="linux")dirs.push(path.join(app.getPath("home"),".var/app/com.heroicgameslauncher.hgl/config/heroic/store_cache"));
   return dirs;
 }
+const libraryHelper=app=>path.join(app.isPackaged?process.resourcesPath:path.resolve(__dirname,"../resources"),"scripts","PlayBound.GalaxyLibrary.exe");
+/** Owned games as the Amazon Games app keeps them on this PC, Prime claims included. */
+async function amazon(app){
+  const missing="Open the Amazon Games app on this PC and sign in there first, then try again.";
+  if(process.platform!=="win32")throw Error("Amazon Games can only be read on Windows.");
+  const {stdout}=await run(libraryHelper(app),["--amazon"],{windowsHide:true,timeout:15000,maxBuffer:12000000})
+    .catch(()=>{throw Error("Couldn’t read the Amazon Games library. Close the Amazon Games app and try again.");});
+  if(!stdout)throw Error(missing);
+  const library=JSON.parse(stdout);
+  if(!library.games.length)throw Error(missing);
+  return library;
+}
 async function galaxy(app,achievements=false){
   if(process.platform!=="win32")return null;
-  const helper=path.join(app.isPackaged?process.resourcesPath:path.resolve(__dirname,"../resources"),"scripts","PlayBound.GalaxyLibrary.exe");
+  const helper=libraryHelper(app);
   try{
     const {stdout}=await run(helper,achievements?["--achievements"]:[],{windowsHide:true,timeout:15000,maxBuffer:12000000});
     if(!stdout)return {issue:"GOG Galaxy hasn’t saved a library on this PC."};
@@ -55,6 +67,11 @@ function epicCandidates(encoded){
   }
   return {source:"epic-reviewed",games:[...unique.values()].sort((a,b)=>a.title.localeCompare(b.title))};
 }
+async function epicCatalog(){
+  if(process.platform!=="win32"||!process.env.ProgramData)return null;
+  const text=await readFile(path.join(process.env.ProgramData,"Epic","EpicGamesLauncher","Data","Catalog","catcache.bin"));
+  return text&&epicCandidates(text);
+}
 async function readLocal(app){
   const files=[];
   const playnite=await readFile(path.join(app.getPath("appData"),"PlayBoundLibrary","playnite.json"));
@@ -65,15 +82,10 @@ async function readLocal(app){
       if(text){files.push({name,text});break;}
     }
   }
-  if(process.platform==="win32" && process.env.ProgramData){
-    try{
-      const catalog=await readFile(path.join(process.env.ProgramData,"Epic","EpicGamesLauncher","Data","Catalog","catcache.bin"));
-      if(catalog){
-        const parsed=epicCandidates(catalog);
-        if(parsed.games.length)files.push({name:"epic-reviewed.json",text:JSON.stringify(parsed)});
-      }
-    }catch{files.push({issue:"Couldn’t read the Epic catalog. Try a Heroic or Legendary import."});}
-  }
+  try{
+    const parsed=await epicCatalog();
+    if(parsed?.games.length)files.push({name:"epic-reviewed.json",text:JSON.stringify(parsed)});
+  }catch{files.push({issue:"Couldn’t read the Epic catalog. Try a Heroic or Legendary import."});}
   const result=await galaxy(app);
   if(result)files.push(result);
   return files;
@@ -177,4 +189,4 @@ async function matchInstalls(libraries,handoffs){
   return handoffs.find(urls);
 }
 const parseLibrary=async(text,name)=>(await shared("owned")).parseLibraryFile(text,name);
-module.exports={parseLibrary,controller,readLocal,gogAwards,legendary,epicCandidates,galaxy,matchInstalls};
+module.exports={parseLibrary,amazon,epicCatalog,controller,readLocal,gogAwards,legendary,epicCandidates,galaxy,matchInstalls};

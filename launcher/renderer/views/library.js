@@ -120,10 +120,6 @@ async function ownedImportBlock() {
         host.append(button);
       }
     },
-    onEpic: async () => {
-      await api.navigateTo("library", { section: "owned", force: true });
-      await toggleOwnedImportPanel(true, { chooseEpic: true });
-    },
   });
   paint();
   // Signing in happens in another window, so repaint when the account changes.
@@ -138,7 +134,7 @@ async function ownedImportBlock() {
 }
 
 /** Import, sync and remove store libraries; the games themselves are grid cards. */
-async function toggleOwnedImportPanel(forceOpen, extra = {}) {
+async function toggleOwnedImportPanel(forceOpen) {
   const panel = document.getElementById("library-owned");
   if (!panel) return;
   const willOpen = forceOpen ?? panel.hidden;
@@ -157,7 +153,6 @@ async function toggleOwnedImportPanel(forceOpen, extra = {}) {
     panel.replaceChildren(css, host, close);
     await view.mountOwned(host, body => window.playbound.ownedStoreLibrary(body), url => window.playbound.openExternal(url),
       () => window.playbound.localStoreLibraries(), {
-        ...extra,
         connected: isConnected,
         importOnly: true,
         reload: () => cacheInvoke("ownedStore", CACHE_TTL.cloudLibrary, () => window.playbound.ownedStoreLibrary()),
@@ -166,7 +161,7 @@ async function toggleOwnedImportPanel(forceOpen, extra = {}) {
     if (!isConnected()) document.addEventListener("pass-access", function changed() {
       if (panel.contains(host) && !isConnected()) return;
       document.removeEventListener("pass-access", changed);
-      if (panel.contains(host)) void toggleOwnedImportPanel(true, extra);
+      if (panel.contains(host)) void toggleOwnedImportPanel(true);
     });
   } catch { panel.textContent = "Could not load store imports. Close and try again."; }
 }
@@ -746,7 +741,7 @@ function paintShelf(list,rows){
       : editionCount ? editionCount + (editionCount===1 ? " edition" : " editions") : "";
     if (list.closest(".library-show-owned")) {
       const storeKey=/^custom-([^-]+)-/.exec(row.slug)?.[1];
-      const storeName=({steam:"Steam",gog:"GOG",epic:"Epic",xbox:"Xbox",flatpak:"Flatpak",ea:"EA",ubisoft:"Ubisoft",amazon:"Amazon"})[storeKey];
+      const storeName=({steam:"Steam",gog:"GOG",epic:"Epic",xbox:"Xbox",flatpak:"Flatpak",ea:"EA",ubisoft:"Ubisoft",amazon:"Amazon",battlenet:"Battle.net",humble:"Humble",itchio:"itch.io",playstation:"PlayStation"})[storeKey];
       const sources = row.stores?.join(" · ") || storeName || (storeKey ? "Imported" : "PlayBound");
       status.textContent=[sources,row.local || row.detected ? "Installed" : "",status.textContent].filter(Boolean).join(" · ");
       status.title=status.textContent;

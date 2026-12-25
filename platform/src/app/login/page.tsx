@@ -39,7 +39,8 @@ function LoginForm() {
   const [captchaBlocked, setCaptchaBlocked] = useState(false);
   // The launcher shows this page in its own window, where Google won't run.
   const inLauncher = callbackUrl.startsWith("/launcher/auth") || callbackUrl === "/api/auth/discord/start?from=launcher";
-  const [useCode, setUseCode] = useState(true);
+  // Accounts made with Google have no password, so they get a code by email instead.
+  const [useCode, setUseCode] = useState(params.get("google") === "browser");
   const codeForm = inLauncher && useCode;
 
   async function submit(e: React.FormEvent) {
@@ -93,9 +94,6 @@ function LoginForm() {
 
       {codeForm && (
         <>
-          <p className="mb-4 text-center text-sm text-muted-foreground">
-            Works for every account, including ones made with Google.
-          </p>
           <EmailCodeForm callbackUrl={callbackUrl} />
         </>
       )}
@@ -142,9 +140,9 @@ function LoginForm() {
           <button
             type="button"
             onClick={() => { setUseCode(!useCode); setError(""); }}
-            className="mt-3 text-center text-sm font-semibold text-primary hover:underline"
+            className="mt-4 text-center text-xs text-muted-foreground hover:underline"
           >
-            {useCode ? "Use my password instead" : "Email me a code instead"}
+            {useCode ? "Use my password instead" : "Signed up with Google? Get a code by email"}
           </button>
           <AuthDivider />
           <GoogleSignInButton callbackUrl={callbackUrl} label="Google (opens your browser)" />

@@ -3,12 +3,13 @@
  * One click from "Import" to owned games on the shelf.
  *
  * Uses what this PC already knows first (the signed-in Steam account, GOG
- * Galaxy). Only when that is not enough does it ask the player to sign in to
+ * Galaxy, the Amazon Games app). Only when that is not enough does it ask the player to sign in to
  * the store, in a launcher window.
  */
 const { CANCELED } = require("./storeSignIn");
+const { STORES } = require("./storeLibraries");
 
-function createOwnedImport({ request: send, signIn, steamId, galaxy, parseLibrary }) {
+function createOwnedImport({ request: send, signIn, steamId, galaxy, amazon, epicCatalog, parseLibrary }) {
   // launcherJson reports a refused request in its answer instead of throwing.
   const request = async (path, options) => {
     const reply = await send(path, options);
@@ -48,14 +49,30 @@ function createOwnedImport({ request: send, signIn, steamId, galaxy, parseLibrar
     return { ...imported(count, ""), synced: true };
   }
 
+  async function localAmazon() {
+    const { count } = await save(await amazon());
+    return imported(count, "");
+  }
+
+  /** Epic's launcher knows the names it installs by. With those, an owned game gets an Install button and matches its installed copy. */
+  async function withEpicNames(library) {
+    const known = new Map();
+    for (const game of (await epicCatalog().catch(() => null))?.games || []) {
+      const namespace = game.epicArtifact.split(":")[0];
+      known.set(namespace, known.has(namespace) ? null : game);
+    }
+    return { ...library, games: library.games.map((game) => known.get(game.id) || game) };
+  }
+
+  const local = { steam: publicSteam, gog: localGalaxy, amazon: localAmazon };
   return async function importOwned(store) {
-    if (store !== "steam" && store !== "gog") throw new Error("Unknown store.");
-    const known = await (store === "steam" ? publicSteam() : localGalaxy());
+    if (!Object.hasOwn(local, store) && !Object.hasOwn(STORES, store)) throw new Error("Unknown store.");
+    const known = await local[store]?.();
     if (known) return known;
     let library;
     try { library = await signIn(store); }
     catch (error) { if (error.code === CANCELED) return { status: "canceled" }; throw error; }
-    const { count } = await save(library);
+    const { count } = await save(store === "epic" ? await withEpicNames(library) : library);
     return imported(count, "");
   };
 }
