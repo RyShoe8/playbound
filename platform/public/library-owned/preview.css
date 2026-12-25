@@ -604,3 +604,19 @@ html[data-pb] :is(.pb-shelf,#pb-refine) :focus-visible {outline:2px solid #77dff
   .pb-example-picks button {flex:1 1 auto;min-height:44px}
   .pb-example-scroll :is(th,td) {padding:10px 6px}
 }
+
+/* Co-op library */
+.pb-campaign-search {display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:16px 0;color:#d0dfee}
+.pb-campaign-search :is(input,select) {background:#101e2d;border:1px solid #47596c;border-radius:10px;color:#f7fbff;padding:10px 14px;min-height:44px;font:inherit;min-width:0;max-width:100%}
+.pb-campaign-search input {flex:1 1 180px}
+.pb-campaign-search span {font-variant-numeric:tabular-nums}
+.pb-campaign-search input::placeholder {color:#b8c7d8}
+.pb-campaign .pb-briefing[data-mural^="coop-"],.pb-mission-list article[data-collection] {background-position:77% center;background-size:cover}
+.pb-mission-list article[data-collection] {background-size:auto 230px;background-position:88% top;padding-top:154px}
+.pb-campaign .pb-briefing[data-mural^="coop-"] p {max-width:58ch}
+.pb-mission-list article[data-collection="battle-for-wesnoth"],.pb-campaign .pb-briefing[data-mural="coop-battle-for-wesnoth"] {background-image:url("./coop-battle-for-wesnoth.svg");--tone:#ffd28c}
+.pb-route[data-collection="battle-for-wesnoth"] {background-image:url("./coop-battle-for-wesnoth-route.svg")}
+.pb-mission-list article[data-collection="freedoom"],.pb-campaign .pb-briefing[data-mural="coop-freedoom"] {background-image:url("./coop-freedoom.svg");--tone:#ffbf51}
+.pb-route[data-collection="freedoom"] {background-image:url("./coop-freedoom-route.svg")}
+.pb-mission-list article[data-collection="mindustry"],.pb-campaign .pb-briefing[data-mural="coop-mindustry"] {background-image:url("./coop-mindustry.svg");--tone:#f8dc92}
+.pb-route[data-collection="mindustry"] {background-image:url("./coop-mindustry-route.svg")}

@@ -1,3 +1,11 @@
+import { coopStories } from "./coopStories.mjs";
+
+const coopGames = {
+  "battle-for-wesnoth": ["The Battle for Wesnoth", "Follow the scenario objectives together. Keep every required leader alive."],
+  freedoom: ["Freedoom", "Find the keys, regroup at the exit and finish the map together."],
+  mindustry: ["Mindustry", "Protect your core and capture each sector before moving on."],
+};
+
 export const missions = [
   {
     "slug": "wolfenstein-enemy-territory",
@@ -92,7 +100,28 @@ export const previewCards = [...missions, {
   "sample": "Is anybody there?",
   "setup": "Work through the map objectives together. At least one player must escape before the rescue window closes.",
   "previewOnly": true
-}];
+}, ...coopStories.map(route => ({
+  key: route.key,
+  slug: route.slug,
+  title: route.title,
+  game: coopGames[route.slug][0],
+  label: "Co-op · " + route.seats + " players",
+  story: route.story,
+  setup: coopGames[route.slug][1],
+  chapters: route.chapters.length,
+  sample: route.chapters[0].name,
+  gameplay: true,
+  previewOnly: true,
+  collection: route.slug,
+  credit: route.author,
+}))];
+
+export const campaignGames = [...new Set(previewCards.map(card => card.game))];
+
+export function matchesCampaign(card, game, search) {
+  return (!game || card.game === game) &&
+    (card.title + " " + card.game).toLowerCase().includes(search.trim().toLowerCase());
+}
 
 // It is a campaign in every genre. What one part of it is called depends on
 // how the game is played. Stored data keeps the neutral name "chapters".
@@ -170,6 +199,13 @@ const maps = {
 };
 
 export function missionMap(card, chapters) {
+  if (card.collection) {
+    const positions = [[19,62],[50,27],[81,57]];
+    return {
+      caption: "Campaign route · Select a stop for orders and results.",
+      stops: chapters.map(({name}, i) => ({name, x: positions[i][0], y: positions[i][1]})),
+    };
+  }
   const map = maps[card.key];
   if (!map || !chapters.every(c => Object.hasOwn(map.pins, c.name))) return null;
   return {
@@ -187,7 +223,7 @@ export function recapSample(card) {
     path: "/library-owned/recaps/" + card.key + ".mp4",
     poster: "/library-owned/recaps/" + card.key + ".jpg",
     label: card.title + " · " + card.sample,
-    note: card.gameplay ? "Gameplay sample · Bot exhibition" : "Illustrated sample · Fictional match",
+    note: card.credit || (card.gameplay ? "Gameplay sample · Bot exhibition" : "Illustrated sample · Fictional match"),
   };
 }
 

@@ -103,6 +103,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
       item(item(chart,"figcaption",part.title+" map"),"span");
       const route=item(chart,"nav",null,"pb-route");
       route.dataset.route=story.template.key;
+      if (data.card.collection) route.dataset.collection=data.card.collection;
       route.setAttribute("aria-label","Select a "+part.one+" on the map");
       map.stops.forEach(({name,x,y},i)=>{
         const pin=item(route,"button");
@@ -366,21 +367,43 @@ export function showCampaign(host, data, changed, openGame, refresh) {
 
 export async function showMissionDesk(host,open,enhance,viewGame,username){
   if(!host)return;
-  const {previewCards:missions, missionMap, recapSample, campaignFacts, campaignPart, campaignProgress, countParts, savedCampaignLabel, planWithGroup} = await campaignUI();
+  const {previewCards:missions, campaignGames, matchesCampaign, missionMap, recapSample, campaignFacts, campaignPart, campaignProgress, countParts, savedCampaignLabel, planWithGroup} = await campaignUI();
   if (!host.isConnected) return;
   host.className="pb-campaign-desk pb-campaign-catalog";
   host.innerHTML=`<div class="pb-mission-intro"><div><p class="site-eyebrow">Campaigns</p><h2>One crew. One campaign.</h2>
     <p>${campaignProgress()}</p></div>
     </div>
     <div class="pb-mission-saved"></div>
+    <div class="pb-campaign-search">
+      <select aria-label="Filter by game"><option value="">All games</option></select>
+      <input type="search" aria-label="Search campaigns" placeholder="Find a campaign">
+      <span aria-live="polite"></span>
+    </div>
     <div class="pb-mission-list">${missions.map(m=>`<article data-operation="${m.key}">
       <small>${m.game}</small><h3>${m.title}</h3><strong>${countParts(m.slug,m.chapters)} · ${m.label}</strong><p>${m.story}</p>
       ${m.previewOnly ? "<small>Preview only · Signups closed</small>" : ""}
       ${m.slug==="openra" ? '<p class="pb-auto-recaps"><strong>Automatic mission recaps</strong> In eligible duels, both players can opt in. Watch the highlights on your profile for 30 days.</p>' : ''}
-      <div><button type="button" hidden data-slug="${m.slug}">Create ${m.title}</button>
+      <div>${m.previewOnly ? "" : `<button type="button" hidden data-slug="${m.slug}">Create ${m.title}</button>`}
       <button type="button" data-game="${m.slug}">View game</button>
       <button type="button" data-preview="${m.key}">View campaign</button></div></article>`).join("")}</div>
     <p role="status">Checking campaign availability…</p>`;
+  const filters=host.querySelector(".pb-campaign-search");
+  const picker=filters.querySelector("select");
+  const search=filters.querySelector("input");
+  for (const game of campaignGames) picker.add(new Option(game,game));
+  const cards=Array.from(host.querySelectorAll("[data-operation]"));
+  function filterCards(){
+    let shown=0;
+    cards.forEach((node,i)=>{
+      const card=missions[i];
+      if (card.collection) node.dataset.collection=card.collection;
+      node.hidden=!matchesCampaign(card,picker.value,search.value);
+      if (!node.hidden) shown++;
+    });
+    filters.querySelector("span").textContent=shown+" of "+missions.length;
+  }
+  picker.onchange=search.oninput=filterCards;
+  filterCards();
   for(const button of host.querySelectorAll("[data-game]"))button.onclick=()=>viewGame(button.dataset.game);
   for(const button of host.querySelectorAll("[data-preview]"))button.onclick=async()=>{
     const card=missions.find(m=>m.key===button.dataset.preview);

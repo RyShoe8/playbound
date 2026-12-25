@@ -8,9 +8,13 @@ export type MissionCard = {
   setup: string;
   chapters: number;
   sample: string;
+  collection?: string;
+  credit?: string;
   gameplay?: boolean;
   previewOnly?:boolean;
 };
+export const campaignGames: readonly string[];
+export function matchesCampaign(card:MissionCard,game:string,search:string):boolean;
 export const previewCards: readonly MissionCard[];
 export const missions: readonly MissionCard[];
 export function campaignPart(slug?: string): {one:string;many:string;title:string};

@@ -33,7 +33,7 @@ it.each(previewCards)("embeds the public recap and each $title mission in order"
   expect(html).toContain('aria-label="Show example results"');
   if(card.previewOnly){
     expect(html).toContain("Preview only");
-    expect(missions.some(m=>m.slug===card.slug)).toBe(false);
+    expect(missions.some(m=>m.key===card.key)).toBe(false);
     expect(html).not.toContain("Start with your party");
     expect(html).not.toContain("No dates required");
   }else{
@@ -45,7 +45,8 @@ it.each(previewCards)("embeds the public recap and each $title mission in order"
   expect(html).toContain(`data-route="${card.key}"`);
   const art = data.chapters[0].sides[0].art + "-route.svg";
   expect(statSync("public/library-owned/"+art).size).toBeGreaterThan(0);
-  expect(readFileSync("public/library-owned/preview.css","utf8")).toContain(`[data-route="${card.key}"] {background-image:url("./${art}")`);
+  const selector = card.collection ? '[data-collection="'+card.collection+'"]' : '[data-route="'+card.key+'"]';
+  expect(readFileSync("public/library-owned/preview.css","utf8")).toContain(selector+' {background-image:url("./'+art+'")');
   expect(readFileSync("../launcher/scripts/sync-shared-ui.js","utf8")).toContain(art);
   for (const [i,chapter] of data.chapters.entries()) {
     expect(html).toContain(`aria-label="${part.title} ${i+1}: ${chapter.name}" aria-pressed="${i===0}"`);

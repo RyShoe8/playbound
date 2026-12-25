@@ -1,5 +1,6 @@
 "use client";
 
+import {CampaignChecklist} from "./CampaignChecklist";
 import Link from "next/link";
 import { useState } from "react";
 import type { campaignAvailability } from "@/lib/events/campaignAvailability.server";
@@ -62,6 +63,7 @@ export function CampaignManagement({ initial, canManage }: { initial: Rows; canM
         </div>
       </li>)}
     </ul>
+    <CampaignChecklist/>
     {error && <p role="alert" className="pb-3 text-sm text-red-500">{error}</p>}
   </section>;
 }

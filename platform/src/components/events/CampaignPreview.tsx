@@ -57,7 +57,7 @@ export function CampaignPreview({data}: {data:CampaignPreviewData}) {
       <div className="pb-mission-media">
         {map && <figure>
           <figcaption>{part.title} map<span> · {chapter.name}</span></figcaption>
-          <nav className="pb-route" data-route={card.key} aria-label={"Select a "+part.one+" on the map"}>
+          <nav className="pb-route" data-route={card.key} data-collection={card.collection} aria-label={"Select a "+part.one+" on the map"}>
             {map.stops.map(({name,x,y},i) => <button type="button" key={name} style={{left:x+"%",top:y+"%"}}
               aria-label={`${part.title} ${i+1}: ${name}`} aria-pressed={index===i} onClick={()=>select(i)}>
               <b>{i+1}</b><span>{name}</span>
@@ -69,7 +69,8 @@ export function CampaignPreview({data}: {data:CampaignPreviewData}) {
           <figcaption>Sample recap · {card.sample}</figcaption>
           <video controls playsInline preload="metadata" poster={sample.poster} src={sample.path} aria-label={sample.label+" sample recap"}
             onError={()=>setFailed(true)} onLoadedMetadata={()=>setFailed(false)}/>
-          <small role="status">{failed ? <a href={sample.path}>Can’t play here? Open video</a> : sample.note}</small>
+          <small role="status">{failed ? <a href={sample.path}>Can’t play here? Open video</a> : sample.note}
+            {card.collection==="freedoom"&&<> · <a href="/library-owned/freedoom-COPYING.txt">License</a></>}</small>
         </figure>
       </div>
       <div className="scenario-body">

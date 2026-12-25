@@ -58,6 +58,13 @@ test("campaign shows the chosen template, persists the host story and preserves 
     await expect(desk.getByText(/saves your progress automatically after each finished mission/)).toBeVisible();
     await expect(desk.locator('[data-preview="dead-letter"]')).toBeVisible();
     await expect(desk.locator("[data-sample],video")).toHaveCount(0);
+    const search=desk.getByRole("searchbox",{name:"Search campaigns"});
+    await search.fill("Erekir");
+    await expect(desk.locator("[data-operation]:visible")).toHaveCount(1);
+    await expect(desk.locator('[data-preview="coop-erekir"]')).toBeVisible();
+    await expect(desk.locator('[data-operation="coop-erekir"] [data-slug]')).toHaveCount(0);
+    await search.fill("");
+    await expect(desk.locator('[data-operation^="coop-"]:visible')).toHaveCount(32);
     await expect(page.locator("#btn-create-event")).toBeHidden();
     await expect(card).toBeVisible();
     await page.locator('[data-event-filter="all"]').click();

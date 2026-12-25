@@ -2,7 +2,7 @@
 import {useRouter} from "next/navigation";
 import Link from "next/link";
 import {InvitePlayers} from "./CampaignInvite";
-import { missions, previewCards, campaignPart, campaignProgress, campaignWait, countParts, savedCampaignLabel, planWithGroup } from "../../../public/library-owned/campaignSamples.mjs";
+import { missions, previewCards, campaignGames, matchesCampaign, campaignPart, campaignProgress, campaignWait, countParts, savedCampaignLabel, planWithGroup } from "../../../public/library-owned/campaignSamples.mjs";
 import {launcherScheme} from "@/lib/preview";
 import {useEffect,useRef,useState} from "react";
 
@@ -18,6 +18,9 @@ async function send(body:object) {
 
 export function CampaignDesk({showControls=true}:{showControls?:boolean}){
   const router=useRouter();
+  const [game, setGame] = useState("");
+  const [search, setSearch] = useState("");
+  const cards = previewCards.filter(card => matchesCampaign(card, game, search));
   const [list,setList]=useState<List>();
   const [notice,message]=useState("");
   const [pending,wait]=useState(false);
@@ -52,7 +55,16 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
     <p>{campaignProgress()}</p></div>
     </div>
     {list?.items?.map(row=><Link key={row.id} href={"/events/"+row.id}>{savedCampaignLabel(row)} →</Link>)}
-    <div className="pb-mission-list">{previewCards.map(m=><article key={m.key} data-operation={m.key}>
+    <div className="pb-campaign-search">
+      <select aria-label="Filter by game" value={game} onChange={e=>setGame(e.target.value)}>
+        <option value="">All games</option>
+        {campaignGames.map(title=><option key={title}>{title}</option>)}
+      </select>
+      <input type="search" aria-label="Search campaigns" placeholder="Find a campaign" value={search} onChange={e=>setSearch(e.target.value)}/>
+      <span aria-live="polite">{cards.length} of {previewCards.length}</span>
+    </div>
+    {!cards.length && <p>No matches. Try another title or choose All games.</p>}
+    <div className="pb-mission-list">{cards.map(m=><article key={m.key} data-collection={m.collection} data-operation={m.key}>
       <small>{m.game}</small><h3>{m.title}</h3><strong>{countParts(m.slug,m.chapters)} · {m.label}</strong><p>{m.story}</p>
       {m.previewOnly&&<small>Preview only · Signups closed</small>}
       {m.slug==="valorant"&&!list?.valorant&&<small>Preview only · Live signups closed</small>}
