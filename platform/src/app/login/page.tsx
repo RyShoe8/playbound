@@ -38,7 +38,8 @@ function LoginForm() {
   const [error, setError] = useState("");
   const [captchaBlocked, setCaptchaBlocked] = useState(false);
   // The launcher shows this page in its own window, where Google won't run.
-  const inLauncher = callbackUrl.startsWith("/launcher/auth") || callbackUrl === "/api/auth/discord/start?from=launcher";
+  // NextAuth turns the address into a full one when it sends someone back here.
+  const inLauncher = /^(https?:\/\/[^/]+)?(\/launcher\/auth\b|\/api\/auth\/discord\/start\?from=launcher$)/.test(callbackUrl);
   // Accounts made with Google have no password, so they get a code by email instead.
   const [useCode, setUseCode] = useState(params.get("google") === "browser");
   const codeForm = inLauncher && useCode;
