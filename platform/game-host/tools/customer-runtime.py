@@ -529,7 +529,7 @@ def world_mounts(game, asset_directory):
     return mounts
 
 
-def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccomp_fd=None, dns_fd=None, assets=(), asset_directory=None, identity_fd=None, python_directory=None, dependency_directory=None, identity_files=()):
+def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccomp_fd=None, dns_fd=None, assets=(), asset_directory=None, identity_fd=None, python_directory=None, dependency_directory=None, identity_files=(), writable_files=()):
     if GAME == 'arma-cold-war-assault-remastered' and asset_directory is None:
         raise ValueError('Pinned ARMA engine and content required')
     if GAME == 're-volt-rvgl' and (asset_directory is None or seccomp_fd is not None):
@@ -647,9 +647,11 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
                '--ro-bind','/proc/self/fd/'+str(asset_directory)+'/battleye/beserver_x64.so','/game-data/battleye/beserver_x64.so'] if GAME=='arma-3' else []),
             *([*barotrauma_binds(asset_directory,data),'--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME=='barotrauma' else []),
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory),'/runtime','--bind',str(data/'private-cfg'),'/runtime/'+('tf' if GAME=='team-fortress-2' else 'cstrike' if GAME=='counter-strike-source' else 'game/csgo')+'/cfg','--bind',str(data/'private-logs'),'/runtime/'+('tf' if GAME=='team-fortress-2' else 'cstrike' if GAME=='counter-strike-source' else 'game/csgo')+'/logs'] if GAME in ('team-fortress-2','counter-strike-2','counter-strike-source') else []),
-            *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME in ('tf2-classified','team-fortress-2','counter-strike-2') else []),
+            *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME in ('tf2-classified','team-fortress-2','counter-strike-2','fistful-of-frags') else []),
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/Packs','/server/runtime/Packs','--tmpfs','/server/runtime/package','--ro-bind','/proc/self/fd/'+str(asset_directory)+'/Packs','/server/runtime/package/Packs','--ro-bind','/proc/self/fd/'+str(asset_directory)+'/TrackmaniaServer','/server/runtime/package/TrackmaniaServer','--symlink','../UserData','/server/runtime/package/UserData','--symlink','../Logs','/server/runtime/package/Logs','--symlink','../CommonData','/server/runtime/package/CommonData'] if GAME=='trackmania' else []),
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory),'/runtime','--bind',str(data),'/runtime/Servers/PlayBound','--bind',str(data),'/game-data/Servers/PlayBound','--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME=='unturned' else []),
+            # Unnamed copies: the game may write to them, and they vanish when it stops.
+            *[part for descriptor,destination in writable_files for part in ('--bind-data',str(descriptor),destination)],
             *(trusted_module('pb_rvgl','playbound-customer-rvgl').mounts(asset_directory) if GAME=='re-volt-rvgl' else []),
             *(trusted_module('pb_openfortress','playbound-customer-openfortress').mounts(asset_directory) if GAME=='open-fortress' else []),
             *(['--ro-bind','/etc/alternatives','/etc/alternatives','--ro-bind','/etc/fonts','/etc/fonts','--ro-bind','/etc/ld.so.cache','/etc/ld.so.cache'] if GAME in ('unfortunate-spacemen','renegade-x','firestorm','alien-swarm-reactive-drop') else []),
@@ -657,7 +659,7 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
             # Wine resolves through /etc/alternatives; Xvfb needs the font config.
             *(['--ro-bind','/usr/local/libexec/playbound-customer-goldeneye','/goldeneye-bootstrap.py','--ro-bind','/etc/alternatives','/etc/alternatives','--ro-bind','/etc/fonts','/etc/fonts','--ro-bind','/etc/ld.so.cache','/etc/ld.so.cache',*trusted_module('pb_goldeneye','playbound-customer-goldeneye').mounts(asset_directory)] if GAME=='goldeneye-source' else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-deusex','/deusex-bootstrap.py','--ro-bind','/etc/alternatives','/etc/alternatives','--ro-bind','/etc/ld.so.cache','/etc/ld.so.cache',*trusted_module('pb_deusex','playbound-customer-deusex').mounts(asset_directory)] if GAME=='deus-ex-goty-edition' else []),
-            *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/bin/steamclient.so','/server/.steam/sdk32/steamclient.so'] if GAME=='open-fortress' else []),
+            *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/bin/steamclient.so','/server/.steam/sdk32/steamclient.so'] if GAME in ('open-fortress','no-more-room-in-hell') else []),
             *[part for filename in ['/etc/protocols','/etc/services','/etc/hosts','/etc/resolv.conf','/etc/ssl/certs'] if Path(filename).exists() for part in ['--ro-bind',filename,filename]],
             *(['--ro-bind','/etc/java-21-openjdk','/etc/java-21-openjdk'] if GAME == 'mindustry' else []),
             *(['--ro-bind-data', str(dns_fd), '/etc/resolv.conf'] if dns_fd is not None else []),
@@ -739,6 +741,7 @@ def legacy_control_commands(binding):
         'core-keeper-unix-v1': ['/usr/bin/python3','-I','/corekeeper-bootstrap.py'],
         'veloren-unix-v1': ['/usr/bin/python3','-I','/veloren-bootstrap.py'],
         'factorio-unix-v1': ['/usr/bin/python3','-I','/bootstrap.py'],
+        'unturned-unix-v1': ['/usr/bin/python3','-I','/unturned-bootstrap.py'],
     }
     if profile in fixed:
         commands = [fixed[profile]]
@@ -748,6 +751,8 @@ def legacy_control_commands(binding):
             if type(port) is not int or not 34197 <= port <= 34217:
                 raise ValueError('Legacy Factorio port is missing')
             commands.append(trusted_module('pb_factorio','playbound-customer-factorio-bootstrap').server_args({'port':port}))
+        if profile == 'unturned-unix-v1':
+            commands.append(trusted_module('pb_unturned','playbound-customer-unturned').arguments())
         return commands
     # Terraria runs the engine directly with typed, positional settings. Read
     # its original wrapper argv, never an arbitrary descendant's suggested argv.
@@ -799,6 +804,8 @@ def stop_runtime(server_id, pid, identity):
         # This does not enroll either game in the independent runtime allowlist.
         'core-keeper-unix-v1': (signal.SIGTERM, 20),
         're-volt-rvgl-unix-v1': (signal.SIGTERM, 20),
+        # Saves the world and exits in about a second.
+        'unturned-unix-v1': (signal.SIGTERM, 20),
     }
     if isinstance(binding,dict) and binding.get('profile') in graceful_profiles and scope.exists():
         stop_signal, stop_timeout = graceful_profiles[binding['profile']]
@@ -1042,6 +1049,7 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
         host_guard = None
         guard_installed = False
         identity_files = []
+        writable_files = []
         display_entry_fd = None
         display_source_fd = None
         try:
@@ -1147,6 +1155,7 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
             if GAME in ('openra','openhv','earth-2140-trilogy'):
                 asset_directory=trusted_module('pb_assets','playbound-customer-xonotic-assets').open_assets(game=json.loads(text)['family'])
             if GAME in MANAGED_ROOMS or GAME in ('red-eclipse','xonotic','wolfenstein-enemy-territory','medal-of-honor-allied-assault','freeciv','warzone-2100','terraria','factorio','unvanquished','rimworld-together','space-station-14','triplea','necesse','veloren','barotrauma','dont-starve-together','morrowind','team-fortress-2','counter-strike-2','trackmania','unturned','bombsquad','counter-strike-source','open-fortress','goldeneye-source','deus-ex-goty-edition','battlefield-1942-anthology','core-keeper','re-volt-rvgl','arma-cold-war-assault-remastered','arma-3','star-wars-jedi-knight-ii'): asset_directory = trusted_module('pb_assets','playbound-customer-xonotic-assets').open_assets(game=GAME)
+            if GAME=='unturned':writable_files=trusted_module('pb_unturned','playbound-customer-unturned').map_files(asset_directory,json.loads(text)['map'])
             if GAME=='open-fortress':dependency_directory=trusted_module('pb_assets','playbound-customer-xonotic-assets').open_assets(game='team-fortress-2')
             if GAME=='bombsquad':python_directory=trusted_module('pb_assets','playbound-customer-xonotic-assets').open_assets(game='bombsquad-python')
             if GAME in ('hurry-curry','assaultcube','freedoom'): assets = trusted_module('pb_assets','playbound-customer-game-assets').seal_assets(game=GAME)
@@ -1159,11 +1168,12 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
             inherited = tuple(descriptor for descriptor in (fd,engine_fd,seccomp_fd,dns_fd,display_entry_fd,display_source_fd) if descriptor is not None)
             inherited += tuple(descriptor for descriptor, _ in identity_files)
             inherited += tuple(descriptor for descriptor,_ in assets)
+            inherited += tuple(descriptor for descriptor,_ in writable_files)
             if asset_directory is not None: inherited += (asset_directory,)
             if identity_fd is not None: inherited += (identity_fd,)
             if python_directory is not None: inherited += (python_directory,)
             if dependency_directory is not None: inherited += (dependency_directory,)
-            arguments = command(root / 'data', fd, port, memory, engine_fd, json.loads(text) if GAME != 'teeworlds' else None, seccomp_fd, dns_fd, assets, asset_directory, identity_fd, python_directory, dependency_directory, identity_files)
+            arguments = command(root / 'data', fd, port, memory, engine_fd, json.loads(text) if GAME != 'teeworlds' else None, seccomp_fd, dns_fd, assets, asset_directory, identity_fd, python_directory, dependency_directory, identity_files, writable_files)
             delimiter = arguments.index('--',arguments.index('/usr/bin/bwrap'))
             expected_command = arguments[delimiter+1:]
             if GAME in PRIVATE_DISPLAY_GAMES or GAME in GUARDED_X86_GAMES or GAME in GUARDED_STREAM_GAMES:
@@ -1171,12 +1181,13 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
             child = subprocess.Popen(arguments, user=account['uid'], group=account['gid'], extra_groups=[], env=ENV, cwd='/', stdin=subprocess.PIPE if GAME in ('terraria','rimworld-together') else subprocess.DEVNULL, pass_fds=inherited)
             wrapper_identity = game_identity(child.pid)
             control = {}
-            if GAME in WORLD_ROOMS or GAME in ('valheim','core-keeper','re-volt-rvgl','veloren','factorio','terraria','arma-cold-war-assault-remastered'):
+            if GAME in WORLD_ROOMS or GAME in ('valheim','core-keeper','re-volt-rvgl','veloren','factorio','terraria','arma-cold-war-assault-remastered','unturned'):
                 # These bootstraps exec the engine in place. Either exact argv
                 # may be observed; the host PID/start identity is unchanged.
                 alternatives = []
                 if GAME == 'arma-cold-war-assault-remastered': alternatives = [trusted_module('pb_cwr','playbound-customer-arma-cwr').server_args(json.loads(text),port)]
                 if GAME == 'veloren': alternatives = [['/game-data/veloren-server-cli']]
+                if GAME == 'unturned': alternatives = [trusted_module('pb_unturned','playbound-customer-unturned').arguments()]
                 if GAME == 'factorio':
                     alternatives = [trusted_module('pb_factorio','playbound-customer-factorio-bootstrap').server_args(json.loads(text))]
                 control_pid, control_identity = scoped_command_identity(child.pid,wrapper_identity,account['uid'],scope,expected_command,alternatives)
@@ -1206,7 +1217,7 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
                 time.sleep(0.1)
             return child.returncode if child.returncode >= 0 else 1
         finally:
-            for descriptor, _ in identity_files: os.close(descriptor)
+            for descriptor, _ in (*identity_files, *writable_files): os.close(descriptor)
             if display_entry_fd is not None: os.close(display_entry_fd)
             if display_source_fd is not None: os.close(display_source_fd)
             os.close(fd)

@@ -47,6 +47,10 @@ profile '''+name+''' flags=(attach_disconnected,mediate_deleted) {
   # Unturned's saves: bind mounts of the rental's own data, never executable.
   /{game-data,runtime}/Servers/PlayBound/** rwkl,
   deny /{game-data,runtime}/Servers/PlayBound/** mx,
+  # Private per-start copies of the map data Unturned insists on opening for
+  # writing. The original game files stay on a read-only mount.
+  /game-data/Maps/*/{Environment,Level,Terrain,Spawns}/*.dat rwk,
+  deny /game-data/Maps/*/{Environment,Level,Terrain,Spawns}/*.dat mx,
   /python/** mrix,
   /server/** rwklm,
   /server/runtime/rvgl.64 ix,
