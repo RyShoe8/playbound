@@ -61,6 +61,12 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(result['files'],5)
         self.assertEqual((self.destination/'aniv_server.x86_64').stat().st_mode&0o777,0o555)
         self.assertEqual((self.destination/'GameAssembly.so').stat().st_mode&0o777,0o444)
+        # Version 21 has 245 files, and its generated map bundles have names of up to 170 characters.
+        long='aniv_server_Data/StreamingAssets/aa/StandaloneLinux64/'+'m'*170+'.bundle'
+        for path in (long,'aniv_server_Data/'+'m'*201):
+            with self.assertRaisesRegex(ValueError,'Insufficient disk space' if path==long else 'Invalid Xonotic asset path'), \
+                    patch.object(module.shutil,'disk_usage',return_value=type('Disk',(),{'free':0})()):
+                module.promote(self.source,self.root/'long',{'files':[*rows,*(dict(rows[0],path=f'aniv_server_Data/{i}') for i in range(240)),dict(rows[0],path=path)]},game='aneurism-iv')
         for private in ('gslt.txt','owner-steamid64.txt','data/world.save','home/settings.json','steamapps/appmanifest.acf','unity.lock','build-metadata.json','aniv_server_Data/../gslt.txt'):
             with self.subTest(private=private),self.assertRaises(ValueError):
                 module.promote(self.source,self.root/'rejected',{'files':[dict(rows[0],path=private)]},game='aneurism-iv')
