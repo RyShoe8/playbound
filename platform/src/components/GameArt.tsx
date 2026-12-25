@@ -61,11 +61,13 @@ export function GameArt({
   game,
   className,
   showTitle = true,
+  sizes = "(max-width: 768px) 50vw, 25vw",
   iconSize = "lg",
 }: {
   game: Pick<Game, "art" | "coverImage" | "title" | "status">;
   className?: string;
   showTitle?: boolean;
+  sizes?: string;
   iconSize?: "sm" | "md" | "lg";
 }) {
   const Icon = icons[game.art.icon] ?? Gamepad2;
@@ -105,7 +107,7 @@ export function GameArt({
           src={game.coverImage}
           alt={`${game.title} cover art`}
           className="z-[1]"
-          sizes="(max-width: 768px) 50vw, 25vw"
+          sizes={sizes}
         />
       ) : null}
       {showTitle && (
