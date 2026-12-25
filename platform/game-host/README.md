@@ -119,6 +119,13 @@ isolated starts.
 - **ARK Survival Evolved**, **Rust** and **Palworld** launch read-only binaries
   under `/runtime`. Their Steam sockets use the same per-room isolation as
   Valheim. The temporary configuration and saved worlds stay separate. Never grant execution to the temporary directory.
+- **Arma 3** uses the private Unix runtime and its pinned `portable-arma-3`
+  receipt. When updating the master, update the archive pins together in
+  `tools/provision-rogly-master.py` and `provisionPrivateMaster.js`. Keep the
+  shared package read-only. The server needs the 64-bit Steam library and
+  a private BattlEye working directory. Check the query port one above the
+  game port. The waiting lobby can report app ID zero with folder `Arma3`.
+  Test mission entry separately from lobby startup.
 - **Project Zomboid** probes both UDP listeners during startup. Its room UID
   needs the exact pair assigned by `network/room-ports.json`. Deploy
   `customer-host-network.py` before `customer-runtime.py` for this change.

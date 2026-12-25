@@ -18,6 +18,29 @@ class Leases(unittest.TestCase):
         for base in (2402,2408,2414,2420):
             self.assertEqual(m.ports("arma-3",base),{("udp",base+i) for i in range(5)})
             self.assertRaises(ValueError,m.ports,"arma-3",base+5)
+    def test_private_listeners_do_not_qualify_for_port_leases(self):
+        rows = [
+            '0000000000000000FFFF00000100007F', # IPv4-mapped localhost
+            '00000000000000000000000001000000', # IPv6 localhost
+            '00000000000000000000000000000000', # wildcard
+            '0000000000000000FFFF00000100000A', # IPv4-mapped non-loopback
+        ]
+        data='header\n'+'\n'.join(f'0: {ip}:80A2 0 0A 0 0 0 0 0 {n}' for n,ip in enumerate(rows))
+        with patch.object(Path,'exists',lambda path:path.name=='tcp6'),patch.object(Path,'read_text',return_value=data):
+            self.assertEqual(m.socket_owners(),{('tcp',32930):{'2','3'}})
+    def test_minecraft_room_boundaries(self):
+        for game,first,last,protocols in [('minecraft-java',32930,32949,{'tcp'}),('minecraft-bedrock',39132,39149,{'tcp','udp'})]:
+            for port in range(first,last+1):
+                row={**self.room,'game':game,'port':port}
+                sockets={(p,port) for p in protocols}
+                self.assertEqual(m.ports(game,port),sockets)
+                leases,report=m.plan([row],set(),lambda r,e:sockets)
+                self.assertEqual(set(leases),sockets)
+                self.assertEqual(report[0]['state'],'open')
+                for blocked,owned in [(set(),set()),({row['key']},sockets),(set(),sockets-{('tcp',port)})]:
+                    self.assertFalse(m.plan([row],blocked,lambda r,e:owned)[0])
+            for port in (first-1,last+1,25565,19132):
+                self.assertRaises(ValueError,m.ports,game,port)
     def test_spacemen_exposes_only_the_bound_steam_query_socket(self):
         for port in range(28490,28500,2):
             self.assertEqual(m.ports("unfortunate-spacemen",port),{("udp",port+1)})

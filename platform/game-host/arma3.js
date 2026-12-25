@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
+import { inventoryProbe } from "./provisionPrivateMaster.js";
 
 // Linux Steam server app 233780. The operator provisions licensed files.
 // Do not use the Cold War Assault server or silently substitute the base game
@@ -44,7 +45,10 @@ function missionConfig(base, ctx) {
   if (!fs.lstatSync(file, {throwIfNoEntry:false})?.isFile() || fs.realpathSync(file) !== file) {
     throw Error("Missing Arma 3 mission archive: " + archive);
   }
-  return ['class Missions { class PlayBound { template=' + quoted(template) + '; difficulty="Regular"; }; };'];
+  // Keep saved mission IDs stable. Warlords registers a different class
+  // from its directory name, which the server silently skips as a template.
+  const missionClass = template === "MP_Warlords_01.Altis" ? "MP_Warlords_official_01.Altis" : template;
+  return ['class Missions { class PlayBound { template=' + quoted(missionClass) + '; difficulty="Regular"; }; };'];
 }
 
 function mods(ctx) {
@@ -61,9 +65,14 @@ function quoted(value) {
   return '"' + value + '"';
 }
 
-export function createArma3Recipe({ gamesRoot, homeRoot, playerLimit }) {
+export function createArma3Recipe({ gamesRoot, homeRoot, playerLimit, onDemand = inventoryProbe() }) {
   const base = path.join(gamesRoot, "arma-3");
-  const binary = path.join(base, "arma3server_x64");
+  // Use the volume the Unix supervisor runs. Looking up the portable copy
+  // would restore the same game twice and test a different installation.
+  const pinned = "/usr/local/libexec/playbound-isolated-arma-3-data-v1/arma3server_x64";
+  const privateVolume = process.env.PLAYBOUND_ARMA3_STAGING !== "1" &&
+    !["--forge-local", "--forge-qualify"].includes(process.argv[2]) && onDemand([pinned]);
+  const binary = privateVolume ? pinned : path.join(base, "arma3server_x64");
   function room(ctx) {
     const id = ctx.communityServerId || ctx.partyId;
     if (!/^[a-zA-Z0-9_-]{1,64}$/.test(id || "")) throw new Error("Missing Arma 3 room identity");
@@ -71,6 +80,13 @@ export function createArma3Recipe({ gamesRoot, homeRoot, playerLimit }) {
   }
   return {
     portStart: 2402, portEnd: 2425, portStride: 6, portSpan: 6, protocol: "udp",
+    ...(privateVolume ? { requiresVolumeReceipt: true, startupTestOptions() {
+      return {
+        communityServerId: randomBytes(12).toString("hex"), partyId: null,
+        customerOwned: true, identityProfile: "arma-3-unix-v1",
+        settings: { maxPlayers: 4, password: randomBytes(12).toString("hex"), mission: "MP_COOP_m01.Stratis" },
+      };
+    }} : {}),
     binaries: [binary], cwd: (_, ctx) => ctx?.customerOwned ? "/" : base, startupReadyTimeoutMs: 120000,
     spawnEnv: (_, ctx) => ({ HOME: room(ctx), LD_LIBRARY_PATH: base }),
     prepareSpawn(port, ctx) {

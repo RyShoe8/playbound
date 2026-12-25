@@ -64,8 +64,8 @@ export const PENDING_DEDICATED_GAMES = [
 // A working parent server or a staging-only process does not qualify an edition.
 export const pendingEditions: ReadonlyMap<string, string> = new Map([
   ["grand-theft-auto-v:fivem", "Requires FXServer, a private Cfx.re server registration key, and confirmation of commercial hosting rights before offering rentals."],
-  ["minecraft:java", "Java is in private staging. Verify port protection and approve hosting before enrollment."],
-  ["minecraft:bedrock", "Bedrock is in private staging. Verify port protection and approve hosting before enrollment."],
+  ["minecraft:java", "Java answered the player count check in private staging. Verify the TCP port on a managed room and approve hosting before rentals."],
+  ["minecraft:bedrock", "Bedrock needs outbound access to Minecraft services. Recheck online startup, TCP signaling and UDP play in a private room before hosting approval."],
   ["arma-3:cold-war-rearmed-iii", "Validate a private room with the Cold War Rearmed III mod and its missions. The base server check only covers unmodded Arma 3."],
 ]);
 

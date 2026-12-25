@@ -12,6 +12,18 @@ import {
 } from "./settings";
 
 describe("server setting profiles", () => {
+  it("shows the verified Arma mission limits while preserving saved selections", () => {
+    const mission = getServerSettingProfile("arma-3")?.settings.find(s => s.key === "mission");
+    if (mission?.type !== "enum") throw new Error("Missing mission selector");
+    expect(mission.options.map(({ value, label }) => [value, label])).toEqual([
+      ["MP_COOP_m01.Stratis", expect.stringContaining("10 players")],
+      ["MP_COOP_m02.Stratis", expect.stringContaining("7 players")],
+      ["MP_COOP_m03.Altis", expect.stringContaining("10 players")],
+      ["MP_COOP_m04.Stratis", expect.stringContaining("10 players + 1 Zeus")],
+      ["MP_Warlords_01.Altis", expect.stringContaining("32 players")],
+    ]);
+  });
+
   it("describes what the agent already does, not something new", () => {
     /*
      * The agent runs on the VPS as its own deployable and cannot import this

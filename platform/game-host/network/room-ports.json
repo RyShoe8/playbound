@@ -20,6 +20,8 @@
   "openttd": {"first":3979,"last":3999,"stride":1,"public":["tcp","udp"],"limits":{"tcp":"connect","udp":"initial"}},
   "luanti": {"first":30000,"last":30020,"stride":1,"public":["udp"],"limits":{"udp":"initial"}},
   "rust": {"first":32950,"last":32967,"stride":3,"public":["udp","udp+1"],"limits":{"udp":"initial","udp+1":"query"}},
+  "minecraft-java": {"first":32930,"last":32949,"stride":1,"public":["tcp"],"limits":{"tcp":"connect"}},
+  "minecraft-bedrock": {"first":39132,"last":39149,"stride":1,"public":["tcp","udp"],"limits":{"tcp":"connect","udp":"initial"}},
   "7-days-to-die": {"first":32500,"last":32519,"stride":4,"public":["tcp","udp","udp+1","udp+2","udp+3"],"limits":{"tcp":"connect","udp":"initial","udp+1":"query","udp+2":"query","udp+3":"query"}},
   "project-zomboid": {"first":32801,"last":32820,"stride":2,"public":["udp","udp+1"],"limits":{"udp":"initial","udp+1":"query"}},
   "satisfactory": {"first":32777,"last":32796,"stride":2,"public":["tcp","udp","tcp+1"],"limits":{"tcp":"connect","udp":"initial","tcp+1":"connect"}},

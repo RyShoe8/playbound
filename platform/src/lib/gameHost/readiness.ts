@@ -55,8 +55,9 @@ export function inspectRecipe(
     testedAt: test?.at ?? null,
     testPassed: block ? null : test?.ok ?? null,
     verified,
-    testLabel: scope === "base-only" ? "No edition startup test"
-      : !test ? "No startup test"
+    testLabel: !health || stale ? "Current host check unavailable"
+      : scope === "base-only" ? "No separate edition startup result on this host"
+      : !test ? "No startup result on this host"
       : block ? "Startup blocked"
       : !test.ok ? "Startup failed"
       : verified ? "Startup verified"

@@ -27,6 +27,9 @@ test("Arma 3 isolates rooms, caps slots and refuses absent CWR dependencies", t 
   assert.throws(() => recipe.prepareSpawn(2402, {...ctx, settings:{mission:"../other"}}), /Unsupported/);
   recipe.prepareSpawn(2402, {...ctx, settings:{mission:"MP_COOP_m02.Stratis"}});
   assert.match(fs.readFileSync(config, "utf8"), /MP_COOP_m02.Stratis/);
+  fs.writeFileSync(path.join(root, "arma-3", "addons", "missions_f_warlords.pbo"), "fixture");
+  recipe.prepareSpawn(2402, {...ctx, settings:{mission:"MP_Warlords_01.Altis"}});
+  assert.ok(fs.readFileSync(config, "utf8").includes('template="MP_Warlords_official_01.Altis";'));
   if (process.platform !== "win32") assert.equal(fs.statSync(config).mode & 0o777, 0o600);
   assert.equal(recipe.args(2402, ctx).join(" ").includes("private"), false);
   assert.throws(() => recipe.prepareSpawn(2402, { ...ctx, editionSlug: "cold-war-rearmed-iii" }));
@@ -44,6 +47,10 @@ test("Arma 3 waits for the query port and subtracts bots", async t => {
   server.on("message", (_, remote) => server.send(packet, remote.port, remote.address));
   const room = { gameSlug: "arma-3", port: server.address().port - 1 };
   assert.deepEqual(await queryRoomOccupancy(room), { players: 3, maxPlayers: 12, bots: 2 });
+  packet.writeUInt16LE(0, packet.length - 5);
+  assert.equal(await queryRoomOccupancy(room), null);
+  packet.write("Arma3", packet.indexOf("arma3"));
+  assert.deepEqual(await queryRoomOccupancy(room), { players: 3, maxPlayers: 12, bots: 2 });
   packet.writeUInt16LE(730, packet.length - 5);
   assert.equal(await queryRoomOccupancy(room), null);
 });
@@ -60,6 +67,23 @@ test("the Workshop preset is ordered and readiness requires a live query", async
     live.exitCode = 1;
     return { players: 0 };
   }), false);
+});
+
+test("on-demand Arma checks use a new private identity and a built-in mission", () => {
+  const paths = { gamesRoot:"/fixture", homeRoot:"/private", playerLimit:()=>4 };
+  const recipe = createArma3Recipe({...paths, onDemand:()=>true});
+  assert.equal(recipe.binaries[0], "/usr/local/libexec/playbound-isolated-arma-3-data-v1/arma3server_x64");
+  assert.equal(recipe.requiresVolumeReceipt, true);
+  const options = recipe.startupTestOptions();
+  assert.match(options.communityServerId,/^[0-9a-f]{24}$/);
+  assert.notEqual(options.communityServerId, recipe.startupTestOptions().communityServerId);
+  assert.equal(options.identityProfile, "arma-3-unix-v1");
+  assert.ok(options.settings.password);
+  assert.deepEqual(recipe.args(2402,options),[]);
+  const local = createArma3Recipe({...paths, onDemand:()=>false});
+  assert.equal(local.requiresVolumeReceipt, undefined);
+  assert.equal(local.startupTestOptions, undefined);
+  assert.equal(local.binaries[0],path.join(paths.gamesRoot,"arma-3","arma3server_x64"));
 });
 
 test("private Arma 3 only hands typed mission settings to the Unix supervisor", async () => {
