@@ -1,4 +1,25 @@
 {
-  "id": null,
-  "operations": []
+  "id": "eden-daoc-detection-dec-2026",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "eden-daoc-net-fight-for-your-realm",
+      "expected": {
+        "launcherInstall.registryTitles": [],
+        "launcherInstall.knownExePaths": []
+      },
+      "set": {
+        "launcherInstall.registryTitles": [
+          "Eden Launcher"
+        ],
+        "launcherInstall.knownExePaths": [
+          "%PROGRAMFILES%\\Eden Launcher\\Eden Launcher.exe",
+          "%PROGRAMFILES(X86)%\\Eden Launcher\\Eden Launcher.exe",
+          "%LOCALAPPDATA%\\Programs\\Eden Launcher\\Eden Launcher.exe",
+          "%PROGRAMFILES(X86)%\\EdenLauncher\\EdenLauncher.exe",
+          "%PROGRAMFILES%\\EdenLauncher\\EdenLauncher.exe"
+        ]
+      }
+    }
+  ]
 }
