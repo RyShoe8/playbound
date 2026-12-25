@@ -5653,7 +5653,7 @@ async function installGame(slug, targetDir, editionSlug, selectedAddons, opts) {
     const editions = catalogEntry(slug)?.editions;
     if (Array.isArray(editions) && editions.some(ed => ed.slug === "retroarch" && ed.isDefault)) editionSlug = "retroarch";
   }
-  if (["crimson-skies","mechwarrior-3"].includes(slug) && (!editionSlug || ["official","base","default"].includes(editionSlug))) {
+  if (["crimson-skies","mechwarrior-3","mechwarrior-2-mercenaries"].includes(slug) && (!editionSlug || ["official","base","default"].includes(editionSlug))) {
     throw new Error("Original PC disc required. Install from the disc, then choose Add to Library to locate your copy.");
   }
   const key = installJobKey(slug, editionSlug);

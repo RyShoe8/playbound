@@ -3,8 +3,10 @@ import mongoose from "mongoose";
 import { z } from "zod";
 import { gamePayloadSchema, withDefaultArt } from "../src/lib/gamePayload";
 import { editionPayloadSchema } from "../src/lib/editionPayload";
+import { modPayloadSchema, withDefaultModArt } from "../src/lib/modPayload";
 import CatalogGame from "../src/lib/models/CatalogGame";
 import Edition from "../src/lib/models/Edition";
+import CatalogMod from "../src/lib/models/CatalogMod";
 
 const slug = z.string().min(2).max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const game = gamePayloadSchema.pick({
@@ -15,7 +17,7 @@ const game = gamePayloadSchema.pick({
   videos: true, systemRequirements: true, hardwareRequirements: true, launcherInstall: true,
   installSteps: true, faq: true, bestFor: true, notFor: true, comparableTo: true,
   thatOneThing: true, whyWePickedIt: true, longDescription: true, engine: true,
-  qualityBar: true, firstPlaySteps: true,
+  qualityBar: true, firstPlaySteps: true, soundtrack: true,
 }).extend({ status: z.enum(["draft", "playtest"]) }).strict();
 
 const page = editionPayloadSchema.shape;
@@ -30,16 +32,25 @@ const edition = z.strictObject({
   // The rest of the edition page. prepareAdditions validates it in full.
   branding: page.branding.optional(), features: page.features.optional(), tags: page.tags.optional(),
   aliases: page.aliases.optional(), requirements: page.requirements, releaseYear: page.releaseYear,
+  hardwareRequirements: page.hardwareRequirements, languages: page.languages.optional(),
   developerSlug: page.developerSlug, developerName: page.developerName, credits: page.credits.optional(),
   longDescription: page.longDescription, whyWePickedIt: page.whyWePickedIt,
   bestFor: page.bestFor.optional(), notFor: page.notFor.optional(), faq: page.faq.optional(),
 });
+// A mod joins a game that is already in the catalog.
+const mod = modPayloadSchema.pick({
+  title: true, tagline: true, description: true, baseGameSlug: true, developerSlug: true, developerName: true,
+  license: true, releaseYear: true, sizeMB: true, website: true, githubRepo: true, directUrl: true,
+  archiveSha256: true, installRelativePath: true, coverImage: true, screenshots: true, longDescription: true,
+  whatItChanges: true, compatibility: true, platforms: true, installSteps: true, faq: true,
+}).extend({ downloadKind: z.literal("direct-zip"), status: z.literal("draft") }).strict();
 const manifest = z.strictObject({
   id: z.string().regex(/^[a-z0-9][a-z0-9-]{5,79}$/),
   mode: z.literal("insert-only"),
   operations: z.array(z.discriminatedUnion("kind", [
     z.strictObject({ kind: z.literal("game"), key: slug, expected: z.null(), insert: game }),
     z.strictObject({ kind: z.literal("edition"), key: z.string(), expected: z.null(), insert: edition }),
+    z.strictObject({ kind: z.literal("mod"), key: slug, expected: z.null(), insert: mod }),
   ])).min(1).max(50),
 });
 
@@ -56,8 +67,13 @@ export function parseAdditions(raw: unknown) {
   const keys = new Set<string>(), names = new Set<string>(), urls = new Set<string>();
   const steamIds = new Set<string>();
   for (const op of wave.operations) {
-    if (keys.has(op.key)) throw new Error("Duplicate catalog target " + op.key);
-    keys.add(op.key);
+    const target = op.kind === "mod" ? "mod:" + op.key : op.key;
+    if (keys.has(target)) throw new Error("Duplicate catalog target " + op.key);
+    keys.add(target);
+    if (op.kind === "mod") {
+      if (!op.insert.directUrl || !op.insert.archiveSha256) throw new Error("A mod needs a pinned download: " + op.key);
+      urlKey(op.insert.directUrl);
+    }
     if (op.kind === "game") {
       const identities = [op.key, op.insert.title, ...op.insert.aliases].map(normalize).filter(Boolean);
       const url = urlKey(op.insert.website), steamId = op.insert.steamAppId;
@@ -83,8 +99,11 @@ export function parseAdditions(raw: unknown) {
     // Running a mod's own setup program is allowed only for the exact file that was reviewed.
     const ownedBase = recipe.kind === "locate-then-zip" ||
       (recipe.kind === "locate-then-nsis" && /^[a-f0-9]{32}$/i.test(String(recipe.checksumMd5 ?? "")));
+    // A project's own setup program, taken from the releases of the repository the page links to.
+    const projectSetup = recipe.kind === "github-installer" && recipe.repo && recipe.assetPattern &&
+      op.insert.links.github === "https://github.com/" + recipe.repo;
     if (op.insert.isStandalone
-      ? recipe.kind !== "direct-zip" || recipe.requiresBaseDir || !recipe.url
+      ? recipe.requiresBaseDir || !(recipe.kind === "direct-zip" ? recipe.url : projectSetup)
       : !ownedBase || recipe.requiresBaseDir !== true || !recipe.overlayUrl) {
       throw new Error("Invalid edition base requirement: " + op.key);
     }
@@ -109,16 +128,23 @@ export async function prepareAdditions(wave: ReturnType<typeof parseAdditions>) 
     const parent = games.find(g => g.slug === gameSlug)!;
     return [new Edition({ ...data, verificationLevel: "untested", gameId: parent._id }, undefined, { strict: "throw" })];
   });
-  for (const row of [...games, ...editions]) await row.validate();
-  return { games, editions };
+  const mods = wave.operations.flatMap(op => {
+    if (op.kind !== "mod") return [];
+    const data = withDefaultModArt(modPayloadSchema.parse({ ...op.insert, slug: op.key, published: false }));
+    return [new CatalogMod({ ...op.insert, slug: op.key, art: data.art, published: false, managedBy: "admin" },
+      undefined, { strict: "throw" })];
+  });
+  for (const row of [...games, ...editions, ...mods]) await row.validate();
+  return { games, editions, mods };
 }
 
 type Batch = Awaited<ReturnType<typeof prepareAdditions>>;
 
 // Called only after the Action guard. A transaction is mandatory, including
 // the read-back. No fallback to sequential writes on unsupported deployments.
-export async function insertAdditions({ games, editions }: Batch) {
-  for (const [model, key] of [[CatalogGame, "slug"], [Edition, "gameSlug,slug"]] as const) {
+export async function insertAdditions({ games, editions, mods }: Batch) {
+  for (const [model, key] of [[CatalogGame, "slug"], [Edition, "gameSlug,slug"],
+    ...(mods.length ? [[CatalogMod, "slug"]] as const : [])] as const) {
     const indexes = await model.collection.indexes();
     if (!indexes.some(i => i.unique && !i.partialFilterExpression && Object.keys(i.key).join(",") === key)) {
       throw new Error("Missing unique catalog index on " + key);
@@ -173,8 +199,28 @@ export async function insertAdditions({ games, editions }: Batch) {
       if (parentId) row.gameId = parentId;
     }
 
+    // Mods only join a game that exists, and never replace or duplicate one.
+    const newMods: typeof mods = [];
+    for (const row of mods) {
+      if (!previous.some(g => g.slug === row.baseGameSlug) && !games.some(g => g.slug === row.baseGameSlug)) {
+        throw new Error("Unknown base game for mod " + row.slug);
+      }
+      const old = await CatalogMod.findOne({ $or: [{ slug: row.slug }, { baseGameSlug: row.baseGameSlug, title: row.title }] },
+        "slug title baseGameSlug website status published").session(session).lean() as Record<string, unknown> | null;
+      if (!old) { newMods.push(row); continue; }
+      if (old.slug !== row.slug || old.title !== row.title || old.baseGameSlug !== row.baseGameSlug ||
+          old.website !== row.website || old.status !== "draft" || old.published !== false) {
+        throw new Error("Mod identity conflict for " + row.slug);
+      }
+    }
+
     if (newGames.length) await CatalogGame.insertMany(newGames, { session, ordered: true });
     if (newEditions.length) await Edition.insertMany(newEditions, { session, ordered: true });
+    if (newMods.length) await CatalogMod.insertMany(newMods, { session, ordered: true });
+    for (const row of newMods) {
+      if (!await CatalogMod.exists({ _id: row._id, slug: row.slug, baseGameSlug: row.baseGameSlug, status: "draft", published: false }).session(session))
+        throw new Error("Mod read-back failed for " + row.slug);
+    }
     for (const row of newGames) {
       if (!await CatalogGame.exists({ _id: row._id, slug: row.slug, title: row.title, status: row.status, published: false, complete: false }).session(session))
         throw new Error("Game read-back failed for " + row.slug);
@@ -188,7 +234,9 @@ export async function insertAdditions({ games, editions }: Batch) {
     return {
       insertedGames: newGames.map(row => row.slug),
       insertedEditions: newEditions.map(row => row.gameSlug + "/" + row.slug),
+      insertedMods: newMods.map(row => row.slug as string),
       existingGames: [...already.keys()],
+      existingMods: mods.filter(row => !newMods.includes(row)).map(row => row.slug as string),
       existingEditions: editions.filter(row => !newEditions.includes(row)).map(row => row.gameSlug + "/" + row.slug),
     };
   }, { readConcern: { level: "snapshot" }, writeConcern: { w: "majority" } });

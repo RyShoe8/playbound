@@ -54,9 +54,13 @@ and playtesting steps still apply.
 An edition can carry its whole page: branding, long description, FAQ, credits
 and requirements. An edition of an owned game uses `locate-then-zip`, or
 `locate-then-nsis` with `checksumMd5` when the mod only comes as an NSIS setup
-program. See `extraOverlays`, `baseRootDirs` and `expectedPaths` in
+program. A standalone edition uses `direct-zip`, or `github-installer` from the
+repository its page links to. See `extraOverlays`, `baseRootDirs` and `expectedPaths` in
 `src/lib/editionTypes.ts` for patches and for games whose program sits in a
 subfolder.
+
+A `mod` operation (key: the mod slug) adds one draft mod to a game that is
+already in the catalog. It needs a direct zip and its `archiveSha256`.
 
 Run `npm run insert:catalog-wave -- --check` and
 `npm test -- src/lib/catalogWaveAdditions.integration.test.ts` to check the
