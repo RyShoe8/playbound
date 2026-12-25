@@ -1,34 +1,23 @@
+import { AnalyticsReport, type Options } from "@/components/admin/AnalyticsReport";
+import Link from "next/link";
+import { cookies } from "next/headers";
+import { periods } from "@/lib/admin/analyticsReport";
+import { ADMIN_TZ_COOKIE, normalizeTimeZone, zonedDaysAgo } from "@/lib/admin/zonedTime";
 import dbConnect from "@/lib/db";
 import { connection } from "next/server";
-import GuidePost from "@/lib/models/GuidePost";
-import DiscussionTopic from "@/lib/models/DiscussionTopic";
 import TelemetryEvent from "@/lib/models/TelemetryEvent";
-import { PeriodStatTile, SectionHeader, StatTile } from "@/components/ui/bits";
-import { adminDaysAgo, periodTelemetryCounts } from "@/lib/admin/analyticsPeriods";
+import { SectionHeader } from "@/components/ui/bits";
 
-async function loadContentAnalytics() {
+async function loadContentAnalytics(days: number, tz: string) {
   await dbConnect();
-  const d7 = await adminDaysAgo(7);
-
-  const [
-    guidesTotal,
-    postsTotal,
-    pageViews,
-    guideViews,
-    discussionsCreated,
-    topPaths,
-    topGuides,
-  ] = await Promise.all([
-    GuidePost.countDocuments(),
-    DiscussionTopic.countDocuments({ status: { $ne: "removed" } }),
-    periodTelemetryCounts(TelemetryEvent, "page_view"),
-    periodTelemetryCounts(TelemetryEvent, "guide_viewed"),
-    periodTelemetryCounts(TelemetryEvent, "discussion_created"),
+  const now = new Date();
+  const createdAt = { $gte: zonedDaysAgo(days, now, tz), $lt: zonedDaysAgo(0, now, tz) };
+  const [topPaths, topGuides] = await Promise.all([
     TelemetryEvent.aggregate<{ _id: string; count: number }>([
       {
         $match: {
           event: "page_view",
-          createdAt: { $gte: d7 },
+          createdAt, isBot: { $ne: true },
         },
       },
       {
@@ -60,7 +49,7 @@ async function loadContentAnalytics() {
       { $group: { _id: "$path", count: { $sum: 1 } } },
       { $sort: { count: -1 } },
       { $limit: 15 },
-    ]),
+    ]).option({ maxTimeMS: 15000 }),
     TelemetryEvent.aggregate<{
       _id: string;
       guideId: string | null;
@@ -70,7 +59,7 @@ async function loadContentAnalytics() {
       {
         $match: {
           event: "guide_viewed",
-          createdAt: { $gte: d7 },
+          createdAt, isBot: { $ne: true },
         },
       },
       {
@@ -88,29 +77,24 @@ async function loadContentAnalytics() {
       },
       { $sort: { count: -1 } },
       { $limit: 15 },
-    ]),
+    ]).option({ maxTimeMS: 15000 }),
   ]);
 
-  return {
-    guidesTotal,
-    postsTotal,
-    pageViews,
-    guideViews,
-    discussionsCreated,
-    topPaths,
-    topGuides,
-  };
+  return { topPaths, topGuides };
 }
 
-export default async function ContentAnalyticsPage() {
-  // Never prerendered — see the layout. Each segment prerenders
-  // independently, so the layout's opt-out does not cover this page.
+export default async function ContentAnalyticsPage({ searchParams }: { searchParams: Promise<Options & { detail?: string }> }) {
   await connection();
+  const sp = await searchParams;
+  if (!sp.detail) return <AnalyticsReport view="diagnostics" options={sp} />;
+  const days = periods.find(p => String(p) === sp.days) ?? 28;
+  const zone = (await cookies()).get(ADMIN_TZ_COOKIE)?.value;
+  const tz = normalizeTimeZone(sp.tz || (zone ? decodeURIComponent(zone) : null));
   let data: Awaited<ReturnType<typeof loadContentAnalytics>> | null = null;
   let loadError = false;
 
   try {
-    data = await loadContentAnalytics();
+    data = await loadContentAnalytics(days, tz);
   } catch (err) {
     console.error("Failed to load content analytics", err);
     loadError = true;
@@ -122,12 +106,9 @@ export default async function ContentAnalyticsPage() {
   return (
     <div className="space-y-8 px-4 py-6 sm:px-6 lg:px-8">
       <div>
-        <h1 className="text-3xl font-extrabold tracking-tight">Content</h1>
-        <p className="mt-1 text-muted-foreground">
-          Guides, discussion posts, and traffic from{" "}
-          <code className="text-xs">page_view</code> /{" "}
-          <code className="text-xs">guide_viewed</code>.
-        </p>
+        <Link className="text-sm font-semibold text-primary" href={"/admin/analytics/content?days=" + days}>← Diagnostics</Link>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Content</h1>
+        <p className="mt-1 text-muted-foreground">Last {days} complete days · {tz} · Known bots excluded</p>
       </div>
 
       {loadError || !data ? (
@@ -136,28 +117,8 @@ export default async function ContentAnalyticsPage() {
         </p>
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <StatTile label="Guides" value={String(data.guidesTotal)} />
-            <StatTile
-              label="Posts"
-              value={String(data.postsTotal)}
-              hint="Discussion topics"
-              href="/admin/community"
-            />
-            <PeriodStatTile label="Page views" periods={data.pageViews} />
-            <PeriodStatTile label="Guide views" periods={data.guideViews} />
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <PeriodStatTile
-              label="Discussions created"
-              hint="discussion_created events"
-              periods={data.discussionsCreated}
-            />
-          </div>
-
           <section>
-            <SectionHeader title="Top paths" subtitle="page_view · last 7 days" />
+            <SectionHeader title="Top paths" />
             {data.topPaths.length === 0 ? (
               <p className="text-sm text-muted-foreground">No page views yet.</p>
             ) : (
@@ -171,7 +132,7 @@ export default async function ContentAnalyticsPage() {
                       <div
                         className="h-full rounded-full bg-primary"
                         style={{
-                          width: `${Math.max(4, (row.count / maxPath) * 100)}%`,
+                          width: `${(row.count / maxPath) * 100}%`,
                         }}
                       />
                     </div>
@@ -183,7 +144,7 @@ export default async function ContentAnalyticsPage() {
           </section>
 
           <section>
-            <SectionHeader title="Top guides" subtitle="guide_viewed · last 7 days" />
+            <SectionHeader title="Top guides" />
             {data.topGuides.length === 0 ? (
               <p className="text-sm text-muted-foreground">No guide views yet.</p>
             ) : (
@@ -200,7 +161,7 @@ export default async function ContentAnalyticsPage() {
                         <div
                           className="h-full rounded-full bg-primary"
                           style={{
-                            width: `${Math.max(4, (row.count / maxGuide) * 100)}%`,
+                            width: `${(row.count / maxGuide) * 100}%`,
                           }}
                         />
                       </div>

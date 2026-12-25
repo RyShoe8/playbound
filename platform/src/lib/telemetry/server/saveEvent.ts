@@ -118,6 +118,11 @@ export async function saveEvent(input: SaveTelemetryEventInput): Promise<void> {
     props.clientTimestampRejected = time.clientTimestamp;
   }
 
+  // These browser context fields already have dedicated columns. Keep
+  // distinct event-specific URLs when a server caller supplies both values.
+  if (props.url === url) delete props.url;
+  if (props.referrer === referrer) delete props.referrer;
+  if (props.deviceType === deviceFromProps) delete props.deviceType;
   const document = {
     event: input.event,
     properties: props,
