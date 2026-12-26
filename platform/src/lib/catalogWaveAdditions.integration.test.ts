@@ -187,7 +187,7 @@ describe("insert-only waves", () => {
     const batch = () => prepareAdditions(parseAdditions(input));
     expect(() => parseAdditions({ ...input, operations: [op, newGame] })).toThrow();
     expect(() => parseAdditions({ ...input, operations: [{ ...op, release: "install_verified",
-      insert: { ...op.insert, name: "Changed after review" } }] })).toThrow(/approval/);
+      insert: { ...op.insert, name: "Changed after review" } }] })).toThrow();
     await expect(insertAdditions(await batch())).rejects.toThrow("published parent");
     const { insertedId } = await CatalogGame.collection.insertOne({
       slug: gameSlug, title: op.existingParentTitle, published: false, status: "draft", custom: { keep: true },
@@ -205,9 +205,9 @@ describe("insert-only waves", () => {
     });
     const added = await Edition.findOne({ gameSlug, slug }).lean();
     expect(String(added?.gameId)).toBe(String(insertedId));
-    expect(added).toMatchObject({ visibility: op.release ? "public" : "hidden",
-      status: op.release ? "active" : "coming_soon", isDefault: false, verified: !!op.release,
-      verificationLevel: op.release ?? "untested", platforms: op.insert.platforms,
+    expect(added).toMatchObject({ visibility: "hidden",
+      status: "coming_soon", isDefault: false, verified: false,
+      verificationLevel: "untested", platforms: op.insert.platforms,
       installConfig: op.insert.installConfig });
     expect(await snapshot()).toEqual(before);
     const after = await contents();

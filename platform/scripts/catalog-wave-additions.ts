@@ -1,5 +1,4 @@
 /** New records only. No patch operations, seed data or publication transitions. */
-import { createHash } from "node:crypto";
 import mongoose from "mongoose";
 import { z } from "zod";
 import { gamePayloadSchema, withDefaultArt } from "../src/lib/gamePayload";
@@ -52,7 +51,7 @@ const manifest = z.strictObject({
   operations: z.array(z.discriminatedUnion("kind", [
     z.strictObject({ kind: z.literal("game"), key: slug, expected: z.null(), insert: game }),
     z.strictObject({ kind: z.literal("edition"), key: z.string(), expected: z.null(),
-      existingParentTitle: z.string().trim().min(1).max(180).optional(), release: z.literal("install_verified").optional(), insert: edition }),
+      existingParentTitle: z.string().trim().min(1).max(180).optional(), insert: edition }),
     z.strictObject({ kind: z.literal("mod"), key: slug, expected: z.null(), insert: mod }),
   ])).min(1).max(50),
 });
@@ -64,12 +63,6 @@ function urlKey(s: string) {
   return url.hostname.replace(/^www\./, "") + url.pathname.replace(/\/$/, "") +
     (url.hostname === "play.google.com" ? "?" + url.searchParams.get("id") : "");
 }
-
-// A manifest alone cannot authorize a public release. A second, code-reviewed
-// approval pins the complete input, including the parent, content and all URLs.
-const approvedEditionReleases = new Set<string>([
-  "d165d8eb3b32db9c6b59accbbaff00d49d093160ecbed2866ba75234efd8fd32",
-]);
 
 export function parseAdditions(raw: unknown) {
   const wave = manifest.parse(raw);
@@ -101,10 +94,6 @@ export function parseAdditions(raw: unknown) {
     if ((op.existingParentTitle ? wave.operations.length !== 1 : !keys.has(parent)) ||
         ["official", "base", "default", parent].includes(child)) {
       throw new Error("Edition requires a named game and distinct edition slug: " + op.key);
-    }
-    if (op.release && (!op.existingParentTitle ||
-        !approvedEditionReleases.has(createHash("sha256").update(JSON.stringify(raw)).digest("hex")))) {
-      throw new Error("No matching approval for a public edition insert: " + op.key);
     }
     const recipe = op.insert.installConfig.playbound_installer;
     for (const [field, value] of Object.entries(recipe)) {
@@ -157,10 +146,9 @@ export async function prepareAdditions(wave: ReturnType<typeof parseAdditions>) 
     if (op.kind !== "edition") return [];
     const [gameSlug, child] = op.key.split("/");
     const data = editionPayloadSchema.parse({ ...op.insert, gameSlug, slug: child, type: "community",
-      visibility: op.release ? "public" : "hidden", status: op.release ? "active" : "coming_soon",
-      verified: !!op.release, isDefault: false, installMethod: "playbound_installer" });
+      visibility: "hidden", status: "coming_soon", verified: false, isDefault: false, installMethod: "playbound_installer" });
     const parent = games.find(g => g.slug === gameSlug);
-    return [new Edition({ ...data, verificationLevel: op.release ?? "untested", gameId: parent?._id }, undefined, { strict: "throw" })];
+    return [new Edition({ ...data, verificationLevel: "untested", gameId: parent?._id }, undefined, { strict: "throw" })];
   });
   const mods = wave.operations.flatMap(op => {
     if (op.kind !== "mod") return [];
@@ -193,7 +181,7 @@ export async function insertAdditions({ games, editions, mods, existingParentTit
       "slug previousSlugs title aliases website gogStoreUrl androidStoreUrl steamAppId status published"
     ).session(session).lean();
     const existing = await Edition.find(existingSlug ? { gameSlug: existingSlug } : { gameSlug: { $in: games.map(g => g.slug) } },
-      "gameSlug gameId slug name status visibility isStandalone verified verificationLevel isDefault links.github version").session(session).lean();
+      "gameSlug gameId slug name status visibility isStandalone verified isDefault links.github").session(session).lean();
     const already = new Map<string, mongoose.Types.ObjectId>();
     if (existingSlug) {
       const parent = previous.find(g => g.slug === existingSlug && g.title === existingParentTitle &&
@@ -231,8 +219,7 @@ export async function insertAdditions({ games, editions, mods, existingParentTit
         (e.slug === row.slug || normalize(e.name) === normalize(row.name) || (e.links?.github && e.links.github === row.links.github)));
       if (!old) return true;
       if (old.slug !== row.slug || old.name !== row.name || old.links?.github !== row.links.github ||
-          old.visibility !== row.visibility || old.status !== row.status || !!old.verified !== row.verified || old.isDefault ||
-          (row.verified && (old.verificationLevel !== row.verificationLevel || old.version !== row.version)) ||
+          old.visibility !== "hidden" || old.status !== "coming_soon" || old.verified || old.isDefault ||
           old.isStandalone !== row.isStandalone) {
         throw new Error("Edition identity conflict for " + row.gameSlug + "/" + row.slug);
       }
@@ -271,7 +258,7 @@ export async function insertAdditions({ games, editions, mods, existingParentTit
     }
     for (const row of newEditions) {
       if (!await Edition.exists({ _id: row._id, gameSlug: row.gameSlug, gameId: row.gameId, slug: row.slug,
-        status: row.status, visibility: row.visibility, verified: row.verified, verificationLevel: row.verificationLevel,
+        status: "coming_soon", visibility: "hidden", verified: false, verificationLevel: "untested",
         isDefault: false, isStandalone: row.isStandalone,
         ...(existingSlug ? { version: row.version, "installConfig.playbound_installer": row.installConfig.playbound_installer } : {}),
         "installConfig.playbound_installer.kind": row.installConfig.playbound_installer.kind }).session(session))
