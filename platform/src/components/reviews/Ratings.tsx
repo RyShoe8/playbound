@@ -61,7 +61,8 @@ export function RatingBadges({ ratings, href }: { ratings: Ratings; href: string
         </span>
       </span>
       <span className="inline-flex items-center gap-2">
-        <ScoreTile size="sm" value={community.score == null ? null : community.score.toFixed(1)} tone={community.verdict?.tone ?? null} className="rounded-full" />
+        {community.score == null ? <span aria-hidden className="inline-grid place-items-center bg-white/10 text-amber-300 rounded-lg size-8">★</span> :
+          <ScoreTile size="sm" value={community.score.toFixed(1)} tone={community.verdict?.tone ?? null} className="rounded-full" />}
         <span className="text-xs leading-tight">
           <span className="block font-semibold">Community</span>
           <span className="block text-white/70">

@@ -346,3 +346,13 @@ body:has(.view.active .game-studio) {
 #app #content .play-desk .desk-manage[open] {grid-column:1/-1;width:100%}
 #app #content .play-desk .desk-manage button {display:block;width:100%;margin-top:6px}
 #app #content .play-desk .detail-tools .desk-manage[open] {min-width:170px}
+#app #content .play-desk .desk-choice img {width:60px;height:42px;flex:none;object-fit:cover;border-radius:6px}
+#app #content .play-desk .desk-choice span {flex:1;min-width:0}
+#app #content .play-desk .desk-installed {display:flex;align-items:center;justify-content:space-between;gap:6px;color:#c4d4e4;font-size:13px}
+#app #content .play-desk .desk-installed strong {display:flex;align-items:center;gap:6px;color:#6ee5c1;font-weight:600}
+#app #content .play-desk .desk-installed strong::before {content:"";border-radius:50%;width:7px;height:7px;background:currentColor}
+#app #content .play-desk .pb-live-rooms {display:grid;gap:8px;min-width:0}
+#app #content .play-desk .desk-host summary::after {content:"+";margin-left:auto;color:#91daf4}
+#app #content .play-desk .desk-host[open] summary::after {content:"−"}
+#app #content .play-desk .desk-host select {width:100%;margin:12px 0}
+#app #content .play-desk .desk-host .pb-hosting {grid-template-columns:minmax(0,1fr)}

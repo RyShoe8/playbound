@@ -93,7 +93,7 @@ const resolveInitiallyInLibrary = cache(async function resolveInitiallyInLibrary
       .lean<{installed?:boolean; editionSlug?:string; installedEditions?:string[]}>();
     return {
       signedIn: true, initiallyInLibrary: Boolean(row),
-      installedCount: row?.installed ? Math.max(1, new Set(row.installedEditions ?? []).size) : 0,
+      installedCount: row?.installed ? Math.max(1, new Set([...(row.installedEditions ?? []), row.editionSlug].filter(Boolean)).size) : 0,
       installedEdition: row?.installed ? row.editionSlug || row.installedEditions?.[0] || "official" : undefined,
     };
   } catch {
@@ -164,6 +164,8 @@ export async function GameHeroActions({
   return (
     <>
       {editionPicker}
+      {installedEdition && <div className="desk-installed phone-hide"><strong>Installed</strong>
+        <span id="desk-playtime" data-edition={installedEdition} /></div>}
       {initiallyInLibrary ? (
         <PlayCta game={game} installed={!!installedEdition} editionSlug={installedEdition} size="lg" />
       ) : choosable && !inPreview("catalog") ? (

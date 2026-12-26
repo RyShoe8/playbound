@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { isBaseEditionSlug } from "@/lib/playTogether/editionMatch";
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import { CatalogShelf } from "./CatalogShelf";
@@ -42,6 +43,7 @@ export function GameCircle({slug,edition,name,online,party:canParty,directory,ch
   const [profile,select]=useState("");
   const [friends,expand]=useState(false);
   const [hidden,hide]=useState<string[]>([]);
+  const [playtimeSlot, setPlaytimeSlot] = useState<HTMLElement|null>(null);
   const [panel,pickPanel]=useState<HTMLElement|null>(null);
   const [mode,sort]=useState<"similar"|"friends"|"library">("similar");
   const [planned,plan]=useState<Record<string,string>>({});
@@ -67,6 +69,7 @@ export function GameCircle({slug,edition,name,online,party:canParty,directory,ch
         const circle:Circle=await request(url);
         if(!current)return;
         set(circle);
+        setPlaytimeSlot(document.getElementById("desk-playtime"));
         if(circle.signedIn)hide(circle.hidden);
         else {
           setInvites([]);
@@ -192,6 +195,8 @@ export function GameCircle({slug,edition,name,online,party:canParty,directory,ch
   const chosen=plans.some(o=>o.key===profile)?profile:plans[0]?.key;
   const picks=selectPicks((data?.pool||[]).filter(g=>platform!=="compatible"||isGameCompatible(g,device.type)),mode,hidden);
   const show=picks.length>0||!!hidden.length;
+  const installed = playtimeSlot?.dataset.edition;
+  const time = data?.myPlaytime?.find(t=>t.edition === (isBaseEditionSlug(installed) ? "official" : installed));
   const roomCount = rooms.filter(r => r.capacity != null && r.occupied != null && r.occupied < r.capacity).length;
   const hosting = <>
       {!!plans.length&&<details className="pb-host desk-host">
@@ -211,6 +216,7 @@ export function GameCircle({slug,edition,name,online,party:canParty,directory,ch
       </details>}
   </>;
   return <>
+    {playtimeSlot && time && createPortal(time.label, playtimeSlot)}
     {online&&<section id="lobby" className="game-panel pb-circle scroll-mt-28">
       <div className="game-panel-head"><Gamepad2/><h2>Lobby</h2><Link href={hub}>{activeParty?"Open party":"Play Online"}</Link></div>
       <div className="desk-lobby-summary">

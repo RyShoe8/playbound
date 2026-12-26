@@ -1961,10 +1961,20 @@ async function renderGameDetailView(slug, opts = {}) {
       const choice = document.createElement("button");
       choice.type = "button";
       choice.className = "desk-choice";
-      choice.innerHTML = `<span><small>Installed</small>${escapeHtml(edition?.editionName || (selected === "official" ? "Base game" : selected))}</span><strong>Switch edition</strong>`;
+      const count = new Set((detail.installedEditions || []).filter(i => i.exe && !i.pending).map(i => i.editionSlug)).size;
+      choice.innerHTML = `<span><small>${count > 1 ? count + " installed editions" : "Installed"}</small>${escapeHtml(edition?.editionName || (selected === "official" ? "Base game" : selected))}</span><strong>Switch edition</strong>`;
+      const art = edition?.heroImage || edition?.coverImage || detail.coverImage;
+      if (art) {
+        const thumb = document.createElement("img");
+        thumb.src = art;
+        thumb.alt = "";
+        thumb.onerror = () => thumb.remove();
+        choice.prepend(thumb);
+      }
       choice.onclick = () => container.querySelector('#detail-tabs [data-tab="editions"]')?.click();
       container.querySelector(".detail-hero-inner .detail-hero-sub").after(choice);
     }
+    actions.insertAdjacentHTML("beforebegin", `<div class="desk-installed"><strong>Installed</strong><span data-time-for="${escapeHtml(detail.installedEditionSlug || "official")}"></span></div>`);
     actions.innerHTML = `
       <button class="btn-success" id="act-play">${outcast ? "Single Player" : "Play Now"}</button>
       ${outcast ? '<button class="btn-secondary" id="act-jk2-mp">Multiplayer</button>' : ""}
@@ -2838,10 +2848,11 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
           ${sizeText !== "—" ? `<span class="chip">${escapeHtml(sizeText)}</span>` : ""}
           <span id="edition-ratings-chip"></span>
         </div>
+        ${editionInstalled && !missingBase ? `<div class="desk-installed"><strong>Installed</strong><span data-time-for="${escapeHtml(editionSlug)}"></span></div>` : ""}
         <div class="detail-hero-actions">
           ${
             missingBase ? prerequisiteHtml + buyBaseGameBtn : editionInstalled
-              ? `<button class="btn-success" id="edition-play">Play</button>`
+              ? `<button class="btn-success" id="edition-play">Play Now</button>`
               : `<button class="btn-primary" id="edition-install">Install this edition</button>
                  ${libraryButtonHtml("edition-library")}
                  ${buyBaseGameBtn}`
@@ -3103,6 +3114,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   const partyEnabled=!!(edition.editionParty&&state.accountState.connected&&partyAllowed(gameDetail||edition,state.accountState));
   if(partyEnabled&&editionInstalled){
     const button=document.createElement("button");button.className="btn-secondary";
+    button.id="act-create-party";
     document.getElementById("edition-play")?.after(button);
     wireParty(button,gameSlug,editionSlug,edition.editionName,api,setStatus);
   }

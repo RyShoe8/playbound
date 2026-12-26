@@ -71,21 +71,24 @@ export function mountCircle(container,{slug,edition,title,online,api,report,join
   const read=(action,value)=>bridge.gameCircle(slug,edition,action,value);
   const openPage=anchor=>bridge.openExternal("https://playbound.club"+path+anchor,{skipUtm:true});
   const details=container.querySelector("#edition-servers-sec");
-  const lobby=online||servers?panel(block,"Lobby"):null;
+  const lobbyPanel=online||servers?panel(block,"Lobby"):null;
+  const lobby=lobbyPanel && document.createElement("div");
+  if(lobby){lobby.className="pb-live-rooms";lobbyPanel.append(lobby);}
   const refresh=async()=>{
     if(!lobby)return;
     const [p,s]=await Promise.all([read("parties"),servers?bridge.getServers(slug).catch(()=>null):null]);
     if(!lobby.isConnected)return;
-    lobby.replaceChildren(lobby.firstChild);
+    lobby.replaceChildren();
     const active=partyStore.current;
     const party=active?.id&&active.status!=="ended"?active:null;
     const mine=()=>api.navigateTo("friends",{partyId:party.id});
     if(party)lobby.append(button("Open party",mine,"btn-primary"));
-    else if(online){
+    else if(online && !container.querySelector("#act-create-party")){
       const b=document.createElement("button");b.className="btn-primary btn-sm";
       wireParty(b,slug,edition,title,api,report);lobby.append(b);
     }
-    if(!party)for(const room of (p?.parties||[]).filter(p=>!p.hasPassword&&p.memberCount<p.maxSize).slice(0,3)){
+    const openParties=(p?.parties||[]).filter(p=>!p.hasPassword&&p.memberCount<p.maxSize).slice(0,3);
+    if(!party)for(const room of openParties){
       const row=document.createElement("div");row.className="pb-person";
       row.innerHTML="<span>"+esc(room.name||"Open party")+"<small>"+room.memberCount+" / "+room.maxSize+" players</small></span>";
       row.append(button("Join",async()=>{
@@ -103,8 +106,8 @@ export function mountCircle(container,{slug,edition,title,online,api,report,join
       row.append(button(party?"Open party":"Join",party?mine:()=>join(r)));
       return row;
     }
-    if(!party)for(const r of rows.slice(0,2))lobby.append(server(r));
-    if(!rows.length&&!party&&!p?.parties?.length)lobby.append("No open groups listed yet.");
+    if(!party)for(const r of rows.slice(0,3-openParties.length))lobby.append(server(r));
+    if(!rows.length&&!party&&!openParties.length)lobby.append("No open groups listed yet.");
     if(details){
       details.replaceChildren();
       const page=panel(details,"Play Online");
@@ -120,6 +123,12 @@ export function mountCircle(container,{slug,edition,title,online,api,report,join
   void read().then(data=>{
     if(!block.isConnected||!data?.roster)return;
     showBenefits(container,data.benefits);
+    const slot=container.querySelector("[data-time-for]");
+    if (slot) {
+      const key = slot.dataset.timeFor || "official";
+      const selected = key === "__base__" || key === "default" ? "official" : key;
+      slot.textContent=data.myPlaytime?.find(t=>t.edition===selected)?.label || "";
+    }
     if(data.signedIn){
       const friends=panel(block,"Friends");
       const send=async(f)=>{
@@ -185,12 +194,14 @@ export function mountCircle(container,{slug,edition,title,online,api,report,join
       cards.append(article);
     }
     if(cards.children.length)shelf(overview,"More Like This",cards);
-    if(online)void read("hosting").then(result=>{
+    if(lobbyPanel)void read("hosting").then(result=>{
       if(!overview.isConnected)return;
       const options=(result?.offers||[]).filter(o=>!data.hidden.includes("plan:"+o.plan));
       if(!options.length)return;
-      const section=panel(overview,"Host a Server");
-      section.append("Keep the game online for friends even after you leave.");
+      const section=document.createElement("details");
+      section.className="desk-host";
+      section.innerHTML="<summary>Host a Server</summary><p>A dedicated server keeps your game online for friends, even when you leave.</p>";
+      lobbyPanel.append(section);
       const row=document.createElement("div");row.className="pb-hosting";section.append(row);
       function paint(key){
         row.replaceChildren();

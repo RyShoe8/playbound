@@ -447,7 +447,8 @@ html body .game-studio.play-desk .new-game-overview {
 html body .play-desk .game-summary .game-actions {border-top:0;padding-top:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 html body .play-desk .game-summary .game-actions > :first-child, html body .play-desk .game-summary .game-actions > :last-child:nth-child(even), html body .play-desk .game-summary .game-actions > :nth-child(2):has(+ .phone-only:last-child) {grid-column:1/-1}
 html body .play-desk .game-summary .game-actions > :is(button,a):first-child:not(.desk-choice),
-html body .play-desk .game-summary .game-actions > .desk-choice + :is(button,a) {
+html body .play-desk .game-summary .game-actions > .desk-choice + :is(button,a),
+html body .play-desk .game-summary .game-actions > .desk-installed + :is(button,a) {
   grid-column:1/-1;
   background:linear-gradient(110deg,#50c6ff,#79e2ff);color:#041521;box-shadow:none;border-color:#7fddff;font-size:16px;min-height:48px;
 }
@@ -507,6 +508,9 @@ html body .play-desk .game-summary .game-actions > .desk-choice {
 .play-desk .game-summary .game-actions>.desk-choice {display:flex;align-items:center;gap:10px}
 .play-desk .desk-choice span:not(.desk-edition-art) {flex:1; min-width:0;line-height:1.25;white-space:normal}
 .play-desk .desk-edition-art {width:60px; height:42px;flex:none; border-radius:6px;background-size:cover;background-position:center}
+.play-desk .desk-installed {display:flex;align-items:center;justify-content:space-between;grid-column:1/-1;gap:6px;color:#c4d4e4;font-size:13px}
+.play-desk .desk-installed strong {display:flex;align-items:center;gap:6px;color:#6ee5c1;font-weight:600}
+.play-desk .desk-installed strong::before {content:"";border-radius:50%;width:7px;height:7px;background:currentColor}
 .play-desk .desk-manage {position:relative;min-width:0}
 html body .play-desk .game-summary .game-actions > .desk-manage {grid-column:1/-1}
 html body .play-desk .game-summary .game-actions > a[href^="/friends?"] + .desk-manage {grid-column:auto}

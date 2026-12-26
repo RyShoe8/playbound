@@ -1,3 +1,4 @@
+import { myPlaytime } from "./myPlaytime";
 import dbConnect from "@/lib/db";
 import mongoose, {Types} from "mongoose";
 import { avatarUrl } from "@/lib/avatarUrl";
@@ -52,8 +53,9 @@ export async function gameCircle(id:string|null,slug:string,edition:string) {
     listEditionsForGames(games.filter(g=>ranked.some(r=>r.slug===g.slug)))]);
   const visible=new Map(allowed.map(u=>[String(u._id),u.preferences?.allowPlayInvites!==false]));
   const shared=sharing.map(u=>u._id).filter(k=>visible.has(k));
-  const stats=shared.length ? await TelemetryEvent.aggregate<{_id:{id:string;edition:string};ms:number}>([
-    {$match:{...playerScope,...validEnd,userId:{$in:shared},"properties.gameSlug":slug}},
+  const players = id && owned.has(slug) ? [...shared, id] : shared;
+  const stats=players.length ? await TelemetryEvent.aggregate<{_id:{id:string;edition:string};ms:number}>([
+    {$match:{...playerScope,...validEnd,userId:{$in:players},"properties.gameSlug":slug}},
     {$group:{_id:{id:"$userId",edition:{$ifNull:["$properties.editionSlug","official"]}},ms:{$sum:"$properties.durationMs"}}}
   ]).option({maxTimeMS:3000}).catch(()=>[]) : [];
   const roster=friends.map(f=>{
@@ -73,6 +75,6 @@ export async function gameCircle(id:string|null,slug:string,edition:string) {
       pool.push({...base,platforms:e.platforms?.length?e.platforms:g.platforms,edition:currentEditionSlug(g.slug,e.slug),title:e.name,cover:e.branding.heroImage||base.cover,reason:base.owned?"An edition of "+g.title+" in your library":"Edition of "+g.title});
     }
   }
-  return {signedIn:!!id,area:!!prefs?.area,playtime:!!prefs?.playtime,hidden:prefs?.hidden||[],roster,near,pool};
+  return {myPlaytime:myPlaytime(stats,id),signedIn:!!id,area:!!prefs?.area,playtime:!!prefs?.playtime,hidden:prefs?.hidden||[],roster,near,pool};
 }
 export type Circle=Awaited<ReturnType<typeof gameCircle>>;

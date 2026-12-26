@@ -419,6 +419,8 @@ async function EditionContent({
       </div>
       {/* On Overview the full list sits right under this card. */}
       {tab !== "overview" && <GameEnhancementChips game={game} edition={edition} href={`${pageBase}#playbound-enhancements`} />}
+      {isInstalled && !missingBase && <div className="desk-installed phone-hide"><strong>Installed</strong>
+        <span id="desk-playtime" data-edition={edition.slug} /></div>}
       <div className="game-actions">
         {actions}
       </div>
