@@ -170,6 +170,7 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
         if (key === openKey) return;
       }
       openKey = key;
+      menu.dataset.openFilter = key;
       button.setAttribute("aria-expanded", "true");
       find(".catalog-menu-head strong").textContent = key === "price" && mode === "editions" ? "Base game price" : labels[key];
       optionSearch.value = "";

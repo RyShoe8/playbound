@@ -18,6 +18,7 @@ app.commandLine.appendSwitch(
 );
 
 const sourceBuilds = require("./services/sourceBuilds");
+const { browserPlayUrl } = require("./services/webPages");
 const baseballNine = require("./services/baseballNine");
 const starcraftLutris = require("./services/starcraftLutris");
 const { selectDownloadUrl, isPortableArchive, steamStoreRoute } = require("./services/downloadSelection");
@@ -735,6 +736,7 @@ function persistLauncherToken(token, { notify = true } = {}) {
   const trimmed = String(token || "").trim();
   // The saved name belongs to the previous token until the new one is checked.
   if (trimmed !== settings.launcherToken) {
+    browserGames.close();
     delete settings.cachedUsername;
     delete settings.localLibraryUser;
   }
@@ -975,6 +977,7 @@ async function refreshAdminUpdateChannel() {
 }
 
 function clearLocalToken(message) {
+  browserGames.close();
   void webPages.signOut();
   const settings = loadSettings();
   delete settings.launcherToken;
@@ -1719,6 +1722,7 @@ function mapCatalogList(entries = catalog) {
     isMultiplayer: e.isMultiplayer ?? Boolean(e.multiplayer),
     platforms: Array.isArray(e.platforms) ? e.platforms : [],
     browserPlayable: Boolean(e.browserPlayable),
+    instantPlay: Boolean(browserPlayUrl(e)),
     steamDeck: Boolean(e.steamDeck),
     createdAt: e.createdAt || null,
     testing: Boolean(e.testing),
@@ -1739,8 +1743,8 @@ function listRecentlyPlayed() {
   const games = [];
   for (const [slug, data] of Object.entries(recent)) {
     const info = state[slug];
-    if (!exeOnDisk(info)) continue;
     const entry = catalogEntry(slug);
+    if (!exeOnDisk(info) && !browserPlayUrl(entry)) continue;
     /*
      * Spread the whole catalog entry rather than hand-picking fields. The old
      * list left out genres, tags, approxSize and kind, so Recently Played cards
@@ -4143,6 +4147,9 @@ function resumePendingInstallerPoll() {
     if (!info.pending) continue;
     const entry = catalogEntry(slug);
     if (!entry) continue;
+    // Older launchers marked browser launches as pending external installs.
+    if (info.version === "external" && browserPlayUrl(entry) &&
+        (!info.editionSlug || info.editionSlug === DEFAULT_EDITION_SLUG)) continue;
     markPendingInstall(slug, info.version);
     startInstallerPoll(slug, entry, info.version);
   }
@@ -5393,6 +5400,7 @@ function getPendingInstaller() {
   const settings = loadSettings();
   const pending = settings.pendingInstaller;
   if (!pending?.slug) return null;
+  if (pending.version === "external" && browserPlayUrl(catalogEntry(pending.slug))) return null;
   return pending;
 }
 
@@ -5636,6 +5644,14 @@ function assertEditionBase(edition, slug) {
 }
 
 async function installGame(slug, targetDir, editionSlug, selectedAddons, opts) {
+  // Older library actions and deep links can still ask to install a web game.
+  if (!editionSlug || editionSlug === DEFAULT_EDITION_SLUG) {
+    const playUrl = browserPlayUrl(catalogEntry(slug));
+    if (playUrl) {
+      browserGames.start(slug);
+      return { status: "external" };
+    }
+  }
   // The standalone package is Windows-only. Use the catalog's default
   // no-ROM edition for unqualified desktop installs on Mac and Linux.
   if (slug === "mrboom" && !editionSlug && ["linux", "darwin"].includes(process.platform)) {
@@ -12315,6 +12331,8 @@ function listInstalledGames() {
     const pending = Boolean(game.pending) && !ready;
     if (!ready && !pending && editions.length === 0) continue;
     const entry = catalogEntry(slug);
+    if (pending && !editions.length && game.version === "external" && browserPlayUrl(entry) &&
+        (!game.editionSlug || game.editionSlug === DEFAULT_EDITION_SLUG)) continue;
     const isCustom = Boolean(raw.custom || slug.startsWith("custom-"));
     const displayTitle =
       raw.title ||
@@ -16771,7 +16789,7 @@ async function updateDiscordProfile(slug) {
 async function beatLauncherPresence() {
   const settings = loadSettings();
   if (!settings.launcherToken) return;
-  const playingSlug = (await presenceGame(activeLaunches)) || storePresence.current();
+  const playingSlug = (await presenceGame(activeLaunches)) || storePresence.current() || browserGames.playing();
   void updateDiscordProfile(playingSlug);
   const installingSlug = activeInstallTask?.slug || null;
   const body = {
@@ -16823,12 +16841,13 @@ ipcMain.handle("get-playing-game", () => playingGameSlug());
 
 ipcMain.handle("presence-heartbeat", async (_event, payload = {}) => {
   try {
-    const playingSlug = (await presenceGame(activeLaunches)) || storePresence.current();
+    const playingSlug = (await presenceGame(activeLaunches)) || storePresence.current() || browserGames.playing();
     void updateDiscordProfile(playingSlug);
     const reported = payload.gameId && (catalogEntry(payload.gameId)?.gogPresenceId || clientTargets(payload.gameId, catalogEntry(payload.gameId)?.gameplayClients)) && payload.status === "playing"
       ? { ...payload, gameId: playingSlug, status: playingSlug ? "playing" : "online" } : payload;
     const body = {
       ...presenceFields(reported, playingSlug),
+      ...(browserGames.playing() && !payload.gameId ? {status:"playing", gameId:playingSlug} : {}),
       page: payload.page || "/launcher",
     };
     await postLauncherPresence(body);
@@ -17009,6 +17028,7 @@ ipcMain.handle("get-game-detail", async (_event, slug) => {
         ? entry.platforms
         : [],
     browserPlayable: Boolean(rich?.browserPlayable ?? entry.browserPlayable),
+    browserPlayUrl: browserPlayUrl(entry),
     steamDeck: Boolean(rich?.steamDeck ?? entry.steamDeck),
     coverImage: resolveMediaUrl(rich?.coverImage || entry.coverImage) || null,
     approxSize: rich?.approxSize || entry.approxSize || "",
@@ -17031,7 +17051,8 @@ ipcMain.handle("get-game-detail", async (_event, slug) => {
     installedEditions: editionsInstalled,
     isInstallerKind:
       entry.kind === "github-installer" || entry.kind === "direct-installer",
-    pendingInstaller: Boolean(info?.pending) || getPendingInstaller()?.slug === slug,
+    pendingInstaller: Boolean(info?.pending && !(info.version === "external" && browserPlayUrl(entry) &&
+      (!info.editionSlug || info.editionSlug === DEFAULT_EDITION_SLUG))) || getPendingInstaller()?.slug === slug,
     scanning: Boolean(info?.pending && info?.scanning),
   };
 });
@@ -18295,6 +18316,28 @@ const webPages = require("./services/webPages").createWebPages({
   deepLink: (url) => handleDeepLink(parseDeepLink(url)),
 });
 setOpenInside(webPages.open);
+const browserGames = require("./services/browserGames").createBrowserGames({
+  WebContentsView:require("electron").WebContentsView, session,
+  getWindow:() => win, entry:catalogEntry, settings:loadSettings, external:safeOpenExternal,
+  quitting:() => isAppQuitting,
+  presence:() => void beatLauncherPresence(),
+  started(slug) {
+    experience.start(slug, DEFAULT_EDITION_SLUG, false, null, true);
+    void telemetry.editionLaunched(editionInfoFor(slug, { editionSlug:DEFAULT_EDITION_SLUG }));
+  },
+  ended(slug, elapsed) {
+    experience.end(slug, elapsed);
+    void telemetry.editionExited(editionInfoFor(slug, { editionSlug:DEFAULT_EDITION_SLUG }));
+  },
+});
+ipcMain.handle("browser-game", (event, action, value) => {
+  requireTrustedIpc(event);
+  if (event.sender !== win?.webContents || event.senderFrame !== win.webContents.mainFrame) {
+    throw Error("Only the launcher can control a browser game.");
+  }
+  if (action === "start" && typeof value === "string") return browserGames.start(value);
+  return browserGames.action(value, action);
+});
 const signInWindow = require("./services/signInWindow").createSignInWindow({
   BrowserWindow, webPages, getSite: getApiBase, getWindow: () => win,
   openBrowser: (url) => safeOpenExternal(url, { skipUtm: true, browser: true }),
@@ -18393,6 +18436,10 @@ function createWindow() {
     ensureTray();
   });
   win.on("close", (e) => {
+    if (browserGames.interceptClose()) {
+      e.preventDefault();
+      return;
+    }
     /*
      * Closing the main window must not tear down a friends pop-out. Hide to
      * tray instead of destroying when the pop-out is open so presence + the
@@ -18833,6 +18880,7 @@ if (gotLock) {
   app.on("before-quit", () => {
     gamepadBridge.deactivatePlayBoundControls();
     isAppQuitting = true;
+    browserGames.close();
     stopLauncherPresenceLoop();
     stopRemotePlayLoop();
     // Close any play session still open. Fire-and-forget: quitting must not

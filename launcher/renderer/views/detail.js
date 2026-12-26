@@ -6,10 +6,11 @@ import { bindPackSwitch } from "../packSwitch.js";
 import {uniqueServers,serverInfo} from "./serverTools.js";
 import { mountGameActivity } from "../gameActivity.js";
 import { brandedConfirm, showBrandedPrompt } from "../installPrompt.js";
+import { bindBrowserPlay } from "../browserGame.js";
 import { mountModRollback } from "../modRollback.js";
 import { mountGraphicsEnhancement, mountHardwareDefaults, mountLaunchOptions } from "../graphicsEnhancement.js";
 import { bindGamePartyButton } from "../gamePartyAction.js";
-import { bindAddToLibraryButton, libraryButtonHtml } from "../libraryButton.js";
+import { bindAddToLibraryButton, bindLibraryButton, libraryButtonHtml } from "../libraryButton.js";
 import { inLibrary, refreshLibraryMembership } from "../libraryMembership.js";
 import { createFreeOfferCard, createGameCard, createModCard } from "../cards.js";
 import { mountGamePage } from "../gamePage.js";
@@ -62,8 +63,10 @@ const detailServersSort = { sort: "players", sortDir: "desc" };
  * PC, then offers the game folder picker (or an account-only add).
  * `rerender` repaints the page once the game was found on this PC.
  */
-function bindAccountLibraryButton(button, { slug, editionSlug = null, name, rerender }) {
-  bindAddToLibraryButton(button, {
+function bindAccountLibraryButton(button, { slug, editionSlug = null, name, rerender, webOnly = false }) {
+  // Browser games can be saved to the account without looking for a local executable.
+  const bind = webOnly ? bindLibraryButton : bindAddToLibraryButton;
+  bind(button, {
     slug,
     editionSlug,
     name,
@@ -999,6 +1002,8 @@ async function renderGameDetailView(slug, opts = {}) {
 
   const genreFirst = (detail.genres || ["game"])[0]?.toLowerCase() || "game";
   const paid = gameRequiresPurchase(detail);
+  const playUrl = !paid && !detail.multiPassExclusive && !detail.installed && !installChoices.length
+    ? detail.browserPlayUrl : null;
   const commerceHtml = detail.multiPassExclusive ? "" : buildGameCommerceHtml(detail, {
     owned: Boolean(detail.installed || detail.pendingInstaller) || inLibrary(slug),
   });
@@ -1033,7 +1038,7 @@ async function renderGameDetailView(slug, opts = {}) {
       ${editions.length > 0 ? `<button type="button" class="detail-tab ${state.detailActiveTab === "editions" ? "active" : ""}" data-tab="editions">Editions <span class="pb-tab-count">${editions.length}</span></button>` : ""}
       ${detail.mods && detail.mods.length > 0 ? `<button type="button" class="detail-tab ${state.detailActiveTab === "mods" ? "active" : ""}" data-tab="mods">${modsLabel(detail.slug)} <span class="pb-tab-count">${detail.mods.length}</span></button>` : ""}
       ${hasControlBindings(detail) ? `<button type="button" class="detail-tab ${state.detailActiveTab === "controls" ? "active" : ""}" data-tab="controls">Controls</button>` : ""}
-      <button type="button" class="detail-tab ${state.detailActiveTab === "install" ? "active" : ""}" data-tab="install">Install</button>
+      <button type="button" class="detail-tab ${state.detailActiveTab === "install" ? "active" : ""}" data-tab="install">${playUrl ? "How to play" : "Install"}</button>
       <button type="button" class="detail-tab ${state.detailActiveTab === "reviews" ? "active" : ""}" data-tab="reviews">Reviews</button>
       <button type="button" class="detail-tab ${state.detailActiveTab === "achievements" ? "active" : ""}" data-tab="achievements">Achievements</button>
       ${(detail.hasServerBrowser ?? detail.multiplayer) ? `<button type="button" class="detail-tab ${state.detailActiveTab === "servers" ? "active" : ""}" data-tab="servers">Servers</button>` : ""}
@@ -1103,6 +1108,12 @@ async function renderGameDetailView(slug, opts = {}) {
 
       <!-- ── Install Tab ─────────────────────────────────────── -->
       <div class="detail-tab-panel ${state.detailActiveTab === "install" ? "active" : ""}" data-panel="install">
+        ${playUrl ? `<section class="detail-section">
+          <h2 class="detail-section-title">Play ${escapeHtml(detail.title)} in PlayBound</h2>
+          <p class="view-sub">Play Now opens the game fullscreen. Press Esc, hold your game controls button or move the pointer to the top edge. Choose Close game to return to PlayBound.</p>
+          <button class="btn-secondary" id="play-previous">Open previous web player</button>
+          <p class="view-sub">Use the previous player for saves made there. It uses the original shared web storage on this device.</p>
+        </section>` : `
         <div class="tab-panel-header"><h2>How to install ${escapeHtml(detail.title)}${paid || detail.multiPassExclusive ? "" : " for free"}</h2></div>
         <div class="install-header-card">
           <p class="install-header-prose">
@@ -1152,7 +1163,7 @@ async function renderGameDetailView(slug, opts = {}) {
         <section class="detail-section">
           <h3 class="detail-section-title">Installation Steps</h3>
           ${buildInstallStepsHtml(detail)}
-        </section>
+        </section>`}
 
         ${
           reqGridHtml
@@ -1642,7 +1653,18 @@ async function renderGameDetailView(slug, opts = {}) {
 
   const actions = document.getElementById("detail-actions");
   const canParty=state.accountState.connected;
-  if (detail.installed) {
+  if (playUrl) {
+    actions.innerHTML = `
+      <button type="button" class="btn-success" id="act-play">Play Now</button>
+      ${libraryButtonHtml("act-library")}
+      ${canParty ? '<button class="btn-secondary" id="act-create-party">Create Party</button>' : ""}
+    `;
+    bindAccountLibraryButton(document.getElementById("act-library"), {
+      slug, name: detail.title, webOnly: true,
+    });
+    document.getElementById("play-previous").onclick = () => window.playbound.openExternal(playUrl, {skipUtm:true});
+    bindBrowserPlay(document.getElementById("act-play"), slug);
+  } else if (detail.installed) {
     const outcast = slug === "star-wars-jedi-knight-ii" && window.playbound.platform.getOS() === "windows" &&
       ["official", "base"].includes(detail.installedEditionSlug || "official");
     actions.innerHTML = `

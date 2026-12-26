@@ -31,6 +31,16 @@ function staysInside(raw, site) {
   return !(url.origin === site && url.pathname.startsWith("/launcher/auth"));
 }
 
+// An external link alone may be a store or installer. Only offer instant
+// play for a catalog-designated web game with no desktop install route.
+function browserPlayUrl(entry) {
+  if (entry?.kind !== "external" || entry.multiPassExclusive || entry.accessTier === "VALUE") return null;
+  const methods = Array.isArray(entry.launchMethods) ? entry.launchMethods : [];
+  if (methods.includes("install") || !(entry.browserPlayable === true || methods.includes("browser"))) return null;
+  const url = parse(entry.url);
+  return url?.protocol === "https:" && staysInside(url.href) ? url.href : null;
+}
+
 /** What a PlayBound page is asking the launcher to do, if anything. */
 function siteAction(raw, site) {
   const url = parse(raw);
@@ -151,4 +161,4 @@ function createWebPages({ session, dialog, getSite, getToken, getWindow, openBro
   return { attach, open, session: prepare, signOut, PAGE_CSS };
 }
 
-module.exports = { PARTITION, PAGE_CSS, staysInside, siteAction, accountHeaders, createWebPages };
+module.exports = { PARTITION, PAGE_CSS, staysInside, browserPlayUrl, siteAction, accountHeaders, createWebPages };

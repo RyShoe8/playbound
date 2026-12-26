@@ -50,6 +50,14 @@ global.fetch = async (raw,init) => {
   return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
 };
 app.whenReady().then(() => {
+  if (process.env.PLAYBOUND_SMOKE_WEB_GAME === "1") {
+    const partition = require("../../services/browserGames").partitionFor("poolsim", {});
+    session.fromPartition(partition).protocol.handle("https", request =>
+      request.url === "https://poolsim.com/login-test" ? Response.redirect("https://accounts.google.com/o/oauth2/auth?state=private-test") :
+      request.url === "https://poolsim.com/" ? new Response("<title>Offline pool table</title>", {
+        headers: {"content-type":"text/html"},
+      }) : new Response(null, {status:404}));
+  }
   // Player pictures come from the checked-out site instead of the network.
   if (process.env.PLAYBOUND_SMOKE_PICTURES === "1") {
     require("electron").protocol.handle("https", request => {
@@ -472,6 +480,13 @@ if(process.env.PLAYBOUND_SMOKE_HERO==="1"){
       medals:[{tier:"silver",glyph:"fire",name:"Back on track",description:"Win a duel after a loss.",label:"Northline",campaign:true}]
     }};
 }
+if (process.env.PLAYBOUND_SMOKE_WEB_GAME === "1") {
+  // Use the actual bundled entries and main-process detail resolution offline.
+  delete handlers["get-game-detail"];
+  handlers["get-catalog"] = () => require("../../catalog").filter(g => ["poolsim", "librecorsa"].includes(g.slug))
+    .map(g => ({...g, instantPlay: Boolean(require("../../services/webPages").browserPlayUrl(g))}));
+  handlers["get-cloud-library"] = () => ({entries:[{gameSlug:"poolsim",saved:true}]});
+}
 const handle = ipcMain.handle.bind(ipcMain);
 if (process.env.PLAYBOUND_SMOKE_GRAPHICS) {
   handlers['get-hardware-defaults'] = () => ({ profiles: ['Balanced'] });
@@ -480,6 +495,6 @@ if (process.env.PLAYBOUND_SMOKE_GRAPHICS) {
   handlers['set-graphics-enhancement'] = (_event, _slug, _edition, value) => ({ enabled: (enabled = value) });
 }
 ipcMain.handle = (name, listener) => handle(name, name === 'get-bootstrap-state'
-  ? async (...args) => ({ ...await listener(...args), ...(process.env.PLAYBOUND_PREVIEW_HOME==="1"?{localMachinePilot:true}:{}), catalog: process.env.PLAYBOUND_SMOKE_SHELF==="1"?handlers["get-catalog"]():[detail()], account, recent: [] })
+  ? async (...args) => ({ ...await listener(...args), ...(process.env.PLAYBOUND_PREVIEW_HOME==="1"?{localMachinePilot:true}:{}), catalog: process.env.PLAYBOUND_SMOKE_SHELF==="1" || process.env.PLAYBOUND_SMOKE_WEB_GAME==="1"?handlers["get-catalog"]():[detail()], account, recent: [] })
   : handlers[name] || listener);
 require(path.join(appPath, "bootstrap.js"));

@@ -430,6 +430,8 @@ contextBridge.exposeInMainWorld("playbound", {
   onTransfer: cb => ipcRenderer.on("pc-transfer", (_event, id) => cb(id)),
   respondTransfer: (id, action) => ipcRenderer.invoke("pc-transfer-response", id, action),
   onWebPage: (cb) => ipcRenderer.on("web-page", (_event, message) => cb(message)),
+  browserGame: (action, value) => ipcRenderer.invoke("browser-game", action, value),
+  onBrowserGame: cb => ipcRenderer.on("browser-game-state", (_event, state) => cb(state)),
   onNavigate: (cb) => ipcRenderer.on("navigate", (_event, data) => cb(data || {})),
   onOpenNotification: (cb) => {
     const listener = (_event, data) => cb(data || {});

@@ -25,6 +25,13 @@
 @media(prefers-reduced-motion:no-preference){.xp-curtain img{animation:xp-drift 18s ease-out both}@keyframes xp-drift{to{transform:scale(1.06)}}}
 #statusbar [data-control-center]{padding:3px 10px;font-size:12px;white-space:nowrap}
 .xp-tv #app{zoom:1.2}
+.pb-pad :focus {outline:3px solid #63dfff!important;outline-offset:2px;scroll-margin:8px}
+.pb-pad .catalog-option:focus {outline-offset:-3px}
+.pb-pad .game-card:focus,.pb-pad .library-game-block:focus-within {border-color:#63dfff}
+.pad-keyboard h2{margin-top:0;font-size:20px}
+.pad-keyboard .xp-row{justify-content:flex-start;padding-bottom:0;gap:7px}
+.pad-keyboard .xp-row button:last-child{margin-left:auto;background:#64d7ff;color:#052439}
+.pad-keyboard .xp-display{max-height:110px;overflow:auto;white-space:pre-wrap}
 .xp-tv button,.xp-tv .nav-btn{min-height:44px;font-size:16px}
 .xp-tv .library-card-title{font-size:20px}
 .xp-tv :focus,.xp :focus,.xp-curtain :focus,body:has(#tabs) :focus{outline:3px solid #4cdfff!important;outline-offset:2px}

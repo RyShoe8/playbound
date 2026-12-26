@@ -1,4 +1,5 @@
 import { uiIcon } from "../uiIcons.js";
+import { bindBrowserPlay } from "../browserGame.js";
 import {partyAllowed,watchPartyAccess,bindExclusiveAccess} from "../passAccess.mjs";
 import { partyStore } from "../partyStore.js";
 import { bindCoverFallback, resetCoverLoader } from "../libraryArt.js";
@@ -587,7 +588,7 @@ function paintLibraryList(list, snapshot) {
     const cat=catalogBySlug.get(row.slug), game=localBySlug.get(row.slug)||cat;
     if(group==="friends")return playingFriends.has(row.slug);
     if(group==="uninstalled")return !localGames.has(row.slug);
-    if(group==="ready")return row.local&&game&&!game.pending&&(game.exe||game.installedEditions?.some(e=>e.exe));
+    if(group==="ready")return cat?.instantPlay || row.local&&game&&!game.pending&&(game.exe||game.installedEditions?.some(e=>e.exe));
     if(group==="server")return game?.hasServerBrowser||cat?.hasServerBrowser;
     if(group==="editions")return namedEdition(game?.editionSlug) ||
       game?.installedEditions?.some(e=>namedEdition(e.editionSlug)) ||
@@ -1488,7 +1489,8 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
   const soleEdition = installedEditions.length === 1 ? installedEditions[0] : null;
   const editionLabel = soleEdition && namedEdition(soleEdition.editionSlug)
     ? soleEdition.editionName : "";
-  const subtitle = opts.store
+  const instant = opts.catalogEntry?.instantPlay && !game.exe && !installedEditions.length;
+  const subtitle = instant ? "Play in PlayBound · No install needed" : opts.store
     ? [game.genres?.[0], opts.store.store].filter(Boolean).join(" · ")
     : opts.orphan
     ? "Installed mods only"
@@ -1581,7 +1583,17 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
     head.appendChild(actions);
     return block;
   }
-  if (game.pending && !(game.exe || (game.installedEditions || []).some((e) => e.exe))) {
+  function addBrowserPlay(container, ed) {
+    const play = document.createElement("button");
+    play.type = "button";
+    play.className = "btn-success btn-sm btn-lib-play";
+    play.textContent = "Play Now";
+    bindBrowserPlay(play, game.slug);
+    container.append(play);
+    const party = buildStartPartyButton(game, opts, ed);
+    if (party) container.append(party);
+  }
+  if (game.pending && !instant && !(game.exe || (game.installedEditions || []).some((e) => e.exe))) {
     actions.innerHTML = `
       <button class="btn-primary btn-sm btn-lib-locate" type="button">${selectExecutableLabel()}</button>
       <button class="btn-secondary btn-sm btn-lib-dismiss" type="button">Dismiss</button>
@@ -1916,6 +1928,8 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
           }
           rowMenuItems.push(uninstallAction(game,ed));
           rowActions.appendChild(buildOverflowMenu(rowMenuItems));
+        } else if (instant && ed.slug === "official") {
+          addBrowserPlay(rowActions, ed);
         } else {
           const installBtn = document.createElement("button");
           installBtn.type = "button";
@@ -2013,6 +2027,8 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
         if (adminItem) menuItems.push(adminItem);
         menuItems.push(uninstallAction(game,ed));
         group.appendChild(buildOverflowMenu(menuItems));
+      } else if (instant && ed.slug === "official") {
+        addBrowserPlay(group, ed);
       } else {
         const install = document.createElement("button");
         install.type = "button";

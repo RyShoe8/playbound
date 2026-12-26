@@ -1,5 +1,7 @@
 // The desktop and companion load this module independently. Never inject into a game.
 import {quietTrailers} from "./hlsVideo.js";
+import {wireController} from "./controllerNavigation.js";
+let syncPad, swapPad=false;
 const pb=window.playbound;
 const overlay=!!document.querySelector("#tabs") && !document.querySelector("#app");
 let panel, curtain, timer, tv=false, padEnabled=true;
@@ -437,6 +439,11 @@ async function fillCenter(d){
   if(data.win)d.append(row("Audio","Adjust game and voice volume or change devices.",button("Volume mixer",()=>pb.experience("audio"))));
   const controllers=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);
   d.append(row("Controllers",controllers.map(c=>c.id).join(", ")||"Press a controller button to connect."));
+  if (p.pad) {
+    const shortcut=p.gameMenuButton===8?"View / Create":"Menu / Options";
+    d.append(row("Controller shortcuts",
+      `${p.swapPad?"B / Circle selects and A / Cross goes back":"A / Cross selects and B / Circle goes back"}. View opens navigation. X / Square opens search. In a browser game, hold ${shortcut} for ${p.gameMenuHold/1000}s to show game controls.`));
+  }
 
   d.append(element("h3","Achievements"));retroPanel(d);
   const recent=Object.entries(data.history).sort((a,b)=>b[1].last-a[1].last).slice(0,5);
@@ -500,22 +507,68 @@ function launch(data){
   document.body.append(el);curtain=el;timer=setTimeout(dismiss,18000);
   if(data.partyId)void partyStatus(el,data).catch(()=>{});
 }
-function keyboard(input){
-  const d=sheet("Search PlayBound","TV Mode");
-  const text=element("output",input.value||"Type a game or player name");
-  text.className="xp-display";
-  let value=input.value;
-  function edit(v){value=v.slice(0,120);text.textContent=value||"Type a game or player name";}
+function keyboard(input) {
+  if (!input) return;
+  if (input.id==="global-search-input") panel?.close();
+  const d=element("dialog",null,"xp pad-keyboard");
+  const text=element("output",null,"xp-display");
   const keys=element("div",null,"xp-keys");
-  for(const key of "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")keys.append(button(key,()=>edit(value+key)));
   const actions=element("div",null,"xp-row");
-  actions.append(button("Space",()=>edit(value+" ")),button("Delete",()=>edit(value.slice(0,-1))),
-    button("Clear",()=>edit("")),button("Search",()=>{
-      d.close();input.value=value;
-      input.dispatchEvent(new Event("input",{bubbles:true}));
-      input.form?.requestSubmit();
-    }));
-  d.append(text,keys,actions);keys.firstChild.focus();
+  const label=input.getAttribute("aria-label") || input.placeholder || "Enter text";
+  d.setAttribute("aria-label",label);
+  let value=input.value, upper=true, symbols=false;
+  const edit=v=>{
+    value=input.maxLength >= 0 ? v.slice(0,input.maxLength) : v;
+    text.textContent=value ? (input.type==="password" ? "•".repeat(value.length) : value) : label;
+  };
+  function key(title,run,host=keys) {
+    const b=element("button",title);
+    b.type="button";
+    b.onclick=run;
+    host.append(b);
+    return b;
+  }
+  function draw() {
+    keys.replaceChildren();
+    const alphabet=upper ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ" : "abcdefghijklmnopqrstuvwxyz";
+    const chars=input.type==="number" ? "1234567890.-" :
+      symbols ? "!?@#$%&*+-=/.,:;()[]{}_'\\\"~^<>|\\" : alphabet+"0123456789";
+    for (const char of chars) key(char,()=>edit(value+char));
+  }
+  if(input.type!=="number"){
+    key("Shift",()=>{upper=!upper;symbols=false;draw();},actions);
+    key("Symbols",()=>{symbols=!symbols;draw();},actions);
+    key("Space",()=>edit(value+" "),actions);
+    if(input.tagName==="TEXTAREA")key("New line",()=>edit(value+"\n"),actions);
+  }
+  key("Delete",()=>edit(Array.from(value).slice(0,-1).join("")),actions);
+  key("Clear",()=>edit(""),actions);
+  key("Cancel",()=>d.close(),actions);
+  const submit=input.id==="global-search-input";
+  key(submit?"Search":"Done",()=>{
+    if(input.type==="number" && value && !Number.isFinite(Number(value)))return;
+    d.close();
+    input.value=value;
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    input.dispatchEvent(new Event("change",{bubbles:true}));
+    if(submit)input.form?.requestSubmit();
+  },actions);
+  draw();edit(value);
+  d.append(element("h2",label),text,keys,actions);
+  const popover=input.closest(":popover-open");
+  d.addEventListener("close",()=>{
+    d.remove();
+    if(popover?.isConnected && !popover.matches(":popover-open")){
+      const trigger=Array.from(document.querySelectorAll("[data-filter]")).find(b=>b.popoverTargetElement===popover && b.dataset.filter===popover.dataset.openFilter);
+      const query=input.value;
+      trigger?.click();
+      if(trigger){input.value=query;input.dispatchEvent(new Event("input",{bubbles:true}));}
+    }
+    input.focus({preventScroll:true});
+  },{once:true});
+  document.body.append(d);
+  d.showModal();
+  keys.firstChild.focus();
 }
 function tvShelf(list){
   document.querySelector("#xp-shelf")?.remove();
@@ -545,67 +598,14 @@ function tvShelf(list){
   shelf.append(tiles);list.before(shelf);
 }
 
-function move(dx,dy){
-  const host=document.querySelector("dialog[open]")||document;
-  const items=[...host.querySelectorAll("button:not(:disabled),a[href],select,input,summary,[tabindex='0']")]
-    .filter(n=>n.getClientRects().length&&getComputedStyle(n).visibility==="visible"&&!n.closest("[inert]"));
-  const here=document.activeElement;
-  if(!items.includes(here))return items[0]?.focus();
-  if(dx && here.tagName==="SELECT"){
-    here.selectedIndex=Math.max(0,Math.min(here.length-1,here.selectedIndex+dx));
-    here.dispatchEvent(new Event("change",{bubbles:true}));return;
-  }
-  const r=here.getBoundingClientRect();
-  let next,score=Infinity;
-  for(const node of items){
-    if(node===here)continue;
-    const box=node.getBoundingClientRect();
-    const x=box.x+box.width/2-r.x-r.width/2,y=box.y+box.height/2-r.y-r.height/2;
-    const along=x*dx+y*dy;
-    if(along<4)continue;
-    const cost=along+Math.abs(dx*y-dy*x)*2;
-    if(cost<score){score=cost;next=node;}
-  }
-  next?.focus({preventScroll:true});next?.scrollIntoView({block:"nearest",inline:"nearest"});
-}
-let prev="",repeat=0;
-function poll(){
-  if(!padEnabled||!document.hasFocus()||document.hidden)return;
-  const pad=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.mapping==="standard");
-  if(!pad){prev="";return;}
-  const down=n=>pad.buttons[n]?.pressed;
-  const k=down(4)&&down(5)?"center":down(1)?"back":down(0)?"ok":down(12)||pad.axes[1]<-.6?"up":down(13)||pad.axes[1]>.6?"down":down(14)||pad.axes[0]<-.6?"left":down(15)||pad.axes[0]>.6?"right":"";
-  const same=k===prev;prev=k;
-  if(!k||same&&(["ok","back","center"].includes(k)||Date.now()<repeat))return;
-  repeat=Date.now()+(same?140:400);
-  if(!tv&&!overlay&&!panel&&!curtain&&k!=="center")return;
-  if(curtain){if(k==="back")dismiss();return;}
-  const dropdown=(panel||document).querySelector(".premium-select.open");
-  if(dropdown && k!=="center"){
-    const options=[...dropdown.querySelectorAll('[role="option"]')];
-    const trigger=dropdown.querySelector(".premium-select-btn");
-    const index=options.indexOf(document.activeElement);
-    const current=index>=0?index:Math.max(0,options.findIndex(o=>o.getAttribute("aria-selected")==="true"));
-    if(k==="back"||k==="ok"){
-      if(k==="back")trigger?.click();else options[current]?.click();
-      trigger?.focus();return;
-    }
-    const target=options[current+(k==="up"||k==="left"?-1:1)];
-    if(target){target.tabIndex=-1;target.focus();target.scrollIntoView({block:"nearest"});}
-    return;
-  }
-  if(k==="center")return panel?panel.close():void center();
-  if(k==="back"){
-    if(panel)return panel.close();
-    if(inlineCenter)return inlineCenter.close();
-    if(overlay)return void pb.hideOverlay();
-    const back=document.querySelector(".view.active .pb-current .pb-hubbar button");if(back)return back.click();
-    if(document.querySelector("dialog[open]"))return document.querySelector("dialog[open]").dispatchEvent(new window.KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
-    return void center();
-  }
-  if(k==="ok" && document.activeElement?.id==="global-search-input")return keyboard(document.activeElement);
-  if(k==="ok")return document.activeElement===document.body?move(0,1):document.activeElement?.click();
-  move(Number(k==="right")-Number(k==="left"),Number(k==="down")-Number(k==="up"));
+function controllerBack() {
+  if (inlineCenter) return inlineCenter.close();
+  if (overlay) return void pb.hideOverlay();
+  const back=document.querySelector(".view.active .pb-current .pb-hubbar button");
+  if (back?.getClientRects().length) return back.click();
+  const history=document.getElementById("topbar-back-btn");
+  if (history?.getClientRects().length) history.click();
+  else document.querySelector("#sidebar .nav-btn.active")?.focus();
 }
 if(pb?.experience){
   window.addEventListener("pb-library",e=>tvShelf(e.detail));
@@ -630,17 +630,15 @@ if(pb?.experience){
       if(document.body.dataset.launchReady)ready();
       else window.addEventListener("pb-launch-ready",ready,{once:true});
     }
-    let interval;
-    function watchFocus(){
-      syncBackground();
-      clearInterval(interval);
-      if(document.hasFocus()&&!document.hidden)interval=setInterval(poll,70);
-      else prev="";
-    }
-    window.addEventListener("focus",watchFocus);
-    window.addEventListener("blur",watchFocus);
-    document.addEventListener("visibilitychange",watchFocus);
-    watchFocus();
+    swapPad=!!data.prefs.swapPad;
+    syncPad=wireController({
+      enabled:()=>padEnabled, swap:()=>swapPad, keyboard, back:controllerBack,
+      center:()=>panel?panel.close():void center(),
+    });
+    window.addEventListener("focus",syncBackground);
+    window.addEventListener("blur",syncBackground);
+    document.addEventListener("visibilitychange",syncBackground);
+    syncBackground();
   };
   init().catch(console.warn);
 }
@@ -650,7 +648,7 @@ export async function mountPreferences(d,updates){
   const toggle=(key,label,hint)=>{
     const b=button(p[key]?"On":"Off",async()=>{
       const next=await pb.experience("preferences",{[key]:!p[key]});
-      Object.assign(p,next);padEnabled=p.pad;
+      Object.assign(p,next);padEnabled=p.pad;swapPad=!!p.swapPad;syncPad?.();
       b.textContent=p[key]?"On":"Off";b.setAttribute("aria-pressed",String(p[key]));
     });
     b.className="btn-secondary btn-sm";b.setAttribute("aria-pressed",String(p[key]));b.setAttribute("aria-label",label);
@@ -660,7 +658,14 @@ export async function mountPreferences(d,updates){
   toggle("quiet","Quiet launch","Use quiet Steam and Epic launches. Minimize supported new store windows once the game has focus.");
   toggle("curtain","Launch artwork","Show game art while preparing to play.");
   toggle("returnTV","Return after play","Bring the full-screen library back when the last tracked game exits.");
-  toggle("pad","Controller navigation","D-pad to move, A to select, B to go back. Both bumpers open this panel.");
+  toggle("pad","Controller navigation","Move with the D-pad or left stick. Scroll with the right stick. Click the sticks for previous or next. View opens navigation. Both bumpers open Control Center.");
+  toggle("swapPad","Swap confirm and back","Use the east button to select and the south button to go back.");
+  d.append(row("Browser game controls","Hold this button or press Esc to show Resume and Close game.",
+    select([["9","Menu / Options"],["8","View / Create"]],p.gameMenuButton,
+      value=>pb.experience("preferences",{gameMenuButton:Number(value)}))));
+  d.append(row("Hold duration","A longer hold helps avoid opening controls by accident.",
+    select([500,700,1000,1500].map(ms=>[String(ms),ms===1000?"1 second":ms/1000+" seconds"]),p.gameMenuHold,
+      value=>pb.experience("preferences",{gameMenuHold:Number(value)}))));
   toggle("tv","Start in TV Mode","Open your full-screen library on startup.");
 
   d=updates;

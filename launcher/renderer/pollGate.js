@@ -41,6 +41,8 @@ export function isSystemIdle() {
  */
 export function pollSuspended(activity = {}) {
   if (activity.liveParty || activity.playing) return false;
-  const hidden = typeof document !== "undefined" && document.hidden;
+  // A fullscreen game covers the launcher without changing document.hidden.
+  const hidden = typeof document !== "undefined" &&
+    (document.hidden || document.body?.classList.contains("pb-browser-playing"));
   return Boolean(hidden || systemIdle);
 }

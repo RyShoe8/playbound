@@ -22,6 +22,8 @@ function launcher(response = 2) {
     process: { platform: "win32", env: {} }, path, AbortController,
     require: name => require(name.replace("./services/", "./")),
     catalogEntry: () => game, catalogFixes, steamSetupPrompt, steamStoreRoute, selectDownloadUrl,
+    browserPlayUrl: require("./webPages").browserPlayUrl,
+    browserGames: {start:slug => opened.push(slug)},
     steamInstallPlan: entry => steamInstallPlan(entry, "win32", "x64"),
     steamEditions: require("./steamEditions"),
     ensureSteamRunning: async () => {}, epicStoreOpenUrl: async () => null,
@@ -55,6 +57,15 @@ function launcher(response = 2) {
   }
   return { context, prompts, opened, phases };
 }
+
+test("legacy install requests open a web game without a queue, store or executable watch", async () => {
+  const {context, opened, phases, prompts} = launcher();
+  const web = {slug:"web-only", kind:"external", url:"https://game.example/play", launchMethods:["browser"]};
+  context.catalogEntry = () => web;
+  assert.equal((await context.installGame(web.slug)).status, "external");
+  assert.deepEqual(opened, [web.slug]);
+  assert.deepEqual([phases, prompts, context.installQueue], [[], [], []]);
+});
 
 for (const [choice, url] of [
   [0, "https://store.steampowered.com/about/"],

@@ -20,6 +20,19 @@ function reset() {
   setSystemIdle(false);
 }
 
+test("a browser game suspends idle launcher polling while party transport stays live", () => {
+  reset();
+  globalThis.document.body = {classList:{contains:key => key === "pb-browser-playing"}};
+  try {
+    assert.equal(pollSuspended(),true);
+    assert.equal(pollSuspended({liveParty:true}),false);
+    assert.equal(pollSuspended({playing:true}),false);
+  } finally {
+    delete globalThis.document.body;
+  }
+  assert.equal(pollSuspended(),false);
+});
+
 test("a visible, attended launcher always polls", () => {
   reset();
   assert.equal(pollSuspended(), false);

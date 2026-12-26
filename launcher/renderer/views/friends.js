@@ -1871,6 +1871,7 @@ async function ensurePartyGames() {
       maxPlayers: typeof g.maxPlayers === "number" ? g.maxPlayers : null,
       platforms: Array.isArray(g.platforms) ? g.platforms : [],
       browserPlayable: Boolean(g.browserPlayable),
+      instantPlay: Boolean(g.instantPlay),
       partyLaunchable: g.partyLaunchable,
       features: Array.isArray(g.features) ? g.features : [],
       tags: Array.isArray(g.tags) ? g.tags : [],
@@ -4001,7 +4002,8 @@ function wirePartyView(slot, party) {
                 setStatus("Screen sharing cancelled.");
                 return;
               }
-              await window.playbound.openExternal(room);
+              if (game.instantPlay) await window.playbound.browserGame("start", updated.gameSlug);
+              else await window.playbound.openExternal(room);
               if (await maybeStartPartyCouch(partyId, updated)) {
                 const stream = await ensureHostDisplayStream(true);
                 if (stream) await pushHostDisplayToPeers();
@@ -4614,7 +4616,8 @@ async function launchPartyGame(party) {
   const catalogGame = games.find((g) => g.slug === slug);
   const browserUrl = browserPartyUrl(catalogGame);
   if (browserUrl) {
-    await window.playbound.openExternal(browserUrl);
+    if (catalogGame.instantPlay) await window.playbound.browserGame("start", slug);
+    else await window.playbound.openExternal(browserUrl);
     setStatus("Game opened. Follow the party's room instructions to play together.");
     return;
   }
