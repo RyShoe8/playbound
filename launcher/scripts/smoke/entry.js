@@ -115,7 +115,11 @@ const handlers = {
   'get-live-stats': () => ({ ok: false }),
   'get-free-offers': () => ({ offers: [] }),
   'get-events': () => ({events:[{id:'smoke-event',title:'Fixture Cup',gameSlug:'smoke-fixture',eventType:'tournament',status:'scheduled',startsAt:'2030-01-01T20:00:00Z',endsAt:'2030-01-01T22:00:00Z',description:'Bring your friends for a relaxed evening of multiplayer.',maxParticipants:8,counts:{going:2},coverImage:process.env.PLAYBOUND_SMOKE_SIGNED_OUT === '1' ? null : 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect width="400" height="300" fill="%23123456"/%3E%3C/svg%3E'},{id:'smoke-planned',title:'Saturday Party',gameSlug:'smoke-fixture',eventType:'party',status:'scheduled',startsAt:'2030-01-02T20:00:00Z',endsAt:'2030-01-02T22:00:00Z',maxParticipants:8,counts:{going:2}}]}),
-  'get-mods-catalog': () => ({mods:[]}),
+  'get-mods-catalog': () => ({mods: process.env.PLAYBOUND_SMOKE_CATALOG ? Array.from({length:85}, (_, i) => ({
+    slug: "mod-" + i, title: "Mod " + i, baseGameSlug: i === 0 ? "xonotic" : "catalog-15",
+    baseGameTitle: i === 0 ? "Xonotic" : "Catalog game 15", tags: [i % 2 ? "Maps" : "Textures"],
+    platforms: ["Windows", "macOS", "Linux"], downloadKind: "direct-zip",
+  })) : []}),
   'get-hosting-promo': () => null,
   'get-multiplayer-activity': () => ({summary:{totalServerPlayers:0,totalOpenParties:0,totalUsersLooking:0,totalServersOnline:0},games:[]}),
   'get-controller-support': () => ({ supported: false }),

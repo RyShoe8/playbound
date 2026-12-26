@@ -18,7 +18,7 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await expect(page.locator('#view-editions .edition-base-title')).toHaveText('Smoke Fixture Game');
   await expect(page.locator('#view-editions .card-price')).toHaveText('');
   await expect(page.locator('#view-editions .card-sale-corner')).toHaveCount(0);
-  await expect(page.locator('#games-count')).toHaveText('1 edition');
+  await expect(page.locator('#games-count')).toHaveText('1');
   await page.locator('#view-editions .card-title-text').click();
   await expect(page.locator('#view-edition-detail')).toHaveClass(/active/);
   const editionTimes = page.locator('#view-edition-detail .detail-overview-sidebar > .game-completion:first-child');

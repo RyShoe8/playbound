@@ -1,4 +1,6 @@
 import { createModCard } from "../cards.js";
+import { enabled } from "../preview.js";
+import { createCatalogToolbar } from "./catalogToolbar.js";
 import {
   api,
   CACHE_TTL,
@@ -8,16 +10,20 @@ import {
   filterRelatedByDiscovery,
   isModDesktopCompatible,
   markViewReady,
-  prefetchModDetail,
-  setProgress,
-  setStatus,
   state,
   views,
 } from "../shared.js";
 
+let toolbar;
+
 function ensureModsShell() {
   const container = views.mods;
   if (document.getElementById("mods-grid")) return false;
+  if (enabled("catalog")) {
+    container.innerHTML = '<div id="mods-grid" class="game-grid"></div>';
+    toolbar = createCatalogToolbar(container, "mods", paintModsGrid);
+    return true;
+  }
   container.innerHTML = `
     <div class="section-header" style="margin-top: 0">
       <div>
@@ -62,16 +68,10 @@ function syncModGameOptions(mods) {
   gameSelect._syncCustomSelect?.();
 }
 
-export function paintModsGrid() {
-  const mods = Array.isArray(state._modsCatalog) ? state._modsCatalog : [];
+function legacyResults(list) {
   const search = document.getElementById("mods-search");
   const gameSelect = document.getElementById("mods-game");
   const q = (search?.value || "").trim().toLowerCase();
-  let list = mods.slice();
-  if (state.compatibilityFilter === "compatible") {
-    list = list.filter(isModDesktopCompatible);
-  }
-  list = filterRelatedByDiscovery(list, (m) => m.baseGameSlug);
   syncModGameOptions(list);
   const gameSlug = gameSelect?.value || "";
   if (gameSlug) list = list.filter((m) => m.baseGameSlug === gameSlug);
@@ -83,6 +83,15 @@ export function paintModsGrid() {
   list.sort((a, b) => String(a.title).localeCompare(String(b.title)));
   const count = document.getElementById("mods-count");
   if (count) count.textContent = `${list.length} mod${list.length === 1 ? "" : "s"}`;
+  return list;
+}
+
+export function paintModsGrid() {
+  let mods = Array.isArray(state._modsCatalog) ? state._modsCatalog : [];
+  if (state.compatibilityFilter === "compatible") mods = mods.filter(isModDesktopCompatible);
+  const scoped = filterRelatedByDiscovery(mods, m => m.baseGameSlug);
+  const list = toolbar ? toolbar.filter(scoped) : legacyResults(scoped);
+  const token = (paintModsGrid._token = (paintModsGrid._token || 0) + 1);
   const grid = document.getElementById("mods-grid");
   if (!grid) return;
   if (!list.length) {
@@ -94,7 +103,6 @@ export function paintModsGrid() {
    * screenful goes in at once and the rest follows in small batches between frames; a newer
    * paint (typing in the search box, say) cancels the batches still queued.
    */
-  const token = (paintModsGrid._token = (paintModsGrid._token || 0) + 1);
   const FIRST = 36, BATCH = 60;
   grid.replaceChildren(...list.slice(0, FIRST).map((mod) => createModCard(mod)));
   let next = FIRST;
@@ -112,7 +120,7 @@ async function renderModsView() {
   const res = await cacheInvoke("mods", CACHE_TTL.mods, () => window.playbound.getModsCatalog());
   const mods = res?.mods || [];
   state._modsCatalog = mods;
-  if (created) {
+  if (created && !toolbar) {
     const gameSelect = document.getElementById("mods-game");
     enhanceSelect(gameSelect);
   }
