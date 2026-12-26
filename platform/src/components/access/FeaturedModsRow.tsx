@@ -1,6 +1,6 @@
 "use client";
 
-import type { CatalogModPublic } from "@/lib/mods";
+import type { ModCardMod } from "@/lib/mods";
 import { CardRow } from "@/components/GameCard";
 import { ModPreviewCard } from "@/components/ModPreviewCard";
 import { SectionHeader } from "@/components/ui/bits";
@@ -11,7 +11,7 @@ import { filterBySlugAccess } from "@/lib/access/discoveryMode";
 import { isModCompatible } from "@/lib/compatibility/compatibility";
 
 export type FeaturedMod = {
-  mod: CatalogModPublic;
+  mod: ModCardMod;
   baseGame: {
     slug?: string;
     title?: string;

@@ -1,4 +1,4 @@
-import type { CatalogModPublic } from "@/lib/mods";
+import type { ModCardMod } from "@/lib/mods";
 import { ModCard } from "@/components/ModCard";
 import { cn } from "@/lib/utils";
 
@@ -8,7 +8,7 @@ export function ModPreviewCard({
   baseGame,
   className,
 }: {
-  mod: CatalogModPublic;
+  mod: ModCardMod;
   baseGame?: { slug?: string; title?: string; coverImage?: string | null } | null;
   className?: string;
 }) {

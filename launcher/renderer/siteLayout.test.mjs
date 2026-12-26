@@ -48,3 +48,16 @@ test('fresh publication dates drive both sections with a stale or offline home f
     assert.deepEqual(result.newest.map(g=>g.slug), ['wendyquest','reticulating-splines','poolsim']);
   }
 });
+
+test("device filtering happens before trimming recent mods and editions", () => {
+  const games = [{slug:"game"}];
+  const items = Array.from({length:20}, (_,i)=>({slug:String(i), platforms:[i<12?"Linux":"Windows"]}));
+  const windows = row => row.platforms.includes("Windows");
+  const selection = homepageSelections(games, {
+    mods:items.map(item=>({...item,baseGameSlug:"game"})),
+    editions:items.map(edition=>({gameSlug:"game",edition})),
+  },{edition:windows,mod:windows});
+  assert.equal(selection.editions.length,8);
+  assert.equal(selection.mods[0].slug,"12");
+  assert.equal(selection.editions[0].edition.slug,"12");
+});

@@ -3,7 +3,7 @@ import { enabled } from "./preview.js";
 import { navIconSvg } from "./navIcons.js";
 import { mountPlayTogether } from "./playTogether.js";
 import { createFreeOfferCard, createGameCard, createModCard } from './cards.js';
-import { api, CACHE_TTL, cacheInvoke, cacheInvalidate, escapeHtml, filterCatalogGames, hasEditionDetail, isMacOS, markViewReady, state, views } from './shared.js';
+import { api, CACHE_TTL, cacheInvoke, cacheInvalidate, escapeHtml, filterCatalogGames, isEditionDesktopCompatible, isModDesktopCompatible, hasEditionDetail, isMacOS, markViewReady, state, views } from './shared.js';
 import { diversifyOffers, homepageSelections } from './siteLayout.js';
 
 const section = (id, title, view) => `<section><div class="section-header"><h2>${title}</h2><button class="site-text-link" data-home-view="${view}">See all →</button></div><div class="game-grid" id="${id}-grid"></div></section>`;
@@ -266,7 +266,8 @@ async function loadHome(updatedCatalog) {
           window.setTimeout(() => { if (stillHere()) void loadHome(); }, 4000);
         }
       } else feedRetried = false;
-      const selected = homepageSelections(catalog, feed);
+      const selected = homepageSelections(catalog, feed, state.compatibilityFilter === "compatible"
+        ? { edition: isEditionDesktopCompatible, mod: isModDesktopCompatible } : undefined);
       if (selected.released[0] !== initialSelection?.released[0]) paintFeature(selected.released[0]);
       document.querySelector('#home-popular-grid').previousElementSibling.querySelector('h2').textContent = 'Most Popular · Last 14 Days';
       const failed = !feed;

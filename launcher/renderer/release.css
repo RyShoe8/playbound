@@ -337,7 +337,7 @@ html[data-pb~="catalog"] .detail-tab-panel :is(.detail-section,.detail-sidebar-c
  html[data-pb~="navigation"] #content>.view {padding-inline:24px 20px;width:100%;max-width:none;box-sizing:border-box}
  html[data-pb~="navigation"] .launcher-topbar {margin-inline:24px 20px}
  html[data-pb~="navigation"] #content :is(.site-main-stack,.site-home-layout,.workspace-body,.library-body) {min-width:0;width:100%;max-width:none}
- html[data-pb~="catalog"] #content #view-home .game-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}
+ html[data-pb~="catalog"] #content #view-home .game-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr))}
 }
 
 .pb-campaign-desk:has(>.pb-launcher-scenario)>:not(.pb-launcher-scenario){display:none}

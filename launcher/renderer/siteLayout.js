@@ -1,4 +1,4 @@
-export function homepageSelections(catalog, feed) {
+export function homepageSelections(catalog, feed, compatible) {
   const bySlug = new Map(catalog.map(game => [game.slug, game]));
   const resolve = slugs => (slugs || []).map(slug => bySlug.get(slug)).filter(Boolean);
   // The homepage feed and catalog refresh independently. Use publication
@@ -18,8 +18,8 @@ export function homepageSelections(catalog, feed) {
     popular: feed ? resolve(feed.popular).slice(0, 12) : catalog.slice(0, 12),
     popularEditions: (feed?.popularEditions || []).filter(item => bySlug.has(item.gameSlug)).slice(0,12).map(item => ({...item,game:bySlug.get(item.gameSlug)})),
     newest: released.slice(0, 12),
-    editions: (feed?.editions || []).filter(item => bySlug.has(item.gameSlug)).slice(0, 8).map(item => ({...item, game: bySlug.get(item.gameSlug)})),
-    mods: (feed?.mods || []).filter(mod => bySlug.has(mod.baseGameSlug)).slice(0, 8),
+    editions: (feed?.editions || []).filter(item => bySlug.has(item.gameSlug) && (!compatible || compatible.edition(item.edition, bySlug.get(item.gameSlug)))).slice(0, 8).map(item => ({...item, game: bySlug.get(item.gameSlug)})),
+    mods: (feed?.mods || []).filter(mod => bySlug.has(mod.baseGameSlug) && (!compatible || compatible.mod(mod))).slice(0, 8),
   };
 }
 export function diversifyOffers(offers, limit) {
