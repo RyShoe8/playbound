@@ -36,3 +36,36 @@ test("Daggerfall editions that bring no game files go through the base-game offe
   assert.match(offer, /requestDaggerfallBaseChoice\(name\)/);
   assert.doesNotMatch(offer, /dialog\.showMessageBox/);
 });
+
+test("cancelling an installer search settles its waiter exactly once", () => {
+  const vm = require("node:vm");
+  const events = [];
+  const ctx = vm.createContext({ events, clearInterval, clearTimeout });
+  vm.runInContext(`
+    let installerPollGeneration = 0, installerPollSlug = "kotor", installerPollTimer = null, exeScanDelayTimer = null;
+    let installerPollOnComplete = err => events.push(err.code);
+    ${functionBody("stopInstallerPoll")}
+    ${functionBody("abortInstallerPoll")}
+    abortInstallerPoll("another-game");
+    abortInstallerPoll("kotor");
+    abortInstallerPoll("kotor");
+  `, ctx);
+  assert.deepEqual(events, ["INSTALL_CANCELLED"]);
+});
+
+test("startup never repeats an expired search or searches for an edition using the base recipe", () => {
+  const vm = require("node:vm");
+  for (const [editionSlug, age, resumes] of [["official", 600001, false], ["k1-community-patch", 10, false], ["official", 1000, true]]) {
+    const started = new Date(Date.now() - age).toISOString();
+    const calls = [];
+    vm.runInNewContext(functionBody("resumePendingInstallerPoll") + ";resumePendingInstallerPoll()", {
+      installerPollSlug: null, getPendingInstaller: () => ({slug: "kotor", startedAt: started}),
+      loadState: () => ({kotor: {pending: true, editionSlug}}),
+      exeOnDisk: () => false, isDarkModSlug: () => false, DEFAULT_EDITION_SLUG: "official",
+      clearPendingInstaller: () => {}, setPendingScanning: () => {}, catalogEntry: () => ({}),
+      startInstallerPoll: (...args) => calls.push(args)
+    });
+    assert.equal(calls.length, resumes ? 1 : 0);
+    if (resumes) assert.equal(calls[0][4], Date.parse(started));
+  }
+});

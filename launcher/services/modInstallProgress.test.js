@@ -25,12 +25,14 @@ function extract(name) {
 }
 
 test("finishing a base install keeps newer Pulse and speed settings", () => {
-  let saved = {pendingModSlug:"first",playExperience:{pulse:false,rate:5}};
+  let saved = {pendingModSlug:"first",pendingModBaseSlug:"base",playExperience:{pulse:false,rate:5}};
   const context={loadSettings:()=>structuredClone(saved),saveSettings:value=>{saved=value;}};
   vm.runInNewContext(extract("clearPendingMod"),context);
   context.clearPendingMod("previous");
   assert.equal(saved.pendingModSlug,"first");
-  context.clearPendingMod("first");
+  assert.equal(context.clearPendingMod("first"),true);
+  assert.equal(context.clearPendingMod("first"),false);
+  assert.equal(saved.pendingModBaseSlug,undefined);
   assert.deepEqual(saved,{playExperience:{pulse:false,rate:5}});
 });
 
