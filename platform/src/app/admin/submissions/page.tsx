@@ -19,7 +19,9 @@ import { LocalTime } from "@/components/LocalTime";
 
 export const metadata: Metadata = { title: "Game Submissions" };
 
-export default async function AdminSubmissionsPage() {
+export default async function AdminSubmissionsPage({ searchParams }: {
+  searchParams: Promise<{ view?: string }>;
+}) {
   // Never prerendered — see the layout. Each segment prerenders
   // independently, so the layout's opt-out does not cover this page.
   await connection();
@@ -27,6 +29,7 @@ export default async function AdminSubmissionsPage() {
   if (!canViewAdmin(session?.user?.role)) redirect("/");
 
   const writable = canWriteAdmin(session?.user?.role);
+  const history = (await searchParams).view === "history";
   let games: { slug: string; title: string }[] = [];
   let items: (DraftRef & Details & {
     submittedBy?: unknown;
@@ -50,12 +53,10 @@ export default async function AdminSubmissionsPage() {
 
   try {
     await dbConnect();
-    const [queue, reviewed] = await Promise.all([
-      GameSubmission.find({ status: "pending" }).sort({ createdAt: 1 }).lean<typeof items>(),
-      GameSubmission.find({ status: { $in: ["approved", "rejected"] } }).sort({ decidedAt: -1 }).limit(100).lean<typeof items>(),
-    ]);
-    items = [...queue, ...reviewed];
-    if (writable && items.some(i => i.status === "pending")) {
+    items = history
+      ? await GameSubmission.find({ status: { $in: ["approved", "rejected"] } }).sort({ decidedAt: -1, _id: -1 }).limit(100).lean<typeof items>()
+      : await GameSubmission.find({ status: "pending" }).sort({ createdAt: 1, _id: 1 }).lean<typeof items>();
+    if (writable && !history && items.length) {
       games = await CatalogGame.find(mongoVisibleFilter()).sort({ title: 1 }).select("slug title -_id").lean<typeof games>();
     }
   } catch (err) {
@@ -64,7 +65,6 @@ export default async function AdminSubmissionsPage() {
   }
 
   const retryBefore = new Date().getTime() - 300_000;
-  const pending = items.filter((i) => i.status === "pending");
 
   return (
     <div className="space-y-6 px-4 py-6 sm:px-6 lg:px-8">
@@ -75,13 +75,16 @@ export default async function AdminSubmissionsPage() {
         <h1 className="mt-2 flex items-center gap-2 text-3xl font-extrabold tracking-tight">
           <Inbox className="size-7 text-primary" /> Catalog submissions
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {pending.length} pending · {items.length - pending.length} recently reviewed
-        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
+          <span className="text-muted-foreground">{history ? `Recently reviewed (${items.length})` : `${items.length} pending`}</span>
+          <Link className="font-semibold text-primary hover:underline" href={history ? "/admin/submissions" : "/admin/submissions?view=history"}>
+            {history ? "Back to pending" : "Review history"}
+          </Link>
+        </div>
       </div>
 
       {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No submissions yet.</p>
+        <p className="text-sm text-muted-foreground">{history ? "No reviewed submissions yet." : "No submissions waiting for review."}</p>
       ) : (
         <div className="space-y-3">
           {items.map((item) => (
