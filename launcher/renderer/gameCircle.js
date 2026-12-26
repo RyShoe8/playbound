@@ -100,6 +100,12 @@ export function mountCircle(container,{slug,edition,title,online,api,report,join
       lobby.append(row);
     }
     const rows=(s?.servers||[]).filter(r=>r.host&&r.port>0&&r.gameType!=="steam-concurrent"&&r.acceptingPlayers!==false&&!r.protected&&!r.password&&!r.passworded&&(!edition||r.editionSlug===edition)&&(!r.maxPlayers||r.players<r.maxPlayers)).sort((a,b)=>b.players-a.players);
+    const available=rows.filter(r=>Number(r.players)>0 && Number(r.players)<Number(r.maxPlayers)).length;
+    if(!party && available) {
+      const summary=document.createElement("small");
+      summary.textContent=available+" active with room";
+      lobby.prepend(summary);
+    }
     function server(r){
       const row=document.createElement("div");row.className="pb-person";
       row.innerHTML="<span>"+esc(r.name||"Server")+"<small>"+esc(String(r.players??"?"))+" / "+esc(String(r.maxPlayers||"?"))+" players</small></span>";

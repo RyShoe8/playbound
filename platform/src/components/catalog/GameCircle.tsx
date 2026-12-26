@@ -92,7 +92,7 @@ export function GameCircle({slug,edition,name,online,party:canParty,directory,ch
         request("/api/games/"+slug+"/servers").then(({servers})=>({items:(servers||[]).filter((row:GameServer)=>
           row.host&&row.port>0&&!row.protected&&row.acceptingPlayers!==false&&row.gameType!=="steam-concurrent"&&
           (!row.maxPlayers||Number(row.players)<row.maxPlayers)&&(!edition||row.editionSlug===edition))
-          .sort((a:GameServer,b:GameServer)=>Number(b.players)-Number(a.players)).slice(0,3).map((row:GameServer)=>({
+          .sort((a:GameServer,b:GameServer)=>Number(b.players)-Number(a.players)).map((row:GameServer)=>({
             id:row.id,game:slug,edition:row.editionSlug,title:row.name,map:row.map,occupied:row.players,capacity:row.maxPlayers,expiresAt:new Date(Date.now()+60000).toISOString()
           }))})).catch(()=>null)).then(r=>{
         if(current)setRooms((r?.items||[]).filter((x:RoomCard)=>x.game===slug && (!edition||x.edition===edition) && (x.capacity==null||x.occupied==null||x.occupied<x.capacity) && Date.parse(x.expiresAt)>Date.now()+30000));
@@ -197,7 +197,7 @@ export function GameCircle({slug,edition,name,online,party:canParty,directory,ch
   const show=picks.length>0||!!hidden.length;
   const installed = playtimeSlot?.dataset.edition;
   const time = data?.myPlaytime?.find(t=>t.edition === (isBaseEditionSlug(installed) ? "official" : installed));
-  const roomCount = rooms.filter(r => r.capacity != null && r.occupied != null && r.occupied < r.capacity).length;
+  const roomCount = rooms.filter(r => r.capacity != null && r.occupied != null && r.occupied > 0 && r.occupied < r.capacity).length;
   const hosting = <>
       {!!plans.length&&<details className="pb-host desk-host">
         <summary><Server size={17} />Host a Server</summary><p>A dedicated server keeps your game online for friends, even when you leave.</p>
@@ -221,7 +221,7 @@ export function GameCircle({slug,edition,name,online,party:canParty,directory,ch
       <div className="game-panel-head"><Gamepad2/><h2>Lobby</h2><Link href={hub}>{activeParty?"Open party":"Play Online"}</Link></div>
       <div className="desk-lobby-summary">
         {children}
-        {roomCount > 0 && <small>{roomCount} {roomCount === 1 ? "server" : "servers"} with room</small>}
+        {roomCount > 0 && <small>{roomCount} active with room</small>}
       </div>
       {!activeParty&&invites.map(i=><Link key={i.id} className="game-tool" href={i.partyId?"/party/"+i.partyId:"/friends"}>View invitation from {i.senderUsername}</Link>)}
       {activeParty?<Link href={hub} className="game-tool game-tool-main">Return to {activeParty.name||"your party"}</Link>:<>

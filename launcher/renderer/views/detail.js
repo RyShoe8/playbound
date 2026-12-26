@@ -2186,8 +2186,10 @@ async function renderGameDetailView(slug, opts = {}) {
 
   if(detail.multiPassExclusive)bindExclusiveAccess(container,actions,slug,()=>state.accountState,refreshMultiPass);
   watchPartyAccess(document.getElementById("act-create-party"),()=>state.accountState.connected && partyAllowed(detail,state.accountState));
+  const selectedPartyEdition = detail.installed && editions.find(e => e.editionSlug === detail.installedEditionSlug && e.editionParty);
   bindGamePartyButton(document.getElementById("act-create-party"), {
-    gameSlug: slug, title: detail.title, bridge: window.playbound,
+    gameSlug: slug, editionSlug: selectedPartyEdition?.editionSlug,
+    title: selectedPartyEdition?.editionName || detail.title, bridge: window.playbound,
     navigate: (view, params) => api.navigateTo(view, params), report: setStatus,
     refresh: () => api.refreshFriendsData?.(),
   });
@@ -2744,6 +2746,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
    * at where to buy it, unless the player already has it.
    */
   const missingBase = edition.requiresBaseGame && !edition.baseInstalled;
+  const installer = edition.installConfig?.playbound_installer;
+  const ownMediaOnly = installer?.verifiesOwnership && installer.kind === "direct-installer" && !installer.requiresBaseDir;
   const requiredTitle = escapeHtml(gameDetail?.title || edition.gameTitle || gameSlug);
   const prerequisiteHtml = `<div class="edition-prerequisite">
     <strong>${requiredTitle} is required</strong>
@@ -3106,8 +3110,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
     ...edition,
     title: edition.editionName,
     // Same fallback as the website: the edition's own media, the game's otherwise.
-    videos: edition.videos?.length ? edition.videos : gameDetail?.videos,
-    screenshots: edition.screenshots?.length ? edition.screenshots : gameDetail?.screenshots,
+    videos: edition.videos?.length ? edition.videos : ownMediaOnly ? [] : gameDetail?.videos,
+    screenshots: edition.screenshots?.length ? edition.screenshots : ownMediaOnly ? [] : gameDetail?.screenshots,
     coverImage: coverUrl,
   }, classifyMediaUrl, isPlayableVideo, src => resizedImageUrl(src, 128));
   mountGamePage(container, edition, gameDetail);

@@ -82,7 +82,7 @@ import { GetGameCta } from "@/components/GameCommerce";
 import { bestPurchase } from "@/lib/access/offers";
 import { gameRequiresPurchase } from "@/lib/access/resolver";
 import { getStoreAffiliateMap } from "@/lib/commerce/affiliates";
-import { editionInstalledFrom, baseInstalledFrom, baseReleaseSlugs, editionNeedsBase } from "@/lib/editionInstalled";
+import { editionInstalledFrom, baseInstalledFrom, baseReleaseSlugs, editionNeedsBase, hasIndependentInstaller } from "@/lib/editionInstalled";
 import {
   EditionInstallButton,
   EditionInstallSteps,
@@ -320,9 +320,12 @@ async function EditionContent({
   const storeAffiliates = baseGameBuy ? await getStoreAffiliateMap() : undefined;
 
   const siblings = allEditions.filter((e) => e.id !== edition.id);
+  // A standalone remake can verify a different game as proof of ownership.
+  // Its parent’s trailer and screenshots can show an entirely different game.
+  const ownMediaOnly = hasIndependentInstaller(edition);
   const screenshots = edition.branding.screenshots?.length
     ? edition.branding.screenshots
-    : (game.screenshots ?? []);
+    : ownMediaOnly ? [] : (game.screenshots ?? []);
   /*
    * Same fallback shape as screenshots above: the edition's own media when it
    * has any, the parent game's otherwise. An edition that adds a trailer should
@@ -330,7 +333,7 @@ async function EditionContent({
    */
   const videos = edition.branding.videos?.length
     ? edition.branding.videos.filter(Boolean)
-    : (game.videos ?? []).filter(Boolean);
+    : ownMediaOnly ? [] : (game.videos ?? []).filter(Boolean);
   const heroImage = edition.branding.heroImage;
   const heroMedia = heroMediaItems(videos, screenshots);
 
@@ -469,7 +472,7 @@ async function EditionContent({
 
       {/* ── Heading and tabs ───────────────────────────────────── */}
       <GameHeading
-        artwork={game.screenshots?.find(Boolean) || heroImage || game.coverImage}
+        artwork={screenshots.find(Boolean) || heroImage || game.coverImage}
         meta={<><span>Edition</span>{edition.developerName && <span>{edition.developerName}</span>}<Link href={"/games/"+game.slug}>{game.title}</Link></>}
         title={edition.name}
         crumbs={[{ label: "Games", href: "/discover" }, { label: game.title, href: `/games/${game.slug}` }]}
