@@ -26,6 +26,21 @@ export function newestByAudience<T extends { game: Game; item: { slug: string; c
     });
 }
 
+// Old gameplay records use both a null edition and a generated official row
+// for the same base game. Keep the highest ranked one and retain real editions.
+export function popularHomeEntries(rows: { game: Game; edition: Edition | null }[]) {
+  const seen = new Set<string>();
+  return rows.flatMap(({ game, edition }) => {
+    const base = !edition || edition.virtual || edition.slug === "official" ||
+      (edition.slug === "default" && edition.type === "official");
+    if (!base && !hasLauncherDetail(edition)) return [];
+    const key = game.slug + "/" + (base ? "" : edition.slug);
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [{ game, edition: base ? null : edition }];
+  });
+}
+
 export function homeShelves(games: Game[], byGame: Map<string, Edition[]>, mods: CatalogModPublic[], tiers: GameTierMap) {
   const bySlug = new Map(games.map(game => [game.slug, game]));
   const editions = newestByAudience(games.flatMap(game => (byGame.get(game.slug) || [])

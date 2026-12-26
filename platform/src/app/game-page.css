@@ -494,3 +494,55 @@ html body .play-desk .game-summary .game-actions > .desk-choice {
 .play-desk .desk-choice span {overflow-wrap:anywhere}
 .play-desk .desk-choice small {display:block; font-size:12px; font-weight:550; color:#b6cce4; margin-bottom:3px}
 .play-desk .desk-choice strong {font-size:13px; color:#83dcff; white-space:nowrap}
+/* Keep scores and player actions on the same visual grid as the media. */
+.play-desk .game-summary .game-meta {width:100%;margin:0}
+.play-desk .game-summary .desk-ratings-link {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; min-width:0;
+  background:none; border:none; padding:0; border-radius:4px;
+}
+.play-desk .desk-ratings-link > span {min-width:0; gap:8px; font-size:14px}
+.play-desk .desk-ratings-link > span > span:last-child {font-size:13px; line-height:1.35}
+.play-desk .desk-ratings-link > span > span:first-child {flex:none;min-width:34px;min-height:34px;border-radius:9px}
+.play-desk .desk-ratings-link:hover .font-semibold {color:#75d9ff}
+.play-desk .game-summary .game-actions>.desk-choice {display:flex;align-items:center;gap:10px}
+.play-desk .desk-choice span:not(.desk-edition-art) {flex:1; min-width:0;line-height:1.25;white-space:normal}
+.play-desk .desk-edition-art {width:60px; height:42px;flex:none; border-radius:6px;background-size:cover;background-position:center}
+.play-desk .desk-manage {position:relative;min-width:0}
+html body .play-desk .game-summary .game-actions > .desk-manage {grid-column:1/-1}
+html body .play-desk .game-summary .game-actions > a[href^="/friends?"] + .desk-manage {grid-column:auto}
+.play-desk .desk-manage summary,.play-desk .desk-host summary {
+  cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:42px;line-height:1.3;
+  font-size:14px; font-weight:650; color:#eff7ff;
+}
+.play-desk .desk-manage summary::-webkit-details-marker,.play-desk .desk-host summary::-webkit-details-marker {display:none}
+.play-desk .desk-manage summary {justify-content:center;background:#203b51;height:100%;border-radius:9px;border:1px solid #34546b}
+.play-desk .desk-manage[open] summary,.play-desk .desk-manage summary:hover {border-color:var(--desk-blue)}
+.play-desk .desk-manage > div {
+  position:absolute;top:calc(100% + 6px);right:0;min-width:166px;padding:6px;z-index:15;
+  border-radius:10px; background:#0b1825; border:1px solid #354c61;box-shadow:0 10px 28px #0006;
+}
+.play-desk .desk-manage > div a {display:block;font-size:14px; padding:9px;border-radius:6px}
+.play-desk .desk-manage > div a:hover {background:#20364a}
+.play-desk .desk-manage > div a:last-child {color:#ffb6ad}
+.play-desk #lobby .game-panel-head {margin:0 0 5px; gap:8px}
+.play-desk #lobby .game-panel-head h2 {font-size:17px}
+.play-desk .desk-lobby-summary {display:flex;gap:4px 12px;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:13px;line-height:1.5;margin-bottom:10px}
+.play-desk .desk-lobby-summary:empty {display:none}
+.play-desk .desk-lobby-summary small {font-size:13px;color:#b1cbdc}
+.play-desk .desk-lobby-summary .pb-activity>span:first-child {display:inline-flex;align-items:center;gap:6px;color:#81f0cb;font-weight:600}
+.play-desk .desk-lobby-summary .pb-activity>span:first-child::before {content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.play-desk #lobby .pb-row {gap:9px;line-height:1.35;font-size:14px;border-color:#bed6ec22;padding:10px 0}
+.play-desk #lobby .pb-row small {margin-top:3px}
+.play-desk #lobby .pb-row>svg {width:30px;height:30px;background:#29546277;padding:6px;border-radius:8px;color:#9ce7e4}
+.play-desk #lobby .pb-row .game-tool {padding:6px 12px;min-height:34px;font-size:13px}
+.play-desk #lobby .pb-row .game-tool-main {background:#174d46;color:#98f3d6;border:1px solid #317c68}
+.play-desk .desk-host {border-top:1px solid #bed6ec26; margin-top:8px;padding-top:5px}
+.play-desk .desk-host summary::after {content:"+";margin-left:auto;color:#91daf4}
+.play-desk .desk-host[open] summary::after {content:"−"}
+.play-desk .desk-host select {width:100%;margin:12px 0 0}
+.play-desk .desk-host .pb-plans {grid-template-columns:minmax(0,1fr)}
+.play-desk .game-side:has(.game-summary .game-actions a[href^="/friends?"]) .desk-lobby-party {display:none}
+@media(max-width:700px) {
+  .play-desk .desk-choice .desk-edition-art {width:44px;height:36px}
+  .play-desk .desk-ratings-link > span > span:last-child {font-size:12px}
+}

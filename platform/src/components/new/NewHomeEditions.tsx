@@ -28,7 +28,7 @@ export function NewHomeEditions({ candidates, title }: { candidates: { game: Hom
   return <section><div className="new-section-heading"><h2>{title ?? "Newest Editions"}</h2><Link href={title ? "/discover" : "/editions"}>See all</Link></div>
     <div className="new-card-grid">{visible.map(({ game, edition }) => <Link key={edition.id} className="new-panel home-edition overflow-hidden" href={editionPagePath(game.slug, edition)}>
       <GameArt game={{ ...game, title: edition.name, coverImage: edition.branding.heroImage || edition.branding.logo || game.coverImage }} showTitle={false} className="aspect-video" />
-      <div className="new-pad"><p className="new-eyebrow">{game.title}</p><h3>{edition.name}</h3><p className="line-clamp-2">{edition.shortDescription}</p></div>
+      <div className="new-pad">{!edition.virtual && <p className="new-eyebrow">{game.title}</p>}<h3>{edition.name}</h3><p className="line-clamp-2">{edition.shortDescription}</p></div>
     </Link>)}</div>
   </section>;
 }

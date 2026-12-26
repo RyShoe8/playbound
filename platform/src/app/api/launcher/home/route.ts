@@ -1,9 +1,8 @@
-import { hasLauncherDetail } from "@/lib/launcherEditionEligibility";
 import { NextResponse } from "next/server";
 import { listGamesNewestFirst } from "@/lib/catalog";
 import { weeklyPopular } from "@/lib/weeklyPopular";
 import { listMods, toModCard } from "@/lib/mods";
-import { homeShelves } from "@/lib/homeShelves";
+import { homeShelves, popularHomeEntries } from "@/lib/homeShelves";
 import { gameAccessTiers } from "@/lib/access/tiers";
 import { listEditionsForGames } from "@/lib/editions";
 
@@ -25,9 +24,9 @@ export async function GET() {
   return NextResponse.json({
     released: released.map(game => game.slug),
     popular: [...new Set(popular.map(({game}) => game.slug))],
-    popularEditions: popular.map(({ game, edition }) => ({
+    popularEditions: popularHomeEntries(popular).map(({ game, edition }) => ({
       gameSlug: game.slug,
-      edition: edition && hasLauncherDetail(edition) ? {
+      edition: edition ? {
         slug: edition.slug,
         name: edition.name,
         coverImage: edition.branding.heroImage || edition.branding.logo || game.coverImage,

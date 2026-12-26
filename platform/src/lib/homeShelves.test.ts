@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { newestByAudience } from "./homeShelves";
+import type { Edition } from "./editionTypes";
+import { newestByAudience, popularHomeEntries } from "./homeShelves";
 import { recentlyInstalled } from "./recentHomeGames";
 import { FREE_TIER } from "./access/tierMap";
 import { games } from "./data/games";
@@ -15,6 +16,16 @@ describe("Home shelves", () => {
     expect(rows.filter(r=>r.game.slug === "free").map(r=>r.item.slug)).toEqual(["free11","free10","free9","free8","free7","free6","free5","free4"]);
     expect(rows.filter(r=>r.game.slug === "linux")).toHaveLength(8);
     expect(rows.some(r=>r.game.slug === "old")).toBe(false);
+  });
+
+  it("shows the title once for official plays and keeps independent edition rankings", () => {
+    const game = games[0];
+    const edition = { slug: "online", id: "online", installMethod: "official_download", visibility: "public", status: "active" } as Edition;
+    expect(popularHomeEntries([
+      {game, edition}, {game, edition: {...edition, slug: "official"}}, {game, edition: null},
+      {game, edition: {...edition, slug:"retired", status: "archived"}},
+    ])).toEqual([{game, edition}, {game, edition:null}]);
+    expect(popularHomeEntries([{game, edition}])).toEqual([{game, edition}]);
   });
 
   it("reopens the last installed edition and skips uninstalled or duplicate games", () => {

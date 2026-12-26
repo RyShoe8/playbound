@@ -1,4 +1,4 @@
-import { launcherUninstallUrl } from "@/lib/launcher";
+import { launcherOpenFolderUrl, launcherUninstallUrl } from "@/lib/launcher";
 import { editionInstalledFrom } from "@/lib/editionInstalled";
 import { ownedSources } from "@/lib/library/ownedSources";
 import { SendToPC } from "@/components/launch/SendToPC";
@@ -20,7 +20,7 @@ import { gamePageSession } from "./session";
 import { inPreview } from "@/lib/preview";
 import { hasChoosableEditions } from "@/lib/editionTypes";
 import { similarGamesFor } from "@/lib/recommendations/similarGames.server";
-import { Play, Users } from "@/components/icons";
+import { Play, Users, Settings2 } from "@/components/icons";
 import dbConnect from "@/lib/db";
 import DiscussionTopic from "@/lib/models/DiscussionTopic";
 import Review from "@/lib/models/Review";
@@ -48,15 +48,15 @@ import { GameIncompatibilityBanner } from "@/components/GameIncompatibilityBanne
 import { viewerCanSeeTesting } from "@/lib/requestIncludesTesting";
 import type { Game } from "@/lib/data/types";
 import type { Edition } from "@/lib/editionTypes";
-import { supportsOnlineMultiplayer } from "@/lib/multiplayer/support";
+import { editionSupportsPartyPlay, supportsOnlineMultiplayer } from "@/lib/multiplayer/support";
 
 /** Sits with the main actions on a computer. On phones it moves below them, beside the multiplayer details. */
-export async function GameHeroPartyButton({ game, phone }: { game: Game; phone?: boolean }) {
+export async function GameHeroPartyButton({ game, phone, edition }: { game: Game; phone?: boolean; edition?: Edition }) {
   if (!(game.partyLaunchable ?? supportsOnlineMultiplayer(game))) return null;
   return (
     <PartyAccess game={game} tier={tierFor(await gameAccessTiers(),game.slug)}>
     <Link
-      href={`/friends?game=${encodeURIComponent(game.slug)}`}
+      href={"/friends?" + new URLSearchParams({game: game.slug, ...(edition && editionSupportsPartyPlay(edition) ? {edition: edition.slug} : {})})}
       className={cn("inline-flex h-12 items-center gap-2 rounded-full border border-border bg-secondary px-7 text-base font-bold text-foreground transition hover:bg-secondary/80", phone ? "phone-only" : "phone-hide")}
     >
       <Users className="size-5" aria-hidden />
@@ -78,6 +78,7 @@ const resolveInitiallyInLibrary = cache(async function resolveInitiallyInLibrary
   signedIn: boolean;
   initiallyInLibrary: boolean;
   installedEdition?: string;
+  installedCount?: number;
 }> {
   const session = await gamePageSession();
   if (!session?.user?.id) return { signedIn: false, initiallyInLibrary: false };
@@ -92,6 +93,7 @@ const resolveInitiallyInLibrary = cache(async function resolveInitiallyInLibrary
       .lean<{installed?:boolean; editionSlug?:string; installedEditions?:string[]}>();
     return {
       signedIn: true, initiallyInLibrary: Boolean(row),
+      installedCount: row?.installed ? Math.max(1, new Set(row.installedEditions ?? []).size) : 0,
       installedEdition: row?.installed ? row.editionSlug || row.installedEditions?.[0] || "official" : undefined,
     };
   } catch {
@@ -126,11 +128,15 @@ export async function GameHeroActions({
   choosable: boolean;
   hasBase?: boolean;
 }) {
-  const { initiallyInLibrary,signedIn,installedEdition } = await resolveInitiallyInLibrary(game.slug);
-  const installedName = editions.find(ed => ed.slug === installedEdition)?.name;
+  const { initiallyInLibrary,signedIn,installedEdition,installedCount } = await resolveInitiallyInLibrary(game.slug);
+  const activeEdition = editions.find(ed => ed.slug === installedEdition);
+  const installedName = activeEdition?.name;
+  const art = activeEdition?.branding.heroImage || game.coverImage;
   const editionPicker = installedEdition && choosable && editions.length > 0 && (
     <Link className="desk-choice" href={`/games/${game.slug}?tab=editions`}>
-      <span><small>Installed</small>{installedName || (installedEdition === "official" ? "Base game" : installedEdition)}</span>
+      {art && <span aria-hidden="true" className="desk-edition-art" style={{backgroundImage:"url("+JSON.stringify(art)+")"}} />}
+      <span><small>{installedCount && installedCount > 1 ? installedCount + " installed editions" : "Installed"}</small>
+        {installedName || (installedEdition === "official" || installedEdition === "__base__" ? "Base game" : installedEdition)}</span>
       <strong>Switch edition</strong>
     </Link>
   );
@@ -181,11 +187,21 @@ export async function GameHeroActions({
         </TelemetryAnchor> : <GetGameStoreButtons game={game} size="lg" affiliates={affiliates} />
       ) : null}
       {!initiallyInLibrary && <LocateGameButton slug={game.slug} size="lg" label="Add to Library" />}
+      <GameHeroPartyButton game={game} edition={activeEdition} />
+      {installedEdition ? (
+        <details className="desk-manage phone-hide">
+          <summary><Settings2 aria-hidden size={17} />Manage</summary>
+          <div>
+            <Link href="/library">View library</Link>
+            {!activeEdition || activeEdition.virtual || installedEdition === "official" ?
+              <a href={launcherOpenFolderUrl(game.slug)}>Open folder</a> :
+              <Link href={`/games/${game.slug}/editions/${activeEdition.slug}`}>Edition details</Link>}
+            <a href={launcherUninstallUrl(game.slug,installedEdition)}>Uninstall</a>
+          </div>
+        </details>
+      ) : null}
       <SaveGameButton key={String(initiallyInLibrary)} slug={game.slug} signedIn={signedIn} inLibrary={initiallyInLibrary} />
-      <GameHeroPartyButton game={game} />
-      {installedEdition && (!choosable || installedEdition==="official") &&
-        <a className="game-tool hidden md:inline-flex" href={launcherUninstallUrl(game.slug,installedEdition)}>Uninstall</a>}
-      {inPreview("navigation") && (await gamePageSession())?.user?.id && <SendToPC target={{gameSlug:game.slug}} title={game.title} />}
+      {inPreview("navigation") && signedIn && <SendToPC target={{gameSlug:game.slug}} title={game.title} />}
     </>
   );
 }

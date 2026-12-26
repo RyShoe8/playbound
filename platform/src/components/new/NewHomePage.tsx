@@ -9,7 +9,7 @@ import { listGamesNewestFirst } from "@/lib/catalog";
 import { weeklyPopular } from "@/lib/weeklyPopular";
 import { toHomeCardGame } from "@/lib/discoverListing";
 import { listMods, toModCard } from "@/lib/mods";
-import { homeShelves } from "@/lib/homeShelves";
+import { homeShelves, popularHomeEntries } from "@/lib/homeShelves";
 import { gameAccessTiers } from "@/lib/access/tiers";
 import { recentHomeGames } from "@/lib/recentHomeGames";
 import { HomeFeature } from "./HomeFeature";
@@ -82,7 +82,7 @@ export default async function NewHomePage() {
     </HomeFeature>
     <div className="new-home-layout">
       <div className="new-main-stack">
-        <NewHomeEditions title="Most Popular · Last 14 Days" candidates={popular.map(({ game, edition }) => ({
+        <NewHomeEditions title="Most Popular · Last 14 Days" candidates={popularHomeEntries(popular).map(({ game, edition }) => ({
           game: toHomeCardGame(bySlug.get(game.slug) ?? game),
           edition: edition ? { id: edition.id, slug: edition.slug, virtual: edition.virtual, name: edition.name, shortDescription: edition.shortDescription, platforms: edition.platforms, branding: {heroImage: edition.branding.heroImage, logo: edition.branding.logo} }
             : { id: game.slug, slug: "", virtual: true, name: game.title, shortDescription: game.tagline || "", platforms: game.platforms, branding: {} },

@@ -92,7 +92,7 @@ export function GameCircle({slug,edition,name,online,party:canParty,directory,ch
           .sort((a:GameServer,b:GameServer)=>Number(b.players)-Number(a.players)).slice(0,3).map((row:GameServer)=>({
             id:row.id,game:slug,edition:row.editionSlug,title:row.name,map:row.map,occupied:row.players,capacity:row.maxPlayers,expiresAt:new Date(Date.now()+60000).toISOString()
           }))})).catch(()=>null)).then(r=>{
-        if(current)setRooms((r?.items||[]).filter((x:RoomCard)=>x.game===slug && (!edition||x.edition===edition) && Date.parse(x.expiresAt)>Date.now()+30000));
+        if(current)setRooms((r?.items||[]).filter((x:RoomCard)=>x.game===slug && (!edition||x.edition===edition) && (x.capacity==null||x.occupied==null||x.occupied<x.capacity) && Date.parse(x.expiresAt)>Date.now()+30000));
       });
       await Promise.allSettled([groups,rooms]);
       polling=false;
@@ -192,18 +192,41 @@ export function GameCircle({slug,edition,name,online,party:canParty,directory,ch
   const chosen=plans.some(o=>o.key===profile)?profile:plans[0]?.key;
   const picks=selectPicks((data?.pool||[]).filter(g=>platform!=="compatible"||isGameCompatible(g,device.type)),mode,hidden);
   const show=picks.length>0||!!hidden.length;
+  const roomCount = rooms.filter(r => r.capacity != null && r.occupied != null && r.occupied < r.capacity).length;
+  const hosting = <>
+      {!!plans.length&&<details className="pb-host desk-host">
+        <summary><Server size={17} />Host a Server</summary><p>A dedicated server keeps your game online for friends, even when you leave.</p>
+        {new Set(plans.map(p=>p.key)).size>1&&<select value={chosen} onChange={e=>select(e.target.value)} aria-label="Server edition">
+          {Array.from(new Map(plans.map(p=>[p.key,p.name]))).map(([k,v])=><option key={k} value={k}>{v}</option>)}
+        </select>}
+        <div className="pb-plans">{plans.filter(o=>o.key===chosen).map(o=>{
+          const [brand,line,shape]=products[o.plan];
+          return <article key={o.plan} className={"pb-"+o.plan}>
+            <button onClick={()=>dismiss("plan:"+o.plan)} aria-label={"Hide "+brand}><X/></button>
+            <svg viewBox="0 0 32 26" aria-hidden><path fill="currentColor" d={shape}/></svg>
+            <h3>PlayBound <b>{brand}</b></h3><p>{line}</p><small>{o.support}{o.pilot?" · Private pilot":""}</small>
+            <Link href={"/hosting/servers?games="+encodeURIComponent(o.key)+"#"+o.plan}>Plan with {brand}</Link>
+          </article>;
+        })}</div>
+      </details>}
+  </>;
   return <>
     {online&&<section id="lobby" className="game-panel pb-circle scroll-mt-28">
       <div className="game-panel-head"><Gamepad2/><h2>Lobby</h2><Link href={hub}>{activeParty?"Open party":"Play Online"}</Link></div>
-      {children}
+      <div className="desk-lobby-summary">
+        {children}
+        {roomCount > 0 && <small>{roomCount} {roomCount === 1 ? "server" : "servers"} with room</small>}
+      </div>
       {!activeParty&&invites.map(i=><Link key={i.id} className="game-tool" href={i.partyId?"/party/"+i.partyId:"/friends"}>View invitation from {i.senderUsername}</Link>)}
       {activeParty?<Link href={hub} className="game-tool game-tool-main">Return to {activeParty.name||"your party"}</Link>:<>
         {parties.slice(0,3).map(p=><div className="pb-row" key={p.id}><Users/><div><b>{p.name||p.leaderUsername+"’s party"}</b><small>Open party · {p.memberCount} / {p.maxSize}</small></div><Link className="game-tool game-tool-main" href={"/party/"+p.id}>Join</Link></div>)}
-        {rooms.slice(0,3).map(r=><div className="pb-row" key={r.id}><Server/><div><b>{r.title}</b><small>{r.map||"Server"} · {r.occupied??"?"} / {r.capacity??"?"} players</small></div><Link className="game-tool" href={hub+"&roomName="+encodeURIComponent(r.title)+(r.edition&&!edition?"&edition="+encodeURIComponent(r.edition):"")}>Join</Link></div>)}
+        {rooms.slice(0,Math.max(0,3-parties.length)).map(r=><div className="pb-row" key={r.id}><Server/><div><b>{r.title}</b><small>{r.map||"Server"} · {r.occupied??"?"} / {r.capacity??"?"} players</small></div><Link className="game-tool" href={hub+"&roomName="+encodeURIComponent(r.title)+(r.edition&&!edition?"&edition="+encodeURIComponent(r.edition):"")}>Join</Link></div>)}
         {!parties.length&&!rooms.length&&<p>{checked?"No open groups listed here yet.":"Checking open groups…"}</p>}
-        {canParty&&<Link className="game-tool game-tool-main" href={"/friends?"+params}>Start Party</Link>}
+        {canParty&&<Link className="game-tool game-tool-main desk-lobby-party" href={"/friends?"+params}>Start Party</Link>}
       </>}
+      {hosting}
     </section>}
+    {!online && hosting}
     {data?.signedIn&&<section className="game-panel pb-circle" id="game-friends">
       <div className="game-panel-head"><Users/><h2>Friends</h2><button onClick={()=>expand(!friends)}>{friends?"This game":"All friends"}</button></div>
       {!available.length&&<p>{friends?"Add a friend to get started.":"No shared activity for this game yet."} <Link href="/friends">Find friends</Link></p>}
@@ -247,21 +270,6 @@ export function GameCircle({slug,edition,name,online,party:canParty,directory,ch
       </form>
     </dialog>}
     {panel&&createPortal(<>
-      {!!plans.length&&<section className="game-panel pb-host">
-        <h2>Host a Server</h2><p>A dedicated server keeps your game online for friends, even when you leave.</p>
-        {new Set(plans.map(p=>p.key)).size>1&&<select value={chosen} onChange={e=>select(e.target.value)} aria-label="Server edition">
-          {Array.from(new Map(plans.map(p=>[p.key,p.name]))).map(([k,v])=><option key={k} value={k}>{v}</option>)}
-        </select>}
-        <div className="pb-plans">{plans.filter(o=>o.key===chosen).map(o=>{
-          const [brand,line,shape]=products[o.plan];
-          return <article key={o.plan} className={"pb-"+o.plan}>
-            <button onClick={()=>dismiss("plan:"+o.plan)} aria-label={"Hide "+brand}><X/></button>
-            <svg viewBox="0 0 32 26" aria-hidden><path fill="currentColor" d={shape}/></svg>
-            <h3>PlayBound <b>{brand}</b></h3><p>{line}</p><small>{o.support}{o.pilot?" · Private pilot":""}</small>
-            <Link href={"/hosting/servers?games="+encodeURIComponent(o.key)+"#"+o.plan}>Plan with {brand}</Link>
-          </article>;
-        })}</div>
-      </section>}
       {show&&<section className="game-panel pb-recommendations">
         <div className="game-panel-head"><h2>More Like This</h2>
           {data?.signedIn&&<select aria-label="Prioritize recommendations" value={mode} onChange={e=>sort(e.target.value as typeof mode)}><option value="similar">Discover</option><option value="friends">Play together</option><option value="library">Library first</option></select>}
