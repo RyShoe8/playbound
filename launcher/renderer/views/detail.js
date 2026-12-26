@@ -2644,7 +2644,8 @@ async function renderModDetailView(slug) {
     const recovery = document.createElement("div");
     recovery.id = "mod-rollback-controls";
     recovery.className = "detail-section";
-    actions.closest(".detail-hero").after(recovery);
+    // The actions move to the header on other tabs. Keep recovery with the install summary.
+    container.querySelector(".detail-overview-sidebar .detail-hero-inner").after(recovery);
     mountModRollback(recovery, slug, {
       api: window.playbound,
       confirm: brandedConfirm,

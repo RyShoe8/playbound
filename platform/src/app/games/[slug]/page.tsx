@@ -615,12 +615,11 @@ async function OverviewTab({
             game={game}
             weeklyLink={<Suspense fallback={null}><GameWhyIssueLink gameSlug={game.slug} /></Suspense>}
           >
-            <details className="pb-fold"><summary>About {game.title}</summary><OverviewDescription
+            <OverviewDescription
               title={game.title}
-              heading="The long read"
               text={game.longDescription}
               summaries={[game.description, game.tagline, game.whyWePickedIt, game.thatOneThing, game.qualityBar?.verdict, game.verdictHighlight]}
-            /></details>
+            />
           </GameEditorial>
         {(!!game.bestFor?.length || !!game.notFor?.length) && (
           <details id="player-fit" className="game-panel game-fit scroll-mt-24">

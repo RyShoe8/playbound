@@ -637,13 +637,11 @@ function OverviewTab({
         <div className="game-story min-w-0">
           <GameEnhancementsSection game={game} edition={edition} />
           <GameEditorial game={game} edition={edition} />
-          <details className="pb-fold"><summary>About {edition.name}</summary>
           <OverviewDescription
             title={edition.name}
             text={edition.longDescription || edition.description}
             summaries={[edition.shortDescription, edition.whyWePickedIt]}
           />
-          </details>
 
           {edition.features.length > 0 && (
             <section className="game-panel">

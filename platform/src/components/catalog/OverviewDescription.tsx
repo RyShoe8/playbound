@@ -1,7 +1,7 @@
 /** Editorial fields can repeat the tagline or the change summary verbatim. */
-export function OverviewDescription({ title, heading = `About ${title}`, text, summaries }: {
+export function OverviewDescription({ title, initiallyOpen = false, text, summaries }: {
   title: string;
-  heading?: string;
+  initiallyOpen?: boolean;
   text?: string;
   summaries: Array<string | null | undefined>;
 }) {
@@ -15,9 +15,9 @@ export function OverviewDescription({ title, heading = `About ${title}`, text, s
   });
   if (!paragraphs.length) return null;
   return (
-    <section className="game-panel">
-      <h2>{heading}</h2>
+    <details className="pb-fold" open={initiallyOpen}>
+      <summary>About {title}</summary>
       {paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-    </section>
+    </details>
   );
 }

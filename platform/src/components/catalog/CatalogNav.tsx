@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import {
   LayoutGrid, Layers, Puzzle, Gamepad2, Ellipsis,
   Download, Images, Star, Trophy, Server, BookOpen, Newspaper, MessagesSquare,
@@ -25,6 +25,13 @@ const icons: Record<string, IconType> = {
 };
 
 const primary = ["overview", "editions", "mods", "achievements", "servers", "controls", "guides", "reviews", "media"];
+
+const compactWidth = "(max-width: 540px)";
+function watchWidth(update: () => void) {
+  const media = window.matchMedia(compactWidth);
+  media.addEventListener("change", update);
+  return () => media.removeEventListener("change", update);
+}
 
 function navigate(event: KeyboardEvent<HTMLDetailsElement>) {
   const panel = event.currentTarget;
@@ -96,8 +103,10 @@ export function CatalogNav({ surface, active, items, grouped = true }: {
   const main = surface === "Edition"
     ? ["overview", "servers", "install", "controls", "mods", "achievements", "guides", "reviews", "media"]
     : primary;
-  const direct = surface==="Mod" && !grouped ? items
-    : main.flatMap(key=>items.filter(item=>item.key===key));
+  const compact = useSyncExternalStore(watchWidth, () => window.matchMedia(compactWidth).matches, () => false);
+  const ordered = surface === "Mod" && !grouped ? items
+    : main.flatMap(key => items.filter(item => item.key === key));
+  const direct = compact && items.length > 6 ? ordered.slice(0, 5) : ordered;
   const extra = items.filter(item => !direct.includes(item));
   const current = extra.find(item => item.key === active);
 

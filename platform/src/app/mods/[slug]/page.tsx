@@ -291,11 +291,11 @@ export default async function ModPage({
                 </section>
               )}
 
-              <details className="pb-fold" open><summary>About {mod.title}</summary><OverviewDescription
+              <OverviewDescription initiallyOpen
                 title={mod.title}
                 text={mod.longDescription || mod.description}
                 summaries={[mod.tagline, mod.whatItChanges]}
-              /></details>
+              />
 
               {showFacts && baseGame && <ModDecision mod={mod} game={baseGame} editions={editions} />}
               {!showFacts && mod.compatibility && (
