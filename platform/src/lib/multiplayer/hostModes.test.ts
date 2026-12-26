@@ -1,6 +1,16 @@
 import { describe, it, expect } from "vitest";
 import { catalogIntegrationEntries, setCatalogIntegrations } from "@/lib/integrations/overlay";
 
+it("uses the Rebellion 2 browser even when the party previously used the base game's LAN", () => {
+  const slug = "star-wars-empire-at-war-gold-pack";
+  const edition = "rebellion-2";
+  expect(hostModesFor(slug, edition)).toEqual([]);
+  expect(defaultHostMode(slug, edition)).toBeNull();
+  expect(lanPayloadFromDoc(slug, "self", null, edition).enabled).toBe(false);
+  expect(getOfficialPartySteps(slug, null, edition).join(" ")).toMatch(/Host Game.*Refresh.*Join Game/);
+  expect(getOfficialPartySteps(slug, null).join(" ")).not.toContain("Rebellion 2");
+});
+
 it("uses Unbound's lobby without provisioning the retail Zero Hour LAN", () => {
   const slug = "command-conquer-generals-zero-hour";
   const edition = "zero-hour-unbound";

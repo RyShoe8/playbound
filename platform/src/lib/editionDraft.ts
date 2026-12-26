@@ -45,6 +45,7 @@ export interface EditionDraft {
   installConfig: EditionInstallConfig;
   requirements: { min: string; recommended: string; notes: string };
   hardwareRequirements?: HardwareRequirementsBlock | null;
+  platforms: string[];
   features: string[];
   tags: string[];
   aliases: string[];
@@ -92,6 +93,7 @@ export function emptyEditionDraft(gameSlug: string): EditionDraft {
     },
     requirements: { min: "", recommended: "", notes: "" },
     hardwareRequirements: null,
+    platforms: [],
     features: [],
     tags: [],
     aliases: [],
@@ -156,6 +158,7 @@ export function editionToDraft(edition: Edition): EditionDraft {
       notes: edition.requirements?.notes ?? "",
     },
     hardwareRequirements: edition.hardwareRequirements ?? null,
+    platforms: [...(edition.platforms ?? [])],
     features: edition.features,
     tags: edition.tags,
     aliases: edition.aliases,

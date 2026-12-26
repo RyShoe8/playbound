@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { games } from "./data/games";
 import type { Edition } from "./editionTypes";
-import { baseInstalledFrom, baseReleaseSlugs, editionNeedsBase } from "./editionInstalled";
+import { baseInstalledFrom, baseReleaseSlugs, editionDetection, editionNeedsBase } from "./editionInstalled";
 import { toEditionListing } from "./editionListing";
 import { editionPayloadSchema } from "./editionPayload";
 import { downloadSize } from "./downloadSize";
@@ -30,6 +30,20 @@ describe("edition browse listing", () => {
    expect(addon).toMatchObject({editionParty:true, standaloneParty:false});
    expect(standalone).toMatchObject({editionParty:true, standaloneParty:true});
    expect(store).toMatchObject({editionParty:true, standaloneParty:false});
+ });
+ it("allows a project launcher to verify ownership without locating a base game", () => {
+  const recipe = { kind:"direct-installer", verifiesOwnership:true, knownExePaths:["client.exe"] };
+  expect(editionPayloadSchema.shape.installConfig.parse({playbound_installer:recipe})).toMatchObject({playbound_installer:recipe});
+  const client: Edition = { ...edition, isStandalone:false, installMethod:"playbound_installer",
+    installConfig: { playbound_installer: recipe } };
+  expect(editionNeedsBase(client)).toBe(false);
+  expect(editionDetection(client)).toMatchObject({detect:{knownExePaths:["client.exe"]}});
+  expect(baseReleaseSlugs([client])).not.toContain(client.slug);
+  for (const override of [{requiresBaseDir:true}, {verifiesOwnership:false}, {kind:"locate-then-zip"}]) {
+    const patch = {...client,installConfig:{playbound_installer:{...recipe,...override}}};
+    expect(editionNeedsBase(patch)).toBe(true);
+    expect(editionDetection(patch)).toEqual({});
+  }
  });
  it("distinguishes the original from other installs", () => {
   const original: Edition = {...edition,type:"official",slug:"classic-dos"};

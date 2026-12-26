@@ -1,4 +1,146 @@
 {
-  "id": null,
-  "operations": []
+  "id": "rebellion-2-empire-at-war-v045",
+  "mode": "insert-only",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "star-wars-empire-at-war-gold-pack/rebellion-2",
+      "existingParentTitle": "Star Wars Empire at War: Gold Pack",
+      "expected": null,
+      "insert": {
+        "name": "Rebellion 2",
+        "shortDescription": "Play the Empire or the Rebel Alliance in a remake of the 1998 strategy game. Run the galaxy solo or give a friend the other half of the war.",
+        "description": "The Empire just parked three Star Destroyers over a planet that already hates it. Send Leia. Rebellion 2 lets you win people over, plant spies, sabotage shipyards and fight fleet battles in 3D. This independent remake of Star Wars: Rebellion accepts a Steam or GOG copy of either the original game or Empire at War Gold Pack.",
+        "isStandalone": false,
+        "platforms": [
+          "Windows",
+          "macOS",
+          "Linux"
+        ],
+        "features": [
+          "Singleplayer",
+          "Multiplayer"
+        ],
+        "tags": [
+          "Sci-Fi",
+          "Tactical"
+        ],
+        "aliases": [
+          "Rebellion II",
+          "Star Wars Rebellion 2"
+        ],
+        "links": {
+          "website": "https://github.com/adasgames/rebellion2-installers",
+          "github": "https://github.com/davidadas/rebellion2",
+          "wiki": "https://github.com/davidadas/rebellion2/blob/master/Docs/Modding/Index.md"
+        },
+        "branding": {
+          "heroImage": "https://github.com/user-attachments/assets/3c55d6a7-cf64-4d92-bbf7-317739c0ad4b"
+        },
+        "version": "0.4.5",
+        "license": "PolyForm Noncommercial 1.0.0 (source). Requires ownership of a supported Star Wars game.",
+        "releaseYear": 2026,
+        "developerName": "David Adams",
+        "credits": [
+          {
+            "name": "David Adams",
+            "role": "Rebellion 2 developer",
+            "url": "https://github.com/davidadas/rebellion2"
+          }
+        ],
+        "sortOrder": 30,
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-installer",
+            "verifiesOwnership": true,
+            "requiresBaseDir": false,
+            "url": "https://github.com/adasgames/rebellion2-installers/releases/download/v0.4.5/Rebellion2-Windows-Setup.exe",
+            "fileName": "Rebellion2-Windows-Setup.exe",
+            "urlMac": "https://github.com/adasgames/rebellion2-installers/releases/download/v0.4.5/Rebellion2-macOS.zip",
+            "fileNameMac": "Rebellion2-macOS.zip",
+            "urlLinux": "https://github.com/adasgames/rebellion2-installers/releases/download/v0.4.5/Rebellion2-0.4.5-x86_64.AppImage",
+            "fileNameLinux": "Rebellion2-0.4.5-x86_64.AppImage",
+            "versionLabel": "0.4.5",
+            "exeHint": "rebellion2-launcher.exe",
+            "knownExePaths": [
+              "%LOCALAPPDATA%\\Programs\\AdasGames\\Rebellion 2\\rebellion2-launcher.exe"
+            ],
+            "registryTitles": [
+              "Rebellion 2"
+            ],
+            "needsAdmin": false,
+            "sizeMB": 137,
+            "note": "Rebellion 2 checks your Steam or GOG ownership on first launch, then downloads the game content. You can use either Star Wars: Rebellion or Empire at War Gold Pack."
+          }
+        },
+        "requirements": {
+          "min": "64-bit Windows, macOS on Intel or Apple Silicon, or x86-64 Linux. The developer has not published CPU, memory, graphics or disk minimums.",
+          "recommended": "The developer has not published a recommended PC configuration.",
+          "notes": "Own either Star Wars: Rebellion (1998) or Star Wars: Empire at War Gold Pack on Steam or GOG. Use the Rebellion 2 launcher for verification, content downloads and updates. The initial download size covers setup only."
+        },
+        "firstPlaySteps": [
+          {
+            "platform": "all",
+            "text": "In PlayBound, open the Rebellion 2 edition and choose Install. Keep the default Windows location if the setup wizard opens. Once setup finishes, choose Play."
+          },
+          {
+            "platform": "all",
+            "text": "For manual setup instead, open the developer’s Releases page. Run the Windows setup, extract Rebellion II.app to Applications on Mac, or allow the Linux AppImage to run as a program and open it."
+          },
+          {
+            "platform": "all",
+            "text": "Open the Rebellion 2 launcher. Verify the Steam or GOG account that owns Star Wars: Rebellion or Empire at War Gold Pack. Let the launcher finish downloading the game content."
+          },
+          {
+            "platform": "all",
+            "text": "Choose single player to learn the campaign, or open Multiplayer to face a friend. Both players need a verified copy and the same version."
+          }
+        ],
+        "multiplayerGamingSteps": [
+          {
+            "platform": "all",
+            "text": "Invite one friend to your PlayBound party. Both of you should launch Rebellion 2 and finish the first-run download."
+          },
+          {
+            "platform": "all",
+            "text": "One player opens Multiplayer and selects Host Game. Tell your friend the name of the game."
+          },
+          {
+            "platform": "all",
+            "text": "The second player selects Refresh, selects that game and chooses Join Game. Pick opposing factions and ready up."
+          }
+        ],
+        "longDescription": "Somewhere out there is a Rebel headquarters. You've got a navy big enough to blot out the sun and a fairly good idea which end of the galaxy to start looking in. Your friend knows exactly where it is. He's spent the last twenty minutes getting you interested in a shipyard.\n\nThis is the particular pleasure of playing the Empire in Rebellion 2. You can win a fight so convincingly that you start to wonder why the other guy was willing to have it. By the time your ships turn around, a couple of systems you thought were safe have changed their minds about Imperial rule. Princess Leia has been busy.\n\nDavid Adams rebuilt the 1998 PC game Star Wars: Rebellion in Unity. If you landed here because you own Empire at War Gold Pack, that purchase gets you through the door. Once you're in, you'll be learning a different game. Your best opening move might be to give a politician a lift.\n\nTake a look at an undecided system with room for a shipyard. You could send a diplomat to bring it over to your side. You could send someone to find out who's already there. You could also spend the next few minutes looking for the perfect person for the job, only to remember you personally sent them halfway across the galaxy on a recruitment mission. Rebellion keeps track of where everybody went. We recommend doing the same.\n\nThe cast is a big part of what makes this work. A familiar name turns an errand into a small adventure. When a mission goes wrong and somebody gets captured, you get to decide just how much of your carefully assembled operation you're prepared to put on hold to go get them back. Sometimes the answer is embarrassingly close to all of it.\n\nEventually two fleets meet. You can take command in the original style of 3D tactical combat, pick targets and see how your grand plan holds up when the shooting starts. Keep an eye on what you brought with you. The ships that survive this fight have to make the trip to the next one.\n\nStart with a small campaign against the computer and give yourself time to figure out how orders, travel and production fit together. Then give the other side to a friend. In a two-player game, the Imperial fleet disappearing from a sector is a piece of information you can do something with. Whether you trust the person who just volunteered that information is another matter entirely.\n\nRebellion 2 is in early access. The campaign, saves, multiplayer browser and classic tactical battles are playable now. The developer is still working on the interface, mod tools and space combat.",
+        "whyWePickedIt": "We wanted a Star Wars game where telling a friend “I know where your base is” could do as much damage as actually finding it. Rebellion gives both of you enough rope to spend an evening lying about the whereabouts of a fleet. The remake keeps the odd, wonderful business of putting individual characters to work across a whole galaxy, and the built-in game browser makes it easy to find the one person you trust least with a Death Star.",
+        "bestFor": [
+          "Two friends who enjoy bluffing each other through a long strategy game.",
+          "Anyone who wants to put diplomats, spies and shipyards to work between fleet battles."
+        ],
+        "notFor": [
+          "Players looking for new maps or units for Empire at War.",
+          "Friends who want to run the same faction together."
+        ],
+        "faq": [
+          {
+            "q": "Do I have to install Empire at War first?",
+            "a": "No. The Rebellion 2 launcher accepts ownership of either Empire at War Gold Pack or the original Star Wars: Rebellion on Steam or GOG. You only need one of them."
+          },
+          {
+            "q": "Will this change my Empire at War installation?",
+            "a": "Rebellion 2 has its own launcher and game files. Keep using Empire at War for its original campaigns and mods."
+          },
+          {
+            "q": "Can we play the campaign together?",
+            "a": "Two players can play each other online. One commands the Rebel Alliance and the other commands the Empire. The campaign also works solo against the computer."
+          },
+          {
+            "q": "Why is there another download when I press Play?",
+            "a": "The first download installs the player and launcher. After the ownership check, the project launcher downloads the game content and handles later updates."
+          }
+        ],
+        "verificationNote": "Version 0.4.5. Windows setup completed and the Rebellion 2 launcher was detected at its default path. Windows, macOS and Linux downloads matched the developer’s release checksums. Store authentication, gameplay and Mac and Linux launches have not been tested."
+      },
+      "release": "install_verified"
+    }
+  ]
 }

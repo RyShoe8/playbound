@@ -3451,8 +3451,20 @@ export function usesUnboundLobby(gameSlug: string, editionSlug?: string | null):
   return gameSlug === "command-conquer-generals-zero-hour" && editionSlug === "zero-hour-unbound";
 }
 
+function usesRebellionLobby(gameSlug: string, editionSlug?: string | null): boolean {
+  return gameSlug === "star-wars-empire-at-war-gold-pack" && editionSlug === "rebellion-2";
+}
+
+export function usesEditionLobby(gameSlug: string, editionSlug?: string | null): boolean {
+  return usesUnboundLobby(gameSlug, editionSlug) || usesRebellionLobby(gameSlug, editionSlug);
+}
+
 export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode | null, editionSlug?: string | null): string[] {
   if (hostMode !== null) return [];
+  if (usesRebellionLobby(gameSlug, editionSlug)) return [
+    "Both players open Rebellion 2 on the same version. In Multiplayer, one player selects Host Game.",
+    "The other player selects Refresh, picks the host’s game, then selects Join Game. Take opposite sides and ready up.",
+  ];
   if (usesUnboundLobby(gameSlug, editionSlug)) return [
     "Start Zero Hour Unbound on the same build with matching mods. Have one player host a game.",
     "Join the host's game through https://zerohourunbound.com/play and let the browser open Unbound.",

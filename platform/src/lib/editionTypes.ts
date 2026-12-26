@@ -64,6 +64,7 @@ export type EditionVisibility = (typeof EDITION_VISIBILITIES)[number];
  */
 export const VERIFICATION_LEVELS = [
   "deprecated",
+  "install_verified",
   "community_verified",
   "playbound_verified",
   "official",
@@ -87,6 +88,7 @@ export function normalizeVerificationLevel(value: unknown): VerificationLevel {
 export const VERIFICATION_LABELS: Record<VerificationLevel, string> = {
   official: "Official",
   playbound_verified: "PlayBound Verified",
+  install_verified: "Install Verified",
   community_verified: "Community Verified",
   deprecated: "Deprecated",
 };
@@ -94,6 +96,7 @@ export const VERIFICATION_LABELS: Record<VerificationLevel, string> = {
 export const VERIFICATION_DESCRIPTIONS: Record<VerificationLevel, string> = {
   official: "Published by the game's own developers.",
   playbound_verified: "Installed and played end to end by the PlayBound team.",
+  install_verified: "PlayBound checked the installer and launch target. See the verification note for platforms tested.",
   community_verified: "Vouched for by established community members.",
   deprecated: "No longer maintained or recommended.",
 };
@@ -250,6 +253,8 @@ export interface EditionInstallConfig {
     needsAdmin?: boolean;
     /** Prompt user to pick an existing base client folder first. */
     requiresBaseDir?: boolean;
+    /** The project launcher checks ownership itself, without using a local base install. */
+    verifiesOwnership?: boolean;
     /**
      * Exe hint for the *base game* (not the edition) when verifying an
      * already-located install directory.  Defaults to exeHint when absent.

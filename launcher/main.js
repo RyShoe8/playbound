@@ -6042,9 +6042,17 @@ async function openInstallerPath(installerPath, gameSlug, opts = {}) {
     return;
   }
 
-  if (isUnknownHorizonsSlug(gameSlug) && (process.platform === "win32" ||
-      (process.platform === "darwin" && /\.exe$/i.test(installerPath)))) {
+  // Only automate the reviewed per-user Inno setup. The project launcher
+  // still owns store verification. Future releases keep their wizard until reviewed.
+  const rebellion = process.platform === "win32" && gameSlug === "star-wars-empire-at-war-gold-pack" &&
+    opts.editionSlug === "rebellion-2" && opts.url === "https://github.com/adasgames/rebellion2-installers/releases/download/v0.4.5/Rebellion2-Windows-Setup.exe";
+  if (rebellion) {
+    await verifyChecksumSha256(installerPath, "83c5ea95b5cf681032491a3c6a61da78d1fb176a584503a08072bfd547d6b251");
+  }
+  if (rebellion || (isUnknownHorizonsSlug(gameSlug) && (process.platform === "win32" ||
+      (process.platform === "darwin" && /\.exe$/i.test(installerPath))))) {
     const flags = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"];
+    if (rebellion) flags.push("/CURRENTUSER", "/NOCLOSEAPPLICATIONS", "/NORESTARTAPPLICATIONS", "/NOICONS");
     const runner = process.platform === "darwin"
       ? buildRunnerLaunchSpec(installerPath, flags, {gameSlug, fixes: opts.fixes})
       : null;
@@ -6061,7 +6069,7 @@ async function openInstallerPath(installerPath, gameSlug, opts = {}) {
       child.on("error", reject);
       child.on("exit", (code, signal) => {
         if (code === 0) resolve();
-        else reject(new Error(`Unknown Horizons setup stopped (${signal || code}).`));
+        else reject(new Error(`${rebellion ? "Rebellion 2" : "Unknown Horizons"} setup stopped (${signal || code}).`));
       });
     });
     return;
@@ -6768,7 +6776,7 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
       phase: "installer-ready",
       addon: `Waiting for the ${entry.title || slug} installer to finish…`,
     });
-    await openInstallerPath(downloadPath, slug, { installDir: gameDir, fixes: fixesForEntry(entry) });
+    await openInstallerPath(downloadPath, slug, { installDir: gameDir, fixes: fixesForEntry(entry), editionSlug: editionExtra.editionSlug, url: entry.url });
     const known = findKnownExecutable(entry);
     if (!known && slug === "firestorm") {
       startInstallerPoll(slug, { ...entry, ...editionExtra }, dl.version);
