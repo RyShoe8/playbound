@@ -189,4 +189,4 @@ async function matchInstalls(libraries,handoffs){
   return handoffs.find(urls);
 }
 const parseLibrary=async(text,name)=>(await shared("owned")).parseLibraryFile(text,name);
-module.exports={parseLibrary,amazon,epicCatalog,controller,readLocal,gogAwards,legendary,epicCandidates,galaxy,matchInstalls};
+module.exports={storeModel:()=>shared("storeModel"),parseLibrary,amazon,epicCatalog,controller,readLocal,gogAwards,legendary,epicCandidates,galaxy,matchInstalls};

@@ -3773,7 +3773,11 @@ body {
 .library-scan-progress progress { width: 72px; accent-color: var(--accent); }
 .library-scan-actions:not(:empty), .library-scan-review,
 .library-scan-accounts, #import-sharing { margin-top: 12px; }
-.library-scan-review, #import-sharing { font-size: 13px; }
+.library-scan-options { margin-top: 12px; }
+.library-scan-options, .library-scan-review, #import-sharing { font-size: 13px; }
+.library-auto { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; }
+.library-scan-review summary { color: var(--accent); font-weight: 600; }
+.library-scan-review input[type="search"] { width: 100%; margin-top: 10px; }
 #library-scan-list { max-height: 36vh; overflow: auto; margin: 8px 0; }
 #library-scan-list .filter-check { display: flex; padding: 4px 0; }
 #library-scan-list nav { display: flex; gap: 8px; margin-top: 8px; }

@@ -734,7 +734,10 @@ function persistLauncherToken(token, { notify = true } = {}) {
   const settings = loadSettings();
   const trimmed = String(token || "").trim();
   // The saved name belongs to the previous token until the new one is checked.
-  if (trimmed !== settings.launcherToken) delete settings.cachedUsername;
+  if (trimmed !== settings.launcherToken) {
+    delete settings.cachedUsername;
+    delete settings.localLibraryUser;
+  }
   if (!trimmed) {
     delete settings.launcherToken;
     void webPages.signOut();
@@ -843,8 +846,9 @@ async function validateLauncherToken(token) {
     if (data.username) {
       try {
         const s = loadSettings();
-        if (s.cachedUsername !== data.username) {
+        if (s.launcherToken === token && (s.cachedUsername !== data.username || s.localLibraryUser !== data.userId)) {
           s.cachedUsername = data.username;
+          s.localLibraryUser = data.userId;
           saveSettings(s);
         }
       } catch {}
@@ -1772,7 +1776,7 @@ function buildSettingsPayload() {
   return {
     remoteDeviceName: getRemoteDeviceName(),
     remotePlayHost: settings.remotePlayHost !== false,
-    canUndoLibraryImport: Boolean(settings.lastLibraryImport?.length),
+    canUndoLibraryImport: Boolean(settings.lastLibraryImport?.length || settings.lastLocalImport),
     ignoredLibraryCount: settings.ignoredLibraryCandidates?.length || 0,
     matchableImports: settings.matchableImports || [],
     apiBase: settings.apiBase || DEFAULT_API_BASE,
@@ -4514,7 +4518,7 @@ async function addScannedLibraryGames(slugs, progress, detected) {
   }
   if (added.length) {
     saveState(state);
-    if(!detected)saveSettings({...loadSettings(), lastLibraryImport:journal});
+    if(!detected)saveSettings({...loadSettings(), lastLibraryImport:journal, lastLocalImport:undefined});
     scheduleQuietLibrarySyncRetry();
     if (win && !win.isDestroyed()) win.webContents.send("install-detected", {slug:added[0].slug,scanned:added.length});
   }
@@ -12579,8 +12583,47 @@ ipcMain.handle("locate-exe", (_event, slug, opts) =>
     skipScan: Boolean(opts?.skipScan),
   })
 );
-ipcMain.handle("scan-library-candidates", (_event, folder) => listLibraryScanCandidates(folder === true));
-ipcMain.handle("manage-library-import", (_event, action, slugs) => {
+const localLibrary = require("./services/localLibrary").createLocalLibrary({
+  app, scope: () => {
+    const settings = loadSettings();
+    if (!settings.launcherToken) return null;
+    return settings.localLibraryUser ? "account:" + settings.localLibraryUser : "session:" + settings.launcherToken;
+  },
+  model: () => connectedStores.storeModel(),
+  ignoredIds: () => loadSettings().ignoredLibraryCandidates || [],
+  checkInstalls: urls => storeHandoffs.find(urls, true),
+});
+ipcMain.handle("local-library", event => {
+  requireTrustedIpc(event);
+  const {games} = localLibrary.list();
+  return {games:games.map(({store,id,title,cached,playniteId,epicArtifact}) => ({store,id,title,cached,playniteId,epicArtifact}))};
+});
+function importProducts(row) {
+  const products = [];
+  const id = row.steamId || row.steamImportId;
+  if (id) products.push("custom-steam-" + id);
+  if (row.store && row.storeId) products.push("custom-" + row.store.toLowerCase() + "-" + row.storeId);
+  if (row.storeItemId) products.push("custom-epic-" + row.storeItemId);
+  return products;
+}
+ipcMain.handle("scan-library-candidates", (event, folder) => {
+  requireTrustedIpc(event);
+  const installs = listLibraryScanCandidates(folder === true).then(result => {
+    for (const row of result.games) {
+      row.products = importProducts(reviewedLibraryCandidates.get(row.slug) || {});
+      if (!row.slug.startsWith("custom-")) {
+        const entry = catalogEntry(row.slug);
+        const steam = entry && (steamAppIdFor(entry) || steamAppIdForEntry(entry));
+        if (steam) row.products.push("custom-steam-" + steam);
+      }
+    }
+    return result;
+  });
+  return localLibrary.scan(installs, folder === true, new Set(loadSettings().ignoredLibraryCandidates || []));
+});
+ipcMain.handle("manage-library-import", (event, action, slugs) => {
+  requireTrustedIpc(event);
+  if (action === "stop-sync") return localLibrary.stopSync();
   const settings = loadSettings();
   if (action === "remove" && Array.isArray(slugs) && slugs.length === 1) {
     const slug = slugs[0];
@@ -12595,13 +12638,14 @@ ipcMain.handle("manage-library-import", (_event, action, slugs) => {
     return;
   }
   if (action === "ignore" && Array.isArray(slugs)) {
-    const reviewed = slugs.filter(slug => reviewedLibraryCandidates.has(slug));
+    const reviewed = slugs.filter(slug => reviewedLibraryCandidates.has(slug) || localLibrary.offered(slug));
     settings.ignoredLibraryCandidates = [...new Set([...(settings.ignoredLibraryCandidates || []), ...reviewed])];
   } else if (action === "forget") settings.libraryScanRoots = [];
   else if (action === "reset") settings.ignoredLibraryCandidates = [];
   else if (action === "undo") {
     const state = loadState();
-    let restored = 0;
+    let restored = localLibrary.undo(settings.lastLocalImport);
+    delete settings.lastLocalImport;
     for (const record of settings.lastLibraryImport || []) {
       if (!state[record.slug] || importRecordDigest(state[record.slug]) !== record.after) continue;
       if (record.before) state[record.slug] = record.before;
@@ -12629,11 +12673,29 @@ ipcMain.handle("steam-library-art", (event, id) => {
   }
   return steamArtReads.get(id);
 });
-ipcMain.handle("add-scanned-games", (event, slugs, requestId) => {
+ipcMain.handle("add-scanned-games", async (event, slugs, requestId, scan, auto) => {
   requireTrustedIpc(event);
-  return addScannedLibraryGames(slugs, (checked, total) => {
+  if (!Array.isArray(slugs) || !localLibrary.current(scan)) throw Error("Your library changed. Scan again.");
+  const result = await addScannedLibraryGames(slugs, (checked, total) => {
     if (!event.sender.isDestroyed()) event.sender.send("library-import-progress", requestId, checked, total);
   });
+  const installed = new Set(result.added.map(row => row.slug));
+  try {
+    const local = localLibrary.save(scan, slugs, installed, auto === true);
+    if (local.batch) {
+      const settings = loadSettings();
+      if (!installed.size) delete settings.lastLibraryImport;
+      settings.lastLocalImport = local.batch;
+      saveSettings(settings);
+    }
+    result.added.push(...local.added);
+    result.localCount = local.added.length;
+    result.syncing = localLibrary.list().syncing;
+  } catch (error) {
+    if (!installed.size) throw error;
+    result.warning = "Installed games were added. Couldn’t save the other games. Please scan again.";
+  }
+  return result;
 });
 ipcMain.handle("add-custom-game", (_event, customTitle) =>
   addCustomGameExecutable(customTitle || null)
@@ -12874,6 +12936,11 @@ const storeHandoffs=require("./services/storeHandoffs").createHandoffs({
 ipcMain.handle("open-store-copy",async(event,url)=>{
   requireTrustedIpc(event);
   if(typeof url!=="string"||url.length>512)throw Error("Choose a store game.");
+  if (!loadSettings().launcherToken) {
+    const { ownedStoreActions } = await connectedStores.storeModel();
+    if (!localLibrary.list().games.some(g => ownedStoreActions(g).some(([, link]) => link === url))) return false;
+    return safeOpenExternal(url, {skipUtm:true});
+  }
   return storeHandoffs.start(url);
 });
 ipcMain.handle("add-store-copy",async(event,url)=>{
@@ -18649,7 +18716,11 @@ if (gotLock) {
     setInterval(()=>void storeHandoffs.check().catch(()=>{}),60000).unref();
     setInterval(()=>void storeController.poll().catch(()=>{}),30000).unref();
     const syncStores = () => {
-      if (!isAppQuitting && !experience.deferDuringPlay(syncStores)) void storeController.sync().catch(()=>{});
+      if (isAppQuitting || experience.deferDuringPlay(syncStores)) return;
+      void storeController.sync().catch(()=>{});
+      void localLibrary.refresh().then(changed => {
+        if (changed && win && !win.isDestroyed()) win.webContents.send("store-library-changed");
+      }).catch(()=>{});
     };
     setTimeout(syncStores,45000).unref();
     setInterval(syncStores,60*60_000).unref();

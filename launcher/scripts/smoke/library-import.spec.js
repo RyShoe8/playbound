@@ -3,6 +3,46 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
+test("a local library can be reviewed, added offline and undone without a store login", async ({},testInfo) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-local-import-"));
+  const env = {...process.env, PLAYBOUND_SMOKE_ROOT:root, PLAYBOUND_SMOKE_IMPORT:"combined"};
+  delete env.ELECTRON_RUN_AS_NODE;
+  const args = [path.join(__dirname,"entry.js")];
+  if (process.platform === "linux" && process.env.CI) args.push("--no-sandbox");
+  let app;
+  try {
+    app = await _electron.launch({args, env});
+    const page = await app.firstWindow();
+    await page.locator('[data-view="library"]').first().click();
+    const open = async () => {
+      await page.locator(".pb-add-menu summary").click();
+      await page.locator(".pb-add-menu").getByRole("button", {name:"Import your games"}).click();
+    };
+    await open();
+    const panel = page.locator("#library-add-panel");
+    await expect(panel).toContainText("2 not installed · 1 to review");
+    await expect(panel.locator(".library-scan-review")).not.toHaveAttribute("open");
+    await page.screenshot({path:testInfo.outputPath("local-import.png")});
+    await panel.getByText("Review games (3)").click();
+    await expect(panel.locator("label").filter({hasText:"Unverified Title"}).locator("input")).not.toBeChecked();
+    await panel.getByRole("button",{name:"Add 2 games"}).click();
+    await expect(page.locator("#library-section-name")).toHaveText("Owned");
+    await expect(page.locator("#library-list")).toContainText("Galaxy Adventure");
+    await expect(page.locator("#library-list")).toContainText("Steam History");
+    await expect(page.locator("#library-list")).not.toContainText("Unverified Title");
+    await expect(page.locator("#library-list .pb-face")).toHaveCount(2);
+    expect(app.windows()).toHaveLength(1);
+    await open();
+    await expect(panel).toContainText("1 to review");
+    await panel.getByRole("button",{name:"Undo last import"}).click();
+    await expect(panel).toBeHidden();
+    expect(await page.evaluate(async () => (await window.playbound.localLibrary()).games.length)).toBe(0);
+  } finally {
+    await app?.close();
+    fs.rmSync(root,{recursive:true,force:true,maxRetries:5,retryDelay:200});
+  }
+});
+
 test("imports a large external Steam library, filters all games and undoes without deleting files", async () => {
   test.setTimeout(120000);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-import-"));

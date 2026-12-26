@@ -228,6 +228,20 @@ if (process.env.PLAYBOUND_SMOKE_ARMA) {
 }
 if (process.env.PLAYBOUND_SMOKE_IMPORT) {
   delete handlers['get-installed'];
+  // Never read the test runner's actual store libraries.
+  require('../../services/steamLibraryCache').steamCache = async () => process.env.PLAYBOUND_SMOKE_IMPORT === "combined"
+    ? {source:"steam-local",accountRef:"fixture",games:[
+      {store:"Steam",id:"1",title:"Steam History",cached:true},
+      {store:"Steam",id:"2",title:"Unverified Title",review:true,cached:true},
+    ]} : null;
+  const localStores = require('../../services/connectedStores');
+  localStores.amazon = async () => null;
+  localStores.readLocal = async () => process.env.PLAYBOUND_SMOKE_IMPORT === "combined" ? [
+    {name:"galaxy.json", text: JSON.stringify({source:"galaxy",accountRef:"fixture",games:[
+      {store:"GOG",id:"12",title:"Galaxy Adventure"},
+      {store:"GOG",id:"12",title:"Galaxy Adventure"},
+    ]})},
+  ] : [];
   require('../../catalog');
   require.cache[require.resolve('../../catalog')].exports = [];
   const steam = require('../../services/discoverSteamGames');

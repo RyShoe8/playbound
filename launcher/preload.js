@@ -29,17 +29,18 @@ contextBridge.exposeInMainWorld("playbound", {
   installMod: (slug, baseDir) => ipcRenderer.invoke("install-mod", slug, baseDir || null),
   locateExe: (slug, opts) => ipcRenderer.invoke("locate-exe", slug, opts || {}),
   getLibraryElevation: () => ipcRenderer.invoke("get-library-elevation"),
+  localLibrary: () => ipcRenderer.invoke("local-library"),
   scanLibraryCandidates: (folder) => ipcRenderer.invoke("scan-library-candidates", folder === true),
   manageLibraryImport: (action, slugs) => ipcRenderer.invoke("manage-library-import", action, slugs),
   steamLibraryArt: id => ipcRenderer.invoke("steam-library-art", id),
-  addScannedGames: async (slugs, onProgress) => {
+  addScannedGames: async (slugs, onProgress, scan, auto) => {
     const requestId = ++importRequest;
     const listener = (_event, id, checked, total) => {
       if (id === requestId) onProgress?.(checked, total);
     };
     ipcRenderer.on("library-import-progress", listener);
     try {
-      return await ipcRenderer.invoke("add-scanned-games", slugs || [], requestId);
+      return await ipcRenderer.invoke("add-scanned-games", slugs || [], requestId, scan, auto === true);
     } finally {
       ipcRenderer.removeListener("library-import-progress", listener);
     }
