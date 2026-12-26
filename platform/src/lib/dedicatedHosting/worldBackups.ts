@@ -26,6 +26,11 @@ export function isStoppedForRestore(server: { desiredState?: string | null; runt
   return server.desiredState !== "running" && !["running", "pending"].includes(String(server.runtimeState || "")) && !server.slotsHeld;
 }
 
+// The host also requires an offline snapshot for isolated customer runtimes.
+export function backupRequiresStop(recipe: string, privateRuntime?: string | null): boolean {
+  return Boolean(privateRuntime) || ["aneurism-iv", "rust", "palworld", "enshrouded", "factorio"].includes(recipe);
+}
+
 export async function listWorldData(userId: string, serverId: string) {
   const auth = await authorizeServer(userId, serverId, "server:view");
   if ("error" in auth) return auth;
@@ -35,7 +40,7 @@ export async function listWorldData(userId: string, serverId: string) {
   const result = await worldBackupOnHost(serverId, { action: "list", gameSlug: recipe });
   // A host that cannot answer is reported, not shown as "no backups".
   if (!result.ok) return { error: result.error, status: 503 } satisfies Fail;
-  return { supported: true as const, backups: result.backups || [], retention, status: 200 as const };
+  return { supported: true as const, requiresStop: backupRequiresStop(recipe, auth.server.privateRuntime), backups: result.backups || [], retention, status: 200 as const };
 }
 
 export async function createWorldDataBackup(userId: string, serverId: string) {
@@ -43,8 +48,9 @@ export async function createWorldDataBackup(userId: string, serverId: string) {
   if ("error" in auth) return auth;
   const recipe = await recipeFor(auth.server);
   if (!hasWorldBackups(recipe)) return { error: "This game has no world data to back up.", status: 400 } satisfies Fail;
-  if (recipe === "aneurism-iv" && !isStoppedForRestore(auth.server)) return { error: "Stop ANEURISM IV before backing up its world.", status: 409 } satisfies Fail;
-  if (recipe === "rust" && !isStoppedForRestore(auth.server)) return { error: "Stop Rust before backing up its world and player databases.", status: 409 } satisfies Fail;
+  if (backupRequiresStop(recipe, auth.server.privateRuntime) && !isStoppedForRestore(auth.server)) {
+    return { error: "Stop the server before creating a world backup.", status: 409 } satisfies Fail;
+  }
   const result = await worldBackupOnHost(serverId, { action: "create", gameSlug: recipe, retention: Math.max(1, await retentionFor(auth.server)) });
   if (!result.ok) return { error: result.error, status: 409 } satisfies Fail;
   await recordActivity(serverId, { id: userId }, "world_backup_created");

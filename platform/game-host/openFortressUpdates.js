@@ -78,7 +78,7 @@ export function openFortressArchivePath(gamesRoot) {
   return path.join(gamesRoot, ".pb-artifact-cache", `openfortress-${OPEN_FORTRESS_RELEASE.archiveSha256}.7z`);
 }
 
-export async function openFortressArchive(gamesRoot, { request = httpsGetStream, diskCheck = () => {} } = {}) {
+export async function openFortressArchive(gamesRoot, { request = httpsGetStream, restore = restorePrivateMedia, diskCheck = () => {} } = {}) {
   if (fs.realpathSync(gamesRoot) !== path.resolve(gamesRoot)) throw new Error("Open Fortress installation root requires review");
   const file = openFortressArchivePath(gamesRoot), root = path.dirname(file), release = OPEN_FORTRESS_RELEASE;
   fs.mkdirSync(root, { mode: 0o700, recursive: true });
@@ -88,14 +88,14 @@ export async function openFortressArchive(gamesRoot, { request = httpsGetStream,
     if (!info.isFile() || info.isSymbolicLink() || info.nlink !== 1 || info.size !== release.archiveBytes || shaFile(file) !== release.archiveSha256) throw new Error("Open Fortress cached archive differs from review");
     return file;
   } catch (error) { if (error.code !== "ENOENT") throw error; }
-  if (await restorePrivateMedia("open-fortress",file)) {
+  diskCheck(release.archiveBytes);
+  if (await restore("open-fortress", file)) {
     if (shaFile(file)!==release.archiveSha256) throw Error("Private Open Fortress archive differs from the approved release");
     return file;
   }
   const temporary = path.join(root, ".download-" + randomUUID());
   let response;
   try {
-    diskCheck(release.archiveBytes);
     response = await request(release.url, { followRedirects: false, signal: AbortSignal.timeout(20 * 60_000), headers: { "User-Agent": "PlayBound-game-host" } });
     if (response.statusCode !== 200 || !response.stream) throw new Error("Open Fortress publisher download failed");
     const fd = fs.openSync(temporary, "wx", 0o600), hash = createHash("sha256"); let bytes = 0;

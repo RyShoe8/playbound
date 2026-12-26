@@ -247,7 +247,7 @@ const RECIPE_SETTING_TYPES = {
   "unreal-tournament": { map: "string", maxPlayers: "number" },
   "rust": { maxPlayers: "number" },
   "7-days-to-die": { maxPlayers: "number" },
-  "project-zomboid": { maxPlayers: "number" },
+  "project-zomboid": { maxPlayers: "number", skillRecoveryJournal: "boolean" },
   "satisfactory": { maxPlayers: "number" },
   "palworld": { maxPlayers: "number" },
   "ark-survival-evolved": { maxPlayers: "number" },

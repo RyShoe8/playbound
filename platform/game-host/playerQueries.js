@@ -6,6 +6,7 @@ import { palworldOccupancy } from "./palworldStaging.js";
  * "unknown" and must never be read as an empty server: rotation only retires
  * servers confirmed empty.
  */
+import { queryEnshrouded } from "./enshroudedStaging.js";
 import { queryValheimLog } from "./valheimReadiness.js";
 import { isSameProcess } from "./managedRegistry.js";
 import { queryNativeConsole } from "./nativeConsoleQuery.js";
@@ -808,7 +809,7 @@ const TCP_CLIENT_GAMES = new Set(["openrct2","freeciv", "battle-for-wesnoth", "t
 
 /** Games this module can answer for, so the platform knows to ask. */
 export const LOCAL_QUERY_GAMES = new Set([
-  "minecraft-java", "minecraft-bedrock", "minecraft", "7-days-to-die", "palworld", "satisfactory", "project-zomboid", "valheim", "rust", "ark-survival-evolved", "red-eclipse", "battlefield-1943-reborn",
+  "enshrouded", "minecraft-java", "minecraft-bedrock", "minecraft", "7-days-to-die", "palworld", "satisfactory", "project-zomboid", "valheim", "rust", "ark-survival-evolved", "red-eclipse", "battlefield-1943-reborn",
   "deus-ex-goty-edition",
   "mechwarrior-living-legends",
   "soldier-of-fortune-platinum-edition",
@@ -882,6 +883,7 @@ export async function queryRoomOccupancy(room) {
     }
     return null;
   }
+  if (slug === "enshrouded") return queryEnshrouded(room.port);
   if (slug === "valheim") return await queryValheimLog(room) ?? queryA2sOccupancy(room.port + 1, { appId: 892970 });
   if (slug === "red-eclipse") return queryRedEclipse(room.port);
   if (slug === "unfortunate-spacemen") return queryA2sOccupancy(room.port+1, {appId:408900,zeroAppFolder:"UnfortunateSpacemen"});

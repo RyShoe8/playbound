@@ -38,7 +38,7 @@ test("unknown mod releases never download or stage an SDK", async t => {
 test("redirected or changed archives cannot become cached packages", async t => {
   const f = fixture(t);
   for (const response of [{ statusCode: 302, stream: Readable.from(["bad"]) }, { statusCode: 200, stream: Readable.from(["bad"]) }]) {
-    await assert.rejects(openFortressArchive(f.root, { request: async (url, input) => {
+    await assert.rejects(openFortressArchive(f.root, { restore: async () => false, request: async (url, input) => {
       assert.equal(url, OPEN_FORTRESS_RELEASE.url); assert.equal(input.followRedirects, false); return response;
     } }), /download failed|checksum/);
     assert.equal(fs.existsSync(openFortressArchivePath(f.root)), false);
@@ -50,7 +50,7 @@ test("changed cache files fail closed rather than being reused or overwritten", 
   const f = fixture(t), cache = openFortressArchivePath(f.root);
   fs.mkdirSync(path.dirname(cache)); fs.writeFileSync(cache, "tampered");
   let requested = false;
-  await assert.rejects(openFortressArchive(f.root, { request: async () => { requested = true; } }), /differs from review/);
+  await assert.rejects(openFortressArchive(f.root, { restore: async () => false, request: async () => { requested = true; } }), /differs from review/);
   assert.equal(requested, false); assert.equal(fs.readFileSync(cache, "utf8"), "tampered");
 });
 
@@ -58,7 +58,7 @@ test("occupied staging paths and missing disk headroom are rejected before downl
   const f = fixture(t); fs.mkdirSync(path.join(f.stage, "source-sdk"));
   const request = async () => new Response(null, { headers: { etag: OPEN_FORTRESS_RELEASE.etag, "content-length": String(OPEN_FORTRESS_RELEASE.archiveBytes) } });
   await assert.rejects(stageOpenFortress(f.stage, { request, run: async () => assert.fail("must not run") }), /inspection/);
-  await assert.rejects(openFortressArchive(f.root, { diskCheck: () => { throw new Error("Insufficient disk"); }, request: async () => assert.fail("must not download") }), /Insufficient disk/);
+  await assert.rejects(openFortressArchive(f.root, { restore: async () => assert.fail("must not restore"), diskCheck: () => { throw new Error("Insufficient disk"); }, request: async () => assert.fail("must not download") }), /Insufficient disk/);
 });
 
 test("SDK and mod assembly uses isolated anonymous installation before verifying the complete pair", async t => {

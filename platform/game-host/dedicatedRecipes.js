@@ -28,7 +28,8 @@ import { palBinary, preparePalworld, savePalworld, waitForPalworld } from "./pal
  */
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { prepareZomboidStaging, firstZomboidConsoleInput } from "./projectZomboidStaging.js";
+import { requirePrivateWorkshop, prepareZomboidStaging, firstZomboidConsoleInput, zomboidStartupProbe } from "./projectZomboidStaging.js";
+import { prepareEnshrouded, waitForEnshrouded } from "./enshroudedStaging.js";
 import { setTimeout as sleep } from "node:timers/promises";
 import { prepareBedrock, bedrockConsoleCount } from "./bedrockRuntime.js";
 import {minecraftRules} from "./minecraftRules.js";
@@ -868,11 +869,37 @@ export function createDedicatedRecipes(deps) {
         },
       },
     } : {}),
+    ...(process.env.PLAYBOUND_ENSHROUDED_STAGING === "1" ? {
+      enshrouded: {
+        portStart: 33637, portEnd: 33652, protocol: "udp",
+        binaries: ["/usr/bin/xvfb-run"],
+        resolveBinary: candidates => [
+          "/usr/lib/wine/wine64", fileURLToPath(new URL("./enshrouded-console.exe", import.meta.url)),
+          path.join(GAMES_ROOT, "enshrouded", "enshrouded_server.exe"),
+        ].every(file => fs.statSync(file, { throwIfNoEntry: false })?.isFile()) ? firstExisting(candidates) : null,
+        cwd: (_port, ctx) => serverDir("enshrouded-servers", ctx),
+        stdin: keepStdinOpen, shutdownCommand: "stop\n", shutdownGraceMs: 30000,
+        startupReadyTimeoutMs: 160000, waitReady: waitForEnshrouded,
+        readinessRequirement: "answer an Enshrouded Steam query",
+        prepareSpawn: (port, ctx) => {
+          requirePrivateOrOutboundStaging("Enshrouded");
+          if (!ctx.managed || !ctx.customerOwned) throw Error("Enshrouded requires a private managed room");
+          prepareEnshrouded(path.join(GAMES_ROOT, "enshrouded"), serverDir("enshrouded-servers", ctx),
+            port, serverName(ctx, "PlayBound"), managedPlayerLimit(ctx));
+        },
+        spawnEnv: (_port, ctx) => {
+          const home = serverDir("enshrouded-servers", ctx);
+          return { HOME: home, WINEPREFIX: path.join(home, ".wine"), WINEDEBUG: "-all", WINEDLLOVERRIDES: "mscoree,mshtml=" };
+        },
+        args: () => ["-a", "/usr/lib/wine/wine64", fileURLToPath(new URL("./enshrouded-console.exe", import.meta.url))],
+      },
+    } : {}),
     ...(process.env.PLAYBOUND_ZOMBOID_STAGING === "1" ? {
       "project-zomboid": {
         portStart: 32801, portEnd: 32820, portStride: 2, portSpan: 2, protocol: "udp",
         binaries: gameBin("project-zomboid", ["jre64/bin/java"]),
         cwd: () => path.join(GAMES_ROOT, "project-zomboid"),
+        startupProbe: zomboidStartupProbe,
         startupReadyTimeoutMs: 180_000,
         shutdownCommand: "quit\n", shutdownGraceMs: 30_000,
         stdin: (_port, ctx) => firstZomboidConsoleInput(serverDir("zomboid-servers", ctx)),
@@ -884,8 +911,12 @@ export function createDedicatedRecipes(deps) {
           const steam = process.env.PLAYBOUND_ZOMBOID_STEAM_STAGING === "1";
           if (steam) requirePrivateOrOutboundStaging("Project Zomboid");
           else requirePrivateStaging("Project Zomboid");
+          if (ctx.settings?.skillRecoveryJournal) {
+            if (!ctx.customerOwned || !ctx.managed) throw Error("Workshop needs an isolated managed room");
+            requirePrivateWorkshop(path.join(GAMES_ROOT, "project-zomboid"));
+          }
           return prepareZomboidStaging(serverDir("zomboid-servers", ctx), path.join(GAMES_ROOT, "project-zomboid"),
-            port, managedPlayerLimit(ctx), serverName(ctx, "PlayBound"), steam);
+            port, managedPlayerLimit(ctx), serverName(ctx, "PlayBound"), steam, ctx.settings?.skillRecoveryJournal);
         },
       },
     } : {}),

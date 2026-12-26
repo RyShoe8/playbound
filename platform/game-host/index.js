@@ -64,7 +64,7 @@ import { closeIdleRooms } from "./idleRooms.js";
 import { LOCAL_QUERY_GAMES, queryRoomOccupancy } from "./playerQueries.js";
 import { spawnRimworld, sendRimworldCommand, queryRimworldBrowser } from "./rimworldControl.js";
 import { validAnivEnvelope, spawnAniv, waitForAniv, anivStatus, queryAnivLogs, retainAnivLogs } from "./anivControl.js";
-import { isWorldBackupGame } from "./dedicatedDataBackups.js";
+import { isWorldBackupGame, OFFLINE_BACKUP_GAMES } from "./dedicatedDataBackups.js";
 import { runWorldBackup, runIsolatedWorldBackup, runIsolatedFileOperation } from "./worldBackupRunner.js";
 import { manageDedicatedFiles } from "./dedicatedFiles.js";
 import { deleteSavedWorldFolders, validSavedWorldId } from "./savedWorldFolders.js";
@@ -1258,6 +1258,7 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
       releaseAttempt();
       return { error: "Customer runtime isolation could not be prepared. The server was not launched." };
     }
+    let startupLogCursor;
     let inputIdentity;
     const spawnGame = () => {
       if (forgeMode && !forgeLaunchAllowed?.(communityServerId)) throw Error("Private room requires qualification");
@@ -1271,6 +1272,10 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
       const fd = fs.openSync(path.join(MANAGED_LOG_DIR, `${communityServerId}.log`), "a", 0o600);
       let input;
       try {
+        if (recipe.startupProbe) {
+          const { dev, ino, size } = fs.fstatSync(fd);
+          startupLogCursor = { file: path.join(MANAGED_LOG_DIR, communityServerId + ".log"), dev, ino, size };
+        }
         if (!isolated && process.platform === "linux" && hasManagedConsole(gameSlug)) {
           input = createManagedConsoleInput();
           inputIdentity = consoleIdentity(input);
@@ -1330,6 +1335,8 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
       rconPassword: ctx.rconPassword,
     };
 
+    let initialReady = false;
+    let startupProbe = recipe.startupProbe?.(startupLogCursor, ctx);
     const startupLog = [];
     const pushLog = (buf) => {
       for (const line of String(buf).split(/\r?\n/)) {
@@ -1342,12 +1349,14 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
     observeRoute(mission,child.stdout);
     child.stdout?.on("data", (buf) => {
       room.lastActivityAt = Date.now();
+      startupProbe?.observe("stdout", buf);
       pushLog(buf);
       const line = String(buf).trim();
       if (line) console.log(`[${gameSlug}:${port}] ${line.slice(0, 200)}`);
     });
     child.stderr?.on("data", (buf) => {
       room.lastActivityAt = Date.now();
+      startupProbe?.observe("stderr", buf);
       pushLog(buf);
       const line = String(buf).trim();
       if (line) console.warn(`[${gameSlug}:${port}] ${line.slice(0, 200)}`);
@@ -1379,7 +1388,7 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
         }
 
         const decision = shouldRestartRoom({
-          testSpawn,
+          testSpawn, initialReady,
           restarts: room.restarts || 0,
           uptimeMs: Date.now() - (room.processStartedAt || room.createdAt || Date.now()),
         });
@@ -1387,7 +1396,7 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
           console.log(`[${gameSlug}:${port}] not restarting â€” ${decision.reason}`);
           stopRoom(room);
           if (communityServerId) {
-            const tail = startupLog.slice(-3).join(" | ");
+            const tail = startupLog.slice(-3).map(line => redactLogLine(line)).join(" | ");
             managedJobs.set(communityServerId, {
               status: "failed",
               error: `${gameSlug} exited with code ${code ?? "unknown"}${tail ? `: ${tail}` : ""}`,
@@ -1451,6 +1460,7 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
     if (communityServerId && gameSlug === "aneurism-iv") persistManagedRooms();
 
     const readyTimeoutMs = startupReadyTimeout(recipe, identityProfile);
+    const startupDeadline = Date.now() + readyTimeoutMs;
     // Reborn's registry probes the public UDP port during registration.
     // Use the ordinary supervised lease only after binding. stopRoom revokes
     // it on failed registration, cancellation or exit. LAN tests stay isolated.
@@ -1471,23 +1481,25 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
       : recipe.waitReady
         ? await recipe.waitReady(room, child, readyTimeoutMs, queryRoomOccupancy)
         : await waitForServerPort(port, recipe.protocol, child, readyTimeoutMs);
+    const probeError = portReady && startupProbe ? await startupProbe.verify(child, startupDeadline) : null;
+    startupProbe = null;
     if (gameSlug === "aneurism-iv" && rooms.get(roomId) !== room) return {error:managedJobs.get(communityServerId)?.error || "ANEURISM startup was canceled"};
     if (shuttingDown) {
       if (!(communityServerId && gameSlug === "aneurism-iv")) stopRoom(room);
       return { error: "Agent is shutting down" };
     }
-    if (!portReady) {
+    if (!portReady || probeError) {
       const stopWaitMs = stopRoom(room);
       const tail = startupLog.slice(-3).map(line => redactLogLine(line)).join(" | ");
       const detail = tail ? `: ${tail}` : "";
       const exitDetail = child.exitCode !== null ? ` (code ${child.exitCode})` : "";
       const required = recipe.readinessRequirement || `bind port ${port}`;
-      lastError = `${gameSlug} dedicated server did not ${required} within ${readyTimeoutMs}ms${exitDetail}${detail}`;
+      lastError = probeError || `${gameSlug} dedicated server did not ${required} within ${readyTimeoutMs}ms${exitDetail}${detail}`;
       if (room.stopPromise && !(await room.stopPromise)) return { error: lastError + " (stop unconfirmed)" };
       if (!(await waitForStoppedRoom(room.pid, room.processIdentity, stopWaitMs + 750))) {
         return { error: lastError + " (stop unconfirmed)" };
       }
-      if (recipe.readinessRequirement) return { error: lastError };
+      if (probeError || recipe.readinessRequirement) return { error: lastError };
       console.warn(`[${gameSlug}:${port}] ${lastError} â€” trying another port`);
       if (gameSlug === "aneurism-iv") return {error:lastError};
       continue;
@@ -1504,7 +1516,7 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
       }
       if (child.exitCode !== null || child.signalCode !== null) {
         stopRoom(room);
-        const tail = startupLog.slice(-3).join(" | ");
+        const tail = startupLog.slice(-3).map(line => redactLogLine(line)).join(" | ");
         const detail = tail ? `: ${tail}` : "";
         lastError = `${gameSlug} dedicated process exited during startup stabilization${detail}`;
         continue;
@@ -1518,6 +1530,7 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
         return {error:"Network access could not be activated. Retry or contact hosting support."};
       }
     }
+    initialReady = true;
     if (communityServerId) persistManagedRooms();
     else persistPartyRooms();
     // Commands some recipes need once the game is up (ET's Omni-bot fill).
@@ -2005,7 +2018,7 @@ const server = http.createServer(async (req, res) => {
         const profile = managedJobs.get(serverId)?.identityProfile;
         const active = byManaged.get(serverId);
         const running = Boolean((active && rooms.has(active)) || managedJobs.get(serverId)?.status === "pending");
-        if (running && (fn === "restoreWorldBackup" || ((profile || gameSlug === "rust" || gameSlug === "palworld" || gameSlug === "aneurism-iv") && fn === "createWorldBackup"))) throw new Error("Stop the server before creating or restoring isolated world data.");
+        if (running && (fn === "restoreWorldBackup" || ((profile || OFFLINE_BACKUP_GAMES.includes(gameSlug)) && fn === "createWorldBackup"))) throw new Error("Stop the server before creating or restoring isolated world data.");
         return profile ? runIsolatedWorldBackup(fn,args) : runWorldBackup(fn,args);
       });
       try {
