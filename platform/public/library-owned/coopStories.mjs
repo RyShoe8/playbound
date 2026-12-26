@@ -28,7 +28,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Wings_of_Victory"
     ]
   },
@@ -60,7 +60,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Under_the_Burning_Suns_Classic"
     ]
   },
@@ -92,7 +92,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Trial_by_Fire"
     ]
   },
@@ -124,7 +124,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Three_Brothers"
     ]
   },
@@ -156,7 +156,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "The_Rise_Of_Wesnoth_Wesfolk_Edition"
     ]
   },
@@ -188,7 +188,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Legend_of_the_Invincibles",
       "Invincibles_Conquest_II",
       "The_Greatest_Quest"
@@ -222,7 +222,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "The_Altaz_Mariners"
     ]
   },
@@ -254,7 +254,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "scifi"
     ]
   },
@@ -286,7 +286,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Venomous_Sands"
     ]
   },
@@ -318,7 +318,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Secrets_of_the_Ancients_MP"
     ]
   },
@@ -350,7 +350,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "RandomConquest"
     ]
   },
@@ -382,7 +382,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Where_The_Waters_Fell"
     ]
   },
@@ -414,7 +414,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Legend_of_the_Invincibles",
       "Hordes_of_the_Other_World"
     ]
@@ -447,7 +447,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Ardunynn_Resources",
       "Ardunynn",
       "Betrayal_of_Thaeylan"
@@ -481,7 +481,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "1The_Great_Steppe_Era",
       "Ogre_Crusaders"
     ]
@@ -514,7 +514,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Ardunynn_Resources",
       "Ardunynn",
       "Order_of_Oerbrae"
@@ -548,7 +548,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "A_March_of_Justice"
     ]
   },
@@ -580,7 +580,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Seafire2"
     ]
   },
@@ -612,7 +612,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Lair_of_Thugs"
     ]
   },
@@ -644,7 +644,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Gobowars_Plus"
     ]
   },
@@ -676,7 +676,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "In_Hearth_of_Durn_Turum"
     ]
   },
@@ -708,7 +708,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Sea_Fire_Era",
       "Sea_Fire"
     ]
@@ -741,7 +741,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Sea_Fire_Era",
       "Sea_Fire"
     ]
@@ -774,7 +774,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Return_from_Captivity"
     ]
   },
@@ -806,7 +806,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Legend_of_the_Troll_Rebirth"
     ]
   },
@@ -838,7 +838,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Lottery_of_Ashes"
     ]
   },
@@ -870,7 +870,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5",
+      "The Battle for Wesnoth 1.18.x",
       "Ooze_Mini_Campaign"
     ]
   },
@@ -902,7 +902,7 @@ export const coopStories = [
       }
     ],
     "requires": [
-      "The Battle for Wesnoth 1.18.5"
+      "The Battle for Wesnoth 1.18.x"
     ]
   },
   {

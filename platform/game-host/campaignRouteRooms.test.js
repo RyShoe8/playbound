@@ -2,9 +2,39 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {checkMission} from "./campaignRooms.js";
-import {wesnothReport,doomObserver} from "./campaignRouteRooms.js";
+import {wesnothRoomConfig,wesnothReport,doomObserver} from "./campaignRouteRooms.js";
 import {mindustryInput} from "./campaignCoop.js";
 const routes=JSON.parse(fs.readFileSync(new URL("./campaignRoutes.json",import.meta.url),"utf8"));
+test("Wesnoth campaign rooms accept the same client series as ordinary multiplayer and keep private replays",()=>{
+  const install=fs.readFileSync(new URL("./install.sh",import.meta.url),"utf8");
+  const config=wesnothRoomConfig("/tmp/room").split("\n");
+  assert.deepEqual(config.filter(line=>line.startsWith("versions_accepted=")),['versions_accepted="1.18.*"']);
+  assert.ok(install.split(/\r?\n/).includes(config[0]));
+  assert.ok(config.includes("save_replays=yes"));
+  assert.ok(config.includes('replay_save_path="/tmp/room/"'));
+});
+
+// Last command from a local Wesnoth MP test scenario using the route's map ID.
+// Both 1.18.7 clients ran PlayBoundCrewV1 against the pinned 1.18.5 server.
+test("1.18.7 replay attributes different movement totals to the correct seats",()=>{
+  const order={route:"coop-wings-of-victory",stage:0,map:"01_The_Hunt",gameSlug:"battle-for-wesnoth",
+    seats:["aaaaaaaaaaaa","bbbbbbbbbbbb"],build:"1.18.5",attempt:"e".repeat(32)};
+  const replay=`[replay]
+    [command]
+        dependent=yes
+        from_side=2
+        [input]
+            pb_crew_v1="01_The_Hunt|0|victory|PBaaaaaaaaaaaa,0,1,0|PBbbbbbbbbbbbb,0,2,0"
+        [/input]
+    [/command]
+[/replay]`;
+  const report=wesnothReport(order,replay,9);
+  assert.equal(report.value,1);
+  assert.deepEqual(report.stats,[[0,1,0],[0,2,0]]);
+  assert.equal(report.build,"1.18.5");
+  assert.throws(()=>wesnothReport({...order,build:"1.18.7"},replay,9),/Invalid campaign/);
+});
+
 for(const [route,r] of Object.entries(routes)){
   test(route,()=>{
     for(const [stage,map] of r.maps.entries()){

@@ -23,7 +23,7 @@ export function campaignPart(slug?: string): {one:string;many:string;title:strin
 export function countParts(slug: string, count: number): string;
 export function campaignWait(slug: string): {status:string;hint:string};
 export function campaignProgress(slug?: string): string;
-export function crewSetup(key?: string, stage?: number): {text:string;download?:string} | undefined;
+export function crewSetup(key?: string, stage?: number): {text:string} | undefined;
 export function campaignFacts(card: MissionCard): [string,string][];
 export function savedCampaignLabel(row: {name:string;next:number;total:number;game?:string}): string;
 export function recapSample(card: MissionCard): {path:string;poster:string;label:string;note:string};
@@ -36,6 +36,6 @@ export function campaignScores(players: readonly {name:string;team:string}[], et
   rows:{name:string;team:string;values:string[]}[];
 };
 
-export function planWithGroup(card:MissionCard, openExternal?:(url:string)=>void): Promise<{schedule?:(string | null)[]} | null>;
+export function planWithGroup(card:MissionCard): Promise<{schedule?:(string | null)[]} | null>;
 
 export const routeMetrics: Record<"battle-for-wesnoth"|"freedoom"|"mindustry",string[]>;

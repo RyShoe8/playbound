@@ -31,12 +31,18 @@ In Admin → Events → Campaigns, choose the campaign in the asset checklist. I
 
 ## Running the campaign integration
 
-The site and agent share [campaignRoutes.json](../platform/game-host/campaignRoutes.json). Each entry pins the game build, the exact human roster size and three ordered scenario IDs. These are three-mission routes through the games. Longer originals can continue in the game outside PlayBound.
+The site and agent share [campaignRoutes.json](../platform/game-host/campaignRoutes.json). Each entry pins the server build, the exact human roster size and three ordered scenario IDs. These are three-mission routes through the games. Longer originals can continue in the game outside PlayBound.
 
 1. Install the updated agent and enable the existing campaign room switches in the test environment. The site and host both use PLAYBOUND_CAMPAIGN_ROOMS=1. The site also needs the party feature.
 2. Set PLAYBOUND_VERIFIED_CAMPAIGNS on the test agent to a comma-separated list of exact route keys, for example `coop-erekir,coop-serpulo`. The default list is empty. The agent also checks the installed files against the tested builds. A new game build needs new checksums and validation. The Wesnoth reader needs /usr/bin/bzip2.
 3. Use a matching launcher with the shared UI files synchronized. Enable the route under Admin → Events → Campaigns on the test site. Start as the leader of a party with the required number of signed-in players. Readying a partial team must never start the mission.
 4. Complete the checks above on that route, then enable that key on the production agent and use the individual admin switch. To stop new groups, use the admin switch alone. Keep the host key available while existing crews finish.
+
+### Wesnoth client compatibility
+
+The server stays pinned to the tested binary and checksum. Campaign rooms use the same `versions_accepted="1.18.*"` as regular multiplayer. The launcher checks the client's 1.18 series independently of the server patch. Campaign add-on versions and dependencies still apply.
+
+Deploy the updated game-host agent before publishing the launcher. New rooms pick up the compatibility rule at creation. To verify a client patch, join a fresh room with two clients, enable PlayBound tracking and finish a scenario. Check the server replay for one synchronized `pb_crew_v1` record matching the scenario, outcome, player seats and activity counts.
 
 ### Evidence and carryover
 

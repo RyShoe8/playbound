@@ -184,7 +184,7 @@ export function MissionReady({id,gameSlug,next,onAdvance,invites=true}:{id:strin
   const needed=campaignWait(gameSlug);
   const setup=crewSetup(progress.route,progress.next);
   return <div className="pb-mission-actions">
-    {setup&&<p>{setup.text} {setup.download&&<a className="underline" href={setup.download} target="_blank" rel="noreferrer">Get Wesnoth 1.18.5 for Windows</a>}</p>}
+    {setup&&<p>{setup.text}</p>}
     {progress.seatCode&&<p>{progress.roomAddress&&<>In Mindustry, use Join Game → Add Server with <code>{progress.roomAddress}</code>. </>}Enter <code>/pb {progress.seatCode}</code> in chat to claim your seat.</p>}
     {progress.online&&<Link href="/events/riot">Manage Riot link</Link>}
     {progress.online&&progress.available?<strong>Play your custom game in VALORANT</strong>:progress.available?<a className="new-button primary" href={`${launcherScheme}://campaign/${id}`}>Open {part} in launcher</a>:

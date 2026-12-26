@@ -38,7 +38,7 @@ function AssetReport({card}:{card:MissionCard}) {
     {route && <p><a className="underline" href={route.url}>Source {route.version}</a> · {route.author} · {route.capture}</p>}
     {route && <p>Requires {route.requires.join(" · ")}</p>}
     {plan && <div className="rounded-lg border border-border p-3">
-      <strong>{plan.edition} · {plan.build} · {plan.seats} players</strong>
+      <strong>{plan.edition} · Server {plan.build} · {plan.seats} players</strong>
       <ol>{plan.maps.map((map,i)=><li key={i}>{i+1}. {plan.story.chapters[i].name} · <code>{map}</code></li>)}</ol>
     </div>}
     <p role="status">{failed ? "Preview unavailable. Try refreshing." : checks ?

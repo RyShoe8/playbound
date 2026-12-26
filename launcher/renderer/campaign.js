@@ -491,7 +491,7 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
     if(!card || (card.collection ? !data.routes?.includes(card.key) : card.previewOnly||!data.startable.includes(card.slug)))continue;
     btn.hidden=false;
     btn.onclick=async()=>{
-      const plan=await planWithGroup(card,url=>window.playbound.openExternal(url,{skipUtm:true}));
+      const plan=await planWithGroup(card);
       if(!plan || !btn.isConnected)return;
       startButtons.forEach(b=>b.disabled=true);
       try{
@@ -676,13 +676,6 @@ function watchMission(host,id,slug,index,refresh,key){
     if(setup){
       const instructions=document.createElement("p");
       instructions.textContent=setup.text;
-      if(setup.download){
-        const link=document.createElement("button");
-        link.type="button";
-        link.textContent="Get Wesnoth 1.18.5 for Windows";
-        link.onclick=()=>window.playbound.openExternal(setup.download,{skipUtm:true});
-        instructions.append(document.createElement("br"),link);
-      }
       host.prepend(instructions);
     }
   }).catch(()=>{});

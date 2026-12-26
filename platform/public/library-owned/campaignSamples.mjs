@@ -175,10 +175,9 @@ export function crewSetup(key, stage = 0) {
   const install = packages ? " Install " + packages + " from Add-ons. Use campaign version " + route.version + "." : "";
   const start = stage === 0 ? "create " + route.title : "load the save for " + route.chapters[stage].name;
   return {
-    text: ready + " Select Wesnoth 1.18.5 in the launcher." + install + " The leader must " + start +
+    text: ready + " Use Wesnoth 1.18.x." + install + " The leader must " + start +
       " with PlayBound tracking enabled. Assign each player a human side." +
       (stage < route.chapters.length - 1 ? " Save at the next scenario." : ""),
-    download: "https://sourceforge.net/projects/wesnoth/files/wesnoth-1.18/wesnoth-1.18.5/wesnoth-1.18.5-win64.exe/download",
   };
 }
 
@@ -283,7 +282,7 @@ export function campaignScores(players, et, totals, gameSlug) {
 }
 
 // Opened only by the leader, once a campaign has been chosen.
-export function planWithGroup(card, openExternal) {
+export function planWithGroup(card) {
   const part = campaignPart(card.slug);
   return new Promise(resolve => {
     const dialog = document.createElement("dialog");
@@ -307,15 +306,6 @@ export function planWithGroup(card, openExternal) {
     if(setup){
       const instructions=document.createElement("p");
       instructions.textContent=setup.text;
-      if(setup.download){
-        const link=document.createElement("a");
-        link.textContent="Get Wesnoth 1.18.5 for Windows";
-        link.href=setup.download;
-        link.target="_blank";
-        link.rel="noopener noreferrer";
-        if(openExternal)link.onclick=event=>{event.preventDefault();openExternal(setup.download)};
-        instructions.append(document.createElement("br"),link);
-      }
       form.querySelector("details").before(instructions);
     }
     const dates=form.querySelector("details");

@@ -92,9 +92,14 @@ export function prepareRoute(spec,args){
       "+sv_broadcast","0","+sv_nocallvote","1","+sv_maxplayers","2","+sv_maxclients","2","+map",spec.map];
   }
   if(!args.includes("-p"))throw Error("Requires wesnothd");
-  const cfg=['versions_accepted="1.18.5"','save_replays=yes','replay_save_path="'+dir+'/"',
+  return ["-c",privateFile(dir,"wesnothd.cfg",wesnothRoomConfig(dir)),"-p",args[args.indexOf("-p")+1]];
+}
+
+// Match standard multiplayer (install.sh). The exact route build identifies
+// the verified server binary and replay format, independently of client patches.
+export function wesnothRoomConfig(dir){
+  return ['versions_accepted="1.18.*"','save_replays=yes','replay_save_path="'+dir+'/"',
     'fifo_path="'+dir+'/socket"','connections_allowed_per_ip=6',''].join("\n");
-  return ["-c",privateFile(dir,"wesnothd.cfg",cfg),"-p",args[args.indexOf("-p")+1]];
 }
 
 // A process exit or a change of map by itself is never a completion.

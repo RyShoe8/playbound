@@ -70,7 +70,7 @@ test("every crew mission hands off the assigned room and matching tracker",async
   const wesnoth=async(file,[flag])=>{
     assert.equal(file,"wesnoth.exe");
     assert.ok(["--simple-version","--userdata-path"].includes(flag));
-    return {stdout:(flag==="--simple-version"?"1.18.5":tmp)+"\r\n"};
+    return {stdout:(flag==="--simple-version"?"1.18.7":tmp)+"\r\n"};
   };
   assert.equal(crewSetup("series-mindustry"),undefined);
   for(const story of coopStories){
@@ -97,15 +97,22 @@ test("every crew mission hands off the assigned room and matching tracker",async
         assert.match(info.text,/PlayBound tracking/);
         for(const addon of story.requires.slice(1))assert.ok(info.text.includes(addon));
         if(stage)assert.ok(info.text.includes("load the save for "+story.chapters[stage].name));
-        assert.ok(info.download.includes(routes[route].build+"-win64.exe"));
+        assert.equal(info.download,undefined);
+        assert.ok(info.text.includes("Wesnoth 1.18.x"));
+        assert.equal(story.requires[0],"The Battle for Wesnoth 1.18.x");
         assert.match(fs.readFileSync(tracker,"utf8"),/id=PlayBoundCrewV1/);
       }
     }
   }
   const seat={route:"coop-world-conquest",stage:0,ticket};
-  fs.writeFileSync(tracker,"existing player file");
   const launch=run=>campaignArgs("battle-for-wesnoth","official",endpoint,seat,"wesnoth.exe",tmp,run);
-  await assert.rejects(launch(async()=>({stdout:"1.18.7"})),/requires Wesnoth 1.18.5/);
+  for(const version of ["1.18.0","1.18.5","1.18.12"]){
+    await launch(async(file,args)=>args[0]==="--simple-version"?{stdout:version}:wesnoth(file,args));
+  }
+  for(const version of ["1.16.7","1.19.0","1.180.1","1.18.","1.18.7-dev",""]){
+    await assert.rejects(launch(async()=>({stdout:version})),/requires Wesnoth 1.18.x/);
+  }
+  fs.writeFileSync(tracker,"existing player file");
   await assert.rejects(launch(wesnoth),/existing campaign file differs/);
   assert.equal(fs.readFileSync(tracker,"utf8"),"existing player file");
 });
