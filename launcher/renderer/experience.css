@@ -94,12 +94,23 @@
 #pick-library .binding{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ffffff14;padding:9px 0}
 #pick-library .binding span{flex:1;overflow-wrap:anywhere}
 #pick-library .binding button{width:78px;flex:none;min-height:38px}
+#tabs .tab:focus:not(:focus-visible){outline:none!important}
+#tabs .tab span{min-width:0;white-space:normal}
+.xp.pb-inline-center{width:100%;max-height:none;padding:0;border:0;background:none;box-shadow:none;overflow:visible}
+.xp .pb-center-tools{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.xp .pb-center-tools button{font-size:13px;padding:8px 12px}
+.xp.pb-inline-center .pb-center-tools button{flex:1 1 auto}
+.xp.pb-inline-center .pb-widget{padding:12px}
+.xp.pb-inline-center .xp-row{padding:10px 0;gap:8px}
+.xp.pb-inline-center .xp-row>div{min-width:0}
+.xp.pb-inline-center .xp-row:last-child{padding-bottom:0}
+.xp.pb-inline-center h3{overflow-wrap:anywhere;line-height:1.4}
 .xp .pb-widgets{display:flex;flex-wrap:wrap;gap:6px;margin-block:14px}
 .xp .pb-widgets button{font-size:13px;padding:8px 12px}
 .xp .pb-widgets button[aria-pressed=true]{background:#123b51;color:#e2f8ff;border-color:#49cdfd}
 .xp .pb-widgets button:hover{background:#244660;color:#fff}
 .xp .pb-widgets button[aria-pressed=true]:hover{background:#19506b;color:#fff}
-body:has(#tabs) .xp .pb-widgets{
+body:has(#tabs) .xp.pb-editing .pb-widgets{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(min(100%,136px),1fr));
   gap:8px;
@@ -114,7 +125,7 @@ body:has(#tabs) .xp .pb-widgets button{
 }
 body:has(#tabs) .xp .pb-widgets button:last-child:nth-child(odd){grid-column:1/-1}
 .xp .pb-widget{border:1px solid #739aba36;padding:16px;border-radius:14px;margin-bottom:12px;background:#0c1e2d}
-.xp .pb-widget[hidden]{display:none}
+.xp .pb-widget[hidden],.xp:not(.pb-editing) .pb-pin,body .xp:not(.pb-editing) .pb-widgets{display:none}
 .xp .pb-widget>h3{margin-top:0}
 .xp .pb-widget progress{max-width:100%;width:100%;height:8px;accent-color:#38bdf8}
 #view-library:has(.pb-current) .pb-tools,#view-library:has(.pb-current) #xp-shelf{display:none!important}

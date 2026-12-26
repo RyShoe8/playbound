@@ -261,7 +261,7 @@ function switchTools(session,x,d){
   session.append(tools,preview);
 }
 
-function organizeCenter(d){
+function organizeCenter(d, tools){
   const widgets=new Map(), controls=element("div",null,"pb-widgets");
   controls.setAttribute("role","group");
   controls.setAttribute("aria-label","Visible sections");
@@ -280,7 +280,14 @@ function organizeCenter(d){
   const order=[...new Set([...(Array.isArray(layout.order)?layout.order:[]),...widgets.keys()])].filter(n=>widgets.has(n));
   const hidden=new Set(Array.isArray(layout.hidden)?layout.hidden:[]);
   const save=()=>localStorage.setItem(key,JSON.stringify({order,hidden:[...hidden]}));
-  d.append(controls);
+  const customize=button("Customize", b=>{
+    const editing=d.classList.toggle("pb-editing");
+    b.setAttribute("aria-expanded", String(editing));
+    b.textContent=editing?"Done":"Customize";
+  });
+  customize.setAttribute("aria-expanded","false");
+  tools.prepend(customize);
+  tools.after(controls);
   function draw(){
     controls.replaceChildren();
     for(const name of order){
@@ -300,8 +307,43 @@ function organizeCenter(d){
   }
   draw();
 }
-async function center(){
-  const d=sheet(overlay?"Hub":"Control Center","PlayBound");
+// Friend View owns the navigation and scroll area. Share the controls and
+// their lifetime checks with the desktop dialog without stacking a second window.
+let inlineCenter;
+export function mountControlCenter(host, back) {
+  const section=element("section",null,"xp pb-inline-center");
+  section.setAttribute("aria-label","Control Center");
+  section.open=true;
+  section.close=back;
+  inlineCenter=section;
+  host.replaceChildren(section);
+  host.scrollTop=0;
+  void fillCenter(section).catch(()=>{
+    if(section.open)section.append(element("p","Couldn’t load Control Center. Reopen this tab to try again.","xp-note"));
+  });
+  return ()=>{
+    section.open=false;
+    clearInterval(section.poll);
+    if(inlineCenter===section)inlineCenter=null;
+    section.remove();
+  };
+}
+function center(){
+  if(overlay) {
+    if(inlineCenter)inlineCenter.close();
+    else document.querySelector('[data-tab="center"]')?.click();
+    return;
+  }
+  return fillCenter(sheet("Control Center","PlayBound"));
+}
+async function fillCenter(d){
+  const tools=element("div",null,"pb-center-tools");
+  tools.append(button("Settings",async()=>{
+    d.close();
+    if(overlay)await pb.showMainWindow({navigate:{view:"settings"}});
+    else await (await import("./shared.js")).api.navigateTo("settings");
+  }));
+  d.append(tools);
   const data=await pb.experience("status");
   if(!d.open)return;
   const p=data.prefs;
@@ -396,11 +438,6 @@ async function center(){
   const controllers=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);
   d.append(row("Controllers",controllers.map(c=>c.id).join(", ")||"Press a controller button to connect."));
 
-  d.append(row("Launcher settings","Launch, updates, controls and shortcuts.",button("Settings",async()=>{
-    d.close();
-    if(overlay)await pb.showMainWindow({navigate:{view:"settings"}});
-    else await (await import("./shared.js")).api.navigateTo("settings");
-  })));
   d.append(element("h3","Achievements"));retroPanel(d);
   const recent=Object.entries(data.history).sort((a,b)=>b[1].last-a[1].last).slice(0,5);
   if(recent.length){
@@ -413,7 +450,7 @@ async function center(){
       if(game)d.append(row(game.title,edition+" · "+duration(h.ms),button("Profile",()=>profile(game,{slug:edition}))));
     }
   }
-  if(d.open)organizeCenter(d);
+  if(d.open)organizeCenter(d,tools);
 }
 async function partyStatus(el,data){
   const {partyStore}=await import("./partyStore.js");
@@ -560,6 +597,7 @@ function poll(){
   if(k==="center")return panel?panel.close():void center();
   if(k==="back"){
     if(panel)return panel.close();
+    if(inlineCenter)return inlineCenter.close();
     if(overlay)return void pb.hideOverlay();
     const back=document.querySelector(".view.active .pb-current .pb-hubbar button");if(back)return back.click();
     if(document.querySelector("dialog[open]"))return document.querySelector("dialog[open]").dispatchEvent(new window.KeyboardEvent("keydown",{key:"Escape",bubbles:true}));

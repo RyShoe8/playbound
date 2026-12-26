@@ -86,10 +86,17 @@ test('Friend Size switches on drag, opens friends, and restores a full launcher'
     await page.locator('#friend-size-toggle').click();
     const companion = await companionOpened;
     await expect(companion.locator('[data-tab="friends"]')).toHaveClass(/active/);
-    await companion.getByRole('button', { name: 'Hub', exact: true }).click();
-    const hub = companion.getByRole('dialog');
+    const tab = companion.getByRole('button', { name: 'Control Center', exact: true });
+    await tab.click();
+    const hub = companion.getByRole('region', {name:'Control Center'});
+    await expect(tab).toHaveAttribute('aria-current','page');
+    await expect(companion.getByRole('dialog')).toHaveCount(0);
+    await expect(hub.getByRole('button',{name:'Pause',exact:true})).toBeVisible();
     const sections = hub.getByRole('group', { name: 'Visible sections' });
-    // Preferences now live in Settings, reached from the Device section.
+    await expect(sections).toBeHidden();
+    await expect(hub.getByRole('button',{name:'Customize'})).toBeVisible();
+    await companion.screenshot(picture(testInfo.outputPath('friend-control-center.png')));
+    await hub.getByRole('button',{name:'Customize'}).click();
     await expect(hub.getByRole('button', {name:'Settings', exact:true})).toBeVisible();
     await expect(sections.getByRole('button', {name:'Preferences', exact:true})).toHaveCount(0);
     for (const name of ['Playing now', 'Downloads', 'Device', 'Achievements']) {
@@ -110,8 +117,16 @@ test('Friend Size switches on drag, opens friends, and restores a full launcher'
     await downloads.click();
     await expect(downloads).toHaveAttribute('aria-pressed', 'false');
     await downloads.click();
-    await hub.getByRole('button', { name: /Close/ }).click();
+    await hub.getByRole('button',{name:'Done'}).click();
+    await expect(sections).toBeHidden();
+    await companion.keyboard.press("F9");
+    await expect(companion.locator('[data-tab="friends"]')).toHaveAttribute('aria-current','page');
+    await expect(hub).toHaveCount(0);
+    await companion.keyboard.press("F9");
+    await expect(hub).toBeVisible();
+    await expect(companion.getByRole('dialog')).toHaveCount(0);
     await companion.locator('[data-tab="game"]').click();
+    await expect(hub).toHaveCount(0);
     await expect(companion.locator('[data-tab="game"]')).toHaveClass(/active/);
     const gamePicker = companion.locator('.premium-select[data-for="game-pick"]');
     const panel = companion.locator('.overlay');

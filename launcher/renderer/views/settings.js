@@ -91,12 +91,12 @@ function mountHub(container, requested) {
   const description = container.querySelector(".view-sub");
   const menu = document.createElement("nav");
   menu.className="pb-hub-tabs";
-  menu.setAttribute("aria-label","Hub sections");
+  menu.setAttribute("aria-label","Settings sections");
   const live=document.createElement("button");
   live.type="button";
   live.className="btn-secondary pb-live-controls";
   live.dataset.controlCenter="";
-  live.innerHTML=navIconSvg("settings")+"Live controls <kbd>F9</kbd>";
+  live.innerHTML=navIconSvg("settings")+"Control Center <kbd>F9</kbd>";
   live.title="Playing now, downloads and quick changes";
   const picture=pictureButton();
   heading.before(picture);
@@ -238,7 +238,7 @@ async function renderSettingsView(requested) {
 
   container.innerHTML = `
     <h1 class="view-title">Settings</h1>
-    <p class="view-sub">Set your launch, controller and update preferences. Press F9 for live controls.</p>
+    <p class="view-sub">Set your launch, controller and update preferences. Press F9 for Control Center.</p>
     <div class="settings-group" data-preference="play" id="set-gameplay"><h2 class="settings-label">Gameplay &amp; launch</h2></div>
 
     <div class="settings-group" data-preference="account">

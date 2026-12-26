@@ -48,7 +48,7 @@ test('This PC lists bundled software and Help connects Discord', async ({}, test
     await page.screenshot(picture(testInfo.outputPath('this-pc-narrow.png')));
 
     await page.setViewportSize({ width: 1280, height: 800 });
-    await settings.getByRole('navigation', { name: 'Hub sections' }).getByText('Help').click();
+    await settings.getByRole('navigation', { name: 'Settings sections' }).getByText('Help').click();
     await expect(settings.getByText('Open Source Components')).toHaveCount(0);
     await expect(settings.getByText('Not connected yet.')).toBeVisible();
     await expect(settings.getByRole('button', { name: 'Connect Discord' })).toBeEnabled();

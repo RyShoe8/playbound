@@ -17487,8 +17487,15 @@ function showOverlay(tab) {
   const notify = () => win.webContents.send("overlay-opened", tab);
   if (win.webContents.isLoading()) win.webContents.once("did-finish-load", notify);
   else notify();
-  win.showInactive();
-  win.focus();
+  // In Friend View this window replaces the launcher. Restore it as the
+  // active window even if Windows minimized it during a size transition.
+  if (tab === "friends") {
+    if (win.isMinimized()) win.restore();
+    win.show();
+  } else {
+    win.showInactive();
+    win.focus();
+  }
   return { ok: true, visible: true };
 }
 

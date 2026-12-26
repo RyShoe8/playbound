@@ -10,11 +10,16 @@ test("Control Center, startup preferences and TV library",async()=>{
     app=await _electron.launch({args:[path.join(__dirname,"entry.js")],env});
     const page=await app.firstWindow();
     await expect(page.locator("#site-account-name")).toHaveText("Smoke User");
+    // The account label can render before the keyboard module registers F9.
+    await page.waitForLoadState("domcontentloaded");
     await page.keyboard.press("F9");
     const panel=page.locator("dialog.xp");
     await expect(panel.getByRole("heading",{name:"Control Center"})).toBeVisible();
     // Wait until the dialog has grouped and positioned the controls.
+    await expect(panel.getByRole("group",{name:"Visible sections"})).toBeHidden();
+    await panel.getByRole("button",{name:"Customize"}).click();
     await expect(panel.getByRole("group",{name:"Visible sections"})).toBeVisible();
+    await panel.getByRole("button",{name:"Done",exact:true}).click();
     await panel.getByRole("button",{name:"Pause",exact:true}).click();
     await panel.getByRole("button",{name:"Resume",exact:true}).click();
     const speed = panel.getByRole("button",{name:"Unlimited"});
@@ -31,7 +36,7 @@ test("Control Center, startup preferences and TV library",async()=>{
     await expect(field).toHaveValue(process.platform === "darwin" ? "Ctrl + ⇧ + K" : "Ctrl + Shift + K");
     await field.press("Escape");
     await expect(field).toHaveValue(/^(Ctrl|⌘) \+ P$/);
-    const hub=prefs.getByRole("navigation",{name:"Hub sections"});
+    const hub=prefs.getByRole("navigation",{name:"Settings sections"});
     const grouped=await hub.count()>0;
     if(grouped) {
       await hub.getByText("Account & alerts").click();
