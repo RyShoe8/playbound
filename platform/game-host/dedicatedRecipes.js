@@ -240,7 +240,10 @@ export function createDedicatedRecipes(deps) {
           // startRoom checks for a binary before prepareSpawn builds the room, then
           // resolves again; the shared engine stands in until the wrapper exists.
           ? firstExisting([path.join(serverDir("sof-servers", ctx), "runtime", "run-server.sh"), path.join(GAMES_ROOT, "soldier-of-fortune-platinum-edition", "win107f", "SoF.exe")])
-          : firstExisting([path.join(serverDir("openmerc-servers", ctx), "runtime", "openMerc-ded")]),
+          : ctx.editionSlug === "openmerc" ? firstExisting([
+              path.join(serverDir("openmerc-servers", ctx), "runtime", "openMerc-ded"),
+              path.join(GAMES_ROOT, "soldier-of-fortune-platinum-edition", "openMerc-ded"),
+            ]) : null,
       cwd: (_port, ctx) => path.join(serverDir(isSofBase(ctx) ? "sof-servers" : "openmerc-servers", ctx), "runtime"),
       spawnEnv: (port, ctx) => isSofBase(ctx)
         ? { HOME: serverDir("sof-servers", ctx), WINEPREFIX: path.join(serverDir("sof-servers", ctx), "wineprefix"), WINEDEBUG: "-all" }
@@ -262,6 +265,9 @@ export function createDedicatedRecipes(deps) {
           if (!fs.existsSync(to) && fs.existsSync(from)) fs.cpSync(from, to, { recursive: true, force: false });
         }
         // The engine writes to <exe dir>/openmerc/user. Keep that per server.
+        if (!fs.lstatSync(path.join(runtime, "openMerc-ded")).isFile()) {
+          throw new Error("openMERC requires a private executable in the room directory");
+        }
         fs.mkdirSync(path.join(runtime, "openmerc", "user"), { recursive: true, mode: 0o700 });
         const data = path.join(runtime, "base");
         if (!fs.existsSync(data)) fs.symlinkSync(path.join(source, "base"), data, "dir");
