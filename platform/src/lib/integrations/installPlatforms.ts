@@ -51,6 +51,7 @@ export type InstallCheckGame = {
 };
 
 export type InstallCheckEdition = {
+  visibility?: string;
   slug?: string;
   name: string;
   isDefault?: boolean;
@@ -228,7 +229,8 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
 
     if (browserOnly) return { platform, status: "live", detail: "Browser play; no desktop installation required", source: "browserPlayable / launchMethods" };
     if (platform === "windows" && game.slug === "hindstrike-homebrew-retroarch" &&
-        game.launcherInstall?.enabled !== false && (!game.launcherInstall || game.launcherInstall.kind === "external")) {
+        game.launcherInstall?.enabled !== false && !game.launcherInstall?.url && !game.launcherInstall?.steamAppId &&
+        (!game.launcherInstall || game.launcherInstall.kind === "external")) {
       // arcadeContent.locateFilter accepts the player's cartridge. This
       // configures detection only and must not count as a one-click download.
       return { platform, status: "live", locateOnly: true, source: "arcadeContent.locateFilter",
@@ -255,9 +257,12 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
       : desktopRecipeVerdict(effectiveRecipe, platform);
     if (fromGame) candidates.push({ ...fromGame, source: game.launcherInstall ? "launcherInstall" : "website install fallback" });
     for (const edition of editionsFor(platform)) {
+      if (edition.visibility === "hidden") continue;
       // installGameInner handles this exact edition before resolving any
       // standalone download. It needs only the runtime and the libretro core.
-      if (game.slug === "mrboom" && edition.slug === "retroarch" && !edition.virtual && edition.status === "active") {
+      if (game.slug === "mrboom" && edition.slug === "retroarch" && !edition.virtual && edition.status === "active" &&
+          (!edition.visibility || edition.visibility === "public") &&
+          edition.installConfig?.playbound_installer?.enabled !== false) {
         candidates.push({
           status: "live",
           detail: "RetroArch edition with the Mr. Boom core (x86-64). No game file required.",

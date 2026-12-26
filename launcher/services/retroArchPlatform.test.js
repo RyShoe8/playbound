@@ -101,15 +101,16 @@ test("the executable is looked for where each platform's package puts it", () =>
   assert.ok(!linux.some((c) => c.endsWith(".exe")), "Linux must not look for a .exe");
 });
 
-test("finds the packaged Linux AppImage and preserves its portable player files", async t => {
+for (const layout of ["RetroArch-Linux-x86_64", ""]) test("preserves the portable Linux home in " + (layout || "flat layout"), async t => {
   const userDataPath = fs.mkdtempSync(path.join(os.tmpdir(), "pb-mrboom-"));
   t.after(() => fs.rmSync(userDataPath, {recursive:true,force:true}));
   const ra = createManagedRetroArch({userDataPath});
-  const dir = path.join(ra.root(), "current", "RetroArch-Linux-x86_64");
+  const dir = path.join(ra.root(), "current", layout);
   const app = path.join(dir, "RetroArch-Linux-x86_64.AppImage");
   const home = path.join(app + ".home", ".config", "retroarch");
   fs.mkdirSync(path.join(home, "saves"), {recursive:true});
   fs.writeFileSync(app, "");
+  fs.writeFileSync(path.join(app + ".home", "custom.srm"), "custom");
   fs.writeFileSync(path.join(home, "saves", "game.srm"), "data");
   fs.writeFileSync(path.join(home, "retroarch.cfg"), "settings");
   assert.equal(runtimeBinary(ra.root(),"linux"), app);
@@ -117,6 +118,7 @@ test("finds the packaged Linux AppImage and preserves its portable player files"
   assert.equal(coreBinary(ra.root(),"mrboom","darwin"), path.join(ra.root(),"current","cores","mrboom_libretro.dylib"));
   await ra.uninstall();
   assert.equal(fs.existsSync(app),false);
+  assert.equal(fs.readFileSync(path.join(app + ".home", "custom.srm"), "utf8"), "custom");
   assert.equal(fs.readFileSync(path.join(home, "saves", "game.srm"), "utf8"),"data");
   assert.equal(fs.readFileSync(path.join(home, "retroarch.cfg"), "utf8"),"settings");
 });

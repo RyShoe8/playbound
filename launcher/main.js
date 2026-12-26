@@ -6187,6 +6187,12 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
     else assertEditionBase(editionMeta, slug);
   }
 
+  // An implicit default can resolve to the managed core after the initial
+  // edition check. Never apply the edition's legacy Windows overlay here.
+  if (slug === "mrboom" && editionMeta?.editionSlug === "retroarch") {
+    return installSharedMrBoom("retroarch");
+  }
+
   // An edition can go directly to a store without a PlayBound download.
   // Check that destination before opening the client or starting any watches.
   async function handoffEdition(url) {
@@ -6327,6 +6333,9 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
     return {status:"installer-opened", editionSlug:route.editionSlug};
   }
   if (entry.kind === "external") {
+    const cartridge = (!editionMeta || editionMeta.virtual) &&
+      require("./services/arcadeContent").cartridgeInstallFilter(entry);
+    if (cartridge) return pickArcadeFile(slug, entry, cartridge, true);
     sendProgress({ phase: "external-handoff", slug, title: entry.title || slug,
       message: `Opening the store for ${entry.title || slug}… PlayBound will watch for the completed install.` });
     await openExternalInstallHandoff(selectDownloadUrl(entry), slug);
@@ -8118,6 +8127,24 @@ async function findInStoreInventory(entry, { uninstallRows } = {}) {
   return null;
 }
 
+async function pickArcadeFile(slug, entry, filter, cartridgeOnly) {
+  if (cartridgeOnly) stopExeScan(slug);
+  const result = await dialog.showOpenDialog(win, {
+    title: `Locate ${entry.title} - ${filter.name}`,
+    filters: cartridgeOnly ? [filter] : [{ name: "Game files", extensions: [...filter.extensions, "exe"] }, filter],
+    properties: ["openFile"],
+  });
+  const file = result.filePaths[0];
+  if (result.canceled || !file) return { status: "cancelled" };
+  if (!cartridgeOnly && /\.exe$/i.test(file)) return markInstalledFromExe(slug, entry, file, "located");
+  require("./services/arcadeContent").validateSelection(slug, file);
+  rememberLocatedRoot(file);
+  markInstalled(slug, { version: "located", exe: file, dir: path.dirname(file), importedExisting: true,
+    editionSlug: DEFAULT_EDITION_SLUG });
+  void syncAllInstalledGames({ force: true });
+  return { status: "installed", exe: file, version: "located", editionSlug: DEFAULT_EDITION_SLUG };
+}
+
 /**
  * Add to Library on this PC: scan for the game, then ask for its folder.
  *
@@ -8176,22 +8203,7 @@ async function locateGameExecutable(slug, opts = {}) {
   // otherwise choose an unrelated utility in the same directory.
   const arcade = require("./services/arcadeContent");
   const filter = process.platform === "win32" && arcade.locateFilter(slug);
-  if (filter) {
-    const result = await dialog.showOpenDialog(win, {
-      title: `Locate ${entry.title} - ${filter.name}`,
-      filters: [{ name: "Game files", extensions: [...filter.extensions, "exe"] }, filter],
-      properties: ["openFile"],
-    });
-    const file = result.filePaths[0];
-    if (result.canceled || !file) return { status: "cancelled" };
-    if (/\.exe$/i.test(file)) return markInstalledFromExe(slug, entry, file, "located");
-    arcade.validateSelection(slug, file);
-    rememberLocatedRoot(file);
-    markInstalled(slug, { version: "located", exe: file, dir: path.dirname(file), importedExisting: true,
-      editionSlug: DEFAULT_EDITION_SLUG });
-    void syncAllInstalledGames({ force: true });
-    return { status: "installed", exe: file, version: "located", editionSlug: DEFAULT_EDITION_SLUG };
-  }
+  if (filter) return pickArcadeFile(slug, entry, filter, false);
 
   const folder = await dialog.showOpenDialog(win, {
     title: `Select the ${entry.title} game folder`,

@@ -189,23 +189,22 @@ async function healFromWebsite(website: string): Promise<ProbeResult | null> {
   }
 }
 
-const RETIRED_MRBOOM_HOST = /mrboom\.mumble\.info/i;
-const MRBOOM_RETROARCH_URL =
-  "https://buildbot.libretro.com/stable/1.19.1/windows/x86_64/RetroArch.7z";
+const RETIRED_MRBOOM_HOST = /^https?:\/\/mrboom\.mumble\.info(?:\/|$)/i;
+const MRBOOM_ZIP = "https://github.com/Javanaise/mrboom-libretro/releases/download/5.2/MrBoom-win64-5.2.zip";
 
 async function healRetiredMrBoomHost(): Promise<ProbeResult | null> {
-  const reach = await probeDirectUrl(MRBOOM_RETROARCH_URL, "1.19.1");
-  if (reach.status === "broken") return null;
+  const reach = await probeDirectUrl(MRBOOM_ZIP, "5.2");
+  if (reach.status !== "ok") return null;
   return {
     status: "updated",
-    detectedVersion: "1.19.1",
-    note: "auto-healed: standalone host retired (HTTP 421); switched to RetroArch buildbot",
+    detectedVersion: "5.2",
+    note: "Replaced the retired standalone host with the developer's Windows ZIP.",
     patch: {
-      kind: "direct-7z",
-      url: MRBOOM_RETROARCH_URL,
-      fileName: "RetroArch.7z",
-      versionLabel: "1.19.1",
-      directUrl: MRBOOM_RETROARCH_URL,
+      kind: "direct-zip",
+      url: MRBOOM_ZIP,
+      fileName: "MrBoom-win64-5.2.zip",
+      versionLabel: "5.2",
+      directUrl: MRBOOM_ZIP,
     },
   };
 }
@@ -223,8 +222,8 @@ async function healBrokenGameInstall(opts: {
   if (!kind || kind === "external") return null;
 
   if (opts.url && RETIRED_MRBOOM_HOST.test(opts.url)) {
-    const fromRetired = await healRetiredMrBoomHost();
-    if (fromRetired) return fromRetired;
+    // Later releases contain source archives only. Never substitute those for the Windows build.
+    return healRetiredMrBoomHost();
   }
 
   const preferZip = kind.includes("zip") || kind === "github-jar";

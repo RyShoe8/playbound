@@ -50,13 +50,48 @@ function launcher(response = 2) {
     resolveDownload: () => assert.fail("Game download started before Steam setup"),
     reportInstallFailed: (_slug, _edition, error) => { throw error; },
   });
-  for (const name of ["installGame", "installGameInner", "catalogEntryFromEdition", "steamLibraryRoots", "ensureSteamPrerequisites", "fixesForEntry", "openExternalInstallHandoff"]) {
+  for (const name of ["installGame", "installGameInner", "pickArcadeFile", "catalogEntryFromEdition", "steamLibraryRoots", "ensureSteamPrerequisites", "fixesForEntry", "openExternalInstallHandoff"]) {
     const start = source.search(new RegExp("^(?:async )?function " + name + "\\(", "m"));
     assert.ok(start >= 0, name);
     vm.runInContext(source.slice(start, source.indexOf("\n}", start) + 2), context);
   }
   return { context, prompts, opened, phases };
 }
+
+test("Hind Strike install selects only an owned cartridge and cancellation leaves the library unchanged", async () => {
+  const {context, opened} = launcher();
+  const entry = {slug:"hindstrike-homebrew-retroarch", title:"Hind Strike", kind:"external"};
+  const installed = [];
+  const file = "D:\\Games\\Hind Strike.sfc";
+  let selected = [];
+  Object.assign(context, {
+    catalogEntry: () => entry,
+    resolveEditionForInstall: async () => null,
+    ensureCatalogEntry: async () => entry,
+    stopExeScan() {}, rememberLocatedRoot() {}, syncAllInstalledGames() {},
+    markInstalled: (slug, row) => installed.push([slug, row.exe]),
+    dialog: { showOpenDialog: async (_win, options) => {
+      assert.equal(options.filters.length, 1);
+      assert.deepEqual(options.filters[0].extensions, ["sfc", "smc"]);
+      return {canceled: !selected.length, filePaths:selected};
+    }},
+  });
+  assert.equal((await context.installGame(entry.slug)).status, "cancelled");
+  assert.deepEqual(installed, []);
+  selected = [file];
+  assert.equal((await context.installGame(entry.slug)).status, "installed");
+  assert.deepEqual(installed, [[entry.slug, file]]);
+  assert.deepEqual(opened, []);
+});
+
+test("Mr. Boom selects the managed core when RetroArch resolves as the default edition", async () => {
+  const {context, opened} = launcher();
+  context.catalogEntry = () => games.find(row => row.slug === "mrboom");
+  context.resolveEditionForInstall = async () => ({gameSlug:"mrboom", editionSlug:"retroarch", isDefault:true});
+  context.installSharedMrBoom = editionSlug => ({status:"installed", editionSlug});
+  assert.equal((await context.installGame("mrboom")).editionSlug, "retroarch");
+  assert.deepEqual(opened, []);
+});
 
 test("legacy install requests open a web game without a queue, store or executable watch", async () => {
   const {context, opened, phases, prompts} = launcher();

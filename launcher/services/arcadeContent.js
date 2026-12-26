@@ -28,6 +28,15 @@ function locateFilter(slug) {
   return null;
 }
 
+// Only a catalog route with no store, download or alternate edition can
+// start a local cartridge picker. Arcade ZIPs remain explicit Locate actions.
+function cartridgeInstallFilter(entry, platform = process.platform) {
+  if (platform !== "win32" || entry?.kind !== "external" || entry.enabled === false ||
+      entry.url || entry.urlWinArm64 || entry.steamAppId || entry.browserPlayable) return null;
+  const filter = locateFilter(entry.slug);
+  return filter?.extensions.includes("sfc") ? filter : null;
+}
+
 function hindStrikeFile(file) {
   return typeof file === "string" && /^hind[ _-]?strike(?:[ _-]+[(\[][a-z0-9 _-]+[)\]])*\.(?:sfc|smc)$/i.test(path.win32.basename(file));
 }
@@ -66,4 +75,4 @@ function arcadeSaveRule(slug, ctx) {
   };
 }
 
-module.exports = { drivers, archiveDriver, hindStrikeFile, locateFilter, validateSelection, arcadeSaveRule };
+module.exports = { drivers, archiveDriver, hindStrikeFile, locateFilter, cartridgeInstallFilter, validateSelection, arcadeSaveRule };

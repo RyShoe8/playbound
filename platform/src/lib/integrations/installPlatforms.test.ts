@@ -14,6 +14,7 @@ describe("checkInstallPlatforms", () => {
     const [win, linux] = checkInstallPlatforms(game);
     expect(win).toMatchObject({status:"live",locateOnly:true,detail:expect.stringContaining("Snes9x")});
     expect(linux.status).not.toBe("live");
+    expect(checkInstallPlatforms({...game,launcherInstall:{...game.launcherInstall,url:"https://example.org/store"}})[0].locateOnly).not.toBe(true);
     expect(checkInstallPlatforms({...game,launcherInstall:{enabled:false,kind:"external"}})[0].status).not.toBe("live");
   });
 
@@ -30,7 +31,8 @@ describe("checkInstallPlatforms", () => {
     const routes = checkInstallPlatforms(game,[ed]);
     expect(routes.map(r => r.status)).toEqual(["live","live","live"]);
     expect(routes.every(r => r.source === "ManagedRetroArch")).toBe(true);
-    for (const other of [{...ed,slug:"official"},{...ed,status:"archived"},{...ed,virtual:true}]) {
+    for (const other of [{...ed,slug:"official"},{...ed,status:"archived"},{...ed,virtual:true},
+      {...ed,visibility:"hidden"},{...ed,installConfig:{playbound_installer:{enabled:false}}}]) {
       expect(checkInstallPlatforms(game,[other]).some(r=>r.status==="live")).toBe(false);
     }
     expect(checkInstallPlatforms({...game,slug:"other"},[ed]).some(r=>r.status==="live")).toBe(false);

@@ -188,9 +188,8 @@ export const launcherInstallBySlug: Record<string, LauncherInstall> = {
   },
   "hindstrike-homebrew-retroarch": {
     enabled: true,
-    kind: "direct-zip",
-    exeHint: "hindstrike|hind_strike|hind",
-    note: "Portable Hind Strike release with controller and local co-op support.",
+    kind: "external",
+    note: "Choose your own Hind Strike .sfc or .smc on Windows. PlayBound sets up RetroArch and Snes9x.",
   },
   "c-dogs-sdl": {
     enabled: true,

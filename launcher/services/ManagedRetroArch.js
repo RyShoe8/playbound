@@ -106,6 +106,7 @@ function runtimeBinaryCandidates(current, platform = process.platform) {
       path.join(current, "RetroArch"),
       path.join(current, "retroarch"),
       path.join(current, "RetroArch-Linux-x86_64", "RetroArch-Linux-x86_64.AppImage"),
+      path.join(current, "RetroArch-Linux-x86_64.AppImage"),
     ];
   }
   return [
@@ -141,7 +142,9 @@ async function removeProgramFiles(dir, prefix) {
   for (const entry of await fsp.readdir(dir, { withFileTypes: true })) {
     const relative = `${prefix}${entry.name}`;
     const full = path.join(dir, entry.name);
-    if (PLAYER_DATA_RE.test(relative)) {
+    // The portable Linux home may contain custom saves outside the default paths.
+    if (PLAYER_DATA_RE.test(relative) ||
+        /^(?:RetroArch-Linux-x86_64\/)?RetroArch-Linux-x86_64\.AppImage\.home$/.test(relative)) {
       empty = false;
     } else if (entry.isDirectory()) {
       if (await removeProgramFiles(full, `${relative}/`)) await fsp.rmdir(full);
@@ -168,12 +171,12 @@ function createManagedRetroArch({ userDataPath, downloadTo, extractArchive, onPr
 
   /** @param {{ force?: boolean, confirmed?: boolean }} [opts] */
   async function ensureRuntime(opts = {}) {
+    if (runtimeJob) return runtimeJob;
     let binary = runtimeBinary(root);
     if (!opts.force && fs.existsSync(binary)) {
       await prepareBinary(binary);
       return { ok: true, binary, shared: true, alreadyPresent: true };
     }
-    if (runtimeJob) return runtimeJob;
     runtimeJob = (async () => {
       /*
        * Named from the URL, not fixed to .7z: extractArchive dispatches on the
