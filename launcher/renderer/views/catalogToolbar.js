@@ -2,7 +2,8 @@ import { uiIcon } from "../uiIcons.js";
 import { escapeHtml, state } from "../shared.js";
 import { priceVisibleIn } from "../discovery.js";
 
-const titles = { games: "Games", editions: "Editions", mods: "Mods" };
+import { attachPerformanceFilter, controls } from "../catalogControls.js";
+const titles = controls.catalogTitles;
 const fields = {
   games: ["genres", "features", "tags", "price"],
   editions: ["base", "genres", "features", "tags", "price"],
@@ -203,6 +204,7 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
     content.scrollTop = 0;
     apply();
   }
+  const performanceFilter = mods ? null : attachPerformanceFilter(find(".catalog-bar"), mode, change);
   search.value = filters.query;
   search.oninput = () => {
     filters.query = search.value;
@@ -236,6 +238,7 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
     if (button.dataset.remove) selected[button.dataset.remove].delete(button.dataset.value);
     else {
       for (const group of Object.values(selected)) group.clear();
+      performanceFilter?.clear();
       filters.multiplayer = filters.active = false;
       filters.query = search.value = "";
     }
@@ -265,7 +268,7 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
   layout();
 
   function sync() {
-    find(".catalog-total").textContent = resultCount.toLocaleString();
+    find(".catalog-total").textContent = controls.formatCount(resultCount);
     const items = [];
     for (const key of keys) {
       const button = triggers[key];
@@ -282,7 +285,7 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
     for (const button of header.querySelectorAll("[data-quick]")) {
       button.setAttribute("aria-pressed", filters[button.dataset.quick]);
     }
-    if (items.length || filters.active || filters.multiplayer || filters.query) {
+    if (items.length || performanceFilter?.active || filters.active || filters.multiplayer || filters.query) {
       items.push('<button data-reset>Clear all</button>');
     }
     chips.innerHTML = items.join("");
@@ -309,6 +312,7 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
       const baseTitle = row => baseTitles.get(row.baseGameSlug || row.parentGameSlug) || "";
       const players = row => activity?.get(row.slug) || 0;
       rows = catalog.filter(row => {
+        if (performanceFilter && !performanceFilter.matches(row)) return false;
         if (filters.active && !players(row)) return false;
         if (filters.multiplayer && !(row.isMultiplayer ?? row.multiplayer)) return false;
         return !q || [row.title, row.slug, row.blurb, row.tagline, baseTitle(row), row.baseGameSlug,
@@ -320,7 +324,7 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
           filters.sort === "base" ? baseTitle(a).localeCompare(baseTitle(b)) : 0;
         return order || (filters.sort === "reverse" ? -1 : 1) * String(a.title).localeCompare(String(b.title));
       });
-      resultCount = results.length;
+      resultCount = controls.catalogCount(results);
       sync();
       return results;
     },

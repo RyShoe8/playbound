@@ -31,6 +31,16 @@ test("catalog controls keep counts, filter state and existing cards in sync", as
     await nav("games");
     await count(255);
     await expect(view.locator(".pb-browse-links")).toHaveCount(0);
+    const performance = view.locator(".catalog-performance select");
+    const rating = value => performance.selectOption(value, { force: true });
+    await rating("Absolute Overkill");
+    await count(1);
+    await rating("recommended");
+    await count(2);
+    await rating("Make Some Room");
+    await count(1);
+    await view.locator("[data-reset]").click();
+    await count(255);
     await open("genres");
     await view.locator(".catalog-find").fill("Strat");
     await choose("Strategy");
@@ -53,6 +63,12 @@ test("catalog controls keep counts, filter state and existing cards in sync", as
     expect(await view.locator(".game-card").first().evaluate(el => el === window.originalCard)).toBe(true);
 
     await nav("editions");
+    await count(1);
+    await rating("Might Chug");
+    await count(1);
+    await rating("Absolute Overkill");
+    await count(0);
+    await rating("");
     await count(1);
     await open("base");
     await choose("smoke-fixture");

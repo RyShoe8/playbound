@@ -1,8 +1,7 @@
 import { forComputer, checkDisplay } from "@/lib/hardware/display";
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
-import { findHardwareProfileForUser } from "@/lib/models/UserHardwareProfile";
-import HardwareGpu from "@/lib/models/HardwareGpu";
+import { hardwareForRatings } from "@/lib/hardware/hardwareForRatings";
 import { getFriendsUserId } from "@/lib/friendsAuth";
 import { getGame } from "@/lib/catalog";
 import { listPublicEditionsForGame, getEditionById, getEditionBySlug } from "@/lib/editions";
@@ -12,7 +11,6 @@ import {
   evaluateCompatibility,
   type HardwareRequirementsBlock,
   type ModHardwareRequirements,
-  type UserHardwareForCompat,
 } from "@/lib/hardware";
 import { parseFreeTextRequirementsBlock } from "@/lib/hardware/parseFreeTextRequirements";
 import { trackServerEvent } from "@/lib/telemetry/server/trackServerEvent";
@@ -103,35 +101,8 @@ export async function GET(req: Request) {
     (game.hardwareRequirements as HardwareRequirementsBlock | null | undefined) ||
     parseFreeTextRequirementsBlock(game.systemRequirements);
 
-  let userCompat: UserHardwareForCompat | null = null;
-  let hasProfile = false;
-  if (userId) {
-    const profile = await findHardwareProfileForUser(userId, deviceId);
-    if (profile) {
-      hasProfile = true;
-      const idx = profile.primaryGpuIndex;
-      const primary =
-        idx != null && Array.isArray(profile.gpus) ? profile.gpus[idx] : profile.gpus?.[0];
-      userCompat = {
-        osFamily: profile.os?.family,
-        arch: profile.os?.arch,
-        cpuDisplay: profile.cpu?.displayName || profile.cpu?.rawName,
-        cpuTier: (profile.cpu?.tier as UserHardwareForCompat["cpuTier"]) || "unknown",
-        gpuDisplay: primary?.displayName || primary?.rawName || null,
-        gpuTier: "unknown",
-        vramMB: primary?.vramMB ?? null,
-        ramMB: profile.memory?.totalMB ?? null,
-        // Other drives cannot contribute space to a single installation.
-        storageMB: profile.storage?.installDrive?.freeMB ?? null,
-      };
-      if (primary?.hardwareGpuId) {
-        const gpuDoc = await HardwareGpu.findById(primary.hardwareGpuId).lean();
-        if (gpuDoc?.tier) {
-          userCompat.gpuTier = gpuDoc.tier as UserHardwareForCompat["gpuTier"];
-        }
-      }
-    }
-  }
+  const userCompat = userId ? await hardwareForRatings(userId, deviceId) : null;
+  const hasProfile = !!userCompat;
 
   const requirements = effectiveHardwareRequirements(
     forComputer(gameHardwareBlock, game.systemRequirements, userCompat?.osFamily),

@@ -1,5 +1,7 @@
 "use client";
 import { useProgressiveList } from "@/hooks/useProgressiveList";
+import { CatalogHeading } from "./CatalogHeading";
+import { catalogCount } from "../../public/library-owned/catalogControls.mjs";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 
 import { useMemo, useState } from "react";
@@ -66,6 +68,7 @@ export function ModsFilters({
 
   return (
     <>
+      <CatalogHeading mode="mods" count={catalogCount(filtered)} />
       {/* ── Filter toolbar ──────────────────────────────────── */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 bg-card/60 p-2.5 backdrop-blur-sm sm:p-3">
         <div className="flex items-center gap-3">
@@ -84,11 +87,6 @@ export function ModsFilters({
           </PremiumSelect>
         </div>
 
-        {/* ── Count ────────────────────────────────────────────── */}
-        <p className="pr-1 text-xs font-bold text-muted-foreground tabular-nums">
-          {filtered.length} mod{filtered.length === 1 ? "" : "s"}
-          {mode === "compatible" ? " (compatible)" : ""}
-        </p>
       </div>
 
       {/* ── Grid ─────────────────────────────────────────────── */}

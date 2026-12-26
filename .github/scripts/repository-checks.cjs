@@ -5,6 +5,9 @@ const { appendFileSync } = require("node:fs");
 // Files consumed or checked outside their own component. Keep these paths
 // alongside the routing tests when introducing a new shared contract.
 const launcherInputs = [
+  "platform/src/components/DiscoverFilters.tsx", "platform/src/components/ModsFilters.tsx",
+  "platform/src/components/CatalogHeading.tsx", "platform/src/lib/hardware/runRating.ts",
+  "platform/src/app/api/hardware/catalog/",
   "platform/public/library-owned/", "platform/scripts/catalog-wave", "platform/scripts/upload-launcher",
   "platform/src/app/api/launcher/", "platform/src/app/achievements.css", "platform/src/app/game-media.css",
   "platform/src/app/soundtrack.css", "platform/src/components/icons/art", "platform/src/components/shell/navIcons",
@@ -14,6 +17,7 @@ const launcherInputs = [
   ...["gameplay", "jediOutcastMods", "reviewedSaves", "steamSaveDefaults"].map(name => "platform/src/lib/data/" + name),
 ];
 const platformInputs = [
+  "launcher/renderer/catalogControls.js", "launcher/renderer/views/catalogToolbar.js",
   "launcher/electron-builder.js",
   ...["launchFixes", "saveLocations", "gameControllerConfig", "connectArgs", "deepLinks", "inputEngine",
     "localServer", "modLaunchConfig", "readyGameControls", "selfHosted", "steamAccountSaves"]

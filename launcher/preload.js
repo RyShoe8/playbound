@@ -172,6 +172,7 @@ contextBridge.exposeInMainWorld("playbound", {
   /** Reads the hourly cache unless { force: true } — see main.js. */
   getHardwareProfile: (opts) => ipcRenderer.invoke("get-hardware-profile", opts || {}),
   syncHardwareProfile: () => ipcRenderer.invoke("sync-hardware-profile"),
+  getCatalogRatings: (mode) => ipcRenderer.invoke("get-catalog-ratings", mode),
   getHardwareCompatibility: (gameSlug, opts) =>
     ipcRenderer.invoke("get-hardware-compatibility", gameSlug, opts || {}),
   getGameControls: (slug) => ipcRenderer.invoke("get-game-controls", slug),

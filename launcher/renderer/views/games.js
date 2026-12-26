@@ -1,5 +1,6 @@
 import { uiIcon } from "../uiIcons.js";
 import { enabled } from "../preview.js";
+import { attachPerformanceFilter, controls } from "../catalogControls.js";
 import { createCatalogToolbar } from "./catalogToolbar.js";
 import { createGameCard } from "../cards.js";
 import {
@@ -28,6 +29,7 @@ let browseCatalog = [];
 let gridTimer;
 let displayedGames = [];
 let toolbar;
+let legacyPerformance;
 let snapshotRevision = 0;
 
 // Keep the first row interactive while building a large catalog. A filter
@@ -96,6 +98,7 @@ function ensureGamesShell() {
   }
   if (document.getElementById("games-grid")) return false;
   toolbar = null;
+  legacyPerformance = null;
   if (enabled("catalog")) {
     container.innerHTML = '<div id="games-grid" class="game-grid"></div>';
     toolbar = createCatalogToolbar(container, browseMode, () => paintGamesGrid(), PRICE_OPTIONS);
@@ -104,7 +107,7 @@ function ensureGamesShell() {
   container.innerHTML = `
     <div class="section-header" style="margin-top: 0">
       <div>
-        <h1 class="view-title" style="margin: 0">${browseMode === "editions" ? "Editions" : "Games"}</h1>
+        <div class="catalog-legacy-heading"><h1 class="view-title" style="margin: 0">${controls.catalogTitles[browseMode]}</h1><span class="catalog-total" id="games-count" role="status"></span></div>
         <p class="view-sub" style="margin: 5px 0 0">${browseMode === "editions" ? "Browse alternate builds, remasters, and community editions from across the catalog." : "Free to play, or worth every cent — deep discounts and deep mod support. Tested by PlayBound, with one memorable reason to play."}</p>
       </div>
     </div>
@@ -128,7 +131,6 @@ function ensureGamesShell() {
             <option value="players" ${state.gamesFilters.sort === "players" ? "selected" : ""}>Most Players</option>
           </select>
         </div>
-        <p class="games-filter-count" id="games-count"></p>
       </div>
       <div class="games-filter-row games-price-row ${state.discoveryMode !== "FREE" ? "is-visible" : ""}" id="games-price-row">
         <span class="games-filter-label">Price:</span>
@@ -152,6 +154,7 @@ function ensureGamesShell() {
 
 
   const apply = () => paintGamesGrid(browseCatalog);
+  legacyPerformance = attachPerformanceFilter(container.querySelector(".games-filter-row"), browseMode, apply);
   document.getElementById("games-sort").addEventListener("change", (e) => {
     state.gamesFilters.sort = e.target.value;
     apply();
@@ -346,6 +349,7 @@ function legacyResults(catalog) {
   syncPriceChips();
   const q = state.gamesFilters.query.trim().toLowerCase();
   let list = filterCatalogGames(catalog.slice());
+  if (legacyPerformance?.active) list = list.filter(legacyPerformance.matches);
   if (state.discoveryMode !== "FREE") {
     list = filterGamesByPrice(list, state.gamesFilters.price);
   }
@@ -406,7 +410,7 @@ function legacyResults(catalog) {
   }
 
   const count = document.getElementById("games-count");
-  if (count) count.textContent = `${list.length} ${browseMode === "editions" ? "edition" : "game"}${list.length === 1 ? "" : "s"}`;
+  if (count) count.textContent = controls.formatCount(controls.catalogCount(list));
   return list;
 }
 

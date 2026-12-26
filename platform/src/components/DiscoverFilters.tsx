@@ -10,11 +10,10 @@ import { PremiumSelect } from "@/components/ui/PremiumSelect";
 import { Checkbox } from "@/components/ui/Checkbox";
 import type { Genre } from "@/lib/data/types";
 import type { DiscoverListingGame } from "@/lib/discoverListing";
-import { forComputer } from "@/lib/hardware/display";
-import { evaluateCompatibility } from "@/lib/hardware/compatibility";
+import { CatalogHeading } from "./CatalogHeading";
+import { catalogCount, matchesPerformance, performanceLabel, performanceOptions, profileHint, ratingError } from "../../public/library-owned/catalogControls.mjs";
 import { useTelemetry } from "@/lib/telemetry";
 import { useCompatibilityFilter } from "@/hooks/useCompatibilityFilter";
-import { getMyHardwareProfile } from "@/lib/hardware/clientProfile";
 import { useDiscoveryMode } from "@/hooks/useDiscoveryMode";
 import { useAccessTiers } from "@/components/AccessTiersProvider";
 import { filterBySlugAccess } from "@/lib/access/discoveryMode";
@@ -50,18 +49,20 @@ const CANONICAL_FEATURES = new Set<string>(FEATURES);
 /* ── Types ─────────────────────────────────────────────────── */
 
 type SortOption = "name" | "players" | "popular";
-type HwFilter = "" | "great" | "playable";
+type Ratings = Record<string, string>;
 
 /* ── Main component ─────────────────────────────────────────── */
 
 export function DiscoverFilters({
   games,
   noun = "game",
+  intro,
   popular = [],
   newest = [],
 }: {
   games: DiscoverListingGame[];
   noun?: "game" | "edition";
+  intro?: React.ReactNode;
   /** Slugs, best first. Phones open on these instead of the alphabet. */
   popular?: string[];
   newest?: string[];
@@ -129,20 +130,14 @@ export function DiscoverFilters({
   const [multiplayerOnly, setMultiplayerOnly] = useState(false);
   /** Only games with someone in them right now, per the shared live snapshot. */
   const [hasPlayersOnly, setHasPlayersOnly] = useState(false);
-  const [hwFilter, setHwFilter] = useState<HwFilter>("");
-  // A synced desktop's hardware rating has no bearing on phone browsing.
-  const activeHwFilter = device.isMobile ? "" : hwFilter;
-  const [userHw, setUserHw] = useState<{
-    cpuTier?: string;
-    gpuTier?: string;
-    ramMB?: number | null;
-    vramMB?: number | null;
-    storageMB?: number | null;
-    osFamily?: string;
-    arch?: string;
-    cpuDisplay?: string | null;
-    gpuDisplay?: string | null;
-  } | null>(null);
+  const catalog = noun === "edition" ? "editions" : "games";
+  const [hwFilter, setHwFilter] = useState("");
+  const [ratingData, setRatingData] = useState<{ key: string; ratings: Ratings } | null>(null);
+  const [ratingMessage, setRatingMessage] = useState("");
+  const profileKey = catalog + ":" + (session?.user?.id || "");
+  const ratings = ratingData?.key === profileKey ? ratingData.ratings : null;
+  const activeHwFilter = device.isMobile || !ratings ? "" : hwFilter;
+  const needsRatings = !!hwFilter && !ratings && !device.isMobile;
   const skipFirstFilter = useRef(true);
 
   // Player counts can require a cold master-server fan-out. Let the catalog
@@ -168,27 +163,23 @@ export function DiscoverFilters({
   }, []);
 
   useEffect(() => {
-    void getMyHardwareProfile()
-      .then((data) => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const p = data?.profile as any;
-        if (!p) return;
-        const idx = p.primaryGpuIndex ?? 0;
-        const gpu = p.gpus?.[idx] || p.gpus?.[0];
-        setUserHw({
-          cpuTier: p.cpu?.tier,
-          gpuTier: gpu?.tier || "unknown",
-          ramMB: p.memory?.totalMB,
-          vramMB: gpu?.vramMB,
-          storageMB: p.storage?.installDrive?.freeMB,
-          osFamily: p.os?.family,
-          arch: p.os?.arch,
-          cpuDisplay: p.cpu?.displayName,
-          gpuDisplay: gpu?.displayName,
-        });
+    if (!needsRatings) return;
+    const controller = new AbortController();
+    fetch("/api/hardware/catalog?mode=" + catalog, { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw Error();
+        return response.json();
       })
-      .catch(() => {});
-  }, []);
+      .then(data => {
+        if (controller.signal.aborted) return;
+        if (data.hasProfile && data.ratings) setRatingData({ key: profileKey, ratings: data.ratings });
+        else { setHwFilter(""); setRatingMessage(profileHint); }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) { setHwFilter(""); setRatingMessage(ratingError); }
+      });
+    return () => controller.abort();
+  }, [catalog, profileKey, needsRatings]);
 
   const gamesBySlug = useMemo(() => new Map(games.map((g) => [g.slug, g])), [games]);
 
@@ -236,25 +227,8 @@ export function DiscoverFilters({
       list = list.filter((g) => (playingNowBySlug[g.slug] ?? 0) > 0);
     }
 
-    if (activeHwFilter && userHw) {
-      list = list.filter((g) => {
-        const r = evaluateCompatibility(
-          {
-            cpuTier: userHw.cpuTier as never,
-            gpuTier: userHw.gpuTier as never,
-            ramMB: userHw.ramMB ?? null,
-            vramMB: userHw.vramMB,
-            storageMB: userHw.storageMB,
-            osFamily: userHw.osFamily,
-            arch: userHw.arch,
-            cpuDisplay: userHw.cpuDisplay,
-            gpuDisplay: userHw.gpuDisplay,
-          },
-          forComputer(g.hardwareRequirements ?? null, g.platformRequirements, userHw.osFamily)
-        );
-        if (activeHwFilter === "great") return r.verdict === "excellent" || r.verdict === "good";
-        return r.verdict === "excellent" || r.verdict === "good" || r.verdict === "playable";
-      });
+    if (activeHwFilter && ratings) {
+      list = list.filter(g => matchesPerformance(activeHwFilter, ratings[g.slug]));
     }
 
     if (discoveryMode !== "ALL") {
@@ -289,7 +263,7 @@ export function DiscoverFilters({
     multiplayerOnly,
     hasPlayersOnly,
     activeHwFilter,
-    userHw,
+    ratings,
     discoveryMode,
     tiers,
     mode,
@@ -472,9 +446,9 @@ export function DiscoverFilters({
   /* Count total unique games currently displayed */
   const totalDisplayCount = useMemo(() => {
     if (!selectedGenre) {
-      return countGames(baseFiltered);
+      return catalogCount(baseFiltered);
     }
-    return countGames(baseFiltered.filter((g) => g.genres.some(name=>activeGenres.includes(name))));
+    return catalogCount(baseFiltered.filter((g) => g.genres.some(name=>activeGenres.includes(name))));
   }, [baseFiltered, activeGenres, selectedGenre]);
 
   useEffect(() => {
@@ -517,6 +491,7 @@ export function DiscoverFilters({
   });
 
   const chosen = [...activeGenres,...selectedTags,...selectedFeatures];
+  if (activeHwFilter) chosen.push(performanceOptions.find(([value]) => value === activeHwFilter)?.[1] || activeHwFilter);
   const plain = !chosen.length && !multiplayerOnly && !hasPlayersOnly && !excludeLibrary;
   const shown = new Map(baseFiltered.map(game => [game.slug, game]));
   const pick = (slugs: string[]) => slugs.flatMap(slug => shown.get(slug) ?? []).slice(0, 12);
@@ -527,6 +502,11 @@ export function DiscoverFilters({
     { title: "New on PlayBound", games: pick(newest) },
   ].filter(row => row.games.length) : [];
   return (
+    <>
+    <div>
+      <CatalogHeading mode={catalog} count={totalDisplayCount} />
+      {intro}
+    </div>
     <div className="discover-filters space-y-5">
       {redesign && <div className="pb-refine-bar">
         <button type="button" aria-controls="pb-refine" aria-expanded={refine} onClick={()=>setRefine(v=>!v)}>
@@ -535,7 +515,7 @@ export function DiscoverFilters({
         </button>
         <span>{chosen.length ? chosen.join(" · ") : phone ? "Genres, sorting and more" : "Genres, tags and features"}</span>
         {!!chosen.length && <button type="button" onClick={()=>{
-          setSelectedGenre("");setSelectedTags([]);setSelectedFeatures([]);
+          setSelectedGenre("");setSelectedTags([]);setSelectedFeatures([]);setHwFilter("");setRatingMessage("");
           syncUrl({genre:"",tags:[],features:[]});
         }}>Clear filters</button>}
       </div>}
@@ -677,7 +657,7 @@ export function DiscoverFilters({
       </div>
       {/* ── 2. Unified Filter Rows (Stacked in 2 Rows) ── */}
       <div className={(redesign && !refine ? "phone-hide " : "")+"relative z-30 flex flex-col gap-2.5 rounded-xl border border-border/70 bg-card/60 p-3 backdrop-blur-sm"}>
-        {/* Row 1: Sort + Performance + Game Count */}
+        {/* Row 1: Sort and performance */}
         <div className="flex flex-wrap items-center justify-between gap-3.5">
           <div className="flex flex-wrap items-center gap-3.5">
             {/* Sort Dropdown with separate label */}
@@ -696,43 +676,20 @@ export function DiscoverFilters({
               </PremiumSelect>
             </div>
 
-            {/* Performance on my PC Dropdown with separate label */}
-            <div className="hidden items-center gap-2 md:flex">
-              <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">
-                Performance on my PC:
-              </span>
+            <div className="hidden flex-wrap items-center gap-2 md:flex">
+              <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">{performanceLabel}</span>
               <PremiumSelect
+                aria-label={performanceLabel}
                 value={hwFilter}
-                onChange={(e) => {
-                  const v = e.target.value as HwFilter;
-                  if (!userHw && v) {
-                    setHwFilter("");
-                    window.alert(
-                      "Open PlayBound while signed in to sync your PC, then use this filter."
-                    );
-                    return;
-                  }
-                  setHwFilter(v);
-                }}
-                className="!w-auto h-8 min-w-[110px] rounded-lg border border-border/80 bg-secondary/50 px-2.5 text-xs font-semibold outline-none transition-colors hover:border-border focus:border-ring"
-                title={
-                  userHw
-                    ? "Filter by performance on your synced PC"
-                    : "Filter by performance on your synced PC (open the launcher while signed in)"
-                }
+                onChange={e => { setRatingMessage(""); setHwFilter(e.target.value); }}
+                className="!w-auto h-8 min-w-[225px] rounded-lg border border-border/80 bg-secondary/50 px-2.5 text-xs font-semibold outline-none transition-colors hover:border-border focus:border-ring"
               >
-                <option value="">Any</option>
-                <option value="great">{userHw ? "Great" : "Great (needs launcher)"}</option>
-                <option value="playable">
-                  {userHw ? "Playable or better" : "Playable or better (needs launcher)"}
-                </option>
+                {performanceOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </PremiumSelect>
+              {(needsRatings || ratingMessage) && <span role="status" className="text-xs text-muted-foreground">
+                {needsRatings ? "Checking your PC…" : ratingMessage}
+              </span>}
             </div>
-          </div>
-
-          {/* Total Games Count */}
-          <div className="ml-auto pr-1 text-sm font-bold text-muted-foreground tabular-nums md:text-xs">
-            {totalDisplayCount} {noun}{totalDisplayCount === 1 ? "" : "s"}
           </div>
         </div>
 
@@ -793,6 +750,7 @@ export function DiscoverFilters({
         </CompatibleGamesFade>
       )}
     </div>
+    </>
   );
 }
 

@@ -16599,6 +16599,17 @@ ipcMain.handle("sync-hardware-profile", async () => syncHardwareProfile({ quiet:
 const HARDWARE_COMPAT_TTL_MS = 30 * 60 * 1000;
 const hardwareCompatCache = new Map();
 
+ipcMain.handle("get-catalog-ratings", async (_event, mode) => {
+  if (mode !== "games" && mode !== "editions") return null;
+  await hardwareSyncPending;
+  if (!loadSettings().launcherToken) return { hasProfile: false };
+  const params = new URLSearchParams({ mode, deviceId: getRemoteDeviceId() });
+  const response = await apiFetch(`${getApiBase()}/api/hardware/catalog?${params}`, {
+    headers: launcherApiHeaders(),
+  });
+  return response.ok ? response.json() : null;
+});
+
 ipcMain.handle("get-hardware-compatibility", async (_event, gameSlug, opts = {}) => {
   try {
     await hardwareSyncPending;

@@ -6,7 +6,7 @@ const path = require("node:path");
 // The renderer loads the local copy first, even in a source checkout. Refresh
 // the same files before Playwright and packaging so a prior build can't win.
 const files = [
-  "friendDirectory.mjs", "friendDirectory.css", "campaignSamples.mjs",
+  "catalogControls.mjs", "friendDirectory.mjs", "friendDirectory.css", "campaignSamples.mjs",
   "coopStories.mjs", "freedoom-COPYING.txt",
   "coop-freedoom.svg", "coop-mindustry.svg", "coop-battle-for-wesnoth.svg",
   "coop-freedoom-route.svg", "coop-mindustry-route.svg", "coop-battle-for-wesnoth-route.svg",

@@ -1,5 +1,6 @@
 import { createModCard } from "../cards.js";
 import { enabled } from "../preview.js";
+import { controls } from "../catalogControls.js";
 import { createCatalogToolbar } from "./catalogToolbar.js";
 import {
   api,
@@ -27,7 +28,7 @@ function ensureModsShell() {
   container.innerHTML = `
     <div class="section-header" style="margin-top: 0">
       <div>
-        <h1 class="view-title" style="margin: 0">Mods</h1>
+        <div class="catalog-legacy-heading"><h1 class="view-title" style="margin: 0">${controls.catalogTitles.mods}</h1><span class="catalog-total" id="mods-count" role="status"></span></div>
         <p class="view-sub" style="margin: 4px 0 0 0">Browse mods you can install with PlayBound.</p>
       </div>
     </div>
@@ -37,7 +38,6 @@ function ensureModsShell() {
         <option value="">All games</option>
       </select>
     </div>
-    <p class="view-sub" id="mods-count" style="margin: 10px 0 0 0"></p>
     <div id="mods-grid" class="game-grid" style="margin-top: 16px"></div>
   `;
   document.getElementById("mods-search")?.addEventListener("input", () => paintModsGrid());
@@ -82,7 +82,7 @@ function legacyResults(list) {
   }
   list.sort((a, b) => String(a.title).localeCompare(String(b.title)));
   const count = document.getElementById("mods-count");
-  if (count) count.textContent = `${list.length} mod${list.length === 1 ? "" : "s"}`;
+  if (count) count.textContent = controls.formatCount(controls.catalogCount(list));
   return list;
 }
 

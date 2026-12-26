@@ -1706,6 +1706,15 @@ body {
 .games-filter-search {
   min-width: 240px;
 }
+.catalog-legacy-heading { display:flex; align-items:center; gap:12px; }
+.catalog-legacy-heading .catalog-total {
+  color:var(--primary); background:var(--secondary); border-radius:9px;
+  font-size:17px; font-weight:700; line-height:28px; padding:0 11px; font-variant-numeric:tabular-nums;
+}
+.catalog-performance { flex-wrap:wrap; }
+.catalog-performance .premium-select { min-width:158px; }
+.catalog-performance [role="status"] { font-size:13px; }
+.catalog-performance [role="status"]:empty { display:none; }
 .games-filter-count {
   margin: 0 0 0 auto;
   font-size: 12px;

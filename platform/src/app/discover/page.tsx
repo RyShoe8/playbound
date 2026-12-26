@@ -50,19 +50,10 @@ export default async function DiscoverPage() {
           breadcrumbSchema([{ name: "Games", path: "/discover" }])
         )}
       />
-      {/* Header — matches app's section-header */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Games</h1>
-          <p className="phone-hide mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Got an hour to yourself? Four friends waiting for you to pick something? Start with a genre, set your budget and see what runs on your computer. Look for That One Thing on each game page. It’s the reason we’d talk you into playing it.
-          </p>
-        </div>
-      </div>
-
-      {/* Client-side filters + grid */}
       <Suspense fallback={<DiscoverLoading />}>
-        <DiscoverFilters games={games.map(game => toDiscoverListingGame(withPartyEligibility(game, editions.get(game.slug))))}
+        <DiscoverFilters intro={<p className="phone-hide mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            Got an hour to yourself? Four friends waiting for you to pick something? Start with a genre, set your budget and see what runs on your computer. Look for That One Thing on each game page. It’s the reason we’d talk you into playing it.
+          </p>} games={games.map(game => toDiscoverListingGame(withPartyEligibility(game, editions.get(game.slug))))}
           popular={[...new Set(popular.map(({ game }) => game.slug))]} newest={newest.slice(0, 30).map(game => game.slug)} />
       </Suspense>
 

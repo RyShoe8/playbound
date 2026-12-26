@@ -1,16 +1,17 @@
 import { tierRank } from "./tiers";
 import type { CompatibilityResult } from "./types";
 
-// Presentation only. Discovery filters, recommendations and telemetry continue
-// to use the compatibility engine's original verdicts.
+import { ratingNames, storageRating, unknownRating } from "../../../public/library-owned/catalogControls.mjs";
+
+// Detail and discovery use these same ratings. Keep the raw verdict for telemetry.
 const ranks = [
-  { name: "No Chance", meaning: "A required platform feature is missing.", line: "This setup hits a hard stop before the title screen." },
-  { name: "Long Shot", meaning: "Well below minimum on a key component.", line: "Even the lowest settings have their work cut out for them." },
-  { name: "Might Chug", meaning: "One or more specs fall short.", line: "Try a lower resolution. Give the shadows the day off." },
-  { name: "Clears the Bar", meaning: "Meets the minimum requirements.", line: "Start low and turn things up one setting at a time." },
-  { name: "Game On", meaning: "Meets the recommended specs.", line: "Start with the recommended settings and get playing." },
-  { name: "Smooth Sailing", meaning: "Extra power beyond the recommended specs.", line: "You’ve got room to turn a few settings up." },
-  { name: "Absolute Overkill", meaning: "Both CPU and graphics are comfortably ahead.", line: "Your graphics card might think you’re still on the desktop." },
+  { name: ratingNames[0], meaning: "A required platform feature is missing.", line: "This setup hits a hard stop before the title screen." },
+  { name: ratingNames[1], meaning: "Well below minimum on a key component.", line: "Even the lowest settings have their work cut out for them." },
+  { name: ratingNames[2], meaning: "One or more specs fall short.", line: "Try a lower resolution. Give the shadows the day off." },
+  { name: ratingNames[3], meaning: "Meets the minimum requirements.", line: "Start low and turn things up one setting at a time." },
+  { name: ratingNames[4], meaning: "Meets the recommended specs.", line: "Start with the recommended settings and get playing." },
+  { name: ratingNames[5], meaning: "Extra power beyond the recommended specs.", line: "You’ve got room to turn a few settings up." },
+  { name: ratingNames[6], meaning: "Both CPU and graphics are comfortably ahead.", line: "Your graphics card might think you’re still on the desktop." },
 ] as const;
 
 export function runRating(result: CompatibilityResult, partial: boolean) {
@@ -23,11 +24,11 @@ export function runRating(result: CompatibilityResult, partial: boolean) {
   if (verdict === "unsupported") return rank(1);
   const short = reasons.filter(r => r.code.endsWith("_below"));
   if (short.length && short.every(r => r.code === "storage_below") && verdict === "limited") {
-    return pending("Make Some Room", "Check the free space below or choose another install drive.");
+    return pending(storageRating, "Check the free space below or choose another install drive.");
   }
   const performance = [min, rec].some(s => s?.cpuTier || s?.gpuTier || s?.ramMB || s?.vramMB);
   if (verdict === "unknown" || !performance || partial) {
-    return pending("Need More Intel", "We need a few more specs to call this one.");
+    return pending(unknownRating, "We need a few more specs to call this one.");
   }
   if (verdict === "limited") {
     const severe = min && (

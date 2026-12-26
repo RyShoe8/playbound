@@ -520,6 +520,11 @@ if (process.env.PLAYBOUND_SMOKE_WEB_GAME === "1") {
   handlers["get-cloud-library"] = () => ({entries:[{gameSlug:"poolsim",saved:true}]});
 }
 const handle = ipcMain.handle.bind(ipcMain);
+if (process.env.PLAYBOUND_SMOKE_CATALOG) {
+  handlers["get-catalog-ratings"] = (_event, mode) => ({ hasProfile: true, ratings: mode === "games"
+    ? { "catalog-15": "Absolute Overkill", "catalog-16": "Game On", "catalog-17": "Make Some Room" }
+    : { "smoke-fixture/editions/community": "Might Chug" } });
+}
 if (process.env.PLAYBOUND_SMOKE_GRAPHICS) {
   handlers['get-hardware-defaults'] = () => ({ profiles: ['Balanced'] });
   let enabled = false;
