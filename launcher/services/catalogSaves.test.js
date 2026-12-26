@@ -6,7 +6,7 @@ const os = require("os");
 const locations = require("./saveLocations");
 const { createCloudSaves } = require("./CloudSaves");
 const { createSaveData } = require("./SaveData");
-const pending = require("./saveLocations.pending.json");
+const migrated = require("./saveLocations.migrated.json");
 
 test("original Jedi Outcast saves require the game marker and exclude multiplayer/config files", async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-jk2-save-root-"));
@@ -200,22 +200,19 @@ test("C-Dogs, OpenClonk and UQM catalog profiles restore progress without touchi
   }
 });
 
-test("pending catalog rules preserve dynamic legacy locations before and after saves exist", t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-save-selectors-"));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const ctx = { appData: root, documents: root, userData: root };
-  function check() {
-    for (const [slug, rule] of Object.entries(pending)) {
-      assert.equal(locations.saveDirFor(slug, { ...ctx, fixes: { saves: rule } }), locations.saveDirFor(slug, { ...ctx, fixes: {} }), slug);
-      assert.deepEqual(locations.policyFor(slug, { fixes: { saves: rule } }).only, locations.policyFor(slug, { fixes: {} }).only);
+test("dynamic save migrations use the reviewed offline recipes and stay removed after rollback", () => {
+  const catalog = require("../catalog");
+  const { checkCatalogFixes } = require("../scripts/check-catalog-fixes");
+  for (const slug of ["luanti", "battle-for-wesnoth", "warzone-2100", "baseball-stars-2"]) {
+    const row = catalog.find(game => game.slug === slug);
+    assert.deepEqual(row.fixes.saves, migrated[slug], slug);
+    assert.throws(() => checkCatalogFixes([{slug, fixes:{}}]), /migrated save recipes/);
+    checkCatalogFixes([{slug, fixes:{saves:false}}]);
+    for (const fixes of [{}, { saves:false }]) {
+      assert.equal(locations.saveDirFor(slug, { fixes }), null, slug);
+      assert.equal(locations.supportsCloudSaves(slug, { fixes }), false, slug);
     }
   }
-  check();
-  for (const dir of ["Minetest/worlds", "My Games/Wesnoth1.18/saves", "Warzone 2100 Project/Warzone 2100 4.7/savegames", "runtimes/retroarch/current"]) fs.mkdirSync(path.join(root, dir), { recursive: true });
-  check();
-  for (const dir of ["Luanti/worlds", "My Games/Wesnoth1.20/saves", "Warzone 2100 Project/Warzone 2100 4.8/savegames", "runtimes/retroarch/current/RetroArch-Win64/saves/FBNeo"]) fs.mkdirSync(path.join(root, dir), { recursive: true });
-  check();
-  assert.equal(locations.saveDirFor("baseball-stars-2", { fixes: { saves: pending["baseball-stars-2"] }, userData: null }), null);
 });
 
 test("version selectors follow modification time, ignore files and fail closed", t => {
@@ -276,7 +273,7 @@ test("catalog saves cover new games, editions, platform opt-outs, and rollback",
   assert.equal(locations.supportsCloudSaves("0ad", { fixes: { saves: false } }), false);
   assert.equal(locations.saveDirFor("0ad", { fixes: { saves: false } }), null);
   assert.equal(locations.supportsCloudSaves("0ad", { fixes: {} }), false);
-  assert.equal(locations.supportsCloudSaves("luanti", { fixes: {} }), true);
+  assert.equal(locations.supportsCloudSaves("luanti", { fixes: {} }), false);
 });
 
 test("cloud uploads pass the save allowlist into snapshotting", async () => {

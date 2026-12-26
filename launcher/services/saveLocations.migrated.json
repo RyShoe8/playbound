@@ -117,5 +117,114 @@
   "dune-legacy": {
     "path": "%APPDATA%\\dunelegacy\\save",
     "verified": "documented — Dune Legacy saves in appData"
+  },
+  "luanti": {
+    "win32": {
+      "path": {
+        "directory": {
+          "requires": "luanti-worlds",
+          "path": {
+            "version": 1,
+            "distribution": "luanti-5.18.1-win64-zip"
+          }
+        },
+        "notice": "Closed Windows portable SQLite worlds. Auth DBs and world.mt connection metadata excluded; world mod storage included and may contain mod-owned secrets. Matching games/mods required. Fresh restore: reviewed v7 metadata only. External DBs/custom backends rejected."
+      },
+      "verified": "Luanti 5.18.1 pinned source and synthetic real SaveData adapter tested; not gameplay tested. Requires luanti-worlds runtime adapter, lifecycle binding and schema gate before activation."
+    }
+  },
+  "battle-for-wesnoth": {
+    "win32": {
+      "path": {
+        "directory": "%DOCUMENTS%/My Games/Wesnoth1.18/saves",
+        "files": [
+          "*"
+        ],
+        "notice": "Wesnoth 1.18 save files and replays only; macOS uses the official sandboxed build. Custom/portable userdata, unsigned Mac builds, other versions, add-on persistent variables, preferences and credentials excluded. Restore with matching game/add-ons."
+      },
+      "verified": "Wesnoth 1.18.7 (200d1e277f2d3bd8678e98b0d0e49a2fd2c07068) pinned official source reviewed. Synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release with native-runtime selector."
+    },
+    "linux": {
+      "path": {
+        "directory": {
+          "requires": "native-runtime",
+          "path": "%XDG_DATA_HOME%/wesnoth/1.18/saves"
+        },
+        "files": [
+          "*"
+        ],
+        "notice": "Wesnoth 1.18 save files and replays only; macOS uses the official sandboxed build. Custom/portable userdata, unsigned Mac builds, other versions, add-on persistent variables, preferences and credentials excluded. Restore with matching game/add-ons."
+      },
+      "verified": "Wesnoth 1.18.7 (200d1e277f2d3bd8678e98b0d0e49a2fd2c07068) pinned official source reviewed. Synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release with native-runtime selector."
+    },
+    "darwin": {
+      "path": {
+        "directory": {
+          "requires": "native-runtime",
+          "path": "%HOME%/Library/Containers/org.wesnoth.Wesnoth/Data/Library/Application Support/Wesnoth_1.18/saves"
+        },
+        "files": [
+          "*"
+        ],
+        "notice": "Wesnoth 1.18 save files and replays only; macOS uses the official sandboxed build. Custom/portable userdata, unsigned Mac builds, other versions, add-on persistent variables, preferences and credentials excluded. Restore with matching game/add-ons."
+      },
+      "verified": "Wesnoth 1.18.7 (200d1e277f2d3bd8678e98b0d0e49a2fd2c07068) pinned official source reviewed. Synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release with native-runtime selector."
+    }
+  },
+  "warzone-2100": {
+    "win32": {
+      "path": {
+        "directory": "%APPDATA%/Warzone 2100 Project/Warzone 2100/savegames",
+        "files": [
+          "campaign/**/*",
+          "skirmish/**/*"
+        ],
+        "notice": "Stable Warzone campaign/skirmish saves, companion data and autosaves only. Excludes settings, identities, mods, portable mode, custom --configdir, Windows Store and Linux sandboxes. Restore with compatible game/mod versions; close the game first."
+      },
+      "verified": "Warzone 2100 4.7.0 (7d3d8e51a61ceee89e6bf672a41337e1a9cd7392) pinned official source reviewed. Synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release with native-runtime selector."
+    },
+    "linux": {
+      "path": {
+        "directory": {
+          "requires": "native-runtime",
+          "path": "%XDG_DATA_HOME%/warzone2100/savegames"
+        },
+        "files": [
+          "campaign/**/*",
+          "skirmish/**/*"
+        ],
+        "notice": "Stable Warzone campaign/skirmish saves, companion data and autosaves only. Excludes settings, identities, mods, portable mode, custom --configdir, Windows Store and Linux sandboxes. Restore with compatible game/mod versions; close the game first."
+      },
+      "verified": "Warzone 2100 4.7.0 (7d3d8e51a61ceee89e6bf672a41337e1a9cd7392) pinned official source reviewed. Synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release with native-runtime selector."
+    },
+    "darwin": {
+      "path": {
+        "directory": {
+          "requires": "native-runtime",
+          "path": "%HOME%/Library/Application Support/Warzone 2100/savegames"
+        },
+        "files": [
+          "campaign/**/*",
+          "skirmish/**/*"
+        ],
+        "notice": "Stable Warzone campaign/skirmish saves, companion data and autosaves only. Excludes settings, identities, mods, portable mode, custom --configdir, Windows Store and Linux sandboxes. Restore with compatible game/mod versions; close the game first."
+      },
+      "verified": "Warzone 2100 4.7.0 (7d3d8e51a61ceee89e6bf672a41337e1a9cd7392) pinned official source reviewed. Synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release with native-runtime selector."
+    }
+  },
+  "baseball-stars-2": {
+    "win32": {
+      "path": {
+        "requires": "effective-retroarch",
+        "path": {
+          "core": "fbneo",
+          "driverName": "bstars2"
+        }
+      },
+      "verified": "Primary source and official archive reviewed; synthetic managed-launch binding and filtered SaveData restore passed; not gameplay tested. Requires next launcher effective-retroarch binding release.",
+      "notice": "Managed Windows RetroArch 1.19.1 with complete existing config only. Exact ROM battery/NVRAM and per-game cards; no native GOG, netplay clients, shared cards, states or preferences. Missing/minimal config fails closed. Requires updated launcher."
+    },
+    "darwin": false,
+    "linux": false
   }
 }

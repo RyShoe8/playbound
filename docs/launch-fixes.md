@@ -397,13 +397,12 @@ primary save directories exists. `%USERDATA%` identifies the launcher's managed
 data directory; an unavailable token resolves to no candidate. These operations
 only choose a path: they never create folders or change player files.
 
-The four dynamic conversions in `launcher/services/saveLocations.pending.json`
-are parity-test fixtures, **not active catalog entries or runtime fallbacks**.
-Ship these selector capabilities in a signed launcher before activating those
-recipes through the reviewed catalog wave. Then remove their legacy entries,
-move the fixtures to `saveLocations.migrated.json`, and refresh the bundled
-catalog. Older clients must retain their legacy handling until they update;
-do not activate object-valued paths on clients that only accept string paths.
+Luanti, Battle for Wesnoth, Warzone 2100 and Baseball Stars 2 now use
+the catalog recipes recorded in `launcher/services/saveLocations.migrated.json`.
+Keep the portable world and managed RetroArch bindings, platform-specific
+save directories and file filters when refreshing the bundled catalog.
+Clearing a recipe must disable its old fallback too. The original dynamic
+migration payload predates those bindings and must not be reapplied.
 
 `include` optionally lists **top-level** file/folder names when saves live
 beside game assets. Snapshot size checks, cloud uploads and restores all honor
