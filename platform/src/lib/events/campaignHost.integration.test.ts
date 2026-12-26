@@ -16,6 +16,7 @@ import {campaignHost} from "../gameHost/client";
 import {campaignSummary,editStory} from "./campaign";
 import {automation,newRunner} from "./campaignAutomation";
 import {campaignRepository,type CampaignDocument} from "./campaignRepository";
+import {coopStories} from "../../../public/library-owned/coopStories.mjs";
 import {etBuild,etMaps,scheduleMissions} from "./campaignMissions";
 
 // Guarantee all writes go to this suite's ephemeral deployment.
@@ -285,30 +286,35 @@ it("scores three VALORANT custom games, tolerates concurrent check-ins and stops
   }
 });
 
-it.each([["battle-for-wesnoth","coop-wings-of-victory"],["freedoom","coop-first-freedoom"],["mindustry","coop-erekir"]])(
-  "retains the %s campaign identity across retries, room cleanup and reconnects",async(game,route)=>{
+it.each(coopStories)(
+  "retains $key across retries, room cleanup and reconnects",async({slug:game,key:route,seats:count})=>{
     const table=()=>client.db("playbound_missions").collection<CampaignDocument>("event_campaigns");
     const tick=()=>automation(table(),campaignHost).tick;
-    const people=[{id:"alpha",name:"Alice"},{id:"bravo",name:"Bob"}];
+    const people=Array.from({length:count},(_,i)=>({id:"player"+i,name:"Player "+i}));
     const start=Date.parse("2026-05-02T12:00:00Z");
-    const campaign=scheduleMissions(game,route,"alpha",people,new Date(start),1,route);
+    const campaign=scheduleMissions(game,route,people[0].id,people,new Date(start),1,route);
     await table().insertOne({_id:route,campaign,runner:newRunner("party")});
     for(const [i,stage] of [0,0,1,2].entries()){
       const now=start+i*86400000;
-      await tick()(route,now,{id:"alpha",ready:true,go:true,alone:true});
+      for(const {id} of people.slice(0,-1)){
+        const {view}=await tick()(route,now,{id,ready:true,go:true,alone:true});
+        expect(view).toMatchObject({route,fullCrew:true,available:false});
+      }
       expect((await table().findOne({_id:route}))!.runner?.mission).toBeUndefined();
-      await tick()(route,now,{id:"bravo",ready:true});
+      await tick()(route,now,{id:people[count-1].id,ready:true});
       const order=(await table().findOne({_id:route}))!.runner!.mission!.order;
       const {attempt,seats,map,build}=order;
       expect(order).toMatchObject({route,stage});
       for(const [index,{id}] of people.entries()){
-        const {connect}=await tick()(route,now+1,{id,join:true});
+        const {connect,view}=await tick()(route,now+1,{id,join:true});
+        if(game==="mindustry")expect(view).toMatchObject({roomAddress:"127.0.0.1:27960",seatCode:seats[index]});
+        else expect(view).not.toHaveProperty("roomAddress");
         expect(connect).toMatchObject({route,stage,ticket:seats[index],editionSlug:campaign.editionSlug});
       }
       const dir=game==="mindustry"?join(home,"mindustry","pb-campaign-"+attempt):join(home,"campaigns",attempt);
       mkdirSync(dir,{recursive:true});
       writeFileSync(join(dir,"pb-room.json"),JSON.stringify({attempt,route,stage,map,seats,build}));
-      writeFileSync(join(dir,"pb-final.json"),JSON.stringify({...order,seconds:45,value:i===0?0:1,stats:[[5,1,3],[0,6,3]]}));
+      writeFileSync(join(dir,"pb-final.json"),JSON.stringify({...order,seconds:45,value:i===0?0:1,stats:people.map((_,i)=>i?[0,6,3]:[5,1,3])}));
       await client.close();
       client=await mongo.MongoClient.connect(database.getUri());
       await tick()(route,now+67000);

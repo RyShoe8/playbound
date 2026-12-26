@@ -10,6 +10,7 @@ import { createParty, joinParty } from "@/lib/playTogether/party";
 import type { PartyPayload } from "@/lib/playTogether/types";
 import { campaignPart, missions } from "../../../public/library-owned/campaignSamples.mjs";
 import { campaignInvite, enterCampaign, type Failure } from "./campaignJoin.server";
+import { routeFor } from "./campaignRoutes";
 import { coopPlan } from "./campaignCoop";
 import { campaignTable } from "./campaignStore";
 import { defaultEndsAt } from "./time";
@@ -22,7 +23,8 @@ export type CampaignNext = {
   title: string;
   name: string;
   one: string;
-  /** Who can start the next one: this player alone, whoever is ready, or both sides. */
+  /** Fixed-roster routes need every member, even after the first mission. */
+  fullCrew?: boolean;
   mode: "solo" | "coop" | "versus";
   /** False while a mission runs, before its date, and once the campaign ends. */
   open: boolean;
@@ -108,6 +110,7 @@ export async function campaignNext(id: string, userId: string, now = Date.now())
   const names = new Map(people.map(p => [p.id, p.name]));
   return {
     id, mission: c.next, title: `${part.title} ${c.next + 1}`, name: chapter?.name ?? "", one: part.one,
+    ...(routeFor(c.template.key) ? { fullCrew: true } : {}),
     mode: people.length === 1 ? "solo" : plan ? "coop" : "versus",
     open: !!chapter && !doc.runner!.ended && !doc.runner!.mission && event?.status !== "cancelled" && Date.parse(chapter.startsAt) <= now,
     canInvite: !!plan && c.organizerId === userId && people.length < plan.size,

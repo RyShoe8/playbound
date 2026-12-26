@@ -528,6 +528,7 @@ html[data-pb] :is(.pb-shelf,#pb-refine) :focus-visible {outline:2px solid #77dff
 .pb-group-plan small{color:#6ae1ff;font-weight:800;letter-spacing:.12em}
 .pb-group-plan h2{font-size:22px;font-weight:800;margin:0}
 .pb-group-plan p{margin:0;color:#bed2e5}
+.pb-group-plan a{color:#6ae1ff;text-decoration:underline}
 .pb-group-plan [role=alert]{color:#ffadac}
 .pb-group-plan label,.pb-group-plan footer,.pb-plan-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pb-plan-times label{justify-content:space-between;padding:5px 0}

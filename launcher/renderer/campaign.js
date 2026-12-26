@@ -245,7 +245,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
         if(next.briefing)item(panel,"p",next.briefing);
       }
       if(!preview&&!data.sampleCampaign&&window.playbound.campaigns)
-        (story.next && story.teams.some(t=>t.mine) ? nextMission : watchMission)(item(panel,"div",null,"pb-mission-actions"),data.event.id,data.event.gameSlug,story.next,refresh);
+        (story.next && story.teams.some(t=>t.mine) ? nextMission : watchMission)(item(panel,"div",null,"pb-mission-actions"),data.event.id,data.event.gameSlug,story.next,refresh,story.template.key);
     }
     if(preview)exampleStats(panel);
     if(story.ending){
@@ -420,6 +420,15 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
       region.innerHTML='<button class="btn-secondary" type="button">← Campaigns</button><span>Campaign preview</span><article class="pb-campaign"></article>';
       const close=region.querySelector("button");
       close.onclick=()=>{region.remove();button.focus()};
+      const start=button.closest("[data-operation]").querySelector("[data-slug]");
+      if(card.collection && start && !start.hidden){
+        const play=document.createElement("button");
+        play.className="btn-primary";
+        play.type="button";
+        play.textContent=start.textContent;
+        play.onclick=()=>{close.click();start.click()};
+        region.querySelector("article").before(play);
+      }
       region.onkeydown=e=>{if(e.key==="Escape"){e.stopPropagation();close.click()}};
       host.append(region);
       showCampaign(region.querySelector("article"),{
@@ -482,7 +491,7 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
     if(!card || (card.collection ? !data.routes?.includes(card.key) : card.previewOnly||!data.startable.includes(card.slug)))continue;
     btn.hidden=false;
     btn.onclick=async()=>{
-      const plan=await planWithGroup(card);
+      const plan=await planWithGroup(card,url=>window.playbound.openExternal(url,{skipUtm:true}));
       if(!plan || !btn.isConnected)return;
       startButtons.forEach(b=>b.disabled=true);
       try{
@@ -580,8 +589,8 @@ function evenings(skip){
   return times;
 }
 /** After a mission: pick a time, wait for people in the party room, or keep going. */
-async function nextMission(host,id,slug,index,refresh){
-  const play=()=>{host.replaceChildren();host.classList.remove("pb-next");watchMission(host,id,slug,index,refresh)};
+async function nextMission(host,id,slug,index,refresh,key){
+  const play=()=>{host.replaceChildren();host.classList.remove("pb-next");watchMission(host,id,slug,index,refresh,key)};
   const info=await window.playbound.campaigns({action:"next",id}).catch(()=>null);
   if(!host.isConnected)return;
   if(!info?.open)return play();
@@ -605,7 +614,7 @@ async function nextMission(host,id,slug,index,refresh){
     choice(info.room?.here?"You’re in the party room":info.room?"Join the party room":"Play now with others",
       info.room&&!info.room.here&&info.room.people.length?info.room.people.join(" and ")+(info.room.people.length===1?" is":" are")+" waiting.":"Wait in a party room while people join.",
       async()=>{await window.playbound.campaigns({action:"room",id});if(host.isConnected)play();});
-    choice("Keep going",info.mode==="solo"?"Play "+info.title+" on your own.":info.mode==="coop"?"Ready up. Start with whoever is here.":"Ready up. It starts when your opponent is ready too.",()=>{
+    choice("Keep going",info.fullCrew?"Everyone must ready up before the mission starts.":info.mode==="solo"?"Play "+info.title+" on your own.":info.mode==="coop"?"Ready up. Start with whoever is here.":"Ready up. It starts when your opponent is ready too.",()=>{
       void window.playbound.campaigns({action:"go",id}).catch(()=>{});
       play();
     });
@@ -653,7 +662,7 @@ async function nextMission(host,id,slug,index,refresh){
   start();
 }
 
-function watchMission(host,id,slug,index,refresh){
+function watchMission(host,id,slug,index,refresh,key){
   host.innerHTML='<label hidden>OpenRA profile number<input type="text" inputmode="numeric" maxlength="10"></label><button hidden type="button" class="btn-primary">Ready up</button><small role="status"></small>';
   const button=host.querySelector("button"),label=host.querySelector("label"),profile=host.querySelector("input"),notice=host.querySelector("small");
   const factory=document.createElement("input");
@@ -661,7 +670,22 @@ function watchMission(host,id,slug,index,refresh){
   factory.hidden=true;factory.maxLength=32;host.prepend(factory);
   const code=document.createElement("strong");host.prepend(code);
   let needed;
-  void campaignUI().then(({campaignWait})=>{needed=campaignWait(slug)}).catch(()=>{});
+  void campaignUI().then(({campaignWait,crewSetup})=>{
+    needed=campaignWait(slug);
+    const setup=crewSetup(key,index);
+    if(setup){
+      const instructions=document.createElement("p");
+      instructions.textContent=setup.text;
+      if(setup.download){
+        const link=document.createElement("button");
+        link.type="button";
+        link.textContent="Get Wesnoth 1.18.5 for Windows";
+        link.onclick=()=>window.playbound.openExternal(setup.download,{skipUtm:true});
+        instructions.append(document.createElement("br"),link);
+      }
+      host.prepend(instructions);
+    }
+  }).catch(()=>{});
   const consent=document.createElement("label"), highlights=document.createElement("input");
   highlights.type="checkbox";consent.className="pb-recap-consent";consent.hidden=true;
   consent.append(highlights,"Make an automatic recap. If you both agree, it appears privately in My profile for 30 days. Includes names and gameplay, no voice or chat. Public sharing needs separate approval.");host.insertBefore(consent,button);
@@ -691,7 +715,9 @@ function watchMission(host,id,slug,index,refresh){
       }
       if(action==="join"){notice.textContent="Starting your game…";return;}
       live=!!result.available&&!result.online;
-      code.textContent=result.seatCode?"In Mindustry enter /pb "+result.seatCode+" to claim your seat.":"";
+      code.textContent=result.seatCode?
+        (result.roomAddress?"In Mindustry, use Join Game → Add Server with "+result.roomAddress+". ":"")+
+        "Enter /pb "+result.seatCode+" in chat to claim your seat.":"";
       factory.hidden=!result.needsName||live||result.scheduled;
       label.hidden=!result.needsProfile||live||result.scheduled;
       finished=!!result.complete;

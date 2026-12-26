@@ -222,6 +222,8 @@ it("keeps two planets independent of each other and the original Mindustry campa
   expect((await create(other)).status).toBe(409);
   expect((await create()).status).toBe(409);
   expect(await (await create(route)).json()).toEqual({id:String(lobby)});
+  const next=await POST(request({action:"next",id:String(lobby)}));
+  expect(await next.json()).toMatchObject({fullCrew:true,mode:"coop",canInvite:false});
   expect((await change(other,true)).ok).toBe(true);
   expect((await create(other)).status).toBe(409);
   const stats=await campaignAnalytics(null,new Date(Date.now()+1000));

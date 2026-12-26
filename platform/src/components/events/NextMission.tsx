@@ -105,7 +105,7 @@ export function NextMission({ id, gameSlug, next, member, onAdvance }: { id: str
         <strong>{room ? room.here ? "Back to the party room" : "Join the party room" : "Play now with others"}</strong>
         <span>{room && !room.here && room.people.length ? room.people.join(" and ") + (room.people.length === 1 ? " is" : " are") + " waiting." : "Wait in a party room while people join."}</span></button>
       <button type="button" onClick={keepGoing}><strong>Keep going</strong>
-        <span>{info.mode === "solo" ? `Play ${title} on your own.` : info.mode === "coop" ? `Ready up. Start with whoever is here.` : "Ready up. It starts when your opponent is ready too."}</span></button>
+        <span>{info.fullCrew ? "Everyone must ready up before the mission starts." : info.mode === "solo" ? `Play ${title} on your own.` : info.mode === "coop" ? `Ready up. Start with whoever is here.` : "Ready up. It starts when your opponent is ready too."}</span></button>
       {planned && info.canInvite && <InvitePlayers id={id} part={one} />}
     </>}
     <small role="status">{error}</small>

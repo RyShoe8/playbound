@@ -53,12 +53,15 @@ export function runnerView(c:Campaign,r:Runner,id:string,now:number){
   const seat=crewOf(c,m).findIndex(p=>p.id===id);
   const coop=!!coopPlan(c.gameSlug,c.template.key);
   const waiting=coop&&!m?c.players.filter(p=>!(r.ready[p.id]>now)).map(p=>p.name):[];
-  return {...(routeFor(c.template.key)?{fullCrew:true}:{}),...(m&&seat===-1?{sittingOut:true}:{}),...(waiting.length?{waiting}:{}),
+  return {...(routeFor(c.template.key)?{fullCrew:true,route:c.template.key}:{}),...(m&&seat===-1?{sittingOut:true}:{}),...(waiting.length?{waiting}:{}),
     ...(coop&&!m&&!r.ended&&c.next<c.chapters.length&&c.organizerId===id&&c.players.length<coopPlan(c.gameSlug,c.template.key)!.size?{canInvite:true}:{}),
     people:c.players.length,next:c.next,solo:c.players.length===1,revision:c.revision,complete:r.ended||c.next===c.chapters.length,
     ...(pilot(c)?{offerHighlights:true}:{}),
     needsName:c.gameSlug==="factorio"&&!r.factoryNames?.[id],
-    seatCode:c.gameSlug==="mindustry"&&m?.port&&!m.stop&&seat>=0?m.order.seats[seat]:undefined,needsProfile:c.gameSlug==="openra"&&!r.profiles[id],
+    ...(c.gameSlug==="mindustry"&&m?.port&&!m.stop&&seat>=0?{
+      seatCode:m.order.seats[seat],roomAddress:m.host+":"+m.port,
+    }:{}),
+    needsProfile:c.gameSlug==="openra"&&!r.profiles[id],
     ready:r.ready[id]>now,starting:!!m&&!m.port&&!m.stop,available:!!m?.port&&!m.stop&&seat>=0,
     scheduled:!!c.chapters[c.next]&&Date.parse(c.chapters[c.next].startsAt)>now,
     message:r.message,arrived:c.players.filter(p=>!p.bot&&r.ready[p.id]>now).map(p=>p.name)};

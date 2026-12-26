@@ -162,8 +162,28 @@ export function campaignProgress(slug) {
     ". Come back to Events whenever your group is ready. Unfinished " + many + " must be replayed.";
 }
 
+// Shared by the party planner and both ready screens. Never infer the route
+// from a game slug — Mindustry also has a flexible, solo-capable campaign.
+export function crewSetup(key, stage = 0) {
+  const route = coopStories.find(row => row.key === key);
+  if (!route || !route.chapters[stage]) return;
+  const ready = route.seats === 2 ? "Both players must ready up." : "All " + route.seats + " players must ready up.";
+  const card = previewCards.find(row => row.key === key);
+  if (route.slug !== "battle-for-wesnoth") return {text: ready + " " + card.requirements + ". " + card.joinSteps};
+
+  const packages = route.requires.slice(1).join(", ");
+  const install = packages ? " Install " + packages + " from Add-ons. Use campaign version " + route.version + "." : "";
+  const start = stage === 0 ? "create " + route.title : "load the save for " + route.chapters[stage].name;
+  return {
+    text: ready + " Select Wesnoth 1.18.5 in the launcher." + install + " The leader must " + start +
+      " with PlayBound tracking enabled. Assign each player a human side." +
+      (stage < route.chapters.length - 1 ? " Save at the next scenario." : ""),
+    download: "https://sourceforge.net/projects/wesnoth/files/wesnoth-1.18/wesnoth-1.18.5/wesnoth-1.18.5-win64.exe/download",
+  };
+}
+
 export function campaignFacts(card) {
-  if(card.collection)return [["What you need",card.requirements],["How to join",card.joinSteps],["Party play","Check the campaign desk for availability."]];
+  if(card.collection)return [["What you need",card.requirements],["How to join",card.joinSteps],["Party play","The leader starts with a full party. Everyone must ready up for each mission."]];
   if(card.previewOnly)return [[countParts(card.slug,card.chapters),"Explore each mission on the map."],["How to win",card.setup],["Preview only","Read the orders and see example results. Signups are closed."]];
   return [
     [countParts(card.slug, card.chapters), "Play back to back or come back another night. Your party leader can add dates for individual " + campaignPart(card.slug).many + " if you want."],
@@ -263,7 +283,7 @@ export function campaignScores(players, et, totals, gameSlug) {
 }
 
 // Opened only by the leader, once a campaign has been chosen.
-export function planWithGroup(card) {
+export function planWithGroup(card, openExternal) {
   const part = campaignPart(card.slug);
   return new Promise(resolve => {
     const dialog = document.createElement("dialog");
@@ -283,6 +303,21 @@ export function planWithGroup(card) {
     </form>`;
     const form=dialog.querySelector("form");
     form.querySelector("h2").textContent=card.title;
+    const setup=crewSetup(card.key);
+    if(setup){
+      const instructions=document.createElement("p");
+      instructions.textContent=setup.text;
+      if(setup.download){
+        const link=document.createElement("a");
+        link.textContent="Get Wesnoth 1.18.5 for Windows";
+        link.href=setup.download;
+        link.target="_blank";
+        link.rel="noopener noreferrer";
+        if(openExternal)link.onclick=event=>{event.preventDefault();openExternal(setup.download)};
+        instructions.append(document.createElement("br"),link);
+      }
+      form.querySelector("details").before(instructions);
+    }
     const dates=form.querySelector("details");
     const error=form.querySelector("[role=alert]");
     const count=form.querySelector("summary span");

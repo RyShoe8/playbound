@@ -50,7 +50,7 @@ export function CampaignPreview({data}: {data:CampaignPreviewData}) {
           <p>{card.story}</p>
         </div>
       </header>
-      {!card.previewOnly && <PlayFirstWhenOpen card={card}/>}
+      {(!card.previewOnly || card.collection) && <PlayFirstWhenOpen card={card}/>}
       <dl className="pb-campaign-facts">
         {campaignFacts(card).map(([label,text])=><div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}
       </dl>

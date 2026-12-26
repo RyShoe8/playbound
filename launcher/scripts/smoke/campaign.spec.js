@@ -68,6 +68,11 @@ test("campaign shows the chosen template, persists the host story and preserves 
     await expect(desk.locator('[data-operation="coop-serpulo"] [data-slug]')).toBeVisible();
     await expect(desk.locator('[data-operation="coop-serpulo"]')).not.toContainText("Signups closed");
     await expect(desk.locator('[data-operation="series-mindustry"] [data-slug]')).toBeHidden();
+    await desk.locator('[data-operation="coop-serpulo"] [data-slug]').click();
+    const plan = page.getByRole("dialog",{name:"Schedule Serpulo"});
+    await expect(plan).toContainText("Both players must ready up");
+    await expect(plan).toContainText("/pb");
+    await plan.getByRole("button",{name:"Cancel"}).click();
     await expect(page.locator("#btn-create-event")).toBeHidden();
     await expect(card).toBeVisible();
     await page.locator('[data-event-filter="all"]').click();
