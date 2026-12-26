@@ -9,7 +9,9 @@ import type { ModHardwareRequirements } from "@/lib/hardware/types";
 import { mods as seedMods } from "@/lib/data/mods";
 import ModClassification from "@/lib/models/ModClassification";
 import { getDescendantClassificationIds } from "@/lib/modClassifications";
-import { modBaseGameSlugsForCatalogGame } from "@/lib/catalogGameAliases";
+import { canonicalCatalogGameSlug, modBaseGameSlugsForCatalogGame } from "@/lib/catalogGameAliases";
+import { listStoredPublicEditionChips } from "@/lib/editions";
+import { matchingEdition } from "@/lib/modEditions";
 import { canonicalModIn } from "@/lib/modCanonical";
 import { modSourceUnavailable, type ModSourceReview } from "@/lib/modSourceReview";
 
@@ -234,6 +236,8 @@ const CARD_PROJECTION = CARD_EXCLUDED_FIELDS.map((f) => `-${f}`).join(" ");
 export type ListModsOptions = {
   /** Retain old identities when resolving a user's existing installed library. */
   includeAliases?: boolean;
+  /** Only for resolving previously installed items in a personal library. */
+  includeEditionRecords?: boolean;
   baseGameSlug?: string;
   /** null = base-wide only; string = that edition; omit = any edition. */
   editionSlug?: string | null;
@@ -276,11 +280,12 @@ export async function listMods(opts?: ListModsOptions): Promise<CatalogModPublic
     includeTesting: Boolean(opts?.includeTesting),
     view: opts?.view ?? "full",
     includeAliases: Boolean(opts?.includeAliases),
+    includeEditionRecords: Boolean(opts?.includeEditionRecords),
   });
 
-  return unstable_cache(() => listModsUncached(opts), ["mods-list-source-review", key], {
+  return unstable_cache(() => listModsUncached(opts), ["mods-list-distinct-editions", key], {
     revalidate: 300,
-    tags: ["mods"],
+    tags: ["mods", "editions"],
   })();
 }
 
@@ -404,7 +409,11 @@ async function listModsUncached(opts?: ListModsOptions): Promise<CatalogModPubli
   dbMods = [...dbMods, ...matchingSeeds];
 
   const bySlug = new Map(dbMods.map((mod) => [mod.slug, mod]));
+  const editions = opts?.includeUnpublished || opts?.includeEditionRecords
+    ? undefined
+    : await listStoredPublicEditionChips([...new Set(dbMods.map(m => canonicalCatalogGameSlug(m.baseGameSlug)))]);
   return dbMods
+    .filter((mod) => !editions || !matchingEdition(mod, editions))
     .filter((mod) => opts?.includeUnpublished || opts?.includeAliases || !modSourceUnavailable(mod))
     .filter((mod) => opts?.includeUnpublished || opts?.includeAliases || canonicalModIn(mod, bySlug).slug === mod.slug)
     .sort((a, b) => a.title.localeCompare(b.title));

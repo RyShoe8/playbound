@@ -1,7 +1,9 @@
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { OverviewDescription } from "@/components/catalog/OverviewDescription";
 import { ReviewedAnswers } from "@/components/catalog/ReviewedAnswers";
-import { listPublicEditionsForGame } from "@/lib/editions";
+import { listPublicEditionsForGame, listStoredPublicEditionChips } from "@/lib/editions";
+import { canonicalCatalogGameSlug } from "@/lib/catalogGameAliases";
+import { matchingEdition } from "@/lib/modEditions";
 import { modOptions } from "@/lib/publicFacts/readiness";
 import { editionForMod, factsEnabled } from "@/lib/publicFacts";
 import { ModDecision } from "@/components/catalog/DecisionPanel";
@@ -9,7 +11,7 @@ import Link from "next/link";
 import { ShareButtons } from "@/components/ShareButtons";
 import { SITE_URL } from "@/lib/site";
 import { modNounFor } from "@/lib/modNoun";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getServerSession } from "next-auth/next";
 import { Monitor, Play, Puzzle, Terminal } from "@/components/icons";
 import { authOptions } from "@/lib/auth";
@@ -76,6 +78,12 @@ async function safeQuery<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
 
 import { modSourceNotice, modSourceUnavailable } from "@/lib/modSourceReview";
 
+async function editionPath(mod: { baseGameSlug: string; slug: string; title: string }) {
+  const game = canonicalCatalogGameSlug(mod.baseGameSlug);
+  const edition = matchingEdition(mod, await listStoredPublicEditionChips([game]));
+  return edition ? `/games/${game}/editions/${edition}` : undefined;
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const includeTesting = await viewerCanSeeTesting();
@@ -96,7 +104,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       mod.license && `Released under ${mod.license}.`,
       mod.downloadKind === "external" ? "Find the project's download and setup details." : "Download and setup details for the PlayBound launcher.",
     ]),
-    path: `/mods/${canonical.slug}`,
+    path: (await editionPath(mod)) ?? `/mods/${canonical.slug}`,
     noIndex: !baseGame || modSourceUnavailable(mod) || baseGame.status === "testing" || baseGame.status === "ready",
     images: (() => {
       const visual = resolveModVisual(mod, baseGame);
@@ -124,6 +132,11 @@ export default async function ModPage({
   const includeTesting = await viewerCanSeeTesting();
   const mod = await getMod(slug, { includeTesting });
   if (!mod) notFound();
+  // Old bookmarks follow the project. Keep existing discussions and guides accessible.
+  if (tab === "overview") {
+    const path = await editionPath(mod);
+    if (path) redirect(path);
+  }
   const { canonical, communitySlugs } = await modCanonicalContext(mod);
 
   const session = await getServerSession(authOptions);
