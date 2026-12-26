@@ -17,4 +17,3 @@ export function canReplace(used: number, reserved: number, oldBytes: number, byt
   return Number.isSafeInteger(bytes) && bytes > 0 && used + reserved - oldBytes + bytes <= limit;
 }
 export const validScope = (s: string) => /^[a-z0-9][a-z0-9-]{0,100}$/i.test(s);
-

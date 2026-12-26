@@ -1,25 +1,31 @@
 import { randomUUID } from "node:crypto";
-import { Schema, model, models } from "mongoose";
-import { buildKey, digest, RoomError, type Actor, type Build } from "./access";
+import Friend from "@/lib/models/Friend";
+import User from "@/lib/models/User";
+import { Schema, model, models, type ClientSession } from "mongoose";
+import { buildKey, digest, registration, RoomError, type Actor, type Build } from "./access";
 
 type Seat = {
   user:string; memberId:string; displayName:string; role:"host"|"member";
   attemptId:string; holdUntil:number | null; ready:boolean;
 };
 type Message = { request:string; id:string; senderMember:string; toMember:string; kind:string; payload:string; expiresAt:string };
+type Invite = { id:string; user:string; until:number; state:"pending"|"accepted"|"declined" };
 type Room = {
+  visibility:"public"|"invite"; invites:Invite[]; paired?:boolean;
   _id:string; key:string; build:Build; title:string; capacity:number;
   phase:"waiting"|"running"|"closed"; revision:number; joinRevision:number;
   seats:Seat[]; attempts:string[]; signals:Message[]; sequence:number;
   expiresAt:Date; createdAt:Date; changedAt:Date;
 };
 const schema = new Schema({
+  visibility:{type:String, default:"public"}, invites:[Schema.Types.Mixed], paired:Boolean,
   _id:String, key:String, build:Schema.Types.Mixed, title:String, capacity:Number, phase:String,
   revision:Number, joinRevision:Number, sequence:Number, seats:[Schema.Types.Mixed],
   attempts:[String], signals:[Schema.Types.Mixed], createdAt:Date, changedAt:Date,
   expiresAt:{type:Date, expires:0},
 }, {versionKey:false});
 schema.index({key:1, phase:1, expiresAt:1});
+schema.index({"invites.user":1,key:1,expiresAt:1});
 const Rooms = models.NativeRoom || model("NativeRoom",schema);
 const lease = 60000;
 const hold = 30000;
@@ -40,37 +46,42 @@ function snapshot(r:Room) {
   const active = present(r);
   const held = liveSeats(r).length - active.length;
   return {id:r._id, revision:r.revision, joinRevision:r.joinRevision, build:r.build, title:r.title,
-    phase:r.phase, visibility:"public", origin:"native", kind:"lobby", capacity:r.capacity,
+    phase:r.phase, visibility:r.visibility ?? "public", origin:"native", kind:"lobby", capacity:r.capacity,
     occupied:active.length, held, ready:active.filter(s=>s.ready).length,
     observedAt:r.changedAt.toISOString(),expiresAt:r.expiresAt.toISOString(),
     listingStatus:"fresh",availability:"authoritative",actions:["preview"]};
 }
 
-export async function createRoom(actor:Actor, title:string, capacity:number, request:string) {
+export async function createRoom(actor:Actor, title:string, capacity:number, request:string, visibility:"public"|"invite"="public") {
   if (actor.grouped) throw new RoomError("PARTY_REQUIRED");
   if (!Number.isInteger(capacity) || capacity<2 || capacity>actor.maxPlayers) throw new RoomError("INVALID_REQUEST",400);
   const key = buildKey(actor.build);
   const _id = digest(JSON.stringify([key,actor.id,request]));
-  const data:Room = {_id,key,title,capacity,build:actor.build,phase:"waiting",revision:1,joinRevision:1,
+  const data:Room = {_id,key,visibility,invites:[],title,capacity,build:actor.build,phase:"waiting",revision:1,joinRevision:1,
     seats:[seat(actor,true,randomUUID())],attempts:[],signals:[],sequence:0,
     createdAt:new Date(),changedAt:new Date(),expiresAt:new Date(Date.now()+lease)};
   const room = await Rooms.findOneAndUpdate({_id},{$setOnInsert:data},{upsert:true,returnDocument:"after"}).lean<Room>();
-  if (!room || room.title!==title || room.capacity!==capacity) throw new RoomError("CONFLICT");
+  if (!room || room.title!==title || room.capacity!==capacity || room.visibility!==visibility) throw new RoomError("CONFLICT");
   if (room.phase==="closed" || room.expiresAt.getTime()<=Date.now()) throw expired(room);
   return snapshot(room);
 }
 
-async function load(id:string, actor:Actor) {
+function visible(r:Room, actor:Actor) {
+  return (!r.paired || liveSeats(r).length===2) && !liveSeats(r).some(s=>actor.blocked?.has(s.user)) &&
+    (r.visibility!=="invite" || liveSeats(r).some(s=>s.user===actor.id) ||
+      r.invites?.some(i=>i.user===actor.id && i.state==="accepted" && i.until>Date.now()));
+}
+async function load(id:string, actor:Actor, withdrawing=false) {
   const room = await Rooms.findOne({_id:id,...alive(actor)}).lean<Room>();
-  if (!room) throw new RoomError("NOT_FOUND",404);
+  if (!room || (!withdrawing && !visible(room,actor))) throw new RoomError("NOT_FOUND",404);
   return room;
 }
 
 // Compare both lease and revision at commit. A retry reads all facts again.
 // Capacity and idempotency are owned by this single document, never host telemetry.
-async function change<T>(id:string, actor:Actor, apply:(r:Room)=>T, admission=false) {
+async function change<T>(id:string, actor:Actor, apply:(r:Room)=>T, admission=false, withdrawing=false) {
   for (let retry=0; retry<12; retry++) {
-    const r = await load(id,actor);
+    const r = await load(id,actor,withdrawing);
     const revision = r.revision;
     r.seats = liveSeats(r);
     const result = apply(r);
@@ -84,7 +95,7 @@ async function change<T>(id:string, actor:Actor, apply:(r:Room)=>T, admission=fa
 }
 
 export async function discover(actor:Actor) {
-  const rooms = await Rooms.find(alive(actor)).sort({_id:1}).limit(100).lean<Room[]>();
+  const rooms = await Rooms.find({...alive(actor),visibility:{$ne:"invite"},"seats.user":{$nin:[...(actor.blocked || [])]}}).select("-signals -attempts -invites").sort({_id:1}).limit(100).lean<Room[]>();
   return {items:rooms.map(snapshot)};
 }
 export async function getRoom(id:string, actor:Actor) {
@@ -93,7 +104,7 @@ export async function getRoom(id:string, actor:Actor) {
 function decision(r:Room, actors:Actor[]) {
   const seats = liveSeats(r);
   const grouped = actors.some(a=>a.grouped);
-  const reason = grouped ? "PARTY_REQUIRED" :
+  const reason = actors.some(a=>!visible(r,a) || actors.some(b=>a.blocked?.has(b.id))) ? "PRIVACY" : grouped ? "PARTY_REQUIRED" :
     actors.some(a=>buildKey(a.build)!==r.key) ? "INCOMPATIBLE" :
     r.phase!=="waiting" ? "NOT_READY" :
     actors.some(a=>seats.some(s=>s.user===a.id)) ? "CONFLICT" :
@@ -129,7 +140,7 @@ export async function reserve(id:string,actors:Actor[],revision:number,request:s
 function handoff(r:Room,actor:Actor) {
   const mine = liveSeats(r).find(s=>s.user===actor.id);
   if (!mine) throw new RoomError("EXPIRED");
-  return {roomId:r._id,attemptId:mine.attemptId,mode:"sdk",status:mine.holdUntil?"held":"connected",
+  return {roomId:r._id,attemptId:mine.attemptId,role:mine.role,mode:"sdk",status:mine.holdUntil?"held":"connected",
     expiresAt:r.expiresAt.toISOString(),...(mine.holdUntil?{holdUntil:new Date(mine.holdUntil).toISOString()}:{})};
 }
 export async function recover(id:string,actor:Actor) {
@@ -140,6 +151,7 @@ export async function arrive(id:string,actor:Actor,attempt:string) {
   const {room} = await change(id,actor,r=>{
     const mine = r.seats.find(s=>s.user===actor.id && s.attemptId===attempt);
     if (!mine) throw new RoomError("EXPIRED");
+    if (mine.role==="host" && mine.holdUntil) r.expiresAt=new Date(Date.now()+lease);
     mine.holdUntil = null;
   });
   return {revision:room.revision};
@@ -152,7 +164,7 @@ export async function leave(id:string,actor:Actor,close=false) {
   await change(id,actor,r=>{
     const mine = r.seats.find(s=>s.user===actor.id);
     if (!mine || (close && mine.role!=="host")) throw new RoomError("FORBIDDEN",403);
-    if (mine.role==="host") {
+    if (mine.role==="host" || r.paired) {
       r.phase="closed";
       r.seats=[];
       r.signals=[];
@@ -160,7 +172,7 @@ export async function leave(id:string,actor:Actor,close=false) {
       r.seats=r.seats.filter(s=>s!==mine);
       r.signals=r.signals.filter(s=>s.toMember!==mine.memberId && s.senderMember!==mine.memberId);
     }
-  },true);
+  },true,true);
 }
 export async function heartbeat(id:string,actor:Actor,phase:"waiting"|"running") {
   const {room} = await change(id,actor,r=>{
@@ -204,4 +216,92 @@ export async function inbox(id:string,actor:Actor,after:number) {
   const items = r.signals.filter(m=>m.toMember===me && Number(m.id)>after && Date.parse(m.expiresAt)>Date.now())
     .map(({id,senderMember,kind,payload,expiresAt})=>({id,senderMember,kind,payload,expiresAt}));
   return {items,cursor:String(r.sequence)};
+}
+
+async function invitationsAllowed(from:string, to:string) {
+  const relationship = await Friend.exists({status:"accepted", $or:[
+    {requesterId:from,recipientId:to}, {requesterId:to,recipientId:from},
+  ]});
+  return Boolean(relationship && await User.exists({_id:to,disabled:{$ne:true},
+    "preferences.allowPlayInvites":{$ne:false}}));
+}
+
+export async function invite(id:string, actor:Actor, recipient:string, request:string) {
+  if (actor.grouped) throw new RoomError("PARTY_REQUIRED");
+  if (recipient===actor.id || actor.blocked?.has(recipient) || !await invitationsAllowed(actor.id,recipient)) {
+    throw new RoomError("PRIVACY",403);
+  }
+  registration(actor.build,recipient);
+  const offerId = digest(JSON.stringify([id,actor.id,request]));
+  const {room} = await change(id,actor,r=>{
+    if (member(r,actor).role!=="host" || r.paired) throw new RoomError("FORBIDDEN",403);
+    if (r.phase!=="waiting" || r.seats.some(s=>s.user===recipient)) throw new RoomError("CONFLICT");
+    r.invites ??= [];
+    const previous = r.invites.find(i=>i.id===offerId);
+    if (previous && previous.user!==recipient) throw new RoomError("CONFLICT");
+    if (previous || r.invites.some(i=>i.user===recipient && i.until>Date.now() && i.state!=="declined")) return;
+    if (r.invites.length>=128) throw new RoomError("RATE_LIMIT",429);
+    r.invites.push({id:offerId,user:recipient,until:Date.now()+120000,state:"pending"});
+  });
+  return {revision:room.revision};
+}
+
+function invitation(r:Room,i:Invite) {
+  return {offerId:i.id,revision:i.state==="pending"?1:2,expiresAt:new Date(i.until).toISOString(),
+    source:"invite",state:i.state,build:r.build,...(i.state==="accepted"?{roomId:r._id}:{})};
+}
+
+export async function invitations(actor:Actor) {
+  if (actor.grouped) return [];
+  const rows = await Rooms.find({...alive(actor),phase:"waiting",
+    "seats.user":{$nin:[...(actor.blocked || [])]},
+    invites:{$elemMatch:{user:actor.id,until:{$gt:Date.now()},state:"pending"}},
+  }).select("-signals -attempts").limit(30).lean<Room[]>();
+  const results = [];
+  for (const r of rows) {
+    const host=r.seats.find(s=>s.role==="host");
+    const i=r.invites.find(i=>i.user===actor.id && i.state==="pending" && i.until>Date.now());
+    if (host && i && await invitationsAllowed(host.user,actor.id)) results.push(invitation(r,i));
+  }
+  return results;
+}
+
+export async function respondInvite(actor:Actor,offerId:string,choice:"accept"|"decline",revision:number) {
+  const state=choice==="accept"?"accepted":"declined";
+  if (actor.grouped && choice==="accept") throw new RoomError("PARTY_REQUIRED");
+  for (let attempt=0;attempt<5;attempt++) {
+    const r=await Rooms.findOne({...alive(actor),phase:"waiting",
+      invites:{$elemMatch:{id:offerId,user:actor.id,until:{$gt:Date.now()}}}}).lean<Room>();
+    if (!r) throw new RoomError("NOT_FOUND",404);
+    const i=r.invites.find(i=>i.id===offerId && i.user===actor.id)!;
+    const host=r.seats.find(s=>s.role==="host");
+    if (choice==="accept" && (!host || liveSeats(r).some(s=>actor.blocked?.has(s.user)) ||
+      !await invitationsAllowed(host.user,actor.id))) throw new RoomError("PRIVACY",403);
+    if (i.state===state) return invitation(r,i);
+    if (revision!==1 || i.state!=="pending") throw new RoomError("STALE");
+    i.state=state;
+    const written=await Rooms.updateOne({_id:r._id,...alive(actor),revision:r.revision,
+      invites:{$elemMatch:{id:offerId,user:actor.id,until:{$gt:Date.now()}}}},
+      {$set:{invites:r.invites,changedAt:new Date()},$inc:{revision:1}});
+    if (written.matchedCount) return invitation(r,i);
+  }
+  throw new RoomError("CONFLICT");
+}
+
+// The queue transaction binds both accepted tickets to this one private room.
+// Neither player is present until their own client confirms arrival.
+export async function createPair(actors:Actor[], offerId:string, session:ClientSession) {
+  const [host,guest]=actors;
+  if (!host || !guest || host.id===guest.id || actors.some(a=>a.grouped) ||
+      buildKey(host.build)!==buildKey(guest.build) || actors.some(a=>actors.some(b=>a.blocked?.has(b.id)))) {
+    throw new RoomError("UNAVAILABLE");
+  }
+  const id=digest("match:"+offerId);
+  const until=new Date(Date.now()+hold);
+  const data:Room={_id:id,key:buildKey(host.build),visibility:"invite",paired:true,invites:[],
+    title:"Quick match",capacity:2,build:host.build,phase:"waiting",revision:1,joinRevision:1,
+    seats:actors.map((a,n)=>({...seat(a,n===0,randomUUID()),holdUntil:until.getTime()})),
+    attempts:[],signals:[],sequence:0,createdAt:new Date(),changedAt:new Date(),expiresAt:until};
+  await Rooms.create([data],{session});
+  return id;
 }

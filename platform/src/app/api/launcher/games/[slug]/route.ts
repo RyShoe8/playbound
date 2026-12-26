@@ -1,3 +1,4 @@
+import { catalogParty } from "@/lib/multiplayer/catalogParty";
 import { launcherBrowserFields } from "@/lib/servers/browserGames";
 import { completionTimes } from "@/lib/completionTimes";
 import { physicalCopiesByPlatform } from "@/lib/commerce/physicalCopies";
@@ -47,6 +48,7 @@ export async function GET(
     const baseCover = absoluteMediaUrl(game.coverImage, origin);
     const mods = gameMods.map((m) => ({
       slug: m.slug,
+      editionSlug: m.editionSlug || null,
       title: m.title,
       tagline: m.tagline,
       coverImage: absoluteMediaUrl(m.coverImage, origin),
@@ -143,6 +145,7 @@ export async function GET(
         verdictHighlight: game.verdictHighlight || null,
         ...launcherBrowserFields(game.slug),
         isMultiplayer: together || supportsMultiplayer(game),
+        partyLaunchable: catalogParty(game,capacityEditions).launchable,
         website: game.website || null,
         githubRepo: game.githubRepo || null,
         platforms: Array.isArray(game.platforms) ? game.platforms : [],

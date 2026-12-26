@@ -1,5 +1,6 @@
 "use client";
 
+import { CatalogShelf } from "@/components/catalog/CatalogShelf";
 import type { Game } from "@/lib/data/types";
 import { isAlternateEdition, type Edition } from "@/lib/editionTypes";
 import { EditionCard } from "./EditionCard";
@@ -19,10 +20,11 @@ import {
 export function EditionsSection({
   game,
   editions,
-  playingNowBySlug,
+  playingNowBySlug, installed,
 }: {
   game: Game;
   editions: Edition[];
+  installed?: string[];
   playingNowBySlug?: Record<string, number>;
 }) {
   const { device } = useCompatibilityFilter();
@@ -32,22 +34,19 @@ export function EditionsSection({
   return (
     <section id="editions" className="game-panel">
       <h2>Editions</h2>
-      <p>
-        {listed.length === 1 ? "One edition" : `${listed.length} editions`} of {game.title}. Open{" "}
-        {listed.length === 1 ? "it" : "one"} to see what it changes and how to install it.
-      </p>
-      <ul className="edition-list">
+      <p className="text-muted-foreground">{listed.length === 1 ? "One edition" : listed.length+" editions"} of {game.title}</p>
+      <CatalogShelf label="editions">
         {listed.map((edition) => (
-          <li key={edition.id}>
+          <div key={edition.id}>
             <EditionCard
-              game={game}
+              game={game} quick={installed?.includes(edition.slug) ? "installed" : "install"}
               edition={edition}
               playingNow={playingNowBySlug?.[edition.slug]}
               otherDevice={!isEditionCompatible(edition, game, device.type)}
             />
-          </li>
+          </div>
         ))}
-      </ul>
+      </CatalogShelf>
     </section>
   );
 }

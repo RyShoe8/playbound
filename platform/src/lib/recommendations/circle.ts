@@ -1,0 +1,78 @@
+import dbConnect from "@/lib/db";
+import mongoose, {Types} from "mongoose";
+import { avatarUrl } from "@/lib/avatarUrl";
+import User from "@/lib/models/User";
+import Friend from "@/lib/models/Friend";
+import LibraryEntry from "@/lib/models/LibraryEntry";
+import TelemetryEvent from "@/lib/models/TelemetryEvent";
+import { playerScope, validEnd } from "@/lib/gameActivity/partyLaunches";
+import { listFriendsForUser } from "@/lib/friends/friendsList";
+import { publicAvailability } from "@/lib/friends/publicAvailability";
+import { currentEditionSlug } from "@/lib/editionRedirects";
+import { listDiscoverableGames as listGames } from "@/lib/access/discover";
+import { isAlternateEdition } from "@/lib/editionTypes";
+import { listEditionsForGames } from "@/lib/editions";
+import { similarGamesFor } from "./similarGames.server";
+import { nearby, commonGenres, type Point, type PickCard } from "./selection";
+
+type Prefs={_id:string;area?:Point;playtime?:boolean;hidden?:string[]};
+export const preferences=()=>mongoose.connection.db!.collection<Prefs>("gamecircleprefs");
+
+async function recruits(id:string,area:Point,genres:string[], games:Awaited<ReturnType<typeof listGames>>) {
+  const [available,links]=await Promise.all([publicAvailability(),Friend.find({$or:[{requesterId:id},{recipientId:id}]}).select("requesterId recipientId").lean()]);
+  const skip=new Set([id,...links.flatMap(l=>[String(l.requesterId),String(l.recipientId)])]);
+  const candidates=await preferences().find({_id:{$in:[...available.keys()].filter(k=>!skip.has(k)&&Types.ObjectId.isValid(k))},area:{$exists:true}}).toArray();
+  const eligible=candidates.filter(c=>c.area && nearby(area,c.area)).map(c=>c._id);
+  if(!eligible.length)return [];
+  const people=await User.find({_id:{$in:eligible},disabled:{$ne:true},needsUsername:{$ne:true},
+    "preferences.findableByGames":true,"preferences.appearOffline":{$ne:true},"preferences.hideActivityFromFriends":{$ne:true},"preferences.allowPlayInvites":{$ne:false}})
+    .select("username image").limit(100).lean();
+  const bySlug=new Map(games.map(g=>[g.slug,g.genres]));
+  const rows=await LibraryEntry.find({userId:{$in:people.map(p=>p._id)},$or:[{installed:true},{saved:true}]}).select("gameSlug userId").lean();
+  return people.flatMap(p=>{
+    const key=String(p._id);
+    const match=commonGenres(genres, rows.filter(r=>String(r.userId)===key).flatMap(r=>bySlug.get(r.gameSlug)||[]));
+    return match.length ? [{id:key,username:String(p.username),image:avatarUrl(p.image,key),match}]:[];
+  }).sort((a,b)=>b.match.length-a.match.length).slice(0,5);
+}
+
+export async function gameCircle(id:string|null,slug:string,edition:string) {
+  await dbConnect();
+  const [games,links,prefs,library,ranked]=await Promise.all([listGames(),id?listFriendsForUser(id):[],id?preferences().findOne({_id:id}):null,
+    id?LibraryEntry.find({userId:id}).select("gameSlug installedEditions editionSlug").lean():[], similarGamesFor(slug)]);
+  const bySlug=new Map(games.map(g=>[g.slug,g]));
+  const owned=new Set(library.map(r=>String(r.gameSlug)));
+  const genres=commonGenres(bySlug.get(slug)?.genres||[],library.flatMap(l=>bySlug.get(l.gameSlug)?.genres||[]));
+  const friends=links.map(f=>({...f,id:String(f.id)}));
+  const ids=friends.map(f=>f.id);
+  const [sharing,allowed,near,editions]=await Promise.all([
+    ids.length?preferences().find({_id:{$in:ids},playtime:true},{projection:{_id:1}}).toArray():[],
+    ids.length?User.find({_id:{$in:ids},disabled:{$ne:true},"preferences.appearOffline":{$ne:true},"preferences.hideActivityFromFriends":{$ne:true}}).select("preferences.allowPlayInvites").lean():[],
+    id&&prefs?.area&&genres.length?recruits(id,prefs.area,genres,games):[],
+    listEditionsForGames(games.filter(g=>ranked.some(r=>r.slug===g.slug)))]);
+  const visible=new Map(allowed.map(u=>[String(u._id),u.preferences?.allowPlayInvites!==false]));
+  const shared=sharing.map(u=>u._id).filter(k=>visible.has(k));
+  const stats=shared.length ? await TelemetryEvent.aggregate<{_id:{id:string;edition:string};ms:number}>([
+    {$match:{...playerScope,...validEnd,userId:{$in:shared},"properties.gameSlug":slug}},
+    {$group:{_id:{id:"$userId",edition:{$ifNull:["$properties.editionSlug","official"]}},ms:{$sum:"$properties.durationMs"}}}
+  ]).option({maxTimeMS:3000}).catch(()=>[]) : [];
+  const roster=friends.map(f=>{
+    const active=f.presence.currentGameId===slug && (!edition || f.presence.currentEditionId===edition);
+    const times=stats.filter(row=>row._id.id===f.id).map(row=>({edition:row._id.edition,minutes:Math.round(row.ms/60000)}));
+    const plays=active||times.some(t=>!edition||t.edition===edition)||f.sharedGames.some(g=>g.slug===slug&&(!edition||g.editionSlug===edition));
+    return {id:f.id,username:f.username||"Player",image:avatarUrl(f.image,f.id),active,plays,times,online:f.presence.status!=="offline",invite:visible.get(f.id)===true};
+  }).sort((a,b)=>Number(b.active)-Number(a.active)||Number(b.plays)-Number(a.plays)||Number(b.online)-Number(a.online));
+  const pool:PickCard[]=[];
+  for(const {slug:key,reason} of ranked){
+    const g=bySlug.get(key);
+    if(!g || key===slug)continue;
+    const base={platforms:g.platforms,browserPlayable:g.browserPlayable,slug:key,title:g.title,cover:g.coverImage||undefined,reason,owned:owned.has(key),friends:friends.filter(f=>f.sharedGames.some(r=>r.slug===key)).length,genres:g.genres};
+    pool.push(base);
+    for(const e of editions.get(key)||[]){
+      if(!isAlternateEdition(e)||e.visibility!=="public"||e.status!=="active"||library.some(l=>l.gameSlug===key && (l.editionSlug===e.slug||l.installedEditions?.includes(e.slug))))continue;
+      pool.push({...base,platforms:e.platforms?.length?e.platforms:g.platforms,edition:currentEditionSlug(g.slug,e.slug),title:e.name,cover:e.branding.heroImage||base.cover,reason:base.owned?"An edition of "+g.title+" in your library":"Edition of "+g.title});
+    }
+  }
+  return {signedIn:!!id,area:!!prefs?.area,playtime:!!prefs?.playtime,hidden:prefs?.hidden||[],roster,near,pool};
+}
+export type Circle=Awaited<ReturnType<typeof gameCircle>>;

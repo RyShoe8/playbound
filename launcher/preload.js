@@ -350,6 +350,7 @@ contextBridge.exposeInMainWorld("playbound", {
   setLaunchOption: (slug, editionSlug, id, on) => ipcRenderer.invoke("set-launch-option", slug, editionSlug, id, on),
   saveSettings: (patch) => ipcRenderer.invoke("save-settings", patch),
   getRecentlyPlayed: () => ipcRenderer.invoke("get-recently-played"),
+  gameCircle: (slug, edition, action, value) => ipcRenderer.invoke("game-circle", slug, edition, action, value),
   getGameDetail: (slug) => ipcRenderer.invoke("get-game-detail", slug),
   getModDetail: (slug) => ipcRenderer.invoke("get-mod-detail", slug),
   getGearDetail: (slug) => ipcRenderer.invoke("get-gear-detail", slug),

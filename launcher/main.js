@@ -15567,6 +15567,21 @@ ipcMain.handle("get-mod-guides", async (_event, slug) => {
   }
 });
 
+// Fixed game detail routes only. Keep account credentials in the main process.
+ipcMain.handle("game-circle", async (_event, slug, edition, action, value) => {
+  const key = /^[a-z0-9_-]{1,150}$/i;
+  if (typeof slug !== "string" || !key.test(slug) || (edition && (typeof edition !== "string" || !key.test(edition)))) return null;
+  const query = new URLSearchParams({ game: slug, ...(edition ? {edition} : {}) });
+  const path = "/api/games/" + slug + "/circle?" + query;
+  try {
+    if (action === "parties") return await launcherJson("/api/parties/open?limit=6&" + query);
+    if (action === "hosting") return await launcherJson(path + "&hosting=1");
+    if (action === "prefs") return await launcherJson(path,{method:"PATCH",body:value});
+    if (action === "invite" && /^[a-f0-9]{24}$/i.test(value)) return await launcherJson("/api/play-invites",{method:"POST",body:{recipientId:value, gameSlug:slug, editionSlug:edition, partyRequest:true}});
+    return await launcherJson(path + "&client=launcher");
+  } catch (error) { return {error:error.message}; }
+});
+
 ipcMain.handle("get-game-releases", async (_event, slug, edition) => {
   try {
     const res = await apiFetch(

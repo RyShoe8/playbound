@@ -1,3 +1,5 @@
+import { launcherUninstallUrl } from "@/lib/launcher";
+import { editionInstalledFrom } from "@/lib/editionInstalled";
 import { ownedSources } from "@/lib/library/ownedSources";
 import { SendToPC } from "@/components/launch/SendToPC";
 import { multiPassPublic } from "@/lib/multiPass/visibility";
@@ -75,6 +77,7 @@ async function safeQuery<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
 const resolveInitiallyInLibrary = cache(async function resolveInitiallyInLibrary(slug: string): Promise<{
   signedIn: boolean;
   initiallyInLibrary: boolean;
+  installedEdition?: string;
 }> {
   const session = await gamePageSession();
   if (!session?.user?.id) return { signedIn: false, initiallyInLibrary: false };
@@ -83,10 +86,14 @@ const resolveInitiallyInLibrary = cache(async function resolveInitiallyInLibrary
     const row = await LibraryEntry.findOne({
       userId: session.user.id,
       gameSlug: slug,
+      platform: { $in: ["desktop", null] },
     })
-      .select("gameSlug")
-      .lean();
-    return { signedIn: true, initiallyInLibrary: Boolean(row) };
+      .select("installed editionSlug installedEditions")
+      .lean<{installed?:boolean; editionSlug?:string; installedEditions?:string[]}>();
+    return {
+      signedIn: true, initiallyInLibrary: Boolean(row),
+      installedEdition: row?.installed ? row.editionSlug || row.installedEditions?.[0] || "official" : undefined,
+    };
   } catch {
     return { signedIn: true, initiallyInLibrary: false };
   }
@@ -118,12 +125,12 @@ export async function GameHeroActions({
   choosable: boolean;
   hasBase?: boolean;
 }) {
-  const { initiallyInLibrary,signedIn } = await resolveInitiallyInLibrary(game.slug);
+  const { initiallyInLibrary,signedIn,installedEdition } = await resolveInitiallyInLibrary(game.slug);
   if(game.multiPassExclusive){
     const included=await mayPlay((await gamePageSession())?.user?.id??null,game.slug);
     return <>
       {multiPassPublic ? <Link href="/multi-pass" className="inline-flex items-center gap-2 font-bold"><MultiPassMark size={24}/>PlayBound Exclusive · Included with Multi Pass</Link> : <span className="font-bold">PlayBound Exclusive</span>}
-      {included&&<><PlayCta game={game} installed={initiallyInLibrary} size="lg"/><GameHeroPartyButton game={game}/></>}
+      {included&&<><PlayCta game={game} installed={!!installedEdition} editionSlug={installedEdition} size="lg"/><GameHeroPartyButton game={game}/></>}
     </>;
   }
   const buy = gameRequiresPurchase(game.access) ? bestPurchase(game.access) : null;
@@ -143,7 +150,7 @@ export async function GameHeroActions({
   return (
     <>
       {initiallyInLibrary ? (
-        <PlayCta game={game} installed size="lg" />
+        <PlayCta game={game} installed={!!installedEdition} editionSlug={installedEdition} size="lg" />
       ) : choosable && !inPreview("catalog") ? (
         <Link
           href="#editions"
@@ -167,6 +174,8 @@ export async function GameHeroActions({
       {!initiallyInLibrary && <LocateGameButton slug={game.slug} size="lg" label="Add to Library" />}
       <SaveGameButton key={String(initiallyInLibrary)} slug={game.slug} signedIn={signedIn} inLibrary={initiallyInLibrary} />
       <GameHeroPartyButton game={game} />
+      {installedEdition && (!choosable || installedEdition==="official") &&
+        <a className="game-tool hidden md:inline-flex" href={launcherUninstallUrl(game.slug,installedEdition)}>Uninstall</a>}
       {inPreview("navigation") && (await gamePageSession())?.user?.id && <SendToPC target={{gameSlug:game.slug}} title={game.title} />}
     </>
   );
@@ -243,6 +252,12 @@ export async function GameEditionsBlock({
   editions: Edition[];
 }) {
   if (!hasChoosableEditions(editions)) return null;
+  const userId = (await gamePageSession())?.user?.id;
+  const row = userId ? await safeQuery(async () => {
+    await dbConnect();
+    return LibraryEntry.findOne({userId,gameSlug:game.slug,installed:true,platform:{$in:["desktop",null]}}).select("editionSlug installedEditions").lean<{editionSlug?:string; installedEditions?:string[]}>();
+  },null) : null;
+  const installed = editions.filter(e => editionInstalledFrom(row,{...e,isDefault:false})).map(e=>e.slug);
   const settled = await Promise.allSettled(
     editions.map((e) => getEditionLiveStats(game.slug, e.slug))
   );
@@ -254,7 +269,7 @@ export async function GameEditionsBlock({
     }
   });
   return (
-    <EditionsSection game={game} editions={editions} playingNowBySlug={playingNowBySlug} />
+    <EditionsSection game={game} editions={editions} installed={installed} playingNowBySlug={playingNowBySlug} />
   );
 }
 
@@ -267,7 +282,7 @@ export async function GameWhyIssueLink({ gameSlug }: { gameSlug: string }) {
         href={`/weekly/${issue.slug}`}
         className="font-semibold text-primary hover:underline"
       >
-        Featured in PlayBound Weekly, week {issue.week} of {issue.year} →
+        Featured in PlayBound Weekly, week {issue.week} of {issue.year}
       </Link>
     </p>
   );
@@ -349,5 +364,6 @@ export async function GameCommerceSection({
 }) {
   if (!gameRequiresPurchase(game.access) && !needsPcDisc(game.slug)) return null;
   const [{ initiallyInLibrary }, copies] = await Promise.all([resolveInitiallyInLibrary(game.slug), physicalCopiesByPlatform(game, affiliates)]);
+  if (initiallyInLibrary) return null;
   return <GameCommerce copies={copies.pc} macCopies={copies.mac} game={game} affiliates={affiliates} marketplaceOnly={initiallyInLibrary} />;
 }

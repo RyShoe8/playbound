@@ -10,10 +10,10 @@ import type { GameMultiplayerActivity } from "@/app/api/multiplayer/activity/rou
 
 type Props = {
   gameSlug: string;
-  roomOffers?: boolean;
+  roomOffers?: boolean; compact?:boolean;
 };
 
-export function GameMultiplayerSection({ gameSlug, roomOffers }: Props) {
+export function GameMultiplayerSection({ gameSlug, roomOffers, compact }: Props) {
   const { activeParty } = usePartyStore();
   const [activity, setActivity] = useState<GameMultiplayerActivity | null>(null);
   const [loading, setLoading] = useState(true);
@@ -50,6 +50,12 @@ export function GameMultiplayerSection({ gameSlug, roomOffers }: Props) {
   if (!hasActivity && !(roomOffers && (activity.supportsDirectJoin || activity.supportsParty))) return null;
 
   const { serverPlayerCount: players, serversOnline: servers, usersLookingCount: looking, openPartyCount: parties } = activity;
+  if(compact)return <div className="pb-activity">
+    <span>{players.toLocaleString()} playing on {servers} {servers===1?"server":"servers"}</span>
+    {looking>0&&<span>{looking} looking to party</span>}
+    {roomOffers && activity.supportsDirectJoin && <RoomWatch key={gameSlug} game={gameSlug} title={activity.gameTitle}/>}
+    {activity.firestormRooms && <FirestormRooms rooms={activity.firestormRooms} />}
+  </div>;
   const hub = "/multiplayer";
   const game = encodeURIComponent(gameSlug);
   const rows = [

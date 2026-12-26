@@ -192,11 +192,12 @@ export async function respondPlayInvite(opts: {
     const created = await createParty({
       userId: opts.userId,
       gameSlug: invite.gameSlug,
+      editionSlug: invite.editionSlug || null,
       visibility: "friends",
       wantVoice: false,
     });
     if (!("party" in created)) return created;
-    if (created.party.gameSlug !== invite.gameSlug) {
+    if (created.party.gameSlug !== invite.gameSlug || (invite.editionSlug && invite.editionSlug !== created.party.editionSlug)) {
       return { error: "Your active party is for another game. End it before starting this one.", status: 409 as const };
     }
     const joined = await joinParty(created.party.id, String(invite.senderId));

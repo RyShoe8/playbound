@@ -12,10 +12,10 @@ function extract(name) {
 }
 const plain = value => JSON.parse(JSON.stringify(value));
 
-test("actual main save IPC registrations delegate all eight guarded channels with normalized edition", async () => {
+test("actual main save IPC registrations delegate all nine guarded channels with normalized edition", async () => {
   const calls = [], handlers = new Map(), guards = [];
   const methods = { list: "list", snapshot: "snapshot", restore: "restore", "sync-status": "syncStatus", upload: "upload", download: "download", "open-folder": "openFolder" };
-  const operations = Object.fromEntries([...Object.values(methods), "choose"].map(method => [method, async (...args) => { calls.push([method, ...args]); return method; }]));
+  const operations = Object.fromEntries([...Object.values(methods), "choose", "setEnabled"].map(method => [method, async (...args) => { calls.push([method, ...args]); return method; }]));
   const start = source.indexOf("function saveContextFor(slug, editionSlug, launchInputs)");
   const end = source.indexOf('ipcMain.handle("uninstall-mod"', start);
   vm.runInNewContext(source.slice(start, end), {
@@ -31,7 +31,10 @@ test("actual main save IPC registrations delegate all eight guarded channels wit
     DEFAULT_EDITION_SLUG: "official", ipcMain: { handle: (name, handler) => handlers.set(name, handler) },
     saveOperationGuard: { wrap: (name, handler) => { guards.push(name); return handler; } },
   });
-  assert.equal(handlers.size, 8);
+  assert.equal(handlers.size, 9);
+  assert.ok(guards.includes("set-enabled"));
+  await handlers.get("saves-set-enabled")(null,"game",null,false);
+  assert.deepEqual(calls.at(-1),["setEnabled","game","official",false]);
   assert.ok(guards.includes("choose-world"));
   await handlers.get("saves-choose-world")(null, "freetrain", null, "pick");
   assert.deepEqual(calls.at(-1), ["choose","freetrain","official","pick"]);

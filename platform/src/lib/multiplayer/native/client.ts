@@ -31,18 +31,34 @@ export async function connectGame(origin:string, build:Build, launchGrant:string
   access=grant.accessToken;
   type Room = {id:string;title:string;build:Build;capacity:number;occupied:number;held:number;
     phase:string;revision:number;joinRevision:number;expiresAt:string};
-  type Handoff = {attemptId:string;status:string;holdUntil?:string;expiresAt:string};
+  type Handoff = {role:"host"|"member";attemptId:string;status:string;holdUntil?:string;expiresAt:string};
+  type Ticket = {ticketId:string;revision:number;expiresAt:string;state:string;offerId?:string;roomId?:string};
+  type Offer = {offerId:string;revision:number;expiresAt:string;source:"invite"|"queue";state:string;roomId?:string};
   type Receipt = {revision:number};
   return {
     expiresAt:grant.expiresAt,
     disconnect(){access="";},
     capabilities:()=>call<{supported:string[];maxPlayers:number;reason?:string}>("GET",games+"/capabilities"+params),
     browse:()=>call<{items:Room[]}>("GET",games+"/rooms"+params),
-    create:(title:string,capacity:number,key:string)=>call<Room>("POST",games+"/rooms",
-      {build,title,capacity,hosting:"peer",visibility:"public"},key),
+    offers:()=>call<{items:Offer[]}>("GET","me/offers"),
+    respond:(offerId:string,choice:"accept"|"decline",revision:number)=>
+      call<Offer>("POST","offers/"+encodeURIComponent(offerId)+"/response",{choice,revision}),
+    quickMatch:(playlist:string,region:string,key:string)=>call<Ticket>("POST",games+"/queue",
+      {context:{build},playlist,region,skillMode:"casual"},key),
+    ticket(id:string) {
+      const path="queue/"+encodeURIComponent(id);
+      return {
+        poll:()=>call<Ticket>("GET",path),
+        heartbeat:()=>call<Ticket>("PUT",path+"/heartbeat"),
+        cancel:()=>call<void>("DELETE",path),
+      };
+    },
+    create:(title:string,capacity:number,key:string,visibility:"public"|"invite"="public")=>call<Room>("POST",games+"/rooms",
+      {build,title,capacity,hosting:"peer",visibility},key),
     room(id:string) {
       const path="rooms/"+encodeURIComponent(id);
       return {
+        invite:(recipientId:string,key:string)=>call<Receipt>("POST",path+"/invites",{recipientId},key),
         snapshot:()=>call<Room>("GET",path),
         preview:()=>call<{action:string;roomRevision:number;reason?:string}>("POST",path+"/preview",{build}),
         join:(roomRevision:number,key:string)=>call<Handoff>("POST",path+"/join",{context:{build},roomRevision},key),

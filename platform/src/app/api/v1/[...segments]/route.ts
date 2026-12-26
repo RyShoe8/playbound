@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { buildKey, buildSchema, exchange, launchGrant, nativeActor, RoomError } from "@/lib/multiplayer/native/access";
+import * as queue from "@/lib/multiplayer/native/queue";
 import * as rooms from "@/lib/multiplayer/native/rooms";
 
 const headers = { "Cache-Control":"private, no-store" };
@@ -11,7 +12,7 @@ const revision = z.number().int().nonnegative();
 const context = z.object({build:buildSchema}).strict();
 const create = context.extend({
   title:z.string().trim().min(1).max(100), capacity:z.number().int().min(2).max(64),
-  hosting:z.literal("peer"), visibility:z.literal("public"), hostParticipates:z.literal(true).optional(),
+  hosting:z.literal("peer"), visibility:z.enum(["public","invite"]), hostParticipates:z.literal(true).optional(),
 });
 const signal = z.object({
   toMember:z.string().uuid(),kind:z.enum(["offer","answer","candidate"]),payload:z.string().min(1).max(16384),
@@ -42,25 +43,50 @@ async function handle(req:Request,{params}:Context) {
       return ok(await exchange(grant.launchGrant,grant.build));
     }
     const actor = await nativeActor(req);
+    const matching = process.env.PLAYBOUND_NATIVE_MATCH === "1";
     const writes = process.env.PLAYBOUND_NATIVE_WRITE==="1";
     if (!writes && method!=="GET" && method!=="DELETE" && op!=="preview") return fail("UNAVAILABLE",503);
     const sameBuild = (input:z.infer<typeof buildSchema>) => {
       if (buildKey(input)!==buildKey(actor.build)) throw new RoomError("INCOMPATIBLE");
     };
+    if (method==="GET" && path==="me/offers") {
+      const invitations=await rooms.invitations(actor);
+      return ok({items:[...invitations,...(matching?await queue.pendingMatches(actor):[])]});
+    }
+    if (area==="offers" && segments.length===3 && action==="POST response") {
+      const response=z.object({choice:z.enum(["accept","decline"]),revision}).strict().parse(await body());
+      if (z.string().uuid().safeParse(id).success) {
+        if (!matching) return fail("UNSUPPORTED",409);
+        return ok(await queue.respondMatch(actor,id,response.choice,response.revision));
+      }
+      return ok(await rooms.respondInvite(actor,id,response.choice,response.revision));
+    }
+    if (area==="queue" && (matching || method==="DELETE")) {
+      if (segments.length===2 && method==="GET") return ok(await queue.pollTicket(actor,id));
+      if (segments.length===2 && method==="DELETE") return ok(await queue.cancelTicket(actor,id));
+      if (segments.length===3 && action==="PUT heartbeat") return ok(await queue.pollTicket(actor,id,true));
+    }
     if (area==="games" && segments.length===3) {
       if (id!==actor.build.game) return fail("FORBIDDEN",403);
       if (method==="GET") {
         sameBuild(buildSchema.parse({...Object.fromEntries(query),game:id}));
         if (op==="capabilities") return ok({build:actor.build,identity:"game",maxPlayers:actor.maxPlayers,
-          supported:writes && !actor.grouped ? ["browse","create","join","ready","signal","roster","confirmArrival"] : ["browse"],
+          supported:writes && !actor.grouped ? ["browse","create","join","ready","signal","roster","confirmArrival","invite",...(matching?["quickMatch"]:[])] : ["browse"],
           hosting:writes && !actor.grouped ? ["peer"] : [],
           ...(actor.grouped?{reason:"PARTY_REQUIRED"}:!writes?{reason:"UNAVAILABLE"}:{})});
         if (op==="rooms") return ok(await rooms.discover(actor));
       }
+      if (action==="POST queue" && matching) {
+        const label=z.string().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/);
+        const input=z.object({context,playlist:label,region:label,skillMode:z.enum(["casual","ranked"]).optional()}).strict().parse(await body());
+        sameBuild(input.context.build);
+        if (input.skillMode==="ranked") return fail("UNSUPPORTED",409);
+        return ok(await queue.enqueue(actor,input.playlist,input.region,key()));
+      }
       if (action==="POST rooms") {
         const input = create.parse(await body());
         sameBuild(input.build);
-        return ok(await rooms.createRoom(actor,input.title,input.capacity,key()));
+        return ok(await rooms.createRoom(actor,input.title,input.capacity,key(),input.visibility));
       }
     }
     if (area!=="rooms" || !/^[a-f0-9]{64}$/.test(id || "")) return fail("NOT_FOUND",404);
@@ -78,6 +104,10 @@ async function handle(req:Request,{params}:Context) {
     }
     if (segments.length!==3) return fail("NOT_FOUND",404);
     switch (action) {
+      case "POST invites": {
+        const {recipientId}=z.object({recipientId:z.string().regex(/^[0-9a-f]{24}$/)}).strict().parse(await body());
+        return ok(await rooms.invite(id,actor,recipientId,key()));
+      }
       case "POST preview": {
         sameBuild(context.parse(await body()).build);
         const decision = await rooms.preview(id,actor);

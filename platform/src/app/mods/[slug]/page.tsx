@@ -246,7 +246,7 @@ export default async function ModPage({
         )}
       />
 
-      <div className="mx-auto max-w-6xl space-y-6 px-4 pt-8 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full space-y-6 px-4 pt-8 sm:px-6 lg:px-8">
         <div className="space-y-3">
           <ModArt
             mod={mod}
@@ -322,9 +322,9 @@ export default async function ModPage({
           }))} />
       </div>
 
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full px-4 py-8 sm:px-6 lg:px-8">
         {tab === "overview" && (
-          <div className="grid gap-10 lg:grid-cols-[1fr_320px]">
+          <div className="game-studio grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,30%)]">
             <div className="min-w-0 space-y-8">
               {mod.whatItChanges && mod.whatItChanges.trim() !== mod.tagline?.trim() && (
                 <section className="rounded-xl border-l-4 border-primary bg-card p-5">
@@ -335,11 +335,11 @@ export default async function ModPage({
                 </section>
               )}
 
-              <OverviewDescription
+              <details className="pb-fold" open><summary>About {mod.title}</summary><OverviewDescription
                 title={mod.title}
                 text={mod.longDescription || mod.description}
                 summaries={[mod.tagline, mod.whatItChanges]}
-              />
+              /></details>
 
               {showFacts && baseGame && <ModDecision mod={mod} game={baseGame} editions={editions} />}
               {!showFacts && mod.compatibility && (

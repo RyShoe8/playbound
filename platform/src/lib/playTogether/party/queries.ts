@@ -164,14 +164,15 @@ export async function listDiscoverableParties(
 
 /** Public, joinable parties — waiting for players or in-progress with space. */
 export async function listOpenPublicParties(
-  limit = 50
+  limit = 50, scope?: {game:string; edition?:string}
 ): Promise<PublicPartyPayload[]> {
   try {
     await dbConnect();
     const docs = await Party.find({
       visibility: "public",
       status: { $in: [...OPEN_PARTY_STATUSES] },
-      gameSlug: { $nin: [null, ""] },
+      gameSlug: scope ? scope.game : { $nin: [null, ""] },
+      ...(scope?.edition ? {editionSlug:scope.edition} : {}),
     })
       .sort({ lastActivity: -1 })
       .limit(Math.min(Math.max(limit, 1), 200) * 2)

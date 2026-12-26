@@ -1,3 +1,5 @@
+import { launcherPlayUrl, launcherUninstallUrl } from "@/lib/launcher";
+import { editionSupportsPartyPlay } from "@/lib/multiplayer/support";
 import Image from "next/image";
 import Link from "next/link";
 import { MessagesSquare } from "@/components/icons";
@@ -28,13 +30,14 @@ export function EditionCard({
   game,
   edition,
   playingNow,
-  showGame = false,
+  quick, showGame = false,
   otherDevice = false,
 }: {
   game: Game;
   edition: Edition;
   playingNow?: number;
   /** Name the parent game, for lists that mix editions of several games. */
+  quick?: "installed" | "install";
   showGame?: boolean;
   otherDevice?: boolean;
 }) {
@@ -77,7 +80,17 @@ export function EditionCard({
         )}
       </div>
 
-      <div className="edition-actions">
+      {quick ? <div className="edition-actions">
+        {quick === "installed" ? <>
+          <a href={launcherPlayUrl(game.slug,edition.slug)} className="game-tool game-tool-main">Play</a>
+          {editionSupportsPartyPlay(edition) && <Link className="game-tool" href={`/friends?game=${encodeURIComponent(game.slug)}&edition=${encodeURIComponent(edition.slug)}`}>Party</Link>}
+          <a className="game-tool" href={launcherUninstallUrl(game.slug,edition.slug)}>Uninstall</a>
+        </> : action.kind === "launcher" && !action.unavailableReason && !otherDevice && !game.multiPassExclusive ?
+          <EditionInstallButton action={{...action,label:"Install"}} telemetryProps={editionTelemetryProps(game,edition)} size="sm"/> :
+          <Link className="game-tool game-tool-main" href={href+(action.kind==="instructions"?"?tab=install":"")}>{action.unavailableReason ? "Details" : "Install"}</Link>}
+        {otherDevice && <p className="edition-note">Not made for this device</p>}
+        {needsBase && quick!=="installed" && <p className="edition-note">Requires {game.title}</p>}
+      </div> : <div className="edition-actions">
         {installable && (
           <EditionInstallButton action={action} telemetryProps={editionTelemetryProps(game, edition)} size="sm" />
         )}
@@ -94,7 +107,7 @@ export function EditionCard({
         )}
         {needsBase && <p className="edition-note">Needs the original game</p>}
         {otherDevice && <p className="edition-note">Not made for this device</p>}
-      </div>
+      </div>}
     </article>
   );
 }

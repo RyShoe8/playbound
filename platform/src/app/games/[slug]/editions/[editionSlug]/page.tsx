@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { SendToPC } from "@/components/launch/SendToPC";
 import { multiPassPublic } from "@/lib/multiPass/visibility";
 import {mayPlay} from "@/lib/multiPass/access";
@@ -43,6 +44,7 @@ import GuidePost from "@/lib/models/GuidePost";
 import DiscussionTopic from "@/lib/models/DiscussionTopic";
 import LibraryEntry from "@/lib/models/LibraryEntry";
 import LibraryModEntry from "@/lib/models/LibraryModEntry";
+import { launcherUninstallUrl } from "@/lib/launcher";
 import { PlayCta } from "@/components/GameCard";
 import { ReviewList, type ReviewItem } from "@/components/reviews/ReviewList";
 import { EditorialReviewList, RatingBadges, RatingsSummary } from "@/components/reviews/Ratings";
@@ -51,6 +53,8 @@ import { ContentForm } from "@/components/ContentForm";
 import {authorPhotos} from "@/lib/discussion/participants";
 import { DiscussionBoard } from "@/components/discussion/DiscussionBoard";
 import { GameHeading } from "@/components/catalog/GameHeading";
+import { CatalogShelf } from "@/components/catalog/CatalogShelf";
+import { GameCircle } from "@/components/catalog/GameCircle";
 import { CatalogNav } from "@/components/catalog/CatalogNav";
 import { visibleCategories } from "@/lib/discussion/categories";
 import { editionScopedUgcFilter } from "@/lib/ugcTarget";
@@ -191,7 +195,11 @@ export async function generateMetadata({ params, searchParams }: {
   });
 }
 
-export default async function EditionPage({
+export default function EditionPage(props:Parameters<typeof EditionContent>[0]) {
+  return <Suspense fallback={<div role="status" className="game-panel">Loading edition…</div>}><EditionContent {...props}/></Suspense>;
+}
+
+async function EditionContent({
   params,
   searchParams,
 }: {
@@ -267,6 +275,7 @@ export default async function EditionPage({
               userId: session.user.id,
               gameSlug: game.slug,
               installed: true,
+              platform: { $in: ["desktop", null] },
             })
               .select("editionSlug installedEditions")
               .lean<{ editionSlug?: string | null; installedEditions?: string[] }>();
@@ -339,7 +348,7 @@ export default async function EditionPage({
     <>
       {game.multiPassExclusive && (multiPassPublic ? <Link href="/multi-pass" className="inline-flex items-center gap-2 font-bold"><MultiPassMark/> Included with Multi Pass</Link> : <span className="font-bold">PlayBound Exclusive</span>)}
       {game.multiPassExclusive && !await mayPlay(session?.user?.id??null,game.slug) ? null : missingBase ? (<>{showcase && prerequisite}{baseGameBuy && <GetGameCta game={game} offer={baseGameBuy} size="lg" affiliates={storeAffiliates} asBaseGame />}</>) : isInstalled ? (
-        <PlayCta game={game} installed editionSlug={edition.slug} size="lg" />
+        <><PlayCta game={game} installed editionSlug={edition.slug} size="lg" /><a className="game-tool" href={launcherUninstallUrl(game.slug,edition.slug)}>Uninstall</a></>
       ) : (
         <>
           <EditionInstallButton action={action} telemetryProps={telemetryProps} size="lg" />
@@ -473,11 +482,12 @@ export default async function EditionPage({
       </GameHeading>
       {/* ── Sticky tab nav ───────────────────────────────────────── */}
       <CatalogNav surface="Edition" active={tab}
-        items={EDITION_NAV_ORDER.map(t => {
+        items={EDITION_NAV_ORDER.filter(t=> t!=="servers" || editionSupportsPartyPlay(edition)).map(t => {
           const count = t === "discussion" ? discussionCount : t === "reviews" ? reviewCount : null;
           return {
             key: t,
-            href: t === "servers" ? serversHref(game.slug, edition.slug)
+            label: t === "servers" ? "Play Online" : t,
+            href: t === "servers" ? pageBase+"#lobby"
               : t === "overview" ? pageBase : `${pageBase}?tab=${t}`,
             count: count ? <span className="ml-auto text-xs text-muted-foreground">{count}</span> : null,
           };
@@ -493,6 +503,7 @@ export default async function EditionPage({
             siblings={siblings}
             media={media}
             summary={summary}
+            includeTesting={includeTesting}
           />
         )}
 
@@ -598,8 +609,9 @@ function OverviewTab({
   communityLinks,
   siblings,
   media,
-  summary,
+  summary, includeTesting,
 }: {
+  includeTesting:boolean;
   game: Game;
   edition: Edition;
   liveStats: EntityLiveStats | null;
@@ -623,11 +635,13 @@ function OverviewTab({
         {media}
         <div className="game-story min-w-0">
           <GameEditorial game={game} edition={edition} />
+          <details className="pb-fold"><summary>About {edition.name}</summary>
           <OverviewDescription
             title={edition.name}
             text={edition.longDescription || edition.description}
-            summaries={[edition.shortDescription, edition.whyWePickedIt, game.thatOneThing]}
+            summaries={[edition.shortDescription, edition.whyWePickedIt]}
           />
+          </details>
 
           {edition.features.length > 0 && (
             <section className="game-panel">
@@ -753,6 +767,7 @@ function OverviewTab({
       </div>
       <div className="game-side">
         {summary}
+        <GameCircle key={game.slug+":"+edition.slug} slug={game.slug} edition={edition.slug} name={edition.name} online={editionSupportsPartyPlay(edition)} party={editionSupportsPartyPlay(edition)} directory={process.env.PLAYBOUND_ROOMS_READ==="1"&&process.env.PLAYBOUND_ROOMS_WEB==="1"} />
         <CompletionTimes gameSlug={game.slug} editionSlug={edition.slug} />
         <GameEnhancementsSection game={game} edition={edition} />
         <aside className="game-aside min-w-0">
@@ -861,6 +876,7 @@ function OverviewTab({
 
         </aside>
       </div>
+      <div className="game-depth min-w-0"><ModsTab game={game} edition={edition} includeTesting={includeTesting} compact /><div id="game-picks" /></div>
     </div>
   );
 }
@@ -881,13 +897,16 @@ function InstallTab({
       <SectionHeader title="Installation & Setup" />
       <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
         <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
-          Install Method — {INSTALL_METHOD_LABELS[edition.installMethod]}
+          {action.kind === "launcher" ? "Install with PlayBound" : INSTALL_METHOD_LABELS[edition.installMethod]}
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           {prerequisite ?? <EditionInstallButton action={action} telemetryProps={telemetryProps} size="lg" />}
         </div>
 
+        {action.kind==="launcher"&&<p className="mt-4">Choose Install to open this edition in the launcher. Approve any required components, wait for the install to finish, then select Play on this edition.</p>}
+        {action.kind!=="instructions" && edition.installConfig.manual?.steps?.length ? <details className="pb-notes"><summary>Manual installation</summary><EditionInstallSteps steps={edition.installConfig.manual.steps}/></details>:null}
+        {resolveSecondaryActions(edition).filter(item=>item.method==="official_download").map(item=><div key={item.method} className="mt-3"><EditionInstallButton action={item} telemetryProps={telemetryProps} variant="secondary"/></div>)}
         {action.steps?.length ? (
           <div className="mt-6">
             <p className="mb-3 text-xs font-bold tracking-wide text-muted-foreground uppercase">
@@ -908,14 +927,14 @@ function InstallTab({
   );
 }
 
-async function ModsTab({
+async function ModsTab({ compact,
   game,
   edition,
   includeTesting,
 }: {
   game: Game;
   edition: Edition;
-  includeTesting: boolean;
+  includeTesting: boolean; compact?:boolean;
 }) {
   const mods = await modsForEdition(game.slug, edition.slug, { includeTesting });
 
@@ -940,6 +959,7 @@ async function ModsTab({
   }
 
   if (mods.length === 0) {
+    if (compact) return null;
     return (
       <div>
         <EmptyHint icon={Wrench}>No edition-specific mods yet</EmptyHint>
@@ -955,7 +975,7 @@ async function ModsTab({
           Mods tagged specifically for this edition.
         </p>
       </div>
-      <div className="phone-card-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <CatalogShelf label="mods">
         {mods.map((mod) => {
           const isExternal = mod.downloadKind === "external";
           const showPlay = installedModSlugs.has(mod.slug) && !isExternal;
@@ -1005,7 +1025,7 @@ async function ModsTab({
             />
           );
         })}
-      </div>
+      </CatalogShelf>
     </div>
   );
 }
@@ -1045,7 +1065,7 @@ function NewsTab({ edition }: { edition: Edition }) {
                   rel="noopener noreferrer"
                   className="mt-2 inline-block text-xs font-semibold text-primary hover:underline"
                 >
-                  Full notes →
+                  Full notes
                 </Link>
               )}
             </div>

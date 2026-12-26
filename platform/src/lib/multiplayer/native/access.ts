@@ -4,6 +4,7 @@ import { z } from "zod";
 import { hashLauncherToken, LAUNCHER_TOKEN_TTL_MS, userFromLauncherBearer } from "@/lib/library";
 import LauncherCredential from "@/lib/models/LauncherCredential";
 import User from "@/lib/models/User";
+import Friend from "@/lib/models/Friend";
 import Party from "@/lib/models/Party";
 import { canEnterGame } from "@/lib/multiPass/access";
 import { checkRateLimit } from "@/lib/discussion/rateLimit";
@@ -89,16 +90,31 @@ export async function exchange(launchGrant: string, build: Build) {
   return {accessToken,expiresAt:expiresAt.toISOString(),game:build.game,scopes:["rooms","roster","signal"]};
 }
 
+export type Actor = {
+  id:string; name:string; build:Build; maxPlayers:number; grouped:boolean;
+  credential?:string; blocked?:Set<string>;
+};
+
+export async function blockedPlayers(userId:string) {
+  const rows = await Friend.find({status:"blocked",$or:[{requesterId:userId},{recipientId:userId}]})
+    .select("requesterId recipientId").lean();
+  return new Set(rows.map(row=>String(row.requesterId)===userId ? String(row.recipientId) : String(row.requesterId)));
+}
+
 export async function nativeActor(req: Request) {
   const token = /^Bearer ([\w-]{43})$/i.exec(req.headers.get("authorization") || "")?.[1];
   if (!token) throw new RoomError("AUTH_REQUIRED",401);
+  const actor=await actorFromGrant(digest(token));
+  await limit("requests:"+actor.id,180);
+  return actor;
+}
+
+export async function actorFromGrant(credential:string): Promise<Actor> {
   await dbConnect();
-  const grant = await Grant.findOne({_id:digest(token),purpose:"play",expiresAt:{$gt:new Date()}}).lean<Credential>();
+  const grant = await Grant.findOne({_id:credential,purpose:"play",expiresAt:{$gt:new Date()}}).lean<Credential>();
   if (!grant) throw new RoomError("AUTH_REQUIRED",401);
-  await limit("requests:"+grant.userId,180);
   const actor = await authorize(grant);
   const grouped = Boolean(await Party.exists({"members.userId":actor.id,
     status:{$in:["forming","ready","launching","playing"]}}));
-  return {...actor,grouped};
+  return {...actor,grouped,credential,blocked:await blockedPlayers(actor.id)};
 }
-export type Actor = Awaited<ReturnType<typeof nativeActor>>;

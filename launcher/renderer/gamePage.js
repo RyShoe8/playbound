@@ -59,6 +59,28 @@ export function mountGamePage(container) {
   };
   more.addEventListener("click", () => openMore(extra.hidden));
 
+  // Two independent stacks. The media and actions remain live while moving
+  // between tabs, and either column can grow without pushing down the other.
+  const main = container.querySelector(".detail-overview-main");
+  const side = container.querySelector(".detail-overview-sidebar");
+  const summary = hero.querySelector(".detail-hero-inner");
+  if (main && side && summary) {
+    side.prepend(summary);
+    main.prepend(hero);
+    hero.classList.add("inline-media");
+    if (!hero.querySelector(".game-media")) hero.style.display = "none";
+    for(const section of main.querySelectorAll(".detail-about-card")) {
+      const h = section.querySelector(":scope > h2");
+      if (!h || !/long read|about |system requirements|who it|key features/i.test(h.textContent)) continue;
+      const fold = document.createElement("details");
+      const heading = document.createElement("summary");
+      heading.className = h.className;
+      heading.textContent = h.textContent;
+      h.remove();
+      fold.append(heading,...section.childNodes);
+      section.append(fold);
+    }
+  }
   const home = document.createComment("actions");
   actions.before(home);
   let showing = true;
