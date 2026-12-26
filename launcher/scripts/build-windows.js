@@ -128,6 +128,7 @@ ConvertTo-Json -InputObject @($certs | Select-Object -Property Thumbprint, Subje
     }
   }
 
+  run("Building the Windows setup UI", path.join(__dirname, "build-setup-ui.js"), [], env);
   run("Building Galaxy library reader", path.join(__dirname, "build-galaxy-library.js"), [], env);
 
   // 1. Vendor ViGEmBus redistributable (skipped if already pinned).

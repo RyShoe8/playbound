@@ -8,6 +8,7 @@ website.
 
 - Node.js 20+
 - Windows (for building Windows releases and verifying signatures)
+- Windows setup builds also need [Visual Studio C++ Build Tools](docs/building.md#prerequisites).
 
 ## Development
 

@@ -7,6 +7,13 @@ This document describes how to compile the PlayBound launcher for Windows, macOS
 ### Prerequisites
 - Node.js
 - `npm install` inside the `launcher/` directory
+- Visual Studio Build Tools with Desktop development with C++, including x86 MSVC and a Windows SDK. The build compiles the setup theme for electron-builder’s 32-bit Unicode NSIS engine, even on 64-bit PCs.
+
+### Previewing Windows Setup
+
+From `launcher/`, run `node scripts/preview-setup.js --render` with electron-builder’s NSIS tools in the local build cache. The fixture uses the assisted wizard with an empty payload and saves four PNGs under `nsis/bin/preview/`. It does not sign, install or open the launcher. Production builds compile a separate DLL without preview behavior.
+
+The launcher and Windows setup share `assets/setup-horizon.png`. After changing the wordmark or scene, run `node scripts/setup-horizon.js` with the platform dependencies installed. The normal build uses the checked-in artwork.
 
 ### Compiling
 To build the Windows executable:

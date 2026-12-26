@@ -33,11 +33,24 @@ for (const setupOs of ['windows', 'macos']) {
       const { page } = ctx;
       const setup = page.locator('.pb-setup-overlay');
       await expect(setup.getByRole('heading', { name: 'Get ready to play together' })).toBeVisible();
+      await expect.poll(() => setup.locator('.pb-setup-horizon').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
       await expect(setup.locator('[data-pb-card="netbird"]')).toContainText('NetBird');
       await expect(setup.locator('[data-pb-card="netbird"] [data-pb-link="https://netbird.io"]')).toBeVisible();
       await page.waitForTimeout(400);
       await page.screenshot(picture(testInfo.outputPath(`first-run-${setupOs}.png`)));
       if (setupOs === 'windows') {
+        const switches = setup.locator('[data-pb-pick]');
+        const action = setup.locator('[data-pb-go]');
+        await setup.getByText('How ViGEmBus works').click();
+        await expect(setup.locator('[data-pb-card="vigem"] details ul')).toBeVisible();
+        await setup.getByText('How ViGEmBus works').click();
+        await switches.nth(0).uncheck();
+        await switches.nth(1).uncheck();
+        await expect(action).toBeDisabled();
+        await expect(setup.getByRole('button', { name: 'Skip for now' })).toBeEnabled();
+        await switches.nth(0).check();
+        await switches.nth(1).check();
+        await expect(action).toBeEnabled();
         await expect(setup.locator('[data-pb-card="vigem"] [data-pb-link="https://github.com/nefarius/ViGEmBus"]')).toBeVisible();
         await setup.getByRole('button', { name: 'Install selected and continue' }).click();
         await expect(setup.locator('[data-pb-status="vigem"]')).toContainText('Installing');

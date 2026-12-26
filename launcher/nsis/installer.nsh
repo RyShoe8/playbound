@@ -13,6 +13,12 @@
 ; mode, allowing the requested foreground to work on light Windows themes.
 !define MUI_FORCECLASSICCONTROLS
 !ifndef BUILD_UNINSTALLER
+!define PB_SETUP_ROOT "${__FILEDIR__}"
+!ifdef PB_PREVIEW
+  !addplugindir /x86-unicode "${PB_SETUP_ROOT}\bin\preview"
+!else
+  !addplugindir /x86-unicode "${PB_SETUP_ROOT}\bin"
+!endif
 !define MUI_CUSTOMFUNCTION_GUIINIT pbStyleWindow
 !endif
 !define MUI_FONT "Segoe UI"
@@ -22,6 +28,7 @@
 !define MUI_FINISHPAGE_TEXT "Open your library to find installed games or start a party with friends."
 !macro customWelcomePage
   !insertmacro skipPageIfUpdated
+  !define MUI_PAGE_CUSTOMFUNCTION_SHOW pbStyleWelcome
   !insertmacro MUI_PAGE_WELCOME
 !macroend
 
@@ -54,8 +61,35 @@
   !define MUI_PAGE_CUSTOMFUNCTION_SHOW pbStyleProgressPage
 !macroend
 
+; Mirror electron-builder's assisted finish action. Keep launch-as-user and
+; --updated intact when the all-users installer has elevated.
+!macro customFinishPage
+  !ifndef HIDE_RUN_AFTER_FINISH
+    Function StartApp
+      !ifndef PB_PREVIEW
+      ${if} ${isUpdated}
+        StrCpy $1 "--updated"
+      ${else}
+        StrCpy $1 ""
+      ${endif}
+      ${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" "$1"
+      !endif
+    FunctionEnd
+    !define MUI_FINISHPAGE_RUN
+    !define MUI_FINISHPAGE_RUN_FUNCTION "StartApp"
+  !endif
+  !define MUI_PAGE_CUSTOMFUNCTION_SHOW pbStyleFinish
+  !insertmacro MUI_PAGE_FINISH
+!macroend
+
+!macro pbPage stage dialog first second
+  PBSetup::Skin /NOUNLOAD "${stage}" "${dialog}" "${first}" "${second}" "Version ${VERSION}    ·    Windows" "$PLUGINSDIR\setup-horizon.png"
+!macroend
+
 !macro customHeader
 Function pbStyleWindow
+  InitPluginsDir
+  File /oname=$PLUGINSDIR\setup-horizon.png "${PB_SETUP_ROOT}\..\assets\setup-horizon.png"
   SetCtlColors $HWNDPARENT "F4F8FB" "0B141D"
   SetCtlColors $mui.Branding.Background "F4F8FB" "0B141D"
   SetCtlColors $mui.Branding.Text "A9B8C6" "0B141D"
@@ -71,6 +105,22 @@ Function pbStyleWindow
   Pop $0
 FunctionEnd
 
+Function pbStyleWelcome
+  !insertmacro pbPage 0 $mui.WelcomePage 0 0
+FunctionEnd
+
+Function pbStyleFinish
+  ${If} ${RebootFlag}
+    !insertmacro pbPage 3 $mui.FinishPage $mui.FinishPage.RebootNow $mui.FinishPage.RebootLater
+  ${Else}
+    !ifdef HIDE_RUN_AFTER_FINISH
+      !insertmacro pbPage 3 $mui.FinishPage 0 0
+    !else
+      !insertmacro pbPage 3 $mui.FinishPage $mui.FinishPage.Run 0
+    !endif
+  ${EndIf}
+FunctionEnd
+
 Function pbStyleModePage
   SetCtlColors $MultiUser.InstallModePage "F4F8FB" "0B141D"
   SetCtlColors $MultiUser.InstallModePage.Text "F4F8FB" "0B141D"
@@ -79,6 +129,7 @@ Function pbStyleModePage
   System::Call 'uxtheme::SetWindowTheme(p $MultiUser.InstallModePage.CurrentUser, w " ", w " ")'
   SetCtlColors $MultiUser.InstallModePage.AllUsers "F4F8FB" "0B141D"
   SetCtlColors $MultiUser.InstallModePage.CurrentUser "F4F8FB" "0B141D"
+  !insertmacro pbPage 1 $MultiUser.InstallModePage $MultiUser.InstallModePage.CurrentUser $MultiUser.InstallModePage.AllUsers
 FunctionEnd
 
 Function pbStyleProgressPage
@@ -89,6 +140,7 @@ Function pbStyleProgressPage
   SendMessage $mui.InstFilesPage.ProgressBar 0x409 0 0xF8BD38
   SendMessage $mui.InstFilesPage.ProgressBar 0x2001 0 0x38281B
   System::Call 'uxtheme::SetWindowTheme(p $mui.InstFilesPage.ShowLogButton, w "DarkMode_Explorer", p 0)'
+  !insertmacro pbPage 2 $mui.InstFilesPage 0 0
 FunctionEnd
 !macroend
 !endif

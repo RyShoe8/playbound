@@ -38,9 +38,12 @@ function cardHtml(c, os) {
         ${control}
       </div>
       <p class="pb-setup-card-summary">${esc(c.summary)}</p>
-      <ul class="pb-prompt-points">
-        ${c.reasons.map((r) => `<li>${promptIcon("check", "pb-prompt-svg is-check")}<span>${esc(r)}</span></li>`).join("")}
-      </ul>
+      <details class="pb-setup-more">
+        <summary>How ${esc(c.name)} works</summary>
+        <ul class="pb-prompt-points">
+          ${c.reasons.map((r) => `<li>${promptIcon("check", "pb-prompt-svg is-check")}<span>${esc(r)}</span></li>`).join("")}
+        </ul>
+      </details>
       <div class="pb-setup-card-foot">
         <span class="pb-setup-footprint">${esc(c.footprint)}</span>
         <div class="pb-setup-card-links">
@@ -50,17 +53,6 @@ function cardHtml(c, os) {
       </div>
       <div class="pb-setup-status" data-pb-status="${esc(c.id)}" aria-live="polite"></div>
     </article>`;
-}
-
-function heroCopy(os, components) {
-  if (os === "macos") {
-    return "PlayBound uses NetBird, a free, open-source program, to play LAN and direct-connect games with friends over the internet. " +
-      "Install it from NetBird's site whenever you like. You can skip this, and PlayBound will remind you the first time a party needs it.";
-  }
-  const two = components.length > 1;
-  return `PlayBound uses ${two ? "two free, open-source programs" : "a free, open-source program"} for playing with friends and using controllers. ` +
-    `${two ? "Both are" : "It is"} included with PlayBound, straight from ${two ? "their official releases" : "its official release"}. ` +
-    "Choose what to set up now. You can skip this, and PlayBound will offer again the first time a game needs one.";
 }
 
 let open = false;
@@ -88,23 +80,18 @@ export async function maybeShowFirstRunSetup({ force = false } = {}) {
   root.setAttribute("aria-labelledby", "pb-setup-title");
   const anyAuto = info.components.some((c) => !c.installed && !c.installUrl);
   root.innerHTML = `
-    <div class="pb-setup-grid" aria-hidden="true"></div>
     <div class="pb-setup-inner">
-      <div class="pb-setup-top">
-        <img class="pb-setup-logo" src="../assets/logo-on-dark.svg" alt="PlayBound">
-        <span class="pb-setup-tagline">Discover. Play. Connect.</span>
-      </div>
+      <img class="pb-setup-horizon" src="../assets/setup-horizon.png" alt="PlayBound">
       <section class="pb-setup-hero">
-        <div class="pb-setup-kicker">Finish setting up</div>
         <h1 id="pb-setup-title">Get ready to play together</h1>
-        <p>${heroCopy(os, info.components)}</p>
+        <p>${os === "macos" ? "Install NetBird from its official site now, or wait until a party needs it." : "Choose what to install now. If you skip a feature, we’ll ask again the first time you need it."}</p>
       </section>
       <div class="pb-setup-cards">${info.components.map((c) => cardHtml(c, os)).join("")}</div>
-      <div class="pb-setup-trust">${promptIcon("shield")}<span>${os === "macos" ? "NetBird's installer comes from NetBird itself, not PlayBound. PlayBound uses it only for party networking, and you can remove it any time from your Applications folder." : "These are the projects' own unmodified releases. PlayBound uses each one only for the feature named on its card, bundles nothing else with it, and you can remove it any time from Windows Settings › Apps."}</span></div>
+      <div class="pb-setup-trust">${promptIcon("shield")}<span>${os === "macos" ? "NetBird provides the installer for party networking. You can remove NetBird from your Applications folder." : "These open-source components come from their official releases. You can remove them in Windows Settings › Apps."}</span></div>
     </div>
     <div class="pb-setup-bar">
       <div class="pb-setup-actions">
-        <span class="pb-setup-later">Everything here is optional and can be removed later.</span>
+        <span class="pb-setup-later">Optional setup</span>
         <div class="pb-setup-buttons">
           ${anyAuto
             ? `<button type="button" class="pb-btn pb-btn-ghost" data-pb-skip>Skip for now</button>
@@ -139,6 +126,8 @@ export async function maybeShowFirstRunSetup({ force = false } = {}) {
     };
     root.addEventListener("change", (event) => {
       const pick = event.target.closest?.("[data-pb-pick]");
+      const install = root.querySelector("[data-pb-go]");
+      if (install) install.disabled = !root.querySelector("[data-pb-pick]:checked");
       if (pick) root.querySelector(`[data-pb-card="${pick.dataset.pbPick}"]`)?.classList.toggle("is-selected", pick.checked);
     });
     root.addEventListener("keydown", (event) => {
@@ -147,7 +136,7 @@ export async function maybeShowFirstRunSetup({ force = false } = {}) {
         event.stopPropagation();
         if (!busy) close("skipped");
       } else if (event.key === "Tab") {
-        const controls = [...root.querySelectorAll("button:not(:disabled), input:not(:disabled)")];
+        const controls = [...root.querySelectorAll("button:not(:disabled), input:not(:disabled), summary")];
         const first = controls[0];
         const last = controls[controls.length - 1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
@@ -180,6 +169,7 @@ export async function maybeShowFirstRunSetup({ force = false } = {}) {
       }
       busy = false;
       go.disabled = false;
+      go.focus();
       go.textContent = "Continue to PlayBound";
       go.removeAttribute("data-pb-go");
       go.setAttribute("data-pb-skip", "");

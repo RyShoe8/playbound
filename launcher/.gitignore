@@ -1,4 +1,5 @@
 node_modules/
+nsis/bin/
 dist/
 dist-build*/
 tools/vigem-host/nuget-tmp/
