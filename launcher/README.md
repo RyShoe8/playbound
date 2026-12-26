@@ -41,10 +41,12 @@ choice. See [`docs/couch-mode.md`](../docs/couch-mode.md) and
 [`docs/couch-input-protocol.md`](../docs/couch-input-protocol.md).
 
 Windows controller support is **bundled**: ViGEmBus setup and
-`PlayBound.VigemHost.exe` ship in `resources/vigem/`. The first time PlayBound
-opens, a branded setup screen (`renderer/firstRunSetup.js`) explains ViGEmBus
-and NetBird, links to each project's official site, and installs whichever the
-player picks. On macOS it links to NetBird's own installer. PlayBound checks
+`PlayBound.VigemHost.exe` ship in `resources/vigem/`. Quick setup
+(`renderer/firstRunSetup.js`) checks installed games and local store lists on
+first launch. Review matches before adding, or skip and return from Settings.
+Sign-in and changing the install folder are optional. Party tools explains
+ViGEmBus and NetBird, links to their official sites and installs only what
+the player selects. On macOS it links to NetBird's installer. PlayBound checks
 both again when a game needs them and offers repair if either is missing (one
 UAC prompt possible). No separate driver download for players.
 

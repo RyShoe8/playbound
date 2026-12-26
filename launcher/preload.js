@@ -30,7 +30,17 @@ contextBridge.exposeInMainWorld("playbound", {
   locateExe: (slug, opts) => ipcRenderer.invoke("locate-exe", slug, opts || {}),
   getLibraryElevation: () => ipcRenderer.invoke("get-library-elevation"),
   localLibrary: () => ipcRenderer.invoke("local-library"),
-  scanLibraryCandidates: (folder) => ipcRenderer.invoke("scan-library-candidates", folder === true),
+  scanLibraryCandidates: async (folder, onProgress) => {
+    if (!onProgress) return ipcRenderer.invoke("scan-library-candidates", folder === true);
+    const requestId = ++importRequest;
+    const listener = (_event, id, progress) => { if (id === requestId) onProgress(progress); };
+    ipcRenderer.on("library-scan-progress", listener);
+    try {
+      return await ipcRenderer.invoke("scan-library-candidates", folder === true, requestId);
+    } finally {
+      ipcRenderer.removeListener("library-scan-progress", listener);
+    }
+  },
   manageLibraryImport: (action, slugs) => ipcRenderer.invoke("manage-library-import", action, slugs),
   steamLibraryArt: id => ipcRenderer.invoke("steam-library-art", id),
   addScannedGames: async (slugs, onProgress, scan, auto) => {
@@ -176,7 +186,7 @@ contextBridge.exposeInMainWorld("playbound", {
   installVigem: (opts) => ipcRenderer.invoke("install-vigem", opts && opts.confirmed ? { confirmed: true } : null),
   /** First-run setup screen: optional programs explained, with official links. */
   getFirstRunSetup: (opts) => ipcRenderer.invoke("get-first-run-setup", { force: Boolean(opts && opts.force) }),
-  completeFirstRunSetup: (outcome) => ipcRenderer.invoke("complete-first-run-setup", String(outcome || "")),
+  completeFirstRunSetup: (outcome, exclusions) => ipcRenderer.invoke("complete-first-run-setup", String(outcome || ""), exclusions),
   /** PlayBound-styled install/setup prompts asked by the main process. */
   onBrandedPrompt: (cb) => ipcRenderer.on("branded-prompt", (_event, spec) => cb(spec)),
   replyBrandedPrompt: (requestId, result) => ipcRenderer.invoke("branded-prompt-reply", requestId, {

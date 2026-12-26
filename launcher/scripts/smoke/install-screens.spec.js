@@ -32,8 +32,12 @@ for (const setupOs of ['windows', 'macos']) {
     try {
       const { page } = ctx;
       const setup = page.locator('.pb-setup-overlay');
-      await expect(setup.getByRole('heading', { name: 'Get ready to play together' })).toBeVisible();
-      await expect.poll(() => setup.locator('.pb-setup-horizon').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+      await expect(setup.getByRole('heading', {name:/Welcome to PlayBound/})).toBeVisible();
+      await expect.poll(() => setup.locator('.setup-head img').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+      await expect(setup.locator("#setup-start")).toHaveText("Add 24 games");
+      await page.waitForTimeout(600);
+      await page.screenshot(picture(testInfo.outputPath(`welcome-${setupOs}.png`)));
+      await setup.locator("#setup-tools").click();
       await expect(setup.locator('[data-pb-card="netbird"]')).toContainText('NetBird');
       await expect(setup.locator('[data-pb-card="netbird"] [data-pb-link="https://netbird.io"]')).toBeVisible();
       await page.waitForTimeout(400);
@@ -44,33 +48,128 @@ for (const setupOs of ['windows', 'macos']) {
         await setup.getByText('How ViGEmBus works').click();
         await expect(setup.locator('[data-pb-card="vigem"] details ul')).toBeVisible();
         await setup.getByText('How ViGEmBus works').click();
-        await switches.nth(0).uncheck();
-        await switches.nth(1).uncheck();
+        await expect(switches.nth(0)).not.toBeChecked();
+        await expect(switches.nth(1)).not.toBeChecked();
         await expect(action).toBeDisabled();
-        await expect(setup.getByRole('button', { name: 'Skip for now' })).toBeEnabled();
         await switches.nth(0).check();
         await switches.nth(1).check();
         await expect(action).toBeEnabled();
         await expect(setup.locator('[data-pb-card="vigem"] [data-pb-link="https://github.com/nefarius/ViGEmBus"]')).toBeVisible();
-        await setup.getByRole('button', { name: 'Install selected and continue' }).click();
+        await setup.getByRole('button', { name: 'Install selected' }).click();
         await expect(setup.locator('[data-pb-status="vigem"]')).toContainText('Installing');
         await page.screenshot(picture(testInfo.outputPath('first-run-windows-installing.png')));
         await ctx.application.evaluate(({ app }) => app.emit('smoke:finish-driver-install'));
         await expect(setup.locator('[data-pb-status="vigem"]')).toContainText('Ready');
         await expect(setup.locator('[data-pb-status="netbird"]')).toContainText('Ready', { timeout: 10000 });
         await page.screenshot(picture(testInfo.outputPath('first-run-windows-done.png')));
-        await expect(setup).toHaveCount(0, { timeout: 5000 });
       } else {
-        // No bundled NetBird for Mac: the card links to NetBird's own install guide.
         await expect(setup.locator('[data-pb-link="https://docs.netbird.io/get-started/install/macos"]')).toBeVisible();
-        await setup.getByRole('button', { name: 'Continue to PlayBound' }).click();
-        await expect(setup).toHaveCount(0, { timeout: 5000 });
       }
+      await setup.locator("[data-tools-back]").click();
+      await setup.getByRole("button",{name:"Skip setup"}).click();
+      await expect(setup).toHaveCount(0);
     } finally {
       await close(ctx);
     }
   });
 }
+
+const setupReport = application => application.evaluate(({app}) => {
+  let snapshot;
+  app.emit("smoke:setup-report", value => {snapshot=value;});
+  return snapshot;
+});
+
+test("quick setup uses actual discovery and verification counts and respects review choices",async ({},testInfo)=>{
+  const ctx=await launch({PLAYBOUND_SMOKE_SETUP_OS:"windows",PLAYBOUND_SMOKE_SIGNED_OUT:"1",PB_SETUP_WAIT:"1"});
+  try {
+    const {application,page}=ctx;
+    const errors=[];
+    page.on("pageerror",error=>errors.push(error.message));
+    const panel=page.locator(".pb-setup-overlay");
+    await expect(panel.locator("progress")).toHaveJSProperty("max",250);
+    await expect(panel.locator("progress")).toHaveJSProperty("value",63);
+    await expect(panel.locator("#setup-start")).toBeDisabled();
+    await page.screenshot(picture(testInfo.outputPath("discovery.png")));
+    await application.evaluate(({app})=>app.emit("smoke:finish-scan"));
+    await expect(panel.locator("#setup-start")).toHaveText("Add 24 games");
+    await expect(panel.locator("#setup-account")).toBeVisible();
+    expect(await panel.evaluate(el=>el.scrollHeight<=el.clientHeight)).toBe(true);
+    await page.screenshot(picture(testInfo.outputPath("quick-start.png")));
+    await page.setViewportSize({width:375,height:680});
+    expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+    await page.setViewportSize({width:1000,height:650});
+    await expect(panel.locator("#setup-start")).toBeInViewport({ratio:1});
+    await page.screenshot(picture(testInfo.outputPath("compact.png")));
+    await page.setViewportSize({width:1280,height:800});
+    await panel.locator("#setup-review").click();
+    await expect(panel.locator("#setup-done")).toBeInViewport({ratio:1});
+    await expect(panel.getByText("Possible game",{exact:false})).toBeAttached();
+    await expect(panel.locator('[value="unknown"]')).not.toBeChecked();
+    await panel.locator("#setup-search").fill("store game 15");
+    await panel.locator("#setup-clear").click();
+    await panel.locator("#setup-search").clear();
+    await expect(panel.locator("#setup-done")).toContainText("23 selected");
+    await page.screenshot(picture(testInfo.outputPath("review.png")));
+    await panel.locator("#setup-done").click();
+    await panel.locator("#setup-start").click();
+    await expect(panel.locator("progress")).toHaveJSProperty("value",4);
+    await expect(panel.locator("progress")).toHaveJSProperty("max",8);
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeVisible();
+    await application.evaluate(({app})=>app.emit("smoke:finish-import"));
+    await expect(panel).toHaveCount(0);
+    await expect(page.locator("#view-library")).toBeVisible();
+    const result=await setupReport(application);
+    expect(result.scans).toBe(1);
+    expect(result.selected).toHaveLength(23);
+    expect(result.selected).not.toContain("unknown");
+    expect(result.selected).not.toContain("local:demo-15");
+    expect(result.completed).toEqual(["imported"]);
+    expect(errors).toEqual([]);
+  } finally {await close(ctx);}
+});
+
+test("quick setup works without drivers, installed games or an account and stays dismissed",async ()=>{
+  const ctx=await launch({PLAYBOUND_SMOKE_SETUP_OS:"linux",PLAYBOUND_SMOKE_SIGNED_OUT:"1"});
+  try {
+    const {page,application}=ctx;
+    await expect(page.locator("#setup-tools")).toHaveCount(0);
+    await expect(page.locator("#setup-start")).toHaveText("Browse games");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".pb-setup-overlay")).toHaveCount(0);
+    expect((await setupReport(application)).completed).toEqual(["skipped"]);
+    await page.reload();
+    await expect(page.locator("body")).toHaveAttribute("data-launch-ready","home");
+    await expect(page.locator(".pb-setup-overlay")).toHaveCount(0);
+    await page.evaluate(async()=>{const {api}=await import("./shared.js");await api.navigateTo("settings");});
+    await page.locator("#set-run-setup").evaluate(b=>b.click());
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.locator("#setup-folder").click();
+    await expect(page.locator("#setup-start")).toHaveText("Add 24 games");
+    await expect(page.locator("#setup-found")).toHaveCSS("animation-name","none");
+    expect((await setupReport(application)).scans).toBe(3);
+  } finally {await close(ctx);}
+});
+
+test("quick setup persists completion in the real launcher profile and supports a repeat visit",async ()=>{
+  const ctx=await launch({PLAYBOUND_SMOKE_SETUP_OS:"windows",PLAYBOUND_SMOKE_SIGNED_OUT:"1",PB_SETUP_PERSIST:"1"});
+  try {
+    const {application,page}=ctx;
+    const panel=page.locator(".pb-setup-overlay");
+    await expect(panel.locator("#setup-start")).toHaveText("Add 24 games");
+    const press=await require("./controller-fixture").connectPad(page);
+    await expect(panel.locator("#setup-start")).toBeFocused();
+    await press(1);
+    await expect(panel).toHaveCount(0);
+    expect(await page.evaluate(()=>window.playbound.getFirstRunSetup())).toEqual({show:false});
+    await page.reload();
+    await expect(page.locator("body")).toHaveAttribute("data-launch-ready","home");
+    await expect(panel).toHaveCount(0);
+    expect((await setupReport(application)).scans).toBe(1);
+    expect((await page.evaluate(()=>window.playbound.getFirstRunSetup({force:true}))).show).toBe(true);
+  } finally {await close(ctx);}
+});
 
 // The same option objects main.js passes to askBranded().
 const PROMPTS = {

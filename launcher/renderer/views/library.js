@@ -1,5 +1,6 @@
 import { uiIcon } from "../uiIcons.js";
 import { bindBrowserPlay } from "../browserGame.js";
+import { discovery, reviewScan, imported } from "../libraryDiscovery.js";
 import {partyAllowed,watchPartyAccess,bindExclusiveAccess} from "../passAccess.mjs";
 import { partyStore } from "../partyStore.js";
 import { bindCoverFallback, resetCoverLoader } from "../libraryArt.js";
@@ -101,26 +102,6 @@ function showLibrarySection(container, showOwned) {
 }
 
 const isConnected = () => Boolean(state.accountState?.connected);
-
-// Keep the reviewed result briefly when the panel closes. The main process
-// rechecks the selected paths before adding them. A folder scan replaces it.
-let recentScan;
-function installedScan(folder, refresh) {
-  if (!folder && recentScan && (recentScan.pending || (!refresh && recentScan.until > Date.now()))) {
-    return recentScan.result;
-  }
-  const scan = { pending: true };
-  recentScan = scan;
-  scan.result = window.playbound.scanLibraryCandidates(folder).then(result => {
-    scan.pending = false;
-    scan.until = result?.error ? 0 : Date.now() + 60_000;
-    return result;
-  }).catch(() => {
-    if (recentScan === scan) recentScan = null;
-    return { error: "Couldn’t finish checking your game folders. Try scanning again." };
-  });
-  return scan.result;
-}
 
 function closeLibraryScan() {
   ++scanGeneration;
@@ -669,7 +650,7 @@ function shelfSettings(){
   void shelf.refresh();
 }
 api.changeShelfOwner=()=>{
-  recentScan = null;
+  discovery.clear();
   closeLibraryScan();
   ++libraryRevision;
   resetCoverLoader();
@@ -998,7 +979,7 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false, refresh 
   let installed, scanned, settings;
   try {
     [installed, scanned, settings] = await Promise.all([
-      window.playbound.getInstalled(), installedScan(folder, refresh), window.playbound.getSettings(),
+      window.playbound.getInstalled(), discovery.read(folder, refresh), window.playbound.getSettings(),
     ]);
   } catch {
     scanned = { error: "Couldn’t read your library. Try scanning again." };
@@ -1006,26 +987,11 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false, refresh 
   }
   if (generation !== scanGeneration || !panel.isConnected) return;
   panel.removeAttribute("aria-busy");
-  const ready = new Map((installed || []).filter(g => g.exe && !g.pending).map(g => [g.slug, g]));
-  // A new edition can share the slug of an installed base game. Recheck
-  // against current installs even when the last scan is still fresh.
-  const knownProducts = new Set((typeof librarySnapshot !== "undefined" && librarySnapshot?.ownedStore || []).flatMap(g => g.products || []));
-  for (const game of ready.values()) {
-    knownProducts.add(game.slug);
-    for (const alias of game.libraryAliases || []) knownProducts.add(alias);
-    if (game.steamProgressId) knownProducts.add("custom-steam-" + game.steamProgressId);
-  }
-  const candidates = (Array.isArray(scanned) ? scanned : scanned?.games || []).filter(game => {
-    if (!game?.slug) return false;
-    if (game.uninstalled && game.products?.some(key => knownProducts.has(key))) return false;
-    const existing = ready.get(game.slug);
-    return !existing || game.editionSlugs?.some(slug => !existing.editions?.some(ed => ed.editionSlug === slug && ed.exe));
-  });
+  const {candidates, hasGames} = reviewScan(scanned, installed, librarySnapshot?.ownedStore);
   const total = candidates.length;
   const needsReview = candidates.filter(g => g.review).length;
   const uninstalled = candidates.filter(g => g.uninstalled && !g.review).length;
   const here = total - needsReview - uninstalled;
-  const hasGames = ready.size || knownProducts.size || scanned?.hasSaved;
   const sources = new Set(candidates.map(g => g.autoSource));
   const updates = [sources.has("steam-local") && "Steam", sources.has("galaxy") && "GOG Galaxy"].filter(Boolean).join(" and ");
   const suggested = needsReview && needsReview === total;
@@ -1156,7 +1122,7 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false, refresh 
     panel.querySelector("#library-" + action)?.addEventListener("click", async () => {
       const hidden = candidates.filter(game => !selected.has(game.slug)).map(game => game.slug);
       const result = await window.playbound.manageLibraryImport(action, hidden);
-      recentScan = null;
+      discovery.clear();
       if (generation !== scanGeneration) return;
       if (action === "undo") {
         cacheInvalidate("installed");
@@ -1187,12 +1153,7 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false, refresh 
       }, scanned?.localScan, auto);
       cacheInvalidate("installed");
       cacheInvalidate("ownedStore");
-      const completed = new Set(res?.added?.map(g => g.slug));
-      if (scanned?.games) {
-        scanned.games = scanned.games.filter(g => !completed.has(g.slug));
-        if (res?.localCount) scanned.hasSaved = true;
-        if (res?.syncing != null) scanned.syncing = res.syncing;
-      }
+      imported(scanned, res);
       const added = res?.added?.length || 0;
       setStatus(res?.warning || `Added ${added} of ${slugs.length} selected game${slugs.length === 1 ? "" : "s"}.${res?.localCount ? " Find games you haven’t installed in Owned." : ""}${added < slugs.length ? " Scan again to check missing games." : ""}`);
       if (generation === scanGeneration) {
@@ -1203,7 +1164,7 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false, refresh 
     } catch (err) {
       adding = false;
       if (generation === scanGeneration) refreshSelection();
-      recentScan = null;
+      discovery.clear();
       setStatus(err.message || String(err), true);
     }
   });

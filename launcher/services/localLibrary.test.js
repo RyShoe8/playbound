@@ -22,6 +22,19 @@ function fixture(t) {
 function steam(id, review=false) {
   return {id:String(id),title:"Game "+id,store:"Steam",review};
 }
+test("a quick setup folder check retains the store list for the same account only",async t=>{
+  const {config,library,scan}=fixture(t);
+  config.rows=[{source:"steam-local",accountRef:"account",games:[steam(1),steam(2)]}];
+  const first=await scan();
+  config.rows=[];
+  const folder=await library.scan({games:[{slug:"catalog",products:["custom-steam-1"]}]},true,new Set(),true);
+  assert.deepEqual(folder.games.map(g=>g.slug),["catalog","local:custom-steam-2"]);
+  assert.equal(library.current(first.localScan),false);
+  config.owner="new";
+  const other=await library.scan({games:[]},true,new Set(),true);
+  assert.deepEqual(other.games,[]);
+});
+
 test("one store product cannot appear as both an install and a second uninstalled game",async t=>{
   const {config,library,scan} = fixture(t);
   config.rows=[

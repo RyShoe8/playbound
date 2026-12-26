@@ -80,13 +80,15 @@ function createLocalLibrary({ app, scope, model, discover = readSources, checkIn
     const data = read(file());
     return { games:data.games, syncing:!!data.sync.length };
   };
-  async function scan(installs, folder, ignored) {
+  async function scan(installs, folder, ignored, keepStoreList=false) {
     const id = ++sequence, target = file();
+    const prior = folder && keepStoreList && preview?.target===target ? preview.index : null;
     preview = null;
     const [result, libraries, api] = await Promise.all([installs, folder ? [] : discover(app), model()]);
     if (id !== sequence || target !== file()) throw Error("Scan changed. Scan again.");
     const data = read(target);
-    const {entries, byProduct} = indexSources(libraries, api);
+    const index = prior || indexSources(libraries, api);
+    const {entries, byProduct} = index;
     const saved = new Set(data.games.flatMap(api.storeProductIds));
     const choices = new Map(), used = new Set(), sync = new Map();
     for (const [key, row] of entries) {
@@ -119,7 +121,7 @@ function createLocalLibrary({ app, scope, model, discover = readSources, checkIn
         products:api.storeProductIds(row.game),review:row.review,cached:!!row.game.cached,
         autoSource:row.review ? null : sync.get(row.sync)});
     }
-    preview = {id, target, choices, sync, entries};
+    preview = {id, target, choices, sync, entries, index};
     return {...result, hasSaved:!!data.games.length, localScan:id, syncing:!!data.sync.length, canSync:!!sync.size};
   }
   function current(id) {

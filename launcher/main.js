@@ -1805,6 +1805,7 @@ function buildBootstrapAccount() {
   const settings = loadSettings();
   return {
     connected: Boolean(settings.launcherToken),
+    userId: settings.launcherToken ? settings.localLibraryUser : undefined,
     apiBase: getApiBase(),
     // Home greets the player by name at once instead of after the session check.
     username: (settings.launcherToken && settings.cachedUsername) || null,
@@ -4236,7 +4237,7 @@ function findDetectableEditions(entry, record, find) {
   return found;
 }
 
-async function listLibraryScanCandidates(includeFolder = false) {
+async function listLibraryScanCandidates(includeFolder = false, report) {
   _steamLibraryDirs = null;
   const scanId = ++latestLibraryScan;
   _steamLibraryRoots = null;
@@ -4250,14 +4251,25 @@ async function listLibraryScanCandidates(includeFolder = false) {
   steamLibraryRoots(typeof registeredRoot === "string" ? registeredRoot : null);
   const scanRoots = process.platform === "win32" ? require("./services/installationRoots").standardInstallationRoots({ drives }) : {};
   const folderCache = new Map();
-  let checked = 0;
-  for (const entry of catalog) {
-    if (!entry?.slug) continue;
-    if (++checked % 12 === 0) await new Promise(resolve => setImmediate(resolve));
+  const entries = catalog.filter(entry => entry?.slug);
+  // The default argument reads settings from disk and unlocks the account
+  // token. Resolve the directory once for this pass, never once per game.
+  const gamesDir = loadSettings().gamesDir || DEFAULT_GAMES_DIR;
+  let checked = 0, lastReport = 0;
+  report?.("catalog", 0, entries.length);
+  for (const entry of entries) {
+    if (checked && checked % 12 === 0) {
+      if (report && Date.now() - lastReport >= 100) {
+        lastReport = Date.now();
+        report("catalog", checked, entries.length);
+      }
+      await new Promise(resolve => setImmediate(resolve));
+    }
+    checked++;
     const existing = installed[entry.slug];
     if (exeOnDisk(existing)) continue;
     // Reuse exact Steam manifests and matching store folders before the registry.
-    const known = findKnownPathOnly(entry) || findExeInSlugGamesDir(entry) ||
+    const known = findKnownPathOnly(entry) || findExeInSlugGamesDir(entry, gamesDir) ||
       findSteamInstallExe(entry) || findExeInStoreTitleDirs(entry, scanRoots.gameRoots, folderCache);
     if (known && acceptsKnownExecutable(entry,known)) {
       found.push({
@@ -4269,6 +4281,8 @@ async function listLibraryScanCandidates(includeFolder = false) {
       remaining.push(entry);
     }
   }
+  report?.("catalog", checked, entries.length);
+  report?.("editions");
   const dump = await registry;
   if (remaining.length > 0) {
     await new Promise((r) => setImmediate(r));
@@ -4282,7 +4296,7 @@ async function listLibraryScanCandidates(includeFolder = false) {
       });
     }
   }
-  for (const entry of catalog) {
+  for (const entry of entries) {
     const editions = entry?.slug ? findDetectableEditions(entry, installed[entry.slug], (recipe) =>
       findKnownPathOnly(recipe) || matchUninstallDump(recipe, dump)) : [];
     if (!editions.length) continue;
@@ -4299,10 +4313,11 @@ async function listLibraryScanCandidates(includeFolder = false) {
     found.push({ slug: entry.slug, title: `${entry.title || entry.slug} (${editions.map((edition) => edition.name).join(", ")})`,
       exe: editions[0].exe, editions, editionsOnly: true });
   }
+  report?.("stores");
   if (process.platform === "win32") {
     const inventory = require("./services/storeInventory").readStoreInventory({
       steamRoots: steamLibraryDirs(), epicManifestRoots: scanRoots.epicManifestRoots, gameRoots: scanRoots.gameRoots,
-      gogProducts: new Set(catalog.map(entry => entry?.gogPresenceId).filter(Boolean)),
+      gogProducts: new Set(entries.map(entry => entry.gogPresenceId).filter(Boolean)),
       uninstallRows: dump, findExecutable,
     });
     const installedRecords = Object.values(installed).flatMap((record) => [record, ...Object.values(record?.editions || {})]);
@@ -4318,7 +4333,7 @@ async function listLibraryScanCandidates(includeFolder = false) {
       if (installedRecords.some((record) => inInstall(record?.exe) && exeOnDisk(record))) continue;
       const catalogMatch = found.find((candidate) => !candidate.editionsOnly && inInstall(candidate.exe));
       const matchedGogTask = catalogMatch && item.store === "gog" && item.gogPrimary &&
-        catalog.some(entry => entry?.slug === catalogMatch.slug && entry.gogPresenceId === item.storeId);
+        entries.some(entry => entry.slug === catalogMatch.slug && entry.gogPresenceId === item.storeId);
       if (catalogMatch && (matchedGogTask || ["steam", "epic", "ea"].includes(item.store))) {
         Object.assign(catalogMatch, { exe: item.store === "steam" ? catalogMatch.exe : item.exe, store: item.store, storeId: item.storeId, storeNamespace: item.storeNamespace, storeItemId: item.storeItemId, dir: item.dir });
         knownPaths.add(normalizeFsPath(item.exe));
@@ -4348,7 +4363,7 @@ async function listLibraryScanCandidates(includeFolder = false) {
     }
   }
   const detected = new Set(found.map(game => game.slug));
-  const catalogSteam = new Map(catalog.map(entry => [String(steamAppIdFor(entry) || steamAppIdForEntry(entry)), entry]));
+  const catalogSteam = new Map(entries.map(entry => [String(steamAppIdFor(entry) || steamAppIdForEntry(entry)), entry]));
   const home = app.getPath("home");
   const unix = require("./services/unixLibraryLocations");
   const mounted = process.platform === "win32" ? [] : await unix.mountedVolumes(home, process.platform);
@@ -4443,6 +4458,7 @@ async function listLibraryScanCandidates(includeFolder = false) {
         found.push(game);
       }
   }
+  report?.("matches");
   const ignored = new Set(loadSettings().ignoredLibraryCandidates || []);
   if (scanId !== latestLibraryScan) return { games: [], truncated:false };
   const unique = require("./services/uniqueLibraryInstalls").uniqueLibraryInstalls(found, Object.values(installed).filter(record => record && exeOnDisk(record)));
@@ -4579,7 +4595,9 @@ async function scanCatalogInstalls(entries, scan, folders, registry, defer) {
   // The Windows discovery pass can return after a game has already started.
   if (defer?.()) return 0;
   const state = loadState();
-  const gamesDir = loadSettings().gamesDir || DEFAULT_GAMES_DIR;
+  const settings = loadSettings();
+  const gamesDir = settings.gamesDir || DEFAULT_GAMES_DIR;
+  const excluded = new Set(settings.setupExcludedInstalls || []);
   let found = 0;
   let deadline = performance.now() + 7;
   const byTitle = new Map(scan.rows.map(row => [row.title.toLowerCase(), row]));
@@ -4591,7 +4609,7 @@ async function scanCatalogInstalls(entries, scan, folders, registry, defer) {
     }
     if (catalog !== entries) break;
     const detected = byTitle.get(entry?.title?.toLowerCase());
-    if (!entry?.slug || (!entry.knownExePaths?.length && !detected)) continue;
+    if (!entry?.slug || excluded.has(entry.slug) || (!entry.knownExePaths?.length && !detected)) continue;
     const existing = state[entry.slug];
     if (exeOnDisk(existing)) continue;
     let known = findKnownPathOnly(entry) || findExeInSlugGamesDir(entry, gamesDir);
@@ -4622,7 +4640,7 @@ async function scanCatalogInstalls(entries, scan, folders, registry, defer) {
   }
   // After the base games, so an edition never hides its own base from the pass above.
   for (const entry of catalog === entries && !defer?.() ? entries : []) {
-    if (!entry?.slug || !entry.editions?.some((edition) => edition?.detect)) continue;
+    if (!entry?.slug || excluded.has(entry.slug) || !entry.editions?.some((edition) => edition?.detect)) continue;
     for (const edition of findDetectableEditions(entry, loadState()[entry.slug], findKnownPathOnly)) {
       markInstalled(entry.slug, { version: "detected", exe: edition.exe, dir: path.dirname(edition.exe), importedExisting: true,
         editionSlug: edition.slug, editionName: edition.name, editionType: edition.type });
@@ -12624,9 +12642,12 @@ function importProducts(row) {
   if (row.storeItemId) products.push("custom-epic-" + row.storeItemId);
   return products;
 }
-ipcMain.handle("scan-library-candidates", (event, folder) => {
+ipcMain.handle("scan-library-candidates", (event, folder, requestId) => {
   requireTrustedIpc(event);
-  const installs = listLibraryScanCandidates(folder === true).then(result => {
+  const report = Number.isSafeInteger(requestId) ? (stage, checked, total) => {
+    if (!event.sender.isDestroyed()) event.sender.send("library-scan-progress", requestId, {stage,checked,total});
+  } : undefined;
+  const installs = listLibraryScanCandidates(folder === true, report).then(result => {
     for (const row of result.games) {
       row.products = importProducts(reviewedLibraryCandidates.get(row.slug) || {});
       if (!row.slug.startsWith("custom-")) {
@@ -12637,7 +12658,7 @@ ipcMain.handle("scan-library-candidates", (event, folder) => {
     }
     return result;
   });
-  return localLibrary.scan(installs, folder === true, new Set(loadSettings().ignoredLibraryCandidates || []));
+  return localLibrary.scan(installs, folder === true, new Set(loadSettings().ignoredLibraryCandidates || []), !!report);
 });
 ipcMain.handle("manage-library-import", (event, action, slugs) => {
   requireTrustedIpc(event);
@@ -14823,36 +14844,31 @@ ipcMain.handle("get-java-status", async () => {
     return { error: err.message, managed: { installed: false }, systemAvailable: false, usable: false };
   }
 });
-/**
- * First-run setup (renderer/firstRunSetup.js): explains NetBird and ViGEmBus
- * once, after PlayBound is installed, instead of a message box inside Setup.
- * Shown until the player continues past it, and only while something on the
- * list is missing. `force` reopens it from Settings.
- */
-ipcMain.handle("get-first-run-setup", async (_event, opts) => {
+// First run is about the library on every OS. Probe optional drivers only
+// when requested, so a slow provider cannot hold up the welcome screen.
+ipcMain.handle("get-first-run-setup", (_event, opts) => {
   const os = process.platform === "win32" ? "windows" : process.platform === "darwin" ? "macos" : "linux";
   const settings = loadSettings();
   const force = Boolean(opts && opts.force);
   if (!force && settings.firstRunSetupDone) return { show: false };
-  const components = firstRunComponents(os);
-  if (!components.length) return { show: false };
-  for (const c of components) {
-    try {
-      if (c.id === "netbird") c.installed = Boolean(virtualLan.findCli());
-      else if (c.id === "vigem") c.installed = Boolean((await probeProvider())?.ok);
-    } catch {
-      c.installed = false;
-    }
-  }
-  const missing = components.some((c) => !c.installed);
-  if (!missing && !force) {
-    saveSettings({ ...loadSettings(), firstRunSetupDone: true });
-    return { show: false };
-  }
-  return { show: true, os, components };
+  return { show: true, os, components:firstRunComponents(os), gamesDir:settings.gamesDir || DEFAULT_GAMES_DIR };
 });
-ipcMain.handle("complete-first-run-setup", (_event, outcome) => {
-  saveSettings({ ...loadSettings(), firstRunSetupDone: true });
+ipcMain.handle("complete-first-run-setup", (event, outcome, exclusions) => {
+  requireTrustedIpc(event);
+  const settings=loadSettings();
+  // Do not silently add an unchecked install on the next startup. Explicit
+  // scans still offer it, including when the player reruns quick setup.
+  if (outcome !== "skipped" && Array.isArray(exclusions)) {
+    const excluded=new Set(settings.setupExcludedInstalls || []);
+    const declined=new Set(exclusions);
+    for (const slug of reviewedLibraryCandidates.keys()) {
+      if (!catalogEntry(slug)) continue;
+      if (declined.has(slug)) excluded.add(slug);
+      else excluded.delete(slug);
+    }
+    settings.setupExcludedInstalls=[...excluded];
+  }
+  saveSettings({ ...settings, firstRunSetupDone: true });
   void telemetry.track("first_run_setup_completed", { outcome: String(outcome || "").slice(0, 20) });
   return true;
 });
@@ -18803,9 +18819,13 @@ if (gotLock) {
     prefetchCatalogLiveStats();
     // Scan once after a fast refresh. Offline and slow connections still
     // detect local installs, then rescan only if the catalog actually changed.
+    // On a normal first launch the reviewed import includes the same paths.
+    // Do not run the automatic pass underneath it or race the user's choices.
+    const reviewingLibrary = !loadSettings().firstRunSetupDone && !context &&
+      !process.argv.includes("--playbound-local-host") && (!process.env.PLAYBOUND_SMOKE_ROOT || process.env.PLAYBOUND_SMOKE_SETUP_OS);
     let scannedCatalog;
     const scanOnOpen = () => {
-      if (scannedCatalog === catalog || isAppQuitting || experience.deferDuringPlay(scanOnOpen)) return;
+      if (reviewingLibrary || scannedCatalog === catalog || isAppQuitting || experience.deferDuringPlay(scanOnOpen)) return;
       scannedCatalog = catalog;
       void scanKnownInstalls(() => {
         if (!experience.deferDuringPlay(scanOnOpen)) return false;

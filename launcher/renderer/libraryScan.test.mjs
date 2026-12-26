@@ -1,3 +1,4 @@
+import {createDiscovery, reviewScan, imported} from "./libraryDiscovery.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import fs from "node:fs";
@@ -44,7 +45,9 @@ test("Add Game shows detected titles without fetching or rendering the catalog p
     setStatus: (s) => messages.push(s), api: { renderLibraryView() {} },
   };
   vm.createContext(context);
-  vm.runInContext(source.slice(source.indexOf("let recentScan;"), source.indexOf("async function showConnectedAccounts(")), context);
+  Object.assign(context, {librarySnapshot:null, reviewScan, imported,
+    discovery:createDiscovery(folder=>context.window.playbound.scanLibraryCandidates(folder))});
+  vm.runInContext(source.slice(source.indexOf("function closeLibraryScan("), source.indexOf("async function showConnectedAccounts(")), context);
   vm.runInContext(source.slice(start, end), context);
   await context.toggleLibraryAddPanel(true);
   assert.match(elements.get("library-scan-list").innerHTML, /Found game/);
@@ -85,4 +88,17 @@ test("batch progress is scoped to the import and removed on both success and fai
   assert.equal(ipcRenderer.listenerCount(event), 0);
   await assert.rejects(run([]), /invalid scan/);
   assert.equal(ipcRenderer.listenerCount(event), 0);
+});
+
+test("setup and Library share a pending scan and hide added games until an explicit rescan", async () => {
+  let requests=0;
+  const scans=createDiscovery(async()=>({localScan:++requests,games:[{slug:"one"},{slug:"two",review:true}]}));
+  const first=scans.read();
+  assert.equal(first,scans.read());
+  imported(await first,{added:[{slug:"one"}]});
+  assert.equal((await scans.read()).games[0].slug,"two");
+  assert.equal(requests,1);
+  assert.equal((await scans.read(false,true)).localScan,2);
+  scans.clear();
+  assert.equal((await scans.read()).localScan,3);
 });

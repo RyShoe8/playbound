@@ -239,7 +239,9 @@ async function renderSettingsView(requested) {
   container.innerHTML = `
     <h1 class="view-title">Settings</h1>
     <p class="view-sub">Set your launch, controller and update preferences. Press F9 for Control Center.</p>
-    <div class="settings-group" data-preference="play" id="set-gameplay"><h2 class="settings-label">Gameplay &amp; launch</h2></div>
+    <div class="settings-group" data-preference="play" id="set-gameplay"><h2 class="settings-label">Gameplay &amp; launch</h2>
+      <button type="button" class="btn-secondary btn-sm" id="set-run-setup">Run quick setup again</button>
+    </div>
 
     <div class="settings-group" data-preference="account">
       <label class="settings-label">Account</label>
@@ -378,6 +380,10 @@ async function renderSettingsView(requested) {
     await window.playbound.clearLauncherToken();
     api.renderSettingsView();
   });
+  document.getElementById("set-run-setup").onclick = async () => {
+    const { maybeShowFirstRunSetup } = await import("../firstRunSetup.js");
+    await maybeShowFirstRunSetup({force:true});
+  };
   document.getElementById("set-btn-dir").addEventListener("click", async () => {
     const picked = await window.playbound.chooseDirectory(settings.gamesDir);
     if (picked) {

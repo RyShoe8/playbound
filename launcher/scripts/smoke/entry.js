@@ -187,12 +187,44 @@ const handlers = {
   },
   // No 'uninstall' entry: the real handler in main.js runs.
 };
-// First-run setup as Windows or macOS would show it (Linux has nothing to offer).
+// Simulate discovery on each OS without scanning the developer's machine.
 if (process.env.PLAYBOUND_SMOKE_SETUP_OS) {
   const { firstRunComponents } = require('../../services/setupComponents');
   const os = process.env.PLAYBOUND_SMOKE_SETUP_OS;
-  handlers['get-first-run-setup'] = () => ({ show: true, os, components: firstRunComponents(os).map(c => ({ ...c, installed: false })) });
-  handlers['complete-first-run-setup'] = () => true;
+  const report = {scans:0, selected:[], completed:[]};
+  app.on('smoke:setup-report', fn => fn(report));
+  handlers['get-first-run-setup'] = (_,opts) => ({
+    show: !report.completed.length || opts?.force, os, components:firstRunComponents(os),
+    gamesDir: os==="windows" ? "D:\\PlayBound\\Games" : "/home/player/Games",
+  });
+  handlers['complete-first-run-setup'] = (_,outcome) => {report.completed.push(outcome);return true;};
+  if (process.env.PB_SETUP_PERSIST) {
+    delete handlers["get-first-run-setup"];
+    delete handlers["complete-first-run-setup"];
+  }
+  handlers['get-netbird-status'] = handlers['get-vigem-status'] = () => ({installed:false});
+  handlers['scan-library-candidates'] = async (event, folder, id) => {
+    report.scans++;
+    if(process.env.PB_SETUP_WAIT && report.scans===1) {
+      event.sender.send("library-scan-progress",id,{stage:"catalog",checked:63,total:250});
+      await new Promise(resolve=>app.once("smoke:finish-scan",resolve));
+    }
+    if (os==="linux" && !folder) return {games:[],localScan:report.scans};
+    return {localScan:report.scans,games:[
+      ...["Portal 2","OpenTTD","Xonotic","The Battle for Wesnoth","Doom","0 A.D.","Quake","Freeciv"].map((title,i)=>({title,slug:"localgame-"+i})),
+      ...Array.from({length:16},(_,i)=>({title:"Store game "+i,slug:"local:demo-"+i,provider:i%2?"Steam":"GOG",autoSource:"steam-local",uninstalled:true})),
+      {slug:"unknown",title:"Possible game",review:true,reviewPath:"D:/Files/possible.exe"}
+    ]};
+  };
+  handlers['add-scanned-games'] = async (event, slugs, id, scan) => {
+    if(scan!==report.scans) throw Error("Review expired");
+    report.selected=slugs;
+    if(process.env.PB_SETUP_WAIT) {
+      event.sender.send("library-import-progress",id,4,8);
+      await new Promise(resolve=>app.once("smoke:finish-import",resolve));
+    }
+    return {added:slugs.map(slug=>({slug})),localCount:slugs.filter(s=>s.startsWith("local:")).length};
+  };
   // Keep the simulation in progress until the test has captured that state.
   // Slow screenshot encoding must not race the overlay's auto-dismiss timer.
   const installed = new Promise(resolve => app.once('smoke:finish-driver-install', () => resolve({ ok: true })));

@@ -682,6 +682,7 @@ function wireMainEvents() {
   wireWebPages();
   window.playbound.onNavigate?.((data) => {
     if (!data?.view) return;
+    window.dispatchEvent(new Event("pb-setup-interrupt"));
     if (data.view === "gameDetail" && data.slug) {
       void openGameDetail(data.slug, data.fromView || "friends");
       return;
@@ -1068,6 +1069,7 @@ function wireMainEvents() {
 
   window.playbound.onContext((data) => {
     if (data) {
+      window.dispatchEvent(new Event("pb-setup-interrupt"));
       if (data.action === "install" && data.slug) {
         state.deepLinkCtx = data;
         if (data.editionSlug) {
@@ -1259,8 +1261,8 @@ async function boot() {
   const accountReady = refreshAccountStatus();
   void accountReady.then(() => onNotificationsAccountChanged());
 
-  // Once, after PlayBound is installed: explain NetBird and controller support.
-  if (!bootState?.localMachinePilot) void maybeShowFirstRunSetup();
+  // Never cover an invite, store handoff or install requested by a deep link.
+  if (bootState && !bootState.localMachinePilot && !bootState.context) void maybeShowFirstRunSetup();
 
   const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 400));
   idle(() => {

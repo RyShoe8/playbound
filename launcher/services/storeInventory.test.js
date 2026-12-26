@@ -18,6 +18,7 @@ function scannerContext(context) {
     ensureGameInstallRecord: record => record || { editions: {} },
     syncGameInstallSummary: record => Object.assign(record, Object.values(record.editions)[0]),
     DEFAULT_EDITION_SLUG: "default",
+    DEFAULT_GAMES_DIR: "Games",
     require: name => name.endsWith('/uniqueLibraryInstalls') ? require('./uniqueLibraryInstalls') : name === 'node:crypto' ? require(name) : ({ ...inventory,
       windowsStoreRoots: empty, registeredSteamRoot: async () => null,
       discoverSteamGames: empty, discoverEpicGames: empty, discoverGogGames: empty,
@@ -142,8 +143,10 @@ test("Add Game finds each installed server edition and files it under its base g
   context.fs = { existsSync: (file) => disk.has(file), promises: { async access() {} } };
   prepareScanContext(source, context);
   vm.runInContext(source.slice(start, source.indexOf("/**\n * One-shot:", start)), context);
-  const scan = async () => (await context.listLibraryScanCandidates()).games.map(({ slug, title }) => ({ slug, title }));
+  const events=[];
+  const scan = async () => (await context.listLibraryScanCandidates(false,(...args)=>events.push(args))).games.map(({ slug, title }) => ({ slug, title }));
   assert.deepEqual(structuredClone(await scan()), [{ slug: "old-mmo", title: "Old MMO (First, Second)" }]);
+  assert.deepEqual(events,[["catalog",0,1],["catalog",1,1],["editions"],["stores"],["matches"]]);
   assert.equal((await context.addScannedLibraryGames(["old-mmo"])).added.length, 1);
   assert.deepEqual(Object.keys(stored["old-mmo"].editions), ["first", "second"]);
   assert.equal(stored["old-mmo"].editions.second.exe, second);

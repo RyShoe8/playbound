@@ -44,6 +44,12 @@ test("concurrent passive discovery shares its registry lookup, folder cache and 
   assert.deepEqual(calls.installs, ["first"]);
 });
 
+test("automatic detection leaves unchecked first-run games out of the library",async () => {
+  const {context,calls} = sample({loadSettings:()=>({gamesDir:"Games",setupExcludedInstalls:["first"]})});
+  await context.scanKnownInstalls();
+  assert.deepEqual(calls.installs, []);
+});
+
 test("a match starting during Windows discovery can defer the catalog pass", async () => {
   let playing = false;
   const {context,calls} = sample({
