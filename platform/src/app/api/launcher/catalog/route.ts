@@ -1,3 +1,4 @@
+import { launcherBrowserFields } from "@/lib/servers/browserGames";
 import {privateRecipe} from "@/lib/multiPass/recipe";
 import {isAlternateEdition} from "@/lib/editionTypes";
 import { NextResponse } from "next/server";
@@ -11,7 +12,6 @@ import {
   toLauncherCatalogEntry,
   sizeLabelFromMB,
   absoluteMediaUrl,
-  hasServerBrowser,
 } from "@/lib/launcherInstall";
 import { editionDetection } from "@/lib/editionInstalled";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
@@ -97,12 +97,10 @@ export async function GET(req: Request) {
                  * nothing.
                  */
                 hostLaunch: getMultiplayerAdapter(g.slug)?.host ?? null,
-                ...(g.slug === "unturned" ? { multiplayer: true, hasServerBrowser: true } : {}),
                 couchParty: canUseCouch(g.slug),
                 hasControllerSupport: supportsController(g),
                 isMultiplayer: party.multiplayer,
                 partyLaunchable: party.launchable,
-                ...(g.slug === "rimworld" && party.launchable ? { multiplayer: true, hasServerBrowser: true } : {}),
                 status: g.status || "published",
                 testing: g.status === "testing" || g.status === "ready",
                 maxPlayers: g.slug === "stalker-anomaly" ? 5 : typeof g.maxPlayers === "number" ? g.maxPlayers : null,
@@ -135,9 +133,8 @@ export async function GET(req: Request) {
           tags: Array.isArray(g.tags) ? g.tags : [],
           launchMethods: Array.isArray(g.launchMethods) ? g.launchMethods : [],
           features: Array.isArray(g.features) ? g.features : [],
-          multiplayer: g.slug === "unturned" || hasServerBrowser(g),
           hasControllerSupport: supportsController(g),
-          hasServerBrowser: g.slug === "unturned" || hasServerBrowser(g),
+          ...launcherBrowserFields(g.slug),
           isMultiplayer: party.multiplayer,
           partyLaunchable: party.launchable,
           status: g.status || "published",

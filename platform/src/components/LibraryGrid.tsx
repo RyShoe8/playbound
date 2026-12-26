@@ -33,7 +33,8 @@ import { useCompatibilityFilter } from "@/hooks/useCompatibilityFilter";
 import { isGameCompatible } from "@/lib/compatibility/compatibility";
 import { shouldOfferLauncher, resolveMobileOutbound, parseMobileOs } from "@/lib/mobilePlay";
 import { MobileOutboundCta } from "@/components/MobileOutboundCta";
-import { hasServerBrowser, editionSupportsMultiplayer, gameSupportsParty } from "@/lib/multiplayer/support";
+import { hasServerBrowser } from "@/lib/servers/browserGames";
+import { editionSupportsMultiplayer, gameSupportsParty } from "@/lib/multiplayer/support";
 import { pulseEditionsFor, supportsPulseSelection } from "@/lib/servers/pulseCoverage";
 import { usePartyStore } from "@/stores/partyStore";
 import { cn } from "@/lib/utils";
@@ -910,7 +911,7 @@ function DesktopLibraryRow({
                 editionSlug={primary}
                 title={game.title}
                 hasServerBrowser={pulseEditionsFor(game.slug).length
-                  ? supportsPulseSelection(game.slug, primary) : hasServerBrowser(game)}
+                  ? supportsPulseSelection(game.slug, primary) : hasServerBrowser(game.slug)}
                 canStartParty={canParty}
               />
             ) : ownedElsewhere && showLauncherActions ? (
@@ -1070,7 +1071,7 @@ export function LibraryGrid({
       case "uninstalled":return !installed.has(slug);
       case "party":return partyFor(slug);
       case "friends":return playing.has(slug);
-      case "server":return game&&hasServerBrowser(game);
+      case "server":return game&&hasServerBrowser(game.slug);
       case "star":return marks[slug]?.star;
       case "mods":return !!modsByBase[slug]?.length;
       case "pad":return game&&supportsController(game);

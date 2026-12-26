@@ -1,3 +1,4 @@
+import { joinMultiplayerSession, readJoinBuild } from "@/lib/multiplayer/sessionManager";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
@@ -52,6 +53,23 @@ describe("HoloCure Multiplayer Session Manager", () => {
     expect(foundUpper).toBeDefined();
     expect(foundUpper?.sessionId).toBe(session.sessionId);
     expect(foundLower?.sessionId).toBe(session.sessionId);
+  });
+
+  it("checks the game and supplied build before claiming the final seat", async () => {
+    const { session } = await createSession({
+      gameVersion: "1", modVersion: "2", packageHash: "abc", maxPlayers: 2,
+    });
+    const code = session.joinCode;
+    expect(readJoinBuild({ gameVersion: { $ne: "" } })).toBeNull();
+    expect(await joinMultiplayerSession(code, "other", {})).toBeNull();
+    for (const build of [{gameVersion: "3"}, {modVersion: "4"}, {packageHash: "def"}]) {
+      expect(await joinSession(code, build)).toBeNull();
+    }
+    expect((await getSessionByCode(code))?.playerCount).toBe(1);
+    const joins = await Promise.all(Array.from({ length: 10 }, () =>
+      joinSession(code, { gameVersion: "1", modVersion: "2", packageHash: "abc" })));
+    expect(joins.filter(Boolean)).toHaveLength(1);
+    expect((await getSessionByCode(code))?.playerCount).toBe(2);
   });
 
   it("exchanges signaling messages between host and client", async () => {

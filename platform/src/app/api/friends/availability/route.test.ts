@@ -6,7 +6,7 @@ vi.mock("@/lib/db", () => ({ default: mocks.db }));
 vi.mock("@/lib/multiplayer/activity", () => ({ revalidateMultiplayerActivity: vi.fn() }));
 vi.mock("@/lib/models/PlayAvailability", () => ({ default: { updateOne: mocks.update } }));
 vi.mock("@/lib/friends/availabilityService", () => ({ availabilityForFriends: mocks.friends }));
-import { GET, PUT } from "./route";
+import { GET, PUT, PATCH } from "./route";
 import { emptyAvailability } from "@/lib/friends/availability";
 beforeEach(() => vi.resetAllMocks());
 it("rejects anonymous reads and writes before touching the database", async () => {
@@ -34,4 +34,15 @@ it("returns friends-only data with no shared cache", async () => {
   const response = await GET(new Request("https://test/api/friends/availability"));
   expect(mocks.friends).toHaveBeenCalledWith("owner");
   expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+});
+
+it("Free Now changes only the window even if the request tries to publish the weekly schedule", async () => {
+  mocks.auth.mockResolvedValue("owner");
+  const window = { startsAt: new Date().toISOString(), endsAt: new Date(Date.now()+3600000).toISOString() };
+  const response = await PATCH(new Request("https://test/api/friends/availability", {
+    method: "PATCH", body: JSON.stringify({ window, timezone:"UTC", publishLooking:true }),
+  }));
+  expect(response.status).toBe(200);
+  expect(mocks.update).toHaveBeenCalledWith({ userId:"owner" },
+    { $set:{window,pausedUntil:null}, $setOnInsert:{timezone:"UTC"} }, expect.anything());
 });

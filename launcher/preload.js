@@ -283,6 +283,8 @@ contextBridge.exposeInMainWorld("playbound", {
   getServers: (slug) => ipcRenderer.invoke("get-servers", slug),
   getCommunityServers: () => ipcRenderer.invoke("get-community-servers"),
   getServerIndex: () => ipcRenderer.invoke("get-server-index"),
+  roomWatch: (slug, method) => ipcRenderer.invoke("room-watch", slug, method),
+  getRoomDirectory: (cursor) => ipcRenderer.invoke("get-room-directory", cursor),
   getMultiplayerActivity: (opts) => ipcRenderer.invoke("get-multiplayer-activity", opts || {}),
   getPartySync: (opts) => ipcRenderer.invoke("get-party-sync", opts || {}),
 

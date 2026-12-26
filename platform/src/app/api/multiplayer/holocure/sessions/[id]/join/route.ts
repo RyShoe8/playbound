@@ -1,5 +1,5 @@
+import { admitLegacyJoin } from "@/lib/multiplayer/legacyJoin";
 import { NextResponse } from "next/server";
-import { joinSession } from "@/lib/holocure/sessionManager";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -18,25 +18,9 @@ export async function POST(req: Request, context: RouteContext) {
       return NextResponse.json({ error: "Missing room code" }, { status: 400 });
     }
 
-    const joined = await joinSession(code);
-    if (!joined) {
-      return NextResponse.json(
-        { error: "Session not found or expired. Check the room code." },
-        { status: 404 }
-      );
-    }
-
-    const session = joined.session;
-
-    const body = await req.json().catch(() => ({}));
-    const clientModVersion = body.modVersion;
-    const clientGameVersion = body.gameVersion;
-
-    // Check version compatibility
-    const versionMismatch =
-      (clientGameVersion && clientGameVersion !== session.gameVersion) ||
-      (clientModVersion && clientModVersion !== session.modVersion);
-
+    const joined = await admitLegacyJoin(req, code, "holocure");
+    if (joined instanceof Response) return joined;
+    const { session } = joined;
     return NextResponse.json({
       sessionId: session.sessionId,
       joinCode: session.joinCode,
@@ -46,7 +30,7 @@ export async function POST(req: Request, context: RouteContext) {
       playerCount: session.playerCount,
       maxPlayers: session.maxPlayers,
       clientToken: joined.clientToken,
-      versionMismatch,
+      versionMismatch: false,
       stunServers: joined.stunServers,
       turnServers: joined.turnServers,
     });

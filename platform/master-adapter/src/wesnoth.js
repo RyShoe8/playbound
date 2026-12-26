@@ -314,7 +314,7 @@ async function connectBest(host, port, wantsAuth) {
  * @param {string} host
  * @returns {import('./types.js').GameServer[]}
  */
-function gamesFromWml(wml, host) {
+export function gamesFromWml(wml, host) {
   /** @type {import('./types.js').GameServer[]} */
   const servers = [];
   const seen = new Set();
@@ -328,7 +328,7 @@ function gamesFromWml(wml, host) {
 
     const id = attr(block, "id");
     const name = attr(block, "name") || attr(block, "title") || "Wesnoth game";
-    const dedupe = `${id || ""}|${name}`;
+    const dedupe = id || `name:${name}`;
     if (seen.has(dedupe)) continue;
     seen.add(dedupe);
 
@@ -370,7 +370,7 @@ function gamesFromWml(wml, host) {
       /password\s*=\s*"?yes"?/i.test(block) || Boolean(attr(block, "password"));
 
     servers.push({
-      id: `wesnoth:${id || name}:${servers.length}`,
+      id: `wesnoth:${dedupe}`,
       name,
       host,
       port: PORT,

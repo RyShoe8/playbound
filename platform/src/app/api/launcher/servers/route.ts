@@ -4,8 +4,7 @@ import { listGames } from "@/lib/catalog";
 import { absoluteMediaUrl } from "@/lib/launcherInstall";
 import {
   hasServerBrowser,
-  listServerBrowserSlugs,
-} from "@/lib/servers/registry";
+} from "@/lib/servers/browserGames";
 import { loadDedicatedServerSlugs } from "@/lib/servers/dedicatedGames";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 
@@ -14,7 +13,6 @@ export async function GET(req: Request) {
     const includeTesting = await requestIncludesTesting(req);
     const origin = new URL(req.url).origin || "https://playbound.club";
     const games = await listGames({ includeTesting });
-    const providers = listServerBrowserSlugs();
 
     const dedicated = await loadDedicatedServerSlugs(games);
 
@@ -42,7 +40,7 @@ export async function GET(req: Request) {
       Boolean(req.headers.get("authorization")) || Boolean(req.headers.get("cookie"));
 
     return NextResponse.json(
-      { games: entries, providers },
+      { games: entries, providers: entries.filter((g) => g.publicList).map((g) => g.slug) },
       {
         headers: {
           // Authenticated / testing payloads must never be served from a shared CDN cache.

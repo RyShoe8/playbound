@@ -127,7 +127,7 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
     <button disabled={busy || !snapshot} className="new-button primary" onClick={()=>void run(async()=>{
       const start = when || Date.now();
       const result = await request("/api/friends/availability","PATCH",{timezone:Intl.DateTimeFormat().resolvedOptions().timeZone, window:{startsAt:new Date(start).toISOString(),endsAt:new Date(start+7200000).toISOString()}});
-      setSnapshot(old=>old && {...old,availability:{...old.availability,window:result.window}});return "You're available for two hours. We'll notify you when a player matches your preferences.";
+      setSnapshot(old=>old && {...old,availability:{...old.availability,window:result.window}});return snapshot?.availability.publishLooking ? "Available for two hours in Looking to Party." : "Available for two hours. Only your friends can see this window.";
     })}>{when ? `Free at ${clock(when)}` : "Free to Play Now"}</button></div>
     <dialog ref={planner} className="home-play-dialog party-plan" aria-labelledby="party-plan-title" onClose={()=>setPlanningAt(0)}>
       <h2 id="party-plan-title">{plans[planningAt] ? "Your party is planned" : "Plan a party"}</h2>

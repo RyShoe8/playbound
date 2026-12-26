@@ -1,5 +1,7 @@
 "use client";
 
+import { usePartyStore } from "@/stores/partyStore";
+import { RoomWatch } from "./RoomWatch";
 import { useEffect, useState } from "react";
 import type { FirestormRoom } from "@/lib/servers/providers/firestorm";
 import Link from "next/link";
@@ -8,9 +10,11 @@ import type { GameMultiplayerActivity } from "@/app/api/multiplayer/activity/rou
 
 type Props = {
   gameSlug: string;
+  roomOffers?: boolean;
 };
 
-export function GameMultiplayerSection({ gameSlug }: Props) {
+export function GameMultiplayerSection({ gameSlug, roomOffers }: Props) {
+  const { activeParty } = usePartyStore();
   const [activity, setActivity] = useState<GameMultiplayerActivity | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -37,20 +41,17 @@ export function GameMultiplayerSection({ gameSlug }: Props) {
     };
   }, [gameSlug]);
 
-  // Only show the section when there is live activity to report. A card of
-  // "No live servers / 0 searching / 0 open parties" is an empty state, and
-  // a loading skeleton that then vanishes is just a flash, so render nothing
-  // until data arrives and shows something.
   if (loading || !activity || activity.gameSlug !== gameSlug) return null;
   const hasActivity =
     activity.serverPlayerCount > 0 ||
     activity.serversOnline > 0 ||
     activity.usersLookingCount > 0 ||
     activity.openPartyCount > 0;
-  if (!hasActivity) return null;
+  if (!hasActivity && !(roomOffers && (activity.supportsDirectJoin || activity.supportsParty))) return null;
 
   const { serverPlayerCount: players, serversOnline: servers, usersLookingCount: looking, openPartyCount: parties } = activity;
-  const hub = `/multiplayer?game=${encodeURIComponent(gameSlug)}`;
+  const hub = "/multiplayer";
+  const game = encodeURIComponent(gameSlug);
   const rows = [
     {
       Icon: Server,
@@ -70,7 +71,7 @@ export function GameMultiplayerSection({ gameSlug }: Props) {
         <h2 id="multiplayer-activity">Multiplayer Activity</h2>
         <Link href={hub}>Multiplayer Hub <ArrowRight aria-hidden /></Link>
       </div>
-      <ul className="game-perks">
+      {hasActivity ? <ul className="game-perks">
         {rows.map(({ Icon, label, value }) => (
           <li key={label}>
             <Icon aria-hidden />
@@ -80,13 +81,18 @@ export function GameMultiplayerSection({ gameSlug }: Props) {
             </div>
           </li>
         ))}
-      </ul>
+      </ul> : <p>No recent activity to show. You can still find people to play with.</p>}
+      {roomOffers && activity.supportsDirectJoin && <RoomWatch key={gameSlug} game={gameSlug} title={activity.gameTitle}/>}
 
       {activity.firestormRooms && <FirestormRooms rooms={activity.firestormRooms} />}
 
       <div className="game-links">
-        <Link href={hub} className="game-tool game-tool-main">Start or Join Party</Link>
-        {activity.supportsDirectJoin && <Link href={hub} className="game-tool">Browse Servers</Link>}
+        {activeParty ? <Link href={"/party/"+activeParty.id} className="game-tool game-tool-main">Open party</Link> : <>
+          {activity.supportsDirectJoin && <Link href={hub+"?section=servers&game="+game} className="game-tool game-tool-main">Browse servers</Link>}
+          {roomOffers && <Link href={hub+"?freeNow="+game} className="game-tool">Free now</Link>}
+          {activity.supportsParty && <Link href={hub+"?section=parties&startParty=1&partyGame="+game} className="game-tool">Start a party</Link>}
+          {parties>0 && <Link href={hub+"?section=parties"} className="game-tool">Open parties</Link>}
+        </>}
       </div>
     </section>
   );

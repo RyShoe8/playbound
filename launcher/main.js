@@ -15723,6 +15723,24 @@ ipcMain.handle("get-parties", async (_event, opts = {}) => {
  * rebuild can take 30-40 seconds, far past the default 8 second deadline. It
  * goes through the same stored-answer path as the other list endpoints.
  */
+ipcMain.handle("room-watch", async (_event, slug, method = "GET") => {
+  if (typeof slug !== "string" || !/^[a-z0-9-]{1,120}$/.test(slug) || !["GET","PUT","DELETE"].includes(method)) return null;
+  try {
+    return await launcherJson("/api/v1/me/watches/" + slug, { method });
+  } catch {
+    return null;
+  }
+});
+
+ipcMain.handle("get-room-directory", async (_event, cursor = "") => {
+  if (typeof cursor !== "string" || cursor.length > 64) return null;
+  try {
+    return await launcherJson("/api/v1/discovery/rooms?client=launcher&cursor=" + encodeURIComponent(cursor));
+  } catch {
+    return null;
+  }
+});
+
 ipcMain.handle("get-multiplayer-activity", async (_event, opts = {}) => {
   if (opts?.slug) {
     try {

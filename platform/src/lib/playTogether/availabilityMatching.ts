@@ -66,6 +66,12 @@ export async function matchAvailablePlayers(): Promise<LtpMatchResult> {
   }
   try {
     const now = Date.now();
+    // Explicit pause never falls through to legacy automatic group creation.
+    if (process.env.PLAYBOUND_ROOM_OFFERS === "0") return result;
+    if (process.env.PLAYBOUND_ROOM_OFFERS === "1") {
+      const {suggestRooms} = await import("./roomSuggestions");
+      return await suggestRooms(now);
+    }
     const deadline = now + 40_000;
     const available = await publicAvailability(undefined, now, true);
     const ends = new Map([...available].flatMap(([id, row]) => {

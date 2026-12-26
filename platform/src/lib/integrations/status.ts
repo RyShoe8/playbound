@@ -1,3 +1,4 @@
+import { hasServerBrowser, isSingleMasterGame } from "@/lib/servers/browserGames";
 import { trialFor } from "@/lib/gameHost/stagingGames";
 import { campaignReview, reviewEntry } from "../events/campaignReview";
 import { serverBots } from "@/lib/communityHosting/bots";
@@ -291,7 +292,10 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   // Party
   systems.party = e(partyCheck.launchable ? "live"
     : partyCheck.state === "disabled" || partyCheck.state === "conflict" ? "blocked"
-    : partyCheck.state === "missing" ? "todo" : "na", partyCheck.detail, "Party eligibility");
+    : partyCheck.state === "missing" ? "todo" : "na", partyCheck.detail + " · " +
+      (hasServerBrowser(slug) ? "Public server directory" :
+        isSingleMasterGame(slug) ? "Single lobby or shard" : "No public server directory"),
+    "Party eligibility and directory registry");
 
   // LAN
   if (adapter.adapterType === "virtual-lan" || adapter.optionalLan) {

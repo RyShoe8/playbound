@@ -1,4 +1,5 @@
 import { gogPresenceProduct, usesGogDosBox } from "./gogPresence";
+import { launcherBrowserFields } from "@/lib/servers/browserGames";
 import { hasGameplayHandoff, windowsGameplayClients } from "./gameplayClients";
 import type { LaunchFixes } from "@/lib/launchFixes";
 
@@ -297,8 +298,8 @@ export function isPcInstallCandidate(game: {
  * give all twenty an empty tab until everyone updated. Once builds have aged
  * out it can go.
  */
-export { hasServerBrowser, supportsMultiplayer } from "@/lib/multiplayer/support";
-import { hasServerBrowser, supportsMultiplayer } from "@/lib/multiplayer/support";
+export { supportsMultiplayer } from "@/lib/multiplayer/support";
+import { supportsMultiplayer } from "@/lib/multiplayer/support";
 
 export function defaultLauncherInstallForWebsite(website: string): LauncherInstall {
   return {
@@ -404,8 +405,7 @@ export function toLauncherCatalogEntry(input: {
     tags: Array.isArray(input.tags) ? input.tags : [],
     launchMethods: Array.isArray(input.launchMethods) ? input.launchMethods : [],
     features: Array.isArray(input.features) ? input.features : [],
-    multiplayer: hasServerBrowser(input),
-    hasServerBrowser: hasServerBrowser(input),
+    ...launcherBrowserFields(input.slug),
     isMultiplayer: supportsMultiplayer(input),
   };
   const gogId = gogPresenceProduct(input.slug, li);
