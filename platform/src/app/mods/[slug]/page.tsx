@@ -36,6 +36,7 @@ import { ContentForm } from "@/components/ContentForm";
 import { ReviewList } from "@/components/reviews/ReviewList";
 import {authorPhotos} from "@/lib/discussion/participants";
 import { DiscussionBoard } from "@/components/discussion/DiscussionBoard";
+import { GameHeading } from "@/components/catalog/GameHeading";
 import { CatalogNav } from "@/components/catalog/CatalogNav";
 import { CATEGORY_META, visibleCategories } from "@/lib/discussion/categories";
 import { pageMetadata, privateMetadata, sizeLabel, buildDescription } from "@/lib/seo";
@@ -182,7 +183,7 @@ export default async function ModPage({
       : mod.website;
 
   return (
-    <div>
+    <div className="new-game-page game-studio play-desk desk-mod">
       <JsonLd
         data={graph(
           sourceNotice ? null : {
@@ -246,33 +247,10 @@ export default async function ModPage({
         )}
       />
 
-      <div className="mx-auto w-full space-y-6 px-4 pt-8 sm:px-6 lg:px-8">
-        <div className="space-y-3">
-          <ModArt
-            mod={mod}
-            baseGame={baseGame}
-            className="h-48 w-full rounded-xl sm:h-56"
-            alt={`${mod.title} cover`}
-          />
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="brand">
-              <Puzzle className="size-3" /> Mod
-            </Badge>
-            {classificationTags.map((tag) => (
-              <span
-                key={tag.id}
-                title={tag.path}
-                className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/80 px-2.5 py-0.5 text-xs font-semibold text-foreground"
-              >
-                {tag.leaf}
-              </span>
-            ))}
-          </div>
-          <h1 className="text-4xl font-extrabold tracking-tight">{mod.title}</h1>
-          <p className="text-lg text-muted-foreground">{mod.tagline}</p>
-          {/* Credit. Mod pages showed the base game but never who made the
-              mod, which is also what left the author pages unreachable. A
-              studio links to /developers, a modder to /mod-authors. */}
+      <GameHeading title={mod.title}
+        artwork={baseGame?.screenshots?.find(Boolean) || mod.coverImage || baseGame?.coverImage}
+        crumbs={[{label:base,href:"/games/"+mod.baseGameSlug},{label:"Mods",href:"/games/"+mod.baseGameSlug+"?tab=mods"}]}
+        meta={<><span>Mod</span>
           {(() => {
             const studio = mod.developerSlug === "indie-web" ? undefined : developersBySlug.get(mod.developerSlug);
             const author = studio || mod.developerSlug === "indie-web" ? null : getModAuthor(mod.developerSlug);
@@ -290,42 +268,20 @@ export default async function ModPage({
               </p>
             );
           })()}
-          {tab !== "overview" && sourceNotice && <p role="status" className="rounded-xl border border-border bg-card p-4 text-sm"><strong>Download unavailable.</strong> {sourceNotice}</p>}
-          {liveStats && <PlayingNowBadge count={liveStats.playingNow} />}
-          {baseGame && (
-            <p className="text-sm text-muted-foreground">
-              For{" "}
-              <Link
-                href={`/games/${baseGame.slug}`}
-                className="font-semibold text-primary hover:underline"
-              >
-                {baseGame.title}
-              </Link>
-              {baseGame.launchMethods.includes("server") && (
-                <>
-                  {" · "}
-                  <Link
-                    href={`/multiplayer?tab=servers&game=${encodeURIComponent(baseGame.slug)}&mod=${encodeURIComponent(mod.slug)}`}
-                    className="font-semibold text-primary hover:underline"
-                  >
-                    Browse servers
-                  </Link>
-                </>
-              )}
-            </p>
-          )}
-        </div>
-
+        </>}>
+                  <ShareButtons url={`${SITE_URL}/mods/${mod.slug}`} title={mod.title} text={mod.tagline} kind="mod" slug={mod.slug} />
+      </GameHeading>
         <CatalogNav surface="Mod" active={tab} grouped={false}
           items={MOD_TABS.map(key => ({
             key, href: key === "overview" ? `/mods/${mod.slug}` : `/mods/${mod.slug}?tab=${key}`,
           }))} />
-      </div>
-
-      <div className="mx-auto w-full px-4 py-8 sm:px-6 lg:px-8">
+      <div className="game-content">
+        {tab !== "overview" && sourceNotice && <p role="status" className="game-panel"><strong>Download unavailable.</strong> {sourceNotice}</p>}
         {tab === "overview" && (
-          <div className="game-studio grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,30%)]">
-            <div className="min-w-0 space-y-8">
+          <div className="new-game-overview grid">
+            <div className="game-main">
+              <div className="game-showcase-art"><ModArt mod={mod} baseGame={baseGame} className="h-full w-full" alt={mod.title+" mod cover art"}/></div>
+              <div className="game-story min-w-0">
               {mod.whatItChanges && mod.whatItChanges.trim() !== mod.tagline?.trim() && (
                 <section className="rounded-xl border-l-4 border-primary bg-card p-5">
                   <h2 className="text-xs font-semibold tracking-wide text-primary uppercase">
@@ -348,84 +304,6 @@ export default async function ModPage({
                   <span className="text-muted-foreground">{mod.compatibility}</span>
                 </p>
               )}
-
-              <div className="space-y-3 rounded-xl border border-border bg-card p-4">
-                <p className="text-sm font-semibold">
-                  {sourceNotice ? "Download unavailable" : mod.downloadKind === "external"
-                    ? "Download page"
-                    : "Install with the PlayBound Launcher"}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {sourceNotice ? sourceNotice : mod.downloadKind === "external" ? (
-                    <>
-                      Follow the author’s instructions for this project. Some downloads are
-                      standalone tools or use an in-game manager rather than a mods folder.
-                    </>
-                  ) : (
-                    <>
-                      The launcher installs this into{" "}
-                      <code className="text-play">
-                        {mod.installRelativePath ? `${mod.installRelativePath}/` : "(game root)"}
-                      </code>
-                      {baseGame ? ` for ${baseGame.title}` : ""}. If the base game is missing, it will
-                      install that first.
-                    </>
-                  )}
-                </p>
-                <div className="flex flex-wrap items-start gap-4">
-                  {showPlay ? (
-                    <a
-                      href={launcherPlayModUrl(mod.slug)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-play px-4 py-2 text-sm font-bold text-play-foreground hover:brightness-110"
-                    >
-                      <Play className="size-4" /> Play {base}
-                    </a>
-                  ) : sourceNotice ? null : mod.downloadKind === "external" ? (
-                    <ModManualDownloadLink
-                      href={withOutboundUtm(mod.website, {
-                        campaign: "mod_page",
-                        content: mod.slug,
-                      })}
-                      modSlug={mod.slug}
-                      baseGameSlug={mod.baseGameSlug}
-                      label="Open download page"
-                      primary
-                    />
-                  ) : (
-                    <LauncherInstallButton
-                      slug={mod.slug}
-                      kind="install-mod"
-                      label="Install mod"
-                      className="border-transparent bg-play text-play-foreground"
-                    />
-                  )}
-                  {!sourceNotice && mod.downloadKind !== "external" && manualUrl && (
-                    <ModManualDownloadLink
-                      href={manualUrl === mod.directUrl
-                        ? manualUrl
-                        : withOutboundUtm(manualUrl, { campaign: "mod_manual", content: mod.slug })}
-                      modSlug={mod.slug}
-                      baseGameSlug={mod.baseGameSlug}
-                      label={manualUrl === mod.website ? "Official mod page" : "Download manually"}
-                    />
-                  )}
-                  {canOneClickBase && !showPlay && (
-                    <LauncherInstallButton
-                      slug={mod.baseGameSlug}
-                      label={`Install ${baseGame?.title ?? "base game"}`}
-                    />
-                  )}
-                  {baseGame && (
-                    <Link
-                      href={`/games/${baseGame.slug}?tab=mods`}
-                      className="inline-flex items-center rounded-full border border-border bg-secondary px-4 py-2 text-sm font-bold"
-                    >
-                      All {modNounFor(baseGame.slug).many} for {baseGame.title}
-                    </Link>
-                  )}
-                  <ShareButtons url={`${SITE_URL}/mods/${mod.slug}`} title={mod.title} text={mod.tagline} kind="mod" slug={mod.slug} />
-                </div>
-              </div>
 
               {!sourceNotice && mod.installSteps?.length ? (
                 <section>
@@ -483,7 +361,130 @@ export default async function ModPage({
               ) : null}
             </div>
 
-            <aside className="min-w-0 space-y-4">
+            </div>
+            <aside className="game-side">
+              <div className="game-summary desk-mod-summary">
+                <p className="game-lead">{mod.tagline}</p>
+                <p className="text-sm font-semibold">
+                  {sourceNotice ? "Download unavailable" : mod.downloadKind === "external"
+                    ? "Download page"
+                    : "Install with the PlayBound Launcher"}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {sourceNotice ? sourceNotice : mod.downloadKind === "external" ? (
+                    <>
+                      Follow the author’s instructions for this project. Some downloads are
+                      standalone tools or use an in-game manager rather than a mods folder.
+                    </>
+                  ) : (
+                    <>
+                      The launcher installs this into{" "}
+                      <code className="text-play">
+                        {mod.installRelativePath ? `${mod.installRelativePath}/` : "(game root)"}
+                      </code>
+                      {baseGame ? ` for ${baseGame.title}` : ""}. If the base game is missing, it will
+                      install that first.
+                    </>
+                  )}
+                </p>
+                <div className="game-actions">
+                  {showPlay ? (
+                    <a
+                      href={launcherPlayModUrl(mod.slug)}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-play px-4 py-2 text-sm font-bold text-play-foreground hover:brightness-110"
+                    >
+                      <Play className="size-4" /> Play {base}
+                    </a>
+                  ) : sourceNotice ? null : mod.downloadKind === "external" ? (
+                    <ModManualDownloadLink
+                      href={withOutboundUtm(mod.website, {
+                        campaign: "mod_page",
+                        content: mod.slug,
+                      })}
+                      modSlug={mod.slug}
+                      baseGameSlug={mod.baseGameSlug}
+                      label="Open download page"
+                      primary
+                    />
+                  ) : (
+                    <LauncherInstallButton
+                      slug={mod.slug}
+                      kind="install-mod"
+                      label="Install mod"
+                      className="border-transparent bg-play text-play-foreground"
+                    />
+                  )}
+                  {!sourceNotice && mod.downloadKind !== "external" && manualUrl && (
+                    <ModManualDownloadLink
+                      href={manualUrl === mod.directUrl
+                        ? manualUrl
+                        : withOutboundUtm(manualUrl, { campaign: "mod_manual", content: mod.slug })}
+                      modSlug={mod.slug}
+                      baseGameSlug={mod.baseGameSlug}
+                      label={manualUrl === mod.website ? "Official mod page" : "Download manually"}
+                    />
+                  )}
+                  {canOneClickBase && !showPlay && (
+                    <LauncherInstallButton
+                      slug={mod.baseGameSlug}
+                      label={`Install ${baseGame?.title ?? "base game"}`}
+                    />
+                  )}
+                  {baseGame && (
+                    <Link
+                      href={`/games/${baseGame.slug}?tab=mods`}
+                      className="inline-flex items-center rounded-full border border-border bg-secondary px-4 py-2 text-sm font-bold"
+                    >
+                      All {modNounFor(baseGame.slug).many} for {baseGame.title}
+                    </Link>
+                  )}
+
+                </div>
+              </div>
+
+
+              <section className="game-panel space-y-3">
+                <h2>Mod details</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone="brand">
+              <Puzzle className="size-3" /> Mod
+            </Badge>
+            {classificationTags.map((tag) => (
+              <span
+                key={tag.id}
+                title={tag.path}
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/80 px-2.5 py-0.5 text-xs font-semibold text-foreground"
+              >
+                {tag.leaf}
+              </span>
+            ))}
+          </div>
+
+          {baseGame && (
+            <p className="text-sm text-muted-foreground">
+              For{" "}
+              <Link
+                href={`/games/${baseGame.slug}`}
+                className="font-semibold text-primary hover:underline"
+              >
+                {baseGame.title}
+              </Link>
+              {baseGame.launchMethods.includes("server") && (
+                <>
+                  {" · "}
+                  <Link
+                    href={`/multiplayer?tab=servers&game=${encodeURIComponent(baseGame.slug)}&mod=${encodeURIComponent(mod.slug)}`}
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    Browse servers
+                  </Link>
+                </>
+              )}
+            </p>
+          )}
+
+                {liveStats && <PlayingNowBadge count={liveStats.playingNow} />}
+              </section>
               {liveStats && <ActivityStatsCard
                 rows={[
                   { label: "Players this month", value: liveStats.playersThisMonth },

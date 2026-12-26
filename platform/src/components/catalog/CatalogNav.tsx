@@ -1,6 +1,5 @@
 "use client";
 
-import { inPreview } from "@/lib/preview";
 import Link from "next/link";
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import {
@@ -25,7 +24,7 @@ const icons: Record<string, IconType> = {
   requirements: Monitor, launch: SlidersHorizontal,
 };
 
-const primary = ["overview", "editions", "mods", "media", "controls", "reviews", "discussion", "guides"];
+const primary = ["overview", "editions", "mods", "achievements", "servers", "controls", "guides", "reviews", "media"];
 
 function navigate(event: KeyboardEvent<HTMLDetailsElement>) {
   const panel = event.currentTarget;
@@ -79,7 +78,7 @@ export function CatalogNav({ surface, active, items, grouped = true }: {
           if (item.key !== "overview" || active !== "overview" || event.button !== 0 ||
               event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           const bar = nav.current;
-          const content = surface === "Mod" ? bar?.parentElement?.nextElementSibling : bar?.nextElementSibling;
+          const content = bar?.nextElementSibling;
           if (!bar || !content) return;
           event.preventDefault();
           window.scrollBy({
@@ -94,11 +93,11 @@ export function CatalogNav({ surface, active, items, grouped = true }: {
     );
   }
 
-  const tabs = inPreview("catalog")
-    ? ["overview", "editions", "mods", "media", "controls", "achievements", "servers"]
+  const main = surface === "Edition"
+    ? ["overview", "servers", "install", "controls", "mods", "achievements", "guides", "reviews", "media"]
     : primary;
-  const main = surface === "Edition" ? [...tabs, "install"] : tabs;
-  const direct = (grouped || inPreview("catalog")) ? main.flatMap(key => items.filter(item => item.key === key)) : items;
+  const direct = surface==="Mod" && !grouped ? items
+    : main.flatMap(key=>items.filter(item=>item.key===key));
   const extra = items.filter(item => !direct.includes(item));
   const current = extra.find(item => item.key === active);
 

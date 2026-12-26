@@ -404,7 +404,7 @@ async function EditionContent({
   const summary = (
     <div className="game-summary">
       <p className="game-kicker">
-        {[edition.developerName, edition.releaseYear ?? game.releaseYear].filter(Boolean).join(" / ")}
+        <Link href={"/games/"+game.slug}>{game.title} edition</Link>
       </p>
       {edition.shortDescription && <p className="game-lead">{edition.shortDescription}</p>}
       {edition.serverName && <p className="text-sm font-semibold">Server: {edition.serverName}</p>}
@@ -421,19 +421,12 @@ async function EditionContent({
       {tab !== "overview" && <GameEnhancementChips game={game} edition={edition} href={`${pageBase}#playbound-enhancements`} />}
       <div className="game-actions">
         {actions}
-        <ShareButtons
-          url={`${SITE_URL}/games/${game.slug}/editions/${edition.slug}`}
-          title={`${edition.name} · ${game.title}`}
-          text={edition.shortDescription || game.tagline}
-          kind="edition"
-          slug={`${game.slug}/${edition.slug}`}
-        />
       </div>
     </div>
   );
 
   return (
-    <div className="new-game-page game-studio">
+    <div className="new-game-page game-studio play-desk">
       <TelemetryOnce event="edition_view" properties={telemetryProps} />
       <JsonLd
         data={graph(
@@ -474,11 +467,19 @@ async function EditionContent({
 
       {/* ── Heading and tabs ───────────────────────────────────── */}
       <GameHeading
+        artwork={game.screenshots?.find(Boolean) || heroImage || game.coverImage}
+        meta={<><span>Edition</span>{edition.developerName && <span>{edition.developerName}</span>}<Link href={"/games/"+game.slug}>{game.title}</Link></>}
         title={edition.name}
         crumbs={[{ label: "Games", href: "/discover" }, { label: game.title, href: `/games/${game.slug}` }]}
       >
         {!showcase && actions}
-        <Link href={`/games/${game.slug}`} className="game-tool">Go to {game.title}</Link>
+        <ShareButtons
+          url={`${SITE_URL}/games/${game.slug}/editions/${edition.slug}`}
+          title={`${edition.name} · ${game.title}`}
+          text={edition.shortDescription || game.tagline}
+          kind="edition"
+          slug={`${game.slug}/${edition.slug}`}
+        />
       </GameHeading>
       {/* ── Sticky tab nav ───────────────────────────────────────── */}
       <CatalogNav surface="Edition" active={tab}
@@ -634,6 +635,7 @@ function OverviewTab({
       <div className="game-main">
         {media}
         <div className="game-story min-w-0">
+          <GameEnhancementsSection game={game} edition={edition} />
           <GameEditorial game={game} edition={edition} />
           <details className="pb-fold"><summary>About {edition.name}</summary>
           <OverviewDescription
@@ -769,7 +771,7 @@ function OverviewTab({
         {summary}
         <GameCircle key={game.slug+":"+edition.slug} slug={game.slug} edition={edition.slug} name={edition.name} online={editionSupportsPartyPlay(edition)} party={editionSupportsPartyPlay(edition)} directory={process.env.PLAYBOUND_ROOMS_READ==="1"&&process.env.PLAYBOUND_ROOMS_WEB==="1"} />
         <CompletionTimes gameSlug={game.slug} editionSlug={edition.slug} />
-        <GameEnhancementsSection game={game} edition={edition} />
+
         <aside className="game-aside min-w-0">
           {liveStats && <ActivityStatsCard
             playingNow={liveStats.playingNow || undefined}

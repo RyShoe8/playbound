@@ -5,7 +5,53 @@
  */
 import { uiIcon } from "./uiIcons.js";
 
-const CORE_TABS = ["overview", "editions", "mods", "controls", "achievements", "servers"];
+const CORE_TABS = ["overview", "editions", "mods", "achievements", "servers", "controls", "guides", "reviews"];
+const EDITION_TABS = ["overview","servers","install","controls","mods","achievements","guides","reviews"];
+
+function mountTitle(container, nav, detail, parent) {
+  const page=container.querySelector(".game-studio");
+  const heading=page?.querySelector(".game-heading");
+  if(!heading)return;
+  page.classList.add("play-desk");
+  const edition=nav.id==="edition-detail-tabs";
+  const mod=nav.id==="mod-detail-tabs";
+  const source=parent?.screenshots?.[0]||detail.screenshots?.[0]||detail.heroImage||detail.coverImage||parent?.coverImage;
+  if(source){
+    const art=document.createElement("span");
+    art.setAttribute("aria-hidden","true");
+    art.className="desk-backdrop";
+    art.style.backgroundImage="url("+JSON.stringify(String(source))+")";
+    heading.append(art);
+  }
+  const meta=document.createElement("div");
+  meta.className="desk-meta";
+  const items=edition||mod?[edition?"Edition":"Mod", detail.developerName, parent?.title||detail.gameTitle]:
+    [detail.developerName||detail.developer,detail.releaseYear,...(detail.genres||[]).slice(0,2)];
+  for(const value of items.filter(Boolean)){
+    const item=document.createElement("span");
+    item.textContent=String(value);
+    meta.append(item);
+  }
+  heading.querySelector("h1")?.after(meta);
+  if(!edition&&!mod)heading.querySelector(".game-kicker")?.remove();
+}
+
+function refineSummary(summary) {
+  const ratings=summary.querySelector("#detail-ratings-chip,#edition-ratings-chip");
+  if(ratings){ratings.classList.add("desk-ratings");summary.prepend(ratings);}
+  const tags=summary.querySelector(".chip-row");
+  const features=summary.querySelector(".game-features");
+  if(tags?.children.length||features){
+    const fold=document.createElement("details");
+    fold.className="desk-specs";
+    const label=document.createElement("summary");
+    label.textContent="Features & platforms";
+    fold.append(label);
+    if(tags)fold.append(tags);
+    if(features)fold.append(features);
+    summary.append(fold);
+  }else tags?.remove();
+}
 
 /** A hidden trailer must not keep playing or downloading. */
 function pauseTrailer(hero) {
@@ -30,20 +76,28 @@ function resumeTrailer(hero) {
   }
 }
 
-export function mountGamePage(container) {
+export function mountGamePage(container,detail={},parent=null) {
   const nav = container.querySelector(".detail-tabs");
   const hero = container.querySelector(".detail-hero");
   const tools = container.querySelector(".game-heading-tools");
   const actions = hero?.querySelector(".detail-hero-actions");
   if (!nav || !hero || !tools || !actions) return;
 
+  mountTitle(container,nav,detail,parent);
+  const priority=nav.id==="edition-detail-tabs"?EDITION_TABS:CORE_TABS;
   const core = document.createElement("div");
   core.className = "game-tab-row";
   const extra = document.createElement("div");
   extra.className = "game-tab-row";
   extra.id = `${nav.id}-more`;
-  for (const tab of [...nav.querySelectorAll(".detail-tab[data-tab]")]) {
-    (CORE_TABS.includes(tab.dataset.tab) ? core : extra).append(tab);
+  const tabs=[...nav.querySelectorAll(".detail-tab[data-tab]")];
+  if(nav.id==="mod-detail-tabs")core.append(...tabs);
+  else {
+    for(const key of priority){
+      const tab=tabs.find(t=>t.dataset.tab===key);
+      if(tab)core.append(tab);
+    }
+    extra.append(...tabs.filter(t=>!priority.includes(t.dataset.tab)));
   }
   const more = document.createElement("button");
   more.type = "button";
@@ -65,10 +119,11 @@ export function mountGamePage(container) {
   const side = container.querySelector(".detail-overview-sidebar");
   const summary = hero.querySelector(".detail-hero-inner");
   if (main && side && summary) {
+    refineSummary(summary);
     side.prepend(summary);
     main.prepend(hero);
     hero.classList.add("inline-media");
-    if (!hero.querySelector(".game-media")) hero.style.display = "none";
+    if (!hero.querySelector(".game-media")) hero.classList.add("desk-fallback");
     for(const section of main.querySelectorAll(".detail-about-card")) {
       const h = section.querySelector(":scope > h2");
       if (!h || !/long read|about |system requirements|who it|key features/i.test(h.textContent)) continue;

@@ -200,6 +200,7 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       expect(fs.existsSync(path.join(gameDir, 'SmokeFixture.exe'))).toBe(true);
       expect(record()).toBeTruthy();
       // The real uninstall: the folder and the library record must both be gone.
+      await page.locator('.desk-manage summary').click();
       await page.locator('#act-uninstall').click();
       // Uninstall asks in PlayBound's own prompt, not a native dialog.
       const prompt = page.locator('.pb-prompt-overlay');

@@ -1,8 +1,32 @@
+import { uiIcon } from "./uiIcons.js";
 import { escapeHtml as esc } from "./shared.js";
 import { partyStore } from "./partyStore.js";
 import { bindGamePartyButton } from "./gamePartyAction.js";
 
 const bridge=window.playbound;
+function showBenefits(container,benefits){
+  const hero=container.querySelector(".detail-overview-main .detail-hero");
+  if(!hero||!benefits?.length)return;
+  const icons={party:"friends",dedicated_servers:"servers",cloud_saves:"cloud",pulse:"activity",controller_profile:"controllers",controller_autoconfig:"controllers",mac_install:"laptop",mod_loader:"mods",multiplayer_connect:"radio",launch_fixes:"wrench",graphics_wrapper:"monitorCheck"};
+  const card=document.createElement("section");
+  card.className="desk-benefit-card";
+  card.innerHTML='<h2>Enhanced by PlayBound</h2><div class="desk-benefits"></div><details><summary>How it works</summary></details>';
+  const list=card.querySelector(".desk-benefits"),info=card.querySelector("details");
+  for(const [index,benefit] of benefits.entries()){
+    const body=document.createElement("p");
+    body.innerHTML="<b>"+esc(benefit.title)+"</b> "+esc(benefit.detail||"");
+    if(benefit.editions?.length)body.append(" · "+benefit.editions.join(", "));
+    if(benefit.platforms?.length)body.append(" · "+benefit.platforms.join(", "));
+    info.append(body);
+    if(index>=5)continue;
+    const b=document.createElement("button");
+    b.type="button";
+    b.innerHTML=uiIcon(icons[benefit.key]||"zap","","36px")+"<span>"+esc(benefit.label)+"</span>";
+    b.onclick=()=>{info.open=true;body.scrollIntoView({block:"nearest"});body.tabIndex=-1;body.focus({preventScroll:true})};
+    list.append(b);
+  }
+  hero.after(card);
+}
 const button=(label,fn,style="btn-secondary")=>{
   const b=document.createElement("button");
   b.className=style+" btn-sm";b.type="button";b.textContent=label;
@@ -95,6 +119,7 @@ export function mountCircle(container,{slug,edition,title,online,api,report,join
   void refresh().catch(()=>report("Lobby unavailable.",true));
   void read().then(data=>{
     if(!block.isConnected||!data?.roster)return;
+    showBenefits(container,data.benefits);
     if(data.signedIn){
       const friends=panel(block,"Friends");
       const send=async(f)=>{

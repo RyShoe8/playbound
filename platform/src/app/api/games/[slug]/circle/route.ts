@@ -7,6 +7,9 @@ import { selectPicks } from "@/lib/recommendations/selection";
 import { checkRateLimit } from "@/lib/discussion/rateLimit";
 import { plannerData } from "@/lib/dedicatedHosting/plannerData";
 import { optionSupport } from "@/lib/dedicatedHosting/planner.js";
+import { getGame } from "@/lib/catalog";
+import { listEditionsForGame } from "@/lib/editions";
+import { CHIP_LABELS, loadGameEnhancements } from "@/components/GameEnhancements";
 import { instanceMemo } from "@/lib/instanceMemo";
 type Ctx={params:Promise<{slug:string}>};
 const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
@@ -17,6 +20,16 @@ const change=z.union([
   z.object({hide:z.string().regex(/^[a-z0-9_:-]{1,300}$/i)}),
   z.object({reset:z.literal(true)}),
 ]);
+
+async function launcherBenefits(slug:string,edition:string) {
+  const game=await getGame(slug);
+  if(!game)return [];
+  const editions=(await listEditionsForGame(game)).filter(e=>e.status==="active" && e.visibility==="public");
+  const target=editions.find(e=>e.slug===edition);
+  if(edition && !target)return [];
+  const benefits=await loadGameEnhancements(game,editions,target);
+  return benefits.map(e=>({key:e.key, label:CHIP_LABELS[e.key], title:e.title, detail:e.detail, editions:e.editions, platforms:e.platforms}));
+}
 
 export async function GET(req:Request,ctx:Ctx){
   const {slug}=await ctx.params;
@@ -36,7 +49,8 @@ export async function GET(req:Request,ctx:Ctx){
   const data=await gameCircle(id,slug,edition);
   if(url.searchParams.get("client")==="launcher"){
     const pool=data.pool.filter(g=>!g.platforms?.length||g.browserPlayable||g.platforms.some(p=>/windows|linux|mac|web/i.test(p)));
-    return json({...data,pool:selectPicks(pool,"similar",data.hidden)});
+    const benefits=await launcherBenefits(slug,edition).catch(()=>[]);
+    return json({...data,benefits,pool:selectPicks(pool,"similar",data.hidden)});
   }
   return json(data);
 }

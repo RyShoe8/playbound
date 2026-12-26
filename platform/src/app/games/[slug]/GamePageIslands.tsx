@@ -119,18 +119,26 @@ export async function GameHeroInLibraryBadge({ slug }: { slug: string }) {
 /** Hero CTAs that need library membership — keep Play ready without waiting. */
 export async function GameHeroActions({
   game,
-  choosable, hasBase,
+  choosable, hasBase, editions = [],
 }: {
   game: Game;
+  editions?: Edition[];
   choosable: boolean;
   hasBase?: boolean;
 }) {
   const { initiallyInLibrary,signedIn,installedEdition } = await resolveInitiallyInLibrary(game.slug);
+  const installedName = editions.find(ed => ed.slug === installedEdition)?.name;
+  const editionPicker = installedEdition && choosable && editions.length > 0 && (
+    <Link className="desk-choice" href={`/games/${game.slug}?tab=editions`}>
+      <span><small>Installed</small>{installedName || (installedEdition === "official" ? "Base game" : installedEdition)}</span>
+      <strong>Switch edition</strong>
+    </Link>
+  );
   if(game.multiPassExclusive){
     const included=await mayPlay((await gamePageSession())?.user?.id??null,game.slug);
     return <>
       {multiPassPublic ? <Link href="/multi-pass" className="inline-flex items-center gap-2 font-bold"><MultiPassMark size={24}/>PlayBound Exclusive · Included with Multi Pass</Link> : <span className="font-bold">PlayBound Exclusive</span>}
-      {included&&<><PlayCta game={game} installed={!!installedEdition} editionSlug={installedEdition} size="lg"/><GameHeroPartyButton game={game}/></>}
+      {included&&<>{editionPicker}<PlayCta game={game} installed={!!installedEdition} editionSlug={installedEdition} size="lg"/><GameHeroPartyButton game={game}/></>}
     </>;
   }
   const buy = gameRequiresPurchase(game.access) ? bestPurchase(game.access) : null;
@@ -149,6 +157,7 @@ export async function GameHeroActions({
   const discLink=discOnly ? cheapest || ebaySearchLink(game,"pc",affiliates) : null;
   return (
     <>
+      {editionPicker}
       {initiallyInLibrary ? (
         <PlayCta game={game} installed={!!installedEdition} editionSlug={installedEdition} size="lg" />
       ) : choosable && !inPreview("catalog") ? (

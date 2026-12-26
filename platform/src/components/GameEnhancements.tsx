@@ -32,16 +32,16 @@ export const ENHANCEMENT_ICONS: Record<EnhancementKey, IconType> = {
 };
 
 /** Short chip labels for the hero, where the full titles are too long. */
-const CHIP_LABELS: Record<EnhancementKey, string> = {
-  party: "Party",
+export const CHIP_LABELS: Record<EnhancementKey, string> = {
+  party: "Party play",
   dedicated_servers: "Dedicated servers",
   multiplayer_connect: "Online multiplayer",
   pulse: "PlayBound Pulse",
   cloud_saves: "Cloud saves",
   launch_fixes: "Launch fixes",
   graphics_wrapper: "Graphics wrapper",
-  controller_profile: "Controller profile",
-  controller_autoconfig: "Auto controller setup",
+  controller_profile: "Controls",
+  controller_autoconfig: "Controls",
   runtime_setup: "Runtimes included",
   mod_loader: "Mods kept working",
   mac_install: "Mac install",
@@ -115,7 +115,14 @@ export async function GameEnhancementsSection({ game, editions = [], edition }: 
   if (!list.length) return null;
   return (
     <section id="playbound-enhancements" className="game-panel game-launcher">
-      <p className="game-kicker">Only on PlayBound</p>
+      <h2>Enhanced by PlayBound</h2>
+      <div className="desk-benefits">
+        {list.slice(0, 5).map(e => {
+          const Icon = ENHANCEMENT_ICONS[e.key];
+          return <a key={e.key} href={"#benefit-"+e.key} title={e.title}><Icon aria-hidden />{CHIP_LABELS[e.key]}</a>;
+        })}
+      </div>
+      <details className="desk-benefit-info"><summary>How it works</summary>
       <h2>Better with the PlayBound launcher</h2>
       <p>What the free launcher adds to {edition?.name ?? game.title}, on top of installing it for you.</p>
       <ul className="game-perks">
@@ -123,7 +130,7 @@ export async function GameEnhancementsSection({ game, editions = [], edition }: 
           const Icon = ENHANCEMENT_ICONS[e.key];
           const note = qualifier(e);
           return (
-            <li key={e.key}>
+            <li key={e.key} id={"benefit-"+e.key}>
               <Icon aria-hidden />
               <div>
                 <h3>{e.title}</h3>
@@ -143,6 +150,7 @@ export async function GameEnhancementsSection({ game, editions = [], edition }: 
         <Link href="/launcher" className="game-tool game-tool-main">Get the free launcher</Link>
         <Link href="/launcher#enhancements" className="game-tool">See everything it does</Link>
       </div>
+      </details>
     </section>
   );
 }

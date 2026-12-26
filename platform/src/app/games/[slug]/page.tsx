@@ -2,7 +2,6 @@ import { withPartyEligibility } from "@/lib/multiplayer/catalogParty";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { GameEditorial } from "@/components/catalog/GameEditorial";
 import { OverviewDescription } from "@/components/catalog/OverviewDescription";
-import { PhoneFold } from "@/components/PhoneFold";
 import { missions } from "../../../../public/library-owned/campaignSamples.mjs";
 import { PlayFirstWhenOpen } from "@/components/events/CampaignDesk";
 import { answersFor } from "@/lib/publicFacts/store";
@@ -27,7 +26,7 @@ import { GameSubmitCtas } from "@/components/submissions/GameSubmitCtas";
 import Link from "next/link";
 import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
 import { gamePageSession } from "./session";
-import { LayoutGrid, Newspaper, Play, Wrench } from "@/components/icons";
+import { Newspaper, Play, Wrench } from "@/components/icons";
 import dbConnect from "@/lib/db";
 import Review from "@/lib/models/Review";
 import GuidePost from "@/lib/models/GuidePost";
@@ -300,7 +299,7 @@ async function GamePageFrame({
   const actions = (
     <>
       <Suspense fallback={<GameHeroActionsFallback game={game} choosable={choosable} hasBase={hasBase} />}>
-        <GameHeroActions game={game} choosable={choosable} hasBase={hasBase} />
+        <GameHeroActions game={game} choosable={choosable} hasBase={hasBase} editions={showcase ? editions : []} />
       </Suspense>
     </>
   );
@@ -313,22 +312,7 @@ async function GamePageFrame({
   const summary = (
     <>
       <div className="game-summary">
-        <p className="game-kicker">
-          {[developer?.name, game.releaseYear].filter(Boolean).join(" / ")}
-        </p>
         <p className="game-lead">{game.tagline}</p>
-        <div className="game-tags">
-          <LaunchBadge game={game} />
-          <Suspense fallback={null}>
-            <GameHeroInLibraryBadge slug={game.slug} />
-          </Suspense>
-          {game.genres.map((g) => (
-            <Link key={g} href={`/discover?genre=${encodeURIComponent(g)}`}>
-              <Badge tone="outline">{g}</Badge>
-            </Link>
-          ))}
-          {game.platforms.map((platform) => <Badge key={platform} tone="outline">{platform}</Badge>)}
-        </div>
         <div className="game-meta">
           <Suspense fallback={null}>
             <GameHeroRatings slug={game.slug} />
@@ -344,15 +328,21 @@ async function GamePageFrame({
         )}
         <div className="game-actions">
           {actions}
-          <ShareButtons
-            url={`${SITE_URL}/games/${game.slug}`}
-            title={game.title}
-            text={game.tagline}
-            kind="game"
-            slug={game.slug}
-          />
           {panels && game.launcherInstall?.versionCheckStatus === "broken" &&
             <div className="game-actions-note"><InstallHealthNotice game={game} /></div>}
+        </div>
+        <details className="desk-specs"><summary>Features &amp; platforms</summary>
+        <div className="game-tags">
+          <LaunchBadge game={game} />
+          <Suspense fallback={null}>
+            <GameHeroInLibraryBadge slug={game.slug} />
+          </Suspense>
+          {game.genres.map((g) => (
+            <Link key={g} href={`/discover?genre=${encodeURIComponent(g)}`}>
+              <Badge tone="outline">{g}</Badge>
+            </Link>
+          ))}
+          {game.platforms.map((platform) => <Badge key={platform} tone="outline">{platform}</Badge>)}
         </div>
         {tab === "overview" && game.features.length > 0 && (
           <ul className="game-features" aria-label="Game features">
@@ -361,6 +351,7 @@ async function GamePageFrame({
             ))}
           </ul>
         )}
+        </details>
         {(activeOffer || historicalOffers.length > 0) && (
           <FreeOfferBanner activeOffer={activeOffer} historicalOffers={historicalOffers} />
         )}
@@ -372,7 +363,7 @@ async function GamePageFrame({
   );
 
   return (
-    <div className="new-game-page game-studio">
+    <div className="new-game-page game-studio play-desk">
       <TelemetryOnce
         event="game_viewed"
         properties={{ gameSlug: game.slug, gameTitle: game.title }}
@@ -406,6 +397,8 @@ async function GamePageFrame({
 
       {/* ── Heading and tabs ───────────────────────────────────── */}
       <GameHeading
+        artwork={parentGame.screenshots?.find(Boolean) || game.coverImage}
+        meta={<>{developer && <Link href={"/developers/"+developer.slug}>{developer.name}</Link>}{game.releaseYear && <span>{game.releaseYear}</span>}{game.genres.slice(0,2).map(g=><Link key={g} href={"/discover?genre="+encodeURIComponent(g)}>{g}</Link>)}</>}
         title={game.title}
         crumbs={[
           { label: "Games", href: "/discover" },
@@ -414,7 +407,13 @@ async function GamePageFrame({
       >
         {/* The summary carries the actions on Overview and Media. The other tabs keep them up here. */}
         {!showcase && actions}
-        <Link href="/discover" className="game-tool phone-hide"><LayoutGrid aria-hidden /> Browse games</Link>
+          <ShareButtons
+            url={`${SITE_URL}/games/${game.slug}`}
+            title={game.title}
+            text={game.tagline}
+            kind="game"
+            slug={game.slug}
+          />
       </GameHeading>
       <LegacyControlsAnchor slug={game.slug} active={tab === "controls"} />
       <CatalogNav surface="Game" active={tab} grouped={grouped} items={[...sections, ...extras]} />
@@ -605,6 +604,13 @@ async function OverviewTab({
       <div className="game-main">
         {media}
         <div className="game-story min-w-0">
+        {/* What the launcher adds to this game: cloud saves, Connect, fixes,
+            controller setup. Each claim comes from the data the launcher acts
+            on (see lib/launcherEnhancements.ts); renders nothing when the
+            launcher does nothing special for this game. */}
+        <Suspense fallback={null}>
+          <GameEnhancementsSection game={game} editions={editions} />
+        </Suspense>
           <GameEditorial
             game={game}
             weeklyLink={<Suspense fallback={null}><GameWhyIssueLink gameSlug={game.slug} /></Suspense>}
@@ -616,13 +622,6 @@ async function OverviewTab({
               summaries={[game.description, game.tagline, game.whyWePickedIt, game.thatOneThing, game.qualityBar?.verdict, game.verdictHighlight]}
             /></details>
           </GameEditorial>
-        {/* What the launcher adds to this game: cloud saves, Connect, fixes,
-            controller setup. Each claim comes from the data the launcher acts
-            on (see lib/launcherEnhancements.ts); renders nothing when the
-            launcher does nothing special for this game. */}
-        <Suspense fallback={null}>
-          <PhoneFold label="Show what it adds"><GameEnhancementsSection game={game} editions={editions} /></PhoneFold>
-        </Suspense>
         {(!!game.bestFor?.length || !!game.notFor?.length) && (
           <details id="player-fit" className="game-panel game-fit scroll-mt-24">
             <summary>Who it’s for</summary>

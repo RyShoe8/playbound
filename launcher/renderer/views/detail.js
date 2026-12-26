@@ -1490,7 +1490,7 @@ async function renderGameDetailView(slug, opts = {}) {
 
   const editionsList = document.getElementById("detail-editions-list");
   mountHeroMedia(container, detail, classifyMediaUrl, isPlayableVideo, src => resizedImageUrl(src, 128));
-  mountGamePage(container);
+  mountGamePage(container, detail);
   document.getElementById("detail-browse-games")?.addEventListener("click", () => api.navigateTo("games"));
   if (editionsList && editions.length > 0) {
     for(const ed of editions) {
@@ -1955,13 +1955,25 @@ async function renderGameDetailView(slug, opts = {}) {
   } else if (detail.installed) {
     const outcast = slug === "star-wars-jedi-knight-ii" && window.playbound.platform.getOS() === "windows" &&
       ["official", "base"].includes(detail.installedEditionSlug || "official");
+    if (editions.length) {
+      const selected = detail.installedEditionSlug || "official";
+      const edition = editions.find(ed => ed.editionSlug === selected);
+      const choice = document.createElement("button");
+      choice.type = "button";
+      choice.className = "desk-choice";
+      choice.innerHTML = `<span><small>Installed</small>${escapeHtml(edition?.editionName || (selected === "official" ? "Base game" : selected))}</span><strong>Switch edition</strong>`;
+      choice.onclick = () => container.querySelector('#detail-tabs [data-tab="editions"]')?.click();
+      container.querySelector(".detail-hero-inner .detail-hero-sub").after(choice);
+    }
     actions.innerHTML = `
       <button class="btn-success" id="act-play">${outcast ? "Single Player" : "Play Now"}</button>
       ${outcast ? '<button class="btn-secondary" id="act-jk2-mp">Multiplayer</button>' : ""}
+      ${canParty ? `<button class="btn-secondary" id="act-create-party">Start Party</button>` : ""}
+      <details class="desk-manage"><summary>Manage</summary>
       <button class="btn-secondary" id="act-folder">${window.playbound.platform.getOS() === "macos" ? "Open in Finder" : "Open Folder"}</button>
-      ${canParty ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
       ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">${uiIcon("radio")} Play Remotely</button>` : ""}
       <button class="btn-danger" id="act-uninstall">Uninstall</button>
+      </details>
       ${gamePlayHintHtml(slug)}
     `;
     const launchInstalled = async (multiplayer) => {
@@ -2398,23 +2410,18 @@ async function renderModDetailView(slug) {
 
   discardTrailers(container);
   container.innerHTML = `
-    <!-- Same hero as the game and edition pages; see renderGameDetailView. -->
+    <div class="game-studio">
+    <header class="game-heading">
+      <div><p class="game-kicker">Mods</p>
+      <h1 class="detail-hero-title">${escapeHtml(detail.title)}</h1></div>
+      <div class="game-heading-tools"><button type="button" class="btn-secondary" id="mod-back-game">Back to game</button></div>
+    </header>
     <section class="detail-hero" style="${
       coverUrl ? `background-image:url('${escapeHtml(coverUrl)}')` : `background:${bgGrad}`
     }">
-      <div class="detail-hero-scrim"></div>
       <div class="detail-hero-inner">
-        <div class="detail-hero-copy">
-          <div class="chip-row"><span class="chip chip-accent">Mod</span>${
-            baseTitle ? `<span class="chip">For ${escapeHtml(baseTitle)}</span>` : ""
-          }</div>
-          <h1 class="detail-hero-title">${escapeHtml(detail.title)}</h1>
-          <p class="detail-hero-sub">${escapeHtml(detail.tagline || "")}${
-            detail.approxSize
-              ? ` <span class="detail-hero-size">${escapeHtml(detail.approxSize)}</span>`
-              : ""
-          }</p>
-        </div>
+        <p class="game-kicker">${escapeHtml(baseTitle)} mod</p>
+        <p class="detail-hero-sub">${escapeHtml(detail.tagline || "")}</p>
         <div class="detail-hero-actions" id="mod-detail-actions"></div>
       </div>
     </section>
@@ -2429,6 +2436,7 @@ async function renderModDetailView(slug) {
 
     <div class="detail-tab-panels">
       <div class="detail-tab-panel ${state.modDetailActiveTab === "overview" ? "active" : ""}" data-panel="overview">
+        <div class="detail-overview-grid"><div class="detail-overview-main">
         ${
           detail.whatItChanges
             ? `<section class="detail-section"><h2 class="detail-section-title">What it changes</h2><p>${escapeHtml(
@@ -2449,6 +2457,14 @@ async function renderModDetailView(slug) {
               )}</p></section>`
             : ""
         }
+          </div>
+          <aside class="detail-overview-sidebar">
+            <section class="detail-section"><h2 class="detail-section-title">Mod details</h2>
+              <p>${escapeHtml([detail.developerName, detail.releaseYear, detail.approxSize].filter(Boolean).join(" · "))}</p>
+              <p>${escapeHtml(baseTitle ? "For "+baseTitle : "See installation requirements")}</p>
+            </section>
+          </aside>
+        </div>
       </div>
       <div class="detail-tab-panel ${state.modDetailActiveTab === "install" ? "active" : ""}" data-panel="install">
         <section class="detail-section">
@@ -2475,10 +2491,16 @@ async function renderModDetailView(slug) {
       </div>
       <div class="detail-tab-panel ${state.modDetailActiveTab === "guides" ? "active" : ""}" data-panel="guides" id="mod-detail-guides-sec"><p class="view-sub">Loading guides…</p></div>
     </div>
+    </div>
   `;
 
   const guidesSec = document.getElementById("mod-detail-guides-sec");
-  mountHeroMedia(container, detail, classifyMediaUrl, isPlayableVideo, src => resizedImageUrl(src, 128));
+  mountHeroMedia(container, {...detail,coverImage:coverUrl}, classifyMediaUrl, isPlayableVideo, src => resizedImageUrl(src, 128));
+  mountGamePage(container, detail, detail.baseGame);
+  const back = document.getElementById("mod-back-game");
+  const parentSlug = detail.baseGameSlug || detail.baseGame?.slug;
+  if (back && parentSlug) back.onclick=()=>api.openGameDetail(parentSlug, "modDetail");
+  else back?.remove();
   void (async () => {
     const guidesRes =
       (await window.playbound.getModGuides?.(slug)) || { guides: [] };
@@ -3076,7 +3098,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
     screenshots: edition.screenshots?.length ? edition.screenshots : gameDetail?.screenshots,
     coverImage: coverUrl,
   }, classifyMediaUrl, isPlayableVideo, src => resizedImageUrl(src, 128));
-  mountGamePage(container);
+  mountGamePage(container, edition, gameDetail);
   const partyEnabled=!!(edition.editionParty&&state.accountState.connected&&partyAllowed(gameDetail||edition,state.accountState));
   if(partyEnabled&&editionInstalled){
     const button=document.createElement("button");button.className="btn-secondary";
