@@ -1,4 +1,5 @@
 import { hasHostedOccupancy } from "@/lib/communityHosting/occupancySources";
+import { directoryEditions } from "./directoryEditions";
 import { activityTotals, editionPopulation } from "./populationSummary";
 import { catalogIntegrationEntries, catalogIntegrations } from "@/lib/integrations/overlay";
 import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
@@ -749,7 +750,7 @@ export async function listServersForGame(
   const updatedAt = new Date(snap.okAt || snap.fetchedAt).toISOString();
   return {
     supported: true,
-    servers: mergeHosted(hosted, snap.servers || []),
+    servers: mergeHosted(hosted, directoryEditions(slug, snap.servers || [])),
     updatedAt,
     ...(snap.error ? { error: snap.error } : {}),
   };
@@ -789,7 +790,7 @@ export async function listServersForGameLive(
   try {
     const servers = await fetchSourceOnce(slug, provider);
     failedSources.delete(slug);
-    return { supported: true, servers: mergeHosted(hosted, servers), updatedAt: new Date().toISOString() };
+    return { supported: true, servers: mergeHosted(hosted, directoryEditions(slug, servers)), updatedAt: new Date().toISOString() };
   } catch (err) {
     const message = reportSourceFailure(slug, err);
     failedSources.set(slug, { until: Date.now() + FAILED_SOURCE_RETRY_MS, message });

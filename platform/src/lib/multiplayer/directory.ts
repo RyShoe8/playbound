@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { GameServer } from "@/lib/servers/types";
+import { directoryEditions } from "@/lib/servers/directoryEditions";
 import { hasServerBrowser } from "@/lib/servers/browserGames";
 import { uniqueServers } from "../../../public/library-owned/serverTools.mjs";
 
@@ -43,7 +44,7 @@ export function directoryPage(games: DirectoryGame[], snapshots: DirectorySnapsh
       continue;
     }
     sources.fresh++;
-    const rows: GameServer[] = uniqueServers(snapshot.servers.filter(row =>
+    const rows: GameServer[] = uniqueServers(directoryEditions(game.slug, snapshot.servers).filter(row =>
       row && typeof row.id === "string" && typeof row.name === "string" && (!row.gameSlug || row.gameSlug === game.slug) &&
       (!row.editionSlug || game.editions.includes(row.editionSlug))));
     for (const row of rows) {

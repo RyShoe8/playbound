@@ -30,7 +30,7 @@ async function request(url:string,body?:unknown,method="POST") {
   return data;
 }
 function Portrait({person}:{person:Pick<Person,"username"|"image">}){
-  return <span className="pb-avatar">{person.image?<Image unoptimized src={person.image} alt="" width={40} height={40}/>:person.username.slice(0,1).toUpperCase()}</span>;
+  return <span className="pb-avatar">{person.image?<Image unoptimized src={person.image} alt={person.username+" profile picture"} width={40} height={40}/>:person.username.slice(0,1).toUpperCase()}</span>;
 }
 function path(g:PickCard){return "/games/"+g.slug+(g.edition?"/editions/"+g.edition:"");}
 
@@ -218,7 +218,7 @@ export function GameCircle({slug,edition,name,online,party:canParty,directory,ch
           {!!hidden.length&&<button onClick={()=>dismiss("")}>Reset hidden suggestions</button>}
         </div>
         {!!picks.length&&<CatalogShelf label="recommendations">{picks.map(g=><article key={path(g)}>
-          <Link href={path(g)}>{g.cover&&<Image src={g.cover} width={360} height={202} alt="" unoptimized/>}<b>{g.title}</b></Link>
+          <Link href={path(g)}>{g.cover&&<Image src={g.cover} width={360} height={202} alt={g.title+" cover art"} unoptimized/>}<b>{g.title}</b></Link>
           <p>{g.reason}{g.friends?" · "+g.friends+" friends":""}</p>
           <div className="pb-actions">{data?.roster.some(f=>f.invite)&&<button onClick={()=>setRecommend({target:path(g),title:g.title})}>Recommend</button>}<button onClick={()=>dismiss(g.slug+(g.edition?":"+g.edition:""))}>Hide</button></div>
         </article>)}</CatalogShelf>}

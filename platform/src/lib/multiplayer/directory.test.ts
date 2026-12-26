@@ -22,6 +22,16 @@ const row: GameServer = {
   map:null, name:"Same", location:null, gameType:null, protected:false,
 };
 const second = {...row,id:"wesnoth:2"};
+
+it("routes untagged TES3MP protocol listings to their visible edition only", () => {
+  const game = { slug: "morrowind", title: "Morrowind", editions: ["tes3mp"] };
+  const entry = { ...row, id: "tes3mp:example.org:25565" };
+  const snapshot = { slug: game.slug, servers: [entry], okAt: new Date(now) };
+  expect(directoryPage([game], [snapshot], now)?.items[0].edition).toBe("tes3mp");
+  expect(directoryPage([{ ...game, editions: [] }], [snapshot], now)?.items).toEqual([]);
+  const explicit = { ...snapshot, servers: [{ ...entry, editionSlug: "private" }] };
+  expect(directoryPage([game], [explicit], now)?.items).toEqual([]);
+});
 const page = (servers: GameServer[], cursor?: string, limit?:number) =>
   directoryPage(games,[{slug,servers,okAt:new Date(now)}],now,cursor,limit);
 

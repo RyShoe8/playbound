@@ -31,7 +31,7 @@ export function EditionComparison({ title, names, rows }: Props) {
         ))}
       </div>}
       <div className="mt-3 grid grid-cols-2 gap-3">
-        {pair.map(i => <Link key={i} data-fact="edition" href={names[i].href} className="text-sm font-bold text-primary [overflow-wrap:anywhere]">{names[i].name} ↗</Link>)}
+        {pair.map(i => <Link key={i} data-fact="edition" href={names[i].href} className="text-sm font-bold text-primary [overflow-wrap:anywhere]">{names[i].name}</Link>)}
       </div>
       <dl aria-live="polite" className="mt-2 divide-y divide-border">
         {selected.map(row => <div key={row.label} className="grid grid-cols-2 gap-x-3 gap-y-1 py-3">
