@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
+import { getEditionBySlug } from "@/lib/editions";
+import { editionScopedUgcFilter } from "@/lib/ugcTarget";
 import { getGame } from "@/lib/catalog";
 import dbConnect from "@/lib/db";
 import DiscussionTopic from "@/lib/models/DiscussionTopic";
@@ -22,10 +24,14 @@ export async function GET(
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
+    const requested = new URL(req.url).searchParams.get("edition");
+    const edition = requested===null ? null : await getEditionBySlug(game,requested,{includeHidden:includeTesting});
+    if(requested!==null && !edition)return NextResponse.json({error:"Edition not found"},{status:404});
+    const path = "/games/"+encodeURIComponent(slug)+(edition?"/editions/"+encodeURIComponent(edition.slug):"");
     await dbConnect();
     const docs = await DiscussionTopic.find({
       gameSlug: slug,
-      ...await resolvedGameUgcFilter(slug),
+      ...(edition ? editionScopedUgcFilter(edition.slug) : await resolvedGameUgcFilter(slug)),
       status: { $ne: "removed" },
     })
       .sort({ isPinned: -1, lastReplyAt: -1, createdAt: -1 })
@@ -43,13 +49,13 @@ export async function GET(
       isPinned: Boolean(t.isPinned),
       isSolved: Boolean(t.isSolved),
       createdAt: t.createdAt instanceof Date ? t.createdAt.toISOString() : String(t.createdAt || ""),
-      url: `${origin}/games/${encodeURIComponent(slug)}/discussion/${encodeURIComponent(String(t.slug || t._id))}`,
+      url: `${origin}/games/${encodeURIComponent(slug)}/discussion/${encodeURIComponent(String(t.slug || t._id))}${edition?`?edition=${encodeURIComponent(edition.slug)}`:""}`,
     }));
 
     return NextResponse.json(
       {
         topics,
-        boardUrl: `${origin}/games/${encodeURIComponent(slug)}?tab=discussion`,
+        boardUrl: `${origin}${path}?tab=discussion`,
       },
       {
         headers: {

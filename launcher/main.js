@@ -1333,7 +1333,7 @@ async function setContext(parsed) {
     }
   }
   context = parsed;
-  if (parsed?.slug && !parsed.slug.startsWith("custom-") && ["install", "play", "join", "uninstall"].includes(parsed.action)) {
+  if (parsed?.slug && !parsed.slug.startsWith("custom-") && ["install", "play", "join", "uninstall", "saves"].includes(parsed.action)) {
     await ensureCatalogEntry(parsed.slug);
   }
   pushContext();
@@ -2400,6 +2400,11 @@ function buildContextPayload() {
   if (!entry) return { action: context.action, slug: context.slug, entry: null };
   const installed = state[entry.slug];
   let contentInstalled = Boolean(installed);
+  if(context.action==="saves" && installed) {
+    const chosen = context.editionSlug || DEFAULT_EDITION_SLUG;
+    const local = ensureGameInstallRecord(installed);
+    contentInstalled = Boolean(playableExePath(local.editions?.[chosen] || (local.editionSlug===chosen?local:null)));
+  }
   let baseInstalled = false;
   if (entry.slug === 'arma-cold-war-assault-remastered') {
     const game = ensureGameInstallRecord(installed);
@@ -2413,6 +2418,7 @@ function buildContextPayload() {
     slug: entry.slug,
     entry,
     receiptPartyId: context.receiptPartyId,
+    ...(context.action==="saves" ? {snapshotId:context.snapshotId} : {}),
     editionSlug: context.editionSlug || null,
     /*
      * Mods the link asked for alongside the game — the site's party
@@ -9545,6 +9551,10 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
       : [];
   // Strip any unresolved template tokens from static launchArgs
   args = args.filter((a) => !/\{host\}|\{port\}/i.test(String(a)));
+  if (opts?.resumeFile != null) {
+    if(join || opts.partyId || opts.modLaunch) throw Error("Open local saves outside a multiplayer session.");
+    args.push(...await saveOperations.resumeArgs(slug, edSlug, info.exe, opts.resumeFile));
+  }
   if (slug === "arma-cold-war-assault-remastered") {
     args = require("./services/armaCwr").launchArgs(args, info.dir, edSlug, cwrModSlugs);
   }
@@ -13348,6 +13358,8 @@ for (const [channel, method] of Object.entries({
       : saveOperations[method](slug, edition);
   });
 }
+handleSaveOperation("set-enabled", (_event, slug, edition, enabled) =>
+  saveOperations.setEnabled(slug, edition || DEFAULT_EDITION_SLUG, enabled));
 handleSaveOperation("choose-world", async (_event, slug, edition, action) => {
   return saveOperations.choose(slug, edition || DEFAULT_EDITION_SLUG, action);
 });
@@ -15529,10 +15541,10 @@ ipcMain.handle("get-editions", async (_event, gameSlug) => {
   }
 });
 
-ipcMain.handle("get-game-guides", async (_event, slug) => {
+ipcMain.handle("get-game-guides", async (_event, slug, edition) => {
   try {
     const res = await apiFetch(
-      `${getApiBase()}/api/launcher/games/${encodeURIComponent(slug)}/guides`,
+      `${getApiBase()}/api/launcher/games/${encodeURIComponent(slug)}/guides${edition ? "?edition="+encodeURIComponent(edition) : ""}`,
       { headers: launcherApiHeaders() }
     );
     if (!res.ok) return { guides: [] };
@@ -15555,10 +15567,10 @@ ipcMain.handle("get-mod-guides", async (_event, slug) => {
   }
 });
 
-ipcMain.handle("get-game-releases", async (_event, slug) => {
+ipcMain.handle("get-game-releases", async (_event, slug, edition) => {
   try {
     const res = await apiFetch(
-      `${getApiBase()}/api/launcher/games/${encodeURIComponent(slug)}/releases`,
+      `${getApiBase()}/api/launcher/games/${encodeURIComponent(slug)}/releases${edition ? "?edition="+encodeURIComponent(edition) : ""}`,
       { headers: launcherApiHeaders() }
     );
     if (!res.ok) return { releases: [], githubRepo: null };
@@ -15568,10 +15580,10 @@ ipcMain.handle("get-game-releases", async (_event, slug) => {
   }
 });
 
-ipcMain.handle("get-game-reviews", async (_event, slug) => {
+ipcMain.handle("get-game-reviews", async (_event, slug, edition) => {
   try {
     const res = await apiFetch(
-      `${getApiBase()}/api/launcher/games/${encodeURIComponent(slug)}/reviews`,
+      `${getApiBase()}/api/launcher/games/${encodeURIComponent(slug)}/reviews${edition ? "?edition="+encodeURIComponent(edition) : ""}`,
       { headers: launcherApiHeaders() }
     );
     if (!res.ok) return { reviews: [] };
@@ -15596,10 +15608,10 @@ ipcMain.handle("get-game-ratings", async (_event, slug, editionSlug) => {
   }
 });
 
-ipcMain.handle("get-game-discussions", async (_event, slug) => {
+ipcMain.handle("get-game-discussions", async (_event, slug, edition) => {
   try {
     const res = await apiFetch(
-      `${getApiBase()}/api/launcher/games/${encodeURIComponent(slug)}/discussions`,
+      `${getApiBase()}/api/launcher/games/${encodeURIComponent(slug)}/discussions${edition ? "?edition="+encodeURIComponent(edition) : ""}`,
       { headers: launcherApiHeaders() }
     );
     if (!res.ok) return { topics: [], boardUrl: null };

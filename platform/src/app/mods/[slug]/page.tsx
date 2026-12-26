@@ -34,6 +34,7 @@ import { ModManualDownloadLink } from "@/components/ModManualDownloadLink";
 import { ModArt } from "@/components/ModArt";
 import { ContentForm } from "@/components/ContentForm";
 import { ReviewList } from "@/components/reviews/ReviewList";
+import {authorPhotos} from "@/lib/discussion/participants";
 import { DiscussionBoard } from "@/components/discussion/DiscussionBoard";
 import { CatalogNav } from "@/components/catalog/CatalogNav";
 import { CATEGORY_META, visibleCategories } from "@/lib/discussion/categories";
@@ -618,6 +619,7 @@ async function ModDiscussionTab({
   const pinned = all.filter((t) => t.isPinned);
   const topics = all.filter((t) => !t.isPinned || filter === "pinned");
 
+  const photos=await authorPhotos(all).catch(()=>({} as Record<string,string>));
   const mapTopic = (t: (typeof all)[number]) => ({
     _id: String(t._id),
     slug: t.slug,
@@ -632,6 +634,7 @@ async function ModDiscussionTab({
     lastReplyAt: t.lastReplyAt,
     createdAt: t.createdAt,
     authorUsername: t.authorUsername,
+    image: photos[String(t.authorId)],
     lastReplyUsername: t.lastReplyUsername,
   });
 

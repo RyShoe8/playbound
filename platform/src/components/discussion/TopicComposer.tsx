@@ -57,7 +57,7 @@ export function TopicComposer({
       ? `/gear/${categoryPath}/${gearSlug}/discussion/${topicSlug}`
       : modSlug
         ? `/mods/${modSlug}/discussion/${topicSlug}`
-        : `/games/${gameSlug}/discussion/${topicSlug}`;
+        : `/games/${gameSlug}/discussion/${topicSlug}${editionSlug?"?edition="+encodeURIComponent(editionSlug):""}`;
 
   useEffect(() => {
     if (title.trim().length < 8) return;

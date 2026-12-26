@@ -63,7 +63,7 @@ async function removeRecords(user:Types.ObjectId, email:string) {
   // Native operations handle legacy String ids and ObjectIds without casting.
   const table = (name:string)=>db.collection<mongo.Document>(name);
   for(const name of privateRecords) await table(name).deleteMany({userId:match});
-  for(const name of ["libraryshelves","gamingprofiles","retroachievementprofiles","campaign_riot_links","multipasssubscriptions"]) {
+  for(const name of ["libraryshelves","gamingprofiles","retroachievementprofiles","campaign_riot_links","multipasssubscriptions","cloudsaveaccounts"]) {
     await db.collection<{_id:string}>(name).deleteOne({_id:id});
   }
   await db.collection<{_id:string}>("gamecheckins").deleteMany({_id:{$in:[id,"preview:"+id,"admin:"+id]}});

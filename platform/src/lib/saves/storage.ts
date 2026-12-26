@@ -89,13 +89,16 @@ export async function listRemoteSnapshots(scope: Scope): Promise<legacy.RemoteSn
     return readable.sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt));
   } finally { store.client.destroy(); }
 }
-export async function usedBytesForUser(userId: string): Promise<number> {
+export async function accountFiles(userId: string) {
   await requireReady();
   const store = saveStore();
   try {
     const prefix = `saves/${userId.replace(/[^a-z0-9_.-]/gi, "_")}/`;
-    return (await objects(store, prefix)).reduce((n, o) => n + Number(o.Size ?? 0), 0);
+    return (await objects(store, prefix)).map(o => ({key: o.Key!, bytes: Number(o.Size ?? 0)}));
   } finally { store.client.destroy(); }
+}
+export async function usedBytesForUser(userId: string): Promise<number> {
+  return (await accountFiles(userId)).reduce((n, o) => n + o.bytes, 0);
 }
 export async function presignUpload(key: string, contentLength: number) {
   assertSaveKey(key);

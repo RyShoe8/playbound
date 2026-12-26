@@ -93,6 +93,7 @@ function evaluateSpec(
     const arch = (user.arch || "").toLowerCase();
     if (!arch || arch === "unknown") {
       unknown = true;
+      reasons.push(reason("arch_unknown", "warn", "We couldn’t check your processor architecture."));
     } else if (!spec.arch.includes(arch as never)) {
       hardFail = true;
       failures += 1;
@@ -233,8 +234,9 @@ function evaluateSpec(
     checks += 1;
     const userApis = new Set((user.apis || []).map((a) => a.toLowerCase()));
     if (!userApis.size) {
-      // API support often unknown — soft unknown unless we have data
+      // Do not claim a perfect rating when a required API was never checked.
       unknown = true;
+      reasons.push(reason("api_unknown", "warn", "We couldn’t check support for "+spec.apis.join(", ")+"."));
     } else {
       const missing = spec.apis.filter((a) => !userApis.has(a.toLowerCase()));
       if (missing.length) {

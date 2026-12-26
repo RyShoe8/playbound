@@ -40,7 +40,6 @@ import { bestPurchase } from "@/lib/access/offers";
 import { directPurchaseRequired, gameRequiresPurchase, isBaseGameRequirement } from "@/lib/access/resolver";
 import { getStoreAffiliateMap } from "@/lib/commerce/affiliates";
 import { Badge } from "@/components/ui/bits";
-import { CommunityCard } from "@/components/discussion/CommunityCard";
 import { CompatibleMoreLikeThis } from "@/components/CompatibleGameCardGrid";
 import { EditionsSection } from "@/components/editions/EditionsSection";
 import { GameIncompatibilityBanner } from "@/components/GameIncompatibilityBanner";
@@ -314,16 +313,6 @@ export function GameSimilarFallback() {
         ))}
       </div>
     </section>
-  );
-}
-
-export async function GameCommunityAside({ game }: { game: Game }) {
-  return (
-    <CommunityCard
-      gameSlug={game.slug}
-      gameTitle={game.title}
-      communityLinks={game.communityLinks}
-    />
   );
 }
 

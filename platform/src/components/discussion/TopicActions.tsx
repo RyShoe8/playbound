@@ -165,9 +165,9 @@ export function ReplyComposer({
     <form onSubmit={submit} className="space-y-2 rounded-xl border border-border bg-card p-4">
       {quotedReplyId && (
         <p className="text-xs text-muted-foreground">
-          Replying with quote.{" "}
+          Replying to this comment.{" "}
           <button type="button" onClick={onClearQuote} className="font-semibold text-primary">
-            Clear
+            Cancel
           </button>
         </p>
       )}
@@ -192,46 +192,60 @@ export function ReplyComposer({
   );
 }
 
-export function HelpfulButton({
-  targetType,
-  targetId,
-}: {
-  targetType: "topic" | "reply";
-  targetId: string;
-}) {
-  const [done, setDone] = useState(false);
-  const [err, setErr] = useState("");
-  const { track } = useTelemetry();
-
-  async function react() {
-    setErr("");
-    const res = await fetch("/api/community/reactions", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ targetType, targetId, reaction: "helpful" }),
-    });
-    if (res.ok || res.status === 409) {
-      void track("discussion_upvote", { topicId: targetId, targetType });
-      setDone(true);
-    } else {
-      const data = await res.json().catch(() => null);
-      setErr(data?.error ?? "Could not react");
-    }
+export function VoteButtons({targetType,targetId,score,vote,own,canVote,onVote}:{
+  targetType:"topic"|"reply";targetId:string;score:number;vote:number;own:boolean;canVote:boolean;onVote:(value:number)=>void;
+}){
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const {track}=useTelemetry();
+  async function choose(direction:number){
+    setBusy(true);setError("");
+    const value=vote===direction?0:direction;
+    try{
+      const res=await fetch("/api/community/reactions",{method:"POST",headers:{"content-type":"application/json"},
+        body:JSON.stringify({targetType,targetId,value})});
+      if(!res.ok){setError((await res.json().catch(()=>null))?.error||"Couldn’t vote.");return;}
+      onVote(value);
+      if(value===1)void track("discussion_upvote",{topicId:targetId,targetType});
+    }catch{setError("Couldn’t reach PlayBound. Try again.")}
+    finally{setBusy(false)}
   }
+  const button=(v:number,label:string)=>!own&&<button type="button" aria-label={label} aria-pressed={vote===v}
+    title={canVote?label:"Sign in to vote"} disabled={busy||!canVote} onClick={()=>choose(v)}
+    className="inline-flex size-8 items-center justify-center rounded-full text-lg font-bold hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground disabled:opacity-50">{v===1?"↑":"↓"}</button>;
+  return <span className="inline-flex flex-wrap items-center gap-1 rounded-full bg-secondary text-sm">
+    {button(1,"Upvote")}<span className="px-1 font-semibold tabular-nums" aria-label={score+" points"}>{score}{own?" points":""}</span>{button(-1,"Downvote")}
+    {error&&<span role="alert" className="text-xs text-destructive">{error}</span>}
+  </span>
+}
 
-  return (
-    <span className="inline-flex items-center gap-2">
-      <button
-        type="button"
-        disabled={done}
-        onClick={react}
-        className="text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-60"
-      >
-        {done ? "Marked helpful" : "Helpful"}
-      </button>
-      {err && <span className="text-xs text-destructive">{err}</span>}
-    </span>
-  );
+export function ReplyManagement({replyId,body}:{replyId:string;body:string}){
+  const router=useRouter();
+  const [mode,setMode]=useState<"edit"|"delete"|null>(null);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const [draft,setDraft]=useState(body);
+  async function submit(e:React.FormEvent){
+    e.preventDefault();
+    setBusy(true);setError("");
+    try{
+      const res=await fetch("/api/discussion-replies/"+replyId,mode==="delete"?{method:"DELETE"}:
+        {method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({body:draft})});
+      if(!res.ok){setError((await res.json().catch(()=>null))?.error||"Unable to save.");return;}
+      setMode(null);router.refresh();
+    }catch{setError("Couldn’t reach PlayBound. Try again.")}
+    finally{setBusy(false)}
+  }
+  return mode?<form onSubmit={submit} className="w-full space-y-2">
+    {mode==="edit"?<textarea className="w-full rounded-md border bg-background p-3" rows={4} required minLength={5} maxLength={10000}
+      aria-label="Edit reply" value={draft} onChange={e=>setDraft(e.target.value)}/>:<p>Delete this comment? Other replies will remain.</p>}
+    {error&&<p role="alert">{error}</p>}
+    <button type="submit" disabled={busy} className="mr-4 font-bold text-primary">{mode==="edit"?"Save changes":"Delete comment"}</button>
+    <button type="button" disabled={busy} onClick={()=>{setMode(null);setDraft(body);setError("")}}>Cancel</button>
+  </form>:<>
+    <button type="button" onClick={()=>setMode("edit")}>Edit</button>
+    <button type="button" onClick={()=>setMode("delete")}>Delete</button>
+  </>;
 }
 
 export function AcceptSolutionButton({ replyId }: { replyId: string }) {

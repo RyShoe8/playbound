@@ -93,10 +93,11 @@ describe("the hero is the only gallery (Ryan, Dec 23 2026)", () => {
 });
 
 describe("what sits beside the story (Ryan, Dec 23 2026)", () => {
-  it("runs buy card, launcher benefits, multiplayer activity, then store offers above Community", () => {
+  it("runs buy card, launcher benefits, multiplayer activity, then store offers without repeating Community", () => {
     const tab = overviewTab();
-    const order = ["{summary}", "<GameEnhancementsSection", "<GameMultiplayerSection", 'id="player-fit"', "<GameCommerceSection", "<GameCommunityAside"]
+    const order = ["{summary}", "<GameEnhancementsSection", "<GameMultiplayerSection", 'id="player-fit"', "<GameCommerceSection"]
       .map((marker) => tab.indexOf(marker));
+    expect(tab).not.toContain("<GameCommunityAside");
     expect(order.every((at) => at > 0)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });

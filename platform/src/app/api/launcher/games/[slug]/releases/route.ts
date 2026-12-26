@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getEditionBySlug } from "@/lib/editions";
 import { getGame } from "@/lib/catalog";
 import { fetchGithubReleases } from "@/lib/github";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
@@ -19,6 +20,13 @@ export async function GET(
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
+    const requested=new URL(req.url).searchParams.get("edition");
+    if(requested!==null){
+      const edition=await getEditionBySlug(game,requested,{includeHidden:includeTesting});
+      if(!edition)return NextResponse.json({error:"Edition not found"},{status:404});
+      const releases=(edition.patchNotes??[]).map(n=>({name:n.title||n.version,tag:n.version,body:n.body,publishedAt:n.date,url:n.url}));
+      return NextResponse.json({githubRepo:null,releases},{headers:{"Cache-Control":includeTesting?"private, no-store":"public, s-maxage=300"}});
+    }
     const releases = game.githubRepo ? await fetchGithubReleases(game.githubRepo, 10) : [];
 
     return NextResponse.json(

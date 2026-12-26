@@ -1,3 +1,4 @@
+import { runRatingHtml } from "../runRating.js";
 import { uiIcon } from "../uiIcons.js";
 import { enabled } from "../preview.js";
 import {partyAllowed,watchPartyAccess,bindExclusiveAccess} from "../passAccess.mjs";
@@ -316,12 +317,42 @@ function hardwareMeterHtml(row) {
   const pct = value => Math.min(100,Math.max(0,Number(value)||0));
   return `<div class="pc-meter" data-state="${escapeHtml(row.state)}">
     <div><span>${escapeHtml(row.label)} <strong>${escapeHtml(row.have)}</strong></span><b>${escapeHtml(row.status)}</b></div>
-    <div aria-hidden="true" class="pc-track"><i style="width:${pct(row.percent)}%"></i>${row.mark != null && row.mark < 100 ? `<i style="left:${pct(row.mark)}%"></i>` : ""}</div>
+    <div aria-hidden="true" class="pc-track"><i style="width:${pct(row.percent)}%"></i>${[...new Set([row.mark,row.targetMark])].filter(v=>v!=null && v<100).map(v=>`<i style="left:${pct(v)}%"></i>`).join("")}</div>
     <div>${row.min ? `<small>Minimum ${escapeHtml(row.min)}</small>` : ""}${row.rec ? `<small>Recommended ${escapeHtml(row.rec)}</small>` : ""}</div>
     ${row.action ? `<p>${escapeHtml(row.action)}</p>` : ""}
   </div>`;
 }
 
+function addThreadActions(area,feed) {
+  const link = (host,label,url) => {
+    if (!host || !url) return;
+    const b=document.createElement("button");
+    b.type="button";
+    b.className="btn-secondary btn-sm";
+    b.textContent=label;
+    b.onclick=()=>window.playbound.openExternal(url,{skipUtm:true});
+    host.append(b);
+  };
+  link(area.querySelector(".tab-panel-header"),"Start a discussion",feed?.boardUrl);
+  area.querySelectorAll(".community-body").forEach((body,i)=>link(body,"Read replies & comment",feed?.topics?.[i]?.url));
+}
+
+function mountDetailSaves(id, game, edition) {
+  const parent=document.getElementById(id)?.parentElement;
+  if(!parent)return;
+  const block=document.createElement("div"),button=document.createElement("button");
+  block.className="pb-detail-saves";
+  button.className="btn-secondary";
+  const editionName=game.installedEditions?.find(e=>e.editionSlug===edition)?.editionName;
+  button.textContent="Saves & cloud storage"+(edition!=="official"&&editionName?" · "+editionName:"");
+  button.onclick=async()=>{
+    button.disabled=true;
+    try{const library=await import("./library.js");await library.toggleSavesPanel(block,game,edition)}
+    catch(err){setStatus(err.message,true)}
+    finally{button.disabled=false}
+  };
+  block.appendChild(button); parent.after(block);
+}
 async function fillGameHardwareCompat(slug, targetId = "detail-hw-compat-body", editionSlug) {
   const body = document.getElementById(targetId);
   if (!body) return;
@@ -363,10 +394,10 @@ async function fillGameHardwareCompat(slug, targetId = "detail-hw-compat-body", 
     const symbol = ["limited", "unsupported"].includes(r.verdict) ? "!" : r.verdict === "unknown" ? "?" : uiIcon("check");
     body.innerHTML = `
       <div class="hardware-compat-card verdict-${escapeHtml(r.verdict || "unknown")}">
-        <div class="hardware-compat-heading">
+        ${display?.rating ? runRatingHtml(display.rating, display.label, escapeHtml) : `<div class="hardware-compat-heading">
           <span class="hardware-verdict-mark" aria-hidden="true">${symbol}</span>
           <div><span class="hardware-compat-kicker">PlayBound PC check</span><strong>${escapeHtml(display?.label || HW_VERDICT_LABEL[r.verdict] || "Unknown")}</strong></div>
-        </div>
+        </div>`}
         ${device.length ? `<p class="hardware-compat-summary">${escapeHtml(device.join(" · "))}</p>` : ""}
         ${notes.map(note=>`<p>${escapeHtml(note)}</p>`).join("")}
         ${(display?.bars || []).map(hardwareMeterHtml).join("")}
@@ -543,23 +574,20 @@ function buildOverviewSidebarHtml(detail, slug, activity, fitHtml, commerceHtml 
       <div class="detail-sidebar-card">
         <div class="detail-sidebar-title">
           ${uiIcon("link", "", 18)}
-          <span>Links & Community</span>
+          <span>Project links</span>
         </div>
         <div class="detail-sidebar-links">
           ${detail.website ? `
           <button class="detail-sidebar-link-btn" type="button" id="sidebar-link-website">
             <span>${uiIcon("globe")} Official Website</span>
-            <span>↗</span>
           </button>` : ""}
           ${detail.discord || detail.discordInvite ? `
           <button class="detail-sidebar-link-btn" type="button" id="sidebar-link-discord">
             <span>${uiIcon("discord")} Discord Community</span>
-            <span>↗</span>
           </button>` : ""}
           ${detail.githubRepo ? `
           <button class="detail-sidebar-link-btn" type="button" id="sidebar-link-github">
             <span>${uiIcon("developer")} GitHub Repository</span>
-            <span>↗</span>
           </button>` : ""}
         </div>
       </div>` : ""}
@@ -1090,7 +1118,7 @@ async function renderGameDetailView(slug, opts = {}) {
             <section class="detail-section detail-about-card" id="detail-tuning" hidden></section>
             <section class="detail-section detail-about-card" id="detail-launch-options" hidden></section>
             <section class="detail-section detail-about-card" id="detail-hw-compat">
-              <div class="detail-section-heading"><div><h2 class="detail-section-title">Will this run on your PC?</h2><p>A quick comparison with the gaming PC saved in your settings.</p></div></div>
+              <div class="detail-section-heading"><div><h2 class="detail-section-title">Will This Game Run</h2><p>A quick comparison with the gaming PC saved in your settings.</p></div></div>
               <div class="hardware-compat-panel" id="detail-hw-compat-body"><span class="hardware-compat-loading" aria-hidden="true"></span>Checking compatibility with your hardware…</div>
             </section>
 
@@ -1582,6 +1610,7 @@ async function renderGameDetailView(slug, opts = {}) {
               ""
             )}</div>`;
       }
+      addThreadActions(discussionSec,discussionsRes);
     }
     if (reviewsSec) {
       const reviews = reviewsRes?.reviews || [];
@@ -1635,6 +1664,11 @@ async function renderGameDetailView(slug, opts = {}) {
   })();
 
   void api.fillGameHardwareCompat(slug);
+  if(detail.installed) {
+    const base=detail.installedEditions?.find(e=>e.editionSlug==="official"&&!e.pending);
+    const selected=base?.editionSlug||detail.installedEditionSlug||"official";
+    mountDetailSaves("detail-hw-compat-body",detail,selected);
+  }
   void mountGraphicsEnhancement(document.getElementById("detail-graphics"), slug);
   void mountHardwareDefaults(document.getElementById("detail-tuning"), slug);
   void mountLaunchOptions(document.getElementById("detail-launch-options"), slug);
@@ -2743,7 +2777,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
             <section class="detail-section detail-about-card" id="edition-hw-compat">
               <div class="detail-section-heading">
                 <div>
-                  <h2 class="detail-section-title">Will this run on your PC?</h2>
+                  <h2 class="detail-section-title">Will This Game Run</h2>
                   <p>A quick comparison with the gaming PC saved in your settings.</p>
                 </div>
               </div>
@@ -2962,7 +2996,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   });
 
   // ── Hardware Compatibility ────────────────────────────────────────────────
-  void fillGameHardwareCompat(gameSlug, "edition-hw-compat-body", edition.slug);
+  void fillGameHardwareCompat(gameSlug, "edition-hw-compat-body", editionSlug);
+  if(editionInstalled) mountDetailSaves("edition-hw-compat-body",{...gameDetail,slug:gameSlug,title:edition.editionName},editionSlug);
   const graphicsPanel = document.createElement("section");
   graphicsPanel.className = "detail-section detail-about-card";
   graphicsPanel.hidden = true;
@@ -3137,10 +3172,10 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
     const discussionSec = document.getElementById("edition-discussion-sec");
     const reviewsSec = document.getElementById("edition-reviews-sec");
     const [guidesRes, releasesRes, discussionsRes, reviewsRes, ratingsRes] = await Promise.all([
-      window.playbound.getGameGuides?.(gameSlug) || Promise.resolve({ guides: [] }),
-      window.playbound.getGameReleases?.(gameSlug) || Promise.resolve({ releases: [] }),
-      window.playbound.getGameDiscussions?.(gameSlug) || Promise.resolve({ topics: [] }),
-      window.playbound.getGameReviews?.(gameSlug) || Promise.resolve({ reviews: [] }),
+      window.playbound.getGameGuides?.(gameSlug, editionSlug) || Promise.resolve({ guides: [] }),
+      window.playbound.getGameReleases?.(gameSlug, editionSlug) || Promise.resolve({ releases: [] }),
+      window.playbound.getGameDiscussions?.(gameSlug, editionSlug) || Promise.resolve({ topics: [] }),
+      window.playbound.getGameReviews?.(gameSlug, editionSlug) || Promise.resolve({ reviews: [] }),
       window.playbound.getGameRatings?.(gameSlug, editionSlug) || Promise.resolve(null),
     ]);
     const editionRatingsChip = container.querySelector("#edition-ratings-chip");
@@ -3233,8 +3268,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
             )
             .join("")}</div>`;
       }
+      addThreadActions(discussionSec,discussionsRes);
     }
-
     if (reviewsSec) {
       const reviews = reviewsRes?.reviews || [];
       if (!reviews.length) {

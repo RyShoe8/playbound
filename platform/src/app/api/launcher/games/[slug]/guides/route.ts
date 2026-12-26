@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
+import { getEditionBySlug } from "@/lib/editions";
+import { editionScopedUgcFilter } from "@/lib/ugcTarget";
+import { resolvedGameUgcFilter } from "@/lib/gameUgcScope";
 import { getGame } from "@/lib/catalog";
 import dbConnect from "@/lib/db";
 import GuidePost from "@/lib/models/GuidePost";
@@ -21,8 +24,12 @@ export async function GET(
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
+    const requested = new URL(req.url).searchParams.get("edition");
+    const edition = requested===null ? null : await getEditionBySlug(game,requested,{includeHidden:includeTesting});
+    if(requested!==null && !edition)return NextResponse.json({error:"Edition not found"},{status:404});
+    const path = "/games/"+encodeURIComponent(slug)+(edition?"/editions/"+encodeURIComponent(edition.slug):"");
     await dbConnect();
-    const docs = await GuidePost.find({ gameSlug: slug, modSlug: null })
+    const docs = await GuidePost.find({ gameSlug: slug, ...(edition ? editionScopedUgcFilter(edition.slug) : await resolvedGameUgcFilter(slug)) })
       .sort({ createdAt: -1 })
       .limit(30)
       .lean();
@@ -35,7 +42,7 @@ export async function GET(
       createdAt: g.createdAt instanceof Date ? g.createdAt.toISOString() : String(g.createdAt),
       body: String(g.body || ""),
       excerpt: String(g.body || "").slice(0, 280),
-      url: `${origin}/games/${encodeURIComponent(slug)}?tab=guides`,
+      url: `${origin}${path}?tab=guides`,
     }));
 
     return NextResponse.json(

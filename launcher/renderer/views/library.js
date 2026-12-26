@@ -2105,7 +2105,7 @@ function describeSaveReason(reason) {
  * session on the other device — so that case offers both directions and says
  * what each will do.
  */
-async function renderCloudRow(panel, game, editionSlug, refresh, world) {
+async function renderCloudRow(panel, game, editionSlug, refresh, world, requestedSnapshot) {
   const row = panel.querySelector(".saves-cloud");
   if (!row) return;
 
@@ -2124,7 +2124,7 @@ async function renderCloudRow(panel, game, editionSlug, refresh, world) {
   }
   if (!status.signedIn) {
     row.dataset.state = "signed-out";
-    row.textContent = "Sign in to PlayBound to sync these saves to your other devices.";
+    row.textContent = "Sign in to sync your saves across devices. Free accounts include 100 MB.";
     return;
   }
   if (status.error) {
@@ -2133,8 +2133,35 @@ async function renderCloudRow(panel, game, editionSlug, refresh, world) {
     return;
   }
 
+  const title = document.createElement("div");
+  title.className = "pb-sync";
+  panel.querySelector(".pb-sync")?.remove();
+  row.before(title);
+  const max = Number(status.maxBytes), used = Number(status.usedBytes);
+  title.innerHTML = '<label><input type="checkbox" role="switch" '+(status.enabled !== false ? 'checked' : '')+'> Cloud saves</label>'+
+    (max>0 && Number.isFinite(used) ? '<span>'+formatSaveBytes(used)+' of '+formatSaveBytes(max)+' used across your account</span><progress aria-label="Cloud storage" max="'+max+'" value="'+used+'"></progress>':'');
+  const toggle=title.querySelector('input');
+  toggle.onchange=async()=>{
+    toggle.disabled=true;
+    try {
+      await window.playbound.savesSetEnabled(game.slug,editionSlug,toggle.checked);
+      await refresh();
+    }catch(err){toggle.checked=!toggle.checked;setStatus(err.message,true)}
+    finally{toggle.disabled=false}
+  };
+  if (status.enabled===false) {
+    row.textContent="Automatic uploads are off. Existing cloud saves and local backups are kept.";
+    return;
+  }
+  if(max>0 && used>=max){
+    const warning=document.createElement("span");
+    warning.textContent="Storage full. Larger backups stay on this PC.";
+    title.append(warning);
+  }
   const action = status.decision?.action || "noop";
-  const reason = status.decision?.reason || "";
+  const reason = status.remote
+    ? "Latest cloud backup · "+formatSaveWhen(status.remote.uploadedAt)+" · "+formatSaveBytes(status.remote.bytes)
+    : "No cloud backup yet. Save in the game and exit to sync supported files.";
 
   const buttons =
     action === "conflict"
@@ -2144,7 +2171,7 @@ async function renderCloudRow(panel, game, editionSlug, refresh, world) {
         ? `<button class="btn-secondary btn-sm btn-cloud-up" type="button">Upload</button>`
         : action === "download"
           ? `<button class="btn-secondary btn-sm btn-cloud-down" type="button">Download</button>`
-          : `<button class="btn-secondary btn-sm btn-cloud-up" type="button">Upload anyway</button>`;
+          : world?.manual ? '<button class="btn-secondary btn-sm btn-cloud-up" type="button">Upload</button>' : "";
 
   const extraDownload = world && status.remote && !["download","conflict"].includes(action)
     ? '<button class="btn-secondary btn-sm btn-cloud-down" type="button">Save cloud copy</button>' : "";
@@ -2152,7 +2179,9 @@ async function renderCloudRow(panel, game, editionSlug, refresh, world) {
   row.innerHTML = `
     <div class="saves-cloud-main">
       <span class="saves-cloud-title">${
-        action === "conflict" ? "Saves differ between devices" : "Cloud saves"
+        action === "conflict" ? "Saves differ between devices" :
+          action === "upload" ? "This PC has new saves" :
+          action === "download" ? "Cloud backup available" : status.remote ? "Up to date" : "Ready to sync"
       }</span>
       <span class="saves-cloud-sub">${escapeHtml(reason)}</span>
     </div>
@@ -2172,6 +2201,8 @@ async function renderCloudRow(panel, game, editionSlug, refresh, world) {
         setStatus(res.message || "Saves are too large to sync.", true);
       } else if (res?.status === "no-saves") {
         setStatus("No save files found to upload yet.", true);
+      } else if(res?.status==="conflict"){
+        setStatus("The cloud copy changed. Review your saves before uploading.",true);
       } else {
         setStatus("Saves uploaded.");
       }
@@ -2181,20 +2212,21 @@ async function renderCloudRow(panel, game, editionSlug, refresh, world) {
     }
   });
 
-  row.querySelector(".btn-cloud-down")?.addEventListener("click", async (e) => {
-    e.stopPropagation();
+  if(!world && status.remote)row.querySelector(".library-action-group")?.insertAdjacentHTML("beforeend",'<button class="btn-primary btn-sm btn-cloud-down" data-play>Restore &amp; play</button>');
+  async function requestRestore(button) {
+    if (!panel.isConnected || !row.isConnected || !status.remote) return;
     if (
       !(await brandedConfirm({
         title: world ? "Save a separate copy of slot " + world.slot + "?" : `Replace this PC's ${game.title} saves with the cloud copy?`,
         body: world && ["resident-evil-containment","marble-blast","wings-of-dawn","norco-act-one"].includes(game.slug) ? world.notice : world?.folder ? "Choose a location for the recovered folder. Keep your original and use the same game version and mods." : world && ["castlevania-revamped", "unfortunate-spacemen"].includes(game.slug) ? (game.slug === "castlevania-revamped" ? "Export a copy for the original PC only. Your current save stays in place." : "Export a separate copy for the current Steam account. Close the game and keep your original before replacing it.") : world && game.slug === "shock-troopers" ? "Export UserDefault.xml into a new folder. It includes preferences. Keep your original file before restoring it with the game and Galaxy closed." : world && game.slug === "grand-theft-auto-v-legacy" ? "Export SGTA50000 in a new folder. Copy it to an unused manual slot in the original profile with GTA and Rockstar closed." : world ? "Choose a folder for a new file. Open it in the game and link it if you want to continue from this copy." : "Your current saves will be backed up first, so you can undo this.",
-        confirmLabel: world ? "Choose folder" : "Use cloud saves", eyebrow: "Cloud saves", icon: "download",
+        confirmLabel: world ? "Choose folder" : button.hasAttribute("data-play") ? "Restore & play" : "Use cloud saves", eyebrow: "Cloud saves", icon: "download",
       }))
     ) {
       return;
     }
     try {
       setStatus(`Downloading ${game.title} saves…`);
-      const res = await window.playbound.savesDownload(game.slug, editionSlug, null);
+      const res = await window.playbound.savesDownload(game.slug, editionSlug, status.remote?.snapshotId || null);
       setStatus(
         res?.copyName ? "Saved " + res.copyName + ". Your linked file is unchanged."
           : res?.status === "cancelled" ? "No copy saved."
@@ -2202,11 +2234,21 @@ async function renderCloudRow(panel, game, editionSlug, refresh, world) {
           ? "No cloud saves stored for this game yet."
           : "Cloud saves restored. Your previous saves are still in the list."
       );
-      refresh();
+      const current = await refresh();
+      if (!world && res?.status==="restored" && button.hasAttribute("data-play")) await playRestored(game,editionSlug,current);
     } catch (err) {
       setStatus(err.message || String(err), true);
     }
-  });
+  }
+  row.querySelectorAll(".btn-cloud-down").forEach(button=>button.addEventListener("click", e=>{
+    e.stopPropagation();
+    void requestRestore(button);
+  }));
+  if(requestedSnapshot && !world) {
+    const play = row.querySelector(".btn-cloud-down[data-play]");
+    if (play && status.remote?.snapshotId===requestedSnapshot) await requestRestore(play);
+    else setStatus("The requested save is no longer current. Choose a backup in PlayBound.",true);
+  }
 }
 
 /**
@@ -2216,7 +2258,26 @@ async function renderCloudRow(panel, game, editionSlug, refresh, world) {
  * this deliberately explains what will happen before it happens, and says
  * plainly that the current saves are kept.
  */
-async function toggleSavesPanel(block, game, editionSlug) {
+async function playRestored(game,editionSlug,data) {
+  const choices=data?.playable||[];
+  if(choices.length>1) {
+    setStatus("Backup restored. Pick a save to play.");
+    return;
+  }
+  return playFromSaves(game,editionSlug,choices[0]?.id);
+}
+
+async function playFromSaves(game,editionSlug,resumeFile) {
+  return maybeOfferPhoneControllerThenPlay(game,async opts=>{
+    const result=await window.playbound.play(game.slug,null,editionSlug,resumeFile?{...opts,resumeFile}:opts);
+    startGameSession(game.slug,game.title,result?.editionSlug||editionSlug);
+    maybeShowLaunchGuidance(result,{title:game.title,slug:game.slug});
+    setStatus(resumeFile?"Opening your save…":"Backup restored. Choose your save in the game.");
+    return result;
+  },game.slug);
+}
+
+export async function toggleSavesPanel(block, game, editionSlug, requestedSnapshot = null) {
   const existing = block.querySelector(".library-saves-panel");
   if (existing) {
     existing.remove();
@@ -2271,9 +2332,10 @@ async function toggleSavesPanel(block, game, editionSlug) {
                 .join(" · ")
             )}</span>
           </div>
-          <button class="btn-secondary btn-sm btn-saves-restore" type="button" data-id="${escapeHtml(
+          <div class="library-action-group"><button class="btn-secondary btn-sm btn-saves-restore" type="button" data-id="${escapeHtml(
             s.id
           )}">Restore</button>
+          ${world?"":'<button class="btn-primary btn-sm btn-saves-restore" data-play data-id="'+escapeHtml(s.id)+'">Restore &amp; play</button>'}</div>
         </div>`
           )
           .join("")
@@ -2305,7 +2367,34 @@ async function toggleSavesPanel(block, game, editionSlug) {
       <div class="saves-cloud" data-state="loading">Checking cloud saves…</div>
       ${data.restoreNotice ? `<div class="saves-sub">${escapeHtml(data.restoreNotice)}</div>` : ""}
       ${data.saveDirUnknown ? `<div class="saves-sub">Windows didn't report where your Saved Games folder is, so backups and restores are paused. Restart PlayBound and try again.</div>` : ""}
-      <div class="saves-list">${rows}</div>`;
+      <div class="pb-resume"></div>
+      <details class="pb-history"><summary>Local backups (${snapshots.length})</summary><div class="saves-list">${rows}</div></details>`;
+    const resume = panel.querySelector(".pb-resume");
+    if(data.playable?.length) {
+      const header=document.createElement("strong");
+      header.textContent="Continue from a save";
+      resume.appendChild(header);
+    }
+    const more=document.createElement("details");
+    more.className="pb-history";
+    if(data.playable?.length>3) {
+      const summary=document.createElement("summary");
+      summary.textContent="More saves ("+(data.playable.length-3)+")";
+      more.append(summary);
+    }
+    for (const [i,file] of (data.playable || []).entries()) {
+      const button=document.createElement("button");
+      button.className="btn-secondary";
+      button.type="button";
+      button.innerHTML='<span><strong>'+escapeHtml(file.name)+'</strong><small>'+escapeHtml(formatSaveWhen(file.updated))+'</small></span><b>Play</b>';
+      button.onclick=async e=>{
+        e.stopPropagation(); button.disabled=true;
+        try{await playFromSaves(game,editionSlug,file.id)}catch(err){setStatus(err.message,true)}
+        finally{button.disabled=false}
+      };
+      (i<3?resume:more).appendChild(button);
+    }
+    if(data.playable?.length>3)resume.append(more);
 
     if (world) {
       if (!snapshots.length) panel.querySelector(".saves-list").textContent = "No local backups for this slot yet.";
@@ -2322,7 +2411,13 @@ async function toggleSavesPanel(block, game, editionSlug) {
         finally { panel.inert = false; }
       }));
     }
-    void renderCloudRow(panel, game, editionSlug, () => render(snapshots), world);
+    const hint = requestedSnapshot;
+    requestedSnapshot = null;
+    void renderCloudRow(panel, game, editionSlug, async () => {
+      data=await window.playbound.savesList(game.slug,editionSlug);
+      render(data.snapshots||[]);
+      return data;
+    }, world, hint);
 
     panel.querySelector(".btn-saves-now")?.addEventListener("click", async (e) => {
       e.stopPropagation();
@@ -2376,8 +2471,9 @@ async function toggleSavesPanel(block, game, editionSlug) {
               ? `Restored ${res.files} file${res.files === 1 ? "" : "s"}. Your previous saves are still in the list.`
               : `Restored ${res?.files ?? 0} file(s).`
           );
-          const fresh = await window.playbound.savesList(game.slug, editionSlug);
-          render(fresh.snapshots || []);
+          data = await window.playbound.savesList(game.slug, editionSlug);
+          render(data.snapshots || []);
+          if(!world && btn.hasAttribute("data-play") && res?.status==="restored")await playRestored(game,editionSlug,data);
         } catch (err) {
           setStatus(err.message || String(err), true);
         }

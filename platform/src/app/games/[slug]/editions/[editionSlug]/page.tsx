@@ -48,6 +48,7 @@ import { ReviewList, type ReviewItem } from "@/components/reviews/ReviewList";
 import { EditorialReviewList, RatingBadges, RatingsSummary } from "@/components/reviews/Ratings";
 import { getRatings } from "@/lib/ratingsData";
 import { ContentForm } from "@/components/ContentForm";
+import {authorPhotos} from "@/lib/discussion/participants";
 import { DiscussionBoard } from "@/components/discussion/DiscussionBoard";
 import { GameHeading } from "@/components/catalog/GameHeading";
 import { CatalogNav } from "@/components/catalog/CatalogNav";
@@ -96,6 +97,7 @@ import { launcherPlayModUrl } from "@/lib/launcher";
 import { modsForEdition } from "@/lib/mods";
 import { heroMediaItems } from "@/lib/mediaEmbed";
 import { GameHeroMedia } from "@/components/GameHeroMedia";
+import { GameSaves } from "@/components/catalog/GameSaves";
 import { SystemRequirements } from "@/components/catalog/SystemRequirements";
 import { editionOptions } from "@/lib/publicFacts/readiness";
 
@@ -658,6 +660,7 @@ function OverviewTab({
 
           {panels && <EditionDecision game={game} edition={edition} siblings={siblings} />}
           <SystemRequirements game={game} edition={edition} showDetails={panels} />
+        <GameSaves game={game} edition={edition} />
           {!panels && edition.languages.length > 0 && (
             <section>
               <SectionHeader title="Supported Languages" />
@@ -674,7 +677,7 @@ function OverviewTab({
 
           {communityLinks.length > 0 && (
             <section>
-              <SectionHeader title="Community & Links" />
+              <SectionHeader title="Project links" />
               <div className="mt-3 flex flex-wrap gap-2.5">
                 {communityLinks.map(({ href, label, icon: Icon }) => (
                   <Link
@@ -1107,6 +1110,7 @@ async function DiscussionTabSection({
   const pinned = all.filter((t) => t.isPinned);
   const topics = all.filter((t) => !t.isPinned || filter === "pinned");
 
+  const photos=await authorPhotos(all).catch(()=>({} as Record<string,string>));
   const mapTopic = (t: (typeof all)[number]) => ({
     _id: String(t._id),
     slug: t.slug,
@@ -1120,6 +1124,7 @@ async function DiscussionTabSection({
     lastReplyAt: t.lastReplyAt,
     createdAt: t.createdAt,
     authorUsername: t.authorUsername,
+    image: photos[String(t.authorId)],
     lastReplyUsername: t.lastReplyUsername,
   });
 

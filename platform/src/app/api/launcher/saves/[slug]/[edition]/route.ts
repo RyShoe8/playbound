@@ -1,159 +1,43 @@
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/auth";
 import { userFromLauncherBearer } from "@/lib/library";
-import {
-  saveStorageConfigured,
-  listRemoteSnapshots,
-  presignUpload,
-  deleteSnapshot,
-  saveKey,
-  usedBytesForUser,
-} from "@/lib/saves/storage";
+import { saveStorageConfigured } from "@/lib/saves/storage";
+import { validScope } from "@/lib/saves/allowance";
+import { finishSave, reserveSave, saveInfo, setSync } from "@/lib/saves/account";
 
-/**
- * Cloud saves for one game+edition.
- *
- * GET  — what this account already has stored.
- * POST — mint a presigned URL so the launcher can upload straight to Rogly S3.
- *
- * Save archives never travel through this route. Vercel caps request bodies
- * well below the size a save can reach, so the only workable shape is to sign
- * a URL and let the launcher talk to storage directly — which also keeps game
- * saves out of our logs.
- */
-
-/** Free accounts keep one snapshot per game; older ones are pruned on upload. */
-const FREE_KEEP_PER_GAME = 1;
-const FREE_MAX_BYTES = 250 * 1024 * 1024;
-/*
- * Account-wide ceiling. The per-game limit alone is not a limit: these routes
- * take the game slug from the URL and never check it against the catalog, so a
- * client that makes up slugs earns a fresh per-game allowance every time. This
- * is what actually bounds what one account can cost us.
- */
-const FREE_MAX_ACCOUNT_BYTES = 2 * 1024 * 1024 * 1024;
-
-/** Slugs reach us from the URL, so keep them to the shape a real slug has. */
-const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,63}$/i;
-
-function planFor(user: { role?: string; tester?: boolean }) {
-  // Subscriptions do not exist yet. Kept as a lookup rather than a constant so
-  // raising the ceiling later is a data change, not a hunt through this file.
-  void user;
-  return {
-    keepPerGame: FREE_KEEP_PER_GAME,
-    maxBytes: FREE_MAX_BYTES,
-    maxAccountBytes: FREE_MAX_ACCOUNT_BYTES,
-  };
-}
-
-export async function GET(
-  req: Request,
-  { params }: { params: Promise<{ slug: string; edition: string }> }
-) {
-  const { slug, edition } = await params;
-  const user = await userFromLauncherBearer(req);
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!saveStorageConfigured()) {
-    return NextResponse.json({ error: "Cloud saves are not configured" }, { status: 503 });
-  }
-
+type Context = { params: Promise<{slug: string; edition: string}> };
+async function handle(req:Request, context:Context) {
+  const {slug:gameSlug, edition:editionSlug}=await context.params;
+  const json=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
+  if(!validScope(gameSlug)||!validScope(editionSlug))return json({error:"Invalid save scope"},400);
+  const bearer = req.headers.has("authorization");
+  if(!bearer && (req.method==="POST" || (req.method!=="GET" && req.headers.get("origin")!==new URL(req.url).origin)))return json({error:"Unauthorized"},403);
+  const id=bearer?(await userFromLauncherBearer(req))?._id:(await getServerSession(authOptions))?.user?.id;
+  if(!id)return json({error:"Unauthorized"},401);
+  const scope={userId:String(id),gameSlug,editionSlug};
   try {
-    const snapshots = await listRemoteSnapshots({
-      userId: String(user._id),
-      gameSlug: slug,
-      editionSlug: edition,
-    });
-    return NextResponse.json({ snapshots, plan: planFor(user) });
-  } catch (err) {
-    console.error("[saves] list failed", err);
-    return NextResponse.json({ error: "Could not list cloud saves" }, { status: 502 });
-  }
-}
-
-export async function POST(
-  req: Request,
-  { params }: { params: Promise<{ slug: string; edition: string }> }
-) {
-  const { slug, edition } = await params;
-  const user = await userFromLauncherBearer(req);
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!saveStorageConfigured()) {
-    return NextResponse.json({ error: "Cloud saves are not configured" }, { status: 503 });
-  }
-
-  let body: { snapshotId?: string; bytes?: number; expectedSnapshotId?: string | null };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
-  }
-
-  const snapshotId = String(body.snapshotId || "").trim();
-  const bytes = Number(body.bytes || 0);
-  if (!snapshotId) return NextResponse.json({ error: "snapshotId is required" }, { status: 400 });
-  if (!Number.isFinite(bytes) || bytes <= 0) {
-    return NextResponse.json({ error: "bytes must be a positive number" }, { status: 400 });
-  }
-
-  if (!SLUG_RE.test(slug) || !SLUG_RE.test(edition)) {
-    return NextResponse.json({ error: "Invalid game or edition" }, { status: 400 });
-  }
-
-  const plan = planFor(user);
-  if (bytes > plan.maxBytes) {
-    // Refused before signing rather than after uploading, so a player is not
-    // charged a 300MB upload to be told it was too big.
-    return NextResponse.json(
-      {
-        error: "too-large",
-        message: `Saves are ${(bytes / 1048576).toFixed(0)}MB; the limit is ${(
-          plan.maxBytes / 1048576
-        ).toFixed(0)}MB.`,
-        maxBytes: plan.maxBytes,
-      },
-      { status: 413 }
-    );
-  }
-
-  const userId = String(user._id);
-
-  try {
-    // Keep the last completed backup until the replacement lands.
-    // Successful uploads may temporarily leave two snapshots.
-    const existing = await listRemoteSnapshots({
-      userId,
-      gameSlug: slug,
-      editionSlug: edition,
-    });
-    if (Object.hasOwn(body, "expectedSnapshotId") && body.expectedSnapshotId !== (existing[0]?.snapshotId ?? null)) {
-      return NextResponse.json({ error: "Cloud save changed since the launcher checked" }, { status: 409 });
+    const body=req.method==="GET"?null:await req.json().catch(()=>null);
+    if(req.method==="PATCH"){
+      if(typeof body?.enabled!=="boolean")return json({error:"Expected enabled flag"},400);
+      await setSync(scope,body.enabled);
+      return json({enabled:body.enabled});
     }
-    const excess = existing.slice(plan.keepPerGame);
-    await Promise.all(excess.map((s) => deleteSnapshot(s.key)));
-
-    // Checked after pruning so the space this upload is about to reclaim counts
-    // in the account's favour rather than against it.
-    const used = await usedBytesForUser(userId);
-    if (used + bytes > plan.maxAccountBytes) {
-      return NextResponse.json(
-        {
-          error: "account-full",
-          message: `Cloud saves are limited to ${(plan.maxAccountBytes / 1073741824).toFixed(
-            0
-          )}GB per account. Remove some saved games to free up space.`,
-          usedBytes: used,
-          maxAccountBytes: plan.maxAccountBytes,
-        },
-        { status: 413 }
-      );
+    if(!saveStorageConfigured())return json({error:"Cloud saves unavailable"},503);
+    if(req.method==="GET"){
+      const data=await saveInfo(scope);
+      return json(bearer?data:{...data,snapshots:data.snapshots.map(({snapshotId,bytes,uploadedAt})=>({snapshotId,bytes,uploadedAt}))});
     }
-
-    const key = saveKey({ userId, gameSlug: slug, editionSlug: edition, snapshotId });
-    const uploadUrl = await presignUpload(key, bytes);
-
-    return NextResponse.json({ uploadUrl, key, snapshotId, pruned: excess.length });
-  } catch (err) {
-    console.error("[saves] presign failed", err);
-    return NextResponse.json({ error: "Could not prepare upload" }, { status: 502 });
+    if(typeof body?.snapshotId!=="string"||!/^[a-z0-9_-]{1,120}$/i.test(body.snapshotId))return json({error:"Invalid snapshot ID"},400);
+    if(body.confirm===true)return (await finishSave(scope,body.snapshotId))?json({ok:true}):json({error:"Snapshot has changed"},409);
+    if(!Number.isSafeInteger(body.bytes)||body.bytes<=0)return json({error:"Invalid upload size"},400);
+    const {status,data}=await reserveSave(scope,body);
+    return json(data,status);
+  }catch(err){
+    console.error("[saves] Cloud storage request failed",err instanceof Error?err.name:"unavailable");
+    return json({error:"Could not reach cloud storage"},502);
   }
 }
+export const GET=handle;
+export const POST=handle;
+export const PATCH=handle;

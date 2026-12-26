@@ -52,11 +52,13 @@ import { GameFeatureIcon } from "@/components/GameFeatureIcon";
 import { GameSoundtrack } from "@/components/GameSoundtrack";
 import { LaunchBadge } from "@/components/GameCard";
 import { CompatibleGearList } from "@/components/gear/CompatibleGearList";
+import { GameSaves } from "@/components/catalog/GameSaves";
 import { SystemRequirements } from "@/components/catalog/SystemRequirements";
 import { ContentForm } from "@/components/ContentForm";
 import { ReviewList } from "@/components/reviews/ReviewList";
 import { EditorialReviewList, RatingBadges, RatingsSummary } from "@/components/reviews/Ratings";
 import { getRatings } from "@/lib/ratingsData";
+import {authorPhotos} from "@/lib/discussion/participants";
 import { DiscussionBoard } from "@/components/discussion/DiscussionBoard";
 import { GameUpcomingEvents } from "@/components/events/GameUpcomingEvents";
 import { GameHeading } from "@/components/catalog/GameHeading";
@@ -103,7 +105,6 @@ import { GameEnhancementChips, GameEnhancementsSection } from "@/components/Game
 import { deriveInstallSteps, deriveFaq } from "@/lib/enrich";
 import {
   GameCommerceSection,
-  GameCommunityAside,
   GameEditionsBlock,
   GameFeaturingAside,
   GameHeroActions,
@@ -694,7 +695,6 @@ async function OverviewTab({
             <GameCommerceSection game={game} affiliates={affiliates} />
           </Suspense>
           <Suspense fallback={<div className="h-32 animate-pulse rounded-xl bg-muted/40" />}>
-            <GameCommunityAside game={game} />
           </Suspense>
           {game.tags.length > 0 && (
             <div className="rounded-xl border border-border bg-card p-4">
@@ -725,6 +725,7 @@ async function OverviewTab({
         )}
 
         <SystemRequirements game={game} showDetails={panels} />
+        <GameSaves game={game} />
         <ReviewedAnswers game={game} editions={editions} />
         <GameSoundtrack title={game.title} soundtrack={game.soundtrack} />
 
@@ -1088,6 +1089,7 @@ async function DiscussionTabSection({
   const pinned = all.filter((t) => t.isPinned);
   const topics = all.filter((t) => !t.isPinned || filter === "pinned");
 
+  const photos=await authorPhotos(all).catch(()=>({} as Record<string,string>));
   const mapTopic = (t: (typeof all)[number]) => ({
     _id: String(t._id),
     slug: t.slug,
@@ -1101,6 +1103,7 @@ async function DiscussionTabSection({
     lastReplyAt: t.lastReplyAt,
     createdAt: t.createdAt,
     authorUsername: t.authorUsername,
+    image: photos[String(t.authorId)],
     lastReplyUsername: t.lastReplyUsername,
   });
 

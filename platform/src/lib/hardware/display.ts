@@ -1,3 +1,5 @@
+import {runRating} from "./runRating";
+import {tierRank} from "./tiers";
 import type { CompatibilityResult, HardwareRequirementsBlock, RequirementSpec } from "./types";
 import { parseRequirementLine } from "./parseFreeTextRequirements";
 
@@ -50,17 +52,30 @@ export function checkDisplay(result:CompatibilityResult){
     const have=user[key], min=required.min?.[key], rec=required.recommended?.[key];
     if(!min && !rec) return [];
     const target=Math.max(min||0,rec||0);
+    const scale=100/Math.max(have??0,target*1.2);
     const short=have!=null && min && have<min ? min-have : 0;
     const state=have==null?"unknown":short?"short":have<target?"minimum":"enough";
     const status=state==="unknown"?"Not checked":short?capacity(short)+" short":state==="minimum"?min?"Meets minimum":"Below recommended":rec?"Meets recommended":"Meets minimum";
     return [{key,label:labels[key],have:have==null?"Unknown":capacity(have),min:min?capacity(min):null,rec:rec?capacity(rec):null,
-      percent:Math.max(0,Math.min(100,Math.floor(100*(have||0)/target))),mark:min?Math.round(100*min/target):null,
+      percent:Math.max(0,(have||0)*scale),mark:min?min*scale:null,targetMark:rec?rec*scale:null,
       state,status,action:short && key==="storageMB"?"Free up at least "+capacity(Math.ceil(short/1024)*1024)+" or choose another install drive.":null}];
   }).sort((a,b)=>Number(b.state==="short")-Number(a.state==="short"));
+  const performance=(["cpu","gpu"] as const).flatMap(key=>{
+    const tier=key==="cpu"?"cpuTier":"gpuTier",text=key==="cpu"?"cpuText":"gpuText";
+    const value=tierRank(user[tier])+1,low=tierRank(required.min?.[tier])+1,high=tierRank(required.recommended?.[tier])+1;
+    if(!value||(!low&&!high))return [];
+    const target=Math.max(low,high),scale=100/Math.max(value,1.2*target);
+    const state=value<low?"short":value<target?"minimum":"enough";
+    return [{key,label:key==="cpu"?"Processor":"Graphics",have:user[key]||user[tier]||"Unknown",
+      min:required.min?.[text]||required.min?.[tier],rec:required.recommended?.[text]||required.recommended?.[tier],
+      mark:low?low*scale:null,targetMark:high?high*scale:null,percent:value*scale,state,
+      status:state==="short"?"Below minimum":state==="minimum"?low?"Meets minimum":"Below recommended":value>target?"Above target":high?"Meets recommended":"Meets minimum",action:null}];
+  });
   const notes=[...new Set(result.reasons.filter(r=>r.severity!=="info" && !/^(?:ram|vram|storage)_/.test(r.code)).map(r=>r.message))];
   if (!notes.length && !bars.length && result.verdict==="unknown") notes.push(result.summary);
   const label={excellent:"Above recommended",good:"Meets recommended",playable:"Meets minimum",limited:required.min ? "Below minimum":"Below recommended",unknown:"More details needed",unsupported:"Incompatible"}[result.verdict];
   const partial = bars.some(bar=>bar.state==="unknown") || result.reasons.some(r=>r.code.endsWith("_unknown"));
   const confident = !["good","excellent","playable"].includes(result.verdict) || !partial;
-  return {bars,notes,label:confident?label:"Some checks incomplete",device:[user.gpu,user.cpu].filter((s):s is string=>!!s)};
+  if(performance.length)notes.push("Processor and graphics comparisons use estimated tiers. The marks show the requirements.");
+  return {rating:runRating(result,partial),bars:[...performance,...bars],notes,label:confident?label:"Some checks incomplete",device:(["gpu","cpu"] as const).filter(key=>!performance.some(p=>p.key===key)).map(key=>user[key]).filter((s):s is string=>!!s)};
 }
