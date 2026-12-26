@@ -67,6 +67,9 @@ test("imports a large external Steam library, filters all games and undoes witho
     await expect(page.locator("#library-list")).toContainText("Fixture 125");
     await addGames.click();
     await page.locator(".pb-add-menu").getByRole("button",{name:"Import your games"}).click();
+    await expect(page.locator("#library-scan-block")).toContainText("Your library is up to date");
+    await expect(page.locator("#btn-add-scanned")).toHaveCount(0);
+    await expect(page.locator("#library-add-panel .pb-store-imports")).toHaveCount(0);
     await expect(page.locator(".library-scan-pick")).toHaveCount(0);
     await page.getByRole("button",{name:"Undo last import"}).click();
     await expect(page.locator("#library-list")).toContainText("No games yet");

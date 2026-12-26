@@ -118,9 +118,9 @@
 .pb-store-imports p { margin:0; font-size:13px; opacity:.85; }
 .pb-store-imports p:empty { display:none; }
 .pb-store-imports > div { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; border-top:1px solid #738eac33; padding-top:10px; }
-.pb-store-imports > div > div { display:grid; flex:1 1 220px; min-width:0; }
+.pb-store-imports .premium-select, .pb-store-imports select { flex:1 1 160px; min-width:0; max-width:100%; min-height:40px; }
+.pb-store-imports details[open] p { margin:8px 0; }
 .pb-store-imports small { font-size:13px; opacity:.85; }
-.pb-store-imports button { font:inherit; font-size:13px; font-weight:650; min-height:40px; min-width:112px; padding:8px 16px; border:0; border-radius:8px; background:#29bcff; color:#041626; cursor:pointer; justify-self:start; }
-.pb-store-imports button:hover, .pb-store-imports button:focus-visible { background:#70d3ff; }
+.pb-store-imports button:not(.premium-select-btn) { font:inherit; font-size:13px; font-weight:650; min-height:40px; min-width:112px; padding:8px 16px; border:0; border-radius:8px; background:#29bcff; color:#041626; cursor:pointer; justify-self:start; }
+.pb-store-imports button:not(.premium-select-btn):is(:hover, :focus-visible) { background:#70d3ff; }
 .pb-store-imports button:disabled { opacity:.5; cursor:default; }
-.library-add-panel .pb-store-imports { margin-top:12px; }

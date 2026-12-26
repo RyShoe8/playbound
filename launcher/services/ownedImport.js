@@ -1,13 +1,27 @@
 "use strict";
-/**
- * One click from "Import" to owned games on the shelf.
- *
- * Uses what this PC already knows first (the signed-in Steam account, GOG
- * Galaxy, the Amazon Games app). Only when that is not enough does it ask the player to sign in to
- * the store, in a launcher window.
- */
+// Store authentication is a separate, explicit action. A failed lookup must
+// never open a window, including when Steam is private or unreachable.
+const { execFile } = require("node:child_process");
+const { promisify } = require("node:util");
+const exec = promisify(execFile);
 const { CANCELED } = require("./storeSignIn");
 const { STORES } = require("./storeLibraries");
+
+// Steam's running client publishes an account number even when loginusers.vdf
+// has no MostRecent marker. Only use this for public library lookup, never as
+// proof of game or save ownership. Do not guess from a previous user's folder.
+async function activeSteamId64({ platform = process.platform, run = exec, alive = pid => process.kill(pid, 0) } = {}) {
+  if (platform !== "win32") return null;
+  try {
+    const { stdout } = await run("reg.exe", ["query", "HKCU\\Software\\Valve\\Steam\\ActiveProcess"], {
+      encoding: "utf8", windowsHide: true, timeout: 2000, maxBuffer: 8192,
+    });
+    const field = name => Number(new RegExp("^\\s*" + name + "\\s+REG_DWORD\\s+(0x[0-9a-f]{1,8})\\s*$", "im").exec(stdout)?.[1]);
+    const account = field("ActiveUser"), pid = field("pid");
+    if (!account || !pid || !alive(pid)) return null;
+    return String(76561197960265728n + BigInt(account));
+  } catch { return null; }
+}
 
 function createOwnedImport({ request: send, signIn, steamId, galaxy, amazon, epicCatalog, parseLibrary }) {
   // launcherJson reports a refused request in its answer instead of throwing.
@@ -21,12 +35,15 @@ function createOwnedImport({ request: send, signIn, steamId, galaxy, amazon, epi
   const imported = (count, account) => ({ status: "imported", count, account: account.slice(-4) });
 
   async function publicSteam() {
-    const id = steamId();
+    const id = await steamId();
     if (!id) return null;
     const profile = (body) => request("/api/me/gaming-profile", { method: "POST", body, timeoutMs: 18000 });
-    // Most Steam libraries are private, which fails here. Signing in covers those.
-    const count = (await profile({ action: "steam", profile: id }).catch(() => null))?.steam?.games;
-    if (!count) return null;
+    const reply = await send("/api/me/gaming-profile", {
+      method: "POST", body: { action: "steam", profile: id }, timeoutMs: 18000,
+    });
+    if (reply?.error && !reply.error.startsWith("Steam returned no visible games")) throw Error(reply.error);
+    const count = reply?.steam?.games;
+    if (!count) return { status: "private", account: id.slice(-4) };
     // Asking for this library again also brings it back if it was hidden from Owned.
     const row = (await accounts()).find((item) => item.steamId === id);
     if (row && !row.library) await profile({ action: "connection", operation: "library", id: row.id, revision: row.revision, enabled: true });
@@ -65,10 +82,12 @@ function createOwnedImport({ request: send, signIn, steamId, galaxy, amazon, epi
   }
 
   const local = { steam: publicSteam, gog: localGalaxy, amazon: localAmazon };
-  return async function importOwned(store) {
-    if (!Object.hasOwn(local, store) && !Object.hasOwn(STORES, store)) throw new Error("Unknown store.");
-    const known = await local[store]?.();
-    if (known) return known;
+  return async function importOwned(store, signInRequested = false) {
+    if (typeof store !== "string" || (!Object.hasOwn(local, store) && !Object.hasOwn(STORES, store))) throw new Error("Unknown store.");
+    if (signInRequested !== true || !Object.hasOwn(STORES, store)) {
+      const known = await local[store]?.();
+      return known || { status: "unavailable" };
+    }
     let library;
     try { library = await signIn(store); }
     catch (error) { if (error.code === CANCELED) return { status: "canceled" }; throw error; }
@@ -77,4 +96,4 @@ function createOwnedImport({ request: send, signIn, steamId, galaxy, amazon, epi
   };
 }
 
-module.exports = { createOwnedImport };
+module.exports = { createOwnedImport, activeSteamId64 };

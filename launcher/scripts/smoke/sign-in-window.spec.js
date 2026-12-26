@@ -70,23 +70,60 @@ test('signing in and importing owned games stay inside the launcher', async ({},
     expect(seen.filter((at) => at.startsWith('/api/library/token/exchange'))).toHaveLength(1);
     await page.locator('.web-panel [data-web="close"]').click();
 
-    // The import screen offers owned games next to the installed ones.
+    // Installed games never offer or start a store login, even during a scan.
+    await application.evaluate(({ ipcMain }) => {
+      globalThis.storeCalls = [];
+      globalThis.scanCalls = 0;
+      ipcMain.removeHandler('scan-library-candidates');
+      ipcMain.handle('scan-library-candidates', () => new Promise(resolve => {
+        globalThis.scanCalls++;
+        globalThis.finishScan = () => resolve({ games: [] });
+      }));
+      ipcMain.removeHandler('import-owned-store');
+      ipcMain.handle('import-owned-store', (_event, store, interactive) => {
+        globalThis.storeCalls.push([store, interactive]);
+        if (interactive) return { status: 'canceled' };
+        if (globalThis.storeCalls.length === 1) return { status: 'private' };
+        return { status: 'imported', count: 312, account: '0001' };
+      });
+    });
     await page.locator('[data-view="library"]').first().click();
     await page.locator('.pb-add-menu summary').click();
     await page.locator('.pb-add-menu').getByRole('button', { name: 'Import your games' }).click();
-    const imports = page.locator('#library-add-panel .pb-store-imports');
-    await expect(imports.getByRole('button', { name: 'Import games from Steam' })).toBeEnabled();
-    await expect(page.locator('#library-scan-block')).toBeVisible();
+    const panel = page.locator('#library-add-panel');
+    await expect(panel.getByRole('progressbar')).toBeVisible();
+    await expect(panel.locator('.pb-store-imports')).toHaveCount(0);
+    await panel.getByRole('button', { name: 'Close' }).click();
+    await page.locator('.pb-add-menu summary').click();
+    await page.locator('.pb-add-menu').getByRole('button', { name: 'Import your games' }).click();
+    await expect(panel.getByRole('progressbar')).toBeVisible();
+    await application.evaluate(() => globalThis.finishScan());
+    await expect(panel.locator('#library-scan-block')).toBeVisible();
+    await expect(panel.locator('.pb-store-imports')).toHaveCount(0);
+    expect(await application.evaluate(() => globalThis.scanCalls)).toBe(1);
+    expect(await application.evaluate(() => globalThis.storeCalls)).toEqual([]);
+    await panel.getByRole('button', {name:'Connected accounts'}).click();
+    const imports = page.locator('#library-owned .pb-store-imports');
     await expect(imports).toBeVisible();
+    await expect(panel).toBeHidden();
+    const steam = imports.getByRole('button', { name: 'Import games from Steam' });
+    await expect(steam).toBeEnabled();
     await page.screenshot(picture(testInfo.outputPath('import-screen.png')));
-    // The smoke profile answers for the store, so no real account is involved.
-    await application.evaluate(({ ipcMain }) => {
-      ipcMain.removeHandler('import-owned-store');
-      ipcMain.handle('import-owned-store', () => ({ status: 'imported', count: 312, account: '0001' }));
-    });
-    await imports.getByRole('button', { name: 'Import games from Steam' }).click();
+    await imports.locator('.premium-select-btn').click();
+    await page.getByRole('option', { name: 'Epic Games' }).click();
+    await expect(imports.getByRole('button', {name: 'Sign in to Epic Games'})).toBeEnabled();
+    await imports.locator('.premium-select-btn').click();
+    await page.getByRole('option', { name: 'Steam', exact: true }).click();
+    await steam.click();
+    await expect(imports.getByRole('status')).toContainText('game list isn’t public');
+    await expect(imports.getByRole('button', { name: 'Sign in to Steam' })).toBeHidden();
+    expect(await application.evaluate(() => globalThis.storeCalls)).toEqual([['steam', false]]);
+    await imports.getByText('Other Steam import options').click();
+    await imports.getByRole('button', {name:'Sign in to Steam'}).click();
+    await expect(imports.getByRole('status')).toContainText('Import canceled');
+    await steam.click();
     await expect(imports.getByRole('status')).toContainText('312 games imported from Steam (account ending 0001)');
-    await imports.getByRole('button', { name: 'See owned games' }).click();
+    expect(await application.evaluate(() => globalThis.storeCalls)).toEqual([['steam', false], ['steam', true], ['steam', false]]);
     await expect(page.locator('#library-section-name')).toHaveText('Owned');
 
     // The real store window: waits for sign-in, reads with that session, then forgets it.

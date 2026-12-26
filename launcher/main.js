@@ -4436,7 +4436,11 @@ async function listLibraryScanCandidates(includeFolder = false) {
   if (scanId !== latestLibraryScan) return { games: [], truncated:false };
   const unique = require("./services/uniqueLibraryInstalls").uniqueLibraryInstalls(found, Object.values(installed).filter(record => record && exeOnDisk(record)));
   reviewedLibraryCandidates = new Map(unique.map(game => [game.slug, game]));
-  return { rootCount:roots.size, games: unique.filter(game => !ignored.has(game.slug)).map(({ slug, title, review, provider, exe }) => ({ slug, title, review, provider, reviewPath:review ? exe : undefined })), truncated };
+  const games = unique.filter(game => !ignored.has(game.slug)).map(({ slug, title, review, provider, exe, editions }) => ({
+    slug, title, review, provider, reviewPath: review ? exe : undefined,
+    editionSlugs: editions?.map(edition => edition.slug),
+  }));
+  return { rootCount: roots.size, games, truncated };
 }
 
 function importRecordDigest(record) {
@@ -12954,21 +12958,26 @@ ipcMain.handle("owned-store-library", async (event, body) => {
   }
   return result;
 });
-const importOwnedStore=require("./services/ownedImport").createOwnedImport({
-  request:launcherJson,
-  signIn:require("./services/storeSignIn").createStoreSignIn({BrowserWindow,session,getWindow:()=>win}),
-  steamId:()=>require("./services/steamAccountSaves").currentSteamId64(),
-  galaxy:achievements=>connectedStores.galaxy(app,achievements),
-  amazon:()=>connectedStores.amazon(app),
-  epicCatalog:connectedStores.epicCatalog,
-  parseLibrary:connectedStores.parseLibrary,
-});
-ipcMain.handle("import-owned-store",async(event,store)=>{
+const storeSignIn = require("./services/storeSignIn").createStoreSignIn({BrowserWindow,session,getWindow:()=>win});
+ipcMain.handle("import-owned-store",async(event,store,signInRequested)=>{
   requireTrustedIpc(event);
   const token=loadSettings().launcherToken;
   if(!token)throw Error("Sign in to PlayBound to import your games.");
-  const result=await importOwnedStore(store);
-  if(loadSettings().launcherToken!==token)throw Error("Your account changed. Import your games again.");
+  const checkAccount=()=>{
+    if(loadSettings().launcherToken!==token)throw Error("Your account changed. Import your games again.");
+  };
+  const {createOwnedImport,activeSteamId64}=require("./services/ownedImport");
+  const importOwnedStore=createOwnedImport({
+    request:(...args)=>{checkAccount();return launcherJson(...args);},
+    signIn:storeSignIn,
+    steamId:activeSteamId64,
+    galaxy:achievements=>connectedStores.galaxy(app,achievements),
+    amazon:()=>connectedStores.amazon(app),
+    epicCatalog:connectedStores.epicCatalog,
+    parseLibrary:connectedStores.parseLibrary,
+  });
+  const result=await importOwnedStore(store,signInRequested===true);
+  checkAccount();
   return result;
 });
 ipcMain.handle("get-cloud-library", async () => {

@@ -3752,18 +3752,31 @@ body {
   width: 100%;
 }
 
-.library-add-manual {
-  margin: 12px 0;
-  padding: 12px;
+#library-add-panel:not(.hidden) ~ #library-list .library-empty { display: none; }
+#library-add-panel .library-add-header { flex-wrap: wrap; }
+#library-add-panel .view-sub { margin: 3px 0 0; font-size: 13px; }
+#library-add-panel .library-add-header > [role="status"] { flex: 1 1 240px; }
+#library-add-panel summary { cursor: pointer; }
+.library-scan-progress, #library-scan-block {
+  margin-top: 12px;
+  padding: 16px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--border);
   border-radius: 8px;
+}
+.library-scan-progress, .library-scan-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px;
 }
+.library-scan-progress progress { width: 72px; accent-color: var(--accent); }
+.library-scan-actions:not(:empty), .library-scan-review,
+.library-scan-accounts, #import-sharing { margin-top: 12px; }
+.library-scan-review, #import-sharing { font-size: 13px; }
+#library-scan-list { max-height: 36vh; overflow: auto; margin: 8px 0; }
+#library-scan-list .filter-check { display: flex; padding: 4px 0; }
+#library-scan-list nav { display: flex; gap: 8px; margin-top: 8px; }
 
 .library-add-search {
   flex: 1;

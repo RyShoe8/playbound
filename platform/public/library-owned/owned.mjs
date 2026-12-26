@@ -40,58 +40,85 @@ export function coverSources(game) {
   return [...new Set([game.coverUrl, exact, base + "custom-title-lookup?title=" + encodeURIComponent(game.title)].filter(Boolean))];
 }
 
-const STORE_ROWS=[
-  ["steam","Steam","Every game you own on Steam, installed or not."],
-  ["gog","GOG","Every game you own on GOG, installed or not."],
-  ["epic","Epic Games","Every game you bought or claimed on Epic."],
-  ["ea","EA","Every PC game you own in the EA app."],
-  ["battlenet","Battle.net","Every game on your Battle.net account."],
-  ["amazon","Amazon Games","Every game in the Amazon Games app on this PC, Prime claims included."],
-  ["humble","Humble Bundle","Every game you can download from Humble."],
-  ["itch","itch.io","Every game you bought or claimed on itch.io."],
-  ["playstation","PlayStation","Every PS4 and PS5 game you bought or claimed."],
+// Only an explicitly labelled sign-in action may open a store window.
+const STORE_ROWS = [
+  ["steam", "Steam", "Use the Steam account running on this PC to sync public games and playtime."],
+  ["gog", "GOG", "Read the library already synced by GOG Galaxy on this PC."],
+  ["amazon", "Amazon Games", "Read games and Prime claims from the Amazon Games app on this PC."],
+  ["epic", "Epic Games"], ["ea", "EA"], ["battlenet", "Battle.net"],
+  ["humble", "Humble Bundle"], ["itch", "itch.io"], ["playstation", "PlayStation"],
 ];
-/** One-click imports, launcher only. Store sign-in happens in a launcher window when it's needed. */
-export function mountStoreImports(root,{connected=()=>true,onImported=()=>{}}={}) {
-  const desktop=window.playbound;
+
+export function mountStoreImports(root, {connected=()=>true, onImported=()=>{}}={}) {
+  const desktop = window.playbound;
   root.classList.add("pb-store-imports");
   root.replaceChildren();
-  const make=(host,tag,text)=>{const el=document.createElement(tag);el.textContent=text||"";host.append(el);return el;};
-  make(root,"strong","Import games you own");
-  if(!connected()){
-    make(root,"p","Sign in to PlayBound first, so your games are there on every device.");
-    const button=make(root,"button","Sign in to PlayBound");
-    button.type="button";button.onclick=()=>void desktop.signIn();
+  function make(host, tag, text = "") {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    host.append(el);
+    return el;
+  }
+  make(root, "strong", "Add a store library");
+  if (!connected()) {
+    make(root, "p", "Sign in to PlayBound to sync owned games across devices. Installed games can be added without signing in.");
+    const button = make(root, "button", "Sign in to PlayBound");
+    button.type = "button";
+    button.onclick = () => void desktop.signIn();
     return;
   }
-  make(root,"p","We read what’s already on this PC when we can. If a store needs you to sign in, its own page opens here in PlayBound. We don’t save your password.");
-  const buttons=[];
-  const status=document.createElement("p");
-  status.setAttribute("role","status");
-  for(const [store,name,about] of STORE_ROWS){
-    const row=make(root,"div");
-    const copy=make(row,"div");
-    make(copy,"b",name);make(copy,"small",about);
-    const button=make(row,"button","Import");
-    button.type="button";button.setAttribute("aria-label","Import games from "+name);
-    buttons.push(button);
-    button.onclick=async()=>{
-      for(const item of buttons)item.disabled=true;
-      status.textContent="Importing from "+name+". If a window opens, sign in there.";
-      try{
-        const result=await desktop.importOwnedStore(store);
-        if(result.status==="canceled"){status.textContent="Import canceled. Nothing changed.";return;}
-        status.textContent=result.count.toLocaleString()+(result.count===1?" game":" games")+" imported from "+name+
-          (result.account?" (account ending "+result.account+")":"")+". Find "+(result.count===1?"it":"them")+" in Owned.";
-        await onImported(store);
-      }catch(error){
-        // Electron puts its own words in front of the message.
-        status.textContent=String(error?.message||error).replace(/^Error invoking remote method '[^']*': (?:\w*Error: )?/,"")||"Couldn’t import your games. Try again.";
-      }finally{for(const item of buttons)item.disabled=false;}
-    };
+  const row = make(root, "div");
+  const picker = make(row, "select");
+  picker.setAttribute("aria-label", "Store library");
+  for (const [id, name] of STORE_ROWS) make(picker, "option", name).value = id;
+  const action = make(row, "button");
+  action.type = "button";
+  const description = make(root, "p");
+  const status = make(root, "p");
+  status.setAttribute("role", "status");
+  const other = make(root, "details");
+  const summary = make(other, "summary");
+  make(other, "p", "For a private library or a different account, you can sign in once in a separate PlayBound window. Your password isn’t saved by PlayBound.");
+  const login = make(other, "button");
+  login.type = "button";
+  function render() {
+    const [store, name, local] = STORE_ROWS[picker.selectedIndex];
+    status.textContent = "";
+    description.textContent = local || "Sign in to " + name + " in a PlayBound window to include games you haven’t installed.";
+    action.textContent = local ? "Import games from " + name : "Sign in to " + name;
+    action.onclick = () => run(store, name, !local);
+    other.hidden = !["steam", "gog"].includes(store);
+    other.open = false;
+    summary.textContent = "Other " + name + " import options";
+    login.textContent = "Sign in to " + name;
+    login.onclick = () => run(store, name, true);
   }
-  make(root,"small","Xbox, Ubisoft and Rockstar don’t offer a list we can read. Connect them in GOG Galaxy and import GOG, or use a Playnite export, and they come along. Installed games from any store are found below.");
-  root.append(status);
+  async function run(store, name, interactive) {
+    if (action.disabled) return;
+    picker.disabled = action.disabled = login.disabled = true;
+    status.textContent = interactive ? "Waiting for " + name + " sign-in…" : "Checking " + name + "…";
+    try {
+      const result = await desktop.importOwnedStore(store, interactive);
+      if (result.status === "canceled") {
+        status.textContent = "Import canceled. Nothing changed.";
+      } else if (result.status === "private") {
+        status.textContent = "Steam returned no visible games. If your game list isn’t public, you can still add installed games with Import your games. Your saved library hasn’t changed.";
+      } else if (result.status === "unavailable") {
+        status.textContent = "No local " + name + " library was available. You can still use Import your games for installed titles.";
+      } else if (result.status === "imported") {
+        status.textContent = result.count.toLocaleString() + (result.count === 1 ? " game" : " games") + " imported from " + name +
+          (result.account ? " (account ending " + result.account + ")" : "") + ". Find " + (result.count === 1 ? "it" : "them") + " in Owned.";
+        other.open = false;
+        await onImported(store);
+      }
+    } catch (error) {
+      status.textContent = String(error?.message || error).replace(/^Error invoking remote method '[^']*': (?:\w*Error: )?/, "") || "Couldn’t import your games. Try again.";
+    } finally {
+      picker.disabled = action.disabled = login.disabled = false;
+    }
+  }
+  picker.onchange = render;
+  render();
 }
 
 // The same panel is mounted by Profile, Owned and the achievements tab.
@@ -287,7 +314,7 @@ export async function mountOwned(root, request, openLink, localLibraries, option
     });
   };
   local.querySelector("p").textContent=localLibraries
-    ?"Update Galaxy, Heroic or Playnite first. Choose which libraries to share with your PlayBound account."
+    ?"Choose which libraries to share with PlayBound. For Xbox, Ubisoft and Rockstar, use a linked GOG Galaxy library or a Playnite export."
     :web?"Use the PlayBound launcher to sync games from your computer, or import a file under Devices and file imports.":"Open Connected accounts in the PlayBound launcher to sync from your computer. You can also import a file below.";
   if(localLibraries){
     const choices=add(local,"div","");
