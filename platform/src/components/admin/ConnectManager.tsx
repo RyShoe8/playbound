@@ -788,14 +788,14 @@ export function ConnectManager({ view = "game-servers", games = false, occupancy
                     <button
                       type="button"
                       onClick={() => void runTestSpawn(game.slug)}
-                      title={game.slug === "aneurism-iv" ? "Test through its persistent community server; this game uses a private Steam token" : undefined}
-                      disabled={ensureBusy || testBusy || testAllBusy || !game.hasRecipe || (!game.installed && !game.archived) || isTesting || game.slug === "aneurism-iv" || Boolean(game.capacityBlock)}
+                      title={game.slug === "aneurism-iv" ? "The host skips this test when the community Steam account is in use." : undefined}
+                      disabled={ensureBusy || testBusy || testAllBusy || !game.hasRecipe || (!game.installed && !game.archived) || isTesting || Boolean(game.capacityBlock)}
                       className="shrink-0 rounded-md border border-border px-2 py-1 text-xs font-medium hover:bg-secondary disabled:opacity-50"
                     >
                       {isTesting ? (
                         <Loader2 className="size-3.5 animate-spin" />
                       ) : (
-                        game.capacityBlock ? "Needs RAM" : game.slug === "aneurism-iv" ? "Community only" : !game.hasRecipe || (!game.installed && !game.archived) ? "Unavailable" : game.archived ? "Restore & test" : "Test"
+                        game.capacityBlock ? "Needs RAM" : !game.hasRecipe || (!game.installed && !game.archived) ? "Unavailable" : game.archived ? "Restore & test" : "Test"
                       )}
                     </button>
                   </div>

@@ -322,6 +322,14 @@ export function createDedicatedRecipes(deps) {
       ],
     },
     "aneurism-iv": {
+      startupTestBlocker: (_partyId, rooms) => {
+        for (const room of rooms) {
+          if (room.gameSlug === "aneurism-iv" && !room.customerOwned) {
+            return "The community ANEURISM account is in use";
+          }
+        }
+        return null;
+      },
       // These are namespace slots, never client-connect ports.
       portStart: 27700, portEnd: 27715, protocol: "udp",
       binaries: gameBin("aneurism-iv", ["aniv_server.x86_64"]),
@@ -1021,6 +1029,18 @@ export function createDedicatedRecipes(deps) {
       binaries: gameBin("dont-starve-together", ["bin64/dontstarve_dedicated_server_nullrenderer_x64"]),
       cwd: () => path.join(GAMES_ROOT, "dont-starve-together", "bin64"),
       startupReadyTimeoutMs: 180_000,
+      startupTestBlocker: (partyId) => {
+        const dir = serverDir("dont-starve-together-servers", {partyId});
+        const token = path.join(dir, "PlayBound", "Cluster_1", "cluster_token.txt");
+        try {
+          const file = fs.lstatSync(token, {throwIfNoEntry: false});
+          if (file?.isFile() && file.size > 0 && file.size <= 65536 &&
+              fs.readFileSync(token, "utf8").trim()) return null;
+        } catch {
+          // An unreadable test credential is a prerequisite failure, not a failed launch.
+        }
+        return "Add a private Klei cluster token to the test room and retry";
+      },
       spawnEnv: (port,ctx)=>ctx?.identityProfile==="dont-starve-together-unix-v1"?{}:isolatedHomeEnv("dont-starve-together-servers")(port,ctx),
       prepareSpawn: async (port, ctx) => {
         const root = path.join(serverDir("dont-starve-together-servers", ctx), "PlayBound", "Cluster_1");
