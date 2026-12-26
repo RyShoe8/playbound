@@ -1,0 +1,172 @@
+name: Test and build launcher packages
+
+on:
+  push:
+    branches: [main]
+    paths: ["launcher/package.json"]
+  workflow_call:
+    inputs:
+      target:
+        type: string
+        required: true
+      sign:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    outputs:
+      linux: ${{ steps.plan.outputs.linux }}
+      mac: ${{ steps.plan.outputs.mac }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: launcher/package-lock.json
+      - name: Check which admin feeds need this version
+        id: plan
+        env:
+          TARGET: ${{ inputs.target || 'both' }}
+        run: node .github/scripts/launcher-build-plan.cjs
+      # Several launcher suites exercise Windows-specific paths and tools.
+      # Share their result across the native packages for this commit.
+      - name: Run full launcher unit suite
+        if: steps.plan.outputs.linux == 'true' || steps.plan.outputs.mac == 'true'
+        working-directory: launcher
+        run: |
+          npm ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm test
+
+  linux:
+    needs: check
+    if: needs.check.outputs.linux == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Linux packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fakeroot dpkg libopenjp2-tools libfuse2 xvfb libnss3 libgtk-3-0 libgbm1 libasound2t64
+
+      - name: Install Platform Dependencies
+        run: npm install
+        working-directory: platform
+
+      - name: Install Launcher Dependencies
+        run: npm install
+        working-directory: launcher
+
+      - name: Install Chromium for the Forge setup tests
+        run: npx playwright install chromium --only-shell
+        working-directory: launcher
+
+      - name: Build Linux Launcher (AppImage)
+        run: npm run dist:linux
+        working-directory: launcher
+
+      - name: Verify native Flatpak launcher lifecycle
+        run: node --test services/flatpakInstall.test.js
+        working-directory: launcher
+
+      - name: Upload unsigned build to admin Blob channel
+        run: npm run upload:launcher -- --linux
+        working-directory: platform
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN || vars.BLOB_READ_WRITE_TOKEN }}
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: linux-launcher-smoke-failure
+          path: launcher/test-results/
+
+  mac:
+    needs: check
+    if: needs.check.outputs.mac == 'true'
+    concurrency:
+      group: playbound-mac-staging
+      cancel-in-progress: false
+    # The arm64 pool has canceled releases before checkout. Both workers
+    # build a universal DMG. Keep signing on its original runner.
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.sign && 'macos-latest' || 'macos-15-intel' }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Platform Dependencies
+        run: npm install
+        working-directory: platform
+
+      - name: Install Launcher Dependencies
+        run: npm install
+        working-directory: launcher
+
+      - name: Install Chromium for the Forge setup tests
+        run: npx playwright install chromium --only-shell
+        working-directory: launcher
+
+      - name: Validate catalog and run macOS launcher tests
+        run: npm run dist:mac:prepare
+        working-directory: launcher
+
+      # Even an empty CSC_LINK is a certificate path to electron-builder.
+      # Omit all certificate variables entirely for unsigned staging.
+      - name: Package unsigned universal macOS launcher
+        if: github.event_name != 'workflow_dispatch' || !inputs.sign
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist:mac:package
+        working-directory: launcher
+
+      - name: Package signed universal macOS launcher
+        if: github.event_name == 'workflow_dispatch' && inputs.sign
+        env:
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          test -n "$CSC_LINK" || { echo "Missing Mac signing certificate"; exit 1; }
+          npm run dist:mac:package
+        working-directory: launcher
+
+      - name: Stage Mac installer and any signed update for hot cache
+        # A queued retry can finish after another worker has already staged this release.
+        run: |
+          live=$(curl -fsSL --retry 3 "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/launcher/admin-mac.yml?run=$GITHUB_RUN_ID" | awk '/^version:/ {print $2}' | tr -d '\r')
+          if node -e 'const local=require("../launcher/package.json").version; process.exit(local.localeCompare(process.argv[1],"en",{numeric:true})<=0?0:1)' "$live"; then
+            echo "Mac staging already has this version or newer."
+            exit 0
+          fi
+          npm run upload:launcher -- --mac
+        working-directory: platform
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN || vars.BLOB_READ_WRITE_TOKEN }}
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: macos-launcher-smoke-failure
+          path: launcher/test-results/

@@ -36,7 +36,7 @@ npm run dist:mac
 ```
 This produces a DMG file in the `dist/` directory.
 
-CI: `.github/workflows/build-macos.yml` builds and uploads on pushes that touch `launcher/**`.
+CI checks the macOS admin feed when `launcher/package.json` changes on main. Use `build-macos.yml` to request a Mac build manually.
 
 ### Code Signing & Notarization
 To sign and notarize the macOS build, you need to set the following environment variables before building:
@@ -67,7 +67,13 @@ cd ../platform
 npm run upload:launcher -- --linux --promote-prod
 ```
 
-CI: `.github/workflows/build-linux.yml` builds the AppImage and uploads to Vercel Blob (admin + production aliases) whenever `launcher/**` changes on `main`.
+CI checks the Linux admin feed when `launcher/package.json` changes on main. Use `build-linux.yml` to request a Linux build manually.
+
+## Automated checks
+
+Pull requests and pushes to main select checks by changed path. Launcher changes run ESLint and related unit tests. Run `npm test` in `launcher/` for all unit tests, or `npm run test:smoke` to exercise Electron.
+
+For new package versions, `build-launchers.yml` runs the full Windows unit suite once for the requested Linux and macOS builds. Only packages newer than the respective admin feeds proceed. Each native builder runs its own syntax and Electron smoke checks. The Windows build script runs the full suite and smoke checks before packaging locally or in CI.
 
 ### Running the AppImage
 ```bash
