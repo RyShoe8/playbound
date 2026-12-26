@@ -59,7 +59,23 @@ export function GameCircle({slug,edition,name,online,party:canParty,directory,ch
   useEffect(()=>{
     let current=true;
     queueMicrotask(()=>{if(current)pickPanel(document.getElementById("game-picks"));});
-    const load=()=>request(url).then(c=>{if(current){set(c);if(c.signedIn)hide(c.hidden);else{try{hide(JSON.parse(localStorage.getItem("pb-picks")||"[]"))}catch{}}}}).catch(()=>{if(current)say("Friends are unavailable. Refresh to reconnect.");});
+    let loading=false;
+    async function load(){
+      if(loading)return;
+      loading=true;
+      try {
+        const circle:Circle=await request(url);
+        if(!current)return;
+        set(circle);
+        if(circle.signedIn)hide(circle.hidden);
+        else {
+          setInvites([]);
+          try { hide(JSON.parse(localStorage.getItem("pb-picks")||"[]")); } catch { hide([]); }
+        }
+      } catch {
+        if(current)say("Friends are unavailable. Refresh to reconnect.");
+      } finally {loading=false}
+    }
     void load();
     if(online)void request(url+"&hosting=1").then(d=>{if(current)setOffers(d.offers)}).catch(()=>{});
     let polling=false;
@@ -69,9 +85,6 @@ export function GameCircle({slug,edition,name,online,party:canParty,directory,ch
       const groups=request("/api/parties/open?limit=6&"+params).catch(()=>null).then(p=>{
         if(current)setParties(p?.parties?.filter((party:PublicPartyPayload)=>!party.hasPassword && party.memberCount<party.maxSize)||[]);
       });
-      const invites=data?.signedIn ? request("/api/play-invites").catch(()=>null).then(i=>{
-        if(current)setInvites((i?.invites||[]).filter((inv:{status:string;direction:string;gameSlug:string;editionSlug?:string})=>inv.status==="pending"&&inv.direction==="incoming"&&inv.gameSlug===slug&&(!edition||inv.editionSlug===edition)));
-      }) : null;
       const rooms=(directory ? request("/api/v1/discovery/rooms?"+params).catch(()=>null) :
         request("/api/games/"+slug+"/servers").then(({servers})=>({items:(servers||[]).filter((row:GameServer)=>
           row.host&&row.port>0&&!row.protected&&row.acceptingPlayers!==false&&row.gameType!=="steam-concurrent"&&
@@ -81,17 +94,54 @@ export function GameCircle({slug,edition,name,online,party:canParty,directory,ch
           }))})).catch(()=>null)).then(r=>{
         if(current)setRooms((r?.items||[]).filter((x:RoomCard)=>x.game===slug && (!edition||x.edition===edition) && Date.parse(x.expiresAt)>Date.now()+30000));
       });
-      await Promise.allSettled([groups,rooms,invites]);
+      await Promise.allSettled([groups,rooms]);
       polling=false;
       if(current)setChecked(true);
     }
-    function refresh(){if(!document.hidden){void poll();void load()}}
+    let lastRefresh=Date.now();
+    function refresh(){
+      // Returning to a tab can fire both focus and visibilitychange.
+      if(document.hidden || Date.now()-lastRefresh<1500)return;
+      lastRefresh=Date.now();
+      void poll();
+      void load();
+    }
     void poll();
     const timer=setInterval(poll,30000);
     document.addEventListener("visibilitychange",refresh);
     window.addEventListener("focus",refresh);
     return ()=>{current=false;clearInterval(timer);window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",refresh);};
-  },[url,slug,edition,online,params,directory,data?.signedIn]);
+  },[url,slug,edition,online,params,directory]);
+
+  // Resolving the session should only start the private invitation poll.
+  // The profile, server list, party list and hosting offers are already loaded.
+  useEffect(()=>{
+    if(!online||!data?.signedIn)return;
+    let current=true, fetching=false;
+    async function refreshInvites(){
+      if(document.hidden||fetching)return;
+      fetching=true;
+      try {
+        const response=await request("/api/play-invites");
+        if(current)setInvites((response.invites||[]).filter(
+          (inv:{status:string;direction:string;gameSlug:string;editionSlug?:string})=>
+            inv.status==="pending" && inv.direction==="incoming" && inv.gameSlug===slug &&
+            (!edition||inv.editionSlug===edition)
+        ));
+      } catch { /* Keep the last successful list until the next refresh. */ }
+      finally {fetching=false}
+    }
+    void refreshInvites();
+    const timer=setInterval(refreshInvites,30000);
+    document.addEventListener("visibilitychange",refreshInvites);
+    window.addEventListener("focus",refreshInvites);
+    return ()=>{
+      current=false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange",refreshInvites);
+      window.removeEventListener("focus",refreshInvites);
+    };
+  },[online,slug,edition,data?.signedIn]);
 
   async function act(job:()=>Promise<string>){
     if(busy)return;
