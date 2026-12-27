@@ -18,7 +18,17 @@ const icons = {
   price: "coins", download: "download", sort: "arrowUpDown",
 };
 const downloads = { "github-zip": "GitHub archive", "direct-zip": "Direct archive", external: "External site" };
-const sorts = { players: "Most players", name: "Name A–Z", reverse: "Name Z–A", base: "Base game" };
+const sorts = {
+  players: "Most players", newest: "Newest on PlayBound", year: "Release year",
+  name: "Name A–Z", reverse: "Name Z–A", base: "Base game",
+};
+// Only the games feed says when a title was added. Mods carry no dates at all.
+const sortsFor = {
+  games: ["players", "newest", "year", "name", "reverse"],
+  editions: ["players", "year", "name", "reverse", "base"],
+  mods: ["name", "reverse", "base"],
+};
+const addedAt = row => Date.parse(row.publishedAt || row.createdAt) || 0;
 
 // Retain choices across detail navigation, even when Games and Editions
 // exchange the same grid. Never retain a catalog snapshot in this map.
@@ -27,9 +37,9 @@ const sessions = new Map();
 export function createCatalogToolbar(container, mode, apply, prices = []) {
   const mods = mode === "mods";
   const keys = fields[mode];
-  const sortKeys = Object.keys(sorts).filter(k => !(mods && k === "players") && !(mode === "games" && k === "base"));
+  const sortKeys = sortsFor[mode];
   const filters = sessions.get(mode) || {
-    query: "", sort: sortKeys[0], multiplayer: false, active: false, list: false,
+    query: "", sort: sortKeys[0], multiplayer: false, active: false,
     selected: Object.fromEntries(keys.map(k => [k, new Set()])),
   };
   sessions.set(mode, filters);
@@ -45,14 +55,10 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
       <h1 class="view-title">${titles[mode]}</h1>
       <span id="${countId}" class="catalog-total" role="status"></span>
       <input class="catalog-query" id="${mode}-search" type="search" placeholder="Search ${mode}…" aria-label="Search ${mode}">
-      <div class="catalog-layout">
-        <button aria-label="Grid view" title="Grid view" data-layout="grid">${uiIcon("grid")}</button>
-        <button aria-label="List view" title="List view" data-layout="list">${uiIcon("list")}</button>
-      </div>
+      ${trigger("sort")}
     </div>
     <div class="catalog-bar">
       ${keys.map(trigger).join("")}
-      ${trigger("sort")}
       ${mods ? "" : `<div class="catalog-quick"><button class="catalog-trigger quick" data-quick="multiplayer">${uiIcon("multiplayer")}Multiplayer</button>
         <button class="catalog-trigger quick" data-quick="active"><span class="catalog-dot"></span>Has players</button></div>`}
     </div>
@@ -252,21 +258,6 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
     };
   }
 
-  function layout() {
-    grid.classList.toggle("catalog-list", filters.list);
-    for (const button of header.querySelectorAll("[data-layout]")) {
-      button.setAttribute("aria-pressed", (button.dataset.layout === "list") === filters.list);
-    }
-  }
-  find(".catalog-layout").onclick = event => {
-    const button = event.target.closest("[data-layout]");
-    if (!button) return;
-    filters.list = button.dataset.layout === "list";
-    layout();
-    content.scrollTop = 0;
-  };
-  layout();
-
   function sync() {
     find(".catalog-total").textContent = controls.formatCount(resultCount);
     const items = [];
@@ -289,7 +280,7 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
       items.push('<button data-reset>Clear all</button>');
     }
     chips.innerHTML = items.join("");
-    triggers.sort.querySelector("span").textContent = sorts[filters.sort];
+    triggers.sort.querySelector("span").textContent = "Sort by: " + sorts[filters.sort];
     triggers.sort.setAttribute("aria-label", "Sort by " + sorts[filters.sort]);
     if (menu.matches(":popover-open")) {
       renderOptions();
@@ -321,6 +312,8 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
       const results = rows.filter(row => matches(row));
       results.sort((a, b) => {
         const order = filters.sort === "players" ? players(b) - players(a) :
+          filters.sort === "newest" ? addedAt(b) - addedAt(a) :
+          filters.sort === "year" ? (b.releaseYear || 0) - (a.releaseYear || 0) :
           filters.sort === "base" ? baseTitle(a).localeCompare(baseTitle(b)) : 0;
         return order || (filters.sort === "reverse" ? -1 : 1) * String(a.title).localeCompare(String(b.title));
       });
