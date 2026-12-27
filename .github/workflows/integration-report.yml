@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - platform/scripts/export-integration-report.ts
-      - platform/scripts/integration-report.crt
+      - platform/scripts/integration-report-public-cert.txt
       - .github/workflows/integration-report.yml
 permissions:
   contents: read
@@ -33,7 +33,7 @@ jobs:
       # The repository is public and the report names drafts, so only the
       # holder of the matching private key can read the artifact.
       - name: Encrypt the report
-        run: openssl cms -encrypt -binary -aes-256-cbc -in "$RUNNER_TEMP/report.json" -outform DER -out "$RUNNER_TEMP/report.cms" scripts/integration-report.crt
+        run: openssl cms -encrypt -binary -aes-256-cbc -in "$RUNNER_TEMP/report.json" -outform DER -out "$RUNNER_TEMP/report.cms" scripts/integration-report-public-cert.txt
       - uses: actions/upload-artifact@v4
         with:
           name: integration-report
