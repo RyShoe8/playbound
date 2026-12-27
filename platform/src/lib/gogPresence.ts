@@ -18,10 +18,11 @@ const games = new Map<string, [string, string]>([
   ["samurai-shodown-iv-amakusas-revenge", ["samurai_shodown_iv_amakusas_revenge", "1494927564"]],
   ["sengoku-2", ["sengoku_2", "1574833832"]],
   ["syndicate-wars", ["syndicate_wars", "1207659193"]],
+  ["strike-commander", ["strike_commander", "1207659195"]],
   ["top-hunter-roddy-and-cathy", ["top_hunter_roddy_cathy", "1635944408"]],
 ]);
 
-export function gogPresenceProduct(slug: string, recipe?: { enabled?: boolean; kind?: string; url?: string | null } | null) {
+export function gogPresenceProduct(slug: string, recipe?: { enabled?: boolean; kind?: string | null; url?: string | null } | null) {
   const game = games.get(slug);
   if (!game || !recipe?.enabled || recipe.kind !== "external") return;
   if (recipe.url === "https://www.gog.com/en/game/" + game[0]) return game[1];
@@ -30,5 +31,5 @@ export function gogPresenceProduct(slug: string, recipe?: { enabled?: boolean; k
 // A null or empty fixes object revokes the inherited launch recipe.
 export function usesGogDosBox(product: string | undefined, fixes?: LaunchFixes | null) {
   if (fixes === null || (fixes && !Object.keys(fixes).length) || fixes?.gogDosBox === false) return false;
-  return product === "1445250340" || product === "1207658969" || product === "1207659193";
+  return product === "1445250340" || product === "1207658969" || product === "1207659193" || product === "1207659195";
 }

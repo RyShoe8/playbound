@@ -2,6 +2,18 @@ import { describe, expect, it } from "vitest";
 import { checkInstallPlatforms, desktopRecipeVerdict } from "./installPlatforms";
 
 describe("checkInstallPlatforms", () => {
+  it("recognizes GOG manifest detection only for the configured Windows product", () => {
+    const recipe = { enabled: true, kind: "external", url: "https://www.gog.com/en/game/strike_commander" };
+    const game = { slug: "strike-commander", platforms: ["Windows", "Linux"], launcherInstall: recipe };
+    const [windows, linux] = checkInstallPlatforms(game);
+    expect(windows.status).toBe("live");
+    expect(windows.detail).toContain("product ID");
+    expect(linux.status).not.toBe("live");
+    expect(checkInstallPlatforms({ ...game, slug: "unrelated" })[0].status).toBe("todo");
+    expect(checkInstallPlatforms({ ...game, launcherInstall: { ...recipe, enabled: false } })[0].status).not.toBe("live");
+    expect(checkInstallPlatforms({ ...game, launcherInstall: { ...recipe, url: recipe.url + "_other" } })[0].status).toBe("todo");
+  });
+
   it("distinguishes the GOG storefront from Steam library detection", () => {
     const recipe = { enabled: true, kind: "external", steamAppId: "7760", url: "https://www.gog.com/en/game/xcom_ufo_defense" };
     const verdict = desktopRecipeVerdict(recipe, "windows");

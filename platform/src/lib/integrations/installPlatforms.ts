@@ -17,6 +17,7 @@
  */
 import type { InstallPlatform, PlatformInstallEntry, IntegrationStatus } from "./types";
 import { INSTALL_PLATFORM_LABELS } from "./types";
+import { gogPresenceProduct } from "../gogPresence";
 
 type Recipe = {
   enabled?: boolean;
@@ -241,6 +242,15 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
     // Keep explicit disabled recipes disabled, just as the endpoint does.
     const effectiveRecipe = game.launcherInstall ?? (hasDestination(game.website)
       ? { enabled: true, kind: "external", url: game.website } : null);
+    // The launcher reads the matching GOG primary task from store inventory.
+    // A generic DOSBox.exe hint could select a different game.
+    if (platform === "windows" && game.slug && !game.launcherInstall?.steamAppId &&
+        gogPresenceProduct(game.slug, game.launcherInstall)) {
+      candidates.push({
+        status: "live", source: "launcherInstall",
+        detail: "Install through GOG. PlayBound checks the product ID and primary launch task, with Locate as a fallback.",
+      });
+    }
     const baseball = platform === "windows" && game.slug === "baseball-9" && effectiveRecipe?.enabled &&
       effectiveRecipe.kind === "external" && /^https:\/\/play\.google\.com\/(?:pc-store\/games|store\/apps)\/details\?id=us\.kr\.baseballnine$/.test(effectiveRecipe.url || "");
     const localBuild = effectiveRecipe?.enabled && effectiveRecipe.kind==="external" && !effectiveRecipe.steamAppId &&
