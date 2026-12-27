@@ -117,7 +117,7 @@
     html[data-pb] .new-topbar .pb-site-search:has(> input:focus-visible) {
       outline:3px solid var(--pb-focus); outline-offset:2px;
     }
-    html[data-pb] .new-topbar .pb-site-search > input:focus-visible { outline:none; }
+    html[data-pb] .new-topbar .pb-site-search > input:focus-visible { outline:0; }
   }
   .new-topbar:has(.pb-suggest) { z-index:61; }
   .new-topbar .pb-suggest {

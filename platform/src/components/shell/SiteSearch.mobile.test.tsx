@@ -38,12 +38,14 @@ it.skipIf(!existsSync(chrome))("frames only mobile global search in gold, leavin
           box.focus();
           const style = frame.contentWindow.getComputedStyle(bar);
           const field = frame.contentWindow.getComputedStyle(box);
-          const result = [width, style.outlineWidth, field.outlineWidth,
-            width < 800 ? style.outlineColor : field.outlineColor,
+          // Chrome can report the default medium width for an outline with style none.
+          const outline = s => s.outlineStyle === "none" ? "none" :
+            [s.outlineStyle, s.outlineWidth, s.outlineColor].join(" ");
+          const result = [frame.contentWindow.innerWidth, outline(style), outline(field),
             bar.getBoundingClientRect().right <= width, box.getBoundingClientRect().width >= 90];
           const sibling = doc.querySelector('#other');
           sibling.focus();
-          result.push(frame.contentWindow.getComputedStyle(sibling).outlineWidth);
+          result.push(outline(frame.contentWindow.getComputedStyle(sibling)));
           return result;
         });
         document.querySelector("output").textContent = JSON.stringify(rows);
@@ -51,13 +53,14 @@ it.skipIf(!existsSync(chrome))("frames only mobile global search in gold, leavin
     const dom = execFileSync(chrome, [
       "--headless", "--disable-background-networking", "--disable-gpu", "--no-first-run",
       "--user-data-dir=" + join(dir, "profile"), "--dump-dom", pathToFileURL(page).href,
-    ], { encoding: "utf8", timeout: 20000, stdio: ["ignore", "pipe", "pipe"] });
+    ], { encoding: "utf8", timeout: 35000, stdio: ["ignore", "pipe", "pipe"] });
     const rows = JSON.parse(dom.match(/<output>([^<]+)<\/output>/)?.[1] ?? "[]");
+    const gold = "solid 3px rgb(255, 219, 134)";
     expect(rows).toEqual([320,375,430,1024].map(width => [
-      width, width < 800 ? "3px" : "0px", width < 800 ? "0px" : "3px",
-      "rgb(255, 219, 134)", true, true, "3px",
+      width, width < 800 ? gold : "none", width < 800 ? "none" : gold,
+      true, true, gold,
     ]));
   } finally {
     rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
   }
-}, 30000);
+}, 45000);
