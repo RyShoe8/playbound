@@ -16177,6 +16177,21 @@ ipcMain.handle("transfer-party-leadership", async (_event, partyId, userId) => {
   }
 });
 
+// Open the isolated Nucleas call UI in the system browser. Its native capture
+// picker must never inherit the launcher's automatic Couch Mode monitor capture.
+ipcMain.handle("open-party-media", async (event, partyId) => {
+  requireTrustedIpc(event);
+  try {
+    if (typeof partyId !== "string" || !/^[a-f0-9]{24}$/.test(partyId)) throw Error();
+    const { ticket } = await launcherJson(`/api/parties/${partyId}/media`, { method: "POST" });
+    if (typeof ticket !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(ticket)) throw Error();
+    await shell.openExternal("https://media.nucleas.app/#" + ticket);
+    return { ok: true };
+  } catch {
+    return { error: "Party voice is unavailable. Try again or use Discord." };
+  }
+});
+
 ipcMain.handle("provision-party-discord", async (_event, partyId) => {
   try {
     return await launcherJson(`/api/parties/${encodeURIComponent(partyId)}/discord`, {

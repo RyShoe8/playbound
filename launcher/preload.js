@@ -249,6 +249,7 @@ contextBridge.exposeInMainWorld("playbound", {
     ipcRenderer.invoke("remove-party-member", partyId, userId),
   transferPartyLeadership: (partyId, userId) =>
     ipcRenderer.invoke("transfer-party-leadership", partyId, userId),
+  openPartyMedia: (partyId) => ipcRenderer.invoke("open-party-media", partyId),
   provisionPartyDiscord: (partyId) => ipcRenderer.invoke("provision-party-discord", partyId),
   // Join the party's overlay segment and point the game's saved-adapter file at it.
   prepareVirtualLan: (opts) => ipcRenderer.invoke("prepare-virtual-lan", opts),

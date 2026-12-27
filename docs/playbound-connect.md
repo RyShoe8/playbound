@@ -1,6 +1,6 @@
 # PlayBound Connect
 
-PlayBound Connect is the multiplayer, dedicated-server, and transit stack. Discord is voice and chat. Connect is how friends actually land in the same game.
+PlayBound Connect is the multiplayer, dedicated-server, and transit stack. PlayBound handles party text chat. [Nucleas](nucleas-party-media.md) provides optional voice and screen sharing, and Discord remains available. Connect is how friends actually land in the same game.
 
 Home PCs often cannot accept inbound UDP/TCP (CGNAT, consumer NAT). Connect hosts the room on a public VPS. Every client connects **outbound**.
 
