@@ -45,7 +45,7 @@ export default async function GameManager({params,searchParams}:{
     <link rel="stylesheet" href="/library-owned/gameManage.css"/>
     <Link className="gm-back" href={root}>← Game overview</Link>
     <div className="gm-title">
-      {art && <img src={art} alt=""/>}
+      {art && <img src={art} alt={active?.branding?.heroImage ? `${game.title} — ${active.name} artwork` : `${game.title} cover art`}/>}
       <div><small>Manage game</small><h1>{game.title}</h1><p><b>Installed</b>{label}</p></div>
       <a className="gm-btn gm-play" href={launcherPlayUrl(slug,selected)}>Play</a>
     </div>
