@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LocalTime } from "@/components/LocalTime";
 import type { CampaignNext } from "@/lib/events/campaignNext.server";
+import { campaignWait } from "../../../public/library-owned/campaignSamples.mjs";
 import { MissionReady } from "./CampaignDesk";
 import { InvitePlayers, campaignRequest } from "./CampaignInvite";
 
@@ -133,7 +134,7 @@ export function CampaignRoom({ party, userId, isLeader }: { party: RoomParty; us
     const timer = setInterval(() => tick(Date.now()), 20_000);
     return () => clearInterval(timer);
   }, []);
-  const versus = ["openra", "wolfenstein-enemy-territory", "valorant"].includes(party.gameSlug);
+  const versus = campaignWait(party.gameSlug).status.includes("opponent") || party.gameSlug === "valorant";
   const role = versus ? "Opponent" : "Teammate";
   const here = party.members.filter(m => m.userId !== userId).map(m => m.username);
   const missing = info?.others.filter(name => !here.includes(name)) ?? [];

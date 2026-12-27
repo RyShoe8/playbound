@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import {verifyMindustryInstallation} from "./mindustryUpdates.js";
 import path from "node:path";
+import {duelBuilds} from "./campaignDuels.js";
 import {verifyEtlegacyInstallation} from "./etlegacyUpdates.js";
 import {verifyOpenRAInstallation} from "./openraUpdates.js";
 
@@ -16,6 +17,7 @@ const checks = {
   },
   openra: verifyOpenRAInstallation,
   "wolfenstein-enemy-territory": verifyEtlegacyInstallation,
+  ...duelBuilds,
 };
 
 // Use the same package verifiers as prepareMission. Never start an engine

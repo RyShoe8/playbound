@@ -1,4 +1,5 @@
 import type { Campaign } from "./campaign";
+import { duelForKey } from "../../../public/library-owned/duelStories.mjs";
 import stages from "../../../game-host/campaignCoop.json";
 
 // Display data only. Never create evidence, grant badges or write a campaign.
@@ -41,6 +42,9 @@ export function exampleStats(c:Campaign):ExampleStats {
         {winner:0,label:"Allied attack · 10:54",values:[[9,9,2,73],[8,12,0,55],[7,7,2,49],[12,6,5,110],[9,8,4,84],[7,10,3,67]]},
       ]);
   }
+  const duel=duelForKey(c.template.key);
+  if(duel)return contest(["Ace","Skye"],[["Ace",0],["Skye",1]],["Kills","Deaths"],
+    duel.sample.map(([winner,label,values])=>({winner,label,values})));
   if(game==="openra"){
     return contest(["South","North"],[["Normal",0],["Rush",1]],["Final hits","Losses"],[
       {winner:0,label:"14:23",values:[[148,117],[117,148]]},

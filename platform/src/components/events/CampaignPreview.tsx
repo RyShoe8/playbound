@@ -81,7 +81,7 @@ export function CampaignPreview({data}: {data:CampaignPreviewData}) {
         </nav>
         <div className="scenario-roles">
           <h2 aria-live="polite">{chapter.name}</h2>
-          {(chapter.sides[0].orders[0].team !== chapter.sides[1].orders[0].team && card.slug !== "openra") && <div role="group" aria-label="Squad">
+          {(chapter.sides[0].orders[0].team !== chapter.sides[1].orders[0].team && card.players?.[1] !== 2) && <div role="group" aria-label="Squad">
             {chapter.sides.map(({orders:[o]}, i)=><button type="button" key={o.team} aria-pressed={i===side} onClick={()=>switchSide(i)}>{o.team} · {o.role.split(" · ").at(-1)}</button>)}
           </div>}
         </div>

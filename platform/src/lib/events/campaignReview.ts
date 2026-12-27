@@ -1,9 +1,11 @@
 import { hasOperation } from "./campaignOperations";
+import { duelPlan } from "./campaignDuels";
 import audit from "./campaignAudit.json";
 import { seriesTemplates } from "./campaignFormats";
 import type { IntegrationEntry, campaignLevels } from "../integrations/types";
 
 export function resultCapture(slug:string) {
+  if(duelPlan(slug)) return "Hosted duel";
   if(slug==="factorio" || slug==="mindustry" || slug==="openra" || slug==="wolfenstein-enemy-territory") return "Hosted pilot";
   if(slug==="project-reality-bf2")return "Tracker replay";
   if(slug==="dune-2000")return "Paired CnCNet reports";
@@ -11,7 +13,7 @@ export function resultCapture(slug:string) {
   if(slug==="valorant")return "Riot Sign On and match API";
   if(["dota-2","league-of-legends"].includes(slug))return "Match API";
   if(slug==="red-eclipse")return "Match history file";
-  if(["team-fortress-2","counter-strike-source","openarena","xonotic"].includes(slug))return "Final server log";
+  if(["team-fortress-2","counter-strike-source"].includes(slug))return "Final server log";
   if(seriesTemplates.some(t=>t.gameSlug===slug))return "Needs server export";
   return "No reader";
 }

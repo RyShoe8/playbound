@@ -1,0 +1,18 @@
+Art and video for the one-on-one campaigns
+
+duel-openarena.webp, duel-openarena-route.svg, recaps/duel-openarena.jpg and .mp4
+  Made from OpenArena 0.8.8: footage of a match between two bots, and floor
+  plans drawn from the geometry of three maps.
+  Maps: Slime Facility by cosmo, A Bad Place, The Space Spire by CZestmyr.
+  OpenArena and its content are licensed under the GNU GPL, version 2.
+  https://openarena.ws
+
+duel-xonotic.webp, duel-xonotic-route.svg, recaps/duel-xonotic.jpg and .mp4
+  Made from Xonotic 0.8.6: footage of a match between two bots, the maps' own
+  preview pictures, and floor plans drawn from their geometry.
+  Maps: Fuse by Ferdinand 'cityy' List. Darkzone by Cortez, CuBe0wL, SavageX
+  and Mossepo. Final Rage by Munyul Verminard, tZork, L0 and proraide.
+  Xonotic and its content are licensed under the GNU GPL, version 3 or later.
+  https://xonotic.org
+
+These files are available under the same licenses as the games they come from.

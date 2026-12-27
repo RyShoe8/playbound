@@ -1,4 +1,5 @@
 import { coopStories } from "./coopStories.mjs";
+import { duelCards, duelForGame, duelForKey } from "./duelStories.mjs";
 
 const coopGames = {
   "battle-for-wesnoth": ["The Battle for Wesnoth", "Follow the scenario objectives together. Keep every required leader alive."],
@@ -71,7 +72,8 @@ export const missions = [
     "chapters": 3,
     "sample": "Ascent",
     "setup": "All ten players must link their Riot accounts before starting and ready up for each match."
-  }
+  },
+  ...duelCards
 ];
 
 // Keep previews out of the startable catalog and admin activation controls.
@@ -163,7 +165,7 @@ export function countParts(slug, count) {
 
 // Who a player still needs, and what opens the room.
 export function campaignWait(slug) {
-  if (slug === "openra") return {status:"Waiting for an opponent", hint:"Both players must ready up to open the room."};
+  if (slug === "openra" || duelForGame(slug)) return {status:"Waiting for an opponent", hint:"Both players must ready up to open the room."};
   if (slug === "wolfenstein-enemy-territory") return {status:"Waiting for an opponent", hint:"One player from each squad opens the room."};
   if (slug === "mindustry" || slug === "factorio") return {status:"Waiting for a teammate", hint:"Ready up when you’re at your computer."};
   return {status:"Waiting for players", hint:"Everyone must ready up."};
@@ -241,6 +243,8 @@ const maps = {
 /** Mission names in play order, for screens that never load the briefings. */
 export function missionNames(card) {
   if (card.collection) return coopStories.find(route => route.key === card.key).chapters.map(chapter => chapter.name);
+  const duel = duelForKey(card.key);
+  if (duel) return duel.chapters.map(chapter => chapter.name);
   return Object.keys(maps[card.key]?.pins ?? {});
 }
 
@@ -252,7 +256,10 @@ export function missionMap(card, chapters) {
       stops: chapters.map(({name}, i) => ({name, x: positions[i][0], y: positions[i][1]})),
     };
   }
-  const map = maps[card.key];
+  const duel = duelForKey(card.key);
+  const map = duel
+    ? {caption: duel.caption, pins: Object.fromEntries(duel.chapters.map((chapter, i) => [chapter.name, duel.pins[i]]))}
+    : maps[card.key];
   if (!map || !chapters.every(c => Object.hasOwn(map.pins, c.name))) return null;
   return {
     caption: map.caption,
@@ -286,10 +293,10 @@ export function campaignScores(players, et, totals, gameSlug) {
       rows: players.map(p=>({name:p.name,team:p.team,
         values:[...(totals?[p.wins,p.played]:[p.decision]),...(p.campaignStats??["—","—","—"])].map(v=>String(v??"—"))})) };
   }
-  const valorant = gameSlug === "valorant";
+  const shooter = gameSlug === "valorant" || Boolean(duelForGame(gameSlug));
   const fields = totals
-    ? [["wins","Won"],["played","Played"],...(et || valorant ? [["kills","Kills"],["deaths","Deaths"]] : []),...(et ? [["assists","Assists"],["xp","XP"]] : [])]
-    : [["decision","Result"],["kills","Kills"],["losses",et||valorant?"Deaths":"Losses"],["assists","Assists"],["score",et?"XP":"Points"]];
+    ? [["wins","Won"],["played","Played"],...(et || shooter ? [["kills","Kills"],["deaths","Deaths"]] : []),...(et ? [["assists","Assists"],["xp","XP"]] : [])]
+    : [["decision","Result"],["kills","Kills"],["losses",et||shooter?"Deaths":"Losses"],["assists","Assists"],["score",et?"XP":"Points"]];
   const columns = fields.filter(([key]) => players.some(p => p[key] != null));
   return {
     labels: columns.map(([,label]) => label),

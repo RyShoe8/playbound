@@ -1,6 +1,6 @@
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
-const {campaignJoin}=require("./campaignJoin");
+const {campaignJoin,seatArgs}=require("./campaignJoin");
 const endpoint={host:"127.0.0.1",port:27960};
 const et={...endpoint,gameSlug:"wolfenstein-enemy-territory",editionSlug:"et-legacy",ticket:"e".repeat(32)};
 const ra={...endpoint,gameSlug:"openra",editionSlug:"official",mod:"ra"};
@@ -21,6 +21,21 @@ test("mission recognizes both installs of the ET Legacy client",()=>{
   assert.deepEqual(result.join,endpoint);
   assert.throws(()=>campaignJoin(et,{official:{exe:"ET.exe"}},exe));
   assert.throws(()=>campaignJoin({...et,ticket:"wrong"},editions,exe));
+});
+test("a duel uses the official install and presents the seat each server can read",()=>{
+  const ticket="d".repeat(32);
+  for(const gameSlug of ["openarena","xonotic"]){
+    const input={...endpoint,gameSlug,editionSlug:"official",ticket};
+    const plan=campaignJoin(input,{official:{exe:"game.exe"}},exe);
+    assert.deepEqual(plan,{gameSlug,join:endpoint,edition:"official",options:{missionSeat:ticket}});
+    assert.throws(()=>campaignJoin(input,{mod:{exe:"game.exe"}},exe),/Install/);
+    assert.throws(()=>campaignJoin({...input,ticket:'x" +quit'},{official:{exe:"game.exe"}},exe));
+  }
+  assert.deepEqual(seatArgs("openarena",ticket),["+setu","pbseat",ticket]);
+  assert.deepEqual(seatArgs("wolfenstein-enemy-territory",ticket),["+setu","pbseat",ticket]);
+  assert.deepEqual(seatArgs("xonotic",ticket),["+alias","cl_hook_gamestart_all","say_team PB-"+ticket]);
+  assert.deepEqual(seatArgs("xonotic","x; quit"),[]);
+  assert.deepEqual(seatArgs("openarena"),[]);
 });
 test("Red Alert honors the installed edition without accepting unrelated titles or arguments",()=>{
   const editions={"red-alert":{exe:"OpenRA.exe"},"ra2":{exe:"other.exe"}};

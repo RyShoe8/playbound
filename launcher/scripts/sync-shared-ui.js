@@ -9,7 +9,7 @@ const files = [
   "cardRow.mjs", "cardRow.css",
   "catalogControls.mjs", "friendDirectory.mjs", "friendDirectory.css", "campaignSamples.mjs",
   "campaignBrowse.mjs",
-  "coopStories.mjs", "freedoom-COPYING.txt",
+  "coopStories.mjs", "duelStories.mjs", "freedoom-COPYING.txt",
   "coop-freedoom.svg", "coop-mindustry.svg", "coop-battle-for-wesnoth.svg",
   "coop-freedoom-route.svg", "coop-mindustry-route.svg", "coop-battle-for-wesnoth-route.svg",
   "tournamentPreview.mjs",
@@ -22,6 +22,7 @@ const files = [
   "dead-letter-route.svg", "northline-route.svg", "mindustry-route.svg",
   "factorio-route.svg", "valorant-route.svg",
   "project-reality-bf2-route.svg", "dune-2000-route.svg", "no-more-room-in-hell-route.svg",
+  "duel-openarena.webp", "duel-xonotic.webp", "duel-openarena-route.svg", "duel-xonotic-route.svg",
 ];
 
 module.exports = async function syncSharedUI() {

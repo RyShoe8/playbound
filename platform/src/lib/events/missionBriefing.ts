@@ -1,6 +1,8 @@
 import {routeFor} from "./campaignRoutes";
 import {routeChapters} from "./coopPreview";
 import {seriesBriefing,seriesEnding} from "./campaignStories";
+import {duelBriefing,duelEnding} from "./campaignDuelStories";
+import {duelForKey} from "../../../public/library-owned/duelStories.mjs";
 import type { Campaign } from "./campaign";
 import {campaignTemplate} from "./campaignTemplates";
 import callsigns from "../../../game-host/campaignSquads.json";
@@ -179,6 +181,7 @@ export function missionBriefing(c:Campaign,viewer?:string|null){
     const briefing=routeChapters(route.story,setup,c.players.map(p=>p.name))[i].sides[Math.max(0,seat)];
     return {...briefing,story:route.story.chapters[i].scene+"\n\n"+chapter.briefing};
   }
+  if(duelForKey(c.template.key))return duelBriefing(c,viewer);
   const et=c.template.key==="dead-letter";
   if((!et&&c.template.key!=="northline-duel")||c.template.version!==1)return seriesBriefing(c,viewer);
   const me=c.players.find(p=>p.id===viewer&&!p.bot);
@@ -221,6 +224,7 @@ export function missionBriefing(c:Campaign,viewer?:string|null){
 export function closingDispatch(c:Campaign,viewer?:string|null){
   if(routeFor(c.template.key))return c.next===c.chapters.length ?
     c.players.map(p=>p.name).join(", ")+" cleared "+c.chapters[c.next-1].name+". All three objectives are complete.":undefined;
+  if(duelForKey(c.template.key))return duelEnding(c,viewer);
   if(c.chapters.length===3)return seriesEnding(c,viewer);
   if(c.next!==5||c.chapters.length!==5||!["dead-letter","northline-duel"].includes(c.template.key))return;
   const player=c.players.find(p=>p.id===viewer&&!p.bot);

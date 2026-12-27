@@ -301,6 +301,8 @@ export type GameHostHealth = {
   occupancyQueries?: string[];
   campaignRooms?: boolean;
   campaignRoutes?: string[];
+  /** Games this agent can run a one-on-one campaign for. */
+  campaignDuels?: string[];
   /** Missing on hosts that still need two players for a co-op mission. */
   campaignSolo?: boolean;
   gameStatus?: Record<string, { installed: boolean; ready: boolean; revision?: string|null; storage?: "rogly" }>;

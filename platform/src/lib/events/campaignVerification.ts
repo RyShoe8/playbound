@@ -2,6 +2,7 @@ import {routeTemplates,routeFor} from "./campaignRoutes";
 import { seriesTemplates, sharedObjective } from "./campaignFormats";
 import { campaignTemplate } from "./campaignTemplates";
 import { manifest } from "./campaignMissions";
+import { duelPlan } from "./campaignDuels";
 import { campaignAssets } from "./campaignAssets";
 import { previewCampaign } from "./campaignPreview";
 import { previewCards } from "../../../public/library-owned/campaignSamples.mjs";
@@ -14,7 +15,7 @@ export function hostedCampaign(slug: string, edition?: string | null) {
   const base = !edition || edition === "official";
   if (slug === "wolfenstein-enemy-territory" && (base || edition === "et-legacy")) return manifest(slug);
   if (slug === "openra" && (base || edition === "ra" || edition === "red-alert")) return manifest(slug);
-  if(base&&(slug==="mindustry"||slug==="factorio"))return manifest(slug);
+  if(base&&(slug==="mindustry"||slug==="factorio"||duelPlan(slug)))return manifest(slug);
   return null;
 }
 

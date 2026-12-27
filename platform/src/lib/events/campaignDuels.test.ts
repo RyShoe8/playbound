@@ -1,0 +1,60 @@
+import {describe,expect,it} from "vitest";
+import {duelStories} from "../../../public/library-owned/duelStories.mjs";
+import {campaignScores} from "../../../public/library-owned/campaignSamples.mjs";
+import {applyFinal,beginChapter,campaignSummary} from "./campaign";
+import {duelPlan,duelSlugs,ticketDuelReader} from "./campaignDuels";
+import {missionReader,scheduleMissions} from "./campaignMissions";
+import {campaignCheck,hostedCampaign} from "./campaignVerification";
+import {campaignHonors} from "./campaignHonors";
+import {closingDispatch,missionBriefing} from "./missionBriefing";
+
+const people=[{id:"one",name:"Ace"},{id:"two",name:"Skye"}];
+const seats:[string,string]=["a".repeat(32),"b".repeat(32)];
+const start=Date.parse("2026-01-01T00:00:00Z");
+const order=(slug:string,stage:number)=>({attempt:String(stage+1).repeat(32),map:duelPlan(slug)!.maps[stage],build:duelPlan(slug)!.build,seats});
+const report=(slug:string,stage:number,winner:0|1=0)=>({...order(slug,stage),winner,seconds:300,
+  players:[0,1].map(i=>i===winner?{score:15,kills:14,deaths:6}:{score:-1,kills:6,deaths:15})});
+
+describe.each(duelSlugs)("%s duels",slug=>{
+  it("plays three matches from the server's own report",async()=>{
+    let campaign=scheduleMissions(slug,"event","one",people,new Date(start));
+    const story=duelStories.find(duel=>duel.slug===slug)!;
+    for(const [stage,winner] of ([0,1,0] as const).entries()){
+      expect(missionBriefing(campaign,"one")).toMatchObject({title:story.chapters[stage].title,recipient:"Ace",art:story.key});
+      expect(missionBriefing(campaign,"two")!.lead).toContain(story.contact+" Ace.");
+      const mission=order(slug,stage),day=start+stage*86400000;
+      campaign=beginChapter(campaign,mission.attempt,missionReader(slug));
+      campaign=await applyFinal(campaign,ticketDuelReader(campaign,mission,report(slug,stage,winner),day,day+600000),mission.attempt,["one","two"]);
+      expect(campaign.chapters[stage].evidence!.winner).toBe(campaign.players[winner].team);
+      expect(campaign.chapters[stage].evidence!.players[1-winner].score).toBeUndefined();
+    }
+    expect(closingDispatch(campaign,"one")).toContain(story.ending[0]);
+    expect(closingDispatch(campaign,"two")).toContain(story.ending[1]);
+    expect(closingDispatch(campaign)).toContain("Ace won the campaign 2–1");
+    expect(campaignHonors(campaign,"one").map(b=>b.unlocked)).toEqual([true,true,true,false]);
+    expect(campaignHonors(campaign,"two").map(b=>b.unlocked)).toEqual([true,true,false,false]);
+    const summary=campaignSummary(campaign);
+    expect(campaignScores(summary.chapters[0].stats,false,false,slug).labels).toContain("Deaths");
+  });
+  it("refuses a report from another match, map, build or player",async()=>{
+    const campaign=scheduleMissions(slug,"event","one",people,new Date(start));
+    const mission=order(slug,0),good=report(slug,0);
+    const read=(raw:unknown,now=start+600000)=>ticketDuelReader(campaign,mission,raw,start,now).readFinal(mission.attempt);
+    await expect(read(good)).resolves.toMatchObject({winner:"North"});
+    for(const change of [{attempt:"f".repeat(32)},{map:"other"},{build:"other"},{seats:[seats[1],seats[0]]},{winner:1},{winner:null},{extra:1},
+      {players:[good.players[0],good.players[0]]}])
+      await expect(read({...good,...change})).rejects.toThrow();
+    await expect(read(good,start+60000)).rejects.toThrow();
+  });
+  it("passes the campaign check on the exact server build",()=>{
+    const {build}=hostedCampaign(slug)!;
+    const host={slug,edition:null,version:build,ready:true,verified:true};
+    expect(campaignCheck(slug,[host],false,null)).toMatchObject({status:"live"});
+    expect(campaignCheck(slug,[{...host,version:"other"}],false,null)?.status).toBe("blocked");
+    expect(hostedCampaign(slug,"some-mod")).toBeNull();
+  });
+});
+it("needs two people",()=>{
+  expect(()=>scheduleMissions("openarena","event","one",people.slice(0,1),new Date(start))).toThrow();
+  expect(duelPlan("openra")).toBeUndefined();
+});

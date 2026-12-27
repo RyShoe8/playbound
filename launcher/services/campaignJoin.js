@@ -2,6 +2,15 @@
 
 // A campaign must never silently fall through to a different mod. In particular
 // the ET: Legacy installer is also used for the base "official" library entry.
+const duels={openarena:"OpenArena",xonotic:"Xonotic"};
+
+// The server matches this private ticket to a score. OpenArena reads it from
+// the player's own info. Xonotic hears it as each game starts.
+function seatArgs(gameSlug,ticket){
+  if(!/^[a-f0-9]{32}$/.test(ticket||""))return [];
+  return gameSlug==="xonotic"?["+alias","cl_hook_gamestart_all","say_team PB-"+ticket]:["+setu","pbseat",ticket];
+}
+
 function campaignJoin(connect,editions,playable) {
   const {host,port,gameSlug,editionSlug,ticket,mod}=connect||{};
   if(typeof host!=="string"||!/^[a-zA-Z0-9][-.a-zA-Z0-9]*$/.test(host)||!Number.isInteger(port)||port<1||port>65535)
@@ -18,8 +27,9 @@ function campaignJoin(connect,editions,playable) {
   const ra=gameSlug==="openra"&&mod==="ra"&&editionSlug==="official";
   const et=gameSlug==="wolfenstein-enemy-territory"&&editionSlug==="et-legacy"&&typeof ticket==="string"&&/^[a-f0-9]{32}$/.test(ticket);
   const coop=["factorio","mindustry"].includes(gameSlug)&&editionSlug==="official";
-  if(!ra&&!et&&!coop)throw Error("This campaign requires a supported game and edition.");
-  const choices=coop?["official"]:ra?["official","ra","red-alert"]:["et-legacy","official"];
+  const duel=Object.hasOwn(duels,gameSlug)&&editionSlug==="official"&&typeof ticket==="string"&&/^[a-f0-9]{32}$/.test(ticket);
+  if(!ra&&!et&&!coop&&!duel)throw Error("This campaign requires a supported game and edition.");
+  const choices=coop||duel?["official"]:ra?["official","ra","red-alert"]:["et-legacy","official"];
   const found=choices.find(key=>{
     const entry=editions?.[key];
     if(!entry||entry.pending)return false;
@@ -27,7 +37,7 @@ function campaignJoin(connect,editions,playable) {
     if(!exe)return false;
     return !et||key==="et-legacy"||/(?:^|[\\/])(?:etl(?:\.x86_64)?|etlegacy)(?:\.exe|\.app)?$/i.test(exe);
   });
-  if(!found)throw Error(coop?"Install the base game to join this campaign.":ra?"Install OpenRA with Red Alert to join this campaign.":"Install ET: Legacy to join this campaign.");
-  return {gameSlug,join:ra?{host,port,mod:"ra"}:{host,port},edition:found,options:et?{missionSeat:ticket}:{}};
+  if(!found)throw Error(duel?"Install "+duels[gameSlug]+" to join this campaign.":coop?"Install the base game to join this campaign.":ra?"Install OpenRA with Red Alert to join this campaign.":"Install ET: Legacy to join this campaign.");
+  return {gameSlug,join:ra?{host,port,mod:"ra"}:{host,port},edition:found,options:et||duel?{missionSeat:ticket}:{}};
 }
-module.exports={campaignJoin};
+module.exports={campaignJoin,seatArgs};

@@ -1,0 +1,4 @@
+{
+  "openarena": {"key": "duel-openarena", "build": "1.36", "maps": ["slimefac", "oa_dm4", "czest1tourney"]},
+  "xonotic": {"key": "duel-xonotic", "build": "0.8.6", "maps": ["fuse", "darkzone", "finalrage"]}
+}

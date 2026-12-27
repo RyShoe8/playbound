@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import type { SerializedEvent } from "@/lib/events/serialize";
+import { previewCards } from "../../../public/library-owned/campaignSamples.mjs";
 import { NewEventsSchedule } from "./NewEventsSchedule";
 
 const query = vi.hoisted(() => new URLSearchParams());
@@ -24,7 +25,7 @@ it.each(["all", "campaign", "tournament", "unknown"])("filters the entire schedu
   expect(html).not.toContain("Fixture party");
   expect(html).not.toContain("across five maps");
   expect(html.includes("Search campaigns")).toBe(filter === "campaign");
-  expect(html.includes("See all 40 campaigns")).toBe(filter !== "campaign" && filter !== "tournament");
+  expect(html.includes("See all " + previewCards.length + " campaigns")).toBe(filter !== "campaign" && filter !== "tournament");
 });
 
 it("distinguishes an empty bracket list from available campaign previews", () => {

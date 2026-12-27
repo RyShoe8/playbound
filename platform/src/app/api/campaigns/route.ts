@@ -9,6 +9,7 @@ import PlatformEvent from "@/lib/models/PlatformEvent";
 import EventRsvp from "@/lib/models/EventRsvp";
 import {campaignTable} from "@/lib/events/campaignStore";
 import {applyMissionSchedule, scheduleMissions} from "@/lib/events/campaignMissions";
+import {duelPlan,duelSlugs} from "@/lib/events/campaignDuels";
 import {campaignTemplate} from "@/lib/events/campaignTemplates";
 import {newRunner} from "@/lib/events/campaignAutomation";
 import {syncMission} from "@/lib/events/campaignSession";
@@ -21,7 +22,7 @@ import {campaignInvite,enterCampaign} from "@/lib/events/campaignJoin.server";
 import {campaignNext,openRoom,openSearchRoom,planMission,planSearch,recordChoice} from "@/lib/events/campaignNext.server";
 import {validTimezone} from "@/lib/events/time";
 const campaignId=z.string().regex(/^[0-9a-f]{24}$/);
-const game=z.enum(["wolfenstein-enemy-territory","openra","factorio","mindustry","valorant"]);
+const game=z.enum(["wolfenstein-enemy-territory","openra","factorio","mindustry","valorant",...duelSlugs]);
 const usual=z.object({timezone:z.string().max(80).refine(validTimezone),day:z.number().int().min(0).max(6),startMinute:z.number().int().min(0).max(1439)}).strict().optional();
 const command=z.union([
   z.object({action:z.literal("next"),id:campaignId}).strict(),
@@ -114,10 +115,10 @@ export async function POST(req:Request){
     return respond({error:"Lead a party for this game and select its supported edition."},409);
   const key=String(party._id);
   const ids=[...new Set([id,...party.members.map((m:{userId:unknown})=>String(m.userId))])];
-  const limit=route?.seats??(val?10:input.game==="openra"?2:6);
+  const limit=route?.seats??(val?10:input.game==="openra"||duelPlan(input.game)?2:6);
   if(route && ids.length!==limit)return respond({error:"This campaign needs exactly "+limit+" signed-in players."},409);
   if(val&&ids.length!==10)return respond({error:"Bring ten linked players for a 5v5 custom game."},409);
-  if(ids.length<2||ids.length>limit)return respond({error:limit===2?"OpenRA needs exactly two signed-in players.":"Bring two to six signed-in players."},409);
+  if(ids.length<2||ids.length>limit)return respond({error:limit===2?"This campaign needs exactly two signed-in players.":"Bring two to six signed-in players."},409);
   const users=await User.find({_id:{$in:ids}}).select("username").lean();
   const players=ids.map(uid=>({id:uid,name:users.find(u=>String(u._id)===uid)?.username||""}));
   if(players.some(p=>!p.name))return respond({error:"Each player needs a PlayBound account."},409);

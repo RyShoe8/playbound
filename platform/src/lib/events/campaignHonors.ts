@@ -1,4 +1,6 @@
 import {routeFor} from "./campaignRoutes";
+import {duelForKey} from "../../../public/library-owned/duelStories.mjs";
+import {duelPlan} from "./campaignDuels";
 import type { Campaign } from "./campaign";
 import type { AchievementTier } from "../gameActivity/stats";
 import type { AchievementIconName } from "../gameActivity/achievementIcons";
@@ -21,9 +23,10 @@ export function crewHonors(key:string,wins=0):Badge[]{
 export function campaignHonors(c: Campaign, viewer?: string | null): Badge[] {
   const et = c.template.key === "dead-letter";
   const route=routeFor(c.template.key);
-  if (!route && !et && c.template.key !== "northline-duel") return [];
+  const duel=duelForKey(c.template.key);
+  if (!route && !et && !duel && c.template.key !== "northline-duel") return [];
   const me = viewer ? c.players.find(p => !p.bot && p.id === viewer) : undefined;
-  const source = route?route.key+"-v1":et ? "etlegacy-objective-v1" : "openra-server-replay-v1";
+  const source = route?route.key+"-v1":duel?duelPlan(duel.slug)!.source:et ? "etlegacy-objective-v1" : "openra-server-replay-v1";
   const seen = new Set<string>();
   const results: ("win"|"loss"|"draw")[] = [];
   const roles = new Set<string>();
@@ -53,6 +56,15 @@ export function campaignHonors(c: Campaign, viewer?: string | null): Badge[] {
     id:c.template.key + ":" + id, name, description, glyph, tier,
     value:Math.min(goal,count), goal, unlocked:count >= goal,
   });
+  if (duel) {
+    const [first,rally,most,sweep] = duel.honors;
+    return [
+      badge("first", first, "Finish your first match.", "rocket", "bronze", results.length, 1),
+      badge("rally", rally, "Win the match right after a loss.", "fire", "silver", Number(recovered), 1),
+      badge("majority", most, "Win two matches in one campaign.", "trophy", "gold", wins, 2),
+      badge("sweep", sweep, "Win all three matches in one campaign.", "crown", "platinum", wins, 3),
+    ];
+  }
   return [
     badge("first", et ? "Mail call" : "All aboard", "Finish your first mission.", "rocket", "bronze", results.length, 1),
     et ? badge("roles", "Special delivery", "Win on both attack and defense in one campaign.", "medal", "silver", roles.size, 2)
