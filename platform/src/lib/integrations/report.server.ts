@@ -9,6 +9,8 @@ import { loadServerInventory } from "@/lib/gameHost/catalogSnapshot";
 import { serverIntegrationDetail } from "./serverIntegrationDetail";
 import { isDoneStatus } from "./types";
 import type { Edition } from "@/lib/editionTypes";
+import { seriesTemplates } from "../events/campaignFormats";
+import { riotSetupIssue } from "../events/valorant.server";
 import { campaignReportDates } from "../events/campaignReports.server";
 import { campaignCheck } from "../events/campaignVerification";
 import { computeGameIntegrations } from "./status";
@@ -70,7 +72,9 @@ export async function loadIntegrationReports(
             if (ed) return ed.detectedVersion ?? null;
             const install = lean.launcherInstall as { detectedVersion?: string } | undefined;
             return edition === "official" ? install?.detectedVersion ?? null : null;
-          }),
+          },
+          undefined,
+          game.slug === "valorant" ? { name: seriesTemplates.find(t => t.gameSlug === "valorant")!.name, issue: riotSetupIssue() } : undefined),
         hasServerOption: options.length > 0,
         controlProfiles: coverage[game.slug],
         editions: editionsByGame.get(game.slug) ?? [],
