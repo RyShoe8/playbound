@@ -1,0 +1,575 @@
+{
+  "capturedAt": "2026-12-27T18:59:33.044Z",
+  "tagTotals": {
+    "Historical": 16,
+    "Base Building": 19,
+    "Shoot 'em up": 3,
+    "Vertical Scroller": 4,
+    "Amiga": 1,
+    "Fan Game": 4,
+    "Homebrew": 2,
+    "Retro": 76,
+    "Classic": 212,
+    "Sandbox": 18,
+    "Browser": 25,
+    "Indie": 139,
+    "Pixel Art": 58,
+    "Sci-Fi": 109,
+    "Fangame": 17,
+    "PvP": 51,
+    "Open World": 63,
+    "Fantasy": 33,
+    "Free To Play": 23,
+    "Shoot 'em Up": 2,
+    "2D": 57,
+    "Neo Geo": 28,
+    "Early Access": 9,
+    "MMORPG": 9,
+    "Community Servers": 1,
+    "Emulator": 2,
+    "Competitive": 42,
+    "Baseball": 2,
+    "Open Source": 47,
+    "Turn-Based": 20,
+    "Large Scale": 2,
+    "Economy": 2,
+    "Platform Fighter": 2,
+    "Cross-Platform": 7,
+    "c-plus-plus": 3,
+    "gta": 1,
+    "gta1": 1,
+    "reimplementation": 1,
+    "video-game": 1,
+    "C++": 1,
+    "Side Scroller": 7,
+    "cataclysm": 1,
+    "game": 5,
+    "hacktoberfest": 3,
+    "zombies": 1,
+    "Superhero": 2,
+    "Esports": 15,
+    "Tactical": 29,
+    "Bullet Hell": 3,
+    "Score Attack": 2,
+    "Difficult": 5,
+    "Sci-fi": 4,
+    "Mods": 88,
+    "Action Combat": 2,
+    "Party": 7,
+    "Six Degrees of Freedom": 2,
+    "MOBA": 3,
+    "Workshop": 2,
+    "Beat 'em Up": 5,
+    "Couch Co-Op": 4,
+    "Fan Revival": 4,
+    "LAN": 19,
+    "RTS": 14,
+    "Space Trading": 2,
+    "Story": 2,
+    "Exploration": 3,
+    "World War II": 2,
+    "Squad-Based": 2,
+    "Space": 4,
+    "PvE": 4,
+    "Post-Apocalyptic": 6,
+    "Crafting": 4,
+    "Moddable": 4,
+    "Stealth": 3,
+    "Western": 1,
+    "Source Engine": 2,
+    "Arena": 2,
+    "Skill-Based": 1,
+    "Destruction": 3,
+    "Controller Support": 7,
+    "Physics": 8,
+    "Realistic": 2,
+    "Futuristic racing": 1,
+    "4X": 2,
+    "Fast Paced": 2,
+    "Deathmatch": 2,
+    "Retro FPS": 3,
+    "Casual": 4,
+    "2D Fighter": 7,
+    "Fighting": 8,
+    "Free to Play": 3,
+    "Anime": 5,
+    "Arena Shooter": 11,
+    "GDScript": 1,
+    "Maze defense": 1,
+    "Base building": 1,
+    "Python": 1,
+    "Mechs": 2,
+    "First-Person": 2,
+    "Roguelite": 3,
+    "Family Friendly": 6,
+    "Co-op": 36,
+    "Local Multiplayer": 4,
+    "Kaiju": 1,
+    "City Builder": 3,
+    "Management": 4,
+    "Story Driven": 2,
+    "Voxel": 3,
+    "Survival": 7,
+    "Story Rich": 8,
+    "Hero Shooter": 4,
+    "Team-Based": 4,
+    "Third-Person": 2,
+    "WWII": 3,
+    "Campaign": 5,
+    "Run and Gun": 5,
+    "Run and gun": 2,
+    "Pixel art": 2,
+    "Arcade": 8,
+    "Politics": 1,
+    "Agent-based Simulation": 1,
+    "Cozy": 2,
+    "Factions": 2,
+    "Trading": 2,
+    "Weapon Fighter": 3,
+    "Zombies": 2,
+    "Browser Game": 2,
+    "Comedy": 2,
+    "Character Customization": 2,
+    "age-of-empires": 1,
+    "cmake": 1,
+    "cpp": 1,
+    "cpp20": 1,
+    "engine": 1,
+    "entity-component-system": 1,
+    "game-development": 1,
+    "game-engine": 1,
+    "linux": 1,
+    "nyan": 1,
+    "openage": 1,
+    "opengl": 1,
+    "Ranked": 2,
+    "Remake": 3,
+    "Unity": 2,
+    "Split-Screen": 4,
+    "Dark Fantasy": 2,
+    "Loot": 2,
+    "Pinball": 3,
+    "Free": 3,
+    "Online": 4,
+    "Mobile Friendly": 2,
+    "God Game": 2,
+    "Space Sim": 8,
+    "Twin-Stick Shooter": 2,
+    "WebGL": 4,
+    "VR": 8,
+    "Military": 2,
+    "Roguelike": 5,
+    "Japanese Freeware": 1,
+    "Golf": 1,
+    "Tycoon": 1,
+    "Soccer": 7,
+    "Sports": 5,
+    "C": 1,
+    "Star Wars": 10,
+    "Real-Time": 2,
+    "Lightsabers": 2,
+    "Mobile": 2,
+    "Touch Controls": 1,
+    "Singleplayer": 4,
+    "Vertical shooter": 1,
+    "Police": 2,
+    "Class Shooter": 2,
+    "FPS": 8,
+    "Community Content": 2,
+    "Dragons": 1,
+    "Team Battle": 3,
+    "Racing": 5,
+    "Rally": 2,
+    "Bots": 2,
+    "Vehicles": 2,
+    "MMO": 2,
+    "Space Combat": 3,
+    "Total Conversion": 9,
+    "Class-Based": 2,
+    "Pirates": 2,
+    "Community": 22,
+    "ACE": 1,
+    "End of Retail": 1,
+    "Hardcore": 2,
+    "ARPG": 1,
+    "Custom": 1,
+    "Random Loot": 1,
+    "Manual Play": 1,
+    "No Bots": 1,
+    "Nostalgia": 1,
+    "Pre-ToD": 1,
+    "Vintage": 1,
+    "Tournament": 3,
+    "DOS": 3,
+    "RPG": 10,
+    "Private Server": 6,
+    "Cyberpunk": 3,
+    "Immersive Sim": 2,
+    "GOG.com": 3,
+    "Overhaul": 2,
+    "Strategy": 8,
+    "Dragon's Dogma": 2,
+    "Dune": 2,
+    "Bullfrog": 2,
+    "Remaster": 7,
+    "Earth 2140": 2,
+    "Retro RTS": 2,
+    "Official": 12,
+    "EQ": 3,
+    "Atmospheric": 2,
+    "GZDoom": 3,
+    "Freedoom": 2,
+    "Vanilla": 5,
+    "Boomer Shooter": 2,
+    "Platformer": 1,
+    "Community Patch": 1,
+    "Mod": 4,
+    "Luanti": 6,
+    "Puzzle": 2,
+    "Engine": 2,
+    "Steam": 4,
+    "Bethesda": 2,
+    "OpenMW": 2,
+    "Bomberman": 2,
+    "Local PvP": 2,
+    "Standalone": 3,
+    "OSRS": 3,
+    "HD": 2,
+    "Native": 2,
+    "64-Bit": 3,
+    "WebAssembly": 4,
+    "Instant Play": 2,
+    "Shooter": 1,
+    "OpenRA": 5,
+    "Portable": 3,
+    "Fork": 4,
+    "Simulation": 3,
+    "Multiplayer": 1,
+    "SWGemu": 4,
+    "Pre-CU": 2,
+    "Community Client": 1,
+    "Source Mod": 2,
+    "Anti-Gravity": 1,
+    "Combat Racing": 1
+  },
+  "singleUse": [
+    {
+      "kind": "game",
+      "key": "1942",
+      "status": "watchlist",
+      "tags": [
+        "Shoot 'em up",
+        "Vertical Scroller",
+        "Amiga",
+        "Fan Game",
+        "Homebrew",
+        "Retro",
+        "Classic"
+      ]
+    },
+    {
+      "kind": "game",
+      "key": "asherons-call",
+      "status": "draft",
+      "tags": [
+        "MMORPG",
+        "Classic",
+        "Fantasy",
+        "Open World",
+        "Community Servers",
+        "Emulator"
+      ]
+    },
+    {
+      "kind": "game",
+      "key": "carnage3d",
+      "status": "watchlist",
+      "tags": [
+        "c-plus-plus",
+        "gta",
+        "gta1",
+        "reimplementation",
+        "video-game",
+        "C++"
+      ]
+    },
+    {
+      "kind": "game",
+      "key": "cataclysm-dda",
+      "status": "watchlist",
+      "tags": [
+        "c-plus-plus",
+        "cataclysm",
+        "game",
+        "hacktoberfest",
+        "zombies"
+      ]
+    },
+    {
+      "kind": "game",
+      "key": "fistful-of-frags",
+      "status": "draft",
+      "tags": [
+        "Western",
+        "Source Engine",
+        "Arena",
+        "Skill-Based"
+      ]
+    },
+    {
+      "kind": "game",
+      "key": "formula-max",
+      "status": "playtest",
+      "tags": [
+        "Futuristic racing"
+      ]
+    },
+    {
+      "kind": "game",
+      "key": "gradius",
+      "status": "watchlist",
+      "tags": [
+        "GDScript"
+      ]
+    },
+    {
+      "kind": "game",
+      "key": "green-and-grey",
+      "status": "playtest",
+      "tags": [
+        "Maze defense",
+        "Base building"
+      ]
+    },
+    {
+      "kind": "game",
+      "key": "grid-leader",
+      "status": "watchlist",
+      "tags": [
+        "Python"
+      ]
+    },
+    {
+      "kind": "game",
+      "key": "king-of-the-monsters-2-the-next-thing",
+      "status": "draft",
+      "tags": [
+        "Beat 'em Up",
+        "Kaiju",
+        "2D",
+        "Pixel Art",
+        "Classic",
+        "Retro",
+        "Neo Geo",
+        "Co-op",
+        "PvP"
+      ]
+    },
+    {
+      "kind": "game",
+      "key": "microlandia",
+      "status": "draft",
+      "tags": [
+        "City Builder",
+        "Economy",
+        "Politics",
+        "Agent-based Simulation",
+        "Management",
+        "Cozy",
+        "Indie",
+        "Sandbox"
+      ]
+    },
+    {
+      "kind": "game",
+      "key": "openage",
+      "status": "watchlist",
+      "tags": [
+        "age-of-empires",
+        "c-plus-plus",
+        "cmake",
+        "cpp",
+        "cpp20",
+        "engine",
+        "entity-component-system",
+        "game",
+        "game-development",
+        "game-engine",
+        "hacktoberfest",
+        "linux",
+        "nyan",
+        "openage",
+        "opengl",
+        "Classic"
+      ]
+    },
+    {
+      "kind": "game",
+      "key": "shooting-game-kari",
+      "status": "draft",
+      "tags": [
+        "Shoot 'em up",
+        "Vertical Scroller",
+        "Retro",
+        "2D",
+        "Difficult",
+        "Score Attack",
+        "Classic",
+        "Japanese Freeware"
+      ]
+    },
+    {
+      "kind": "game",
+      "key": "sid-meiers-simgolf",
+      "status": "draft",
+      "tags": [
+        "Golf",
+        "Tycoon"
+      ]
+    },
+    {
+      "kind": "game",
+      "key": "srb2",
+      "status": "watchlist",
+      "tags": [
+        "C",
+        "Classic",
+        "Co-op",
+        "LAN",
+        "Mods"
+      ]
+    },
+    {
+      "kind": "game",
+      "key": "super-nova-strike",
+      "status": "watchlist",
+      "tags": [
+        "Space",
+        "Retro",
+        "Arcade",
+        "Bullet Hell",
+        "Sci-Fi",
+        "Mobile",
+        "Touch Controls",
+        "Singleplayer"
+      ]
+    },
+    {
+      "kind": "game",
+      "key": "super-rapid-fire",
+      "status": "draft",
+      "tags": [
+        "Vertical shooter"
+      ]
+    },
+    {
+      "kind": "game",
+      "key": "the-elder-scrolls-v-skyrim-special-edition",
+      "status": "draft",
+      "tags": [
+        "Open World",
+        "Dragons",
+        "First-Person",
+        "Moddable",
+        "Classic"
+      ]
+    },
+    {
+      "kind": "edition",
+      "key": "asherons-call/coldeve",
+      "status": "active",
+      "tags": [
+        "ACE",
+        "PvE",
+        "End of Retail",
+        "Community"
+      ]
+    },
+    {
+      "kind": "edition",
+      "key": "asherons-call/dekarutide",
+      "status": "active",
+      "tags": [
+        "Hardcore",
+        "ARPG",
+        "Custom",
+        "Random Loot"
+      ]
+    },
+    {
+      "kind": "edition",
+      "key": "asherons-call/levistras",
+      "status": "active",
+      "tags": [
+        "Manual Play",
+        "No Bots",
+        "PvE",
+        "Nostalgia"
+      ]
+    },
+    {
+      "kind": "edition",
+      "key": "asherons-call/seedsow",
+      "status": "active",
+      "tags": [
+        "Classic",
+        "Pre-ToD",
+        "Vintage",
+        "Retro"
+      ]
+    },
+    {
+      "kind": "edition",
+      "key": "jazz-jackrabbit-2-collection/jazz-2-plus",
+      "status": "active",
+      "tags": [
+        "Platformer",
+        "Community Patch",
+        "Online"
+      ]
+    },
+    {
+      "kind": "edition",
+      "key": "openmohaa/openmohaa",
+      "status": "active",
+      "tags": [
+        "WWII",
+        "Shooter",
+        "Open Source",
+        "Classic"
+      ]
+    },
+    {
+      "kind": "edition",
+      "key": "populous-the-beginning/populous-reincarnated",
+      "status": "active",
+      "tags": [
+        "Classic",
+        "Strategy",
+        "Multiplayer"
+      ]
+    },
+    {
+      "kind": "edition",
+      "key": "supreme-commander-gold-edition/forged-alliance-forever",
+      "status": "active",
+      "tags": [
+        "RTS",
+        "Community Client",
+        "Online"
+      ]
+    },
+    {
+      "kind": "edition",
+      "key": "wipeout-rewrite/phantom-edition",
+      "status": "archived",
+      "tags": [
+        "Anti-Gravity",
+        "Racing",
+        "Sci-Fi",
+        "Classic",
+        "Combat Racing"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-27T06:27:04.829Z",
+  "capturedAt": "2026-12-27T18:59:33.046Z",
   "games": [
     {
       "slug": "0ad",
@@ -23,9 +23,7 @@
       "tagline": "Ancient warfare, stunningly rendered, forever free.",
       "tags": [
         "Historical",
-        "Base Building",
-        "Empire",
-        "Skirmish"
+        "Base Building"
       ],
       "title": "0 A.D.",
       "website": "https://play0ad.com",
@@ -601,11 +599,7 @@
         "Racing",
         "Arcade"
       ],
-      "tags": [
-        "Licensed Cars",
-        "Controller",
-        "Live Service"
-      ],
+      "tags": [],
       "releaseYear": 2024,
       "features": [
         "Multiplayer",
@@ -882,9 +876,7 @@
       "tagline": "Every village matters when one unlucky swing can rewrite the campaign.",
       "tags": [
         "Turn-Based",
-        "Fantasy",
-        "Campaigns",
-        "Hotseat"
+        "Fantasy"
       ],
       "title": "The Battle for Wesnoth",
       "website": "https://www.wesnoth.org",
@@ -1000,7 +992,6 @@
       "tagline": "Thousand-unit RTS battles that melt GPUs and minds.",
       "tags": [
         "Large Scale",
-        "Team Games",
         "Economy",
         "Competitive"
       ],
@@ -1343,7 +1334,6 @@
         "Shooter"
       ],
       "tags": [
-        "Battle Royale",
         "Competitive"
       ],
       "releaseYear": 2019,
@@ -1568,8 +1558,6 @@
         "MMORPG",
         "Superhero",
         "Classic",
-        "Community Revival",
-        "Costume Creator",
         "Indie"
       ],
       "releaseYear": 2019,
@@ -1848,9 +1836,7 @@
         "Score Attack",
         "2D",
         "Difficult",
-        "Great Soundtrack",
-        "Sci-fi",
-        "Doujin"
+        "Sci-fi"
       ],
       "releaseYear": 2014,
       "features": [
@@ -2401,11 +2387,8 @@
         "Arcade"
       ],
       "tags": [
-        "Beat 'Em Up",
+        "Beat 'em Up",
         "Retro",
-        "Arcade Classic",
-        "Compilation",
-        "DRM-Free",
         "Couch Co-Op"
       ],
       "releaseYear": 2015,
@@ -2447,8 +2430,7 @@
       "tags": [
         "MMORPG",
         "Fan Revival",
-        "Fantasy",
-        "Boss Climbing"
+        "Fantasy"
       ],
       "releaseYear": 2015,
       "features": [
@@ -2605,9 +2587,7 @@
         "RTS",
         "Tower Defense"
       ],
-      "tags": [
-        "Evil"
-      ],
+      "tags": [],
       "releaseYear": 1997,
       "features": [
         "Singleplayer",
@@ -2773,7 +2753,7 @@
       ],
       "tags": [
         "World War II",
-        "Squad Based"
+        "Squad-Based"
       ],
       "releaseYear": 2024,
       "features": [
@@ -3171,9 +3151,7 @@
         "Simulation",
         "Sports"
       ],
-      "tags": [
-        "Fishing"
-      ],
+      "tags": [],
       "releaseYear": 2015,
       "features": [
         "Multiplayer",
@@ -3210,7 +3188,6 @@
         "Simulation"
       ],
       "tags": [
-        "Flight",
         "Open World",
         "Realistic"
       ],
@@ -3249,10 +3226,7 @@
         "Action",
         "RPG"
       ],
-      "tags": [
-        "Dungeon Crawler",
-        "Achievements"
-      ],
+      "tags": [],
       "releaseYear": 2024,
       "features": [
         "Singleplayer",
@@ -3330,7 +3304,6 @@
         "Classic",
         "Fast Paced",
         "Deathmatch",
-        "Mod Support",
         "Retro FPS"
       ],
       "releaseYear": 2001,
@@ -3495,8 +3468,7 @@
       "tags": [
         "Open World",
         "Free to Play",
-        "Anime",
-        "Gacha"
+        "Anime"
       ],
       "releaseYear": 2020,
       "features": [
@@ -3621,8 +3593,7 @@
       "tags": [
         "Open World",
         "Classic",
-        "Difficult",
-        "Handcrafted"
+        "Difficult"
       ],
       "releaseYear": 2002,
       "features": [
@@ -4033,10 +4004,9 @@
       "releaseYear": 2006,
       "tagline": "Turn-based hedgehog warfare. Yes, really.",
       "tags": [
-        "Artillery",
         "Party",
         "Turn-Based",
-        "Couch Co-op"
+        "Couch Co-Op"
       ],
       "title": "Hedgewars",
       "website": "https://hedgewars.org",
@@ -4109,15 +4079,11 @@
         "Roguelike"
       ],
       "tags": [
-        "Bullet Heaven",
         "Roguelite",
         "Bullet Hell",
         "Pixel Art",
         "Controller Support",
-        "Steam Deck",
-        "Anime",
-        "Zero MTX",
-        "Minigames"
+        "Anime"
       ],
       "releaseYear": 2023,
       "features": [
@@ -4283,11 +4249,10 @@
         "Shooter"
       ],
       "tags": [
-        "Shmup",
         "Retro",
         "Pixel Art",
         "Indie",
-        "Side-Scroller"
+        "Side Scroller"
       ],
       "releaseYear": 2010,
       "features": [
@@ -4523,12 +4488,9 @@
       ],
       "tags": [
         "Open World",
-        "Squad Management",
         "Base Building",
         "Crafting",
-        "Post-apocalyptic",
-        "Real-time with Pause",
-        "Sword-punk",
+        "Post-Apocalyptic",
         "Difficult",
         "Indie"
       ],
@@ -4773,9 +4735,7 @@
       "tagline": "An infinite voxel sandbox — and an engine for a thousand games.",
       "tags": [
         "Voxel",
-        "Building",
-        "Survival",
-        "Game Platform"
+        "Survival"
       ],
       "title": "Luanti",
       "website": "https://www.luanti.org",
@@ -4928,7 +4888,6 @@
         "Deck Builder"
       ],
       "tags": [
-        "Quick Matches",
         "Competitive"
       ],
       "releaseYear": 2022,
@@ -5134,8 +5093,7 @@
       ],
       "tags": [
         "Fangame",
-        "Retro",
-        "NES-style"
+        "Retro"
       ],
       "releaseYear": 2013,
       "features": [
@@ -5308,10 +5266,7 @@
       "releaseYear": 2019,
       "tagline": "Every conveyor belt is part of the defense plan.",
       "tags": [
-        "Automation",
-        "Factory",
-        "Co-op",
-        "Waves"
+        "Co-op"
       ],
       "title": "Mindustry",
       "website": "https://mindustrygame.github.io",
@@ -5660,16 +5615,10 @@
         "Shooter"
       ],
       "tags": [
-        "Spy",
-        "1960s",
         "Story Rich",
-        "Female Protagonist",
         "Classic",
         "Browser Game",
-        "Fan Port",
-        "Unofficial",
-        "Comedy",
-        "Gadgets"
+        "Comedy"
       ],
       "releaseYear": 2000,
       "features": [
@@ -5788,7 +5737,7 @@
         "Competitive",
         "PvP",
         "Character Customization",
-        "eSports"
+        "Esports"
       ],
       "releaseYear": 2022,
       "features": [
@@ -5876,7 +5825,6 @@
         "Classic",
         "Open Source",
         "Deathmatch",
-        "CTF",
         "LAN"
       ],
       "releaseYear": 2005,
@@ -6188,8 +6136,6 @@
       "releaseYear": 2004,
       "tagline": "Build a transport empire, one rail at a time.",
       "tags": [
-        "Trains",
-        "Logistics",
         "Management",
         "Sandbox"
       ],
@@ -6265,11 +6211,8 @@
         "Remake",
         "Fan Game",
         "Open Source",
-        "Territory Control",
-        "Robots",
         "Retro",
-        "Unity",
-        "Bitmap Brothers"
+        "Unity"
       ],
       "releaseYear": 2026,
       "features": [
@@ -6347,7 +6290,6 @@
       ],
       "tags": [
         "Cozy",
-        "Life Sim",
         "Co-op",
         "Crafting",
         "Open World"
@@ -6465,8 +6407,7 @@
         "Arcade"
       ],
       "tags": [
-        "Split screen",
-        "Time trial"
+        "Split-Screen"
       ],
       "releaseYear": 2024,
       "features": [
@@ -6543,10 +6484,7 @@
         "Arcade"
       ],
       "tags": [
-        "Pinball",
-        "Licensed Tables",
-        "Williams",
-        "Leaderboards"
+        "Pinball"
       ],
       "releaseYear": 2022,
       "features": [
@@ -6662,10 +6600,7 @@
         "Free To Play",
         "PvP",
         "Open World",
-        "MMOFPS",
-        "Sci-Fi",
-        "Persistent War",
-        "Combined Arms"
+        "Sci-Fi"
       ],
       "releaseYear": 2012,
       "features": [
@@ -6788,17 +6723,11 @@
         "Simulation"
       ],
       "tags": [
-        "Pool",
-        "Billiards",
-        "8-Ball",
-        "9-Ball",
         "Physics",
         "Browser Game",
         "Free",
         "Online",
-        "Elo",
-        "Mobile Friendly",
-        "Practice"
+        "Mobile Friendly"
       ],
       "releaseYear": 2026,
       "features": [
@@ -6842,7 +6771,6 @@
         "Space Sim",
         "Open World",
         "Trading",
-        "Dogfighting",
         "Remake",
         "Classic"
       ],
@@ -6882,8 +6810,6 @@
       ],
       "tags": [
         "Twin-Stick Shooter",
-        "Helicopter",
-        "Procedural Generation",
         "Roguelite",
         "WebGL",
         "VR",
@@ -6929,9 +6855,7 @@
         "Classic",
         "Competitive",
         "Co-op",
-        "Fan Revival",
-        "RTS MMO",
-        "Gear Crafting"
+        "Fan Revival"
       ],
       "releaseYear": 2017,
       "features": [
@@ -6974,7 +6898,6 @@
       "tags": [
         "Military",
         "Tactical",
-        "Milsim",
         "Large Scale",
         "Squad-Based"
       ],
@@ -7382,7 +7305,6 @@
         "Action"
       ],
       "tags": [
-        "Twin Stick",
         "Couch Co-Op",
         "Pixel Art",
         "Roguelike"
@@ -8130,10 +8052,8 @@
       "releaseYear": 2014,
       "tagline": "The roguelike that respects your time and ruins your evening.",
       "tags": [
-        "Permadeath",
         "Turn-Based",
-        "Pixel Art",
-        "Runs"
+        "Pixel Art"
       ],
       "title": "Shattered Pixel Dungeon",
       "website": "https://shatteredpixel.com",
@@ -8162,7 +8082,6 @@
         "Arcade"
       ],
       "tags": [
-        "Top-Down Shooter",
         "Run and Gun",
         "2D",
         "Pixel Art",
@@ -8322,7 +8241,7 @@
       ],
       "tags": [
         "Voxel",
-        "Twin-stick shooter"
+        "Twin-Stick Shooter"
       ],
       "releaseYear": 2019,
       "features": [
@@ -8432,9 +8351,7 @@
         "Racing",
         "Arcade"
       ],
-      "tags": [
-        "Kart"
-      ],
+      "tags": [],
       "releaseYear": 2018,
       "features": [
         "Singleplayer",
@@ -8516,7 +8433,6 @@
         "Sports",
         "Physics",
         "Casual",
-        "Cartoony",
         "Character Customization",
         "PvP",
         "Indie"
@@ -8795,10 +8711,8 @@
       ],
       "tags": [
         "Star Wars",
-        "Flight Sim",
         "Fan Game",
-        "VR",
-        "Mission Editor"
+        "VR"
       ],
       "releaseYear": 2026,
       "features": [
@@ -8965,7 +8879,7 @@
       "tags": [
         "Star Wars",
         "Lightsabers",
-        "Third Person",
+        "Third-Person",
         "Classic"
       ],
       "releaseYear": 2003,
@@ -9316,13 +9230,9 @@
         "MMO"
       ],
       "tags": [
-        "Steampunk",
-        "Vehicle Combat",
         "PvP",
         "Online",
-        "Customization",
-        "Factions",
-        "Retro-futuristic"
+        "Factions"
       ],
       "releaseYear": 2011,
       "features": [
@@ -9436,7 +9346,6 @@
         "Sports"
       ],
       "tags": [
-        "Physics Based",
         "Competitive"
       ],
       "releaseYear": 2026,
@@ -9654,7 +9563,6 @@
       "tags": [
         "2D",
         "Family Friendly",
-        "Level Editor",
         "Classic"
       ],
       "title": "SuperTux",
@@ -9693,7 +9601,6 @@
       "releaseYear": 2007,
       "tagline": "Kart racing chaos for the whole couch.",
       "tags": [
-        "Kart Racing",
         "Split-Screen",
         "Family Friendly",
         "Party"
@@ -10520,7 +10427,6 @@
         "Roguelike"
       ],
       "tags": [
-        "Sailing",
         "Pixel Art",
         "Browser",
         "Roguelite",
@@ -10726,13 +10632,10 @@
       "tags": [
         "Racing",
         "Rally",
-        "Driving",
-        "Off-Road",
         "Arcade",
         "Open Source",
         "Physics",
-        "Retro",
-        "Time Attack"
+        "Retro"
       ],
       "releaseYear": 2004,
       "features": [
@@ -10925,8 +10828,7 @@
       "tags": [
         "Arena Shooter",
         "Classic",
-        "Bots",
-        "Unreal Engine"
+        "Bots"
       ],
       "releaseYear": 1999,
       "features": [
@@ -11019,7 +10921,6 @@
       "releaseYear": 2012,
       "tagline": "Build the base, join the swarm, and fight the war from both sides.",
       "tags": [
-        "Asymmetric",
         "Team-Based",
         "Base Building",
         "Sci-Fi"
@@ -11130,9 +11031,7 @@
       "tags": [
         "Pinball",
         "Open Source",
-        "Vector Graphics",
         "Mobile",
-        "No Ads",
         "Physics"
       ],
       "releaseYear": 2010,
@@ -11212,8 +11111,7 @@
       ],
       "tags": [
         "Fantasy",
-        "Cross-Platform",
-        "Casual MMO"
+        "Cross-Platform"
       ],
       "releaseYear": 2014,
       "features": [
@@ -11290,11 +11188,8 @@
       "tags": [
         "Pinball",
         "Physics",
-        "Table Editor",
         "Open Source",
-        "VR",
-        "Cabinet",
-        "Community Tables"
+        "VR"
       ],
       "releaseYear": 2015,
       "features": [
@@ -11377,7 +11272,6 @@
       "tags": [
         "Free to Play",
         "Co-op",
-        "Looter Shooter",
         "Sci-Fi"
       ],
       "releaseYear": 2013,
@@ -11415,7 +11309,6 @@
       ],
       "tags": [
         "Sci-Fi",
-        "Third-Person Shooter",
         "Cross-Platform",
         "Open World"
       ],
@@ -11466,7 +11359,6 @@
       "releaseYear": 1999,
       "tagline": "Design your own tanks. Then design better ones.",
       "tags": [
-        "Unit Design",
         "Campaign",
         "Post-Apocalyptic",
         "Classic"
@@ -11537,7 +11429,6 @@
       ],
       "tags": [
         "Open World",
-        "Martial Arts",
         "Fantasy"
       ],
       "releaseYear": 2025,
@@ -11614,7 +11505,7 @@
         "Strategy"
       ],
       "tags": [
-        "Team Based",
+        "Team-Based",
         "Competitive"
       ],
       "releaseYear": 2021,
@@ -11658,7 +11549,6 @@
         "Retro",
         "Classic",
         "Story Rich",
-        "Branching Campaign",
         "Sci-Fi"
       ],
       "releaseYear": 1990,
@@ -11696,7 +11586,6 @@
       ],
       "tags": [
         "Anime",
-        "Visual Novel",
         "Total Conversion",
         "Story Rich"
       ],
@@ -11776,7 +11665,6 @@
       ],
       "tags": [
         "Class-Based",
-        "Objective",
         "Classic",
         "World War II",
         "Open Source"
@@ -11819,7 +11707,6 @@
         "Pirate"
       ],
       "tags": [
-        "Naval Combat",
         "Pirates",
         "PvP"
       ],
@@ -11857,10 +11744,8 @@
       ],
       "tags": [
         "Sci-Fi",
-        "War",
         "Story Rich",
-        "Total Conversion",
-        "Cinematic"
+        "Total Conversion"
       ],
       "releaseYear": 2012,
       "features": [
@@ -11984,9 +11869,7 @@
       "tagline": "The fastest arena shooter on the planet. Completely free.",
       "tags": [
         "Arena Shooter",
-        "Competitive",
-        "Movement",
-        "Duels"
+        "Competitive"
       ],
       "title": "Xonotic",
       "website": "https://xonotic.org",
@@ -12095,7 +11978,6 @@
         "Soccer",
         "Retro",
         "Pixel Art",
-        "Top-Down",
         "2D",
         "Open Source",
         "Controller Support",
@@ -12188,7 +12070,6 @@
       "tagline": "Physics-driven RTS where terrain is a weapon.",
       "tags": [
         "Physics",
-        "Terraforming",
         "Co-op",
         "Competitive"
       ],
@@ -12280,7 +12161,6 @@
       ],
       "tags": [
         "RTS",
-        "Half-Life",
         "Free"
       ],
       "bestFor": [
@@ -12322,14 +12202,7 @@
         "Mod Support"
       ],
       "tags": [
-        "amongus",
-        "amongusmod",
-        "miraapi",
-        "mods",
-        "toumira",
-        "townofus",
-        "townofusmira",
-        "townofusr"
+        "Mods"
       ],
       "bestFor": [
         "Among Us where nearly everyone has a secret job",
@@ -12669,8 +12542,7 @@
       "installMethod": "playbound_installer",
       "features": [],
       "tags": [
-        "citybuilder",
-        "clone",
+        "City Builder",
         "game"
       ],
       "releaseYear": null,
@@ -12707,8 +12579,7 @@
       "installMethod": "playbound_installer",
       "features": [],
       "tags": [
-        "Community",
-        "OpenLoco"
+        "Community"
       ],
       "bestFor": [
         "Locomotion as it was, with a smoother ride",
@@ -12820,8 +12691,7 @@
       "tags": [
         "FPS",
         "Tactical",
-        "Esports",
-        "Source 2"
+        "Esports"
       ],
       "bestFor": [
         "the standard game, with the current maps, ranks and everyone else",
@@ -13034,7 +12904,6 @@
         "Custom Maps"
       ],
       "tags": [
-        "Source Port",
         "Open Source",
         "Six Degrees of Freedom"
       ],
@@ -13154,7 +13023,6 @@
       ],
       "tags": [
         "Overhaul",
-        "Hack and Slash",
         "Loot",
         "Classic"
       ],
@@ -13196,13 +13064,9 @@
         "Co-op"
       ],
       "tags": [
-        "debian",
-        "devilution",
-        "diablo",
         "game",
-        "hacktober",
         "hacktoberfest",
-        "homebrew"
+        "Homebrew"
       ],
       "releaseYear": null,
       "longDescription": "DevilutionX gives Diablo a more comfortable home without putting central heating in the dungeon. The darkness, deliberate pace and nervous trips back to Tristram remain; the operating-system obstacles and many small irritations get a thorough renovation. Maintained by the diasurgical community, this source port builds on the Devilution reconstruction of the original game and supports both Diablo and Hellfire. It is a new engine implementation for those games, not a replacement campaign or a modern Diablo sequel wearing old artwork. The attraction is how much of the original atmosphere survives when playing it becomes easier.\n\nThe distinction starts with what you own. DevilutionX is available without charge, but the full adventure still needs Diablo's data, principally DIABDAT.MPQ from a legitimate copy. Hellfire needs its own additional archives. A compatible shareware archive can provide the limited shareware portion, not the complete game. Buying Diablo with Hellfire through GOG is one route to the necessary content. Once the files are present, the port can run them on modern systems including Windows, macOS and Linux. It does not make Blizzard's commercial artwork, music or campaign free simply because the replacement program is freely available.\n\nThere are three creative layers here. Blizzard North made Diablo, released at the end of 1996. Synergistic Software developed the 1997 Hellfire expansion under Sierra, adding a separate adventure involving Na-Krul alongside the original descent. DevilutionX's contributors maintain the modern port. Hellfire brings the Monk, additional dungeons, enemies and equipment, so choosing it changes the content available rather than merely applying technical fixes. That history matters when the games share one launcher: a feature of the expansion and a convenience added by the port are different things, even when both make a return visit appealing.\n\nThe display improvements are unusually considerate of the source material. Custom resolutions and aspect ratios let Diablo fit a current screen, while internal rendering resolution and output scaling can be configured separately. Showing more of the dungeon is not the same as enlarging the original image. Widescreen can be disabled, and scaling choices let you decide how sharp or softened the pixels should appear. There is no requirement to turn the art into something it never was. The stonework, silhouettes and pools of coloured light are still doing much of the atmospheric work.\n\nControls receive the same practical attention. DevilutionX supports gamepads as well as keyboard and mouse, with configurable bindings and controller-aware menus. Quick casting and holding an input to repeat actions can reduce the strain of an adventure built around a great deal of clicking. More recent releases improve stash navigation and recognise controller layouts. These are changes to the way you reach Diablo's actions, rather than a new combat design. A warrior still has to live with the consequences of standing in the wrong place, even if entering that place required fewer awkward inputs.\n\nGillian's stash is one of the additions that most clearly changes life in town. Instead of treating Tristram's ground as an increasingly eccentric storage system, you can keep equipment and gold in dedicated storage. Shops can draw gold from it, and inventory shortcuts make moving items less laborious. That leaves more attention for the interesting question: whether the thing you found deserves a place in your build. Diablo's inventory remains a space you manage, but the port recognises that packing and unpacking your possessions need not be the most demanding encounter of the evening.\n\nOther conveniences are deliberately optional. Automatic gold pickup, automatic belt refilling and jogging in town can reduce repetitive work, while enemy health and experience bars make information more explicit. The original presentation had a particular amount of uncertainty; adding a health bar changes how clearly you can judge a fight. It is useful that DevilutionX lets those preferences remain preferences. You can keep a comparatively restrained interface or expose more feedback without choosing an entirely different game. The same principle makes it welcoming to both returning players and newcomers who have different tolerances for old habits.\n\nThere are also options that reach beyond convenience. Single-player difficulty selection gives established characters a route into tougher opposition, and quest-randomisation settings can make all quests available within a game instead of selecting a subset. Optional protection against character-damaging shrines changes another famously unforgiving detail. These switches are worth recognising as design choices, because they alter the relationship between surprise and control. Diablo's mysteries can be part of its charm; losing progress to an opaque shrine effect can be a rather less charming way to spend a night. The port lets you decide how much of that bargain to keep.\n\nMultiplayer uses DevilutionX's own supported networking rather than Blizzard's Battle.net. Its menus offer ZeroTier, direct client-server TCP and an offline mode for multiplayer characters. ZeroTier is integrated on supported platforms, so it does not require a separate companion application just to establish the game's network. Direct TCP provides another route, particularly for local networks. Offline multiplayer mode is useful for continuing a multiplayer hero alone, but it does not merge the separate single-player and multiplayer character categories. That is an important distinction for anyone planning to alternate solo evenings with a regular group.\n\nThe cooperative details are more than a connection menu. Shared exploration appears on the automap, and the port offers an option to disable friendly fire from arrows and spells. Released updates also allow enabling all quests in multiplayer, extending what a group can experience together. These changes make company easier to coordinate without needing a new campaign built expressly around it. The same narrow corridors and dangerous rooms acquire another layer when allies are moving through them. A bowshot or spell has a social consequence now, especially if your group keeps friendly fire enabled.\n\nPlayBound brings a few upgrades of its own. The PlayBound launcher installs DevilutionX in one click. After every session the launcher backs up your saves on Windows; sign in with a free PlayBound account and they follow you to a reinstall or another PC.\n\nDevilutionX is a strong choice when you want the old Diablo experience with room to adjust its roughness. Its fixes and options do not remove the game's measured pace, modest world size or appetite for repeated dungeon expeditions. Hellfire adds variety, but it is not a seamless preview of later Blizzard expansions. What remains special is the concentration: one troubled town, an increasingly hostile descent and equipment that can make the next trip feel possible. The port gets you back to that rhythm while giving your hands, screen and inventory a considerably better deal.",
@@ -13238,8 +13102,7 @@
       "installMethod": "playbound_installer",
       "features": [],
       "tags": [
-        "Community",
-        "Gallean"
+        "Community"
       ],
       "releaseYear": null,
       "longDescription": "Gallean brings Disciples II's brooding little armies into a new engine without asking them to become a different strategy game. The appeal is still an expedition across a hostile fantasy map, followed by a battle in which every surviving member of your party matters. What changes is how clearly and comfortably you can inhabit that expedition: rebuilt screens, enlarged artwork, reactive lighting and native desktop versions. Nevendaar has had work done. Its disposition has not improved.\n\nThis is an independent open-source remake from the Gallean project, based on Strategy First's Disciples II. It should not be confused with Gallean's Return, the original commercial compilation whose name appears among the content it supports. The remake covers campaigns and scenarios from both Gallean's Return and Rise of the Elves. It aims to reproduce the established rules while replacing the technology and presentation around them, rather than writing an unofficial sequel or converting the battles into a different genre.\n\nThose campaigns carry the distinctive atmosphere of the Sacred Lands: faith, prophecy and rival peoples whose gods have plenty of unfinished business. The Empire, Mountain Clans, Legions of the Damned and Undead Hordes approach the conflict from different directions, with the Elven Alliance broadening the later game's perspective. The setting can be beautiful, but it is rarely comforting. Even a victory tends to feel like a temporary improvement in a world with a considerable backlog of disasters.\n\nDisciples' armies make that struggle personal. A party is a compact formation rather than a collection of enormous creature stacks. The relationship between its front line and its more vulnerable specialists matters immediately, and a missing member is difficult to ignore. Battles ask who should act, which enemy must be stopped first and whether preserving someone now is worth postponing damage. A single missed attack can make an apparently settled encounter uncomfortable again. The small cast gives every mistake a face.\n\nProgression links those battlefield survivors to decisions back in the capital. Experience alone does not supply the whole upgrade path: the appropriate buildings must exist for units to develop into their next forms. An Apprentice's future as a Mage therefore begins with a construction decision as well as successful fighting. This gives the strategic layer a satisfying influence on the party's identity. You are cultivating a force, and the next improvement can change what that force is good at rather than merely making its portrait more impressive.\n\nControl of the map is similarly tangible. Territory changes to match its controlling race, and ownership beneath gold and mana resources determines access to them. Cities and rod-planting leaders help extend that influence. The result is a landscape that visibly records the struggle for income and magical strength. A quiet patch of ground can matter as much as an imposing enemy, because the resources beneath it help decide what you can recruit, build and cast over the turns ahead.\n\nGallean's visual changes are particularly effective for a game that spends so much time studying a handful of combatants. The project restores unit animations at a larger scale and combines painted battlefields with lighting that responds to fire, lava and spell effects. These are still recognizably Disciples figures and compositions, rather than a replacement cast of fully modeled heroes. An attack can illuminate the surrounding scene, giving the old theatrical battlefield a more convincing sense of physical presence.\n\nThe original music, ambient sound and narrated briefings remain central to that presentation. They keep the new artwork connected to the game's mournful personality. Just as useful is the interface reconstruction: capital construction, spell research, inventories and unit information have been reconsidered for modern screens. The point is not simply to make an old picture fill more pixels. It is to make the details you need readable while leaving space for the artwork that makes this particular fantasy world worth returning to.\n\nRecent released improvements reinforce that everyday usability. Multi-turn routes let a leader plan a longer journey, and an alternative pathing mode can avoid battles rather than blindly choose the shortest dangerous route. Inventory filters and quick equipment actions reduce the small interruptions around managing a developed hero. These changes matter because a campaign involves many ordinary decisions between its dramatic confrontations. Fewer awkward clicks leave more attention for the question of whether that next fight is actually a good idea.\n\nThe computer opposition has also been rebuilt. It works with fog of war, can retreat from unfavorable situations and looks for vulnerable units, although it can still make poor decisions. That combination is more interesting than a blanket promise of perfect intelligence. A human player can exploit a mistake, but should not assume the opponent will politely feed every army into the same trap. Gallean remains an actively developed remake, with rules discrepancies and tactical behavior continuing to receive fixes.\n\nThere is substantial room beyond the supplied campaigns. Released support for original .sg scenarios and .csg campaigns opens community-made adventures, while leader import and export let an established character enter suitable standalone scenarios. Content depending on unsupported mod objects is a separate matter, rather than something every imported file magically brings with it. For shared play, hotseat is available on one computer. It suits the game's deliberate rhythm well: one person's careful expansion becomes the next person's unpleasant discovery.\n\nWith PlayBound Connect, one player hosts Gallean on their own PC and the rest of the party joins over the internet. Connect puts the whole party on one private network, so the game's LAN mode works over the internet with no port forwarding.\n\nThe available native builds cover Windows, Linux and macOS. The engine needs an asset pack; the project's packer can create one from an owned copy of the original game. Its planned mobile-focused version belongs to the roadmap, and remote multiplayer should not be assumed from the existence of hotseat. For now, Gallean's strongest proposition is already concrete: the familiar campaigns, small-party battles and severe fantasy atmosphere presented through a much more adaptable desktop engine. It is a welcome return for players who remember caring desperately about the survival of one apprentice.",
@@ -13284,8 +13147,7 @@
       "tags": [
         "MOBA",
         "Esports",
-        "Strategy",
-        "Vulkan"
+        "Strategy"
       ],
       "bestFor": [
         "the main game: ten players, one map and no two matches alike",
@@ -13328,8 +13190,6 @@
       ],
       "tags": [
         "Workshop",
-        "Custom Games",
-        "Auto Chess",
         "Arcade"
       ],
       "bestFor": [
@@ -13376,8 +13236,7 @@
         "Private Server",
         "MMORPG",
         "Fan Revival",
-        "Dragon's Dogma",
-        "Single-Player Feel"
+        "Dragon's Dogma"
       ],
       "releaseYear": 2015,
       "longDescription": "Dogma Rising asks a rather sensible question: what if returning to Dragon's Dogma Online felt like an adventure instead of catching up on several years of homework? This community server reshapes Capcom's retired action MMO around a smoother journey through its world, with adjusted progression and rewards. The appeal is still wonderfully physical: a party of adventurers confronting something considerably larger than themselves. Rising's contribution is to make the road between those encounters less of a second occupation.\n\nThis is a particular fan-run service, not an official revival or an expansion for Dragon's Dogma 2. Capcom created Dragon's Dogma Online; the original Japanese service ended in December 2019. Producer Minae Matsukawa and director Kento Kinoshita's farewell interview described a project whose roots lay in multiplayer action before it grew into a continuously operated online world. That history helps explain its unusual identity. Cooperation belongs inside the action, rather than existing only as a lobby attached to a mostly solitary adventure. Dogma Rising's operators now supply their own server and balance decisions, independently of Capcom.\n\nThe starting fiction remains appealingly grand. You are an Arisen serving the White Dragon, arriving in Lestania and finding your feet around the White Dragon Temple. Fabio provides an early guiding hand, while figures such as Leo and Iris draw you into the larger story. Main quests do more than send you toward another reward box: they introduce the places and systems that make the world usable. Rising's gentler leveling philosophy suits that structure. Following events and exploring can feel like a coherent journey, rather than a story interrupted whenever your level falls behind the next admission requirement.\n\nThe operators emphasize a revised experience curve, with an experience ring arriving through early main quests. Different enemies carry different experience value, so a goblin and an orc are not interchangeable units on a grinding spreadsheet. The important distinction is pace, not invulnerability. A quicker path through levels does not turn a large enemy into a decorative landmark. Rising aims to retain a demanding Bitterblack Maze endgame, giving the adventure somewhere to push back after the welcoming climb. That is a more attractive bargain than simply accelerating everyone toward a finish line with nothing left on the other side.\n\nBlood Orbs provide another reason that exploration matters. These are a separate progression resource, not another name for Bitterblack Maze rewards. In DDON's underlying systems, offering them to the White Dragon develops fundamental capabilities, including statistics and practical capacity improvements. Growing stronger therefore involves more than replacing a sword whenever its number looks embarrassing. Rising makes steady Blood Orb progression part of wandering through the world. The result is a useful connection between curiosity and character development: an excursion can contribute to your Arisen's foundations as well as their immediate equipment.\n\nPawns remain central to the personality of that journey. DDON lets you create these companions, shaping their appearance and voice, and bring them into your adventuring party. Their significance extends beyond being extra weapons with dialogue attached. Crafting also involves pawns, whose crafting development affects production and enhancement efficiency. That gives the people accompanying you a place in preparing for the next expedition as well as surviving it. The party becomes an ongoing project, with combat and equipment preparation feeding into one another. For anyone drawn to Dragon's Dogma's mixture of companionship and monster trouble, this is a substantial part of the attraction.\n\nRising's equipment economy adds random gear and loot to chests and rebalances crafting recipes. Elite enemies supply additional threats, while toggleable autoloot and player trading smooth the collection side of adventuring. These changes point in the same direction: give a detour something tangible to offer. A treasure chest should be an invitation to investigate, not merely a piece of scenery between prescribed stops. The server also gives players who maximize one vocation a 50 percent experience catch-up benefit, encouraging another career without demanding that every experiment begin with the same long climb.\n\nThere are deliberately frivolous goals too, which any serious fantasy adventurer needs. Kinoza Hotsprings has a cosmetics shop, and Ophelia's Adventure-Pass shop accepts Rift Crystals. A level-82-and-up PostGame channel offers materials for cosmetics. Those pursuits give continued play a different flavor from endlessly replacing mandatory equipment: sometimes the objective is simply to look excellent while causing trouble. Rising also advertises a Hardcore mode with roguelike elements, a separate attraction for players whose idea of relaxation involves making the consequences sharper.\n\nOne genuinely useful companion to the server is its interactive map, which separates Normal and Endgame views. It covers enemy spawns, gathering nodes, shops and exchanges, making it easier to connect a wanted material with a place worth visiting. It is not a comprehensive catalogue of quest rewards or scripted chest contents. That scope matters because Rising changes the economy: a guide written for another server can lead you toward the wrong assumptions even when the landscape looks familiar. Here, the map helps turn collecting into a planned excursion instead of an argument with an outdated shopping list.\n\nJoining requires the DDON client, Dogma Rising's launcher and an account registered through that launcher. The operators provide a compressed client download of roughly 15 GB and an English translation option. This is an online private server even when you adventure with pawns; it is not an offline conversion. Its continuing restoration also has boundaries. As of December 4, 2026, Season 3.2 and its Battle for the Royal Capital are still scheduled for mid-December, with later story chapters planned for 2027. Pawn Expeditions and additional clan activities are likewise upcoming rather than part of the present package. Dogma Rising is best approached as a living community interpretation: a more inviting route into DDON's distinctive world, with the satisfaction of building a capable party and the excellent possibility of that party encountering something much bigger than its confidence.",
@@ -13423,8 +13282,7 @@
         "Private Server",
         "MMORPG",
         "Fan Revival",
-        "Dragon's Dogma",
-        "Modernized"
+        "Dragon's Dogma"
       ],
       "releaseYear": 2015,
       "longDescription": "LegacyDDON brings Dragon's Dogma Online back with an unusually strong opinion about what it should become. Capcom's original game supplies the huge monsters, climbing combat, pawns, and eleven vocations; this community-run server changes the machinery around them. Training is less restrictive, equipment growth is more deliberate, and Warrior has been handed a tank's job description. It is free to play, but its most interesting selling point is creative rather than financial: this is a living reinterpretation of an MMO whose official service ended in 2019, with restoration and redesign happening side by side.\n\nThat distinction matters when choosing a server. Legacy's team explicitly pursues class balance, smoother progression, and new activities alongside recovered content. It isn't trying to preserve every old inconvenience as a sacred artifact. Secondary vocations receive accelerated progression, and experience bonuses account for such things as enemy type and party composition. Switching your attention to another role therefore fits the server's larger philosophy: the designers want you experimenting with the combat, rather than treating a second vocation as a punishment for being curious about the first.\n\nThe most striking example is Warrior. The Fury Unleashed update recasts the vocation as a tank built around knockouts and Chance Attack damage, with a healer exposing weak points for it to exploit. Bracing an attack generates threat around you. Elemental Bladestones let the Warrior enchant a weapon, while a successful Clarity parry can share its element with the party. Lower overall damage is part of that bargain. The big sword is still there; its owner now has responsibilities beyond trying to finish the monster before anyone notices how much trouble everyone is in.\n\nHunter gains Gilded and Stone arrows for additional control, while High Scepter's support magic and gauge generation have been constrained. These changes are useful clues to Legacy's character. A vocation's value is supposed to include what it enables for the group, not simply how quickly it erases a target alone. Players arriving with habits from another server will need to adjust. That friction is worthwhile if you enjoy learning a particular community's version of the game, but less attractive if your aim is to reproduce a remembered retail build exactly.\n\nProgression has some quieter, equally consequential changes. Introductory Job Training no longer demands that you reach the relevant master through the main story first. Training kills can count across monster families: an Armored Cyclops also contributes toward Cyclops requirements. Job Emblem improvements use fixed costs instead of failed affix rolls, and endgame jewelry has been normalized across vocations. Those decisions make advancement easier to plan. You can still have a long list of things to earn, but the list is less likely to waste an evening on a technicality about which sort of enormous one-eyed problem you defeated.\n\nLegacy's Arena gives that advancement a structured combat outlet from level twenty. Hancock, in the southwest of the White Dragon Temple, handles its custom Extreme Missions and exchanges. Success earns weapons with distinctive appearances and bonuses such as elemental boosts or advantages against particular enemies. Lower-tier coins can be traded upward, keeping earlier effort useful as you progress. It is a different proposition from simply waiting until the endgame for the interesting fights: the server places a custom challenge track alongside the climb, with rewards intended to compete strongly with ordinary crafted equipment.\n\nOther activities send you back out into the world. Treasure Expeditions hide quests around Lestania, while Doors of Dragonforce put special encounters inside high-level dungeons and reward jewelry fragments alongside regional materials. Incursions turn world bosses into demanding communal targets. Bitterblack Isle offers another rhythm again, with escalating floors and equipment you can send back to your Lestanian character. These activities give progression several destinations. A night spent looking for a hidden objective has a different shape from one spent attempting a difficult boss, even when both feed the same character's growing collection of gear.\n\nThe landscape itself has been retuned to support that variety. Elite monsters scale with your level and area, and dungeon chests can supply equipment suited to your vocation and level. Regional inns take on additional work, including crafting, restoring revival charges, and exchanging local materials. That last change sounds modest until you consider how often an MMO turns an adventure into a return trip to the proper counter. Legacy is interested in keeping the journey moving. Expanded quests and more useful dungeon rewards give wandering a better relationship with character growth.\n\nSeason 3.1, released in November 2026, extends that approach into Feryana Wilderness, a war-scarred swamp full of undead. Its additions include custom world quests, the restored Evil Eye mission The Inviting Eye, and the Jifule Fortress time trial. Epitaph Road connects the Royal Family's spirits to new vocation skills. This is specific, released territory to explore, rather than a promise that the entire historical MMO has already been rebuilt. The attraction is watching a substantial world return in playable sections while its stewards reshape the reasons to spend time there.\n\nClan activity adds another layer. Pawn Expeditions let a clan send partner pawns to unlocked regions for materials and possible discoveries. Clan Dungeons tie Finnegan's lost equipment to lorebooks and timed rooms whose completion speed changes the route and rewards. These systems give a clan projects beyond assembling a boss party. Meanwhile, autoloot, expanded inventory management, direct player trading, rotating bonuses, and playtime rewards reduce some of the smaller interruptions between activities. The server still has an MMO's accumulation of currencies and goals, but it gives them practical places to go.\n\nLegacyDDON installs from the PlayBound launcher in one click.\n\nLegacyDDON remains an unofficial fan project built around Capcom's game, with its own account, launcher, community, and evolving rules. It suits players who want the peculiar physicality of Dragon's Dogma combat inside a server willing to revise the surrounding systems. Restoration is the starting point, not the limit of its ambition. Come for the chance to clamber onto something far larger than yourself; stay if a tanking Warrior, purposeful alternate vocations, and an expanding menu of custom fights sound like good reasons to make Lestania home again.",
@@ -13469,10 +13327,8 @@
         "Story Campaign"
       ],
       "tags": [
-        "dune",
-        "dune-2000",
-        "remake",
-        "westwood",
+        "Dune",
+        "Remake",
         "Base Building",
         "Open Source"
       ],
@@ -13668,8 +13524,7 @@
       "tags": [
         "Strategy",
         "Management",
-        "Remaster",
-        "KeeperFX"
+        "Remaster"
       ],
       "bestFor": [
         "cleverer rival keepers and hundreds of new maps",
@@ -13750,7 +13605,6 @@
       "tags": [
         "Official",
         "MMORPG",
-        "F2P",
         "EQ"
       ],
       "type": "official",
@@ -13923,8 +13777,7 @@
       "tags": [
         "Total Conversion",
         "Post-Apocalyptic",
-        "Open World",
-        "British"
+        "Open World"
       ],
       "releaseYear": 2024,
       "longDescription": "Fallout: London is the most ambitious fan project ever built on Fallout 4, and arguably on any Bethesda game. Team FOLON, a volunteer group that includes many Londoners and expats, spent years replacing the Commonwealth with a bombed-out London and filling it with a new story. It launched on GOG in July 2024 as a free release and has been patched and expanded since, including the Rabbit and Pork update.\n\nThis is not a quest mod or a new area. Everything changes. The map is a recreated London, from riverside docks to ruined boroughs, built in a mixture of post-war grime and alternate-history pomp. The factions are new too, each with its own idea of who should run what is left of the city, and they fight over a London that never really got over the war. Weapons are new, with bolt-action rifles, homemade guns and cricket bats instead of laser rifles. Companions, dialogue, quests and radio stations are new and voiced.\n\nThe tone is the big surprise. Fallout: London is funnier and more British than anything in the base game: dry, sardonic, a bit grim and full of references that land harder if you grew up with them. It also takes away some of the comforts of Fallout 4, with a tougher early game, scarcer resources.\n\nOn GOG it is unusually easy to install for a total conversion. The One-click Edition installs straight on top of the GOG Fallout 4: Game of the Year Edition, with no manual downgrading or mod manager setup, and you launch it as its own game.\n\nThe honest catches: Fallout: London needs Fallout 4 with all of its DLCs, which is why the Game of the Year Edition is the right copy. The Steam version of Fallout 4 received a next-generation update in 2024 that is not compatible without downgrading, so the GOG route is the smoothest. The mod is large, wants a fast SSD and 16 GB of RAM for comfort, and still has rough edges such as performance dips in dense areas and occasional quest bugs, though patches have fixed a lot.\n\nFor PlayBound, Fallout: London is exactly the kind of edition we want to surface: a free project that is the size of a commercial game, built by a community, and installable with a single click on a GOG copy of the base game. If you own Fallout 4 GOTY on GOG, it is a whole new Fallout for free.",
@@ -14098,8 +13951,6 @@
         "Vanilla Physics"
       ],
       "tags": [
-        "DSDA",
-        "Speedrunning",
         "Vanilla"
       ],
       "bestFor": [
@@ -14186,8 +14037,7 @@
       ],
       "tags": [
         "GZDoom",
-        "Freedoom",
-        "Humour"
+        "Freedoom"
       ],
       "bestFor": [
         "imps in tricorn hats and a Cyberdemon with a wooden leg",
@@ -14237,7 +14087,6 @@
         "Co-op",
         "PvP",
         "Retro FPS",
-        "Zandronum",
         "Boomer Shooter",
         "Controller Support"
       ],
@@ -14283,8 +14132,7 @@
       "tags": [
         "Browser",
         "Party",
-        "Casual",
-        "Trivia"
+        "Casual"
       ],
       "bestFor": [
         "one room your friends stay in while the games change around them",
@@ -14389,7 +14237,6 @@
       ],
       "tags": [
         "Open World",
-        "Action RPG",
         "Anime",
         "Co-op"
       ],
@@ -14709,8 +14556,7 @@
       "tags": [
         "Strategy",
         "Turn-Based",
-        "Fantasy",
-        "Expansion"
+        "Fantasy"
       ],
       "bestFor": [
         "pirates, inventors and people of the frozen north as three whole new towns",
@@ -14800,9 +14646,7 @@
         "Custom Maps"
       ],
       "tags": [
-        "Open Source",
-        "Engine Rewrite",
-        "Turn-Based Strategy"
+        "Open Source"
       ],
       "releaseYear": 2007,
       "longDescription": "VCMI is Heroes III with the engine room rebuilt and the doors opened to considerably more possibilities. It uses the artwork, sound and other data from your owned game, then runs the adventure through a new open-source engine maintained by volunteers. That matters both for where you can play and for what creators can add. The familiar temptation remains intact: take one more turn, capture one more mine, and discover that your modest evening has become a continental military operation.\n\nThe original game is New World Computing's Heroes of Might and Magic III, and VCMI is an independent community project rather than an official Ubisoft remaster. It also differs from the HD Mod, which improves the original executable. VCMI replaces the executable's underlying work, including the artificial intelligence and game mechanics. Its ambition is close compatibility with classic Heroes alongside greater flexibility, not a claim that every old mod or every obscure rule behaves identically.\n\nThe strategic appeal begins on the adventure map. Heroes collect resources, claim mines, visit useful locations and lead armies toward objectives, with limited daily movement making every detour a decision. Town construction turns income into creature dwellings, stronger defenses and magical opportunities. A rich corner of the map is only truly valuable if you can reach it, protect it and turn its resources into something useful before the opponent's next plan arrives.\n\nCombat then brings that larger campaign down to a hex battlefield. An army contains up to seven creature stacks, and the hero supports it with learned spells and developed abilities. Losses matter beyond the immediate victory because the survivors must fight again. That connection gives small tactical decisions an unusually long shadow. Saving a group of shooters in an apparently routine encounter can matter several days later when a much more serious visitor reaches your border.\n\nVCMI's interface improvements make those relationships easier to follow. A visible stack queue shows the order of upcoming actions, while movement highlighting helps you judge which spaces a creature can reach. Attacks affecting multiple hexes can identify the additional targets involved. These features are especially welcome in a game where a dragon's position or the timing of one stack's action can change the outcome. Clearer information does not remove the puzzle; it makes the puzzle less dependent on remembering what the interface forgot to tell you.\n\nThe adventure side receives similarly useful attention. The pathfinder can consider boats, underground gates and monoliths, and the quest log helps locate relevant objectives. Quick recruitment and army-management shortcuts reduce the labor of organizing troops between towns and heroes. Those are small improvements with a large cumulative effect over a long map. They help keep the interesting question in view: where should this army go next, rather than how many clicks are required to put it together?\n\nHigh resolutions, adjustable interface scaling and map zoom make the engine adaptable to modern screens. The classic artwork remains a major part of the appeal, so this is not necessarily a choice between an old-looking game and a completely new visual style. You can preserve its colorful miniature landscapes and ornate town screens while adjusting how much information fits comfortably around them. A wider view is useful, but readable text and sensible interface size matter just as much.\n\nThe launcher and mod repository are where VCMI becomes particularly distinctive. Community additions can supply towns, creatures, heroes, artifacts, spells, maps and presentation changes without being confined to the original engine's fixed assumptions. You can build a relatively restrained installation or a much more adventurous one. The attraction is choice, although combining additions is still a matter of compatibility rather than simply enabling everything with an attractive screenshot.\n\nGrove town, in its Trith edition, is a concrete example of that creative range. Its lineup includes Fauns, Night Druids, Basilisk Riders, Spider Queens and crystal-themed dragons, with its own town presentation and supporting content. The work is credited to the New Grove Team and Trith, with additional porting and fixes from other contributors. A new town gives a familiar strategic framework a fresh cast and a new progression to explore. It is an optional community creation, not a faction that was secretly missing from your original Complete purchase.\n\nHorn of the Abyss content also has a VCMI adaptation, but the distinction matters. Its assets originate with the HotA Crew, while the VCMI port has its own contributors and supported scope. It is not the same thing as installing the original-engine HotA package, and it should not be treated as a guarantee of complete feature parity. The same principle applies to In the Wake of Gods. VCMI's ecosystem can reinterpret those projects without making their original implementations interchangeable.\n\nFor multiplayer, VCMI offers its own global lobby alongside local ways to play. Configurable simultaneous turns can reduce waiting during early expansion, before players begin directly interfering with one another. That suits Heroes particularly well: several people can attend to their separate opening plans without watching every movement across someone else's unexplored countryside. Once interaction becomes relevant, the chosen settings govern how that phase ends. Everyone still needs compatible game and mod configurations.\n\nNative versions cover Windows, macOS, Linux and Android, with iOS available through the project's documented TestFlight or sideloading routes rather than an assumed ordinary App Store release. The engine is free, but it requires Heroes III Complete or suitable Shadow of Death data; the 2015 HD Edition alone is insufficient. Original maps and VCMI's own saves are separate compatibility questions, so importing game data should not be mistaken for a promise that an old original-engine save will resume.\n\nPlayBound handles the setup. The PlayBound launcher installs VCMI in one click, native Mac build included. Cloud saves come built in: the launcher backs up your progress after every session on Windows, and a free PlayBound account restores it after a reinstall or on a new PC. With PlayBound Connect, one player hosts VCMI on their own PC and the rest of the party joins over the internet. Connect puts the whole party on one private network, so the game's LAN mode works over the internet with no port forwarding.\n\nVCMI is most appealing when you want Heroes III to remain recognizable while becoming more adaptable. The volunteer engine still has differences and bugs, and mod selection can introduce its own complications. In return, it offers clearer tools, broader device support and a lively space for community invention. You can come for a more comfortable campaign and stay because someone has built a town full of Spider Queens. That is a very Heroes sort of escalation.",
@@ -14934,10 +14778,7 @@
       ],
       "tags": [
         "Co-op",
-        "Sandbox",
-        "Custom Characters",
-        "Verified Mods",
-        "PlayBound Edition"
+        "Sandbox"
       ],
       "bestFor": [
         "to share the screen-filling mess with friends",
@@ -14979,10 +14820,7 @@
       "tags": [
         "Co-op",
         "Mod",
-        "Multiplayer Mod",
-        "Open Source",
-        "RE_Kenshi",
-        "Experimental"
+        "Open Source"
       ],
       "releaseYear": 2026,
       "longDescription": "Kenshi has never had official multiplayer, which is why KenshiCoop got attention quickly. It is an unofficial, open-source plugin by nhoral, built on RE_Kenshi and KenshiLib, that lets two players share one Kenshi world. One player hosts their save; the other joins from the main menu and plays their own squad inside it, with the host's world streamed over automatically on connect.\n\nA surprising amount is kept in sync: squads, NPCs, combat, inventory and equipment, direct trades between the two squads, items dropped on the ground, base building and container contents, a single shared money pool and game speed. Saves are coordinated, so any save either player makes becomes one shared save on both machines. The mod ships two ready-made co-op starts, Multiplayer (Wanderer x2) and Multiplayer+ (Wanderer x2), which split two wanderers into separate squads so each player has a crew from the first minute; the plus version adds a shared 500,000 cats and a floor of 50 in every stat to skip the early grind.\n\nSetup happens in game. Press F2 to open the Co-op panel, swap Steam IDs with your friend by copy and paste, choose Host or Join and go online. The connection runs over Steam P2P, so there is no port forwarding, and a direct UDP mode exists for LAN or port-forwarded games.\n\nBe realistic about it. The author calls it a hobby project and a work in progress, and warns to expect rough edges, desyncs and crashes. Two players is the design target. It requires Kenshi 1.0.65 on Steam and RE_Kenshi 0.3.1 or newer from Nexus Mods, so the DRM-free GOG version that PlayBound points to for the base game is not supported. The last release, v0.51, came out on 10 August 2026 and there has been no new release since then, so check the GitHub page before you rely on it. It is not affiliated with Lo-Fi Games.\n\nIf you and a friend both own Kenshi on Steam and want to suffer together, it is the only way to do it.",
@@ -15024,9 +14862,7 @@
       ],
       "tags": [
         "Luanti",
-        "Asuna",
-        "RPG",
-        "Adventure"
+        "RPG"
       ],
       "bestFor": [
         "forests, deserts and odd places so pretty that you forget to build",
@@ -15066,9 +14902,7 @@
         "Primitive Tech"
       ],
       "tags": [
-        "Luanti",
-        "Exile",
-        "Wilderness Survival"
+        "Luanti"
       ],
       "bestFor": [
         "to be proud of a roof, a dry bed and a jar of water",
@@ -15109,7 +14943,6 @@
       ],
       "tags": [
         "Luanti",
-        "Mineclonia",
         "Survival",
         "Sandbox"
       ],
@@ -15152,9 +14985,7 @@
       ],
       "tags": [
         "Luanti",
-        "NodeCore",
-        "Puzzle",
-        "Unique"
+        "Puzzle"
       ],
       "bestFor": [
         "to learn how to make an axe by laying the parts on the ground",
@@ -15195,7 +15026,6 @@
       ],
       "tags": [
         "Luanti",
-        "Minetest",
         "Official",
         "Engine"
       ],
@@ -15239,8 +15069,6 @@
       ],
       "tags": [
         "Luanti",
-        "VoxeLibre",
-        "MineClone2",
         "Sandbox"
       ],
       "bestFor": [
@@ -15281,7 +15109,6 @@
       ],
       "tags": [
         "FPS",
-        "Prequel",
         "Retro"
       ],
       "bestFor": [
@@ -15323,7 +15150,6 @@
       ],
       "tags": [
         "FPS",
-        "Finale",
         "Sci-Fi"
       ],
       "bestFor": [
@@ -15532,8 +15358,7 @@
       "tags": [
         "WWII",
         "Open Source",
-        "Community",
-        "id Tech 3"
+        "Community"
       ],
       "bestFor": [
         "Omaha Beach, the sneaking and the train, just as you left them",
@@ -15746,7 +15571,6 @@
       "tags": [
         "RPG",
         "Open World",
-        "Total Overhaul",
         "Fantasy"
       ],
       "bestFor": [
@@ -15838,9 +15662,7 @@
       "tags": [
         "Co-op",
         "OpenMW",
-        "TES3MP",
-        "RPG",
-        "Dedicated Servers"
+        "RPG"
       ],
       "bestFor": [
         "to get lost in the ashlands with a friend who also refused to read the directions",
@@ -15978,7 +15800,6 @@
         "Auto Updates"
       ],
       "tags": [
-        "Jagex",
         "Official",
         "OSRS"
       ],
@@ -16023,7 +15844,6 @@
       ],
       "tags": [
         "OSRS",
-        "RuneLite",
         "Open Source",
         "HD"
       ],
@@ -16151,7 +15971,6 @@
       ],
       "tags": [
         "OpenRA",
-        "Command & Conquer",
         "RTS",
         "Community"
       ],
@@ -16344,8 +16163,6 @@
       ],
       "tags": [
         "OpenRA",
-        "Red Alert 2",
-        "RA2",
         "Community"
       ],
       "bestFor": [
@@ -16387,7 +16204,6 @@
       ],
       "tags": [
         "OpenRA",
-        "Tiberian Dawn",
         "Remaster",
         "HD"
       ],
@@ -16429,9 +16245,7 @@
         "Programmable Signals"
       ],
       "tags": [
-        "OpenTTD",
         "Fork",
-        "Patchpack",
         "Simulation"
       ],
       "bestFor": [
@@ -16475,8 +16289,7 @@
       "tags": [
         "Browser",
         "Puzzle",
-        "Pixel Art",
-        "Daily"
+        "Pixel Art"
       ],
       "bestFor": [
         "to guess the picture from nine squares and be right",
@@ -16609,10 +16422,7 @@
         "Joystick Support"
       ],
       "tags": [
-        "Linux",
-        "macOS",
-        "Space Sim",
-        "Open Source Engine"
+        "Space Sim"
       ],
       "longDescription": "A second-hand spaceship is a wonderful inheritance until someone starts shooting at it. Privateer Gemini Gold puts you in Grayson Burrows' seat, trying to turn an ageing scout into a living on the edge of the Confederation. Trading, bounty hunting and piracy all offer ways forward, none especially restful. This Linux and Macintosh edition brings that frontier career to the native builds of a fan remake of Origin Systems' 1993 Wing Commander: Privateer. It is an invitation to own a small piece of a dangerous universe, preferably without leaving most of it scattered across the next shipping lane.\n\nGemini Gold has a particular reason to exist. The project grew out of Privateer Remake as a more faithful interpretation of the original, initially called the Purist Version. Its developers wanted to recover Privateer's character rather than keep expanding the setting with unrelated fan additions. The result uses the Vega Strike engine for fully three-dimensional spaceflight while retaining the recognisable frontier and its civilian ambitions. You are not automatically the military's indispensable hero. Making enough money to improve your own circumstances is a perfectly respectable evening's work.\n\nJohn Cordell led Gemini Gold, with contributors including Daniel Horn and Claudio Freire on programming and support, and artists such as Howard Day and Chris Hale. The four principal player ships give that work a useful mechanical shape. The Tarsus is the modest starting scout; the Centurion favours fighting; the Galaxy suits carrying cargo; and the Orion exchanges agility for protection. Buying a new hull therefore changes the kind of livelihood that feels practical. The glamorous fighter and the useful freighter are competing answers to the same question: what do you actually want to do out here?\n\nCommerce supplies an answer with pleasingly tangible steps. Agricultural worlds, mining bases and refineries have different needs: grain, ore and plastics can form successive legs of a trading route. Illegal cargo invites a more dangerous reception from patrols. Ship upgrades add another spending decision, with weapons, shields and reactors competing for your credits. A profitable trip is consequently about more than arriving at the destination; it is money you can put back into the machine that made the trip possible. The route and the ship gradually become your own small business.\n\nThe sector is also open enough to let you postpone the bigger story. Gemini Gold includes the Privateer campaign and Righteous Fire, so the sandbox has authored adventures waiting inside it rather than an obligation to invent every objective yourself. A visit to the fixer in New Detroit's bar starts the first campaign. That is a lovely fit for the setting: the next important chapter begins as a conversation in a place where people want work done. You can follow that lead when curiosity wins, or keep earning your living before accepting a more consequential job.\n\nFreedom here does not mean an empty stage. The human Confederation and the Kilrathi provide a wider conflict, while your immediate opportunities remain mercenary, commercial or openly criminal. That contrast is the attraction. A war can dominate the background without making every flight a military assignment. Playing a merchant gives a different perspective on the same dangerous space as playing a hunter, and the option to become a pirate makes the frontier's lack of comfort rather less theoretical. Gemini Gold lets your occupation colour the adventure instead of choosing your uniform for you.\n\nIts faithfulness is visible in small, persistent things. The navigation computer, cargo displays, cockpit presentation and explosion effects were reworked toward Privateer's original look. The team also removed additions such as purchasable capital ships from the earlier Remake. That restraint matters: keeping the scale personal makes the next civilian ship an achievement instead of a stepping stone toward commanding an implausibly large fleet. Damage can cause ship systems to malfunction, too. Your craft is a vulnerable piece of equipment with consequences attached, not simply a camera with a health number.\n\nThe rebuilt base interiors are another substantial part of this edition's identity. Gemini Gold replaced low-resolution scenes with newly modelled interiors rendered at 800 by 600, while later work restored more of the original computer interfaces. Version 1.03 added animated interiors and speech support for Righteous Fire. These improvements serve the places where you arrange work and prepare for another launch, giving the pauses between flights their own presence. It remains an older-looking game, but one whose renovation pays attention to the mundane spaces that make a working pilot's life believable.\n\nFor Linux and Mac players, the practical distinction is the native distribution. The official 1.03 archive contains a Linux package and a Macintosh disk image alongside the Windows release, dated December 2009. Those are historical builds, not evidence of a newly maintained Apple Silicon release or guaranteed compatibility with current operating systems. The edition makes most sense for players comfortable running legacy software on a suitable system. Native described how these versions were built; it does not make the intervening years disappear. That limitation is worth knowing before planning your return to Gemini.\n\nThe project is freely downloadable as its own game package, rather than an upgrade that asks you to install a commercial Privateer copy first. It is also a single-player undertaking: the project's discussion of possible future multiplayer never makes co-op part of the released experience. The freedom is personal, including the freedom to spend more time making a living than advancing the plot. That suits a game whose central reward is gradually acquiring a ship and a place in the sector that feel earned.\n\nChoose Gemini Gold's native edition for that specific mixture of preservation and independence. Its attraction is not a vast catalogue of fan-made vessels or a promise of modern polish everywhere. It is the old Privateer proposition rebuilt with new models and genuine three-dimensional flight: one pilot, limited funds, a frontier full of opportunities, and a better ship somewhere beyond the next few jobs. There is something enduringly persuasive about a space adventure in which becoming slightly less broke can feel like a heroic victory.",
       "bestFor": [
@@ -16651,7 +16461,6 @@
       ],
       "tags": [
         "Community",
-        "OpenPrivateer",
         "Space Sim",
         "Open Source"
       ],
@@ -16743,8 +16552,7 @@
       ],
       "tags": [
         "Classic",
-        "Arena Shooter",
-        "Private Party"
+        "Arena Shooter"
       ],
       "releaseYear": null,
       "longDescription": "Quake II’s Original edition keeps the 1997 PC shooter on its own terms: chunky Strogg, industrial corridors, and a railgun that can make a long hallway feel very short indeed. Developed by id Software and originally published by Activision, this is the classic client retained alongside the newer Enhanced release on supported PC storefronts. It is a distinct choice, especially for returning to old saves or playing with the original game’s mod ecosystem. It is also still a commercial game. Access to its source code does not turn the campaign’s maps, models, and sounds into freely owned content.\n\nThe campaign begins with an invasion going badly. Humanity has taken the fight to Stroggos, home of a force that combines machinery with flesh, and your survival becomes a succession of destructive jobs behind enemy lines. Quake II organizes those jobs into units containing connected levels. The field computer records objectives, while progress can send you back through areas with a new purpose. You are not simply hunting the exit switch in every room. The pleasure comes from learning how the installation fits together, then making an increasingly expensive mess of it.\n\nThat structure gives exploration weight. A locked route, an overlooked passage, and a newly reachable section of a base belong to the same larger operation. The Original edition leaves you with its older navigation language rather than the Enhanced release’s directional compass. It can be less forgiving when you lose your bearings, but the geography becomes something you remember. Checking the field computer is part of understanding the mission, not an interruption imposed by a quest log full of unrelated errands.\n\nThe arsenal supplies most of the personality. The blaster gives you a fallback, shotguns reward getting close enough to use their spread, and the machinegun and chaingun turn ammunition into sustained pressure. The chaingun’s build-up makes it feel like machinery being brought to speed rather than a perfectly obedient stream of damage. Heavy weapons ask for room and timing. A rocket can punish an enemy near a surface, but firing explosives in a cramped space puts your own health into the calculation. The game keeps asking what sort of shot the room actually allows.\n\nThen there is the railgun. Its instant trace can pass through multiple enemies, making alignment matter as much as identifying a single target. In original deathmatch it deals less damage than in the campaign, an important reminder that the same weapon can serve different rules. It also leaves time between shots for an opponent to answer. A miss is not just a small deduction from an ammunition pool; it is a public announcement that you have briefly run out of convincing arguments. The BFG changes the conversation again, projecting a moving threat whose energy lashes nearby targets before its impact effect. Quake II’s biggest gun is more interesting than a large green rocket.\n\nThe Strogg make those choices less comfortable. Gunners combine sustained chain-gun fire with grenade attacks, so keeping a fixed distance does not solve every encounter. Medics can restore fallen monsters, turning an apparently completed piece of work into an active problem. That makes target priority tangible: the enemy causing the most immediate noise is not always the one doing the most long-term damage. These original behaviors give the campaign its own tactical texture. The later Enhanced edition changes and restores AI features, so it should not be treated as an identical fight with sharper textures.\n\nDeathmatch removes the mission briefing and leaves the weapons, movement, and map resources to do the talking. Health, armor, ammunition, and powerful pickups are things to contest in the arena. Quad Damage creates a temporary shift in the balance of a fight; armor can make the difference between an exchange you survive and a fresh spawn with a blaster. The result is a match with several overlapping goals. Chasing a wounded opponent may give up a useful pickup, while rushing a desirable weapon makes your route easier to predict. Even a small group can produce a surprisingly busy argument over who gets to stand where.\n\nThe original multiplayer foundation also matters beyond standard deathmatch. id’s released code includes its Capture the Flag game, giving that branch of Quake II a clear connection to the original developers. Team objectives change the value of a kill: clearing a route for a carrier or stopping an escape can matter more than simply winning the next isolated duel. Custom maps and modifications extend the classic game further, but each has its own installation and compatibility requirements. Choosing Original is a way into that established ecosystem, not a guarantee that every historical mod will work with every executable or server.\n\nEdition boundaries are worth getting right. GOG makes the original available as its own install through the owned library, while Steam offers an original launch option. Original saves do not transfer into Enhanced. The newer release adds its modern multiplayer conveniences and presentation alongside content such as Quake II 64 and MachineGames’ Call of the Machine; those additions should not be assumed to appear when launching this classic client. Likewise, original multiplayer should be organized around compatible original clients and the relevant mod rather than assuming the remaster’s crossplay lobbies are interchangeable.\n\nHere is what PlayBound adds. The PlayBound launcher installs Quake II (Original) in one click. After every session the launcher backs up your saves on Windows; sign in with a free PlayBound account and they follow you to a reinstall or another PC. PlayBound Connect can start a dedicated server for your group and launch everyone straight into it.\n\nThere is a reason to choose Enhanced for a first visit: its controller support, navigation assistance, modern display options, and revised presentation make the journey easier to approach. Original serves a different appetite. It preserves the older visual language and game behavior, the saves people already have, and the foundation on which years of community experiments were built. The angular machinery and blunt weapon feedback still suit a campaign about dismantling an industrial war machine one room at a time. Come for that specific version, and the appeal is clear: a compact set of tools, hostile spaces that reward learning, and remarkably little distance between a decision and its explosive consequences.",
@@ -16824,8 +16632,7 @@
       "tags": [
         "Racing",
         "Arcade",
-        "Community Content",
-        "Online Multiplayer"
+        "Community Content"
       ],
       "bestFor": [
         "toy cars, a crowd of racers and tracks you have never seen",
@@ -16870,7 +16677,6 @@
       "tags": [
         "Racing",
         "Arcade",
-        "RC Cars",
         "Classic"
       ],
       "bestFor": [
@@ -17145,8 +16951,7 @@
       "tags": [
         "Roguelike",
         "Fork",
-        "Open Source",
-        "Expanded"
+        "Open Source"
       ],
       "bestFor": [
         "to beat the last boss and keep on going down",
@@ -17186,8 +16991,7 @@
       "tags": [
         "Roguelike",
         "Fork",
-        "Open Source",
-        "Beginner Friendly"
+        "Open Source"
       ],
       "bestFor": [
         "heroes with all the fun turned up",
@@ -17226,16 +17030,6 @@
         "Mod Support"
       ],
       "tags": [
-        "godot",
-        "maxis",
-        "opensc2k",
-        "sc2",
-        "sc2000",
-        "sc2k",
-        "sc2x",
-        "simcity",
-        "simcity-2000",
-        "simcity2000",
         "Open Source"
       ],
       "releaseYear": 2026,
@@ -17354,7 +17148,6 @@
       ],
       "tags": [
         "Fork",
-        "Open Space",
         "RPG",
         "Exploration"
       ],
@@ -17656,7 +17449,6 @@
       ],
       "tags": [
         "Browser",
-        "New Engine",
         "WebAssembly",
         "Open Source",
         "Strategy",
@@ -17740,8 +17532,7 @@
       ],
       "tags": [
         "Star Wars",
-        "Total Conversion",
-        "Galactic Conquest"
+        "Total Conversion"
       ],
       "releaseYear": 2017,
       "longDescription": "Thrawn's Revenge starts where the victory celebration stops. The Emperor is dead, but his fleets, governors, shipyards, and ambitious subordinates have not politely disappeared. The New Republic must turn a rebellion into a government while competing Imperial claimants attempt to turn possession of several Star Destroyers into a convincing constitutional argument. The Empire at War Expanded team uses that fractured Star Wars Legends setting to make Forces of Corruption into a much broader strategic game, where the aftermath of Endor is a beginning rather than an epilogue.\n\nThe name understates the scope. Thrawn's campaign belongs here, but so do the Pentastar Alignment, Greater Maldrood, Eriadu Authority, Warlord Zsinj, the Corporate Sector Authority, and the Hapes Consortium. They are more than alternative colors for the original Empire and Rebels. Different starting positions, leaders, fleets, and political systems give a campaign its own set of pressures. A familiar Imperial silhouette on the other side of the map does not necessarily represent a unified enemy. The remnants are perfectly capable of making one another's lives miserable without your assistance.\n\nProgression follows eras rather than the original game's straightforward technology ladder. The date and scenario affect available heroes, ships, and events, so choosing a campaign also means choosing a historical situation. Thrawn's Campaign concentrates attention on a particular confrontation; broader conquests allow a longer contest to develop. From the Ground Up offers another kind of appeal, building outward from a small beginning rather than inheriting an established galactic power. These alternatives matter because a massive starting empire can be exciting and exhausting at the same time. Sometimes earning the second planet is more satisfying than being handed the twentieth.\n\nThe New Republic expresses that transition from insurgency to statehood through its fleet. Mon Calamari cruisers sit alongside designs such as the Endurance fleet carrier, Nebula Star Destroyer, and Bothan Assault Cruiser. The roster gives the faction a life beyond assembling another movie-era Rebel task force. There is pleasure in seeing designs from books and reference material become practical equipment, but the collection also creates choices about what a fleet is supposed to do. A carrier's contribution and a heavily armed line ship's contribution are not interchangeable merely because both occupy substantial pieces of screen.\n\nThe Empire of the Hand provides a different visual and military vocabulary. Thrawn's power in the Unknown Regions draws on Chiss and Imperial influences, represented through ships such as the Ascendancy and Phalanx and their maser-based armaments. It gives players a reason to explore beyond the most familiar wedge-shaped fleet. This is one of the mod's most persuasive uses of the Expanded Universe: material that might otherwise remain background lore becomes something you must recognize, deploy, and fight. Knowing the names is enjoyable; understanding their roles is what wins the engagement.\n\nSpace combat rewards that distinction. The team's weapon system separates fast-tracking laser weapons suited to fighters from heavy turbolasers intended for larger targets. Ion weapons attack shields rather than simply providing another kind of hull damage. Hardpoints make the distribution of firepower visible and vulnerable. The result is more interesting than a contest to buy the largest hull: screens, carriers, shield-stripping fire, and heavy guns all have jobs. A spectacular capital ship can still be badly supported. Size makes a vessel an impressive investment, not an exemption from fleet composition.\n\nThe political layer gives victories consequences beyond a new colored dot. New Republic Chief of State elections offer different advantages, while planetary loyalty can affect income and access to distinctive units. An unhappy world is therefore a management problem even when no enemy fleet is currently above it. These systems make governing territory part of the faction's character. The New Republic has won the right to make decisions, including decisions that some of its own worlds may dislike. Democracy has arrived; the paperwork was already waiting.\n\nImperial Legitimacy supplies a nastier counterpart. Competing Imperial factions can establish their claim to leadership and attract heroes from smaller warlord groups. Territorial success can therefore strengthen a political claim as well as provide another base. It suits the setting: officers want to know which supposed successor is likely to remain in power long enough to pay them. Alongside those gains, hero losses can reshape a campaign because important characters do not generally return automatically as they do in the original game. Commanders are assets with histories and consequences, not endlessly renewable emergency buttons.\n\nGround warfare remains part of taking a world, with its own armies and support from orbit. Bombing runs and broader planetary bombardments offer different ways to intervene against defenders. The connection between fleet and invasion force keeps conquest from ending at the attractive explosion of a space station. Meanwhile, scenario missions can give familiar names a specific purpose, including the contest over the lost Katana Fleet. These touches let the mod alternate between a broad war of territory and a recognizable Legends incident without requiring every campaign decision to follow a novel's script.\n\nThis is a free mod, but it requires the paid Empire at War: Forces of Corruption, included in Gold Pack. The current Workshop branch is labeled 3.5.1 and is installed for the Steam release. ModDB's GOG/disk offering is the much older Imperial Civil War 2.3.3 Light package; it is not an alternative installer for the same current content. Major updates can also interrupt save compatibility. Choosing the build is part of choosing the campaign you will actually be able to finish, particularly when that campaign is a long investment.\n\nThe project's history makes its ambition easier to appreciate. Corey described its 2006 beginning as an attempt, with Videoteck and Zer, to put Grand Admiral Thrawn into Empire at War. It has grown into something far more demanding and distinctive. The density is the attraction and the barrier: fleets require attention, governments add another layer, and the biggest conquests ask for patience. What makes the effort worthwhile is the feeling that this galaxy continues after the familiar ending. Winning Endor removed an Emperor. Thrawn's Revenge gives you everyone still arguing over the remains.",
@@ -17786,11 +17577,6 @@
         "Modern AI"
       ],
       "tags": [
-        "Expanding Fronts",
-        "Expanding Frontiers",
-        "SWGB EF",
-        "Community Expansion",
-        "Modern RTS",
         "Star Wars"
       ],
       "bestFor": [
@@ -17900,10 +17686,7 @@
       "name": "SWG Legends",
       "shortDescription": "NGE-focused Star Wars Galaxies community.",
       "status": "active",
-      "tags": [
-        "SWG",
-        "NGE"
-      ],
+      "tags": [],
       "type": "community",
       "visibility": "public",
       "bestFor": [
@@ -17987,7 +17770,7 @@
         "Pre-CU",
         "Classic",
         "Sandbox",
-        "SWGEmu"
+        "SWGemu"
       ],
       "bestFor": [
         "the galaxy as it was in the early days, with 32 jobs to mix",
@@ -18185,8 +17968,7 @@
       "tags": [
         "Star Wars",
         "Lightsabers",
-        "Class-based",
-        "Team Shooter"
+        "Class-Based"
       ],
       "releaseYear": 2008,
       "longDescription": "Movie Battles II takes Jedi Academy's multiplayer and rebuilds it into something closer to a Star Wars film scene with a scoreboard. Two teams, Rebels and Imperials (or Republic and Separatists, depending on the map), pick classes before each round. A few players get to be Jedi or Sith, while everyone else plays soldiers, clone troopers, bounty hunters, droids, wookiees and other film favourites, each with their own weapons and abilities. Most modes are round-based: when you die you watch until the next round, which makes every life count.\n\nThe saber combat is the big draw. MBII replaces the base game's spammy swings with a blocking-and-stamina system where timing, feints and reading your opponent matter. Duels between skilled players look like choreography. Gunners are not just fodder either: blasters, rockets, grenades and flamethrowers can win rounds if the Jedi get careless, and a Mandalorian with a jetpack is a real threat.\n\nThe mod has been in development since the late 2000s and still gets updates through its own launcher. The maps are big recreations of film locations: Death Star corridors, Hoth trenches, Mos Eisley, Naboo hangars. Servers fill up most evenings, especially in Europe and North America, and there are also duel-only servers.\n\nThe catches: the learning curve is steep. Saber dueling has a lot of hidden mechanics, and new players get cut down a lot in their first evening. The install also needs about 8 GB of free space, and you must own Jedi Academy. The team says macOS Catalina and later is not supported, and Linux is mainly for servers.\n\nFor PlayBound, Movie Battles II is a free mod that turns a $10 game from 2003 into one of the most distinctive team games you can play with friends.",
@@ -18504,7 +18286,6 @@
       ],
       "tags": [
         "Competitive",
-        "Client",
         "Esports",
         "Open Source"
       ],
@@ -18543,8 +18324,6 @@
         "Mod Support"
       ],
       "tags": [
-        "SMAPI",
-        "Large Farms",
         "Co-op"
       ],
       "releaseYear": null,
@@ -18631,8 +18410,7 @@
       "tags": [
         "Competitive",
         "Esports",
-        "Tournament",
-        "Gamepad"
+        "Tournament"
       ],
       "bestFor": [
         "to see the whole pitch and the pass nobody made",
@@ -18873,17 +18651,10 @@
         "Mod Support"
       ],
       "tags": [
-        "1996",
-        "bullfrog",
-        "cyberpunk",
-        "disassembly",
-        "fan-expansion",
-        "fanmade",
+        "Bullfrog",
+        "Cyberpunk",
         "game",
-        "mod",
-        "port",
-        "syndicate",
-        "tactical-rts"
+        "Mod"
       ],
       "longDescription": "SyndWarsFX returns you to a future where corporate recruitment involves a mind-control device and urban redevelopment may involve a minigun. It is the Syndicate Wars Fan Expansion, a community continuation of the PC port begun by Unavowed and Gynvael Coldwind. Bullfrog Productions created the original 1996 game, published by Electronic Arts; the fan project carries that particular mixture of tactical violence, industrial menace and appalling management practice onto newer systems.\n\nThe distinction matters because this is an alternative engine for Syndicate Wars, not a new commercial sequel or a freely redistributed copy of its campaign assets. You need the original PC game data from a legitimate CD or digital release. SyndWarsFX supplies its own executable and additional resources, including higher-resolution graphical assets and extra sounds. Parts of the original code remain in use while the team replaces others. The aim is to keep the single-player game playable while improving and extending its foundations, rather than waiting for every last component to be rewritten.\n\nThe work waiting inside is wonderfully unpleasant. EuroCorp employs cybernetically enhanced agents to enforce its interests, while the Church of the New Epoch offers a competing vision of domination with more religious vocabulary. Both are playable factions. Choosing a side changes the campaign and its institutional voice, but does not suddenly turn this into a tale of kindly public servants. You direct a small squad through urban missions in real time, spending money on the equipment and research that make those operatives increasingly formidable.\n\nEuroCorp's early briefings establish the tone with remarkable economy. Failures in the UTOPIA chips controlling the population create citizens classified as Unguided. From headquarters, people slipping out of control look like a technical malfunction requiring armed correction. Later assignments mix industrial sabotage with forced recruitment: Yamaguchi technicians are useful because taking them away can compromise a power facility, not because your employer has suddenly developed an interest in their career satisfaction. The language is cold, and the implications are colder.\n\nThat framing produces objectives more varied than clearing every red marker from a map. The campaign includes persuading scientists, escorting people to transport links, stealing a bullion vehicle and delivering it intact, and retrieving technology. A valuable person or vehicle introduces an awkward condition to a heavily armed operation: it has to survive. Weapons that make short work of opposition are less helpful when the thing caught in the violence is the thing you came to collect. Reading the assignment changes what a successful assault actually means.\n\nThe Persuadertron is the game's signature expression of that idea. Instead of killing a citizen, an agent takes control of them. Those followers can become a crowd that accompanies and supports the squad, and persuasion can reach beyond ordinary pedestrians to more dangerous recruits. The Church calls its equivalent the Indoctrinator, which is impressively poor camouflage for the same general attitude toward consent. In a game already full of aggressive hardware, the tool that turns bystanders into additional manpower is often the most sinister.\n\nThe conventional weapons have their own practical identities. An Uzi offers a lighter, cheaper starting point, while the Minigun brings greater range and damage at a higher cost and energy demand. The arsenal's progression reaches lasers, long-range weapons, explosives and specialist devices. It is not simply a row of interchangeable guns with larger numbers. Weight, firing intervals, range and energy use sit alongside damage, so changing equipment changes the terms on which an agent can fight. A weapon that delivers a dramatic hit can also ask far more of the resources supporting that hit.\n\nThis is especially apparent when comparing ordinary gunfire with the Nuclear Grenade. Its destructive ambition is matched by a serious purchase price and energy cost. Syndicate Wars has a talent for making escalation both tempting and financially inconvenient. The gratifying part is that the campaign does not divorce preparation from action: money committed to research and equipment is money invested in how the next street-level problem can be approached. Your purchasing decisions are already tactical decisions, made before the first hostile appears.\n\nCybernetic modifications add a second development track. Legs, arms, chest and brain each have successive grades, while skin modifications form another category. They are purchased improvements to the operatives themselves rather than weapons passed between otherwise identical bodies. Higher grades demand larger investments. The effect is a pleasingly bleak version of party development: instead of finding a legendary breastplate, headquarters considers whether replacing more of an employee is economically justified. A squad's strength emerges from its hardware, its loadout and the money available to improve both.\n\nSyndWarsFX also exposes aspects of this machinery through editable configuration. Weapon and modification definitions sit alongside rules for the camera and scanner. The scanner's coverage and marker scaling are particularly relevant in a game where an overview must coexist with the immediate business of keeping agents alive. This openness gives the edition an appeal beyond simply launching the old executable: enthusiasts can inspect how the game is put together and experiment with its parameters. That is a different proposition from a fixed, officially remastered package.\n\nThere are unfinished edges worth understanding. Network multiplayer does not work in the port, even though remnants of its menus remain. The currently listed development release also identifies problems with the appearance of exploding three-dimensional objects. Those are concrete limitations in a game where spectacular destruction is part of the atmosphere. Its continuing work on the scanner, rendering and object behavior reflects a living reconstruction rather than a completed polish pass.\n\nsyndwarsfx installs from the PlayBound launcher in one click.\n\nThe attraction, then, is this specific version of Bullfrog's corporate nightmare, kept accessible by people willing to work through its machinery. SyndWarsFX preserves campaigns in which personnel, weapons research, city objectives and coercion all belong to the same cruel system. It asks you to think about who must be eliminated, who must be delivered alive, and what your increasingly expensive agents should carry into the next operation. There is nothing warm about EuroCorp's business model. The fan effort keeping its terrible workplace running is considerably more welcoming.",
       "bestFor": [
@@ -18924,7 +18695,6 @@
       ],
       "tags": [
         "Official",
-        "Valve",
         "Class Shooter"
       ],
       "bestFor": [
@@ -18967,7 +18737,6 @@
         "Community Servers"
       ],
       "tags": [
-        "Arena FPS",
         "Fast Paced",
         "Source Mod",
         "Community"
@@ -19011,7 +18780,6 @@
       ],
       "tags": [
         "Source Mod",
-        "Classic Era",
         "Community"
       ],
       "bestFor": [
@@ -19130,9 +18898,7 @@
         "Open Source"
       ],
       "tags": [
-        "Engine Port",
-        "Remaster",
-        "Modern Controls"
+        "Remaster"
       ],
       "bestFor": [
         "to walk around in an old world while it is being rebuilt",
@@ -19250,9 +19016,6 @@
       ],
       "tags": [
         "Remaster",
-        "3DO Voice Acting",
-        "Remix Packs",
-        "Super Melee",
         "Official"
       ],
       "bestFor": [
@@ -19542,7 +19305,6 @@
       ],
       "tags": [
         "Community",
-        "Total Annihilation Reborn",
         "Open Source",
         "Base Building"
       ],
@@ -19655,8 +19417,6 @@
       "tags": [
         "Strategy",
         "Turn-Based",
-        "Grand Strategy",
-        "Wargame",
         "Open Source"
       ],
       "bestFor": [
@@ -19700,7 +19460,6 @@
       "tags": [
         "Portable",
         "Cross-Platform",
-        "Java",
         "Open Source"
       ],
       "bestFor": [
@@ -19740,8 +19499,6 @@
         "Epic Games Integration"
       ],
       "tags": [
-        "Epic Games",
-        "Launcher",
         "Free"
       ],
       "bestFor": [
@@ -19825,9 +19582,7 @@
         "WT Live Support"
       ],
       "tags": [
-        "Gaijin",
-        "Standalone",
-        "4K"
+        "Standalone"
       ],
       "bestFor": [
         "to knock out a tank with one shot through a tiny gap",
@@ -19912,9 +19667,7 @@
       "tags": [
         "Space Sim",
         "Space Combat",
-        "Fan Remake",
-        "Unity",
-        "Beta"
+        "Unity"
       ],
       "releaseYear": 2026,
       "longDescription": "Wing Commander Reloaded is what happens when a beautiful tech demo refuses to stay a tech demo. Cryptomax, a film VFX supervisor and Unity developer, took Howard Day's refreshed vision of Wing Commander and built the systems needed to turn it into a campaign. This unofficial Windows reconstruction aims for the feeling of the original through new combat and game logic. Day supplies the foundation of its visual identity; Cryptomax turns that foundation into somewhere you can actually serve a tour of duty. The result is an affectionate, still-evolving alternative for someone who wants those familiar spacecraft to feel newly exciting.\n\nThere is a thoughtful history behind the look. Discussing his earlier Wing Leader work in 2019, Day described rebuilding the game as he remembered it, drawing on Arne's reinterpretations and using the original palette. His approach rendered ships from many more angles than the old sprites, preserving the illustrated character while smoothing their rotation. That helps explain why Reloaded's inheritance feels so particular. The goal is not simply to make a vintage fighter photorealistic. It is to preserve the strong silhouettes and deliberately limited color language that made those fighters memorable, then give them more room to move.\n\nThe campaign reconstruction extends well beyond ship art. Cryptomax's original announcement described all forty Vega missions and their cinematics as implemented, alongside rebuilt navigation, damage, communications, pilot AI, and capital-ship turret systems. That combination restores the connective tissue around combat: the mission has a route, other pilots have jobs, and surviving the shooting is part of a larger assignment. It also explains why Reloaded has its own character. Replacing the machinery beneath familiar scenarios changes how encounters breathe. Knowing the old mission can provide orientation without guaranteeing that the same timing or maneuver will produce precisely the same result.\n\nCombat has been shaped around the behavior of individual ships rather than left at the level of a visual replacement. The Rapier's weapon recharge and ability to squeeze out a final volley have received particular attention, as have its shields and armor. Those are consequential details in a fighter where firing and surviving are competing demands. The Drayman transport's speed has also been brought closer to the original, affecting the pace of the ship you are accompanying rather than merely the one you control. Side and rear views give you ways to look beyond the forward glass. Space remains inconveniently full of things that refuse to stay directly ahead.\n\nHazards are another example of Reloaded interpreting the experience. Mines pursue you, and asteroid collisions have their own directional treatment. The setup options can disable asteroids, while repeated deaths in a minefield can trigger an offer to soften that obstacle. Mouse deadzone and extent controls let you adjust steering, and protection against certain lethal wingman collisions reduces the chance that a friendly encounter becomes the least heroic end imaginable. These choices are useful because the attraction is the campaign and its flying, not an obligation to endure every rough edge at the same intensity. You can keep the hazardous journey or ease a particular source of frustration.\n\nPresentation links the action back to the shipboard story. Reloaded supports Sega CD dialogue, including spoken medal scenes, and offers German and Spanish subtitle packs. Damage remains visible when returning from a mission, a pleasing way to let the aircraft carry evidence of the sortie back with it. There is also an option to make space black, changing the surrounding backdrop without changing the assignment. These details help the reconstruction feel like a place with continuity between flights, rather than a gallery of upgraded spacecraft separated by loading screens.\n\nThe newer Raptor and Rapier exterior models take their cues from the original blueprints, while capital ships have revised materials and more dramatic explosions. The Hornet's recharge behavior also allows sustained firing when it is not healing. That little fighter has work to do, after all. Controller settings live in the Escape menu, and switchable configurations are now supported. This is welcome for anyone alternating devices or adjusting a setup between sessions; the earlier single-profile restriction no longer describes the current build.\n\nThere is creative room beyond the imported campaign. The alpha campaign maker includes custom rec-room conversations and briefings, character expressions, and a mission editor covering navigation points, encounters, hazards, and objectives. An experimental event system supports conversations during missions. That combination is appealing because a Wing Commander story needs both halves: what people say aboard ship and what happens when you launch. Writing a briefing and then constructing the encounter it promises is a much richer invitation than simply dropping more enemies into space. The editor remains alpha, so it belongs in the hands of players comfortable experimenting with developing tools.\n\nThe playable scope deserves a clear distinction. Vega is available in beta, and Secret Missions 1 has reached alpha, with a separate dialogue audio pack credited to Jeanette Devereaux. This is not a finished replacement for every expansion included in an official commercial collection. Likewise, the multiplayer skirmish mode is password-protected alpha testing that requires contacting the developer; it is not an unrestricted public multiplayer feature. Those boundaries leave plenty to explore while keeping expectations attached to the campaign and tools you can actually use.\n\nReloaded itself is a free, non-commercial fan project, but you supply the original Wing Commander data. The developer confirms that the Steam 35th Anniversary edition's files work by selecting their folder, while noting a reported issue with its intro sequence. Saves are another important distinction: Reloaded uses its own Unity save files, and transferring a campaign into the official release is not currently supported. Think of it as a separate playthrough built around your existing game. For a returning pilot, the draw is the combination of recognizable craft, reconstructed combat, and the chance to build new missions around that same expressive style.",
@@ -19959,10 +19712,8 @@
         "Space Sim",
         "Space Combat",
         "Remaster",
-        "Ray Tracing",
         "VR",
-        "Co-op",
-        "DLSS"
+        "Co-op"
       ],
       "releaseYear": 2026,
       "longDescription": "The Tiger’s Claw finally looks like somewhere hundreds of people could work. That is a surprisingly big deal in Wing Commander RTX: a carrier once represented by a sprite becomes a vast, solid ship, while your cockpit surrounds familiar instruments with actual depth. This free fan remaster takes Origin’s 1990 space combat campaign and gives its machinery a much more physical presence. The ambition extends beyond prettier explosions. Friends can join the fighting, a headset can put you inside the fighter, and several changes make this an interpretation of Wing Commander rather than a museum display.\n\nThe lineage matters. Chris Roberts’ original game supplies the campaign’s identity, while RTX builds on wc1-re, a GPLv3 reconstruction of its code. This is separate from an official Origin or EA remaster. Its ship art brings together CrustyBread’s HD work based on Klav81’s models, Hangar.b.productions’ Hornet, and material from Origin’s Super Wing Commander. Those overlapping contributions explain the project better than the RTX label alone: old simulation, reconstructed foundations, community spacecraft, modern presentation.\n\nYour working day still starts aboard a carrier, where conversations and briefings give the next sortie some human weight. Colonel Halcyon lays out the assignment; navigation points organize the flight; autopilot handles stretches between encounters. Once trouble arrives, the important business is keeping an enemy in your sights without letting another dismantle your shields. Wingman orders make the radio useful beyond atmosphere. Campaign performance can change the route through the war, and the pilots around you are not simply an inexhaustible supply of replacement portraits.\n\nThe strongest visual addition is now the live 3D cockpit. Earlier RTX releases used photographed interiors, but those are no longer the default. Fernando’s cockpit work covers the Hornet, Rapier, Scimitar, Raptor and captured Dralthi, placing working radar, fuel, shield and weapon information into modeled spaces. Canopy shadows, light and movement make the enclosure feel connected to the fight outside. Looking around reveals structure instead of exposing the edges of a flat picture. The photographic option remains, but describing this edition solely through those older photographs misses its current centerpiece.\n\nOutside that canopy, capital ships have acquired consequences as well as bulk. Their enlarged models keep a consistent size from different viewing angles, and the carrier can remain visible from distant navigation points. Gunfire comes from positions on the hull, making the ship read as an armed object rather than a symbol with attacks attached. Collision now follows each vessel’s model, replacing the crude sphere that could stop a fighter beside empty space yet allow it through a bow. A close pass is therefore a different proposition. That impressive hull is also something you can hit.\n\nRTX’s navigation display fits this shift toward readable space. The rebuilt map retains a green-on-black military look, drawing navigation markers, the carrier, asteroid areas and minefields clearly at modern resolution. The current objective stands out rather than disappearing into a magnified old interface. It is a modest-looking improvement beside the lighting, but Wing Commander spends plenty of time asking you where to go next. Keeping that information legible helps the old mission structure survive the new spectacle.\n\nSpace itself gets more personality without becoming a different genre. Systems have distinct skies and gas banks, while planets can show oceans, deserts, lava, cloud cover or city lights across the night side. Their illumination establishes a sunward side and a crescent instead of treating every world as a brightly painted ball. These are settings for combat, not invitations to land and explore. The result is a richer sense of flying through a particular system while the campaign continues to deliver focused sorties.\n\nThe presentation of people is more divisive, and usefully adjustable. RTX draws on the Sega CD release’s voice performances for the original campaign and adds its own film-style presentation; those new scenes should not be mistaken for footage from that old console edition. Players who prefer Origin’s original cutscenes can switch them back on without abandoning the renderer or multiplayer features. Both Secret Missions expansions are supported when the required game data is available, extending the campaign material rather than stopping at the original Vega conflict.\n\nCo-op is the addition most likely to change how an evening unfolds. Up to four pilots can fly together, with each player occupying a fighter rather than merely watching the host’s cockpit. The host controls the mission and group travel, while push-to-talk supports coordination. Progress has an important shape: flying the host’s next campaign mission can advance that campaign; selecting other missions makes them replays. It is a shared sortie system, not a promise that four separate campaign histories will automatically become identical.\n\nControls receive attention too. Gamepad rumble distinguishes gunfire, shield impacts, armor hits and afterburner vibration, with heavier weapons giving a different kick. Nearby explosions can register through the controller, but another co-op pilot’s activity does not become your fighter’s feedback. Holding a controller or joystick trigger now sustains gunfire. Head tracking through opentrack allows the modeled cockpit to earn its extra dimensions on an ordinary monitor, while the OpenXR VR mode remains a beta. VR uses conventional flight controls rather than motion-controller piloting.\n\nThis is a Windows 10 or 11, 64-bit project requiring a DirectX 12-capable graphics card. Ray tracing and NVIDIA features are hardware-dependent enhancements, not the definition of admission. The remaster is free and noncommercial, but Wing Commander’s commercial data is not included: a supported owned copy, such as GOG, Steam or the appropriate Kilrathi Saga disc image, supplies the underlying game.\n\nThe PlayBound launcher installs Wing Commander RTX in one click.\n\nFor PlayBound, the appeal is that unusually tangible meeting of eras. The campaign still measures a pilot through briefings, wingmen and the next trip back to the carrier, but the carrier now has mass and the cockpit has corners. Some presentation choices will suit individual tastes better than others. The worthwhile choice is being able to keep much of Origin’s storytelling while trying a substantially different way of inhabiting its machines.",
@@ -20077,8 +19828,6 @@
       ],
       "tags": [
         "Total Conversion",
-        "Military Sim",
-        "ET: Legacy",
         "Tactical"
       ],
       "bestFor": [
@@ -20120,7 +19869,6 @@
         "PvP Battles"
       ],
       "tags": [
-        "Naval",
         "Pirates",
         "MMO",
         "Standalone"
@@ -20182,7 +19930,6 @@
       ],
       "tags": [
         "Community",
-        "itch.io",
         "Fangame",
         "Tactical",
         "Turn-Based",
@@ -20233,7 +19980,6 @@
       "tags": [
         "Sports",
         "Soccer",
-        "Football",
         "Retro",
         "Pixel Art",
         "Open Source"
@@ -20280,7 +20026,6 @@
         "Sports",
         "Tournament",
         "Retro",
-        "SWOS",
         "Local PvP"
       ],
       "bestFor": [
