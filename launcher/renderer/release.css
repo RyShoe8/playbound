@@ -137,6 +137,9 @@ html[data-pb~="catalog"] .filter-chip.active,.pb-tablist button[aria-pressed=tru
 html[data-pb~="catalog"] #content :is(#view-games,#view-editions,#view-deals,#view-home) .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr));gap:16px}
 html[data-pb~="catalog"] #content .game-grid .game-card .card-art{height:auto;min-height:0;aspect-ratio:1.52;width:100%;flex:0 0 auto;overflow:hidden}
 html[data-pb~="catalog"] #content .game-grid .game-card{min-width:0}
+/* Most Popular shows up to three rows. The space between rows sits on the cards, so rows without games take no room. */
+html[data-pb~="catalog"] #content #view-home #home-popular-grid{grid-template-rows:repeat(3,auto);row-gap:0;margin-bottom:-16px}
+html[data-pb~="catalog"] #content #view-home #home-popular-grid>*{margin-bottom:16px}
 html[data-pb~="catalog"] #content .game-grid .game-card .card-title-text {font-size:15px;white-space:normal;line-height:1.22}
 html[data-pb~="catalog"] #content .games-filter-count{display:block;white-space:nowrap}
 html[data-pb~="catalog"] #content .games-filter-row .premium-select{min-width:140px}

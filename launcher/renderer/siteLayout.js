@@ -15,8 +15,8 @@ export function homepageSelections(catalog, feed, compatible) {
     (a.title || "").localeCompare(b.title || ""));
   return {
     released,
-    popular: feed ? resolve(feed.popular).slice(0, 12) : catalog.slice(0, 12),
-    popularEditions: (feed?.popularEditions || []).filter(item => bySlug.has(item.gameSlug)).slice(0,12).map(item => ({...item,game:bySlug.get(item.gameSlug)})),
+    popular: feed ? resolve(feed.popular).slice(0, 24) : catalog.slice(0, 12),
+    popularEditions: (feed?.popularEditions || []).filter(item => bySlug.has(item.gameSlug)).slice(0,24).map(item => ({...item,game:bySlug.get(item.gameSlug)})),
     newest: released.slice(0, 12),
     editions: (feed?.editions || []).filter(item => bySlug.has(item.gameSlug) && (!compatible || compatible.edition(item.edition, bySlug.get(item.gameSlug)))).slice(0, 8).map(item => ({...item, game: bySlug.get(item.gameSlug)})),
     mods: (feed?.mods || []).filter(mod => bySlug.has(mod.baseGameSlug) && (!compatible || compatible.mod(mod))).slice(0, 8),

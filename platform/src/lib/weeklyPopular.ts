@@ -29,6 +29,10 @@ export const weeklyRanks = unstable_cache(async () => {
   }
 }, ["popular-ids-14-days-v4"], { revalidate: 900, tags: ["catalog", "live-activity"] });
 
+// More than Home shows, so the shelf stays full after each player's access and
+// device filters remove some.
+export const POPULAR_CANDIDATES = 60;
+
 export function resolvePopular(
   ranks: readonly Ranking[],
   published: ReadonlyMap<string, Game>,
@@ -42,7 +46,7 @@ export function resolvePopular(
     // A missing edition must never give its playtime to the base game.
     if (editionSlug && !edition) continue;
     entries.push({ game, edition: edition ?? null });
-    if (entries.length === 12) break;
+    if (entries.length === POPULAR_CANDIDATES) break;
   }
   return entries;
 }

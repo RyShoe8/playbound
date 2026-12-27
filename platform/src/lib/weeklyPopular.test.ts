@@ -10,6 +10,12 @@ import { GAMEPLAY_ID, PLAY_END_MATCH } from "./admin/gameplayEvents";
 const games = new Map([["game", {slug:"game", title:"Game"} as Game]]);
 const editions = new Map([["game", [{slug:"base",name:"Base"},{slug:"mod",name:"Multiplayer"}] as Edition[]]]);
 beforeEach(() => { mocks.aggregate.mockReset(); });
+it("offers more games than Home shows, so filtered shelves can still fill", () => {
+  const many = Array.from({length:80}, (_, i) => ({slug:"g" + i, title:"G" + i} as Game));
+  const rows = resolvePopular(many.map(game => ({gameSlug:game.slug, editionSlug:null})), new Map(many.map(game => [game.slug, game])), new Map());
+  expect(rows).toHaveLength(60);
+  expect(rows[0].game.slug).toBe("g0");
+});
 it("keeps two editions of one game independently ranked and retains unattributed legacy play", async () => {
   mocks.aggregate.mockResolvedValue([
     {_id:{gameSlug:"game",editionSlug:"mod"},totalMs:300},
