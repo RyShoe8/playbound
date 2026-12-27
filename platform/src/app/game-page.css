@@ -212,15 +212,15 @@ html[data-warm-preview] .game-studio > .game-content { padding: 0 var(--inset); 
 
 /* ── Editions ── */
 #editions > h2 + p { font-size: .9375rem; line-height: 1.55; }
-.edition-list { container: editions / inline-size; display: grid; gap: .75rem; margin-top: 1rem; }
+.edition-list { margin-top: 1rem; }
 .edition-card {
-  display: grid; grid-template-columns: 13.5rem minmax(0, 1fr) 11.5rem; align-items: center; gap: 1.15rem;
-  padding: .75rem; border: 1px solid #2b3948; border-radius: 13px; background: #101b27; transition: border-color .16s;
+  display: flex; flex-direction: column; height: 100%; overflow: hidden; padding-bottom: .75rem;
+  border: 1px solid #2b3948; border-radius: 13px; background: #101b27; transition: border-color .16s;
 }
 .edition-card:hover { border-color: #4b7294; }
-.edition-art { position: relative; overflow: hidden; align-self: start; aspect-ratio: 16 / 9; border-radius: 9px; background: #0b131d; }
+.edition-art { position: relative; overflow: hidden; flex: none; background: #0b131d; }
 .edition-art img { object-fit: cover; }
-.edition-info { min-width: 0; }
+.edition-info { min-width: 0; padding: .75rem .75rem .8rem; }
 .edition-info h3 { color: #f1f6fb; font-size: 1.125rem; font-weight: 680; line-height: 1.3; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .edition-info h3 a:hover { text-decoration: underline; }
 .edition-game { color: #afbed0; font-size: .8125rem; }
@@ -230,22 +230,9 @@ html[data-warm-preview] .game-studio > .game-content { padding: 0 var(--inset); 
   color: #c3d0df; font-size: .875rem; line-height: 1.55;
 }
 .edition-info .game-features { margin-top: .6rem; }
-.edition-actions { display: grid; gap: .45rem; }
-.edition-actions > :is(a, button) { width: 100%; min-height: 2.5rem; border-radius: 10px; }
-.edition-note { color: #afbed0; font-size: .75rem; line-height: 1.4; text-align: center; }
-@container editions (width < 46rem) {
-  .edition-card { grid-template-columns: 10.5rem minmax(0, 1fr); gap: .8rem 1rem; }
-  .edition-actions { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; }
-  .edition-actions > :is(a, button) { flex: none; width: auto; min-width: 9rem; }
-  .edition-note { text-align: left; }
-}
-@container editions (width < 28rem) {
-  .edition-card { grid-template-columns: minmax(0, 1fr); }
-  .edition-info { padding-inline: .25rem; }
-  .edition-actions { grid-column: 1; }
-  .edition-actions > :is(a, button) { flex: 1 1 9rem; min-height: 44px; }
-  .edition-note { flex-basis: 100%; }
-}
+.edition-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: auto; padding-inline: .75rem; }
+.edition-actions > :is(a, button) { flex: 1; min-width: fit-content; min-height: 2.5rem; padding-inline: .65rem; border-radius: 10px; }
+.edition-note { flex-basis: 100%; color: #afbed0; font-size: .75rem; line-height: 1.4; }
 
 /* ── The frame ──
    Next keeps the page you just left in the document, hidden, so finding .game-studio
@@ -279,20 +266,12 @@ html[data-warm-preview] .game-studio > .game-content { padding: 0 var(--inset); 
 #game-picks:not(:empty){display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
 #game-picks:empty,#game-picks:has(.pb-recommendations) + .pb-pick-fallback,.game-depth:empty{display:none}
 .pb-shelf {position:relative;min-width:0;container-type:inline-size}
-.pb-track {display:grid;grid-auto-flow:column;grid-auto-columns:min(88%,21rem);gap:14px;overflow:auto hidden;scroll-snap-type:x proximity;overscroll-behavior-x:contain;scrollbar-color:#50677c #101924;padding:.75rem 0}
+.pb-track {display:grid;grid-auto-flow:column;overflow:auto hidden;scroll-snap-type:x proximity;overscroll-behavior-x:contain;scrollbar-color:#50677c #101924;padding:.75rem 0}
 .pb-track>* {min-width:0;scroll-snap-align:start}
 .pb-page {display:flex;justify-content:flex-end;gap:.4rem;margin-top:.45rem}
 .pb-page button {padding:.45rem;border-radius:50%;border:1px solid #334659;background:#203142}
 .pb-page button:disabled{opacity:.35}
 .pb-page svg,.pb-host button svg,.pb-notice svg{width:1.15rem;height:1.15rem}
-@container (min-width:45rem){.pb-track {grid-auto-columns:calc((100% - 28px)/3)}}
-@container (min-width:76rem){.pb-track {grid-auto-columns:calc((100% - 42px)/4)}}
-.pb-track .edition-card {display:flex;flex-direction:column;height:100%;align-items:stretch;gap:.8rem;padding:12px}
-.pb-track .edition-art {width:100%}
-.pb-track .edition-actions {display:flex;flex-wrap:wrap;align-items:center;margin-top:auto;gap:6px}
-.pb-track .edition-actions>:is(a,button){width:auto;flex:1;min-width:fit-content;padding-inline:.65rem}
-.pb-track .edition-note {flex-basis:100%}
-.pb-track .edition-about {display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .pb-fold,.pb-notes,.pb-roster details,.pb-time{color:#b9cadd;font-size:.925rem;line-height:1.6}
 .pb-fold{background:#121f2c;border:1px solid #2a3949;border-radius:15px;padding:1rem 1.25rem}
 .pb-fold summary,.game-fit summary,.pb-circle summary,.pb-notes summary{font-weight:680;cursor:pointer;color:#f3f7ff}
@@ -331,8 +310,8 @@ html[data-warm-preview] .game-studio > .game-content { padding: 0 var(--inset); 
 .pb-plans article>svg{width:45px;height:37px}
 .pb-plans button{position:absolute;top:10px;right:10px;padding:6px}
 .pb-plans a{margin-top:auto;border-radius:9px;background:var(--accent);color:#081422;text-align:center;font-weight:750;padding:.6rem}
-.pb-recommendations article {padding:12px}
-.pb-recommendations article img{aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:8px;margin-bottom:10px}
+.pb-recommendations article {padding:0 12px 12px;overflow:hidden}
+.pb-recommendations article img{aspect-ratio:16/9;object-fit:cover;width:calc(100% + 24px);max-width:none;margin:0 -12px 10px}
 .pb-dialog{margin:auto;background:#101d2c;color:white;border:1px solid #365169;border-radius:15px;width:min(94vw,26rem);padding:1.6rem}
 .pb-dialog h2{font-size:1.25rem;font-weight:700;margin-bottom:1rem}
 .pb-dialog::backdrop{background:#040b14c9}

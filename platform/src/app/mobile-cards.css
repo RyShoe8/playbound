@@ -6,7 +6,8 @@
  * All card art is 16:9, so covers line up from one section to the next.
  */
 @media (max-width:640px) {
-  html[data-warm-preview] { --phone-card:clamp(200px,62vw,250px); --phone-gutter:14px; }
+  :root { --pb-card:clamp(200px,62vw,250px); }
+  html[data-warm-preview] { --phone-gutter:14px; }
 
   /* Shelves */
   html[data-warm-preview] .new-home :is(.new-card-grid,.new-mod-grid),
@@ -23,12 +24,15 @@
   html[data-warm-preview] .phone-shelf .free-game-card,
   html[data-warm-preview] .new-game-card,
   html[data-warm-preview]:is([data-preview-page="discover"],[data-preview-page="editions"]) .genre-game-slide .new-game-card {
-    flex:none; width:var(--phone-card); min-width:0; max-width:none; scroll-snap-align:start;
+    flex:none; width:var(--pb-card); min-width:0; max-width:none; scroll-snap-align:start;
   }
   /* Direct children stretch to the tallest card in the row. */
   html[data-warm-preview] :is(.new-card-grid,.new-mod-grid,.phone-shelf) > * { height:auto; align-self:stretch; }
   /* The next card already shows there is more; a fade over it looks cut off. */
   .genre-row-fade { display:none; }
+
+  .pb-track { grid-auto-columns:var(--pb-card); gap:12px; }
+  .edition-list { display:grid; gap:12px; }
 
   /* Two-column lists */
   html[data-warm-preview] :is(.phone-card-grid,.search-card-grid),
@@ -42,7 +46,6 @@
   }
 
   /* Card contents, sized for the narrower card */
-  html[data-warm-preview] .free-game-art { aspect-ratio:16/9; }
   html[data-warm-preview] .new-card-grid .new-pad { padding:12px; }
   html[data-warm-preview] .new-card-grid .new-eyebrow {
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-bottom:4px;

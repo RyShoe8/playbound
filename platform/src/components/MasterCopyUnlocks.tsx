@@ -53,13 +53,13 @@ export function MasterCopyUnlocks({
 
           <div className="space-y-10">
             {titleCount > 0 ? (
-              <div className="flex flex-wrap gap-4">
+              <div className="pb-card-grid phone-card-grid">
                 {unlocks.games.map((unlocked) => {
                   const paid = directPurchaseRequired(unlocked.access);
                   return (
                     <div
                       key={unlocked.slug}
-                      className="flex w-[250px] shrink-0 flex-col gap-3 self-start sm:w-[276px]"
+                      className="flex flex-col gap-3 self-start"
                     >
                       <GameCard game={unlocked} className="h-auto" />
                       <div className="flex flex-wrap gap-2">
@@ -83,7 +83,7 @@ export function MasterCopyUnlocks({
             {unlocks.mods.length > 0 ? (
               <div className="space-y-4">
                 <h3 className="text-base font-bold">Mods ({unlocks.mods.length})</h3>
-                <div className="phone-card-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="pb-card-grid phone-card-grid">
                   {unlocks.mods.map((mod) => {
                     const parent = baseBySlug.get(mod.baseGameSlug);
                     const isExternal = mod.downloadKind === "external";
@@ -144,13 +144,13 @@ export function MasterCopyUnlocks({
 
           <div className="space-y-8">
             {standaloneGames.length > 0 ? (
-              <div className="flex flex-wrap gap-4">
+              <div className="pb-card-grid phone-card-grid">
                 {standaloneGames.map((sg) => {
                   const paid = directPurchaseRequired(sg.access);
                   return (
                     <div
                       key={sg.slug}
-                      className="flex w-[250px] shrink-0 flex-col gap-3 self-start sm:w-[276px]"
+                      className="flex flex-col gap-3 self-start"
                     >
                       <GameCard game={sg} className="h-auto" />
                       <div className="flex flex-wrap gap-2">

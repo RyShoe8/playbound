@@ -20,7 +20,7 @@ export function CatalogShelf({ label, children }: { label: string; children: Rea
   }, [children]);
   function step(direction:number) {
     const el = track.current!;
-    const width = (el.firstElementChild?.getBoundingClientRect().width || el.clientWidth) + 14;
+    const width = (el.firstElementChild?.getBoundingClientRect().width || el.clientWidth) + 16;
     el.scrollBy({left:direction * width * Math.max(1,Math.floor(el.clientWidth / width)),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
   }
   return <div className="pb-shelf">

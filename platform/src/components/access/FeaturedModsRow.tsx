@@ -67,7 +67,7 @@ export function FeaturedModsRow({
   return (
     <section>
       <SectionHeader title={title} subtitle="Packageable add-ons for PlayBound titles" href="/mods" />
-      {grid ? <div className="new-mod-grid">{visible.map(({ mod, baseGame }) => <ModPreviewCard key={mod.slug} mod={mod} baseGame={baseGame} />)}</div> : <CardRow>
+      {grid ? <div className="pb-card-grid new-mod-grid">{visible.map(({ mod, baseGame }) => <ModPreviewCard key={mod.slug} mod={mod} baseGame={baseGame} />)}</div> : <CardRow>
         {visible.map(({ mod, baseGame }) => (
           <ModPreviewCard key={mod.slug} mod={mod} baseGame={baseGame} />
         ))}

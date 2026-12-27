@@ -1,12 +1,12 @@
 .pb-shelf{--pb-sky:#56ccff;--pb-ink:#0b141d;--pb-edge:#32465b;--pb-muted:#a9bfd3;container:pb-library / inline-size}
-.pb-shelf .pb-covers{--size:217.5px;display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--size)),1fr));gap:24px 17px;align-items:start}
-.pb-shelf .pb-covers[data-density=compact]{--size:160px;gap:16px 12px}
+.pb-shelf .pb-covers{--size:var(--pb-card,276px);display:grid!important;grid-template-columns:repeat(auto-fill,min(100%,var(--size)));justify-content:space-between;gap:24px 16px;align-items:start}
+.pb-shelf .pb-covers[data-density=compact]{grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:16px 12px}
 .pb-shelf .pb-covers[data-density=list]{grid-template-columns:1fr;gap:4px}
 .pb-shelf .pb-cell{min-width:0;position:relative;container-type:inline-size}
-.pb-shelf .pb-cell:not(.pb-current){padding:0!important;background:none!important;box-shadow:none!important;border:none!important;display:block!important;content-visibility:auto;contain-intrinsic-size:auto 294px}
+.pb-shelf .pb-cell:not(.pb-current){padding:0!important;background:none!important;box-shadow:none!important;border:none!important;display:block!important;content-visibility:auto;contain-intrinsic-size:auto 220px}
 .pb-cell:not(.pb-current)>:not(.pb-face,.pb-fast){display:none!important}
 .pb-shelf .pb-face{width:100%;text-align:left;color:#f7faff;display:block;border:none;background:transparent;padding:0;cursor:pointer;border-radius:12px;min-width:0}
-.pb-face .pb-art,.pb-face .library-thumb{position:relative;display:grid;place-items:center;isolation:isolate;width:100%!important;height:auto!important;aspect-ratio:3/4;overflow:hidden;border-radius:12px;background:linear-gradient(145deg,#274865,#101d32);font-size:32px;box-shadow:0 5px 12px #0003;transition:transform .16s}
+.pb-face .pb-art,.pb-face .library-thumb{position:relative;display:grid;place-items:center;isolation:isolate;width:100%!important;height:auto!important;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:linear-gradient(145deg,#274865,#101d32);font-size:32px;box-shadow:0 5px 12px #0003;transition:transform .16s}
 .pb-art>div{width:100%;height:100%}
 .pb-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pb-face strong,.pb-face small{display:block;box-sizing:border-box;padding-inline:5px;text-align:left;text-indent:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -16,7 +16,7 @@
 .pb-face small:empty{display:none}
 .pb-shelf .pb-face:focus-visible,.pb-shelf .pb-face:hover{outline:0;color:var(--pb-sky)}
 .pb-cell:is(:hover,:focus-within) .pb-face>:first-child{outline:2px solid var(--pb-sky);outline-offset:3px}
-.pb-shelf .pb-fast{display:flex;position:absolute;top:auto;bottom:calc(100% - (100cqi * 4 / 3) + 5px);left:5px;right:5px;background:#061523f5;border-radius:9px;opacity:0;pointer-events:none;overflow:hidden}
+.pb-shelf .pb-fast{display:flex;position:absolute;top:5px;left:5px;right:5px;background:#061523f5;border-radius:9px;opacity:0;pointer-events:none;overflow:hidden}
 .pb-cell:is(:hover,:focus-within) .pb-fast{opacity:1;pointer-events:auto}
 .pb-fast:empty{display:none}
 .pb-shelf .pb-fast :is(a,button){border:0;border-radius:0;background:none;flex:1;min-height:40px;display:flex;align-items:center;justify-content:center;gap:4px;color:white;font-size:13px;font-weight:700;cursor:pointer;padding:0 4px}
@@ -40,7 +40,6 @@
 .pb-current .library-card-actions{flex-wrap:wrap}
 .pb-current .library-card-extra{margin-top:18px}
 .pb-current :is(button,a){min-height:36px}
-.xp-tv .pb-shelf .pb-covers:not([data-density=compact]){--size:256.25px}
 .xp-tv .pb-face strong{font-size:19px}
 @container pb-library (max-width:510px){
 .pb-shelf .pb-covers:not([data-density=list]):not(:has(.pb-current)){grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
@@ -93,7 +92,7 @@
 .pb-current article>div>div{flex-wrap:wrap}
 .pb-shelf .pb-current .library-card-actions{margin-left:0;justify-self:start}
 .pb-shelf .pb-current .library-card-actions .library-action-group{justify-content:flex-start}
-.pb-covers[data-density=compact] .pb-cell{contain-intrinsic-size:auto 236px}
+.pb-covers[data-density=compact] .pb-cell{contain-intrinsic-size:auto 150px}
 .pb-covers[data-density=compact] .pb-face strong{font-size:13px}
 .pb-shelf .pb-fast button:disabled{opacity:.5}
 

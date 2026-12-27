@@ -254,7 +254,7 @@ export function DealsBrowser({
               at {minPercentOff}% off or more, found across the stores.
             </p>
           </div>
-          <div className="phone-card-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="pb-card-grid phone-card-grid">
             {shownDiscounted.map((game, i) => (
               <div key={game.slug || `${game.storeKey || "deal"}-${game.title}-${game.currentPriceCents}-${i}`} className="cv-card">
                 <DiscountedGameCard game={game} />
@@ -279,7 +279,7 @@ export function DealsBrowser({
               you can claim before they expire.
             </p>
           </div>
-          <ActiveOffersGrid offers={visibleOffers} landscape />
+          <ActiveOffersGrid offers={visibleOffers} />
         </section>
       )}
     </div>

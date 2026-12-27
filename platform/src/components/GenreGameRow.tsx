@@ -99,7 +99,7 @@ export function GenreGameRow({
       </div>
 
       {layout === "grid" ? (
-        <div className="genre-game-grid flex flex-wrap items-stretch gap-4">
+        <div className="pb-card-grid genre-game-grid">
           {games.map((g) => (
             <GameCard key={g.slug} game={g} playingNow={playingNowBySlug[g.slug] ?? 0} />
           ))}

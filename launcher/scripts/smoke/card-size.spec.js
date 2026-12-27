@@ -1,0 +1,63 @@
+const { test, expect, _electron } = require("@playwright/test");
+const picture = require("./picture");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+
+const CARDS = ".game-card, .mod-full-card, .edition-card, .pb-cell";
+const COVERS = ".card-art, .mod-card-banner, .edition-art, .pb-art, .library-thumb";
+
+test("game, edition and mod cards are one size on every screen", async ({}, testInfo) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-cards-"));
+  const env = {
+    ...process.env, PLAYBOUND_SMOKE_ROOT: root, PLAYBOUND_REDESIGN: "1", PLAYBOUND_PREVIEW: "",
+    PLAYBOUND_SMOKE_SHELF: "1", PLAYBOUND_SMOKE_LARGE: "1",
+    PLAYBOUND_SMOKE_EDITIONS: "1", PLAYBOUND_SMOKE_CATALOG: "1",
+  };
+  delete env.ELECTRON_RUN_AS_NODE;
+  const args = [path.join(__dirname, "entry.js")];
+  if (process.platform === "linux" && process.env.CI) args.push("--no-sandbox");
+  let app;
+  try {
+    app = await _electron.launch({ args, env });
+    const page = await app.firstWindow();
+    await expect(page.locator(".pb-home-lead")).toBeVisible();
+    const sizes = () => page.evaluate(([cards, covers]) => {
+      const content = document.querySelector("#content");
+      const shown = [...document.querySelectorAll(".view.active :is(" + cards + ")")]
+        .filter(el => el.offsetWidth && el.offsetHeight > 20);
+      const round = value => Math.round(value * 2) / 2;
+      return {
+        count: shown.length, content: content.clientWidth, overflow: content.scrollWidth - content.clientWidth,
+        widths: [...new Set(shown.map(el => round(el.getBoundingClientRect().width)))],
+        covers: [...new Set(shown.map(el => el.querySelector(covers)).filter(Boolean)
+          .map(el => { const box = el.getBoundingClientRect(); return (box.width / box.height).toFixed(1); }))],
+      };
+    }, [CARDS, COVERS]);
+    for (const [width, height] of [[1024, 700], [1440, 900], [1920, 1040]]) {
+      await page.setViewportSize({ width, height });
+      let size;
+      for (const name of ["home", "games", "editions", "mods", "deals", "library"]) {
+        await page.locator('#sidebar [data-view="' + name + '"]').first().click();
+        await expect.poll(async () => (await sizes()).count, { message: name }).toBeGreaterThan(0);
+        const now = await sizes();
+        await page.screenshot(picture(testInfo.outputPath(name + "-" + width + ".png")));
+        size ??= now.widths[0];
+        expect(now.widths, name + " at " + width).toEqual([size]);
+        expect(now.covers, name + " at " + width).toEqual(["1.8"]);
+        expect(now.overflow, name + " at " + width).toBeLessThanOrEqual(1);
+      }
+      // Rows on a game page are narrower than the screen, and still hold the same card.
+      await page.evaluate(async () => (await import("./shared.js")).api.openGameDetail("smoke-fixture", "games"));
+      await expect(page.locator(".view.active .edition-card").first()).toBeVisible();
+      expect((await sizes()).widths, "game page at " + width).toEqual([size]);
+      await page.locator(".view.active .edition-card").first().scrollIntoViewIfNeeded();
+      await page.screenshot(picture(testInfo.outputPath("game-page-" + width + ".png")));
+      expect(size).toBeGreaterThan(220);
+      expect(size).toBeLessThan(400);
+    }
+  } finally {
+    await app?.close();
+    fs.rmSync(root, { recursive: true, force: true, maxRetries: 4 });
+  }
+});

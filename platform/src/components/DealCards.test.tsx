@@ -12,12 +12,10 @@ it("keeps partial and zero key counts on the deal and home cards", () => {
     claimUrl: "https://example.org", offerType: "free_to_keep",
     metadata: { remainingKeysByRegion: { US: 7, CA: -1, GB: 0 } },
   } as unknown as FreeOfferRecord;
-  for (const landscape of [true, false]) {
-    const html = renderToStaticMarkup(<FreeGameCard offer={offer} landscape={landscape} />);
-    expect(html).toContain("US <span>7</span>");
-    expect(html).toContain("UK <span>0</span>");
-    expect(html).not.toContain("CA <span>");
-  }
+  const html = renderToStaticMarkup(<FreeGameCard offer={offer} />);
+  expect(html).toContain("US <span>7</span>");
+  expect(html).toContain("UK <span>0</span>");
+  expect(html).not.toContain("CA <span>");
   const noData = renderToStaticMarkup(<FreeGameCard offer={{...offer, metadata: {}}} />);
   expect(noData).not.toContain("Keys left");
 });

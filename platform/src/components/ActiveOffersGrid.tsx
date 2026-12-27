@@ -10,7 +10,7 @@ import { useCompatibilityFilter } from "@/hooks/useCompatibilityFilter";
 import { isGameCompatible } from "@/lib/compatibility/compatibility";
 import { offerToGameLike } from "@/lib/freeOffers/compatibility";
 
-export function ActiveOffersGrid({ offers, landscape = false }: { offers: FreeOfferRecord[]; landscape?: boolean }) {
+export function ActiveOffersGrid({ offers }: { offers: FreeOfferRecord[] }) {
   const { mode, device } = useCompatibilityFilter();
 
   const filteredOffers = useMemo(() => {
@@ -41,10 +41,10 @@ export function ActiveOffersGrid({ offers, landscape = false }: { offers: FreeOf
 
   return (
     <>
-      <div className={landscape ? "phone-card-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" : "phone-card-grid grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"}>
+      <div className="pb-card-grid phone-card-grid">
         {shownOffers.map((offer) => (
           <div key={`${offer.store}-${offer.externalId}`} className="cv-card">
-            <FreeGameCard offer={offer} landscape={landscape} className="w-full" />
+            <FreeGameCard offer={offer} />
           </div>
         ))}
       </div>

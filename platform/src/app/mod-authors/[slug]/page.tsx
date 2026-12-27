@@ -6,6 +6,7 @@ import { modAuthors } from "@/lib/data/modAuthors";
 import { pageMetadata } from "@/lib/seo";
 import { withOutboundUtm } from "@/lib/utm";
 import { Badge, SectionHeader } from "@/components/ui/bits";
+import { ModCard } from "@/components/ModCard";
 import { JsonLd, graph, breadcrumbSchema } from "@/components/JsonLd";
 
 /*
@@ -147,23 +148,10 @@ export default async function ModAuthorPage({ params }: { params: Promise<{ slug
             Nothing published under this author yet.
           </p>
         ) : (
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="pb-card-grid phone-card-grid mt-4">
             {mods.map((mod) => (
               <li key={mod.slug}>
-                <Link
-                  href={`/mods/${mod.slug}`}
-                  className="block h-full rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/60"
-                >
-                  <p className="font-bold">{mod.title}</p>
-                  {mod.tagline && (
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                      {mod.tagline}
-                    </p>
-                  )}
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    for {mod.baseGameSlug}
-                  </p>
-                </Link>
+                <ModCard mod={mod} />
               </li>
             ))}
           </ul>

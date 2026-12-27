@@ -87,8 +87,6 @@ h1.view-title { font-size:clamp(2rem,3.2vw,3rem); }
 .view-sub { font-size:13px; line-height:1.65; }
 .section-header { font-size:18px; margin:24px 0 14px; gap:12px; }
 .section-header h2 { font-size:18px; font-weight:700; }
-.game-grid,.editions-grid { grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr)); gap:20px; }
-#view-games .game-grid { grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); }
 .game-card { background:var(--bg-card); border-radius:12px; box-shadow:none; }
 .game-card:hover { transform:translateY(-2px); box-shadow:none; }
 .card-banner { height:auto; aspect-ratio:16/9; }
@@ -151,7 +149,6 @@ h1.view-title { font-size:clamp(2rem,3.2vw,3rem); }
 .pb-event-card,.friends-card,.party-card,.detail-section { background:var(--bg-card); border-color:var(--border); border-radius:12px; }
 .detail-hero { border-radius:12px; min-height:320px; }
 .detail-tab.active { color:var(--accent-light); border-color:var(--accent); }
-.site-main-stack .game-grid { grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr)); gap:12px; }
 .site-main-stack .card-body { padding:12px; }
 .site-main-stack .card-title { font-size:14px; }
 .site-events-layout { display:grid; grid-template-columns:minmax(0,1fr) 290px; gap:24px; margin-top:24px; align-items:start; }
@@ -188,7 +185,6 @@ h1.view-title { font-size:clamp(2rem,3.2vw,3rem); }
 #mp-overview-servers-sec { min-width:0; width:100%; margin-top:0 !important; }
 .site-multiplayer-main .section-header { margin-top:0; }
 .site-multiplayer-main .mp-empty-card { text-align:left; padding:12px 0; border:0; }
-.card-art { height:auto; aspect-ratio:16/9; }
 .mp-empty-card { padding:20px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; }
 .detail-hero { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:stretch; background:var(--bg-card); border:1px solid var(--border); margin:0; min-height:0; }
 .detail-hero-scrim { display:none; }

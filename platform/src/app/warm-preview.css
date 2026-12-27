@@ -20,7 +20,7 @@ html[data-warm-preview] .design-preview-bar a { text-decoration:underline; }
 html[data-warm-preview] h1 { letter-spacing:-.035em; }
 html[data-warm-preview] button, html[data-warm-preview] a { outline-offset:4px; }
 html[data-warm-preview] .preview-mod-strip { width:270px; }
-html[data-warm-preview] .preview-mod-art { height:auto; aspect-ratio:3/4; flex-shrink:0; }
+html[data-warm-preview] .preview-mod-art { flex-shrink:0; }
 html[data-warm-preview] .preview-mod-card { border-radius:12px; }
 html[data-warm-preview] .preview-brand-old { display:none; }
 .preview-brand-new { display:none; }
@@ -62,10 +62,7 @@ html[data-warm-preview] .new-actions{display:flex;gap:10px;flex-wrap:wrap}
 html[data-warm-preview] .new-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 html[data-warm-preview] .new-section-heading h2{font-size:20px;font-weight:700}
 html[data-warm-preview] .new-section-heading a{color:var(--accent-text);font-size:12px;white-space:nowrap}
-html[data-warm-preview] .new-card-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-html[data-warm-preview] :is(.new-game-card,.preview-mod-strip){width:230px;border-radius:10px}
-html[data-warm-preview] .new-card-grid .new-game-card{width:100%;min-width:0}
-html[data-warm-preview] :is(.new-card-art,.preview-mod-art){height:auto;aspect-ratio:16/9}
+html[data-warm-preview] :is(.new-game-card,.preview-mod-strip){border-radius:10px}
 html[data-warm-preview] .new-card-title{display:block;font-size:14px;line-height:1.3;font-weight:700;margin-bottom:5px}
 html[data-warm-preview] .new-rail-links{display:flex;flex-direction:column;margin-top:12px}
 html[data-warm-preview] .new-rail-links a{padding:12px 0;border-top:1px solid var(--border);font-size:13px}
@@ -76,7 +73,7 @@ html[data-warm-preview] .new-multiplayer-layout>*{margin-top:0;min-width:0}
 html[data-warm-preview] .new-multiplayer-filter{grid-column:1/-1}
 html[data-warm-preview] .new-multiplayer-servers{grid-column:1;grid-row:1 / span 3}
 html[data-warm-preview] :is(.new-multiplayer-friends,.new-multiplayer-parties){grid-column:2}
-@media(max-width:1200px){html[data-warm-preview] .new-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-warm-preview] .new-home-layout{grid-template-columns:minmax(0,1fr) 240px;gap:18px}}
+@media(max-width:1200px){html[data-warm-preview] .new-home-layout{grid-template-columns:minmax(0,1fr) 240px;gap:18px}}
 @media(max-width:800px){html[data-warm-preview] :is(.new-home-layout,.new-multiplayer-layout){grid-template-columns:minmax(0,1fr)}html[data-warm-preview] .new-multiplayer-layout>*{grid-column:1;grid-row:auto}html[data-warm-preview] .new-page-heading{align-items:flex-start;flex-direction:column}html[data-warm-preview] .new-feature-copy{padding:20px}}
 html[data-warm-preview] .new-card-art p.truncate{display:none}
 html[data-warm-preview] .new-home-event .new-event-card{display:grid;grid-template-columns:200px minmax(0,1fr)}
@@ -189,16 +186,6 @@ html[data-warm-preview] .new-event-attendance strong{color:var(--primary)}
 @media(max-width:1250px){html[data-warm-preview] .new-event-row{grid-template-columns:115px minmax(0,1fr);gap:12px}html[data-warm-preview] .new-event-thumb{display:none}html[data-warm-preview] .new-event-attendance{grid-column:2;flex-direction:row;text-align:left}}
 @media(max-width:850px){html[data-warm-preview] .new-events-layout{grid-template-columns:minmax(0,1fr)}html[data-warm-preview] .new-events-rail{padding-top:0}}
 @media(max-width:500px){html[data-warm-preview] .new-event-row{grid-template-columns:minmax(0,1fr);padding:18px}html[data-warm-preview] .new-event-attendance{grid-column:1}html[data-warm-preview] .new-event-time{font-size:12px}}
-html[data-warm-preview] .new-mod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
-html[data-warm-preview] .new-mod-grid .preview-mod-strip{width:100%;min-width:0}
-html[data-warm-preview]:is([data-preview-page="discover"],[data-preview-page="editions"]) .new-game-card{width:287.5px;max-width:calc(100vw - 40px)}
-/* Phone cards fill their row; desktop cards retain their catalog sizing. */
-@media(max-width:767px) {
-  html[data-warm-preview]:is([data-preview-page="discover"],[data-preview-page="editions"]) .genre-game-grid { display:grid; grid-template-columns:minmax(0,1fr); }
-  html[data-warm-preview]:is([data-preview-page="discover"],[data-preview-page="editions"]) .genre-game-carousel { margin-inline:0; padding-inline:0; }
-  html[data-warm-preview]:is([data-preview-page="discover"],[data-preview-page="editions"]) .genre-game-slide { display:contents; }
-  html[data-warm-preview]:is([data-preview-page="discover"],[data-preview-page="editions"]) :is(.genre-game-grid,.genre-game-slide) .new-game-card { width:100%; max-width:100%; min-width:0; }
-}
 
 /* Accent text stays readable on charcoal across the preview palettes. */
 html[data-warm-preview] .text-primary{color:var(--accent-text)}
@@ -336,9 +323,6 @@ html[data-warm-preview] .party-lobby .party-files-ready { color:#83e5ae; }
   .party-chat { padding-bottom:env(safe-area-inset-bottom); }
 }
 
-/* Search results: Discover's card size, with columns that fit the cards exactly. */
-html[data-warm-preview] .search-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,287.5px),1fr));gap:16px}
-html[data-warm-preview] .search-card-grid .new-game-card{width:100%;max-width:100%;min-width:0}
 
 /* The redesign dropped the Sign up button the old top bar had (10/12), and
    email sign-ups stopped with it. Keep it compact in the bar and the sidebar. */
@@ -699,42 +683,6 @@ html[data-warm-preview] .new-home .home-edition .new-pad,html[data-warm-preview]
 html[data-warm-preview] .new-home :is(.home-edition,.mod-card-body) :is(h3,.mod-card-title) {font-size:16px; line-height:1.25; overflow-wrap:anywhere}
 html[data-warm-preview] .new-home .home-edition .new-eyebrow {font-size:11px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
 html[data-warm-preview] .new-home :is(.home-edition,.mod-card-body) .line-clamp-2 {font-size:14px; line-height:1.45; margin-top:6px}
-html[data-warm-preview] .new-home .preview-mod-art {height:auto; aspect-ratio:16/9}
-@media(min-width:641px){
-  /* Every home card is as wide as the free game card, about 276px. Covers stay
-     16:9, because most catalog art is landscape and 3:4 cut its titles off.
-     --home-cols is how many of those best fill the shelf with 16px gaps, so the
-     sideways free games row and the grids share one width that fits exactly. */
-  html[data-warm-preview] .new-home .new-main-stack {container-type:inline-size}
-  .new-main-stack > * {--home-cols:1}
-  @container (width >= 480px) { .new-main-stack > * {--home-cols:2} }
-  @container (width >= 772px) { .new-main-stack > * {--home-cols:3} }
-  @container (width >= 1064px) { .new-main-stack > * {--home-cols:4} }
-  @container (width >= 1356px) { .new-main-stack > * {--home-cols:5} }
-  @container (width >= 1648px) { .new-main-stack > * {--home-cols:6} }
-  @container (width >= 1940px) { .new-main-stack > * {--home-cols:7} }
-  @container (width >= 2232px) { .new-main-stack > * {--home-cols:8} }
-  @container (width >= 2524px) { .new-main-stack > * {--home-cols:9} }
-  @container (width >= 2816px) { .new-main-stack > * {--home-cols:10} }
-  @container (width >= 3108px) { .new-main-stack > * {--home-cols:11} }
-  @container (width >= 3400px) { .new-main-stack > * {--home-cols:12} }
-  html[data-warm-preview] .new-home :is(.new-card-grid,.new-mod-grid) {display:grid;grid-template-columns:repeat(var(--home-cols),minmax(0,1fr));gap:16px}
-  html[data-warm-preview] .new-home :is(.new-card-grid,.new-mod-grid)>* {min-width:0; width:100%}
-  html[data-warm-preview] .new-main-stack .free-game-card {width:calc((100cqw - (var(--home-cols) - 1) * 16px) / var(--home-cols))}
-  /* One row: hide the cards past the last column so they are not focusable
-     either. Phones scroll this shelf sideways instead. */
-  @container (width < 3400px) { .new-home .home-one-row .new-card-grid > :nth-child(n+12) {display:none} }
-  @container (width < 3108px) { .new-home .home-one-row .new-card-grid > :nth-child(n+11) {display:none} }
-  @container (width < 2816px) { .new-home .home-one-row .new-card-grid > :nth-child(n+10) {display:none} }
-  @container (width < 2524px) { .new-home .home-one-row .new-card-grid > :nth-child(n+9) {display:none} }
-  @container (width < 2232px) { .new-home .home-one-row .new-card-grid > :nth-child(n+8) {display:none} }
-  @container (width < 1940px) { .new-home .home-one-row .new-card-grid > :nth-child(n+7) {display:none} }
-  @container (width < 1648px) { .new-home .home-one-row .new-card-grid > :nth-child(n+6) {display:none} }
-  @container (width < 1356px) { .new-home .home-one-row .new-card-grid > :nth-child(n+5) {display:none} }
-  @container (width < 1064px) { .new-home .home-one-row .new-card-grid > :nth-child(n+4) {display:none} }
-  @container (width < 772px) { .new-home .home-one-row .new-card-grid > :nth-child(n+3) {display:none} }
-  @container (width < 480px) { .new-home .home-one-row .new-card-grid > :nth-child(n+2) {display:none} }
-}
 @media(max-width:810px){
   html[data-warm-preview] .new-home .home-lead {grid-template-columns:1fr}
   html[data-warm-preview] .home-lead .new-feature-copy {padding:18px}

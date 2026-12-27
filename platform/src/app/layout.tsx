@@ -9,6 +9,7 @@ import "./achievements.css";
 import "./game-media.css";
 import "./game-page.css";
 import "./soundtrack.css";
+import "./card-size.css";
 import "./mobile-cards.css";
 import { previewAreas } from "@/lib/preview";
 import { WELCOME_START_SCRIPT } from "@/lib/welcomeAnimation";
