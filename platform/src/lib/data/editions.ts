@@ -1875,7 +1875,7 @@ One last suggestion. If you recruit an AI companion, agree on who’s giving the
       "Client / Server Netcode",
       "OpenGL / Software",
     ],
-    tags: ["Multiplayer", "Co-op", "PvP", "Retro FPS", "Zandronum", "Boomer Shooter", "Controller Support"],
+    tags: ["Multiplayer", "Co-op", "PvP", "Retro FPS", "Boomer Shooter", "Controller Support"],
     aliases: ["Freedoom Zandronum", "Zandronum", "Freedoom Multiplayer"],
     verificationLevel: "playbound_verified",
   },

@@ -570,10 +570,8 @@ export function toGame(doc: LeanGame): Game {
       const fromDoc = sanitizeGenres((doc.genres as Genre[]) ?? []);
       return fromDoc.length ? fromDoc : (seed?.genres ?? []);
     })(),
-    tags: (() => {
-      const fromDoc = sanitizeTags((doc.tags as string[]) ?? []);
-      return fromDoc.length ? fromDoc : (seed?.tags ?? []);
-    })(),
+    // An empty list is a decision to show no tags, so only a missing field uses the seed.
+    tags: sanitizeTags(Array.isArray(doc.tags) ? (doc.tags as string[]) : (seed?.tags ?? [])),
     aliases: (doc.aliases as string[])?.length ? (doc.aliases as string[]) : (seed?.aliases ?? []),
     engine: gameEngine(String(doc.slug), doc.engine),
     license: String(doc.license) || seed?.license || "",
