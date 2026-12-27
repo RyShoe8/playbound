@@ -674,7 +674,18 @@ html[data-warm-preview] .home-lead .new-home-feature::after {background:linear-g
 html[data-warm-preview] .home-lead .new-feature-copy {max-width:min(95%,590px); padding:26px; text-shadow:0 1px 5px #0006}
 html[data-warm-preview] .home-lead .new-feature-copy h2 {font:750 clamp(28px,3vw,48px)/1.1 "Segoe UI",sans-serif;letter-spacing:-.035em;overflow-wrap:anywhere}
 html[data-warm-preview] .home-lead .new-eyebrow { color:#7bf0cc }
-.home-lead .home-play-panel {min-width:0; margin:0}
+.home-lead .home-play-panel {min-width:0; margin:0; align-content:start}
+/* Same order as the launcher's Home: the primary action across the top, the rest in pairs. */
+.home-lead .home-play-actions {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+.home-lead .home-play-actions > * {min-height:44px; white-space:normal; text-align:center; justify-content:center}
+.home-lead .home-play-actions > .primary {order:-1; grid-column:1/-1}
+.home-lead .home-play-actions > :not(.primary):nth-last-child(2):first-child {grid-column:1/-1}
+.home-lead .play-when {display:flex; align-items:center; gap:14px}
+.home-lead .play-when select {flex:1}
+.play-details summary {cursor:pointer; padding-block:4px; color:var(--muted-foreground); font-size:14px}
+.play-details[open] summary {color:var(--primary)}
+.play-details > .play-group {margin-top:12px}
+html[data-warm-preview] .new-home .home-lead:has(.play-details[open]) {align-items:start}
 .home-links {display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:16px 0 22px}
 .home-links a {padding:8px 14px; border:1px solid #294159; border-radius:9px; background:#122337; color:#d7edff; font-size:14px; font-weight:650}
 .home-links a:last-child {margin-left:auto}
