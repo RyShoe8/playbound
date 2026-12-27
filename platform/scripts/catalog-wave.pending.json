@@ -1,4 +1,88 @@
 {
-  "id": null,
-  "operations": []
+  "id": "integration-gaps-wave-4-20261227",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "steel-and-rubble-line-of-contact",
+      "expected": {
+        "launcherInstall.fixes": {
+          "exeHint": "SteelAndRubble.exe|Steel & Rubble.app|SteelAndRubble.x86_64"
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "exeHint": "SteelAndRubble.exe|Steel & Rubble.app|SteelAndRubble.x86_64",
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Godot/app_userdata/Steel & Rubble- Line of Contact",
+                "files": [
+                  "progress.cfg",
+                  "saves/**/*",
+                  "maps/**/*",
+                  "missions/**/*"
+                ],
+                "notice": "Campaign progress, battle saves and your own maps and missions. The demo keeps its own folder."
+              },
+              "verified": "The game's own scripts name these files, and Godot 4.3 keeps them in a folder named after the project with the colon changed to a hyphen. Restore not play-tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bfme-arena",
+      "expected": {
+        "screenshots": []
+      },
+      "set": {
+        "screenshots": [
+          "/games/bfme-arena/screenshot-1.webp",
+          "/games/bfme-arena/screenshot-2.webp",
+          "/games/bfme-arena/screenshot-3.webp",
+          "/games/bfme-arena/screenshot-4.webp"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "populous-the-beginning",
+      "expected": {
+        "integrations": {
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 2616430,
+            "label": "Populous: The Beginning"
+          }
+        }
+      },
+      "set": {
+        "integrations": {
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 2616430,
+            "label": "Populous: The Beginning"
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "lan",
+          "multiplayer": {
+            "adapterType": "virtual-lan",
+            "tier": "tier1_improved",
+            "protocol": "udp",
+            "notes": "UDP 7575. Test LAN discovery and adapter selection before publishing.",
+            "virtualLan": {
+              "requiresBroadcast": true,
+              "inGameSteps": [
+                "The host opens a network game.",
+                "Friends join it from the network game list."
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
 }

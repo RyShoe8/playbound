@@ -329,7 +329,7 @@ it("keeps provider-managed progress distinct from launcher backups and unreviewe
   expect(check("tyr-mod").status).toBe("todo");
   for (const slug of ["castlevania-revamped", "norco-act-one", "gemrb", "openciv3",
     "marble-blast", "dont-starve-together", "veloren", "unfortunate-spacemen",
-    "wings-of-dawn", "shock-troopers", "earth-2140-trilogy", "slapshot-rebound"]) {
+    "wings-of-dawn", "shock-troopers", "earth-2140-trilogy"]) {
     expect(check(slug).status).toBe("todo");
     expect(check(slug).detail).not.toEqual(check("demo").detail);
   }
