@@ -1,5 +1,5 @@
 import { visibleCatalogGames } from "./catalogCounts";
-import { rankGames } from "../../public/library-owned/gameSearch.mjs";
+import { rankCatalog } from "./catalogSearch";
 import { gameEngine } from "./gameEngines";
 import { withInputGuide } from "./controls/inputGuides";
 import { withSaveDefaults } from "./catalogSaveDefaults";
@@ -1365,7 +1365,7 @@ export async function searchAll(
   return {
     // Aliases catch the shorthand people actually type ("WoW", "C&C") which
     // appears nowhere in the title or tags.
-    games: opts?.skipGames ? [] : rankGames(games, q),
+    games: opts?.skipGames ? [] : rankCatalog(games, allDevelopers, q),
     developers: allDevelopers.filter((d) => has(d.name, d.tagline)).map(d => ({
       ...d,
       gameSlugs: games.filter(game => game.developerSlug === d.slug).map(game => game.slug),
@@ -1441,9 +1441,11 @@ export async function searchGames(
     playingNow?: Record<string, number>;
   }
 ): Promise<Game[]> {
-  let games = await listGames({ includeTesting: opts?.includeTesting });
-
-  if (filter.q?.trim()) games = rankGames(games, filter.q);
+  const [catalog, studios] = await Promise.all([
+    listGames({ includeTesting: opts?.includeTesting }),
+    filter.q?.trim() ? listDevelopers() : [],
+  ]);
+  let games = filter.q?.trim() ? rankCatalog(catalog, studios, filter.q) : catalog;
 
   if (filter.genres?.length) {
     const set = new Set(filter.genres);

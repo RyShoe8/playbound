@@ -3,13 +3,14 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { Search } from "@/components/icons";
+import { loadSuggestions, type Hit, type Suggestions } from "./catalogSuggestions";
 
-type Hit = { slug: string; title: string; genre: string };
 type Results = { q: string; games: Hit[]; accountId?: string };
 
 export function SiteSearch({ placeholder, accountId }: { placeholder: string; accountId?: string }) {
   const [text, setText] = useState("");
-  const [catalog, setCatalog] = useState<Results>();
+  const [index, setIndex] = useState<Suggestions>();
+  const [fallback, setFallback] = useState<Results>();
   const [library, setLibrary] = useState<Results>();
   const [open, setOpen] = useState(false);
   const form = useRef<HTMLFormElement>(null);
@@ -19,44 +20,70 @@ export function SiteSearch({ placeholder, accountId }: { placeholder: string; ac
   const shown = open && q.length >= 2;
 
   useEffect(() => {
-    if (!shown) return;
+    if (!open) return;
+    let active = true;
+    loadSuggestions().then(search => {
+      if (active) setIndex(() => search);
+    }).catch(() => { /* Keep the server fallback available. */ });
+    return () => { active = false; };
+  }, [open]);
+
+  // Only contact the public suggestion endpoint on a slow or failed cold load.
+  useEffect(() => {
+    if (!shown || index) return;
     const controller = new AbortController();
-    const { signal } = controller;
-    async function suggest(personal: boolean) {
-      const path = personal ? "/api/search/library" : "/api/search/suggest";
-      let games: Hit[] = [];
+    const timer = setTimeout(async () => {
       try {
-        const response = await fetch(path + "?q=" + encodeURIComponent(q), {
-          signal, cache: personal ? "no-store" : "default",
+        const response = await fetch("/api/search/suggest?q=" + encodeURIComponent(q), {
+          signal: controller.signal, credentials: "omit",
         });
-        if (response.ok) games = (await response.json()).games ?? [];
+        if (!response.ok) return;
+        const { games } = await response.json();
+        if (!controller.signal.aborted) setFallback({ q, games });
       } catch { /* The full search link remains available. */ }
-      if (signal.aborted) return;
-      if (personal) setLibrary({ q, accountId, games });
-      else setCatalog({ q, games });
-    }
-    const timer = setTimeout(() => void suggest(false), 180);
-    const personal = accountId && q.length >= 3 ? setTimeout(() => void suggest(true), 350) : undefined;
-    return () => { clearTimeout(timer); clearTimeout(personal); controller.abort(); };
+    }, 350);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [shown, q, index]);
+
+  useEffect(() => {
+    if (!shown || !accountId || q.length < 3) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch("/api/search/library?q=" + encodeURIComponent(q), {
+          signal: controller.signal, cache: "no-store",
+        });
+        if (!response.ok) return;
+        const { games } = await response.json();
+        if (!controller.signal.aborted) setLibrary({ q, accountId, games });
+      } catch { /* Public results stay usable. */ }
+    }, 350);
+    return () => { clearTimeout(timer); controller.abort(); };
   }, [shown, q, accountId]);
+
+  function close() {
+    setOpen(false);
+    setIndex(undefined);
+    setFallback(undefined);
+    setLibrary(undefined);
+  }
 
   useEffect(() => {
     if (!shown) return;
     const outside = (event: PointerEvent) => {
-      if (!form.current?.contains(event.target as Node)) setOpen(false);
+      if (!form.current?.contains(event.target as Node)) close();
     };
     document.addEventListener("pointerdown", outside);
     return () => document.removeEventListener("pointerdown", outside);
   }, [shown]);
 
-  const games = catalog?.q === q ? catalog.games : [];
+  const games = shown && index ? index(q) : fallback?.q === q ? fallback.games : [];
   const owned = accountId && library?.accountId === accountId && library.q === q ? library.games : [];
   const matches = [
     ...games.map(game => ({ ...game, href: "/games/" + game.slug })),
     ...owned.filter(hit => !games.some(game => game.slug === hit.slug))
       .map(game => ({ ...game, href: "/library?view=owned&game=" + encodeURIComponent(game.slug) })),
   ];
-  const close = () => setOpen(false);
   return (
     <form ref={form} action="/search" role="search" className="pb-site-search"
       onFocus={() => setOpen(true)}

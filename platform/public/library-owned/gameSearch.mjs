@@ -32,9 +32,8 @@ function initialism(words) {
   return words.map(w => /^\d+$/.test(w) ? w : w[0]).join("");
 }
 
-function abbreviation(words, compact, tokens) {
+function abbreviation(words, initials, compact, tokens) {
   if (compact.length < 2 || words.length < 2) return false;
-  const initials = initialism(words);
   // Keep short initials anchored to the start. Longer ones can also
   // refer to a subtitle, e.g. "JK2" in "Star Wars Jedi Knight II".
   if (initials.startsWith(compact) || (compact.length >= 3 && initials.endsWith(compact))) return true;
@@ -44,58 +43,84 @@ function abbreviation(words, compact, tokens) {
   return false;
 }
 
-function scoreName(name, query, compact, tokens) {
-  if (query === name) return 100;
-  const joined = name.replaceAll(" ", "");
-  if (compact === joined) return 96;
+function prepareName(name) {
   const words = name.split(" ");
-  const match = token => words.some(w => w === token ||
-    (!/^\d+$/.test(token) && (tokens.length === 1 || token.length >= 3) && w.startsWith(token)));
-  const numbersMatch = tokens.every(t => !/^\d+$/.test(t) || match(t));
-  if (numbersMatch && joined.startsWith(compact)) return 88;
-  if (numbersMatch && (" " + name).includes(" " + query)) return 82;
-  if (tokens.every(match) && new Set(tokens).size === tokens.length) return 78;
-  if (numbersMatch && (abbreviation(words,compact,tokens) ||
-      abbreviation(words.filter(w => !["the","and","of","a"].includes(w)),compact,tokens))) return 75;
-  if (numbersMatch && compact.length >= 4 && joined.includes(compact)) return 68;
-  if (near(compact,joined) || (tokens.some(t => !match(t)) && tokens.every(t => match(t) || words.some(w => near(t,w))))) return 45;
+  const significant = words.filter(w => !["the","and","of","a"].includes(w));
+  return { name, joined: words.join(""), words, initials: initialism(words),
+    significant, short: initialism(significant) };
+}
+
+function scoreName({ name, joined, words, initials, significant, short }, { query, compact, tokens, distinct, numbers }) {
+  if (query === name) return 100;
+  if (compact === joined) return 96;
+  if (numbers.some(n => !words.includes(n))) return 0;
+  if (joined.startsWith(compact)) return 88;
+  if ((" " + name).includes(" " + query)) return 82;
+  const match = token => words.includes(token) ||
+    (token.length >= 3 && !numbers.includes(token) && words.some(w => w.startsWith(token)));
+  if (tokens.length > 1 && distinct && tokens.every(match)) return 78;
+  if (abbreviation(words, initials, compact, tokens) ||
+      abbreviation(significant, short, compact, tokens)) return 75;
+  if (compact.length >= 4 && joined.includes(compact)) return 68;
+  if (compact.length < 5) return 0;
+  if (near(compact, joined) || (tokens.length === 1
+    ? words.some(w => near(query, w))
+    : tokens.some(t => !match(t)) && tokens.every(t => match(t) || words.some(w => near(t, w))))) return 45;
   return 0;
 }
 
-function metadataScore(game, names, query, tokens) {
-  const metadata = normalize([game.developerSlug, game.tagline || game.blurb,
+function prepareGame(game, titlesOnly) {
+  const title = variants(game.title || game.slug);
+  const names = game.searchAliases ?? game.aliases;
+  const aliases = Array.isArray(names) ? names.flatMap(variants) : [];
+  const row = { game, title: title.map(prepareName), aliases: aliases.map(prepareName) };
+  if (titlesOnly) return row;
+  const metadata = normalize(game.searchTerms ?? [game.developerSlug, game.tagline || game.blurb,
     ...(game.genres || []), ...(game.tags || []), ...(game.features || [])].join(" "));
-  const containsPhrase = value => (" " + value + " ").includes(" " + query + " ");
-  if (query.length >= 3 && containsPhrase(metadata)) return 35;
-
-  const fields = [...names, metadata].join(" ").split(" ");
-  const hasToken = t => fields.some(w => w === t ||
-    (t.length >= 4 && !/^\d+$/.test(t) && w.startsWith(t)));
-  if (new Set(tokens).size === tokens.length && tokens.every(hasToken)) return 30;
-  return query.length >= 5 && containsPhrase(normalize(game.description)) ? 10 : 0;
+  return { ...row, metadata: " " + metadata + " ",
+    fields: " " + [...title, ...aliases, metadata].join(" ") + " ",
+    description: " " + normalize(game.description) + " " };
 }
 
-export function rankGames(games, input, { titlesOnly = false } = {}) {
-  const raw = String(input || "").trim().slice(0, 100);
-  if (!raw) return games.slice();
-  // Search the numeric form only so "II" cannot prefix-match "III".
-  const query = variants(raw).at(-1);
-  if (!query) return [];
-  const compact = query.replaceAll(" ", "");
-  const tokens = query.split(" ");
-  const scored = [];
-  for (const game of games) {
-    const title = variants(game.title || game.slug);
-    const names = game.searchAliases ?? game.aliases;
-    const aliases = Array.isArray(names) ? names.flatMap(variants) : [];
-    let score = 0;
-    for (const name of title) score = Math.max(score, scoreName(name, query, compact, tokens));
-    for (const name of aliases) score = Math.max(score, scoreName(name, query, compact, tokens) - 6);
-    if (!titlesOnly && score < 35) {
-      score = Math.max(score, metadataScore(game, [...title, ...aliases], query, tokens));
+function metadataScore(row, query, tokens, distinct) {
+  if (query.length >= 3 && row.metadata.includes(" " + query + " ")) return 35;
+  if (!distinct) return 0;
+  const hasToken = t => row.fields.includes(" " + t + (t.length >= 3 && !/^\d+$/.test(t) ? "" : " "));
+  if (tokens.every(hasToken)) return 30;
+  if (query.length < 5) return 0;
+  if (row.description.includes(" " + query + " ")) return 15;
+  // Only use description words as supporting evidence for a structured match.
+  return tokens.some(hasToken) && tokens.every(t => hasToken(t) ||
+    (t.length >= 4 && !/^\d+$/.test(t) && row.description.includes(" " + t + " "))) ? 10 : 0;
+}
+
+// Prepare each name and field once for incremental searches. Each index owns
+// exactly the caller's visible rows and returns the original objects.
+export function createGameSearch(games, { titlesOnly = false } = {}) {
+  const rows = games.map(game => prepareGame(game, titlesOnly));
+  return input => {
+    const raw = String(input || "").trim().slice(0, 100);
+    if (!raw) return games.slice();
+    // Search the numeric form only so "II" cannot prefix-match "III".
+    const query = variants(raw).at(-1);
+    if (!query) return [];
+    const compact = query.replaceAll(" ", "");
+    const tokens = query.split(" ");
+    const distinct = new Set(tokens).size === tokens.length;
+    const parts = { query, compact, tokens, distinct, numbers: tokens.filter(t => /^\d+$/.test(t)) };
+    const scored = [];
+    for (const row of rows) {
+      let score = 0;
+      for (const name of row.title) score = Math.max(score, scoreName(name, parts));
+      for (const name of row.aliases) score = Math.max(score, scoreName(name, parts) - 6);
+      if (!titlesOnly && score < 35) score = Math.max(score, metadataScore(row, query, tokens, distinct));
+      if (score) scored.push({ game: row.game, score });
     }
-    if (score) scored.push({game, score});
-  }
-  return scored.sort((a,b) => b.score - a.score ||
-    String(a.game.title).localeCompare(String(b.game.title))).map(row => row.game);
+    return scored.sort((a,b) => b.score - a.score ||
+      String(a.game.title).localeCompare(String(b.game.title))).map(row => row.game);
+  };
+}
+
+export function rankGames(games, input, options) {
+  return createGameSearch(games, options)(input);
 }
