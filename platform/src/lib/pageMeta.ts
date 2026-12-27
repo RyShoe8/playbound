@@ -153,8 +153,31 @@ function pushImage(
     return;
   }
   if (!isScreenshotCandidate(abs, opts ?? { requireRaster: true })) return;
-  if (out.includes(abs)) return;
-  out.push(abs);
+  if (!out.includes(abs)) out.push(abs);
+  return true;
+}
+
+function isWorkshopItem(url: string): boolean {
+  const page = new URL(url);
+  return page.hostname === "steamcommunity.com" && /^\/(?:sharedfiles|workshop)\/filedetails\/?$/.test(page.pathname);
+}
+
+// Workshop embeds the large previews separately. Its ordinary img tags are
+// mostly award badges, avatars, 116px thumbnails and Steam navigation art.
+function workshopImages(html: string, page: string): string[] {
+  const images: string[] = [];
+  const add = (raw: string | null) => {
+    if (!raw || !/^https:\/\/images\.steamusercontent\.com\/ugc\//i.test(raw)) return;
+    const url = new URL(raw.replace(/&amp;/gi, "&"));
+    if (images.some((image) => new URL(image).pathname === url.pathname)) return;
+    pushImage(images, url.href, page);
+  };
+  add(metaContent(html, "og:image"));
+  for (const match of html.matchAll(/["']previewid["']\s*:\s*["']?\d+["']?\s*,\s*["']url["']\s*:\s*["']([^"']+)["']/gi)) {
+    add(match[1]);
+    if (images.length >= 20) break;
+  }
+  return images;
 }
 
 function parsePageMeta(html: string, finalUrl: string): PageMeta {
@@ -168,13 +191,16 @@ function parsePageMeta(html: string, finalUrl: string): PageMeta {
   const metaDesc = metaContent(html, "description");
   const description = (ogDesc || twDesc || metaDesc || "").slice(0, 8000);
 
-  const images: string[] = [];
-  for (const key of ["og:image", "twitter:image", "twitter:image:src"]) {
-    pushImage(images, metaContent(html, key), finalUrl, { requireRaster: false });
-  }
-  for (const abs of collectBodyImages(html, finalUrl)) {
-    if (!images.includes(abs)) images.push(abs);
-    if (images.length >= 20) break;
+  const workshop = isWorkshopItem(finalUrl);
+  const images = workshop ? workshopImages(html, finalUrl) : [];
+  if (!workshop) {
+    for (const key of ["og:image", "twitter:image", "twitter:image:src"]) {
+      pushImage(images, metaContent(html, key), finalUrl, { requireRaster: false });
+    }
+    for (const abs of collectBodyImages(html, finalUrl)) {
+      if (!images.includes(abs)) images.push(abs);
+      if (images.length >= 20) break;
+    }
   }
 
   const videos: string[] = [];
@@ -209,11 +235,12 @@ function collectBodyImages(html: string, finalUrl: string): string[] {
     const tag = m[0];
     const { width, height } = readImgPixelSize(tag);
     const srcset = tag.match(/\bsrcset=["']([^"']+)["']/i)?.[1];
-    if (srcset) {
-      pushImage(out, pickLargestSrcset(srcset), finalUrl, { requireRaster: true, width, height });
+    const opts = { requireRaster: true, width, height };
+    // A responsive image's src is a fallback, not a second gallery image.
+    if (!srcset || !pushImage(out, pickLargestSrcset(srcset), finalUrl, opts)) {
+      const src = tag.match(/\bsrc=["']([^"']+)["']/i)?.[1]?.trim();
+      pushImage(out, src, finalUrl, opts);
     }
-    const src = tag.match(/\bsrc=["']([^"']+)["']/i)?.[1]?.trim();
-    pushImage(out, src, finalUrl, { requireRaster: true, width, height });
     if (out.length >= 20) return out;
   }
 
@@ -262,7 +289,7 @@ function collectContentLinks(html: string, baseUrl: string): string[] {
 }
 
 async function enrichWithRelatedPages(meta: PageMeta, html: string, finalUrl: string): Promise<PageMeta> {
-  if (meta.images.length >= 4) return meta;
+  if (meta.images.length >= 4 || isWorkshopItem(finalUrl)) return meta;
   const links = collectContentLinks(html, finalUrl).slice(0, 3);
   if (!links.length) return meta;
 

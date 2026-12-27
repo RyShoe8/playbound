@@ -30,6 +30,7 @@ function parseMaybeUrl(raw: string): URL | null {
 /** Hosts that often serve real photos without a file extension in the path. */
 function isExtensionlessImageHost(u: URL): boolean {
   const host = u.hostname.toLowerCase();
+  if (host === "images.steamusercontent.com" && u.pathname.startsWith("/ugc/")) return true;
   if (host === "user-images.githubusercontent.com") return true;
   if (host === "github.com" && /^\/user-attachments\/assets\//i.test(u.pathname)) return true;
   if (host.includes("blob.vercel-storage.com")) return true;
