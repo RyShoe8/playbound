@@ -1,4 +1,5 @@
 import {coopPlan} from "./campaignCoop";
+import {duelPlan} from "./campaignDuels";
 import callSigns from "../../../game-host/campaignSquads.json";
 import { z } from "zod";
 import {planFromTemplate,type Campaign,type ResultReader,type Evidence} from "./campaign";
@@ -38,7 +39,7 @@ export function applyMissionSchedule(campaign: Pick<Campaign, "chapters">, sched
 export function manifest(game:string,key?:string) {
   if(game===etBuild.gameSlug)return {...etBuild,maps:etMaps,template:{key:"dead-letter",version:1},teams:["Fox","Baker"],size:6};
   if(game===openRaBuild.gameSlug)return {...openRaBuild,maps:duelMaps,template:{key:"northline-duel",version:1},teams:["North","South"],size:2};
-  const coop=coopPlan(game,key);
+  const coop=coopPlan(game,key)??duelPlan(game);
   if(coop)return coop;
   throw Error("Unsupported campaign");
 }

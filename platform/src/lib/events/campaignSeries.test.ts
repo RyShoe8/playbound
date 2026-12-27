@@ -12,6 +12,7 @@ import { seriesGames, seriesTemplates, seriesDefinition, sharedObjective, type R
 import { fetchSeriesMatch } from "./campaignProvider.server";
 import type { CampaignDocument } from "./campaignRepository";
 import audit from "./campaignAudit.json";
+import { duelPlan } from "./campaignDuels";
 import { resultCapture, reviewEntry, campaignReview } from "./campaignReview";
 
 let db:MongoMemoryServer, client:mongo.MongoClient, table:mongo.Collection<CampaignDocument>;
@@ -77,7 +78,7 @@ it.each(seriesGames.filter(game=>!hasOperation(game)))("stores an attributed res
   const reports=await campaignReportDates();
   for(const build of ["v1","v2"]){
     const result=campaignCheck(game,[],false,reports,()=>build);
-    if(game==="factorio"||game==="mindustry"||game==="battle-for-wesnoth")expect(result?.status).toBe("blocked");
+    if(game==="factorio"||game==="mindustry"||game==="battle-for-wesnoth"||duelPlan(game))expect(result?.status).toBe("blocked");
     else expect(result).toBeUndefined();
   }
 });

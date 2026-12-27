@@ -7,6 +7,7 @@ import {applyFinal,beginChapter,type Campaign} from "./campaign";
 import type {CampaignDocument} from "./campaignRepository";
 import {etReader,manifest,missionReader} from "./campaignMissions";
 import {duelReader} from "./openraReplay";
+import {duelPlan,ticketDuelReader} from "./campaignDuels";
 import type {campaignHost} from "../gameHost/client";
 
 type Host=typeof campaignHost;
@@ -41,8 +42,9 @@ function missions(c:Campaign,runner:Runner,now:number,go=false):Order|null {
   if(ch.mapId!==plan.maps[c.next] || c.template.key!==plan.template.key || c.players.length!==plan.size ||
      c.players.some((p,i)=>p.team!==plan.teams[i%2]))throw Error("Campaign plan has changed");
   if(new Set(c.players.filter(p=>!p.bot && runner.ready[p.id]>now).map(p=>p.team)).size!==2)return null;
-  const seats=c.players.map(p=>plan.size===2?runner.profiles[p.id]:p.bot?null:randomBytes(16).toString("hex"));
-  if(plan.size===2 && (!seats.every(Number.isSafeInteger)||seats[0]===seats[1]))throw Error("Use two different OpenRA profiles");
+  const profiles=c.gameSlug==="openra";
+  const seats=c.players.map(p=>profiles?runner.profiles[p.id]:p.bot?null:randomBytes(16).toString("hex"));
+  if(profiles && (!seats.every(Number.isSafeInteger)||seats[0]===seats[1]))throw Error("Use two different OpenRA profiles");
   return {gameSlug:c.gameSlug,attempt:randomBytes(16).toString("hex"),map:ch.mapId,build:c.build,seats,
     ...(eligible(c,runner.highlights)?{recapEvent:c.eventId}:{})};
 }
@@ -152,7 +154,8 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
           if(snapshot.report){
             let next:Campaign|undefined;
             try{
-              const reader=coopPlan(c.gameSlug,c.template.key)?coopReader(c,order,snapshot.report,began,now,crewOf(c,mission)):c.gameSlug==="openra"?
+              const reader=coopPlan(c.gameSlug,c.template.key)?coopReader(c,order,snapshot.report,began,now,crewOf(c,mission)):duelPlan(c.gameSlug)?
+                ticketDuelReader(c,order,snapshot.report,began,now):c.gameSlug==="openra"?
                 duelReader(snapshot.report,order.attempt,order.map,c.players.map(p=>({...p,profile:r.profiles[p.id]})),began,now):
                 etReader(c,snapshot.report,began,now);
               next=await applyFinal(c,reader,order.attempt,crewOf(c,mission).map(p=>p.id));

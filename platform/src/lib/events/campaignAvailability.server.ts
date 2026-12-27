@@ -6,6 +6,7 @@ import { inPreview } from "@/lib/preview";
 import { routeFor } from "./campaignRoutes";
 import { previewCards } from "../../../public/library-owned/campaignSamples.mjs";
 import { manifest } from "./campaignMissions";
+import { duelPlan } from "./campaignDuels";
 import { riotSetupIssue } from "./valorant.server";
 
 export const managedCampaigns = previewCards.filter(m=>!m.previewOnly || routeFor(m.key));
@@ -38,6 +39,8 @@ function roomIssue(slug: string, health?: GameHostHealth,key?:string) {
   if (routeFor(key)) return health.campaignRoutes?.includes(key!) ? null : "Campaign verification needed on the game host";
   const state = inspectRecipe(health, slug);
   if (!state.ready) return state.reason;
+  // An older agent would open an ordinary room and never report a result.
+  if (duelPlan(slug) && !health.campaignDuels?.includes(slug)) return "Game host update needed";
   const { build } = manifest(slug);
   if (state.version !== build) return "Requires build " + build;
   return state.verified ? null : "Startup test needed";

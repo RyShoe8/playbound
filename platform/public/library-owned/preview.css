@@ -257,11 +257,13 @@ html[data-pb~="catalog"] #search-games-grid .game-card {
 .pb-campaign .pb-briefing[data-mural="mindustry"]{background-image:url("./mindustry.svg")}
 .pb-campaign .pb-briefing[data-mural="factorio"]{background-image:url("./factorio.svg")}
 .pb-campaign .pb-briefing[data-mural="valorant"]{background-image:url("./valorant.svg")}
-.pb-campaign .pb-briefing:is([data-mural="mindustry"],[data-mural="factorio"],[data-mural="valorant"]){
+.pb-campaign .pb-briefing[data-mural="duel-openarena"]{background-image:url("./duel-openarena.webp")}
+.pb-campaign .pb-briefing[data-mural="duel-xonotic"]{background-image:url("./duel-xonotic.webp")}
+.pb-campaign .pb-briefing:is([data-mural="mindustry"],[data-mural="factorio"],[data-mural="valorant"],[data-mural^="duel-"]){
   background-size:auto 300%;background-position:65% 0%;overflow-wrap:anywhere
 }
-.pb-campaign .pb-briefing:is([data-mural="mindustry"],[data-mural="factorio"],[data-mural="valorant"])[data-scene="2"]{background-position-y:50%}
-.pb-campaign .pb-briefing:is([data-mural="mindustry"],[data-mural="factorio"],[data-mural="valorant"])[data-scene="3"]{background-position-y:100%}
+.pb-campaign .pb-briefing:is([data-mural="mindustry"],[data-mural="factorio"],[data-mural="valorant"],[data-mural^="duel-"])[data-scene="2"]{background-position-y:50%}
+.pb-campaign .pb-briefing:is([data-mural="mindustry"],[data-mural="factorio"],[data-mural="valorant"],[data-mural^="duel-"])[data-scene="3"]{background-position-y:100%}
 .pb-campaign :is(.pb-wire,.pb-objectives){overflow-wrap:anywhere}
 .pb-campaign .pb-briefing[data-mural]:after{background:linear-gradient(0deg,#080e16ee,transparent 78%),linear-gradient(90deg,#050d15b8,transparent 75%)}
 .pb-campaign .pb-briefing[data-mural] h1{font-size:clamp(1.85rem,5.65cqi,4rem);text-wrap:balance;max-width:22ch;letter-spacing:-.035em;margin:0;text-shadow:0 2px 14px #0008}
@@ -541,6 +543,8 @@ html[data-pb] :is(.pb-shelf,#pb-refine) :focus-visible {outline:2px solid #77dff
 .pb-route[data-route="series-mindustry"] {background-image:url("./mindustry-route.svg")}
 .pb-route[data-route="series-factorio"] {background-image:url("./factorio-route.svg")}
 .pb-route[data-route="series-valorant"] {background-image:url("./valorant-route.svg")}
+.pb-route[data-route="duel-openarena"] {background-image:url("./duel-openarena-route.svg")}
+.pb-route[data-route="duel-xonotic"] {background-image:url("./duel-xonotic-route.svg")}
 .pb-campaign .pb-mission-media .pb-route button {
   padding:0;margin:0;position:absolute;translate:-50% -50%;width:44px;height:44px;
   display:grid;place-items:center;background:transparent;border:0;cursor:pointer;

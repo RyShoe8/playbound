@@ -9620,7 +9620,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     args.push(...applyConnectTemplates(arbiterArgs, join, edSlug));
   } else if (resolvedJoin?.host && Array.isArray(connectArgs) && connectArgs.length > 0) {
     args = args.filter((a) => !/^--connect(?:=|$)/i.test(String(a)));
-    if(/^([a-f0-9]{32})$/.test(opts?.missionSeat||""))args.push("+setu","pbseat",opts.missionSeat);
+    args.push(...require("./services/campaignJoin").seatArgs(slug,opts?.missionSeat));
     args.push(...applyConnectTemplates(connectArgs, resolvedJoin, edSlug));
   } else {
     args.push(...staticLaunchArgs(connectArgs));

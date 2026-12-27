@@ -25,6 +25,7 @@ import crypto from "node:crypto";
 import {managedTestOptions, spacemenTestToken} from "./managedRooms.js";
 import path from "node:path";
 import {verifiedRoutes,observeRoute} from "./campaignRouteRooms.js";
+import {observeDuel,openDuels} from "./campaignDuels.js";
 import {mindustryInput} from "./campaignCoop.js";
 import {campaignEndpoint,prepareMission} from "./campaignRooms.js";
 import { worldRooms, worldMemoryError } from "./worldRooms.js";
@@ -1347,6 +1348,7 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
     };
 
     observeRoute(mission,child.stdout);
+    observeDuel(mission,room,child,sendRoomRcon);
     child.stdout?.on("data", (buf) => {
       room.lastActivityAt = Date.now();
       startupProbe?.observe("stdout", buf);
@@ -1419,6 +1421,7 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
           room.processStartedAt = Date.now();
           if (communityServerId) persistManagedRooms();
           else persistPartyRooms();
+          observeDuel(mission,room,next,sendRoomRcon);
           next.stdout?.on("data", pushLog);
           next.stderr?.on("data", pushLog);
           attachExitHandler(next);
@@ -1740,6 +1743,7 @@ const server = http.createServer(async (req, res) => {
       gameStatus: listGameHostStatus(),
       occupancyQueries:[...LOCAL_QUERY_GAMES],
       campaignRoutes:verifiedRoutes(),
+      campaignDuels:openDuels(),
       campaignRooms:process.env.PLAYBOUND_CAMPAIGN_ROOMS==="1",
       // This build accepts a co-op mission with one seat.
       campaignSolo:process.env.PLAYBOUND_CAMPAIGN_ROOMS==="1",

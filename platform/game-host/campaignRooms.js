@@ -1,5 +1,6 @@
 import {checkRoute,prepareRoute,removeRoute,routeResult} from "./campaignRouteRooms.js";
 import {coopGame,coopStage,prepareCoop,coopResult,removeCoop} from "./campaignCoop.js";
+import {duelGame,checkDuel,prepareDuel,duelResult,removeDuel} from "./campaignDuels.js";
 import fs from "node:fs";
 import path from "node:path";
 import {verifyEtlegacyInstallation} from "./etlegacyUpdates.js";
@@ -25,6 +26,7 @@ export function checkMission(spec) {
   if(spec.route!==undefined){checkRoute(spec);return;}
   if(spec.stage!==undefined)throw Error("Missing route");
   if(coopGame(gameSlug)){coopStage(spec);return;}
+  if(duelGame(gameSlug)){checkDuel(spec);return;}
   if(gameSlug===et && build==="2.86.2" && maps.includes(map) && seats.length===6 &&
     seats.every((s,i)=>s===null?i>=2:typeof s==="string"&&/^[0-9a-f]{32}$/.test(s)) &&
     new Set(seats.filter(Boolean)).size===seats.filter(Boolean).length)return;
@@ -68,6 +70,7 @@ export function forgetMission(spec){
   checkMission(spec);
   if(spec.route)return removeRoute(spec);
   if(coopGame(spec.gameSlug))return removeCoop(spec);
+  if(duelGame(spec.gameSlug))return removeDuel(spec);
   const home=path.join(root,spec.attempt);
   if(!fs.existsSync(home))return;
   if(path.dirname(home)!==root||fs.realpathSync(home)!==home||!fs.lstatSync(home).isDirectory())throw Error("Invalid campaign directory");
@@ -77,6 +80,7 @@ export function prepareMission(spec,args) {
   checkMission(spec);
   if(spec.route)return prepareRoute(spec,args);
   if(coopGame(spec.gameSlug))return prepareCoop(spec,args,games);
+  if(duelGame(spec.gameSlug))return prepareDuel(spec,args,games);
   const dir=path.join(games,spec.gameSlug);
   const installed=(spec.gameSlug===et?verifyEtlegacyInstallation:verifyOpenRAInstallation)(dir);
   if(installed.buildId!==spec.build)throw Error("Campaign build has changed");
@@ -156,6 +160,7 @@ export function campaignResult(spec){
   checkMission(spec);
   if(spec.route)return routeResult(spec,plainFile);
   if(coopGame(spec.gameSlug))return coopResult(spec,plainFile);
+  if(duelGame(spec.gameSlug))return duelResult(spec,plainFile);
   const home=path.join(root,spec.attempt);
   if(spec.gameSlug===et){
     const file=path.join(home,"legacy","pb-final.txt");

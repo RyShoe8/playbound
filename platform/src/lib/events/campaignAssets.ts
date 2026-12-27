@@ -1,5 +1,6 @@
 import type { CampaignPreviewData } from "./campaignPreview";
 import { missionMap, recapSample, type MissionCard } from "../../../public/library-owned/campaignSamples.mjs";
+import { duelForKey } from "../../../public/library-owned/duelStories.mjs";
 import { coopStories } from "../../../public/library-owned/coopStories.mjs";
 
 export function campaignAssets(card: MissionCard, preview: CampaignPreviewData) {
@@ -10,7 +11,7 @@ export function campaignAssets(card: MissionCard, preview: CampaignPreviewData) 
   const map = missionMap(card, chapters);
   const {path, poster} = recapSample(card);
   const art = chapters[0]?.sides[0]?.art;
-  const cover = art === "dead-letter" || art === "northline" ? art+".webp" :
+  const cover = art === "dead-letter" || art === "northline" || duelForKey(card.key) ? art+".webp" :
     ["project-reality-bf2", "no-more-room-in-hell", "dune-2000"].includes(art) ? art+"-route.svg" : art+".svg";
   const assets = {
     Banner: "/library-owned/" + cover,

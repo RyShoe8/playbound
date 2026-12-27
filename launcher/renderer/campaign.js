@@ -202,7 +202,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
         };
       };
       story.chapters.forEach((chapter,i)=>choice(picker,(i+1)+". "+chapter.name,i===story.next,()=>{story.next=i}));
-      if(next.sides[0].orders[0].team!==next.sides[1].orders[0].team && data.card.slug!=="openra"){
+      if(next.sides[0].orders[0].team!==next.sides[1].orders[0].team && data.card.players?.[1]!==2){
         const roles=item(panel,"div",null,"pb-squad-picker");
         roles.setAttribute("role","group");
         roles.setAttribute("aria-label","Squad");

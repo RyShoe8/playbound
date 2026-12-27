@@ -125,6 +125,8 @@ async function refreshGameVersions() {
   const out = installedCampaignBuilds();
   const onDemand = inventoryProbe();
   for (const slug of Object.keys(PROBES)) {
+    // The exact files were already recognized, so the engine need not start.
+    if (out[slug]) continue;
     // Asking a sleeping installation its version would download all of it.
     if (onDemand(recipes[slug]?.binaries)) { out[slug] = cache[slug] ?? null; continue; }
     const resolved = resolveRecipe(slug);
