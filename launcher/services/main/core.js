@@ -618,13 +618,15 @@ function pickPrimaryEdition(game) {
   const editions = listEditionEntries(game);
   const ready = editions.filter((e) => playableExePath(e));
   ready.sort((a, b) => String(b.installedAt || "").localeCompare(String(a.installedAt || "")));
-  if (ready.length) return ready[0];
+  if (ready.length) return require("../editionPreference").primary(ready, game?.preferredEditionSlug);
   const pending = editions.find((e) => e.pending);
   return pending || null;
 }
 
 /** Keep flat summary fields in sync for older callers. */
 function syncGameInstallSummary(game) {
+  if (game.preferredEditionSlug && !Object.hasOwn(game.editions || {}, game.preferredEditionSlug))
+    delete game.preferredEditionSlug;
   const primary = pickPrimaryEdition(game);
   if (!primary) {
     delete game.exe;

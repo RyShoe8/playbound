@@ -1,3 +1,4 @@
+import { editionChoices } from "../../public/library-owned/editionChoices.mjs";
 import { cache } from "react";
 import { supportsMultiplayer } from "@/lib/multiplayer/support";
 import { codeRegistries } from "@/lib/integrations/registries";
@@ -112,10 +113,17 @@ export async function GameEnhancementChips({ game, editions = [], edition, href 
 /** The full "what the launcher adds" block on the overview. */
 export async function GameEnhancementsSection({ game, editions = [], edition }: { game: Game; editions?: Edition[]; edition?: Edition }) {
   const list = await loadGameEnhancements(game, editions, edition);
-  if (!list.length) return null;
+  const choices = editionChoices(editions.length ? editions : edition ? [edition] : [], edition?.slug || "official");
+  if (!list.length && !choices.length) return null;
   return (
     <section id="playbound-enhancements" className="game-panel game-launcher">
       <h2>Enhanced by PlayBound</h2>
+      {choices.map(item => <div key={item.alternate} className="mb-4">
+        <h3>{item.label}</h3>
+        <p>{item.detail}</p>
+        <Link className="game-tool" href={"/games/"+game.slug+(item.target === "official" ? "" : "/editions/"+item.target)}
+          >{item.target === "official" ? "View original" : "View edition"}</Link>
+      </div>)}
       <div className="desk-benefits">
         {list.slice(0, 5).map(e => {
           const Icon = ENHANCEMENT_ICONS[e.key];

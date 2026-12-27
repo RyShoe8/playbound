@@ -768,7 +768,7 @@ function OverviewTab({
               )}
             </dl>
           </div>
-          <GameEnhancementsSection game={game} edition={edition} />
+          <GameEnhancementsSection game={game} edition={edition} editions={[edition,...siblings]} />
         <GameSaves game={game} edition={edition} />
           <GameSoundtrack title={edition.name} soundtrack={edition.soundtrack} />
           {!panels && edition.languages.length > 0 && (

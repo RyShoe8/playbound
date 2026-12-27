@@ -4,6 +4,7 @@ import { uiIcon } from "../uiIcons.js";
 import { enabled } from "../preview.js";
 import {partyAllowed,watchPartyAccess,bindExclusiveAccess} from "../passAccess.mjs";
 import { downloadSize } from "../downloadSize.mjs";
+import { mountEditionSetup } from "../editionSetup.js";
 import { bindPackSwitch } from "../packSwitch.js";
 import {uniqueServers,serverInfo} from "./serverTools.js";
 import { mountGameActivity } from "../gameActivity.js";
@@ -956,7 +957,7 @@ function moveShelf(container,tab,node,title) {
   swap();
   container.querySelector(".detail-tabs")?.addEventListener("click",()=>queueMicrotask(swap));
 }
-function populateMods(modsSec,detail,slug,refresh){
+function populateMods(modsSec,detail,slug,refresh,editionId=null){
 
   const mods = (Array.isArray(detail.mods) ? detail.mods : []).filter((m) =>
     state.compatibilityFilter === "compatible" ? isModDesktopCompatible(m) : true
@@ -1034,7 +1035,7 @@ function populateMods(modsSec,detail,slug,refresh){
 
       card.querySelector(".mod-card-title")?.addEventListener("click", () => api.openModDetail(mod.slug, "gameDetail"));
       card.querySelector(".btn-mod-details")?.addEventListener("click", () => api.openModDetail(mod.slug, "gameDetail"));
-      bindPackSwitch(card.querySelector(".pack-toggle"), mod);
+      bindPackSwitch(card.querySelector(".pack-toggle"), {...mod,baseGameSlug:slug});
       card.querySelector(".btn-mod-play")?.addEventListener("click", async () => {
         try {
           setStatus(`Launching ${mod.title}…`);
@@ -1066,7 +1067,7 @@ function populateMods(modsSec,detail,slug,refresh){
       card.querySelector(".btn-mod-install")?.addEventListener("click", async () => {
         setStatus(external ? `Opening download page for ${mod.title}…` : `Installing ${mod.title}…`);
         try {
-          const res = await window.playbound.installMod(mod.slug);
+          const res = await window.playbound.installMod(mod.slug,null,editionId);
           if (res?.status === "external") {
             setStatus("Opened download page in browser.");
             setProgress(null);
@@ -1400,6 +1401,7 @@ async function renderGameDetailView(slug, opts = {}) {
 
             ${verdictHtml}
 
+            <section class="detail-section detail-about-card" id="detail-setup" hidden></section>
             <section class="detail-section detail-about-card" id="detail-graphics" hidden></section>
             <section class="detail-section detail-about-card" id="detail-tuning" hidden></section>
             <section class="detail-section detail-about-card" id="detail-launch-options" hidden></section>
@@ -1986,6 +1988,7 @@ async function renderGameDetailView(slug, opts = {}) {
     const selected=base?.editionSlug||detail.installedEditionSlug||"official";
     mountDetailSaves("detail-hw-compat-body",detail,selected);
   }
+  mountEditionSetup(container.querySelector("#detail-setup"),received,editions,detail.installedEditionSlug || "official");
   void mountGraphicsEnhancement(document.getElementById("detail-graphics"), slug);
   void mountHardwareDefaults(document.getElementById("detail-tuning"), slug);
   void mountLaunchOptions(document.getElementById("detail-launch-options"), slug);
@@ -3092,7 +3095,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
     wireParty(button,gameSlug,editionSlug,edition.editionName,api,setStatus);
   }
   const modsSec=document.getElementById("edition-mods-sec");
-  populateMods(modsSec,{...gameDetail,mods:editionMods},gameSlug,()=>api.renderEditionDetailView(gameSlug,editionSlug,{force:true}));
+  populateMods(modsSec,{...gameDetail,mods:editionMods},gameSlug,()=>api.renderEditionDetailView(gameSlug,editionSlug,{force:true}),editionSlug);
   moveShelf(container,"mods",modsSec.querySelector(".mod-cards-grid"),modsLabel(gameSlug));
   mountCircle(container,{slug:gameSlug,edition:editionSlug,title:edition.editionName,online:partyEnabled,servers:hasMultiplayer,api,report:setStatus,
     join:r=>playEdition(gameSlug,editionSlug,edition,gameDetail,{host:r.host,port:r.port,mod:r.mod||undefined})});
@@ -3113,6 +3116,11 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   // ── Hardware Compatibility ────────────────────────────────────────────────
   void fillGameHardwareCompat(gameSlug, "edition-hw-compat-body", editionSlug);
   if(editionInstalled) mountDetailSaves("edition-hw-compat-body",{...gameDetail,slug:gameSlug,title:edition.editionName},editionSlug);
+  const setupPanel = document.createElement("section");
+  setupPanel.className = "detail-section detail-about-card";
+  setupPanel.hidden = true;
+  container.querySelector('[data-panel="overview"] .detail-overview-main')?.prepend(setupPanel);
+  mountEditionSetup(setupPanel,gameDetail,allEditions,editionSlug);
   const graphicsPanel = document.createElement("section");
   graphicsPanel.className = "detail-section detail-about-card";
   graphicsPanel.hidden = true;

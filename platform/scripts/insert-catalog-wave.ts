@@ -167,6 +167,9 @@ export async function validateWaveValues(wave: Wave): Promise<void> {
         // Check supplied fixes explicitly without hydrating or replacing any
         // untouched catalog fields. Unknown save capabilities must fail here.
         const value = op.set[field];
+        if (field === "installConfig.playbound_installer.fixes.editionChoice" && value != null) {
+          launchFixesSchema.parse({ editionChoice: value });
+        }
         const fixes = field === "launcherInstall.fixes" || field === "installConfig.playbound_installer.fixes"
           ? value
           : field === "launcherInstall" || field === "installConfig.playbound_installer"

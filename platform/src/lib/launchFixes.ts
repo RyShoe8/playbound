@@ -365,8 +365,17 @@ const launchOption = z
   .refine((option) => [...option.whenOn, ...(option.whenOff ?? [])].every((rule) => rule.writer === "json-merge" || rule.writer === "ini-set"),
     "Optional tweaks use the json-merge or ini-set writers");
 
+export const editionChoiceSchema = z.object({
+  base: z.string().regex(/^[a-z0-9][a-z0-9-]{0,99}$/),
+  platforms: z.array(z.enum(["windows", "macos", "linux"])).min(1).max(3),
+  label: z.string().trim().min(1).max(80),
+  detail: z.string().trim().min(1).max(240),
+}).strict();
+
 export const launchFixesSchema = z
   .object({
+    // Optional alternative to a particular edition. No file or save operations.
+    editionChoice: editionChoiceSchema.optional(),
     // For independently downloaded packages that still require the desktop
     // client. Steam store installs and Steam SDK dependencies are automatic.
     requiresSteam: perPlatform(z.boolean()).optional(),

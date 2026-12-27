@@ -1,3 +1,4 @@
+import { editionChoices } from "../../../../../public/library-owned/editionChoices.mjs";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -40,6 +41,7 @@ export default async function GameManager({params,searchParams}:{
   const label = name(selected);
   const art = active?.branding?.heroImage || game.coverImage;
   const local = launcherManageUrl(slug,selected);
+  const choices = editionChoices(editions, base ? "official" : selected);
   const editionPage = active && !base ? root+"/editions/"+encodeURIComponent(active.slug) : root;
   return <section className="pb-manage" aria-label="Manage game">
     <link rel="stylesheet" href="/library-owned/gameManage.css"/>
@@ -51,6 +53,18 @@ export default async function GameManager({params,searchParams}:{
     </div>
     <div className="gm-grid">
       <div className="gm-stack">
+        {(choices.length > 0 || installed.length > 1 || mods.length > 0) &&
+          <section className="gm-card pb-setup">
+            <h2>Your setup</h2>
+            <p className="setup-note">Pick the edition Play starts and switch supported add-ons on or off in the launcher. Each computer keeps its own settings.</p>
+            {choices.map(choice => <div className="setup-row" key={choice.alternate}>
+              <div><strong>{choice.label}</strong><p>{choice.detail}</p>
+                <p>{choice.platforms.map(os => os === "macos" ? "macOS" : os[0].toUpperCase()+os.slice(1)).join(" · ")}</p>
+              </div>
+              <Link className="gm-btn" href={root+"/editions/"+encodeURIComponent(choice.alternate)}>View edition</Link>
+            </div>)}
+            <div className="gm-actions"><a className="gm-btn" href={local}>Manage setup in launcher</a></div>
+          </section>}
         <section className="gm-card">
           <h2>Launch &amp; performance</h2>
           <p>Change how {label} starts, adjust display settings and review performance options on the computer where you play.</p>

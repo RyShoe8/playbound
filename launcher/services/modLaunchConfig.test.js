@@ -130,6 +130,7 @@ test("actual installation records launch metadata without selecting helper execu
   const info = fixture(t);
   let state = { __mods__: {}, unrelated: "keep" };
   const context = {
+    registerOpenMwMod: (base,slug,dir) => require("./openMwPacks").register(state[base],slug,dir),
     require: () => launch, fs, fsp: fs.promises, path, crypto: require("node:crypto"), Date,
     app: { getPath: () => info.root },
     resolveModDownloadSigningIn: async () => ({ name: "Map", url: "https://example.test/Map", version: "v1" }),

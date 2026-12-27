@@ -141,6 +141,7 @@ const { ensureVigem, probeProvider, setDriverPrompt } = require("./services/couc
 const { createBrandedPrompt } = require("./services/brandedPrompt");
 const { componentForRuntimeName, promptComponent, firstRunComponents } = require("./services/setupComponents");
 const openMwConfig = require("./services/openMwConfig");
+const openMwPacks = require("./services/openMwPacks");
 const daggerfallData = require("./services/daggerfallData");
 const editionGate = require("./services/editionGate");
 const daggerfallBaseFirst = require("./services/daggerfallBaseFirst");
@@ -7281,26 +7282,8 @@ async function waitForWritableExecutable(exePath, title, timeoutMs = 90_000) {
  * OpenMW install, or the archive held no plugin — so the caller can leave the
  * mod installed but say so rather than pretend it will load.
  */
-async function registerOpenMwMod(baseGameSlug, modSlug, modDir) {
-  try {
-    const state = loadState();
-    const record = ensureGameInstallRecord(state[baseGameSlug]);
-    const dirs = [record?.dir, ...Object.values(record?.editions || {}).map((e) => e && e.dir)].filter(Boolean);
-    const gameDir = dirs.find((d) => openMwConfig.isOpenMwInstall(d, fs.existsSync));
-    if (!gameDir) return null;
-    const found = openMwConfig.modContentFor(modDir, (d) => fs.readdirSync(d, { withFileTypes: true }));
-    if (!found.dataDir) return null;
-    const cfgPath = path.join(gameDir, "openmw.cfg");
-    const cfg = await fsp.readFile(cfgPath, "utf8");
-    await fsp.writeFile(
-      cfgPath,
-      openMwConfig.withModContent(cfg, modSlug, found.dataDir, found.plugins, found.archives)
-    );
-    return { cfgPath, dataDir: found.dataDir, plugins: found.plugins, archives: found.archives };
-  } catch (err) {
-    console.warn("OpenMW mod registration skipped:", err?.message || err);
-    return null;
-  }
+function registerOpenMwMod(baseGameSlug, modSlug, modDir) {
+  return openMwPacks.register(ensureGameInstallRecord(loadState()[baseGameSlug]), modSlug, modDir);
 }
 
 /** Remove a mod's block from openmw.cfg. Best effort, like the rest of uninstall. */
@@ -8759,7 +8742,7 @@ async function placeModFilesInner(slug, install, baseDirOverride) {
   }
 
   // Morrowind runs on OpenMW, which only loads what openmw.cfg names.
-  const openmw = install.baseGameSlug === "morrowind" ? await registerOpenMwMod(install.baseGameSlug, slug, targetDir) : null;
+  const openmw = registerOpenMwMod(install.baseGameSlug, slug, targetDir);
 
   const state = loadState();
   if (!state.__mods__ || typeof state.__mods__ !== "object") state.__mods__ = {};
@@ -8799,12 +8782,12 @@ async function placeModFilesInner(slug, install, baseDirOverride) {
   };
 }
 
-async function installMod(slug, baseDirOverride) {
+async function installMod(slug, baseDirOverride, edition) {
   const key = String(slug || "");
   const existing = modInstallJobs.get(key);
   if (existing) return existing;
 
-  const job = installModInner(slug, baseDirOverride)
+  const job = installModInner(slug, baseDirOverride, edition)
     .catch((err) => {
       if (err?.code !== "INSTALL_CANCELLED") reportInstallFailed(slug, null, err, "install-mod");
       throw err;
@@ -8816,7 +8799,7 @@ async function installMod(slug, baseDirOverride) {
   return job;
 }
 
-async function installModInner(slug, baseDirOverride) {
+async function installModInner(slug, baseDirOverride, edition) {
   sendProgress({ phase: "resolving" });
   const install = await fetchModInstall(slug);
 
@@ -8826,6 +8809,24 @@ async function installModInner(slug, baseDirOverride) {
       content: slug,
     });
     return { status: "external", url: install.url || null };
+  }
+
+  // A managed pack stays on its installed engine. Resolve the directory
+  // from trusted local state, never from a path supplied by a web link.
+  const localState = loadState();
+  const record = ensureGameInstallRecord(localState[install.baseGameSlug]);
+  const engines = Object.values(record.editions).filter(e => e?.dir && !e.pending &&
+    openMwConfig.isOpenMwInstall(e.dir, fs.existsSync));
+  if (engines.length && install.installRelativePath === "mods/" + slug) {
+    const prior = localState.__mods__?.[slug]?.openmw;
+    const chosen = edition || (prior ? openMwPacks.engineFor(record, prior.dir, slug)?.editionSlug
+      : baseDirOverride ? engines.find(e=>sameFsPath(e.dir,baseDirOverride))?.editionSlug : record.editionSlug);
+    const target = engines.find(e=>e.editionSlug === chosen);
+    if (!target || (prior && !sameFsPath(prior.cfg,path.join(target.dir,"openmw.cfg"))))
+      throw Error("Choose the matching installed engine in Manage before installing this mod.");
+    if (activeLaunches.has(install.baseGameSlug) || isAnyImageRunning(process.platform === "win32" ? ["openmw.exe","openmw-launcher.exe"] : ["openmw","openmw-launcher"]))
+      throw Error("Close OpenMW and its setup window before installing mods.");
+    baseDirOverride = target.dir;
   }
 
   // OpenRA-style portable clients ship their own engine — no base game required.
@@ -12503,6 +12504,7 @@ function listInstalledMods() {
       portable: Boolean(info.portable),
       loadsWithBaseGame: jk2.loadsWithGame(slug),
       ...jk2.packState(slug, info),
+      ...(info?.openmw ? openMwPacks.describe(ensureGameInstallRecord(state[info.baseGameSlug]), info, slug) : {}),
       installedAt: info.installedAt || null,
     });
   }
@@ -12664,7 +12666,7 @@ ipcMain.handle("get-install-queue", () => getInstallQueueSnapshot());
 ipcMain.handle("cancel-install-queue-item", (_event, slug, editionSlug) =>
   cancelInstallQueueItem(slug, editionSlug || null)
 );
-ipcMain.handle("install-mod", (_event, slug, baseDir) => installMod(slug, baseDir || null));
+ipcMain.handle("install-mod", (_event, slug, baseDir, edition) => installMod(slug, baseDir || null, edition));
 ipcMain.handle("locate-exe", (_event, slug, opts) =>
   locateGameExecutable(slug, {
     scanOnly: Boolean(opts?.scanOnly),
@@ -12795,6 +12797,33 @@ ipcMain.handle("dismiss-pending-install", (_event, slug) => dismissPendingInstal
 ipcMain.handle("play", (_event, slug, join, editionSlug, opts) =>
   playGame(slug, join || null, editionSlug || null, opts || null)
 );
+function closedInstall(slug) {
+  const state = loadState();
+  if (typeof slug !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(slug) || !Object.hasOwn(state,slug))
+    throw Error("Choose an installed game.");
+  const game = ensureGameInstallRecord(state[slug]);
+  if (activeLaunches.has(slug)) throw Error("Close the game before changing enhancements.");
+  return {state,game};
+}
+
+ipcMain.handle("prefer-edition", (_event, slug, edition) => {
+  const {state,game} = closedInstall(slug);
+  const preferred = require("./services/editionPreference").choose(game,edition,playableExePath);
+  state[slug] = syncGameInstallSummary(preferred);
+  if (state[slug].editionSlug !== edition) throw Error("Refresh the installed editions and try again.");
+  saveState(state);
+  return edition;
+});
+
+ipcMain.handle("set-openmw-pack", (_event, slug, edition, mod, on) => {
+  const {state,game} = closedInstall(slug);
+  const info = state.__mods__?.[mod];
+  if (!info || info.baseGameSlug !== slug || typeof mod !== "string" || modInstallJobs.has(mod))
+    throw Error("Wait for installation to finish before changing this mod.");
+  if (isAnyImageRunning(process.platform === "win32" ? ["openmw.exe","openmw-launcher.exe"] : ["openmw","openmw-launcher"]))
+    throw Error("Close OpenMW and its setup window before changing mods.");
+  return openMwPacks.toggle(game,info,mod,edition,on);
+});
 ipcMain.handle("set-pack-enabled", async (_event, slug, enabled) => {
   if (typeof slug !== "string" || !jk2.loadsWithGame(slug)) throw Error("Unknown texture or asset pack.");
   if (isAnyImageRunning(["jk2sp.exe", "jk2mp.exe", "jk2mvmp.exe"]))
@@ -17142,6 +17171,7 @@ ipcMain.handle("get-game-detail", async (_event, slug) => {
         installedPath: modsBag[m.slug]?.dir || null,
         loadsWithBaseGame: jk2.loadsWithGame(m.slug),
         ...jk2.packState(m.slug, modsBag[m.slug]),
+        ...openMwPacks.describe(info, modsBag[m.slug], m.slug),
       }))
     : [];
 
@@ -17234,6 +17264,7 @@ ipcMain.handle("get-mod-detail", async (_event, slug) => {
     version: info?.version || null,
     loadsWithBaseGame: jk2.loadsWithGame(slug),
       ...jk2.packState(slug, info),
+      ...(info?.openmw ? openMwPacks.describe(ensureGameInstallRecord(state[info.baseGameSlug]), info, slug) : {}),
   };
 });
 

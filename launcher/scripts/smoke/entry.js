@@ -401,6 +401,18 @@ if(process.env.PLAYBOUND_SMOKE_SHELF==="1"){
  }
  handlers["get-installed"]=()=>games.slice(0,100);
  handlers["get-game-detail"]=(_event,slug)=>games.find(game=>game.slug===slug) || detail();
+ multi.installedEditionSlug = "combined-arms";
+ handlers["get-editions"]=(_event,slug)=>({editions:slug==="openra"?[{
+   gameSlug:slug,editionSlug:"combined-arms",editionName:"Combined Arms",
+   installConfig:{playbound_installer:{fixes:{editionChoice:{
+     base:"official",platforms:["windows","linux","macos"],label:"Test alternate",detail:"Separate build."
+   }}}}
+ }]:[]});
+ handlers["prefer-edition"]=(_event,slug,id)=>{
+   if(slug!==multi.slug||!multi.installedEditions.some(ed=>ed.editionSlug===id))throw Error("Invalid preference");
+   multi.installedEditionSlug=id;
+   return id;
+ };
  handlers["get-catalog"]=()=>games;
  const availability=handlers["get-play-availability"];
  handlers["get-play-availability"]=()=>{

@@ -1,5 +1,6 @@
 import {api, state, cacheInvalidate, escapeHtml, setStatus} from "../shared.js";
 import {addInstallPicker} from "../transfer.js";
+import { mountEditionSetup } from "../editionSetup.js";
 import {profile} from "../experience.js";
 
 // Always resolve the edition against this device. Never substitute a different
@@ -39,6 +40,7 @@ export function renderGameManager(container, game, catalog, requested, {playEdit
     </div>
     ${selected ? `<div class="gm-grid">
       <div class="gm-stack">
+        <section class="gm-card" data-setup hidden></section>
         <section class="gm-card"><h2>Launch &amp; performance</h2>
           <div data-profile><p role="status">Loading settings…</p></div>
         </section>
@@ -77,6 +79,7 @@ export function renderGameManager(container, game, catalog, requested, {playEdit
     button.onclick = () => { if (button.getAttribute("aria-current") !== "true") manage(button.dataset.edition); };
   }
   if (!selected) return;
+  mountEditionSetup(root.querySelector("[data-setup]"),game,catalog,edition);
   root.querySelector(".gm-play").onclick = () => playEdition(slug,edition,{...info,...selected,gameTitle:title},game);
   for (const button of root.querySelectorAll("[data-jump]")) button.onclick = () => view(button.dataset.jump);
   root.querySelector("#act-folder")?.addEventListener("click", () => window.playbound.openFolder(selected.dir));

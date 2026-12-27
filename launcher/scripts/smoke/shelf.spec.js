@@ -106,6 +106,14 @@ test("cover navigation, favorites and party shortcuts survive changing screens",
     await page.evaluate(()=>window.playbound.openDeepLink("playbound://manage/openra?edition=combined-arms"));
     const manager = page.locator(".view.active .pb-manage");
     await expect(manager.locator(".gm-title")).toContainText("Combined Arms");
+    const alternate=manager.getByRole("switch",{name:"Test alternate"});
+    await expect(alternate).toHaveAttribute("aria-checked","true");
+    await alternate.press("Space");
+    await expect(alternate).toHaveAttribute("aria-checked","false");
+    await expect(manager.locator(".gm-title")).toContainText("Base game");
+    await alternate.click();
+    await expect(alternate).toHaveAttribute("aria-checked","true");
+    await page.screenshot(picture(testInfo.outputPath("edition-choices.png")));
     await manager.getByRole("button",{name:"Base game"}).click();
     await expect(manager.locator(".gm-title")).toContainText("Base game");
     await page.evaluate(()=>window.playbound.openDeepLink("playbound://manage/openra?edition=not-installed"));
