@@ -1,4 +1,5 @@
-import {coopOrder,coopPlan,coopReader,factoryName} from "./campaignCoop";
+import {coopOrder,coopPlan,coopReader,factoryName,libraryReader,type LibraryReport} from "./campaignCoop";
+import {keepsPlaying,libraryCampaign} from "./campaignLibrary";
 import {randomBytes} from "node:crypto";
 import {pilot,eligible,type RecapTicket} from "./recapPolicy";
 import type { mongo } from "mongoose";
@@ -16,23 +17,30 @@ export type Runner={
   solo?:string;
   valorant?:{region:string;start?:number};factoryNames?:Record<string,string>;seq:number;profiles:Record<string,number>;ready:Record<string,number>;
   /** Who is playing this mission. Missing on missions started before people could join later. */
-  mission?:{crew?:string[];order:Order;began:number;host?:string;port?:number;stop?:boolean};
+  mission?:{crew?:string[];order:Order;began:number;host?:string;port?:number;stop?:boolean;
+    /** This mission's own attempt, once the room has carried on from an earlier mission. */
+    attempt?:string;
+    /** When the room opened. */
+    opened?:number;
+    /** The last battle ended and the crew still has to say whether they won it. */
+    ask?:LibraryReport};
   highlights?:Record<string,boolean>;
   pollAt:number;message?:string;ended?:boolean;completionPending?:boolean;
 };
 export function newRunner(party:string):Runner{return {party,seq:0,profiles:{},ready:{},pollAt:0};}
 
+const plansOf=(c:Campaign)=>coopPlan(c.gameSlug,c.template.key);
 /** Co-op missions start for everyone, or for whoever is ready when one of them says to go. */
 function readyCrew(c:Campaign,runner:Runner,now:number,go=false){
   const crew=c.players.filter(p=>runner.ready[p.id]>now);
-  return crew.length&&(go||crew.length===c.players.length)?crew:null;
+  return crew.length>=(plansOf(c)?.min??1)&&(go||crew.length===c.players.length)?crew:null;
 }
 const crewOf=(c:Campaign,mission?:Runner["mission"])=>mission?.crew?c.players.filter(p=>mission.crew!.includes(p.id)):c.players;
 function missions(c:Campaign,runner:Runner,now:number,go=false):Order|null {
-  const plan=manifest(c.gameSlug);
+  const plan=manifest(c.gameSlug,c.template.key);
   const ch=c.chapters[c.next];
   if(!ch || Date.parse(ch.startsAt)>now)return null;
-  if(coopPlan(c.gameSlug)){
+  if(plansOf(c)){
     const crew=readyCrew(c,runner,now,go);
     return crew&&coopOrder(c,runner.factoryNames??{},crew);
   }
@@ -44,15 +52,23 @@ function missions(c:Campaign,runner:Runner,now:number,go=false):Order|null {
   return {gameSlug:c.gameSlug,attempt:randomBytes(16).toString("hex"),map:ch.mapId,build:c.build,seats,
     ...(eligible(c,runner.highlights)?{recapEvent:c.eventId}:{})};
 }
+/** Wesnoth has no way to open a campaign for players from outside the game. */
+function wesnothSteps(c:Campaign,card:NonNullable<ReturnType<typeof libraryCampaign>>,host:string){
+  return c.next?host+" loads your last save of "+card.title+" in the Wesnoth lobby. Everyone else joins it.":
+    host+" creates the game in the Wesnoth lobby and picks "+card.title+". Everyone else joins it.";
+}
 export function runnerView(c:Campaign,r:Runner,id:string,now:number){
   const me=c.players.findIndex(p=>p.id===id&&!p.bot);
   if(me===-1)throw Error("Campaign members only");
   const m=r.mission;
   const seat=crewOf(c,m).findIndex(p=>p.id===id);
-  const coop=!!coopPlan(c.gameSlug);
+  const plan=plansOf(c),coop=!!plan,library=plan?.library;
   const waiting=coop&&!m?c.players.filter(p=>!(r.ready[p.id]>now)).map(p=>p.name):[];
   return {...(m&&seat===-1?{sittingOut:true}:{}),...(waiting.length?{waiting}:{}),
-    ...(coop&&!m&&!r.ended&&c.next<c.chapters.length&&c.organizerId===id&&c.players.length<coopPlan(c.gameSlug)!.size?{canInvite:true}:{}),
+    ...(coop&&!m&&!r.ended&&c.next<c.chapters.length&&c.organizerId===id&&c.players.length<plan!.size?{canInvite:true}:{}),
+    ...(library&&c.players.length<library.min?{needs:library.min}:{}),
+    ...(library&&m?.port&&!m.stop&&seat>=0?{canStop:true,...(m.ask?{ask:c.chapters[c.next].name}:{}),
+      ...(c.gameSlug==="battle-for-wesnoth"?{how:wesnothSteps(c,library,crewOf(c,m)[0].name)}:{})}:{}),
     people:c.players.length,next:c.next,solo:c.players.length===1,revision:c.revision,complete:r.ended||c.next===c.chapters.length,
     ...(pilot(c)?{offerHighlights:true}:{}),
     needsName:c.gameSlug==="factorio"&&!r.factoryNames?.[id],
@@ -62,11 +78,19 @@ export function runnerView(c:Campaign,r:Runner,id:string,now:number){
     message:r.message,arrived:c.players.filter(p=>!p.bot&&r.ready[p.id]>now).map(p=>p.name)};
 }
 
+/** What the launcher needs besides the address: a name, a password, or the add-ons the campaign is made of. */
+function joinLibrary(c:Campaign,seat:number|string|null){
+  const card=libraryCampaign(c.template.key)!;
+  return {campaign:card.key,
+    ...(c.gameSlug==="battle-for-wesnoth"?{name:seat,addons:[...card.needs.map(n=>n.id),...(card.addon?[card.addon]:[])]}:
+      c.gameSlug==="freedoom"?{password:seat}:{})};
+}
+
 // An attempt is committed before contacting the game host. Every retry uses
 // the same key. A terminal result and the obligation to stop that room are
 // committed together, even if a web process exits during cleanup.
 export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
-  async function tick(eventId:string,now:number,actor?:{id:string;ready?:boolean;profile?:number;factoryName?:string;join?:boolean;highlights?:boolean;go?:boolean;alone?:boolean},cancel=false){
+  async function tick(eventId:string,now:number,actor?:{id:string;ready?:boolean;profile?:number;factoryName?:string;join?:boolean;highlights?:boolean;go?:boolean;alone?:boolean;finish?:"won"|"stop"},cancel=false){
     async function load(){
       const d=await table.findOne({_id:eventId});
       if(!d?.runner)throw Error("Not a scheduled campaign");
@@ -113,13 +137,33 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
       const go=!!actor?.go&&r.ready[actor.id]>now;
       const order=missions(c,r,now,go);
       if(order){
-        const coop=coopPlan(c.gameSlug)?readyCrew(c,r,now,go)!:undefined;
+        const coop=plansOf(c)?readyCrew(c,r,now,go)!:undefined;
         // One person alone in a group campaign needs a game server that allows it.
         if(coop?.length===1&&c.players.length>1&&!actor?.alone)throw Error("Needs a teammate");
         r.mission={order,began:now,...(coop?{crew:coop.map(p=>p.id)}:{})};
         r.pollAt=0;
-        await save(beginChapter(c,order.attempt,missionReader(c.gameSlug)),true);
+        await save(beginChapter(c,order.attempt,missionReader(c.gameSlug,c.template.key)),true);
       } else if(actor?.ready && r.ready[actor.id] > now) await save(c,true);
+    }
+    // Someone in the crew says how the last battle went, or closes the room for tonight.
+    if(actor?.finish&&r.mission?.port&&!r.mission.stop&&plansOf(c)?.library&&crewOf(c,r.mission).some(p=>p.id===actor.id)){
+      const mission=r.mission;
+      if(actor.finish==="won"){
+        if(!mission.ask)throw Error("Finish the battle first");
+        const id=mission.attempt??mission.order.attempt;
+        const next=await applyFinal(c,libraryReader(c,mission.order,mission.ask,mission.opened??mission.began,now,crewOf(c,mission),id,true),id,crewOf(c,mission).map(p=>p.id));
+        mission.stop=true;
+        r.ended=next.next===next.chapters.length;
+        r.completionPending=r.ended;
+        r.message=undefined;
+        r.pollAt=0;
+        await save(next);
+      }else{
+        mission.stop=true;
+        r.message=c.gameSlug==="battle-for-wesnoth"?"Room closed. Ready up another night and load your last save.":"Room closed. Ready up again to play this mission.";
+        r.pollAt=0;
+        await save();
+      }
     }
     if(r.mission && r.pollAt<=now) {
       const mission=r.mission;
@@ -129,7 +173,8 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
       r.pollAt=now+(!mission.port&&!mission.stop?310000:60000);
       await save();
       try {
-        const expired=now-began>(order.seats.length===1?90*60000:3*3600000);
+        const library=plansOf(c)?.library;
+        const expired=now-began>(library?4*3600000:order.seats.length===1?90*60000:3*3600000);
         if(!mission.stop && !mission.port && expired){
           mission.stop=true;
           r.message="The room timed out. Ready up again to replay this mission.";
@@ -144,15 +189,37 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
           await save();
         } else if(!mission.stop){
           const snapshot=await host({...order,action:"progress"});
-          if(snapshot.report){
+          const report=snapshot.report as (Partial<LibraryReport>&{waiting?:string})|null|undefined;
+          if(library&&report?.waiting){
+            r.message="Wesnoth shows different player names. Everyone should join from the PlayBound launcher.";
+            r.pollAt=now+30000;
+            await save();
+          }else if(library&&report?.ended&&!expired){
+            mission.ask=report as LibraryReport;
+            r.message=undefined;
+            r.pollAt=now+60000;
+            await save();
+          }else if(snapshot.report&&!report?.ended){
             let next:Campaign|undefined;
+            const id=mission.attempt??order.attempt;
             try{
-              const reader=coopPlan(c.gameSlug)?coopReader(c,order,snapshot.report,began,now,crewOf(c,mission)):c.gameSlug==="openra"?
+              const reader=library?libraryReader(c,order,snapshot.report,mission.opened??began,now,crewOf(c,mission),id):plansOf(c)?coopReader(c,order,snapshot.report,began,now,crewOf(c,mission)):c.gameSlug==="openra"?
                 duelReader(snapshot.report,order.attempt,order.map,c.players.map(p=>({...p,profile:r.profiles[p.id]})),began,now):
                 etReader(c,snapshot.report,began,now);
-              next=await applyFinal(c,reader,order.attempt,crewOf(c,mission).map(p=>p.id));
+              next=await applyFinal(c,reader,id,crewOf(c,mission).map(p=>p.id));
             }catch{
               r.message="Couldn’t verify this result. The score is unchanged. Replay this mission.";
+            }
+            const following=next?.chapters[next.next];
+            // The game is already loading the next mission, so the crew keeps its room.
+            if(next&&following&&library&&keepsPlaying(c.gameSlug)&&snapshot.running&&Date.parse(following.startsAt)<=now){
+              const attempt=randomBytes(16).toString("hex");
+              r.mission={crew:mission.crew,host:mission.host,port:mission.port,began:now,opened:mission.opened??began,attempt,
+                order:{...order,map:following.mapId,from:report!.next??0}};
+              r.message=undefined;
+              r.pollAt=now+10000;
+              await save(beginChapter(next,attempt,missionReader(c.gameSlug,c.template.key)));
+              return finish();
             }
             mission.stop=true;
             if(next){
@@ -171,6 +238,7 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
             r.message=expired?"The room timed out. Ready up again to replay this mission.":
               "The room closed before the match finished. Replay this mission.";
           } else {
+            delete mission.ask;
             r.message=undefined;
             r.pollAt=now+10000;
             await save();
@@ -193,13 +261,16 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
         await save();
       }
     }
+    return finish();
+    function finish(){
     const m=r.mission;
     const seat=crewOf(c,m).findIndex(p=>p.id===actor?.id);
     const connect=actor?.join&&seat>=0&&m?.port&&!m.stop&&!r.ended?{
       host:m.host,port:m.port,gameSlug:c.gameSlug,editionSlug:c.editionSlug,
-      ...(coopPlan(c.gameSlug)?{}:c.gameSlug==="openra"?{mod:"ra"}:{ticket:m.order.seats[seat]})
+      ...(plansOf(c)?.library?joinLibrary(c,m.order.seats[seat]):plansOf(c)?{}:c.gameSlug==="openra"?{mod:"ra"}:{ticket:m.order.seats[seat]})
     }:undefined;
     return {done:!!r.ended&&!r.mission,connect,view:actor?runnerView(c,r,actor.id,now):undefined};
+    }
   }
   return {async tick(...args:Parameters<typeof tick>){
     // Both sides can ready up on the same frame. Merge only their ready

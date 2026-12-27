@@ -96,7 +96,7 @@ export async function campaignNext(id: string, userId: string, now = Date.now())
   const c = doc.campaign;
   const part = campaignPart(c.gameSlug);
   const chapter = c.chapters[c.next];
-  const plan = coopPlan(c.gameSlug);
+  const plan = coopPlan(c.gameSlug, c.template.key);
   const people = c.players.filter(p => !p.bot);
   const [event, planned, room, suggestions] = await Promise.all([
     PlatformEvent.findById(id).select("status").lean<{ status?: string }>(),
@@ -156,7 +156,7 @@ export async function planMission(id: string, userId: string, startsAt: string, 
     $setOnInsert: {
       scheduleKey, title: `${c.name}: ${next.title}`, eventType: "party", gameSlug: c.gameSlug, editionSlug: c.editionSlug,
       visibility: "unlisted", hostType: "community", publishedAt: new Date(now), campaign: { id, mission: c.next },
-      maxParticipants: coopPlan(c.gameSlug)?.size ?? people.length,
+      maxParticipants: coopPlan(c.gameSlug, c.template.key)?.size ?? people.length,
     },
   }, { upsert: true, returnDocument: "after", runValidators: true });
   await Promise.all(people.map(p => EventRsvp.updateOne({ eventId: event!._id, userId: p.id }, { $set: { status: "going" } }, { upsert: true })));
@@ -172,19 +172,19 @@ export async function planMission(id: string, userId: string, startsAt: string, 
 }
 
 /** Before a two-sided campaign starts there is no mission to plan, only a time to look for an opponent. */
-export async function planSearch(gameSlug: string, userId: string, startsAt: string, usual?: UsualTime, now = Date.now()): Promise<{ eventId: string; startsAt: string } | Failure> {
+export async function planSearch(gameSlug: string, userId: string, startsAt: string, usual?: UsualTime, now = Date.now(), key?: string): Promise<{ eventId: string; startsAt: string } | Failure> {
   const start = goodTime(startsAt, now);
   if (!start) return badTime();
-  const card = missions.find(m => m.slug === gameSlug);
+  const card = missions.find(m => m.slug === gameSlug && (key ? m.key === key : !m.library));
   if (!card) return fail("Unknown campaign.", 404);
-  const event = await PlatformEvent.findOneAndUpdate({ scheduleKey: `campaign-search:${userId}:${gameSlug}` }, {
+  const event = await PlatformEvent.findOneAndUpdate({ scheduleKey: `campaign-search:${userId}:${key ?? gameSlug}` }, {
     $set: {
       startsAt: start, endsAt: defaultEndsAt(start), status: "registration_open",
       remindersSent: { h24: start.getTime() - now <= 24 * HOUR, h1: start.getTime() - now <= HOUR, start: false },
     },
     $setOnInsert: {
       title: `${card.title}: first ${campaignPart(gameSlug).one}`, eventType: "party", gameSlug, organizerId: userId, createdBy: userId,
-      visibility: "unlisted", hostType: "community", publishedAt: new Date(now), campaign: { id: null, mission: 0 },
+      visibility: "unlisted", hostType: "community", publishedAt: new Date(now), campaign: { id: null, mission: 0, ...(key ? { key } : {}) },
     },
   }, { upsert: true, returnDocument: "after", runValidators: true });
   await EventRsvp.updateOne({ eventId: event!._id, userId }, { $set: { status: "going" } }, { upsert: true });
@@ -207,7 +207,7 @@ export async function openRoom(id: string, userId: string, now = Date.now()): Pr
     return joined;
   }
   if (!next.open) return fail(`You can open the party room when this ${next.one} is over.`);
-  const made = await makeRoom(c.gameSlug, userId, id, coopPlan(c.gameSlug)?.size ?? Math.max(2, c.players.filter(p => !p.bot).length), `${c.name}: ${next.title}`);
+  const made = await makeRoom(c.gameSlug, userId, id, coopPlan(c.gameSlug, c.template.key)?.size ?? Math.max(2, c.players.filter(p => !p.bot).length), `${c.name}: ${next.title}`);
   if ("error" in made) return made;
   await recordChoice(id, userId, "room");
   const people = c.players.filter(p => !p.bot);
@@ -222,20 +222,20 @@ export async function openRoom(id: string, userId: string, now = Date.now()): Pr
   return first && String(first._id) !== made.party.id ? roomOf(await joinParty(String(first._id), userId)) : made;
 }
 
-export async function openSearchRoom(gameSlug: string, userId: string): Promise<Room> {
-  const card = missions.find(m => m.slug === gameSlug);
+export async function openSearchRoom(gameSlug: string, userId: string, key?: string): Promise<Room> {
+  const card = missions.find(m => m.slug === gameSlug && (key ? m.key === key : !m.library));
   if (!card) return fail("Unknown campaign.", 404);
-  return makeRoom(gameSlug, userId, null, coopPlan(gameSlug)?.size ?? 2, card.title);
+  return makeRoom(gameSlug, userId, null, coopPlan(gameSlug, key)?.size ?? 2, card.title, key);
 }
 
-async function makeRoom(gameSlug: string, userId: string, id: string | null, maxSize: number, name: string): Promise<Room> {
+async function makeRoom(gameSlug: string, userId: string, id: string | null, maxSize: number, name: string, key?: string): Promise<Room> {
   const leading = await Party.findOne({ leaderId: userId, status: { $ne: "ended" } }).select("gameSlug campaign status").lean<{ _id: unknown; gameSlug?: string; status: string; campaign?: { id?: string | null } }>();
   if (leading) {
     // Keep the group someone already leads for this game. Never repurpose another one.
     if (leading.gameSlug !== gameSlug || !["forming", "ready"].includes(leading.status) || (leading.campaign?.id && leading.campaign.id !== id))
       return fail("You’re leading another party. Leave it first, then open this room.");
-    await Party.updateOne({ _id: leading._id }, { $set: { campaign: { id }, lastActivity: new Date() } });
+    await Party.updateOne({ _id: leading._id }, { $set: { campaign: { id, ...(key ? { key } : {}) }, lastActivity: new Date() } });
     return roomOf(await joinParty(String(leading._id), userId));
   }
-  return roomOf(await createParty({ userId, gameSlug, campaign: { id }, maxSize, name: name.slice(0, 60), visibility: "friends" }));
+  return roomOf(await createParty({ userId, gameSlug, campaign: { id, ...(key ? { key } : {}) }, maxSize, name: name.slice(0, 60), visibility: "friends" }));
 }

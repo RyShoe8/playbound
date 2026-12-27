@@ -45,7 +45,7 @@ export function verifyCampaign(plan: Plan, route: Route, reports: Record<string,
     return entry("blocked", "Register the exact campaign template and edition.");
   }
   if (!plan.source || plan.source === "local-demo" || !plan.build) return entry("blocked", "Register a trusted result reader for this build.");
-  if (plan.size < 2 || (sharedObjective(plan.gameSlug) ? new Set(plan.teams).size !== 1 : new Set(plan.teams).size < 2) || !plan.maps.length ||
+  if (plan.size < 2 || (sharedObjective(plan.gameSlug,plan.template.key) ? new Set(plan.teams).size !== 1 : new Set(plan.teams).size < 2) || !plan.maps.length ||
       plan.maps.length !== template.chapters.length || plan.maps.some(id => !id.trim())) {
     return entry("blocked", "Check team assignments and map IDs for each campaign chapter.");
   }

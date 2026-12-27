@@ -5,7 +5,7 @@ import {campaignTable} from "./campaignStore";
 import {valorantTick} from "./valorant.server";
 import {automation} from "./campaignAutomation";
 
-export async function syncMission(eventId:string,actor?:{id:string;ready?:boolean;profile?:number;factoryName?:string;join?:boolean;highlights?:boolean;go?:boolean;alone?:boolean}) {
+export async function syncMission(eventId:string,actor?:{id:string;ready?:boolean;profile?:number;factoryName?:string;join?:boolean;highlights?:boolean;go?:boolean;alone?:boolean;finish?:"won"|"stop"}) {
   const table=await campaignTable();
   const event=await PlatformEvent.findOne({_id:eventId,eventType:"campaign"}).select("status").lean();
   if(!event)throw Error("No campaign event");

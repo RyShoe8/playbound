@@ -26,7 +26,7 @@ vi.mock("@/lib/catalog", async original => ({ ...(await original<object>()), get
 vi.mock("./discordEventProvision", () => ({ cleanupEventDiscordVoice: vi.fn(async () => false), provisionEventDiscordVoiceWithRetry: vi.fn(async () => false) }));
 vi.mock("./campaignAvailability.server", () => ({
   siteRoomsEnabled: () => true, startableGames: async () => ["mindustry", "openra"],
-  openCampaigns: async () => ({ startable: ["mindustry", "openra"], solo: ["mindustry"] }), guestSoloGames: async () => ["mindustry"],
+  openCampaigns: async () => ({ startable: ["mindustry", "openra"], solo: ["mindustry"], keys: { startable: ["series-mindustry", "northline"], solo: ["series-mindustry"] } }), guestSoloGames: async () => ({ games: ["mindustry"], keys: ["series-mindustry"] }),
 }));
 
 let database: MongoMemoryServer;

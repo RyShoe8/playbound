@@ -15,7 +15,7 @@ export async function generateMetadata({params}: {params:Promise<{key:string}>})
   const card = missions.find(m => m.key === key);
   if (!card) return { title: "Campaign" };
   return pageMetadata({
-    title: `${card.title} · ${card.game} ${coop.has(card.slug) ? "co-op campaign" : "campaign"}`,
+    title: `${card.title} · ${card.game} ${card.library || coop.has(card.slug) ? "co-op campaign" : "campaign"}`,
     description: card.story,
     path: `/events/campaigns/${key}`,
   });

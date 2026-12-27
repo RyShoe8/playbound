@@ -26,6 +26,7 @@ import {managedTestOptions, spacemenTestToken} from "./managedRooms.js";
 import path from "node:path";
 import {mindustryInput} from "./campaignCoop.js";
 import {campaignEndpoint,prepareMission} from "./campaignRooms.js";
+import {libraryRecorder} from "./campaignLibrary.js";
 import { worldRooms, worldMemoryError } from "./worldRooms.js";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -1329,7 +1330,9 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
     };
 
     const startupLog = [];
+    const recordMission = libraryRecorder(mission);
     const pushLog = (buf) => {
+      recordMission?.(String(buf));
       for (const line of String(buf).split(/\r?\n/)) {
         const trimmed = line.trim();
         if (trimmed) startupLog.push(trimmed.slice(0, 400));
@@ -1727,6 +1730,8 @@ const server = http.createServer(async (req, res) => {
       campaignRooms:process.env.PLAYBOUND_CAMPAIGN_ROOMS==="1",
       // This build accepts a co-op mission with one seat.
       campaignSolo:process.env.PLAYBOUND_CAMPAIGN_ROOMS==="1",
+      // Openly licensed campaigns this build can run and read results for.
+      campaignLibrary:process.env.PLAYBOUND_CAMPAIGN_ROOMS==="1"?1:0,
       lastSpawnTest: getLastSpawnTests(),
       gameVersions,
       gameVersionsCachedAt,

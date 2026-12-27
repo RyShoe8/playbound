@@ -302,6 +302,8 @@ export type GameHostHealth = {
   campaignRooms?: boolean;
   /** Missing on hosts that still need two players for a co-op mission. */
   campaignSolo?: boolean;
+  /** Set by hosts that can run the openly licensed campaigns. */
+  campaignLibrary?: number;
   gameStatus?: Record<string, { installed: boolean; ready: boolean; revision?: string|null; storage?: "rogly" }>;
   gameVersions?: Record<string, string | null>;
   gameVersionsCachedAt?: number | null;
@@ -1022,7 +1024,7 @@ export async function deleteArchivedArtifactOnHost(relativePath: string): Promis
 
 /** Server-to-agent only. Never proxy a caller-supplied payload to this route. */
 export async function campaignHost(command: {
-  action:"start"|"progress"|"stop";attempt:string;gameSlug:string;map:string;build:string;seats:(number|string|null)[];recapEvent?:string;
+  action:"start"|"progress"|"stop";attempt:string;gameSlug:string;map:string;build:string;seats:(number|string|null)[];recapEvent?:string;campaign?:string;from?:number;
 }){
   const res=await hostFetch("/campaign-rooms",{method:"POST",body:JSON.stringify(command)},command.action==="start"?CREATE_ROOM_TIMEOUT_MS:TIMEOUT_MS);
   if(!res?.ok)throw Error("Campaign host unavailable");

@@ -578,6 +578,24 @@ html[data-pb] :is(.pb-shelf,#pb-refine) :focus-visible {outline:2px solid #77dff
 .pb-campaign .pb-briefing[data-mural="no-more-room-in-hell"] {background-image:linear-gradient(90deg,#06101bec 10%,#07152255),url("./no-more-room-in-hell-route.svg");background-position:center 48%;background-size:cover}
 .pb-route[data-route="series-no-more-room-in-hell"] button span {max-width:34cqi;white-space:normal;text-align:center;width:max-content}
 
+/* Community campaigns share their game's own art. */
+.pb-mission-list article:is([data-operation^="wesnoth-"],[data-operation^="freedoom-"]) {background-position:center;background-size:cover}
+.pb-mission-list article[data-operation^="wesnoth-"] {background-image:url("./battle-for-wesnoth.webp");--tone:#f3cf83}
+.pb-mission-list article[data-operation^="freedoom-"] {background-image:url("./freedoom.webp");--tone:#ff9d85}
+.pb-mission-list article[data-operation^="mindustry-"] {background-image:url("./mindustry.svg");background-position:65% top;background-size:auto 300%;--tone:#6fe3cb}
+.pb-campaign .pb-briefing:is([data-mural="battle-for-wesnoth"],[data-mural="freedoom"]) {background-position:center;background-size:cover}
+.pb-campaign .pb-briefing[data-mural="battle-for-wesnoth"] {background-image:url("./battle-for-wesnoth.webp")}
+.pb-campaign .pb-briefing[data-mural="freedoom"] {background-image:url("./freedoom.webp")}
+.pb-campaign-more {border:1px solid #ffffff26;border-radius:18px;background:#0f1c28;color:#f7fbff;min-width:0}
+.pb-campaign-more>summary {display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;min-height:44px;padding:14px 20px;cursor:pointer;list-style:none}
+.pb-campaign-more>summary::-webkit-details-marker {display:none}
+.pb-campaign-more>summary strong {font-size:18px}
+.pb-campaign-more>summary span {color:#b9c9d8;font-size:14px;flex:1}
+.pb-campaign-more>summary:after {content:"+";font:500 24px/1 system-ui}
+.pb-campaign-more[open]>summary:after {content:"−"}
+.pb-campaign-more>summary:focus-visible {outline:2px solid #82e1ff;outline-offset:2px;border-radius:18px}
+.pb-campaign-more>.pb-mission-list {padding:0 16px 16px}
+
 /* Illustrative results stay separate from a group's live scoreboard. */
 .pb-example-stats {container-type:inline-size; color:#edf4fb; margin:24px 0 12px; min-width:0; border-top:1px solid #ffffff26; padding-top:20px}
 .pb-campaign .pb-example-stats h2 {font-size:22px;line-height:1.2;font-weight:750;margin:0}

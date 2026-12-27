@@ -48,7 +48,7 @@ export async function createParty(opts: {
   maxSize?: number;
   eventId?: string | null;
   /** Only the campaign service opens a room for a campaign. */
-  campaign?: { id: string | null };
+  campaign?: { id: string | null; key?: string };
   /** Only the tournament endpoint supplies a checked match and roster. */
   tournamentMatchId?: string;
   password?: string | null;
@@ -132,7 +132,7 @@ export async function createParty(opts: {
     if (organizerId !== opts.userId && !opts.tournamentMatchId) {
       return { error: "Only the event organizer can create its party", status: 400 };
     }
-    if (event.campaign) opts = { ...opts, campaign: { id: event.campaign.id || null } };
+    if (event.campaign) opts = { ...opts, campaign: { id: event.campaign.id || null, ...(event.campaign.key ? { key: event.campaign.key } : {}) } };
   } else if (opts.eventId) {
     return { error: "eventId is only valid for event parties", status: 400 };
   }

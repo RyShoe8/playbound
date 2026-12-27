@@ -1215,7 +1215,7 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     adapterType: "direct-ip",
     protocol: "tcp",
     client: {
-      launchArguments: ["--host", "{host}:{port}"],
+      launchArguments: ["--server", "{host}:{port}"],
     },
     notes: "Uses Wesnoth's own lobby / wesnothd; not apt-installable on Ubuntu 24.04 VPS.",
   },

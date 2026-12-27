@@ -42,6 +42,12 @@ it.each(previewCards)("embeds the public recap and each $title mission in order"
   expect(html).toContain("Unfinished "+part.many+" must be replayed");
   }
   expect(html).not.toContain("Watch sample recap");
+  if (card.library) {
+    // These pick missions from the list. Their art is shared by every campaign of the game.
+    expect(html).toContain(card.credit!.replaceAll("&", "&amp;").replaceAll("'", "&#x27;"));
+    expect(data.chapters[0].sides[0].art).toBe(card.slug);
+    return;
+  }
   expect(html).toContain(`data-route="${card.key}"`);
   const art = data.chapters[0].sides[0].art + "-route.svg";
   expect(statSync("public/library-owned/"+art).size).toBeGreaterThan(0);

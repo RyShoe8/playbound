@@ -1,3 +1,5 @@
+import { libraryCards } from "./campaignLibraryCards.mjs";
+
 export const missions = [
   {
     "slug": "wolfenstein-enemy-territory",
@@ -55,7 +57,8 @@ export const missions = [
     "chapters": 3,
     "sample": "Ascent",
     "setup": "All ten players must link their Riot accounts before starting and ready up for each match."
-  }
+  },
+  ...libraryCards,
 ];
 
 // Keep previews out of the startable catalog and admin activation controls.
@@ -116,7 +119,7 @@ export function countParts(slug, count) {
 export function campaignWait(slug) {
   if (slug === "openra") return {status:"Waiting for an opponent", hint:"Both players must ready up to open the room."};
   if (slug === "wolfenstein-enemy-territory") return {status:"Waiting for an opponent", hint:"One player from each squad opens the room."};
-  if (slug === "mindustry" || slug === "factorio") return {status:"Waiting for a teammate", hint:"Ready up when you’re at your computer."};
+  if (["mindustry","factorio","battle-for-wesnoth","freedoom"].includes(slug)) return {status:"Waiting for a teammate", hint:"Ready up when you’re at your computer."};
   return {status:"Waiting for players", hint:"Everyone must ready up."};
 }
 
@@ -132,6 +135,7 @@ export function campaignFacts(card) {
     [countParts(card.slug, card.chapters), "Play back to back or come back another night. Your party leader can add dates for individual " + campaignPart(card.slug).many + " if you want."],
     ["Before you play", card.setup],
     ["Saved progress", campaignProgress(card.slug)],
+    ...(card.credit ? [["Made by", card.credit + (card.addons.length ? ". The launcher installs " + card.addons.join(", ") + "." : "")]] : []),
   ];
 }
 
@@ -187,8 +191,18 @@ export function recapSample(card) {
     path: "/library-owned/recaps/" + card.key + ".mp4",
     poster: "/library-owned/recaps/" + card.key + ".jpg",
     label: card.title + " · " + card.sample,
-    note: card.gameplay ? "Gameplay sample · Bot exhibition" : "Illustrated sample · Fictional match",
+    note: card.library ? "Filmed in the game. " + card.credit : card.gameplay ? "Gameplay sample · Bot exhibition" : "Illustrated sample · Fictional match",
   };
+}
+
+// Twenty-eight campaigns of one game would bury the rest, so each game folds into one group.
+export function campaignGroups(cards) {
+  const own = cards.filter(card => !card.library);
+  const games = [...new Set(cards.filter(card => card.library).map(card => card.slug))];
+  return { own, games: games.map(slug => {
+    const list = cards.filter(card => card.library && card.slug === slug);
+    return { slug, game: list[0].game, cards: list };
+  }) };
 }
 
 // A missing measurement and a measured zero mean different things.

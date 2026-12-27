@@ -2,13 +2,13 @@
 import {useRouter} from "next/navigation";
 import Link from "next/link";
 import {InvitePlayers} from "./CampaignInvite";
-import { missions, previewCards, campaignPart, campaignProgress, campaignWait, countParts, savedCampaignLabel, planWithGroup } from "../../../public/library-owned/campaignSamples.mjs";
+import { missions, previewCards, campaignPart, campaignProgress, campaignGroups, campaignWait, countParts, savedCampaignLabel, planWithGroup } from "../../../public/library-owned/campaignSamples.mjs";
 import {launcherScheme} from "@/lib/preview";
 import {useEffect,useRef,useState} from "react";
 
-type List={enabled:boolean;solo?:string[];signIn?:boolean;startable?:string[];valorant?:boolean;items?:{id:string;name:string;total:number;next:number;game:string}[]};
+type List={enabled:boolean;keys?:{startable:string[];solo:string[]};signIn?:boolean;valorant?:boolean;items?:{id:string;name:string;total:number;next:number;game:string}[]};
 type Progress={solo?:boolean;offerHighlights?:boolean;needsName?:boolean;online?:boolean;seatCode?:string;next:number;starting:boolean;ready:boolean;needsProfile:boolean;available:boolean;scheduled:boolean;message?:string;arrived:string[];complete:boolean;
-  sittingOut?:boolean;waiting?:string[];canInvite?:boolean;people?:number};
+  how?:string;ask?:string;canStop?:boolean;needs?:number;sittingOut?:boolean;waiting?:string[];canInvite?:boolean;people?:number};
 async function send(body:object) {
   const res=await fetch("/api/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   const data=await res.json();
@@ -36,23 +36,19 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
     if(!plan)return;
     wait(true);
     try{
-      const data=await send({action:"create",game,...plan,...(game==="valorant"?{region}:{})});
+      const data=await send({action:"create",game,...(card.library?{campaign:card.key}:{}),...plan,...(game==="valorant"?{region}:{})});
       router.push("/events/"+data.id);
     }catch(e){message((e as Error).message);wait(false);}
   }
-  async function find(game:string){
+  async function find(card:typeof missions[number]){
     wait(true);
     try{
-      const {partyId}=await send({action:"room",game});
+      const {partyId}=await send({action:"room",game:card.slug,...(card.library?{campaign:card.key}:{})});
       router.push("/party/"+partyId);
     }catch(e){message((e as Error).message);wait(false);}
   }
-  return <section className="pb-campaign-desk pb-campaign-catalog" aria-label="Campaigns">
-    <div className="pb-mission-intro"><div><p className="new-eyebrow">Campaigns</p><h2>One crew. One campaign.</h2>
-    <p>{campaignProgress()}</p></div>
-    </div>
-    {list?.items?.map(row=><Link key={row.id} href={"/events/"+row.id}>{savedCampaignLabel(row)} →</Link>)}
-    <div className="pb-mission-list">{previewCards.map(m=><article key={m.key} data-operation={m.key}>
+  const groups=campaignGroups(previewCards);
+  const card=(m:typeof previewCards[number])=><article key={m.key} data-operation={m.key}>
       <small>{m.game}</small><h3>{m.title}</h3><strong>{countParts(m.slug,m.chapters)} · {m.label}</strong><p>{m.story}</p>
       {m.previewOnly&&<small>Preview only · Signups closed</small>}
       {m.slug==="valorant"&&!list?.valorant&&<small>Preview only · Live signups closed</small>}
@@ -60,12 +56,22 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
         <label> Region <select aria-label="VALORANT region" value={region} onChange={e=>setRegion(e.target.value)}>
           {["na","eu","ap","kr","br","latam"].map(v=><option key={v} value={v}>{v.toUpperCase()}</option>)}</select></label></>}
       {m.slug==="openra" && <p className="pb-auto-recaps"><strong>Automatic mission recaps</strong> In eligible duels, both players can opt in. Watch the highlights on your profile for 30 days.</p>}
-      <div>{!m.previewOnly&&list?.solo?.includes(m.slug)&&<PlayFirst card={m} guest={!!list.signIn}/>}
-      {!m.previewOnly&&list?.enabled&&list.startable?.includes(m.slug)&&<button type="button" disabled={pending} onClick={()=>void start(m)}>Start with your party</button>}
-      {!m.previewOnly&&list?.enabled&&list.startable?.includes(m.slug)&&m.slug!=="valorant"&&<button type="button" disabled={pending} onClick={()=>void find(m.slug)}>{campaignWait(m.slug).status.includes("opponent")?"Find an Opponent":"Find a Teammate"}</button>}
+      <div>{!m.previewOnly&&list?.keys?.solo.includes(m.key)&&<PlayFirst card={m} guest={!!list.signIn}/>}
+      {!m.previewOnly&&list?.enabled&&list.keys?.startable.includes(m.key)&&<button type="button" disabled={pending} onClick={()=>void start(m)}>Start with your party</button>}
+      {!m.previewOnly&&list?.enabled&&list.keys?.startable.includes(m.key)&&m.slug!=="valorant"&&<button type="button" disabled={pending} onClick={()=>void find(m)}>{campaignWait(m.slug).status.includes("opponent")?"Find an Opponent":"Find a Teammate"}</button>}
       <Link href={"/games/"+m.slug}>View game</Link>
       <Link className="campaign-preview-link" href={"/events/campaigns/"+m.key}>View campaign</Link></div>
-    </article>)}</div>
+    </article>;
+  return <section className="pb-campaign-desk pb-campaign-catalog" aria-label="Campaigns">
+    <div className="pb-mission-intro"><div><p className="new-eyebrow">Campaigns</p><h2>One crew. One campaign.</h2>
+    <p>{campaignProgress()}</p></div>
+    </div>
+    {list?.items?.map(row=><Link key={row.id} href={"/events/"+row.id}>{savedCampaignLabel(row)} →</Link>)}
+    <div className="pb-mission-list">{groups.own.map(card)}</div>
+    {groups.games.map(group=><details key={group.slug} className="pb-campaign-more">
+      <summary><strong>{group.game}</strong> <span>{group.cards.length} campaigns made by its community</span></summary>
+      <div className="pb-mission-list">{group.cards.map(card)}</div>
+    </details>)}
     <p>{list?.enabled?"Lead a party in the matching game to start a campaign.":
       list?.signIn?<><Link className="underline" href="/login?callbackUrl=%2Fevents%3Ffilter%3Dcampaign">Sign in</Link> to start a campaign with friends, or open one to see what happens in it.</>:
       "Open a campaign to see what happens in it."+(list?" Live rooms are currently unavailable.":"")}</p>
@@ -73,7 +79,7 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
   </section>;
 }
 /** Mission 1 needs nobody else. A saved solo run opens where it stopped. */
-export function PlayFirst({card,guest}:{card:{key:string;slug:string};guest:boolean}){
+export function PlayFirst({card,guest}:{card:{key:string;slug:string;library?:boolean};guest:boolean}){
   const router=useRouter();
   const [busy,wait]=useState(false);
   const [error,fail]=useState("");
@@ -81,19 +87,19 @@ export function PlayFirst({card,guest}:{card:{key:string;slug:string};guest:bool
   if(guest)return <Link className="new-button primary" href={"/login?callbackUrl="+encodeURIComponent("/events/campaigns/"+card.key)}>{label}</Link>;
   return <><button type="button" className="new-button primary" disabled={busy} onClick={()=>{
     wait(true);fail("");
-    void send({action:"solo",game:card.slug}).then(data=>router.push("/events/"+data.id))
+    void send({action:"solo",game:card.slug,...(card.library?{campaign:card.key}:{})}).then(data=>router.push("/events/"+data.id))
       .catch(e=>{fail((e as Error).message);wait(false);});
   }}>{busy?"Opening…":label}</button>{error&&<small role="alert">{error}</small>}</>;
 }
 /** The same button on a campaign's own page, once the rooms are known to be open. */
-export function PlayFirstWhenOpen({card,heading}:{card:{key:string;slug:string};heading?:string}){
+export function PlayFirstWhenOpen({card,heading}:{card:{key:string;slug:string;library?:boolean};heading?:string}){
   const [list,setList]=useState<List>();
   useEffect(()=>{
     const controller=new AbortController();
     void fetch("/api/campaigns",{signal:controller.signal}).then(async r=>{if(r.ok)setList(await r.json());}).catch(()=>{});
     return ()=>controller.abort();
   },[]);
-  if(!list?.solo?.includes(card.slug))return null;
+  if(!list?.keys?.solo.includes(card.key))return null;
   const play=<div className={"pb-mission-actions"+(heading?"":" p-4 sm:px-6")}><PlayFirst card={card} guest={!!list.signIn}/>
     <small>Free, on your own, on a computer. Your progress is saved after each {campaignPart(card.slug).one}.</small></div>;
   return heading?<section className="game-panel"><h2>{heading}</h2>{play}</section>:play;
@@ -149,10 +155,21 @@ export function MissionReady({id,gameSlug,next,onAdvance,invites=true}:{id:strin
     catch(e){message((e as Error).message);}
     finally{version.current++;wait(false);}
   }
+  async function finish(won:boolean){
+    wait(true);
+    version.current++;
+    try{update(await send({id,action:"finish",won}));message("");if(won)onAdvance();}
+    catch(e){message((e as Error).message);}
+    finally{version.current++;wait(false);}
+  }
   const part=campaignPart(gameSlug).one;
   const needed=campaignWait(gameSlug);
   return <div className="pb-mission-actions">
     {progress.seatCode&&<p>In Mindustry, enter <code>/pb {progress.seatCode}</code> privately to join your teammates.</p>}
+    {progress.how&&<p>{progress.how}</p>}
+    {progress.ask&&<div role="group" aria-label={"How "+progress.ask+" ended"}><strong>Did your crew win {progress.ask}?</strong>
+      <button className="new-button primary" type="button" disabled={busy} onClick={()=>void finish(true)}>We won</button>
+      <button type="button" disabled={busy} onClick={()=>void finish(false)}>Not yet</button></div>}
     {progress.online&&<Link href="/events/riot">Manage Riot link</Link>}
     {progress.online&&progress.available?<strong>Play your custom game in VALORANT</strong>:progress.available?<a className="new-button primary" href={`${launcherScheme}://campaign/${id}`}>Open {part} in launcher</a>:
       progress.sittingOut?<strong>Your group is playing this {part}. You’re in the next one.</strong>:
@@ -164,7 +181,8 @@ export function MissionReady({id,gameSlug,next,onAdvance,invites=true}:{id:strin
       {progress.offerHighlights&&<label className="pb-recap-consent"><input type="checkbox" checked={highlights}
         onChange={e=>allow(e.target.checked)}/>Make an automatic recap. If you both agree, it appears privately in My profile for 30 days. Includes names and gameplay, no voice or chat. Public sharing needs separate approval.</label>}
       <button className="new-button primary" type="button" disabled={busy||(progress.needsName&&!factoryName.trim())||(progress.needsProfile&&!profile)} onClick={()=>void ready()}>{progress.solo?"Start "+part:"Ready up"}</button></>}
+    {progress.canStop&&!progress.ask&&<button type="button" disabled={busy} onClick={()=>void finish(false)}>Stop for now</button>}
     {invites&&progress.canInvite&&<InvitePlayers id={id} part={part}/>}
-    <small role="status">{notice||(reconnecting?"Reconnecting…":progress.message)||(progress.arrived.length?progress.arrived.join(", ")+" ready":progress.solo?"Start when you’re at your computer. The launcher opens the game for you.":needed.hint)}</small>
+    <small role="status">{notice||(reconnecting?"Reconnecting…":progress.message)||(progress.needs?"This campaign needs "+progress.needs+" players. Invite someone to start.":progress.arrived.length?progress.arrived.join(", ")+" ready":progress.solo?"Start when you’re at your computer. The launcher opens the game for you.":needed.hint)}</small>
   </div>;
 }

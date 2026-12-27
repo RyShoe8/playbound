@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { CampaignTemplate } from "./campaignTemplates";
 
+import { libraryCampaign } from "./campaignLibrary";
 import { hasOperation, operations } from "./campaignOperations";
 
 const definitions = {
@@ -55,7 +56,8 @@ export const seriesTemplates: CampaignTemplate[] = seriesGames.map(gameSlug=>{
   };
 });
 
-export function sharedObjective(game:string) {
+export function sharedObjective(game:string,key?:string) {
+  if(libraryCampaign(key))return true;
   const format=seriesDefinition(game)?.[0];
   return format==="world"||format==="cooperative";
 }

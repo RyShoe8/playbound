@@ -9603,6 +9603,13 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     args = args.filter((a) => !/^--connect(?:=|$)/i.test(String(a)));
     if(/^([a-f0-9]{32})$/.test(opts?.missionSeat||""))args.push("+setu","pbseat",opts.missionSeat);
     args.push(...applyConnectTemplates(connectArgs, resolvedJoin, edSlug));
+    if (slug === "freedoom" && resolvedJoin.password) {
+      // A campaign names its own IWAD, and its room only lets the crew in.
+      const at = args.indexOf("-iwad");
+      if (at >= 0) args.splice(at, 2);
+      args.unshift("-iwad", (info.dir && findNamedPortableExe(info.dir, resolvedJoin.iwad)) || resolvedJoin.iwad);
+      args.push("+cl_password", resolvedJoin.password);
+    }
   } else {
     args.push(...staticLaunchArgs(connectArgs));
   }
@@ -14359,15 +14366,19 @@ ipcMain.handle("campaign-mission",async (_event,input)=>{
   if(input.action==="highlights" && /^[a-f0-9]{24}$/.test(input.id) && Number.isInteger(input.index)
     && input.index>=0 && input.index<5 && ["status","watch","remove"].includes(input.operation))
     return launcherJson("/api/campaigns/highlights",{method:"POST",body:{id:input.id,index:input.index,action:input.operation}});
-  if(input.action==="preview" && ["dead-letter","northline","series-mindustry","series-factorio","series-valorant","series-project-reality-bf2","series-dune-2000","series-no-more-room-in-hell"].includes(input.key))
+  if(input.action==="preview" && typeof input.key==="string" && /^[a-z0-9-]{1,64}$/.test(input.key))
     return launcherJson("/api/campaigns?preview="+input.key);
-  if(!["create","ready","join","progress","invite","next","plan","room","go"].includes(input.action) ||
+  if(!["create","ready","join","progress","invite","next","plan","room","go","finish"].includes(input.action) ||
     (input.action!=="create"&&!/^[0-9a-f]{24}$/.test(input.id)))throw Error("Invalid mission");
   const data=await launcherJson("/api/campaigns",{method:"POST",body:input});
   if(data?.error)throw Error(data.error);
   if(input.action!=="join")return data;
   const installs=ensureGameInstallRecord(loadState()[data?.connect?.gameSlug]);
   const plan=require("./services/campaignJoin").campaignJoin(data?.connect,installs.editions,playableExePath);
+  if(plan.addons?.length){
+    const {installAddons,addonsDir}=require("./services/wesnothAddons");
+    await installAddons(plan.addons,{dir:addonsDir({home:app.getPath("home"),documents:app.getPath("documents")}),download:downloadTo});
+  }
   await playGame(plan.gameSlug,plan.join,plan.edition,plan.options);
   return {ok:true};
 });

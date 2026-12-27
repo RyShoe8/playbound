@@ -3,7 +3,7 @@ import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { GameEditorial } from "@/components/catalog/GameEditorial";
 import { OverviewDescription } from "@/components/catalog/OverviewDescription";
 import { PhoneFold } from "@/components/PhoneFold";
-import { missions } from "../../../../public/library-owned/campaignSamples.mjs";
+import { countParts, missions } from "../../../../public/library-owned/campaignSamples.mjs";
 import { PlayFirstWhenOpen } from "@/components/events/CampaignDesk";
 import { answersFor } from "@/lib/publicFacts/store";
 import { isBaseGameRequirement } from "@/lib/access/resolver";
@@ -559,7 +559,9 @@ async function OverviewTab({
 }) {
   if (!game) return null;
   const capacity = gameServerCapacity(game.slug, editions);
-  const campaign = missions.find(card => card.slug === game.slug);
+  const campaigns = missions.filter(card => card.slug === game.slug);
+  const campaign = campaigns.find(card => !card.library);
+  const library = campaigns.filter(card => card.library);
   const [affiliates, unlocks, relatedComparisons] = await Promise.all([
     getStoreAffiliateMap(),
     game.masterCopy ? listUnlockedByMaster(game.slug, { includeTesting }) : Promise.resolve(null),
@@ -618,6 +620,13 @@ async function OverviewTab({
       <div className="game-side">
         {summary}
         {campaign && <PlayFirstWhenOpen card={campaign} heading={campaign.title + " campaign"} />}
+        {!!library.length && <section className="game-panel">
+          <h2>Campaigns</h2>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            {library.map(card => <li key={card.key}><Link className="font-semibold hover:underline" href={"/events/campaigns/" + card.key}>{card.title}</Link>
+              <span className="block text-sm text-muted-foreground">{countParts(card.slug, card.chapters)} · {card.label}</span></li>)}
+          </ul>
+        </section>}
         <CompletionTimes gameSlug={game.slug} />
         {/* What the launcher adds to this game: cloud saves, Connect, fixes,
             controller setup. Each claim comes from the data the launcher acts

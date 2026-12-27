@@ -357,7 +357,7 @@ export type PartyPayload = {
   selfHostReady: boolean;
   eventId: string | null;
   /** Set on a room where people wait for a campaign. The id is null until the campaign starts. */
-  campaign?: { id: string | null };
+  campaign?: { id: string | null; key?: string };
   /** True when a password is required; the hash is never returned. */
   hasPassword: boolean;
   /** Host opted into a Discord voice channel. */

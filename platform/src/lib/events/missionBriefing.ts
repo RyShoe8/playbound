@@ -1,3 +1,4 @@
+import {libraryBriefing,libraryCampaign,libraryEnding} from "./campaignLibrary";
 import {seriesBriefing,seriesEnding} from "./campaignStories";
 import type { Campaign } from "./campaign";
 import {campaignTemplate} from "./campaignTemplates";
@@ -167,6 +168,7 @@ const rail:Rail[]=[
 export function missionBriefing(c:Campaign,viewer?:string|null){
   const i=c.next;
   const chapter=c.chapters[i];
+  if(libraryCampaign(c.template.key))return libraryBriefing(c,viewer);
   const et=c.template.key==="dead-letter";
   if((!et&&c.template.key!=="northline-duel")||c.template.version!==1)return seriesBriefing(c,viewer);
   const me=c.players.find(p=>p.id===viewer&&!p.bot);
@@ -207,6 +209,7 @@ export function missionBriefing(c:Campaign,viewer?:string|null){
 }
 
 export function closingDispatch(c:Campaign,viewer?:string|null){
+  if(libraryCampaign(c.template.key))return libraryEnding(c,viewer);
   if(c.chapters.length===3)return seriesEnding(c,viewer);
   if(c.next!==5||c.chapters.length!==5||!["dead-letter","northline-duel"].includes(c.template.key))return;
   const player=c.players.find(p=>p.id===viewer&&!p.bot);

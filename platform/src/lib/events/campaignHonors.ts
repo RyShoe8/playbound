@@ -1,3 +1,4 @@
+import { libraryCampaign } from "./campaignLibrary";
 import type { Campaign } from "./campaign";
 import type { AchievementTier } from "../gameActivity/stats";
 import type { AchievementIconName } from "../gameActivity/achievementIcons";
@@ -7,7 +8,25 @@ type Badge = {
   value: number; goal: number; unlocked: boolean;
 };
 
+/** The same four badges in every openly licensed campaign, from recorded missions only. */
+function libraryHonors(c: Campaign, viewer?: string | null): Badge[] {
+  const done = c.chapters.slice(0, c.next).filter(ch => ch.evidence?.source === c.source && ch.evidence.attempt === ch.attempts.at(-1) &&
+    ch.evidence.players.some(p => p.id === viewer && !p.bot));
+  const won = done.filter(ch => ch.evidence!.winner).length;
+  const total = c.chapters.length;
+  const badge = (id: string, name: string, description: string, glyph: AchievementIconName, tier: AchievementTier, count: number, goal: number): Badge => ({
+    id: c.template.key + ":" + id, name, description, glyph, tier, value: Math.min(goal, count), goal, unlocked: count >= goal,
+  });
+  return [
+    badge("first", "First page", "Finish your first mission.", "rocket", "bronze", done.length, 1),
+    ...(total > 3 ? [badge("half", "Past the middle", "Finish half of the missions.", "medal", "silver", done.length, Math.ceil(total / 2))] : []),
+    ...(total > 1 ? [badge("finish", "The whole story", "Play every mission in one campaign.", "star", "gold", done.length, total)] : []),
+    badge("sweep", "Not one step back", "Win every mission in one campaign.", "crown", "platinum", won, total),
+  ];
+}
+
 export function campaignHonors(c: Campaign, viewer?: string | null): Badge[] {
+  if (libraryCampaign(c.template.key)) return libraryHonors(c, viewer);
   const et = c.template.key === "dead-letter";
   if (!et && c.template.key !== "northline-duel") return [];
   const me = viewer ? c.players.find(p => !p.bot && p.id === viewer) : undefined;

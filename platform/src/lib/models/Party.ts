@@ -298,7 +298,8 @@ const PartySchema = new Schema(
     publicServer: { type: PartyPublicServerSchema, default: () => ({}) },
 
     /** Set on a room where people wait for a campaign. The id is missing until the campaign starts. */
-    campaign: { type: new Schema({ id: { type: String, default: null } }, { _id: false }), default: undefined },
+    /** `key` says which campaign, for games that have several. */
+    campaign: { type: new Schema({ id: { type: String, default: null }, key: { type: String } }, { _id: false }), default: undefined },
 
     tournamentMatchId: {type:Schema.Types.ObjectId,ref:"TournamentMatch",default:null},
     // Optional association with a PlatformEvent (4K).

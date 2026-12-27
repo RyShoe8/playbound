@@ -48,7 +48,7 @@ export function planCampaign(input:unknown,reader?:ResultReader):Campaign {
   campaignTemplate(c.gameSlug,c.editionSlug,c.template);
   const sides=new Set(c.players.map(p=>p.team)).size;
   if (hasOperation(c.gameSlug) && c.players.some(p=>p.bot)) throw Error("Reserve human campaign seats only");
-  if(new Set(c.players.map(p=>p.id)).size!==c.players.length || (sharedObjective(c.gameSlug)?sides!==1:sides<2))
+  if(new Set(c.players.map(p=>p.id)).size!==c.players.length || (sharedObjective(c.gameSlug,c.template.key)?sides!==1:sides<2))
     throw Error("Assign each player once and check the team count for this campaign");
   if (c.gameSlug==="project-reality-bf2" && (sides!==2 || c.players.length>100) ||
       c.gameSlug==="dune-2000" && c.players.length!==2 ||
@@ -120,7 +120,7 @@ export function campaignSummary(c:Campaign,viewer?:string|null){
   const mine=c.players.find(p=>p.id===viewer)?.team;
   function standing(last:boolean, games:number) {
     if(!games) return "";
-    if(sharedObjective(c.gameSlug))return standings.values().next().value+" of "+games+" objectives completed.";
+    if(sharedObjective(c.gameSlug,c.template.key))return standings.values().next().value+" of "+games+" objectives completed.";
     const [first,second]=[...standings].sort((a,b)=>b[1]-a[1]);
     const lead=first[1]-second[1];
     if(!lead) return last ? "The campaign ends in a tie." : "The teams are level.";
@@ -197,6 +197,6 @@ export function campaignSummary(c:Campaign,viewer?:string|null){
   }).filter(p=>p.played>0);
   return {name:c.name,revision:c.revision,next:c.next,totals,achievements:campaignHonors(c,viewer),mission:missionBriefing(c,viewer),ending:closingDispatch(c,viewer),
     standing:standing(c.chapters.length===c.next,c.next),template:{...c.template,...template.presentation},teams:[...standings].map(([team,wins])=>({team,wins,mine:mine===team,
-    record:chapters.slice(0,c.next).map(ch=>!ch.winner?(sharedObjective(c.gameSlug)?"Missed":"Draw"):ch.winner===team?"Win":"Loss"),
+    record:chapters.slice(0,c.next).map(ch=>!ch.winner?(sharedObjective(c.gameSlug,c.template.key)?"Missed":"Draw"):ch.winner===team?"Win":"Loss"),
     members:c.players.filter(p=>p.team===team).map(p=>p.bot?botName(c,p.id)+" (bot)":p.name)})).sort((a,b)=>Number(b.mine)-Number(a.mine)),chapters};
 }

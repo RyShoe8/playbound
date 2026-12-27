@@ -38,8 +38,8 @@ it.each(missions)("matches the chapter count, sample and dispatches for $title",
   for (const { sides } of chapters) {
     for (const { story } of sides) {
       const paragraphs = story.split("\n\n");
-      expect(paragraphs.length).toBeGreaterThanOrEqual(2);
-      expect(paragraphs.length).toBeLessThanOrEqual(3);
+      expect(paragraphs.length).toBeGreaterThanOrEqual(card.library ? 1 : 2);
+      if (!card.library) expect(paragraphs.length).toBeLessThanOrEqual(3);
       expect(paragraphs.every(p => p.trim().length > 0)).toBe(true);
     }
   }
