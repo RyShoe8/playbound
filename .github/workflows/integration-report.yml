@@ -1,0 +1,42 @@
+name: Export integration report
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - platform/scripts/export-integration-report.ts
+      - platform/scripts/integration-report.crt
+      - .github/workflows/integration-report.yml
+permissions:
+  contents: read
+concurrency:
+  group: integration-report
+  cancel-in-progress: false
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: platform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: platform/package-lock.json
+      - run: npm ci
+      - name: Read integration reports (no database writes)
+        run: npx tsx --require ./scripts/shims/register-next-cache.cjs --import ./scripts/shims/register-next-cache.mjs scripts/export-integration-report.ts "$RUNNER_TEMP/report.json"
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      # The repository is public and the report names drafts, so only the
+      # holder of the matching private key can read the artifact.
+      - name: Encrypt the report
+        run: openssl cms -encrypt -binary -aes-256-cbc -in "$RUNNER_TEMP/report.json" -outform DER -out "$RUNNER_TEMP/report.cms" scripts/integration-report.crt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: integration-report
+          path: ${{ runner.temp }}/report.cms
+          retention-days: 3
+          if-no-files-found: error
