@@ -31,7 +31,7 @@ html[data-pb~="navigation"] #content button:focus-visible{outline:2px solid var(
   background:linear-gradient(115deg,#101c2b,#0b121d 80%);
 }
 .catalog-tools [hidden]{display:none!important}
-.catalog-heading,.catalog-layout,.catalog-bar,.catalog-selections,.catalog-menu-head {
+.catalog-heading,.catalog-bar,.catalog-selections,.catalog-menu-head {
   display:flex;align-items:center;gap:9px
 }
 .catalog-heading {margin-bottom:15px;gap:12px}
@@ -53,21 +53,21 @@ html[data-pb~="navigation"] #content button:focus-visible{outline:2px solid var(
 }
 .catalog-query{margin-left:auto;width:min(245px,32%)}
 .catalog-query::placeholder,.catalog-find::placeholder {color:#9fb3c8}
-.catalog-layout{padding:3px;background:#0c1623;border:1px solid #283849;border-radius:9px;gap:1px}
-.catalog-layout button{width:34px;height:28px;padding:0}
-.catalog-layout [aria-pressed=true]{background:#223c52}
-.catalog-layout [aria-pressed=false] .ui-icon{filter:grayscale(1);opacity:.65}
 .catalog-bar,.catalog-selections{flex-wrap:wrap}
 .catalog-quick{display:flex;align-items:center;gap:inherit;flex-wrap:wrap}
-.catalog-bar .catalog-trigger {
+.catalog-tools .catalog-trigger {
   position:relative;border:1px solid #304258;background:#152232;padding:0 12px;min-height:39px;
   font-weight:650;border-radius:10px;white-space:nowrap
 }
-.catalog-trigger[data-filter=sort]{margin-inline:7px}
-.catalog-bar .catalog-trigger:is([aria-expanded=true],:hover){border-color:#6995b6;background:#203449}
-.catalog-bar .quick {border-radius:24px;background:transparent;font-size:13px;color:#bed0e3}
+.catalog-tools .catalog-trigger:is([aria-expanded=true],:hover){border-color:#6995b6;background:#203449}
+.catalog-tools .quick {border-radius:24px;background:transparent;font-size:13px;color:#bed0e3}
+/* The performance picker matches the filter buttons beside it. */
+.catalog-tools .premium-select-btn {
+  height:39px;padding:0 12px;border:1px solid #304258;background:#152232;font-weight:650;justify-content:space-between
+}
+.catalog-tools .premium-select-btn:hover,.catalog-tools .premium-select.open .premium-select-btn{border-color:#6995b6;background:#203449}
 .catalog-dot {width:7px;height:7px;border-radius:50%;background:#63e1ad}
-.catalog-bar .catalog-trigger:is([aria-pressed=true],[data-count]),.catalog-selections [data-remove] {
+.catalog-tools .catalog-trigger:is([aria-pressed=true],[data-count]),.catalog-selections [data-remove] {
   color:#9de2ff;background:#133f5b;border-color:#32779b
 }
 .catalog-trigger[data-count]::after {
@@ -98,30 +98,19 @@ html[data-pb~="navigation"] #content button:focus-visible{outline:2px solid var(
 .catalog-menu [data-done]{margin:9px 4px 4px;min-height:37px}
 @container launcher-content (max-width:1150px){
   .catalog-bar{gap:7px}
-  .catalog-bar .catalog-trigger{padding:0 9px;font-size:13px;gap:5px}
-  .catalog-trigger[data-filter=sort]{margin-inline:2px}
+  .catalog-tools .catalog-trigger{padding:0 9px;font-size:13px;gap:5px}
 }
 @container launcher-content (max-width:990px){
-  .catalog-trigger[data-filter]:not([data-filter=sort]) .ui-icon:first-child{display:none}
-  .catalog-bar .catalog-trigger{min-height:35px}
+  .catalog-bar .catalog-trigger[data-filter] .ui-icon:first-child{display:none}
+  .catalog-tools .catalog-trigger{min-height:35px}
+  .catalog-tools .premium-select-btn{height:35px}
 }
 @container launcher-content (max-width:560px){
   .catalog-heading{flex-wrap:wrap;gap:8px}
   .catalog-query{order:1;width:100%}
-  .catalog-layout{margin-left:auto}
+  .catalog-trigger[data-filter=sort]{margin-left:auto}
 }
 @media(max-height:560px){.catalog-tools{position:relative;top:auto}}
-/* List view reuses the same interactive cards. Grid styling stays untouched. */
-html[data-pb~="catalog"] #content :is(#view-games,#view-editions,#view-mods) .game-grid.catalog-list {
-  grid-template-columns:minmax(0,1fr);gap:10px
-}
-@container launcher-content (min-width:520px){
-  #content .catalog-list .game-card {
-    display:grid;grid-template-columns:min(35%,205px) 1fr;align-items:center
-  }
-  #content .catalog-list .game-card .card-art {grid-row:span 2}
-  #content .catalog-list .game-card .catalog-party-button {grid-column:2;justify-self:start}
-}
 
 html[data-pb~="catalog"] #view-deals .gear-header-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 html[data-pb~="catalog"] #view-deals .gear-header-copy .view-sub{margin:5px 0 0}
