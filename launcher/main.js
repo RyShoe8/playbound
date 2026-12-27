@@ -6458,22 +6458,8 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
     return { status: "installed", ...result, editionSlug: editionExtra.editionSlug };
   }
 
-  let approxBytes = 0;
-  if (typeof entry.approxSize === "string") {
-    const m = entry.approxSize.match(/([\d.]+)\s*(GB|MB)/i);
-    if (m) {
-      const num = parseFloat(m[1]);
-      approxBytes = m[2].toUpperCase() === "GB" ? num * 1024 * 1024 * 1024 : num * 1024 * 1024;
-    }
-  }
-  const estimatedDownloadBytes =
-    Number(entry.sizeBytes) ||
-    approxBytes ||
-    (typeof entry.sizeMB === "number" && entry.sizeMB > 0 ? entry.sizeMB * 1024 * 1024 : 1024 * 1024 * 1024);
-  const estimatedExtractBytes =
-    typeof entry.sizeMB === "number" && entry.sizeMB > 0
-      ? entry.sizeMB * 1024 * 1024
-      : Math.max(estimatedDownloadBytes * 2.5, 2 * 1024 * 1024 * 1024);
+  let { estimatedDownloadBytes, estimatedExtractBytes } =
+    require("./services/installDiskSpace").estimateInstallSpace(entry);
 
   // If no explicit targetDir was passed and the default gameDir lacks free space, check candidate alternate roots
   if (!targetDir) {
@@ -6550,6 +6536,8 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
   }
 
   const defaultTempDir = path.join(app.getPath("temp"), "playbound-launcher");
+  ({ estimatedDownloadBytes, estimatedExtractBytes } =
+    require("./services/installDiskSpace").estimateInstallSpace(entry, dl.size));
   const tempFree = getAvailableDiskSpace(defaultTempDir);
   const targetDirFree = getAvailableDiskSpace(path.dirname(gameDir));
   const tempDriveRoot = path.parse(path.resolve(defaultTempDir)).root.toLowerCase();
