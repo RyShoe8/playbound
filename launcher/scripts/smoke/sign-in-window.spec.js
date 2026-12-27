@@ -124,6 +124,7 @@ test('signing in and importing owned games stay inside the launcher', async ({},
     await steam.click();
     await expect(imports.getByRole('status')).toContainText('312 games imported from Steam (account ending 0001)');
     expect(await application.evaluate(() => globalThis.storeCalls)).toEqual([['steam', false], ['steam', true], ['steam', false]]);
+    await page.getByRole('button', {name:'View imported games'}).click();
     await expect(page.locator('#library-section-name')).toHaveText('Owned');
 
     // The real store window: waits for sign-in, reads with that session, then forgets it.

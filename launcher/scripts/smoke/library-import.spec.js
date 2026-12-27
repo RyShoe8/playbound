@@ -26,6 +26,8 @@ test("a local library can be reviewed, added offline and undone without a store 
     await panel.getByText("Review games (3)").click();
     await expect(panel.locator("label").filter({hasText:"Unverified Title"}).locator("input")).not.toBeChecked();
     await panel.getByRole("button",{name:"Add 2 games"}).click();
+    // Importing stays on the current shelf and offers the imported games.
+    await page.getByRole("button",{name:"View imported games"}).click();
     await expect(page.locator("#library-section-name")).toHaveText("Owned");
     await expect(page.locator("#library-list")).toContainText("Galaxy Adventure");
     await expect(page.locator("#library-list")).toContainText("Steam History");
@@ -73,9 +75,11 @@ test("imports a large external Steam library, filters all games and undoes witho
     const accounts = page.locator("#library-owned");
     await expect(accounts).toBeVisible();
     await expect(accounts.getByRole("button",{name:"Sync libraries on this device"})).toBeVisible();
-    await expect(page.locator("#library-section-name")).toHaveText("Library");
+    await expect(page.locator("#library-section-name")).toHaveText("Owned");
     await accounts.getByRole("button", {name:"Close", exact:true}).first().click();
     await expect(addGames).toBeFocused();
+    await page.locator("#sidebar").getByRole("button", {name:"Installed", exact:true}).click();
+    await expect(page.locator("#library-section-name")).toHaveText("Library");
     await expect(page.locator("#library-owned")).toBeHidden();
     await expect(page.locator("#pb-ownership [data-import]")).toBeHidden();
     await expect(page.locator("#library-order")).toHaveCount(0);
