@@ -1,19 +1,19 @@
 import { unstable_cache } from "next/cache";
 import dbConnect from "@/lib/db";
 import TelemetryEvent from "@/lib/models/TelemetryEvent";
-import { listGames } from "@/lib/catalog";
-import { listEditionsForGames } from "@/lib/editions";
+import type { Game } from "./data/types";
+import type { Edition } from "./editionTypes";
 import { GAMEPLAY_ID, PLAY_END_MATCH } from "@/lib/admin/gameplayEvents";
 
-/** Keep legacy sessions without an edition at game level; never credit a guessed edition. */
-export const weeklyPopular = unstable_cache(async () => {
-  const games = await listGames();
-  const bySlug = new Map(games.map(game => [game.slug, game]));
-  const editions = await listEditionsForGames(games);
+type Ranking = { gameSlug: string; editionSlug: string | null };
+
+// Only the ordering goes in the data cache. Resolve against the page's current
+// published roster so a stale ranking cannot bring a removed title back.
+export const weeklyRanks = unstable_cache(async () => {
   try {
     await dbConnect();
     const rows = await TelemetryEvent.aggregate<{
-      _id: { gameSlug: string; editionSlug: string | null }; totalMs: number;
+      _id: Ranking; totalMs: number;
     }>([
       { $match: { ...PLAY_END_MATCH, isBot: { $ne: true },
         createdAt: { $gte: new Date(Date.now() - 14 * 86400000) },
@@ -22,17 +22,27 @@ export const weeklyPopular = unstable_cache(async () => {
       { $group: { _id: GAMEPLAY_ID, totalMs: { $sum: "$properties.durationMs" } } },
       { $sort: { totalMs: -1, "_id.gameSlug": 1, "_id.editionSlug": 1 } },
     ]);
-    return rows.flatMap(row => {
-      const game = bySlug.get(row._id.gameSlug);
-      if (!game) return [];
-      const edition = row._id.editionSlug
-        ? editions.get(game.slug)?.find(item => item.slug === row._id.editionSlug) : undefined;
-      // Retired/unpublished editions must not become broken homepage links.
-      if (row._id.editionSlug && !edition) return [];
-      return [{ game, edition: edition || null }];
-    }).slice(0, 12);
+    return rows.map(row => row._id);
   } catch (error) {
     console.error("[weekly-popular] telemetry unavailable", error);
     return [];
   }
-}, ["popular-editions-14-days-v3"], { revalidate: 900, tags: ["catalog", "live-activity"] });
+}, ["popular-ids-14-days-v4"], { revalidate: 900, tags: ["catalog", "live-activity"] });
+
+export function resolvePopular(
+  ranks: readonly Ranking[],
+  published: ReadonlyMap<string, Game>,
+  editions: ReadonlyMap<string, Edition[]>,
+) {
+  const entries: { game: Game; edition: Edition | null }[] = [];
+  for (const { gameSlug, editionSlug } of ranks) {
+    const game = published.get(gameSlug);
+    if (!game) continue;
+    const edition = editionSlug ? editions.get(gameSlug)?.find(e => e.slug === editionSlug) : null;
+    // A missing edition must never give its playtime to the base game.
+    if (editionSlug && !edition) continue;
+    entries.push({ game, edition: edition ?? null });
+    if (entries.length === 12) break;
+  }
+  return entries;
+}

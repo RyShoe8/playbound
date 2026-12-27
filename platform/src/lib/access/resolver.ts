@@ -197,7 +197,6 @@ export function auditAccessGraph(graph: AccessGraph): AccessIssue[] {
     }
 
     if (access) {
-      const paid = access.priceType !== "FREE";
       const price = access.qualifyingPriceCents ?? access.currentPriceCents;
 
       if (access.priceType === "PAID" && (price === null || price === undefined)) {

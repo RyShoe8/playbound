@@ -4,8 +4,6 @@ import { playNavigation } from "../playNavigation.js";
 import { partyStore } from "../partyStore.js";
 import {
   api,
-  CACHE_TTL,
-  cacheInvoke,
   escapeHtml,
   markViewReady,
   setStatus,
@@ -22,7 +20,12 @@ import { readyInstalledGameSlugs } from "../multiplayerInstalled.js";
 let _cachedActivity = null;
 let _cachedParties = [];
 let _cachedEvents = [];
-let _cachedMyLfg = { active: false, gameSlugs: [] };
+let loadGeneration = 0;
+let recheckTimer;
+
+function drawerOpen() {
+  return state.multiplayerState.createPartyOpen || state.multiplayerState.ltpDrawerOpen;
+}
 let _liveLookingCount = null;
 let _activeParty = null;
 
@@ -43,7 +46,9 @@ function formatEventDate(isoStr) {
 }
 
 async function loadMultiplayerData() {
-  const [actRes, lfgRes, partiesRes, eventsRes, installed, lookingCount] = await Promise.all([
+  clearTimeout(recheckTimer);
+  const generation = ++loadGeneration;
+  const [firstActivity, lfgRes, partiesRes, eventsRes, installed, lookingCount] = await Promise.all([
     window.playbound.getMultiplayerActivity?.().catch(() => null),
     window.playbound.getLfg?.().catch(() => null),
     window.playbound.getParties?.({ includeDiscoverable: true }).catch(() => null),
@@ -52,20 +57,16 @@ async function loadMultiplayerData() {
     window.playbound.getLookingToPartyCount?.().catch(() => null),
   ]);
 
+  if (generation !== loadGeneration) return false;
+  // Retry a cold feed once. A slower response must never replace a newer visit.
+  const activity = !firstActivity?.error && firstActivity ? firstActivity
+    : !_cachedActivity ? await window.playbound.getMultiplayerActivity?.().catch(() => null) : null;
+  if (generation !== loadGeneration) return false;
   if (Number.isFinite(lookingCount?.count)) _liveLookingCount = lookingCount.count;
-
   state._installedGameSlugs = readyInstalledGameSlugs(installed);
-
-  if (actRes && !actRes.error) {
-    _cachedActivity = actRes;
-  } else if (!_cachedActivity) {
-    // The feed failed and nothing is cached yet: one retry before the stat cards fall back to a dash.
-    const retry = await window.playbound.getMultiplayerActivity?.().catch(() => null);
-    if (retry && !retry.error) _cachedActivity = retry;
-  }
+  if (activity && !activity.error) _cachedActivity = activity;
   if (lfgRes && !lfgRes.error) {
-    if (lfgRes.myLfg) {
-      _cachedMyLfg = lfgRes.myLfg;
+    if (lfgRes.myLfg && !state.multiplayerState.ltpDrawerOpen) {
       state.multiplayerState.ltpActive = Boolean(lfgRes.myLfg.active);
       state.multiplayerState.ltpSelectedSlugs = Array.isArray(lfgRes.myLfg.gameSlugs)
         ? lfgRes.myLfg.gameSlugs
@@ -86,6 +87,7 @@ async function loadMultiplayerData() {
   if (eventsRes && Array.isArray(eventsRes.events)) {
     _cachedEvents = eventsRes.events;
   }
+  return true;
 }
 
 // The Installed only switch lives in the server browser's header; repaint the hub when it flips.
@@ -106,11 +108,11 @@ export async function renderMultiplayerView(params = {}) {
   paintMultiplayerView(container);
 
   // Fetch live multiplayer data
-  await loadMultiplayerData();
-
-  // Repaint with live data
-  paintMultiplayerView(container);
+  if (!await loadMultiplayerData() || state.currentView !== "multiplayer") return;
+  const generation = loadGeneration;
   markViewReady(container);
+  if (drawerOpen()) return;
+  paintMultiplayerView(container);
   if (params.tab === "servers" && state.currentView === "multiplayer") {
     container.querySelector("#mp-overview-servers-sec")?.scrollIntoView({block:"start"});
   }
@@ -122,21 +124,26 @@ export async function renderMultiplayerView(params = {}) {
   let rechecks = 0;
   const recheck = async () => {
     rechecks += 1;
-    if (state.currentView !== "multiplayer") return;
-    if (state.multiplayerState.createPartyOpen || state.multiplayerState.ltpDrawerOpen) return;
-    const next = await window.playbound.getMultiplayerActivity?.().catch(() => null);
-    const count = await window.playbound.getLookingToPartyCount?.().catch(() => null);
-    if (Number.isFinite(count?.count)) _liveLookingCount = count.count;
-    if (next && !next.error && next.asOf !== _cachedActivity?.asOf) {
+    const stale = () => generation !== loadGeneration || state.currentView !== "multiplayer" || drawerOpen();
+    if (stale()) return;
+    const [next, count] = await Promise.all([
+      window.playbound.getMultiplayerActivity?.().catch(() => null),
+      window.playbound.getLookingToPartyCount?.().catch(() => null),
+    ]);
+    if (stale()) return;
+    const countChanged = Number.isFinite(count?.count) && _liveLookingCount !== count.count;
+    if (countChanged) _liveLookingCount = count.count;
+    if (next && !next.error && (!_cachedActivity || next.asOf !== _cachedActivity.asOf)) {
       _cachedActivity = next;
       paintMultiplayerView(container);
-    } else if (Number.isFinite(count?.count)) {
-      paintMultiplayerView(container);
-    } else if (!_cachedActivity && rechecks < 6) {
-      setTimeout(recheck, 10000);
+    } else if (countChanged) {
+      // Updating this single number must not restart the embedded server browser.
+      const counter = container.querySelector("#mp-looking-count");
+      if (counter) counter.textContent = count.count.toLocaleString();
     }
+    if (!_cachedActivity && rechecks < 6) recheckTimer = setTimeout(recheck, 10000);
   };
-  setTimeout(recheck, 12000);
+  recheckTimer = setTimeout(recheck, 12000);
 
   /*
    * No background refresh. Each repaint re-wired the embedded server browser,
@@ -156,7 +163,6 @@ function paintMultiplayerView(container) {
     totalUsersLooking: activityGames.reduce((n, g) => n + (g.usersLookingCount || 0), 0),
     ..._cachedActivity?.summary,
   };
-  if (_liveLookingCount !== null) summary.totalUsersLooking = _liveLookingCount;
   const stat = (n) => (hasActivity ? Number(n || 0).toLocaleString() : "—");
   const ltpActive = state.multiplayerState.ltpActive;
   const inParty = Boolean((partyStore.current || _activeParty)?.id);
@@ -214,7 +220,7 @@ function paintMultiplayerView(container) {
               ${uiIcon("radio", "", 16)}
               <span>Users Looking to Party</span>
             </div>
-            <div class="mp-hub-stat-val text-amber">${stat(summary.totalUsersLooking)}</div>
+            <div class="mp-hub-stat-val text-amber" id="mp-looking-count">${_liveLookingCount?.toLocaleString() ?? stat(summary.totalUsersLooking)}</div>
           </div>
 
           <div class="mp-hub-stat-card">
@@ -293,21 +299,7 @@ function paintMultiplayerView(container) {
           <div class="mp-ltp-selected-wrap">
             <span class="mp-ltp-selected-label">Selected (${state.multiplayerState.ltpSelectedSlugs.length}):</span>
             <div class="mp-ltp-chips-row" id="mp-ltp-chips-row">
-              ${
-                state.multiplayerState.ltpSelectedSlugs.length === 0
-                  ? `<span class="mp-ltp-empty-hint">No games selected</span>`
-                  : state.multiplayerState.ltpSelectedSlugs
-                      .map((slug) => {
-                        const g = (_cachedActivity?.games || []).find((x) => x.gameSlug === slug);
-                        return `
-                          <span class="mp-ltp-selected-chip">
-                            ${escapeHtml(g?.gameTitle || slug)}
-                            <button type="button" class="mp-chip-remove" data-slug="${escapeHtml(slug)}">${uiIcon("x")}</button>
-                          </span>
-                        `;
-                      })
-                      .join("")
-              }
+              ${renderLtpSelection()}
             </div>
           </div>
 
@@ -453,7 +445,6 @@ function bindHeaderListeners() {
       const picker = document.getElementById("mp-ltp-picker-grid");
       if (picker) {
         picker.innerHTML = renderLtpGameChips(e.target.value);
-        wireLtpChipListeners();
       }
     };
   }
@@ -473,8 +464,9 @@ function bindHeaderListeners() {
       state.multiplayerState.ltpActive = true;
       state.multiplayerState.ltpDrawerOpen = false;
       setStatus("Looking to Party active!");
-      await loadMultiplayerData();
-      paintMultiplayerView(views.multiplayer);
+      if (await loadMultiplayerData() && state.currentView === "multiplayer" && !drawerOpen()) {
+        paintMultiplayerView(views.multiplayer);
+      }
     } catch (err) {
       setStatus(err?.message || "Failed to update Looking to Party", true);
     }
@@ -484,12 +476,17 @@ function bindHeaderListeners() {
   document.getElementById("mp-stop-ltp-btn")?.addEventListener("click", async () => {
     setStatus("Stopping looking status…");
     try {
-      await window.playbound.setLfg?.(false, []);
+      const result = await window.playbound.setLfg?.(false, []);
+      if (result?.error) {
+        setStatus(result.error, true);
+        return;
+      }
       state.multiplayerState.ltpActive = false;
       state.multiplayerState.ltpDrawerOpen = false;
       setStatus("Looking to Party disabled.");
-      await loadMultiplayerData();
-      paintMultiplayerView(views.multiplayer);
+      if (await loadMultiplayerData() && state.currentView === "multiplayer" && !drawerOpen()) {
+        paintMultiplayerView(views.multiplayer);
+      }
     } catch (err) {
       setStatus(err?.message || "Failed to stop Looking to Party", true);
     }
@@ -511,71 +508,43 @@ function bindHeaderListeners() {
   }
 }
 
-function wireLtpChipListeners() {
-  document.querySelectorAll(".mp-ltp-toggle-btn").forEach((btn) => {
-    btn.onclick = () => {
-      const slug = btn.dataset.slug;
-      const cur = state.multiplayerState.ltpSelectedSlugs;
-      if (cur.includes(slug)) {
-        state.multiplayerState.ltpSelectedSlugs = cur.filter((s) => s !== slug);
-      } else {
-        state.multiplayerState.ltpSelectedSlugs = [...cur, slug];
-      }
-      // Re-render chips row and buttons
-      const chipsRow = document.getElementById("mp-ltp-chips-row");
-      if (chipsRow) {
-        chipsRow.innerHTML =
-          state.multiplayerState.ltpSelectedSlugs.length === 0
-            ? `<span class="mp-ltp-empty-hint">No games selected</span>`
-            : state.multiplayerState.ltpSelectedSlugs
-                .map((s) => {
-                  const g = (_cachedActivity?.games || []).find((x) => x.gameSlug === s);
-                  return `
-                    <span class="mp-ltp-selected-chip">
-                      ${escapeHtml(g?.gameTitle || s)}
-                      <button type="button" class="mp-chip-remove" data-slug="${escapeHtml(s)}">${uiIcon("x")}</button>
-                    </span>
-                  `;
-                })
-                .join("");
-        wireLtpChipRemoveListeners();
-      }
-      document.querySelectorAll(`.mp-ltp-toggle-btn[data-slug="${slug}"]`).forEach((b) => {
-        b.classList.toggle("selected", state.multiplayerState.ltpSelectedSlugs.includes(slug));
-      });
-    };
-  });
-  wireLtpChipRemoveListeners();
+function renderLtpSelection() {
+  const selected = state.multiplayerState.ltpSelectedSlugs;
+  if (!selected.length) return '<span class="mp-ltp-empty-hint">No games selected</span>';
+  const titles = new Map((_cachedActivity?.games || []).map(game => [game.gameSlug, game.gameTitle]));
+  return selected.map(slug => {
+    const title = escapeHtml(titles.get(slug) || slug);
+    return `<span class="mp-ltp-selected-chip">
+      ${title}
+      <button type="button" class="mp-chip-remove" aria-label="Remove ${title}" data-slug="${escapeHtml(slug)}">${uiIcon("x")}</button>
+    </span>`;
+  }).join("");
 }
 
-function wireLtpChipRemoveListeners() {
-  document.querySelectorAll(".mp-chip-remove").forEach((btn) => {
-    btn.onclick = (e) => {
-      e.stopPropagation();
-      const slug = btn.dataset.slug;
-      state.multiplayerState.ltpSelectedSlugs = state.multiplayerState.ltpSelectedSlugs.filter((s) => s !== slug);
-      const chipsRow = document.getElementById("mp-ltp-chips-row");
-      if (chipsRow) {
-        chipsRow.innerHTML =
-          state.multiplayerState.ltpSelectedSlugs.length === 0
-            ? `<span class="mp-ltp-empty-hint">No games selected</span>`
-            : state.multiplayerState.ltpSelectedSlugs
-                .map((s) => {
-                  const g = (_cachedActivity?.games || []).find((x) => x.gameSlug === s);
-                  return `
-                    <span class="mp-ltp-selected-chip">
-                      ${escapeHtml(g?.gameTitle || s)}
-                      <button type="button" class="mp-chip-remove" data-slug="${escapeHtml(s)}">${uiIcon("x")}</button>
-                    </span>
-                  `;
-                })
-                .join("");
-        wireLtpChipRemoveListeners();
-      }
-      document.querySelectorAll(`.mp-ltp-toggle-btn[data-slug="${slug}"]`).forEach((b) => {
-        b.classList.remove("selected");
-      });
-    };
+function wireLtpChipListeners() {
+  // The picker contents change with each search. Bind once to the drawer.
+  const drawer = document.getElementById("mp-ltp-drawer");
+  if (!drawer) return;
+  drawer.addEventListener("click", event => {
+    const button = event.target.closest(".mp-ltp-toggle-btn, .mp-chip-remove");
+    const slug = button?.dataset.slug;
+    if (!slug) return;
+    const selected = new Set(state.multiplayerState.ltpSelectedSlugs);
+    if (button.classList.contains("mp-chip-remove") || selected.has(slug)) selected.delete(slug);
+    else selected.add(slug);
+    state.multiplayerState.ltpSelectedSlugs = [...selected];
+    drawer.querySelector(".mp-ltp-selected-label").textContent = `Selected (${selected.size}):`;
+    drawer.querySelector("#mp-ltp-chips-row").innerHTML = renderLtpSelection();
+    const toggle = drawer.querySelector(`.mp-ltp-toggle-btn[data-slug="${CSS.escape(slug)}"]`);
+    if (!toggle) return;
+    const installed = state._installedGameSlugs?.has(slug) && !selected.has(slug);
+    toggle.classList.toggle("selected", selected.has(slug));
+    toggle.classList.toggle("installed", !!installed);
+    if (installed && !toggle.querySelector(".mp-ltp-inst-dot")) {
+      toggle.insertAdjacentHTML("afterbegin", '<span class="mp-ltp-inst-dot" title="Installed"></span>');
+    } else if (!installed) {
+      toggle.querySelector(".mp-ltp-inst-dot")?.remove();
+    }
   });
 }
 

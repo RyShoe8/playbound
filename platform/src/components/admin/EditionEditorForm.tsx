@@ -1,7 +1,7 @@
 "use client";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
 import { Plus, X, Lightbulb } from "@/components/icons";
@@ -139,7 +139,6 @@ export function EditionEditorForm({
   const [warning, setWarning] = useState("");
   const [mediaNote, setMediaNote] = useState("");
   const [videoUrlDraft, setVideoUrlDraft] = useState("");
-  const [uploadKind, setUploadKind] = useState<"cover" | "shot">("shot");
   const [evidence, setEvidence] = useState<string[]>([]);
   const [sourceMaterial, setSourceMaterial] = useState<string | null>(null);
 

@@ -852,7 +852,8 @@ export async function sevenDaysOccupancy(room, home = process.env.HOME || "/var/
     const age = Date.now() - st.mtimeMs;
     if (!st.isFile() || st.nlink !== 1 || st.size > 32 || age < -1000 || age > 15000) return null;
     const buffer = Buffer.alloc(33);
-    const { bytesRead } = await handle.read(buffer);
+    // Node 18 can default to a zero-byte read when only a buffer is supplied.
+    const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0);
     const match = /^(\d+) (\d{1,4})$/.exec(buffer.toString("ascii", 0, bytesRead));
     if (!match || Number(match[1]) !== room.pid || !isSameProcess(room.pid, room.processIdentity)) return null;
     return { players: Number(match[2]), maxPlayers: null, bots: 0 };

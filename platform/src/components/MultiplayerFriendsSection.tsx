@@ -3,7 +3,7 @@
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Users, Radio, Gamepad2, ArrowRight, UserPlus, LogIn, ExternalLink } from "@/components/icons";
+import { Users, Radio, Gamepad2, ArrowRight, LogIn } from "@/components/icons";
 import { Avatar } from "@/components/ui/bits";
 import { usePartyStore } from "@/stores/partyStore";
 import { pageHref } from "@/lib/designPreview";

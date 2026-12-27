@@ -120,8 +120,19 @@ function cosines(vectors: Vector[]): Float64Array[] {
       if (list) list.push({ game, value }); else uses.set(key, [{ game, value }]);
     }
   });
-  const table = vectors.map(() => new Float64Array(vectors.length));
-  for (const list of uses.values()) for (const a of list) for (const b of list) table[a.game][b.game] += a.value * b.value;
+  // The scoring loop reads each pair once, with the higher index first.
+  // Store just that triangle and skip self-comparisons.
+  const table = vectors.map((_, index) => new Float64Array(index));
+  for (const list of uses.values()) {
+    for (let i = 1; i < list.length; i++) {
+      const a = list[i];
+      const row = table[a.game];
+      for (let j = 0; j < i; j++) {
+        const b = list[j];
+        row[b.game] += a.value * b.value;
+      }
+    }
+  }
   return table;
 }
 
@@ -242,7 +253,6 @@ function seriesOf(title: string): string {
 export function rankSimilarGames(games: RecommendationGame[], options: SimilarOptions = {}): Record<string, SimilarGame[]> {
   const limit = options.limit ?? 30;
   const count = games.length;
-  const at = new Map(games.map((game, index) => [game.slug, index]));
   const text = weighByRarity(games.map(textVector), { minimum: 2 });
   const traits = weighByRarity(games.map(traitVector));
   const genres = weighByRarity(games.map(genreVector));
@@ -266,16 +276,17 @@ export function rankSimilarGames(games: RecommendationGame[], options: SimilarOp
     }
   }
 
-  const mentions = (a: number, b: number) => names[b].some(name => prose[a].includes(name)) || influences[a].has(games[b].title.toLowerCase());
+  const titles = games.map(game => game.title.toLowerCase());
+  const mentions = (a: number, b: number) => names[b].some(name => prose[a].includes(name)) || influences[a].has(titles[b]);
 
   const scores = games.map(() => new Float64Array(count));
   const content = games.map(() => new Float64Array(count));
   for (let a = 0; a < count; a++) for (let b = a + 1; b < count; b++) {
     const key = pairKey(games[a].slug, games[b].slug);
     const alike =
-      0.36 * Math.min(1, sameWords[a][b] / 0.22) +
-      0.32 * Math.min(1, sameTraits[a][b] / 0.7) +
-      0.22 * sameGenres[a][b] +
+      0.36 * Math.min(1, sameWords[b][a] / 0.22) +
+      0.32 * Math.min(1, sameTraits[b][a] / 0.7) +
+      0.22 * sameGenres[b][a] +
       0.06 * overlap(social[a], social[b]) +
       0.04 * Math.exp(-Math.abs((games[a].releaseYear ?? 2010) - (games[b].releaseYear ?? 2010)) / 8);
     const linked =
@@ -299,8 +310,6 @@ export function rankSimilarGames(games: RecommendationGame[], options: SimilarOp
       reason: reasonFor(games[self], games[other], traits[self], traits[other], genres[self], genres[other], series[self] === series[other]),
     }));
   });
-  // Slugs an editor listed may not be in the catalog; `at` keeps the output to games that are.
-  for (const slug of Object.keys(result)) if (!at.has(slug)) delete result[slug];
   return result;
 }
 
@@ -309,18 +318,20 @@ function diversify(self: number, score: Float64Array, content: Float64Array[], g
   const pool = games.map((_, i) => i).filter(i => i !== self && score[i] > 0)
     .sort((a, b) => score[b] - score[a] || games[a].slug.localeCompare(games[b].slug)).slice(0, limit * 2);
   const picked: number[] = [];
-  while (picked.length < limit && pool.length) {
+  while (picked.length < Math.min(CARDS, limit) && pool.length) {
     let best = 0;
     let bestValue = -Infinity;
     for (let i = 0; i < pool.length; i++) {
       let repeat = 0;
-      if (picked.length < CARDS) for (const other of picked) repeat = Math.max(repeat, content[pool[i]][other]);
+      for (const other of picked) repeat = Math.max(repeat, content[pool[i]][other]);
       const value = score[pool[i]] - 0.06 * repeat;
       if (value > bestValue) { best = i; bestValue = value; }
     }
     picked.push(...pool.splice(best, 1));
   }
-  return picked;
+  // The diversity penalty only applies to the visible cards. The rest of
+  // the pool is already in descending score order, with ties broken by slug.
+  return picked.concat(pool.slice(0, Math.max(0, limit - picked.length)));
 }
 
 /**

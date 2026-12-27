@@ -283,7 +283,7 @@ export async function listMods(opts?: ListModsOptions): Promise<CatalogModPublic
     includeEditionRecords: Boolean(opts?.includeEditionRecords),
   });
 
-  return unstable_cache(() => listModsUncached(opts), ["mods-list-distinct-editions", key], {
+  return unstable_cache(() => listModsUncached(opts), ["mods-list-scoped-editions-v2", key], {
     revalidate: 300,
     tags: ["mods", "editions"],
   })();
@@ -329,6 +329,8 @@ function seedToModPublic(seed: (typeof seedMods)[number]): CatalogModPublic {
 async function listModsUncached(opts?: ListModsOptions): Promise<CatalogModPublic[]> {
   let dbMods: CatalogModPublic[] = [];
   const existingDbSlugs = new Set<string>();
+  // Seed records have neither an edition nor classification IDs.
+  const allowSeeds = !opts?.editionSlug && !opts?.classification;
   try {
     await dbConnect();
 
@@ -342,19 +344,7 @@ async function listModsUncached(opts?: ListModsOptions): Promise<CatalogModPubli
         ? { baseGameSlug: allowedBaseSlugs[0] }
         : { baseGameSlug: { $in: allowedBaseSlugs } }
       : {};
-    const existingDbDocs = await CatalogMod.find(slugScopeFilter, { slug: 1 }).lean();
-    for (const d of existingDbDocs) {
-      if (d.slug) existingDbSlugs.add(String(d.slug));
-    }
-
-    const parts: Record<string, unknown>[] = [];
-    if (allowedBaseSlugs) {
-      parts.push(
-        allowedBaseSlugs.length === 1
-          ? { baseGameSlug: allowedBaseSlugs[0] }
-          : { baseGameSlug: { $in: allowedBaseSlugs } }
-      );
-    }
+    const parts: Record<string, unknown>[] = allowedBaseSlugs ? [slugScopeFilter] : [];
     if (opts && "editionSlug" in opts) {
       // null matches both explicit null and missing field (legacy docs).
       parts.push({ editionSlug: opts.editionSlug ?? null });
@@ -370,9 +360,21 @@ async function listModsUncached(opts?: ListModsOptions): Promise<CatalogModPubli
       parts.length === 0 ? {} : parts.length === 1 ? parts[0]! : { $and: parts };
     const query = CatalogMod.find(filter).sort({ title: 1 });
     if (opts?.view === "card") query.select(CARD_PROJECTION);
-    const docs = await query.lean();
+    // Preserve the hidden slugs even when the visible query fails.
+    const [existingDbDocs, visible] = await Promise.allSettled([
+      allowSeeds ? CatalogMod.find(slugScopeFilter, { slug: 1 }).lean() : [],
+      query.lean(),
+    ]);
+    if (existingDbDocs.status === "rejected") throw existingDbDocs.reason;
+    for (const d of existingDbDocs.value) {
+      if (d.slug) existingDbSlugs.add(String(d.slug));
+    }
+    if (visible.status === "rejected") throw visible.reason;
+    const docs = visible.value;
 
-    const classifications = await ModClassification.find({ isActive: true }, { _id: 1, name: 1 }).lean();
+    const classifications = docs.some(doc => doc.classificationIds?.length)
+      ? await ModClassification.find({ isActive: true }, { _id: 1, name: 1 }).lean()
+      : [];
     const classMap = new Map<string, string>();
     for (const c of classifications) {
       classMap.set(String(c._id), c.name);
@@ -397,7 +399,7 @@ async function listModsUncached(opts?: ListModsOptions): Promise<CatalogModPubli
     ? new Set(modBaseGameSlugsForCatalogGame(opts.baseGameSlug))
     : null;
 
-  const matchingSeeds = seedMods
+  const matchingSeeds = (allowSeeds ? seedMods : [])
     .filter((s) => {
       if (storedSlugs.has(s.slug)) return false;
       if (!opts?.includeUnpublished && !s.published) return false;

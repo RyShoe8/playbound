@@ -28,11 +28,19 @@ async function recruits(id:string,area:Point,genres:string[], games:Awaited<Retu
   const people=await User.find({_id:{$in:eligible},disabled:{$ne:true},needsUsername:{$ne:true},
     "preferences.findableByGames":true,"preferences.appearOffline":{$ne:true},"preferences.hideActivityFromFriends":{$ne:true},"preferences.allowPlayInvites":{$ne:false}})
     .select("username image").limit(100).lean();
-  const bySlug=new Map(games.map(g=>[g.slug,g.genres]));
+  if (!people.length) return [];
+  const bySlug = new Map(games.map(g => [g.slug, g.genres]));
   const rows=await LibraryEntry.find({userId:{$in:people.map(p=>p._id)},$or:[{installed:true},{saved:true}]}).select("gameSlug userId").lean();
+  const genresByPlayer = new Map<string, Set<string>>();
+  for (const row of rows) {
+    const user = String(row.userId);
+    const matches = genresByPlayer.get(user) ?? new Set<string>();
+    for (const genre of bySlug.get(row.gameSlug) ?? []) matches.add(genre);
+    genresByPlayer.set(user, matches);
+  }
   return people.flatMap(p=>{
     const key=String(p._id);
-    const match=commonGenres(genres, rows.filter(r=>String(r.userId)===key).flatMap(r=>bySlug.get(r.gameSlug)||[]));
+    const match = commonGenres(genres, [...(genresByPlayer.get(key) ?? [])]);
     return match.length ? [{id:key,username:String(p.username),image:avatarUrl(p.image,key),match}]:[];
   }).sort((a,b)=>b.match.length-a.match.length).slice(0,5);
 }
@@ -42,7 +50,15 @@ export async function gameCircle(id:string|null,slug:string,edition:string) {
   const [games,links,prefs,library,ranked]=await Promise.all([listGames(),id?listFriendsForUser(id):[],id?preferences().findOne({_id:id}):null,
     id?LibraryEntry.find({userId:id}).select("gameSlug installedEditions editionSlug").lean():[], similarGamesFor(slug)]);
   const bySlug=new Map(games.map(g=>[g.slug,g]));
-  const owned=new Set(library.map(r=>String(r.gameSlug)));
+  const rankedSlugs = new Set(ranked.map(game => game.slug));
+  const owned = new Map<string, Set<string>>();
+  for (const entry of library) {
+    const key = String(entry.gameSlug);
+    const installed = owned.get(key) ?? new Set<string>();
+    for (const slug of entry.installedEditions ?? []) installed.add(slug);
+    if (entry.editionSlug) installed.add(entry.editionSlug);
+    owned.set(key, installed);
+  }
   const genres=commonGenres(bySlug.get(slug)?.genres||[],library.flatMap(l=>bySlug.get(l.gameSlug)?.genres||[]));
   const friends=links.map(f=>({...f,id:String(f.id)}));
   const ids=friends.map(f=>f.id);
@@ -50,7 +66,8 @@ export async function gameCircle(id:string|null,slug:string,edition:string) {
     ids.length?preferences().find({_id:{$in:ids},playtime:true},{projection:{_id:1}}).toArray():[],
     ids.length?User.find({_id:{$in:ids},disabled:{$ne:true},"preferences.appearOffline":{$ne:true},"preferences.hideActivityFromFriends":{$ne:true}}).select("preferences.allowPlayInvites").lean():[],
     id&&prefs?.area&&genres.length?recruits(id,prefs.area,genres,games):[],
-    listEditionsForGames(games.filter(g=>ranked.some(r=>r.slug===g.slug)))]);
+    listEditionsForGames(games.filter(game => rankedSlugs.has(game.slug))),
+  ]);
   const visible=new Map(allowed.map(u=>[String(u._id),u.preferences?.allowPlayInvites!==false]));
   const shared=sharing.map(u=>u._id).filter(k=>visible.has(k));
   const players = id && owned.has(slug) ? [...shared, id] : shared;
@@ -58,9 +75,20 @@ export async function gameCircle(id:string|null,slug:string,edition:string) {
     {$match:{...playerScope,...validEnd,userId:{$in:players},"properties.gameSlug":slug}},
     {$group:{_id:{id:"$userId",edition:{$ifNull:["$properties.editionSlug","official"]}},ms:{$sum:"$properties.durationMs"}}}
   ]).option({maxTimeMS:3000}).catch(()=>[]) : [];
-  const roster=friends.map(f=>{
+  const timesByPlayer = new Map<string, {edition: string; minutes: number}[]>();
+  for (const { _id, ms } of stats) {
+    const times = timesByPlayer.get(_id.id) ?? [];
+    times.push({ edition: _id.edition, minutes: Math.round(ms / 60000) });
+    timesByPlayer.set(_id.id, times);
+  }
+  const friendCounts = new Map<string, number>();
+  const roster = friends.map(f => {
+    // A friend with two shared editions still counts as one player.
+    for (const key of new Set(f.sharedGames.map(g => g.slug))) {
+      if (rankedSlugs.has(key)) friendCounts.set(key, (friendCounts.get(key) ?? 0) + 1);
+    }
     const active=f.presence.currentGameId===slug && (!edition || f.presence.currentEditionId===edition);
-    const times=stats.filter(row=>row._id.id===f.id).map(row=>({edition:row._id.edition,minutes:Math.round(row.ms/60000)}));
+    const times = timesByPlayer.get(f.id) ?? [];
     const plays=active||times.some(t=>!edition||t.edition===edition)||f.sharedGames.some(g=>g.slug===slug&&(!edition||g.editionSlug===edition));
     return {id:f.id,username:f.username||"Player",image:avatarUrl(f.image,f.id),active,plays,times,online:f.presence.status!=="offline",invite:visible.get(f.id)===true};
   }).sort((a,b)=>Number(b.active)-Number(a.active)||Number(b.plays)-Number(a.plays)||Number(b.online)-Number(a.online));
@@ -68,10 +96,10 @@ export async function gameCircle(id:string|null,slug:string,edition:string) {
   for(const {slug:key,reason} of ranked){
     const g=bySlug.get(key);
     if(!g || key===slug)continue;
-    const base={platforms:g.platforms,browserPlayable:g.browserPlayable,slug:key,title:g.title,cover:g.coverImage||undefined,reason,owned:owned.has(key),friends:friends.filter(f=>f.sharedGames.some(r=>r.slug===key)).length,genres:g.genres};
+    const base={platforms:g.platforms,browserPlayable:g.browserPlayable,slug:key,title:g.title,cover:g.coverImage||undefined,reason,owned:owned.has(key),friends:friendCounts.get(key) ?? 0,genres:g.genres};
     pool.push(base);
     for(const e of editions.get(key)||[]){
-      if(!isAlternateEdition(e)||e.visibility!=="public"||e.status!=="active"||library.some(l=>l.gameSlug===key && (l.editionSlug===e.slug||l.installedEditions?.includes(e.slug))))continue;
+      if(!isAlternateEdition(e)||e.visibility!=="public"||e.status!=="active"||owned.get(key)?.has(e.slug))continue;
       pool.push({...base,platforms:e.platforms?.length?e.platforms:g.platforms,edition:currentEditionSlug(g.slug,e.slug),title:e.name,cover:e.branding.heroImage||base.cover,reason:base.owned?"An edition of "+g.title+" in your library":"Edition of "+g.title});
     }
   }

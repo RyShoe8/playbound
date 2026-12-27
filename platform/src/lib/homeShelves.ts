@@ -50,5 +50,5 @@ export function homeShelves(games: Game[], byGame: Map<string, Edition[]>, mods:
     const game = bySlug.get(item.baseGameSlug);
     return game ? [{ game, item }] : [];
   }), tiers);
-  return { editions, mods: additions };
+  return { editions, mods: additions, bySlug };
 }

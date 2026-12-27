@@ -23,13 +23,15 @@ export function selectGameRooms({ channels, games, editions, keepId = "" }) {
     storedIds.has(c.id) || roomNames.has(c.name) || /https?:\/\/\S+\/games\//.test(c.topic || "");
   const isBucket = (c) => /^GAME CHANNELS/i.test(c.name);
   const reserved = (name) => /^playbound|^event/i.test(name.trim());
+  const namesById = new Map(channels.map(channel => [channel.id, channel.name]));
+  const gameParents = new Set(channels.filter(isGameRoom).map(channel => channel.parent_id));
   const categories = channels.filter(
     (c) =>
       c.type === CATEGORY &&
       (isBucket(c) ||
         (!reserved(c.name) &&
           titles.has(norm(c.name)) &&
-          channels.some((child) => child.parent_id === c.id && isGameRoom(child))))
+          gameParents.has(c.id)))
   );
   const gameCategory = new Map(categories.map((c) => [c.id, c]));
 
@@ -40,7 +42,7 @@ export function selectGameRooms({ channels, games, editions, keepId = "" }) {
   for (const c of channels) {
     if (c.type === CATEGORY) continue;
     const parent = gameCategory.get(c.parent_id);
-    const row = { id: c.id, name: c.name, category: channels.find((p) => p.id === c.parent_id)?.name ?? null };
+    const row = { id: c.id, name: c.name, category: namesById.get(c.parent_id) ?? null };
     if (c.id === keepId) kept = row;
     else if (parent && c.type === VOICE) voice.push(row);
     else if (c.type === TEXT && !PROTECTED.has(c.name) && (storedIds.has(c.id) || (parent && (isBucket(parent) || isGameRoom(c))))) rooms.push(row);

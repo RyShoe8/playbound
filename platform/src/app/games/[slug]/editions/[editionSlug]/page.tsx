@@ -23,7 +23,7 @@ import { GameSoundtrack } from "@/components/GameSoundtrack";
 import Link from "next/link";
 import { ShareButtons } from "@/components/ShareButtons";
 import { SITE_URL } from "@/lib/site";
-import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import {
   BookOpen,
   ChevronDown,
@@ -31,29 +31,27 @@ import {
   Languages,
   MessagesSquare,
   Newspaper,
-  Play,
   ScrollText,
   Server,
   Wrench,
 } from "@/components/icons";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
-import dbConnect from "@/lib/db";
 import Review from "@/lib/models/Review";
 import GuidePost from "@/lib/models/GuidePost";
 import DiscussionTopic from "@/lib/models/DiscussionTopic";
 import LibraryEntry from "@/lib/models/LibraryEntry";
-import LibraryModEntry from "@/lib/models/LibraryModEntry";
 import { launcherUninstallUrl } from "@/lib/launcher";
 import { PlayCta } from "@/components/GameCard";
 import { ReviewList, type ReviewItem } from "@/components/reviews/ReviewList";
 import { EditorialReviewList, RatingBadges, RatingsSummary } from "@/components/reviews/Ratings";
 import { getRatings } from "@/lib/ratingsData";
 import { ContentForm } from "@/components/ContentForm";
-import {authorPhotos} from "@/lib/discussion/participants";
+import { boardTopics, type BoardQuery } from "@/lib/discussion/board";
+import { safeQuery } from "@/lib/catalogPageQuery";
 import { DiscussionBoard } from "@/components/discussion/DiscussionBoard";
 import { GameHeading } from "@/components/catalog/GameHeading";
-import { CatalogShelf } from "@/components/catalog/CatalogShelf";
+import { CatalogModsShelf } from "@/components/catalog/CatalogModsShelf";
 import { GameCircle } from "@/components/catalog/GameCircle";
 import { CatalogNav } from "@/components/catalog/CatalogNav";
 import { visibleCategories } from "@/lib/discussion/categories";
@@ -95,9 +93,6 @@ import {
 import { EditionCard } from "@/components/editions/EditionCard";
 import { getEditionLiveStats, type EntityLiveStats } from "@/lib/liveActivity";
 import { ActivityStatsCard } from "@/components/ActivityStatsCard";
-import { ModCard } from "@/components/ModCard";
-import { LauncherInstallButton } from "@/components/LauncherInstallButton";
-import { launcherPlayModUrl } from "@/lib/launcher";
 import { modsForEdition } from "@/lib/mods";
 import { heroMediaItems } from "@/lib/mediaEmbed";
 import { GameHeroMedia } from "@/components/GameHeroMedia";
@@ -131,17 +126,6 @@ type Tab = Exclude<NavKey, "servers">;
 /** Servers deep-link with edition gameType filter when the browser supports it. */
 function serversHref(gameSlug: string, editionSlug: string) {
   return `/multiplayer?game=${encodeURIComponent(gameSlug)}&edition=${encodeURIComponent(editionSlug)}`;
-}
-
-/** A failed UGC read must not take the whole edition page down with it. */
-async function safeQuery<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
-  try {
-    await dbConnect();
-    return await fn();
-  } catch (err) {
-    console.error("Edition page query failed:", err);
-    return fallback;
-  }
 }
 
 export async function generateMetadata({ params, searchParams }: {
@@ -502,6 +486,7 @@ async function EditionContent({
       <div className="game-content">
         {tab === "overview" && (
           <OverviewTab
+            userId={session?.user?.id}
             game={game}
             edition={edition}
             liveStats={liveStats}
@@ -524,6 +509,7 @@ async function EditionContent({
 
         {tab === "mods" && (
           <ModsTab
+            userId={session?.user?.id}
             game={game}
             edition={edition}
             includeTesting={includeTesting}
@@ -609,6 +595,7 @@ async function EditionContent({
 /* ────────────────────────── Tabs ────────────────────────── */
 
 function OverviewTab({
+  userId,
   game,
   edition,
   liveStats,
@@ -618,6 +605,7 @@ function OverviewTab({
   summary, includeTesting,
 }: {
   includeTesting:boolean;
+  userId?: string;
   game: Game;
   edition: Edition;
   liveStats: EntityLiveStats | null;
@@ -881,7 +869,7 @@ function OverviewTab({
 
         </aside>
       </div>
-      <div className="game-depth min-w-0"><ModsTab game={game} edition={edition} includeTesting={includeTesting} compact /><div id="game-picks" /></div>
+      <div className="game-depth min-w-0"><ModsTab game={game} userId={userId} edition={edition} includeTesting={includeTesting} compact /><div id="game-picks" /></div>
     </div>
   );
 }
@@ -932,36 +920,20 @@ function InstallTab({
   );
 }
 
-async function ModsTab({ compact,
+async function ModsTab({
+  compact,
+  userId,
   game,
   edition,
   includeTesting,
 }: {
   game: Game;
   edition: Edition;
-  includeTesting: boolean; compact?:boolean;
+  includeTesting: boolean;
+  userId?: string;
+  compact?: boolean;
 }) {
   const mods = await modsForEdition(game.slug, edition.slug, { includeTesting });
-
-  let installedModSlugs = new Set<string>();
-  try {
-    const session = await getServerSession(authOptions);
-    if (session?.user?.id) {
-      await dbConnect();
-      const rows = await LibraryModEntry.find({
-        userId: session.user.id,
-        installed: true,
-        baseGameSlug: game.slug,
-      })
-        .select("modSlug")
-        .lean();
-      installedModSlugs = new Set(rows.map((r) => String(r.modSlug)));
-    }
-  } catch (err) {
-    // Let Next's own control-flow errors through — see unstable_rethrow.
-    unstable_rethrow(err);
-    console.error("Edition mods tab library load failed:", err);
-  }
 
   if (mods.length === 0) {
     if (compact) return null;
@@ -980,57 +952,7 @@ async function ModsTab({ compact,
           Mods tagged specifically for this edition.
         </p>
       </div>
-      <CatalogShelf label="mods">
-        {mods.map((mod) => {
-          const isExternal = mod.downloadKind === "external";
-          const showPlay = installedModSlugs.has(mod.slug) && !isExternal;
-          return (
-            <ModCard
-              key={mod.slug}
-              mod={mod}
-              baseGame={{
-                slug: game.slug,
-                title: game.title,
-                coverImage: game.coverImage,
-              }}
-              meta={[
-                isExternal
-                  ? "Opens in your browser via the launcher"
-                  : `Installs to ${mod.installRelativePath || "(game root)"}`,
-                mod.sizeMB ? `~${mod.sizeMB} MB` : null,
-                showPlay ? "Installed" : null,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-              actions={
-                <>
-                  {showPlay ? (
-                    <a
-                      href={launcherPlayModUrl(mod.slug)}
-                      className="inline-flex items-center gap-1 rounded-full bg-play px-3 py-1.5 text-xs font-bold text-play-foreground hover:brightness-110"
-                    >
-                      <Play className="size-3" /> Play {game.title}
-                    </a>
-                  ) : (
-                    <LauncherInstallButton
-                      slug={mod.slug}
-                      kind="install-mod"
-                      label={isExternal ? "Open with launcher" : "Install mod"}
-                      className="border-transparent bg-play px-3 py-1.5 text-xs text-play-foreground"
-                    />
-                  )}
-                  <Link
-                    href={`/mods/${mod.slug}`}
-                    className="rounded-full border border-border bg-secondary px-3 py-1.5 text-xs font-bold"
-                  >
-                    Details
-                  </Link>
-                </>
-              }
-            />
-          );
-        })}
-      </CatalogShelf>
+      <CatalogModsShelf game={game} mods={mods} userId={userId} />
     </div>
   );
 }
@@ -1100,58 +1022,13 @@ async function DiscussionTabSection({
   game: Game;
   edition: Edition;
   isSignedIn: boolean;
-  query: { category?: string; sort?: string; filter?: string; q?: string };
+  query: BoardQuery;
 }) {
   const categories = visibleCategories(game);
-  const filter = query.filter ?? "all";
-  const sort = query.sort ?? "activity";
-  const category = query.category;
-  const q = query.q?.trim() ?? "";
-
-  const mongoQuery: Record<string, unknown> = {
+  const { topics, pinned } = await boardTopics({
     gameSlug: game.slug,
     ...editionScopedUgcFilter(edition.slug),
-    status: { $ne: "removed" },
-  };
-  if (category && category !== "all") mongoQuery.category = category;
-  if (filter === "unanswered") {
-    mongoQuery.replyCount = 0;
-    mongoQuery.isSolved = false;
-  } else if (filter === "solved") {
-    mongoQuery.isSolved = true;
-  } else if (filter === "pinned") {
-    mongoQuery.isPinned = true;
-  }
-  if (q) mongoQuery.$text = { $search: q };
-
-  let sortSpec: Record<string, 1 | -1> = { isPinned: -1, lastReplyAt: -1, createdAt: -1 };
-  if (sort === "newest") sortSpec = { isPinned: -1, createdAt: -1 };
-  else if (sort === "replies") sortSpec = { isPinned: -1, replyCount: -1, lastReplyAt: -1 };
-
-  const all = await safeQuery(
-    () => DiscussionTopic.find(mongoQuery).sort(sortSpec).limit(40).lean(),
-    []
-  );
-  const pinned = all.filter((t) => t.isPinned);
-  const topics = all.filter((t) => !t.isPinned || filter === "pinned");
-
-  const photos=await authorPhotos(all).catch(()=>({} as Record<string,string>));
-  const mapTopic = (t: (typeof all)[number]) => ({
-    _id: String(t._id),
-    slug: t.slug,
-    title: t.title,
-    category: t.category,
-    replyCount: t.replyCount,
-    viewCount: t.viewCount,
-    isPinned: Boolean(t.isPinned),
-    isSolved: Boolean(t.isSolved),
-    status: t.status,
-    lastReplyAt: t.lastReplyAt,
-    createdAt: t.createdAt,
-    authorUsername: t.authorUsername,
-    image: photos[String(t.authorId)],
-    lastReplyUsername: t.lastReplyUsername,
-  });
+  }, query);
 
   return (
     <DiscussionBoard
@@ -1160,8 +1037,8 @@ async function DiscussionTabSection({
       gameTitle={edition.name}
       isSignedIn={isSignedIn}
       categories={categories}
-      topics={topics.map(mapTopic)}
-      pinned={filter === "pinned" ? [] : pinned.map(mapTopic)}
+      topics={topics}
+      pinned={pinned}
       communityLinks={game.communityLinks}
       query={query}
     />

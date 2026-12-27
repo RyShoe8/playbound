@@ -13,9 +13,17 @@ type EditionRef = {
 export function serverEditionIndex<T extends EditionRef>(
   records: readonly T[],
 ) {
-  return new Map(
-    [...fallback, ...records].map((e) => [e.gameSlug + ":" + e.slug, e]),
-  );
+  return mergeServerEditions(records, fallback);
+}
+
+export function mergeServerEditions<T extends EditionRef, S extends EditionRef>(
+  records: readonly T[], seeds: readonly S[],
+) {
+  const index = new Map<string, T | S>();
+  for (const source of [seeds, records]) {
+    for (const row of source) index.set(row.gameSlug + ":" + row.slug, row);
+  }
+  return index;
 }
 
 export function publicServerEdition(ed?: EditionRef) {

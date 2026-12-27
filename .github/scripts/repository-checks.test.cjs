@@ -30,6 +30,10 @@ test("shared contracts keep their consumers covered", () => {
   assert.deepEqual(jobs("platform/public/library-owned/storeModel.mjs"), ["platform", "launcher"]);
   assert.deepEqual(jobs("platform/src/components/DiscoverFilters.tsx"), ["platform", "launcher"]);
   assert.deepEqual(jobs("launcher/renderer/views/catalogToolbar.js"), ["platform", "launcher"]);
+  assert.deepEqual(jobs("launcher/renderer/views/serversPage.js"), ["platform", "launcher"]);
+  assert.deepEqual(jobs("launcher/renderer/hosting-flow.css"), ["platform", "launcher"]);
+  assert.deepEqual(jobs("launcher/renderer/views/hostGames.js"), ["platform", "launcher"]);
+  assert.deepEqual(jobs(".github/scripts/hosting-shared.json"), ["platform"]);
   assert.deepEqual(jobs("platform/src/app/achievements.css"), ["platform", "launcher"]);
   assert.deepEqual(jobs("docs/cloud-save-candidates.json"), ["platform", "launcher"]);
 });

@@ -131,6 +131,18 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       await expect(page.locator('#mp-hub-stat-grid')).toBeVisible();
       expect(await page.locator('.mp-hub-container').evaluate(element => element.getBoundingClientRect().width > element.parentElement.clientWidth - 80)).toBe(true);
       await page.screenshot(picture(testInfo.outputPath('multiplayer-layout.png')));
+      // Replacing the filtered picker must keep the selection, count and removal actions in sync.
+      await page.locator('#mp-btn-ltp').click();
+      const drawer = page.locator('#mp-ltp-drawer');
+      await drawer.locator('[data-slug="fixture-one"]').click();
+      await drawer.locator('#mp-ltp-search-input').fill('Two');
+      await drawer.locator('[data-slug="fixture-two"]').click();
+      await expect(drawer.locator('.mp-ltp-selected-label')).toHaveText('Selected (2):');
+      await drawer.getByRole('button', { name: 'Remove Fixture One' }).click();
+      await expect(drawer.locator('.mp-ltp-selected-label')).toHaveText('Selected (1):');
+      await drawer.locator('#mp-ltp-picker-grid [data-slug="fixture-two"]').click();
+      await expect(drawer.locator('.mp-ltp-empty-hint')).toBeVisible();
+      await drawer.locator('#mp-close-ltp-drawer').click();
       // Same items and order as the website's NewSiteShell, without Administration.
       await expect(page.locator('.site-workspace > .nav-btn')).toHaveText(['Multi Pass','My Servers','Devices','Developer Tools']);
       await expect(page.locator('#site-feedback')).toHaveText('Feedback');

@@ -24,6 +24,12 @@ import {
   normalizeVerificationLevel,
 } from "@/lib/editionTypes";
 import { supportsController } from "@/lib/controller/support";
+import { groupByGame } from "./groupByGame";
+
+// Index the immutable fallback only. Database rows and tombstones are
+// evaluated on every merge, including after an admin hides an edition.
+const seedsByGame = groupByGame(seedEditions);
+const seedsFor = (slug: string) => seedsByGame.get(slug) ?? [];
 
 export type { Edition };
 export { editionTelemetryProps, hasChoosableEditions } from "@/lib/editionTypes";
@@ -156,9 +162,7 @@ export function toEdition(doc: LeanEdition): Edition {
     if(unmech && !hasStoredInstallerFixes && installConfig.playbound_installer){
       installConfig={...installConfig,playbound_installer:{...installConfig.playbound_installer,fixes:unmech3Fixes}};
     }
-    const seedMatch = seedEditions.find(
-      (s) => s.gameSlug === gameSlugStr && s.slug === editionSlugStr
-    );
+    const seedMatch = seedsFor(gameSlugStr).find(s => s.slug === editionSlugStr);
     // Freedoom's engine choice is functional, not cosmetic: GZDoom is the
     // singleplayer build while Zandronum is the party-compatible build. Keep
     // old Mongo rows from overriding those curated labels/capabilities and
@@ -609,8 +613,8 @@ export function mergeStoredAndSeedEditions(
   occupiedSeedSlugs: ReadonlySet<string>
 ): Edition[] {
   const occupied = new Set(Array.from(occupiedSeedSlugs, slug => currentEditionSlug(gameSlug, slug)));
-  const seeds = seedEditions
-    .filter((seed) => seed.gameSlug === gameSlug && !occupied.has(seed.slug))
+  const seeds = seedsFor(gameSlug)
+    .filter(seed => !occupied.has(seed.slug))
     .map(seedToEdition);
   return filterRetiredEditions(gameSlug, [...stored, ...seeds]);
 }
@@ -704,7 +708,7 @@ const loadStoredForGame = cache(async (gameSlug: string): Promise<Edition[]> => 
     return mergeStoredAndSeedEditions(gameSlug, fromDb, occupiedSeedSlugs);
   } catch (err) {
     console.error("[editions] read failed:", err);
-    const seeds = seedEditions.filter((s) => s.gameSlug === gameSlug);
+    const seeds = seedsFor(gameSlug);
     return filterRetiredEditions(gameSlug, seeds.map(seedToEdition));
   }
 });
@@ -884,7 +888,7 @@ export async function listEditionsForGames(
     console.error("[editions] batch read failed:", err);
     if (opts.strictBatch) throw err;
     for (const game of games) {
-      const seeds = seedEditions.filter((s) => s.gameSlug === game.slug);
+      const seeds = seedsFor(game.slug);
       result.set(
         game.slug,
         listedEditionsFromStored(
@@ -980,7 +984,7 @@ export async function getEditionById(rawId: string): Promise<Edition | undefined
     } catch (err) {
       console.error("[editions] seed suppression lookup failed:", err);
     }
-    const s = seedEditions.find((x) => x.gameSlug === gSlug && x.slug === eSlug);
+    const s = seedsFor(gSlug).find(x => x.slug === eSlug);
     return s ? seedToEdition(s) : undefined;
   }
   // A slug such as "official" (the synthesized base edition) is not an id;
@@ -1013,7 +1017,7 @@ export async function listAllEditionsForGame(gameSlug: string, options?: { stric
   } catch (err) {
     console.error("[editions] listAll failed:", err);
     if (options?.strict) throw err;
-    const seeds = seedEditions.filter((s) => s.gameSlug === gameSlug).map(seedToEdition);
+    const seeds = seedsFor(gameSlug).map(seedToEdition);
     return filterRetiredEditions(gameSlug, seeds).sort(compareEditions);
   }
 }
@@ -1068,14 +1072,8 @@ export async function listAllPublicEditions(): Promise<Edition[]> {
           !occupied.has(`${s.gameSlug}:${s.slug}`)
       )
       .map(seedToEdition);
-    const merged = [...fromDb, ...seeds];
-    const gameSlugs = [...new Set(merged.map((e) => e.gameSlug))];
-    return gameSlugs.flatMap((gameSlug) =>
-      filterRetiredEditions(
-        gameSlug,
-        merged.filter((e) => e.gameSlug === gameSlug)
-      )
-    );
+    const merged = groupByGame([...fromDb, ...seeds]);
+    return [...merged].flatMap(([slug, rows]) => filterRetiredEditions(slug, rows));
   } catch (err) {
     console.error("[editions] listAllPublic failed:", err);
     return seedEditions
@@ -1103,7 +1101,7 @@ export async function listAllEditions(includeHidden = true, options?: { strict?:
 /** Count exactly the records managed by listAllEditionsForGame, without virtual defaults. */
 export function adminEditionCounts(snapshot: Record<string, StoredEditionState>): Map<string, number> {
   const counts = new Map<string, number>();
-  const slugs = new Set([...Object.keys(snapshot), ...seedEditions.map(seed => seed.gameSlug)]);
+  const slugs = new Set([...Object.keys(snapshot), ...seedsByGame.keys()]);
   for (const slug of slugs) {
     const bucket = snapshot[slug];
     const rows = mergeStoredAndSeedEditions(slug, bucket?.editions ?? [], new Set(bucket?.occupiedSeedSlugs));

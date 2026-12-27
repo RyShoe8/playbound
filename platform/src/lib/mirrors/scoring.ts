@@ -1,5 +1,4 @@
-import { IMirrorSource, SourceHealthStatus } from "@/lib/models/MirrorSource";
-import { IArtifact } from "@/lib/models/Artifact";
+import { SourceHealthStatus } from "@/lib/models/MirrorSource";
 
 export interface ScoreBreakdown {
   reliabilityProblem: number;

@@ -44,9 +44,12 @@ export function directoryPage(games: DirectoryGame[], snapshots: DirectorySnapsh
       continue;
     }
     sources.fresh++;
+    const editions = new Set(game.editions);
+    const observedAt = new Date(observed).toISOString();
+    const expiresAt = new Date(observed + lifetime).toISOString();
     const rows: GameServer[] = uniqueServers(directoryEditions(game.slug, snapshot.servers).filter(row =>
       row && typeof row.id === "string" && typeof row.name === "string" && (!row.gameSlug || row.gameSlug === game.slug) &&
-      (!row.editionSlug || game.editions.includes(row.editionSlug))));
+      (!row.editionSlug || editions.has(row.editionSlug))));
     for (const row of rows) {
       if (!row.id || !row.name?.trim() || row.protected || row.acceptingPlayers === false ||
         row.gameType === "steam-concurrent" || row.id.startsWith("steam-concurrent:") || /:lobby$/i.test(row.id) ||
@@ -61,8 +64,7 @@ export function directoryPage(games: DirectoryGame[], snapshots: DirectorySnapsh
         game: game.slug, gameTitle: game.title, edition: row.editionSlug || null,
         title: row.name.trim().slice(0,150), map: typeof row.map==="string" ? row.map.slice(0,100) : null,
         occupied, bots:count(row.bots ?? null), capacity, kind: match ? "match" : "server",
-        observedAt: new Date(observed).toISOString(),
-        expiresAt: new Date(observed + lifetime).toISOString(),
+        observedAt, expiresAt,
         ...(row.id.startsWith("mohaa:") ? { sourceLabel: "333networks" } : {}),
       });
     }

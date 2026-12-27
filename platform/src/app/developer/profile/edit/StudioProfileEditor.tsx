@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Save, CheckCircle2, AlertCircle, Building2, ArrowLeft } from "@/components/icons";
+import { Save, CheckCircle2, AlertCircle, Building2 } from "@/components/icons";
 
 type Studio = {
   slug: string;

@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import Image from "next/image";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
 import { BUTTON } from "@/lib/couch/protocol";
 import {
   applyKeyboardMouseEvent,
@@ -504,26 +505,25 @@ export function ControllerClient({
     [mode, gameLayout, controlChoice, physicalLabel]
   );
 
-  // Join / reconnect (profile changes do not create a new controller)
+  // Read the latest choice on each join without rejoining on every input change.
+  const joinProfile = useEffectEvent(() => ({
+    label: couchControllerJoinLabel({ mode, gameLayout, controlChoice, gamepadId: null }),
+    profile: mode,
+  }));
+
   useEffect(() => {
     let cancelled = false;
     async function run() {
       setError(null);
       let failure: CouchJoinFailure | null = null;
       const stored = loadStored(code);
-      const label = couchControllerJoinLabel({
-        mode,
-        gameLayout,
-        controlChoice,
-        gamepadId: null,
-      });
+      const profile = joinProfile();
       try {
         const res = await fetch(`/api/couch/sessions/${encodeURIComponent(code)}/join`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            label,
-            profile: mode,
+            ...profile,
             controllerId: stored?.controllerId,
             controllerToken: stored?.controllerToken,
             spectator: remotePlayStream,
@@ -601,9 +601,10 @@ export function ControllerClient({
   }, [code, controlChoice, join?.controllerId, join?.controllerToken, join?.spectator, remotePlayStream]);
 
   // Refresh controller row label when PC/gamepad choice becomes known.
+  const controllerId = join?.controllerId;
+  const controllerToken = join?.controllerToken;
   useEffect(() => {
-    if (!join?.controllerId || !join?.controllerToken) return;
-    const { controllerId, controllerToken } = join;
+    if (!controllerId || !controllerToken) return;
     async function syncLabel() {
       try {
         await fetch(`/api/couch/sessions/${encodeURIComponent(code)}/controllers`, {
@@ -622,9 +623,10 @@ export function ControllerClient({
       }
     }
     void syncLabel();
-  }, [code, join?.controllerId, join?.controllerToken, joinDisplayLabel, physicalLabel, mode]);
+  }, [code, controllerId, controllerToken, joinDisplayLabel, physicalLabel, mode]);
 
   // Poll until approved + keep refreshing endpoints (host LAN IPs / ICE can land late).
+  const hasJoinEndpoints = Boolean(join?.wsUrls?.length);
   useEffect(() => {
     if (!join?.controllerId || !join?.controllerToken || !join?.sessionId) return;
     const controllerId = join.controllerId;
@@ -641,17 +643,18 @@ export function ControllerClient({
         const res = await fetch(
           `/api/couch/sessions/${encodeURIComponent(sessionId)}/join?${qs}`
         );
+        if (cancelled) return;
         if (res.status === 401) {
           handleUnauthorized();
           return;
         }
         const data = await res.json();
         if (!res.ok || cancelled) return;
-        let hasEndpoints = false;
+        // React may defer the updater. Compute polling cadence from the response.
+        const hasEndpoints = Array.isArray(data.wsUrls) ? data.wsUrls.length > 0 : hasJoinEndpoints;
         setJoin((prev) => {
           if (!prev) return prev;
           const wsUrls = data.wsUrls || prev.wsUrls;
-          hasEndpoints = Array.isArray(wsUrls) && wsUrls.length > 0;
           const next = {
             ...prev,
             status: data.status ?? prev.status,
@@ -688,7 +691,7 @@ export function ControllerClient({
       cancelled = true;
       if (timer) window.clearTimeout(timer);
     };
-  }, [join?.sessionId, join?.controllerId, join?.controllerToken, code]);
+  }, [join?.sessionId, join?.controllerId, join?.controllerToken, code, handleUnauthorized, hasJoinEndpoints]);
 
   // Wake lock
   useEffect(() => {
@@ -1512,6 +1515,46 @@ export function ControllerClient({
     );
   }
 
+  function onFrameReady() {
+    const video = videoRef.current;
+    if (!video || video.videoWidth <= 0 || video.videoHeight <= 0) return;
+    setHasVideo(true);
+    setVideoWaiting(false);
+    clearVideoFrameWatch();
+  }
+
+  const gameView = (
+    <div
+      className={hasVideo ? "pbc-gameview is-live" : "pbc-gameview"}
+      aria-hidden={!hasVideo}
+      onDoubleClick={gameLayout ? toggleFullscreen : undefined}
+    >
+      <video
+        ref={bindVideoEl}
+        className={["pbc-gameview-video", cropTitleBar ? "is-cropped" : ""].filter(Boolean).join(" ")}
+        playsInline
+        muted
+        autoPlay
+        onLoadedMetadata={onFrameReady}
+        onPlaying={onFrameReady}
+        onResize={onFrameReady}
+      />
+      {!hasVideo ? (
+        <p className="pbc-gameview-wait">
+          {videoWaiting
+            ? "Connected — waiting for the first video frame from the host…"
+            : transport === "webrtc" || transport === "websocket"
+              ? "Waiting for host game view… host may still be launching — keep this window open"
+              : transport === "connecting"
+                ? "Connecting to host…"
+                : transport === "offline"
+                  ? connectHint || "Can't reach host (network)"
+                  : "Waiting for host game view…"}
+        </p>
+      ) : null}
+    </div>
+  );
+
   if (mode === "keyboard-mouse" || gameLayout) {
     const phoneQuery = new URLSearchParams();
     if (remotePlayStream) {
@@ -1542,56 +1585,7 @@ export function ControllerClient({
           .join(" ")}
       >
         <ControllerStyles />
-        <div
-          className={hasVideo ? "pbc-gameview is-live" : "pbc-gameview"}
-          aria-hidden={!hasVideo}
-          onDoubleClick={gameLayout ? toggleFullscreen : undefined}
-        >
-          <video
-            ref={bindVideoEl}
-            className={["pbc-gameview-video", cropTitleBar ? "is-cropped" : ""].filter(Boolean).join(" ")}
-            playsInline
-            muted
-            autoPlay
-            onLoadedMetadata={() => {
-              const v = videoRef.current;
-              if (v && v.videoWidth > 0 && v.videoHeight > 0) {
-                setHasVideo(true);
-                setVideoWaiting(false);
-                clearVideoFrameWatch();
-              }
-            }}
-            onPlaying={() => {
-              const v = videoRef.current;
-              if (v && v.videoWidth > 0 && v.videoHeight > 0) {
-                setHasVideo(true);
-                setVideoWaiting(false);
-                clearVideoFrameWatch();
-              }
-            }}
-            onResize={() => {
-              const v = videoRef.current;
-              if (v && v.videoWidth > 0 && v.videoHeight > 0) {
-                setHasVideo(true);
-                setVideoWaiting(false);
-                clearVideoFrameWatch();
-              }
-            }}
-          />
-          {!hasVideo ? (
-            <p className="pbc-gameview-wait">
-              {videoWaiting
-                ? "Connected — waiting for the first video frame from the host…"
-                : transport === "webrtc" || transport === "websocket"
-                  ? "Waiting for host game view… host may still be launching — keep this window open"
-                  : transport === "connecting"
-                    ? "Connecting to host…"
-                    : transport === "offline"
-                      ? connectHint || "Can't reach host (network)"
-                      : "Waiting for host game view…"}
-            </p>
-          ) : null}
-        </div>
+        {gameView}
         <header
           className={["pbc-hud", !hudVisible && gameLayout && !showControlsModal ? "is-hidden" : ""].filter(Boolean).join(" ")}
         >
@@ -1743,7 +1737,7 @@ export function ControllerClient({
 
               <div className="phone-controller-qr-container">
                 <div className="phone-controller-qr-frame">
-                  <img className="phone-controller-qr-img" src={qrSrc} alt="QR code that opens this session on your phone" width={140} height={140} />
+                  <Image unoptimized loading="eager" className="phone-controller-qr-img" src={qrSrc} alt="QR code that opens this session on your phone" width={140} height={140} />
                 </div>
                 <div className="phone-controller-qr-info">
                   <div className="phone-controller-code-box">
@@ -1916,56 +1910,7 @@ export function ControllerClient({
       <ControllerStyles />
 
       {/* Host game view (P2P) — online multiplayer for local-only games */}
-      <div
-        className={hasVideo ? "pbc-gameview is-live" : "pbc-gameview"}
-        aria-hidden={!hasVideo}
-        onDoubleClick={gameLayout ? toggleFullscreen : undefined}
-      >
-        <video
-          ref={bindVideoEl}
-          className={["pbc-gameview-video", cropTitleBar ? "is-cropped" : ""].filter(Boolean).join(" ")}
-          playsInline
-          muted
-          autoPlay
-          onLoadedMetadata={() => {
-            const v = videoRef.current;
-            if (v && v.videoWidth > 0 && v.videoHeight > 0) {
-              setHasVideo(true);
-              setVideoWaiting(false);
-              clearVideoFrameWatch();
-            }
-          }}
-          onPlaying={() => {
-            const v = videoRef.current;
-            if (v && v.videoWidth > 0 && v.videoHeight > 0) {
-              setHasVideo(true);
-              setVideoWaiting(false);
-              clearVideoFrameWatch();
-            }
-          }}
-          onResize={() => {
-            const v = videoRef.current;
-            if (v && v.videoWidth > 0 && v.videoHeight > 0) {
-              setHasVideo(true);
-              setVideoWaiting(false);
-              clearVideoFrameWatch();
-            }
-          }}
-        />
-        {!hasVideo ? (
-          <p className="pbc-gameview-wait">
-            {videoWaiting
-              ? "Connected — waiting for the first video frame from the host…"
-              : transport === "webrtc" || transport === "websocket"
-                ? "Waiting for host game view… host may still be launching — keep this window open"
-                : transport === "connecting"
-                  ? "Connecting to host…"
-                  : transport === "offline"
-                    ? connectHint || "Can't reach host (network)"
-                    : "Waiting for host game view…"}
-          </p>
-        ) : null}
-      </div>
+      {gameView}
 
       {/* Three-zone background ambient glow */}
       <div className="pbc-ambient pbc-ambient-left" aria-hidden />

@@ -19,7 +19,6 @@ import dbConnect from "@/lib/db";
 import LibraryModEntry from "@/lib/models/LibraryModEntry";
 import Review from "@/lib/models/Review";
 import GuidePost from "@/lib/models/GuidePost";
-import DiscussionTopic from "@/lib/models/DiscussionTopic";
 import { getMod } from "@/lib/mods";
 import { modCanonicalContext } from "@/lib/modCanonical.server";
 import { getModAuthor } from "@/lib/modAuthors";
@@ -34,7 +33,8 @@ import { ModManualDownloadLink } from "@/components/ModManualDownloadLink";
 import { ModArt } from "@/components/ModArt";
 import { ContentForm } from "@/components/ContentForm";
 import { ReviewList } from "@/components/reviews/ReviewList";
-import {authorPhotos} from "@/lib/discussion/participants";
+import { boardTopics, type BoardQuery } from "@/lib/discussion/board";
+import { safeQuery } from "@/lib/catalogPageQuery";
 import { DiscussionBoard } from "@/components/discussion/DiscussionBoard";
 import { GameHeading } from "@/components/catalog/GameHeading";
 import { CatalogNav } from "@/components/catalog/CatalogNav";
@@ -68,14 +68,6 @@ type ModTab = (typeof MOD_TABS)[number];
 
 function isModTab(v: string | undefined): v is ModTab {
   return Boolean(v && (MOD_TABS as readonly string[]).includes(v));
-}
-
-async function safeQuery<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
-  try {
-    return await fn();
-  } catch {
-    return fallback;
-  }
 }
 
 import { modSourceNotice, modSourceUnavailable } from "@/lib/modSourceReview";
@@ -580,7 +572,7 @@ async function ModDiscussionTab({
   modTitle: string;
   baseGameSlug: string;
   isSignedIn: boolean;
-  query: { category?: string; sort?: string; filter?: string; q?: string };
+  query: BoardQuery;
 }) {
   const baseGame = await getGame(baseGameSlug);
   const categories = baseGame
@@ -589,55 +581,9 @@ async function ModDiscussionTab({
         (id) => CATEGORY_META[id]
       );
 
-  const filter = query.filter ?? "all";
-  const sort = query.sort ?? "activity";
-  const category = query.category;
-  const q = query.q?.trim() ?? "";
-
-  const mongoQuery: Record<string, unknown> = {
+  const { topics, pinned } = await boardTopics({
     modSlug: { $in: communitySlugs },
-    status: { $ne: "removed" },
-  };
-  if (category && category !== "all") mongoQuery.category = category;
-  if (filter === "unanswered") {
-    mongoQuery.replyCount = 0;
-    mongoQuery.isSolved = false;
-  } else if (filter === "solved") {
-    mongoQuery.isSolved = true;
-  } else if (filter === "pinned") {
-    mongoQuery.isPinned = true;
-  }
-  if (q) mongoQuery.$text = { $search: q };
-
-  let sortSpec: Record<string, 1 | -1> = { isPinned: -1, lastReplyAt: -1, createdAt: -1 };
-  if (sort === "newest") sortSpec = { isPinned: -1, createdAt: -1 };
-  else if (sort === "replies") sortSpec = { isPinned: -1, replyCount: -1, lastReplyAt: -1 };
-
-  const all = await safeQuery(
-    () => DiscussionTopic.find(mongoQuery).sort(sortSpec).limit(40).lean(),
-    []
-  );
-  const pinned = all.filter((t) => t.isPinned);
-  const topics = all.filter((t) => !t.isPinned || filter === "pinned");
-
-  const photos=await authorPhotos(all).catch(()=>({} as Record<string,string>));
-  const mapTopic = (t: (typeof all)[number]) => ({
-    _id: String(t._id),
-    slug: t.slug,
-    modSlug: t.modSlug,
-    title: t.title,
-    category: t.category,
-    replyCount: t.replyCount,
-    viewCount: t.viewCount,
-    isPinned: Boolean(t.isPinned),
-    isSolved: Boolean(t.isSolved),
-    status: t.status,
-    lastReplyAt: t.lastReplyAt,
-    createdAt: t.createdAt,
-    authorUsername: t.authorUsername,
-    image: photos[String(t.authorId)],
-    lastReplyUsername: t.lastReplyUsername,
-  });
+  }, query);
 
   return (
     <DiscussionBoard
@@ -645,8 +591,8 @@ async function ModDiscussionTab({
       gameTitle={modTitle}
       isSignedIn={isSignedIn}
       categories={categories}
-      topics={topics.map(mapTopic)}
-      pinned={filter === "pinned" ? [] : pinned.map(mapTopic)}
+      topics={topics}
+      pinned={pinned}
       query={query}
     />
   );

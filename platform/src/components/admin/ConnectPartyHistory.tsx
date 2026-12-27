@@ -21,7 +21,6 @@ import { CoverImage } from "@/components/CoverImage";
 import { LocalTime } from "@/components/LocalTime";
 import type {
   ConnectAdminPartyHistoryPayload,
-  ConnectAdminPartyHistoryRow,
 } from "@/lib/playTogether/adminPartyHistory";
 
 export function ConnectPartyHistory() {

@@ -1,3 +1,4 @@
+import { loadSnapshot } from "@/lib/servers/snapshot";
 import dbConnect from "@/lib/db";
 import { instanceMemo } from "@/lib/instanceMemo";
 import ServerListSnapshot from "@/lib/models/ServerListSnapshot";
@@ -15,7 +16,14 @@ export function directoryGame(g: Game) {
 }
 
 // Only raw inputs are cached, never a viewer's result or interest list.
-function snapshots() {
+async function snapshots(games: Game[]): Promise<DirectorySnapshot[]> {
+  if (!games.length) return [];
+  // A game page should share its provider with the server browser. The
+  // unfiltered directory still batches all providers into a single read.
+  if (games.length === 1) {
+    const snapshot = await loadSnapshot(games[0].slug);
+    return snapshot ? [snapshot] : [];
+  }
   return instanceMemo("room-directory:snapshots", 30_000, async () => {
     await dbConnect();
     return ServerListSnapshot.find({ slug: { $in: listServerBrowserSlugs() } })
@@ -24,7 +32,7 @@ function snapshots() {
 }
 
 export async function readDirectory(games:Game[], cursor?:string, limit=24) {
-  const [editions, rows] = await Promise.all([partyEditionsForGames(games), snapshots()]);
+  const [editions, rows] = await Promise.all([partyEditionsForGames(games), snapshots(games)]);
   return directoryPage(games.map(g => ({
     slug: g.slug, title: g.title,
     editions: (editions.get(g.slug) || []).filter(isPublicPartyEdition).map(e => e.slug),

@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import {
   updateSessionHeartbeat,
   endSession,
-  getSessionById,
 } from "@/lib/holocure/sessionManager";
 
 interface RouteContext {

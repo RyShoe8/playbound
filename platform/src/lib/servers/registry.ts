@@ -6,6 +6,7 @@ import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
 import { fetchSrb2Servers, fetchSrb2PlayerCount, fetchSrb2KartServers, fetchSrb2KartPlayerCount } from "./providers/srb2";
 import { getServerLobbyAuth } from "@/lib/catalog";
 import dbConnect from "@/lib/db";
+import { loadSnapshot, type SnapshotRow, type Totals } from "./snapshot";
 import { instanceMemo } from "@/lib/instanceMemo";
 import ServerListSnapshot from "@/lib/models/ServerListSnapshot";
 import { listJoinableCommunityServers } from "@/lib/communityHosting/discovery";
@@ -652,17 +653,6 @@ function mergeHosted(hosted: readonly GameServer[], servers: readonly GameServer
   return [...hosted, ...servers.filter((s) => /^(?:wesnoth|hw):/.test(s.id) || !ownedAddresses.has(`${s.host}:${s.port}`))];
 }
 
-type Totals = { players: number; servers: number };
-type SnapshotRow = {
-  slug: string;
-  servers: GameServer[];
-  playerCount: Totals | null;
-  totals?: Totals | null;
-  editionPlayers?: Record<string,number>;
-  error: string | null;
-  fetchedAt: Date;
-  okAt: Date | null;
-};
 type SummaryRow = Omit<SnapshotRow, "servers">;
 
 /*
@@ -677,16 +667,6 @@ async function loadSummaries(): Promise<Map<string, SummaryRow>> {
     return new Map(rows.map((r) => [r.slug, r]));
   });
 }
-
-/** One provider's full snapshot, held per instance for 30 seconds. */
-async function loadSnapshot(slug: string): Promise<SnapshotRow | null> {
-  return instanceMemo(`server-list-snapshot:${slug}`, 30_000, async () => {
-    await dbConnect();
-    return ServerListSnapshot.findOne({ slug }).lean<SnapshotRow>();
-  });
-}
-
-
 
 /**
  * Fetch one provider live and store the result. Only the cron calls this: a

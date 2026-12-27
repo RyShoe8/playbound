@@ -10,7 +10,8 @@
 import dbConnect from "@/lib/db";
 import Edition from "@/lib/models/Edition";
 import { editions as seedEditions } from "@/lib/data/editions";
-import { rotationCatalog } from "@/lib/communityHosting/rotationCatalog";
+import { mergeServerEditions, publicServerEdition } from "@/lib/gameHost/serverEditions";
+import { rotationFromIndex, type rotationCatalog } from "@/lib/communityHosting/rotationCatalog";
 import { isNonDedicatedCatalogGame } from "@/lib/gameHost/nonDedicatedCatalog";
 import { rentalTrial } from "@/lib/gameHost/stagingGames";
 import { instanceMemo } from "@/lib/instanceMemo";
@@ -22,13 +23,11 @@ type EditionRow = Parameters<typeof rotationCatalog>[1][number];
 
 /** Pure half: `games` are the ones the viewer may see, testing ones included. */
 export function dedicatedServerSlugs(games: GameRow[], editionRows: EditionRow[], fallback: EditionRow[] = seedEditions): Set<string> {
-  const hosted = new Set(
-    [...rotationCatalog(games, editionRows, fallback, [], new Set(), true).values()].map((entry) => entry.gameSlug)
-  );
-  // Stored rows override seed rows, so a hidden edition stays hidden.
-  const editions = new Map([...fallback, ...editionRows].map((e) => [`${e.gameSlug}:${e.slug}`, e]));
+  const editions = mergeServerEditions(editionRows, fallback);
+  const rotation = rotationFromIndex(games, editions, [], new Set(), true);
+  const hosted = new Set(Array.from(rotation.values(), entry => entry.gameSlug));
   for (const e of editions.values()) {
-    if (e.status === "active" && e.visibility === "public" && !e.suppressesSeed && rentalTrial(e.gameSlug, e.slug)) {
+    if (publicServerEdition(e) && rentalTrial(e.gameSlug, e.slug)) {
       hosted.add(e.gameSlug);
     }
   }

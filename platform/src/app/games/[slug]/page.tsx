@@ -24,14 +24,11 @@ import { SITE_URL } from "@/lib/site";
 import { modNounFor } from "@/lib/modNoun";
 import { GameSubmitCtas } from "@/components/submissions/GameSubmitCtas";
 import Link from "next/link";
-import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { gamePageSession } from "./session";
-import { Newspaper, Play, Wrench } from "@/components/icons";
-import dbConnect from "@/lib/db";
+import { Newspaper, Wrench } from "@/components/icons";
 import Review from "@/lib/models/Review";
 import GuidePost from "@/lib/models/GuidePost";
-import DiscussionTopic from "@/lib/models/DiscussionTopic";
-import LibraryModEntry from "@/lib/models/LibraryModEntry";
 import { fetchGithubReleases } from "@/lib/github";
 import { getGame, canonicalSlugFor } from "@/lib/catalog";
 import { isTestingGameStatus } from "@/lib/catalogStatus";
@@ -57,11 +54,12 @@ import { ContentForm } from "@/components/ContentForm";
 import { ReviewList } from "@/components/reviews/ReviewList";
 import { EditorialReviewList, RatingBadges, RatingsSummary } from "@/components/reviews/Ratings";
 import { getRatings } from "@/lib/ratingsData";
-import {authorPhotos} from "@/lib/discussion/participants";
+import { boardTopics, type BoardQuery } from "@/lib/discussion/board";
+import { safeQuery } from "@/lib/catalogPageQuery";
 import { DiscussionBoard } from "@/components/discussion/DiscussionBoard";
 import { GameUpcomingEvents } from "@/components/events/GameUpcomingEvents";
 import { GameHeading } from "@/components/catalog/GameHeading";
-import { CatalogShelf } from "@/components/catalog/CatalogShelf";
+import { CatalogModsShelf } from "@/components/catalog/CatalogModsShelf";
 import { GameCircle } from "@/components/catalog/GameCircle";
 import { CatalogNav } from "@/components/catalog/CatalogNav";
 import { visibleCategories } from "@/lib/discussion/categories";
@@ -74,15 +72,12 @@ import { canViewAdmin } from "@/lib/adminAccess";
 import { supportsMultiplayer } from "@/lib/multiplayer/support";
 import { Avatar, Badge, EmptyHint } from "@/components/ui/bits";
 import { modsForGame } from "@/lib/mods";
-import { LauncherInstallButton } from "@/components/LauncherInstallButton";
 import { MasterCopyUnlocks } from "@/components/MasterCopyUnlocks";
 import { getStoreAffiliateMap } from "@/lib/commerce/affiliates";
 import { FreeOfferBanner } from "@/components/FreeOfferBanner";
 import { offersForGame } from "@/lib/freeOffers/service";
 import { GameInstallContent } from "@/components/GameInstallContent";
 import { InstallHealthNotice } from "@/components/InstallHealthNotice";
-import { ModCard } from "@/components/ModCard";
-import { launcherPlayModUrl } from "@/lib/launcher";
 import {
   JsonLd,
   graph,
@@ -94,7 +89,7 @@ import {
 } from "@/components/JsonLd";
 import { TelemetryOnce } from "@/components/TelemetryOnce";
 import { pageMetadata, privateMetadata, gameDescription, gameTitle } from "@/lib/seo";
-import { canAccessTesting, viewerCanSeeTesting } from "@/lib/requestIncludesTesting";
+import { canAccessTesting } from "@/lib/requestIncludesTesting";
 import { availableComparisonsFeaturing } from "@/lib/comparisonsAvailable";
 import { withAccurateMultiplayerFaq } from "@/lib/multiplayerFaq";
 import { alternativePages } from "@/lib/data/alternatives";
@@ -173,16 +168,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
-async function safeQuery<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
-  try {
-    await dbConnect();
-    return await fn();
-  } catch (err) {
-    console.error("DB query failed:", err);
-    return fallback;
-  }
-}
-
 async function GamePageFrame({
   params,
   searchParams,
@@ -223,11 +208,7 @@ async function GamePageFrame({
   const [developer, editions, gameMods, gameOffers, answers] = await Promise.all([
     getDeveloper(parentGame.developerSlug),
     editionList,
-    // Awaited here so the Mods tab can be hidden when a game has none. The tab
-    // filter below used to call modsForGame() without awaiting and read .length
-    // off the Promise, which is undefined — so the comparison never matched and
-    // the tab showed on every game regardless. listMods is cached per request,
-    // so ModsTab re-reading this costs nothing.
+    // Use the same scoped list for the count, overview and dedicated tab.
     modsForGame(parentGame.slug, { includeTesting }),
     offersForGame(parentGame.slug),
     editionList.then(editions => answersFor({ game: parentGame, editions })),
@@ -421,6 +402,8 @@ async function GamePageFrame({
       <div className="game-content">
         {tab === "overview" && (
           <OverviewTab
+            mods={gameMods}
+            userId={session?.user?.id}
             panels={panels}
             game={game}
             developer={developer}
@@ -484,7 +467,7 @@ async function GamePageFrame({
         ))}
         {tab === "mods" && (
           <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-muted/40" />}>
-            <ModsTab game={game} />
+            <ModsTab game={game} mods={gameMods} userId={session?.user?.id} />
           </Suspense>
         )}
         {tab === "guides" && (
@@ -543,6 +526,8 @@ export default function GamePage(props: GamePageProps) {
 /* ────────────────────────── Tabs ────────────────────────── */
 
 async function OverviewTab({
+  mods,
+  userId,
   panels,
   game,
   developer,
@@ -554,6 +539,8 @@ async function OverviewTab({
   game: Game;
   developer: Developer | undefined;
   panels: boolean;
+  userId?: string;
+  mods: Awaited<ReturnType<typeof modsForGame>>;
   editions: Edition[];
   includeTesting: boolean;
   media: React.ReactNode;
@@ -727,7 +714,7 @@ async function OverviewTab({
             <GameEditionsBlock game={game} editions={editions} />
           </Suspense>
 
-        <Suspense fallback={null}><ModsTab game={game} compact /></Suspense>
+        <Suspense fallback={null}><ModsTab game={game} mods={mods} userId={userId} compact /></Suspense>
         <ReviewedAnswers game={game} editions={editions} />
         <GameSoundtrack title={game.title} soundtrack={game.soundtrack} />
 
@@ -822,30 +809,12 @@ function EditionsSectionFallback({ game, editions }: { game: Game; editions: Edi
   return <EditionsSection game={game} editions={editions} />;
 }
 
-async function ModsTab({ game, compact }: { game: Game; compact?:boolean }) {
-  const includeTesting = await viewerCanSeeTesting();
-  const mods = await modsForGame(game.slug, { includeTesting });
-
-  let installedModSlugs = new Set<string>();
-  try {
-    const session = await gamePageSession();
-    if (session?.user?.id) {
-      await dbConnect();
-      const rows = await LibraryModEntry.find({
-        userId: session.user.id,
-        installed: true,
-        baseGameSlug: game.slug,
-      })
-        .select("modSlug")
-        .lean();
-      installedModSlugs = new Set(rows.map((r) => String(r.modSlug)));
-    }
-  } catch (err) {
-    // Let Next's own control-flow errors through — see unstable_rethrow.
-    unstable_rethrow(err);
-    console.error("Mods tab library load failed:", err);
-  }
-
+function ModsTab({ game, mods, userId, compact }: {
+  game: Game;
+  mods: Awaited<ReturnType<typeof modsForGame>>;
+  userId?: string;
+  compact?: boolean;
+}) {
   if (mods.length === 0) {
     if (compact) return null;
     return (
@@ -869,57 +838,7 @@ async function ModsTab({ game, compact }: { game: Game; compact?:boolean }) {
             : "Install packageable mods with the PlayBound Launcher, or open hub pages for browse-only content."}
         </p>
       </div>
-      <CatalogShelf label="mods">
-        {mods.map((mod) => {
-          const isExternal = mod.downloadKind === "external";
-          const showPlay = installedModSlugs.has(mod.slug) && !isExternal;
-          return (
-            <ModCard
-              key={mod.slug}
-              mod={mod}
-              baseGame={{
-                slug: game.slug,
-                title: game.title,
-                coverImage: game.coverImage,
-              }}
-              meta={[
-                isExternal
-                  ? "Opens in your browser via the launcher"
-                  : `Installs to ${mod.installRelativePath || "(game root)"}`,
-                mod.sizeMB ? `~${mod.sizeMB} MB` : null,
-                showPlay ? "Installed" : null,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-              actions={
-                <>
-                  {showPlay ? (
-                    <a
-                      href={launcherPlayModUrl(mod.slug)}
-                      className="inline-flex items-center gap-1 rounded-full bg-play px-3 py-1.5 text-xs font-bold text-play-foreground hover:brightness-110"
-                    >
-                      <Play className="size-3" /> Play {game.title}
-                    </a>
-                  ) : (
-                    <LauncherInstallButton
-                      slug={mod.slug}
-                      kind="install-mod"
-                      label={isExternal ? "Open with launcher" : "Install mod"}
-                      className="border-transparent bg-play px-3 py-1.5 text-xs text-play-foreground"
-                    />
-                  )}
-                  <Link
-                    href={`/mods/${mod.slug}`}
-                    className="rounded-full border border-border bg-secondary px-3 py-1.5 text-xs font-bold"
-                  >
-                    Details
-                  </Link>
-                </>
-              }
-            />
-          );
-        })}
-      </CatalogShelf>
+      <CatalogModsShelf game={game} mods={mods} userId={userId} />
     </div>
   );
 }
@@ -1057,58 +976,13 @@ async function DiscussionTabSection({
 }: {
   game: Game;
   isSignedIn: boolean;
-  query: { category?: string; sort?: string; filter?: string; q?: string };
+  query: BoardQuery;
 }) {
   const categories = visibleCategories(game);
-  const filter = query.filter ?? "all";
-  const sort = query.sort ?? "activity";
-  const category = query.category;
-  const q = query.q?.trim() ?? "";
-
-  const mongoQuery: Record<string, unknown> = {
+  const { topics, pinned } = await boardTopics({
     gameSlug: game.slug,
     ...await resolvedGameUgcFilter(game.slug),
-    status: { $ne: "removed" },
-  };
-  if (category && category !== "all") mongoQuery.category = category;
-  if (filter === "unanswered") {
-    mongoQuery.replyCount = 0;
-    mongoQuery.isSolved = false;
-  } else if (filter === "solved") {
-    mongoQuery.isSolved = true;
-  } else if (filter === "pinned") {
-    mongoQuery.isPinned = true;
-  }
-  if (q) mongoQuery.$text = { $search: q };
-
-  let sortSpec: Record<string, 1 | -1> = { isPinned: -1, lastReplyAt: -1, createdAt: -1 };
-  if (sort === "newest") sortSpec = { isPinned: -1, createdAt: -1 };
-  else if (sort === "replies") sortSpec = { isPinned: -1, replyCount: -1, lastReplyAt: -1 };
-
-  const all = await safeQuery(
-    () => DiscussionTopic.find(mongoQuery).sort(sortSpec).limit(40).lean(),
-    []
-  );
-  const pinned = all.filter((t) => t.isPinned);
-  const topics = all.filter((t) => !t.isPinned || filter === "pinned");
-
-  const photos=await authorPhotos(all).catch(()=>({} as Record<string,string>));
-  const mapTopic = (t: (typeof all)[number]) => ({
-    _id: String(t._id),
-    slug: t.slug,
-    title: t.title,
-    category: t.category,
-    replyCount: t.replyCount,
-    viewCount: t.viewCount,
-    isPinned: Boolean(t.isPinned),
-    isSolved: Boolean(t.isSolved),
-    status: t.status,
-    lastReplyAt: t.lastReplyAt,
-    createdAt: t.createdAt,
-    authorUsername: t.authorUsername,
-    image: photos[String(t.authorId)],
-    lastReplyUsername: t.lastReplyUsername,
-  });
+  }, query);
 
   return (
     <DiscussionBoard
@@ -1116,8 +990,8 @@ async function DiscussionTabSection({
       gameTitle={game.title}
       isSignedIn={isSignedIn}
       categories={categories}
-      topics={topics.map(mapTopic)}
-      pinned={filter === "pinned" ? [] : pinned.map(mapTopic)}
+      topics={topics}
+      pinned={pinned}
       communityLinks={game.communityLinks}
       query={query}
     />

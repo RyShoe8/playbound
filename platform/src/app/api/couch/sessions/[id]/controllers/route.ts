@@ -6,7 +6,6 @@ import {
   getCouchSession,
   getCouchSessionByCode,
   hostCouchSnapshot,
-  publicCouchSnapshot,
   reassignSlot,
   rejectOrKickController,
   updateCouchController,

@@ -41,25 +41,6 @@ export function normalizeTitle(title: string): string {
 }
 
 /**
- * Levenshtein distance — good enough for short game titles.
- * O(n*m) but titles are rarely longer than ~60 chars.
- */
-function levenshtein(a: string, b: string): number {
-  const m = a.length;
-  const n = b.length;
-  const d: number[][] = Array.from({ length: m + 1 }, (_, i) =>
-    Array.from({ length: n + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0))
-  );
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
-    }
-  }
-  return d[m][n];
-}
-
-/**
  * Which storefront namespace an offer's external id / store URL lives in.
  *
  * The catalog only records ids for the three storefronts it can buy from, so

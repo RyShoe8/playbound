@@ -1,18 +1,19 @@
 import { NextResponse } from "next/server";
 import { listGamesNewestFirst } from "@/lib/catalog";
-import { weeklyPopular } from "@/lib/weeklyPopular";
+import { weeklyRanks, resolvePopular } from "@/lib/weeklyPopular";
 import { listMods, toModCard } from "@/lib/mods";
 import { homeShelves, popularHomeEntries } from "@/lib/homeShelves";
 import { gameAccessTiers } from "@/lib/access/tiers";
-import { listEditionsForGames } from "@/lib/editions";
+import { partyEditionsForGames } from "@/lib/multiplayer/partyEditions.server";
 
 // Public editorial selections. Account, installs and native actions stay local.
 export async function GET() {
-  const [games, popular, mods, tiers] = await Promise.all([
-    listGamesNewestFirst(), weeklyPopular(), listMods({ view: "card" }), gameAccessTiers(),
+  const roster = listGamesNewestFirst();
+  const [games, editionsByGame, ranks, mods, tiers] = await Promise.all([
+    roster, roster.then(partyEditionsForGames), weeklyRanks(), listMods({ view: "card" }), gameAccessTiers(),
   ]);
-  const editionsByGame = await listEditionsForGames(games);
   const shelves = homeShelves(games, editionsByGame, mods, tiers);
+  const popular = resolvePopular(ranks, shelves.bySlug, editionsByGame);
   const editions = shelves.editions.map(({game, item: e}) => ({
     gameSlug: game.slug,
     edition: { id: e.id, slug: e.slug, name: e.name, virtual: e.virtual, type: e.type,

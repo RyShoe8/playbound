@@ -129,7 +129,10 @@ const handlers = {
     platforms: ["Windows", "macOS", "Linux"], downloadKind: "direct-zip",
   })) : []}),
   'get-hosting-promo': () => null,
-  'get-multiplayer-activity': () => ({summary:{totalServerPlayers:0,totalOpenParties:0,totalUsersLooking:0,totalServersOnline:0},games:[]}),
+  'get-multiplayer-activity': () => ({
+    summary: {totalServerPlayers:0,totalOpenParties:0,totalUsersLooking:0,totalServersOnline:0},
+    games: [{gameSlug:"fixture-one",gameTitle:"Fixture One"}, {gameSlug:"fixture-two",gameTitle:"Fixture Two"}],
+  }),
   'get-controller-support': () => ({ supported: false }),
   'get-recently-played': () => [],
   'get-catalog': () => [process.env.PLAYBOUND_SMOKE_EDITIONS ? {...detail(),accessTier:'VALUE',fromPriceCents:499,saleListPriceCents:999,salePercentOff:50} : detail()],

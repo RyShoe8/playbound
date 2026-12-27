@@ -16,7 +16,13 @@ const launcherInputs = [
   "platform/src/lib/realtime/cadence.json", "platform/src/lib/launcher", "platform/src/lib/launchFixes",
   ...["gameplay", "jediOutcastMods", "reviewedSaves", "steamSaveDefaults"].map(name => "platform/src/lib/data/" + name),
 ];
+// The platform's planner tests compare these packaged launcher files with
+// their web counterparts. Run them even on a launcher-only change.
+const sharedHosting = require("./hosting-shared.json").map(file =>
+  "launcher/renderer/" + (file.endsWith(".css") ? "" : "views/") + file
+);
 const platformInputs = [
+  ...sharedHosting,
   "launcher/renderer/catalogControls.js", "launcher/renderer/views/catalogToolbar.js",
   "launcher/electron-builder.js",
   ...["launchFixes", "saveLocations", "gameControllerConfig", "connectArgs", "deepLinks", "inputEngine",
@@ -50,6 +56,7 @@ function route(paths) {
       if (path.endsWith(".json")) { platform = true; launcher.push(path); }
     } else if (path.startsWith(".github/")) {
       if (/^\.github\/(workflows\/build-(launchers|macos|linux|windows-admin)\.yml|scripts\/(launcher|related-launcher))/.test(path)) launcher.push(path);
+      if (path === ".github/scripts/hosting-shared.json") platform = true;
       if (path === ".github/workflows/self-hosted-qualification.yml") host = true;
     } else if (!/^(\.agents|\.claude|\.cursor)\//.test(path) && path !== ".gitignore") {
       // Unknown root configuration may affect the whole repository.

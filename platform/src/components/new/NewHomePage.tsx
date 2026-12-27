@@ -6,7 +6,7 @@ import { connection } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { listGamesNewestFirst } from "@/lib/catalog";
-import { weeklyPopular } from "@/lib/weeklyPopular";
+import { weeklyRanks, resolvePopular } from "@/lib/weeklyPopular";
 import { toHomeCardGame } from "@/lib/discoverListing";
 import { listMods, toModCard } from "@/lib/mods";
 import { homeShelves, popularHomeEntries } from "@/lib/homeShelves";
@@ -29,23 +29,30 @@ import { NewHomeGames, NewHomeHeading } from "@/components/new/NewHomeCatalog";
 
 export default async function NewHomePage() {
   await connection();
-  const [roster, popular, mods, events, stats, session, tiers] = await Promise.all([
-    listGamesNewestFirst(), weeklyPopular(), listMods({ view: "card" }),
-    listPublicEvents({ limit: 7 }), getCatalogLiveStats().catch(() => null), getServerSession(authOptions), gameAccessTiers(),
+  const [{ gamesWithParty: games, editionsByGame, enhancements: features }, ranks, mods, events, stats,
+    { session, launcherLinked, recent }, tiers] = await Promise.all([
+    listGamesNewestFirst().then(catalogFeatures),
+    weeklyRanks(),
+    listMods({ view: "card" }),
+    listPublicEvents({ limit: 7 }),
+    getCatalogLiveStats().catch(() => null),
+    getServerSession(authOptions).then(async session => {
+      const userId = session?.user?.id;
+      const [launcherLinked, recent] = await Promise.all([
+        userId ? hasLinkedLauncher(userId) : false,
+        userId ? recentHomeGames(userId).catch(() => []) : [],
+      ]);
+      return { session, launcherLinked, recent };
+    }),
+    gameAccessTiers(),
   ]);
-  const userId = session?.user?.id;
-  const [launcherLinked, recent, {editionsByGame, enhancements: features, gamesWithParty: games}] = await Promise.all([
-    userId ? hasLinkedLauncher(userId) : false,
-    userId ? recentHomeGames(userId).catch(() => []) : [],
-    catalogFeatures(roster),
-  ]);
-  const shelves = homeShelves(games, editionsByGame, mods, tiers);
-  const bySlug = new Map(games.map(game => [game.slug, game]));
+  const { editions, mods: additions, bySlug } = homeShelves(games, editionsByGame, mods, tiers);
+  const popular = resolvePopular(ranks, bySlug, editionsByGame);
   const enhancements = features
     .sort((a, b) => b.count - a.count)
     .slice(0, 5);
-  const newestEditions = shelves.editions.map(({ game, item: edition }) => ({
-      game: toHomeCardGame(bySlug.get(game.slug) ?? game),
+  const newestEditions = editions.map(({ game, item: edition }) => ({
+      game: toHomeCardGame(game),
       edition: {
         id: edition.id, slug: edition.slug, virtual: edition.virtual, name: edition.name, shortDescription: edition.shortDescription,
         platforms: edition.platforms, branding: { heroImage: edition.branding.heroImage, logo: edition.branding.logo },
@@ -60,7 +67,7 @@ export default async function NewHomePage() {
    */
   const newestForClient = released.slice(0, 80).map(toHomeCardGame);
   const upcoming = events.find(event => event.eventType === "tournament" || event.eventType === "campaign");
-  const modCandidates = shelves.mods.map(({ item, game }) => ({
+  const modCandidates = additions.map(({ item, game }) => ({
     mod: toModCard(item), baseGame: { slug: game.slug, title: game.title, coverImage: game.coverImage,
       platforms: game.platforms, browserPlayable: game.browserPlayable, steamDeck: game.steamDeck },
   }));
@@ -83,7 +90,7 @@ export default async function NewHomePage() {
     <div className="new-home-layout">
       <div className="new-main-stack">
         <NewHomeEditions title="Most Popular · Last 14 Days" candidates={popularHomeEntries(popular).map(({ game, edition }) => ({
-          game: toHomeCardGame(bySlug.get(game.slug) ?? game),
+          game: toHomeCardGame(game),
           edition: edition ? { id: edition.id, slug: edition.slug, virtual: edition.virtual, name: edition.name, shortDescription: edition.shortDescription, platforms: edition.platforms, branding: {heroImage: edition.branding.heroImage, logo: edition.branding.logo} }
             : { id: game.slug, slug: "", virtual: true, name: game.title, shortDescription: game.tagline || "", platforms: game.platforms, branding: {} },
         }))} />

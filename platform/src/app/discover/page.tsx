@@ -4,7 +4,7 @@ import { countGames } from "@/lib/catalogCounts";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { listGames, listGamesNewestFirst } from "@/lib/catalog";
-import { weeklyPopular } from "@/lib/weeklyPopular";
+import { weeklyRanks, resolvePopular } from "@/lib/weeklyPopular";
 import { viewerCanSeeTesting } from "@/lib/requestIncludesTesting";
 import { DiscoverFilters } from "@/components/DiscoverFilters";
 import DiscoverLoading from "./loading";
@@ -23,8 +23,12 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function DiscoverPage() {
   const includeTesting = await viewerCanSeeTesting();
-  const [games, popular, newest] = await Promise.all([listGames({ includeTesting }), weeklyPopular(), listGamesNewestFirst()]);
-  const editions = await partyEditionsForGames(games);
+  const catalog = listGames({ includeTesting });
+  const [games, editions, ranks, newest] = await Promise.all([
+    catalog, catalog.then(partyEditionsForGames), weeklyRanks(), listGamesNewestFirst(),
+  ]);
+  // Even testers should only see published titles in the public rankings.
+  const popular = resolvePopular(ranks, new Map(newest.map(game => [game.slug, game])), editions);
 
   return (
     <div className="space-y-4 px-4 py-6 sm:px-6 lg:px-8">

@@ -12,6 +12,10 @@ it("schedules eligible owned editions without repeating parents or padding",()=>
   expect(result[4].owned).toBe(true);
   expect(new Set(result.map(g=>g.slug)).size).toBe(13);
 });
+it("preserves distinct games when several rows identify the same parent", () => {
+  const duplicates = [pool[0], pool[0], ...pool.slice(1, 4), { ...pool[0], edition: "extra" }];
+  expect(selectPicks(duplicates).map(game => game.slug)).toEqual(["0", "1", "2", "3"]);
+});
 it("personalizes locally and persists a hidden choice by exact key",()=>{
   expect(selectPicks(pool,"friends",["12"])[0].slug).toBe("11");
   expect(selectPicks(pool,"library")[0].owned).toBe(true);

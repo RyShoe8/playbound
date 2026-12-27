@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
   getMultiplayerAdapter,
-  getMultiplayerTier,
   getVirtualLanConfig,
   isPlayBoundManagedMultiplayer,
   MULTIPLAYER_ADAPTERS,
