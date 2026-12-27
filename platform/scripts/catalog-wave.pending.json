@@ -1,4 +1,954 @@
 {
-  "id": null,
-  "operations": []
+  "id": "single-use-tags-3-20261227",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "luanti/nodecore",
+      "expected": {
+        "tags": [
+          "Luanti",
+          "NodeCore",
+          "Puzzle",
+          "Unique"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Luanti",
+          "Puzzle"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "luanti/official",
+      "expected": {
+        "tags": [
+          "Luanti",
+          "Minetest",
+          "Official",
+          "Engine"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Luanti",
+          "Official",
+          "Engine"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "luanti/voxelibre",
+      "expected": {
+        "tags": [
+          "Luanti",
+          "VoxeLibre",
+          "MineClone2",
+          "Sandbox"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Luanti",
+          "Sandbox"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "marathon-2/marathon-1",
+      "expected": {
+        "tags": [
+          "FPS",
+          "Prequel",
+          "Retro"
+        ]
+      },
+      "set": {
+        "tags": [
+          "FPS",
+          "Retro"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "marathon-2/marathon-infinity",
+      "expected": {
+        "tags": [
+          "FPS",
+          "Finale",
+          "Sci-Fi"
+        ]
+      },
+      "set": {
+        "tags": [
+          "FPS",
+          "Sci-Fi"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "medal-of-honor-allied-assault/openmohaa",
+      "expected": {
+        "tags": [
+          "WWII",
+          "Open Source",
+          "Community",
+          "id Tech 3"
+        ]
+      },
+      "set": {
+        "tags": [
+          "WWII",
+          "Open Source",
+          "Community"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "morrowind/rebirth",
+      "expected": {
+        "tags": [
+          "RPG",
+          "Open World",
+          "Total Overhaul",
+          "Fantasy"
+        ]
+      },
+      "set": {
+        "tags": [
+          "RPG",
+          "Open World",
+          "Fantasy"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "morrowind/tes3mp",
+      "expected": {
+        "tags": [
+          "Co-op",
+          "OpenMW",
+          "TES3MP",
+          "RPG",
+          "Dedicated Servers"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Co-op",
+          "OpenMW",
+          "RPG"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "old-school-runescape/official",
+      "expected": {
+        "tags": [
+          "Jagex",
+          "Official",
+          "OSRS"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Official",
+          "OSRS"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "old-school-runescape/runelite",
+      "expected": {
+        "tags": [
+          "OSRS",
+          "RuneLite",
+          "Open Source",
+          "HD"
+        ]
+      },
+      "set": {
+        "tags": [
+          "OSRS",
+          "Open Source",
+          "HD"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "openra/combined-arms",
+      "expected": {
+        "tags": [
+          "OpenRA",
+          "Command & Conquer",
+          "RTS",
+          "Community"
+        ]
+      },
+      "set": {
+        "tags": [
+          "OpenRA",
+          "RTS",
+          "Community"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "openra/ra2",
+      "expected": {
+        "tags": [
+          "OpenRA",
+          "Red Alert 2",
+          "RA2",
+          "Community"
+        ]
+      },
+      "set": {
+        "tags": [
+          "OpenRA",
+          "Community"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "openra/tiberian-dawn-hd",
+      "expected": {
+        "tags": [
+          "OpenRA",
+          "Tiberian Dawn",
+          "Remaster",
+          "HD"
+        ]
+      },
+      "set": {
+        "tags": [
+          "OpenRA",
+          "Remaster",
+          "HD"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "openttd/jgrpp",
+      "expected": {
+        "tags": [
+          "OpenTTD",
+          "Fork",
+          "Patchpack",
+          "Simulation"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Fork",
+          "Simulation"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "pixreveal/browser",
+      "expected": {
+        "tags": [
+          "Browser",
+          "Puzzle",
+          "Pixel Art",
+          "Daily"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Browser",
+          "Puzzle",
+          "Pixel Art"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "privateer-gemini-gold/gemini-gold-unix",
+      "expected": {
+        "tags": [
+          "Linux",
+          "macOS",
+          "Space Sim",
+          "Open Source Engine"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Linux",
+          "Space Sim"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "privateer-gemini-gold/openprivateer",
+      "expected": {
+        "tags": [
+          "Community",
+          "OpenPrivateer",
+          "Space Sim",
+          "Open Source"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Community",
+          "Space Sim",
+          "Open Source"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "quake-ii-enhanced/original",
+      "expected": {
+        "tags": [
+          "Classic",
+          "Arena Shooter",
+          "Private Party"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Classic",
+          "Arena Shooter"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "re-volt-rvgl/rvgl-online",
+      "expected": {
+        "tags": [
+          "Racing",
+          "Arcade",
+          "Community Content",
+          "Online Multiplayer"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Racing",
+          "Arcade",
+          "Community Content"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "re-volt-rvgl/rvgl-original",
+      "expected": {
+        "tags": [
+          "Racing",
+          "Arcade",
+          "RC Cars",
+          "Classic"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Racing",
+          "Arcade",
+          "Classic"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "shattered-pixel-dungeon/rat-king-adventure",
+      "expected": {
+        "tags": [
+          "Roguelike",
+          "Fork",
+          "Open Source",
+          "Expanded"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Roguelike",
+          "Fork",
+          "Open Source"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "shattered-pixel-dungeon/rkpd2",
+      "expected": {
+        "tags": [
+          "Roguelike",
+          "Fork",
+          "Open Source",
+          "Beginner Friendly"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Roguelike",
+          "Fork",
+          "Open Source"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "simcity-2000/opensc2k",
+      "expected": {
+        "tags": [
+          "godot",
+          "maxis",
+          "opensc2k",
+          "sc2",
+          "sc2000",
+          "sc2k",
+          "sc2x",
+          "simcity",
+          "simcity-2000",
+          "simcity2000",
+          "Open Source"
+        ]
+      },
+      "set": {
+        "tags": [
+          "simcity2000",
+          "Open Source"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "space-station-14/frontier-station",
+      "expected": {
+        "tags": [
+          "Fork",
+          "Open Space",
+          "RPG",
+          "Exploration"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Fork",
+          "RPG",
+          "Exploration"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-empire-at-war-gold-pack/browser-edition",
+      "expected": {
+        "tags": [
+          "Browser",
+          "New Engine",
+          "WebAssembly",
+          "Open Source",
+          "Strategy",
+          "Star Wars"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Browser",
+          "WebAssembly",
+          "Open Source",
+          "Strategy",
+          "Star Wars"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-empire-at-war-gold-pack/thrawns-revenge",
+      "expected": {
+        "tags": [
+          "Star Wars",
+          "Total Conversion",
+          "Galactic Conquest"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Star Wars",
+          "Total Conversion"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-galactic-battlegrounds-saga/expanding-fronts",
+      "expected": {
+        "tags": [
+          "Expanding Fronts",
+          "Expanding Frontiers",
+          "SWGB EF",
+          "Community Expansion",
+          "Modern RTS",
+          "Star Wars"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Star Wars"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-galaxies/legends",
+      "expected": {
+        "tags": [
+          "SWG",
+          "NGE"
+        ]
+      },
+      "set": {
+        "tags": []
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-galaxies/swgemu-finalizer",
+      "expected": {
+        "tags": [
+          "Pre-CU",
+          "Classic",
+          "Sandbox",
+          "SWGEmu"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Pre-CU",
+          "Classic",
+          "Sandbox",
+          "SWGemu"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-jedi-knight-jedi-academy/movie-battles-ii",
+      "expected": {
+        "tags": [
+          "Star Wars",
+          "Lightsabers",
+          "Class-based",
+          "Team Shooter"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Star Wars",
+          "Lightsabers",
+          "Class-Based"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "starcraft/shieldbattery",
+      "expected": {
+        "tags": [
+          "Competitive",
+          "Client",
+          "Esports",
+          "Open Source"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Competitive",
+          "Esports",
+          "Open Source"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "stardew-valley/unlimited-players",
+      "expected": {
+        "tags": [
+          "SMAPI",
+          "Large Farms",
+          "Co-op"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Co-op"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "strikers-club/strikers-club-pro",
+      "expected": {
+        "tags": [
+          "Competitive",
+          "Esports",
+          "Tournament",
+          "Gamepad"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Competitive",
+          "Esports",
+          "Tournament"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "syndicate-wars/syndwarsfx",
+      "expected": {
+        "tags": [
+          "1996",
+          "bullfrog",
+          "cyberpunk",
+          "disassembly",
+          "fan-expansion",
+          "fanmade",
+          "game",
+          "mod",
+          "port",
+          "syndicate",
+          "tactical-rts"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Bullfrog",
+          "Cyberpunk",
+          "game",
+          "Mod"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "team-fortress-2/official",
+      "expected": {
+        "tags": [
+          "Official",
+          "Valve",
+          "Class Shooter"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Official",
+          "Class Shooter"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "team-fortress-2/open-fortress",
+      "expected": {
+        "tags": [
+          "Arena FPS",
+          "Fast Paced",
+          "Source Mod",
+          "Community"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Fast Paced",
+          "Source Mod",
+          "Community"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "team-fortress-2/tf2-classified",
+      "expected": {
+        "tags": [
+          "Source Mod",
+          "Classic Era",
+          "Community"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Source Mod",
+          "Community"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "tes-arena/opentesarena",
+      "expected": {
+        "tags": [
+          "Engine Port",
+          "Remaster",
+          "Modern Controls"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Remaster"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "the-ur-quan-masters/uqm-playbound-edition",
+      "expected": {
+        "tags": [
+          "Remaster",
+          "3DO Voice Acting",
+          "Remix Packs",
+          "Super Melee",
+          "Official"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Remaster",
+          "Official"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "total-annihilation-commander-pack/ta-reborn",
+      "expected": {
+        "tags": [
+          "Community",
+          "Total Annihilation Reborn",
+          "Open Source",
+          "Base Building"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Community",
+          "Open Source",
+          "Base Building"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "triplea/triplea-official",
+      "expected": {
+        "tags": [
+          "Strategy",
+          "Turn-Based",
+          "Grand Strategy",
+          "Wargame",
+          "Open Source"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Strategy",
+          "Turn-Based",
+          "Open Source"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "triplea/triplea-portable",
+      "expected": {
+        "tags": [
+          "Portable",
+          "Cross-Platform",
+          "Java",
+          "Open Source"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Portable",
+          "Cross-Platform",
+          "Open Source"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "valorant/epic",
+      "expected": {
+        "tags": [
+          "Epic Games",
+          "Launcher",
+          "Free"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Free"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "war-thunder/gaijin-client",
+      "expected": {
+        "tags": [
+          "Gaijin",
+          "Standalone",
+          "4K"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Standalone"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "wing-commander-35th-anniversary-edition/wing-commander-reloaded",
+      "expected": {
+        "tags": [
+          "Space Sim",
+          "Space Combat",
+          "Fan Remake",
+          "Unity",
+          "Beta"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Space Sim",
+          "Space Combat",
+          "Unity"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "wing-commander-35th-anniversary-edition/wing-commander-rtx",
+      "expected": {
+        "tags": [
+          "Space Sim",
+          "Space Combat",
+          "Remaster",
+          "Ray Tracing",
+          "VR",
+          "Co-op",
+          "DLSS"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Space Sim",
+          "Space Combat",
+          "Remaster",
+          "VR",
+          "Co-op"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "wolfenstein-enemy-territory/truecombat-elite",
+      "expected": {
+        "tags": [
+          "Total Conversion",
+          "Military Sim",
+          "ET: Legacy",
+          "Tactical"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Total Conversion",
+          "Tactical"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "world-of-sea-battle/official",
+      "expected": {
+        "tags": [
+          "Naval",
+          "Pirates",
+          "MMO",
+          "Standalone"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Pirates",
+          "MMO",
+          "Standalone"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "x-com-ufo-defense/x-com-ufo-defense-3d",
+      "expected": {
+        "tags": [
+          "Community",
+          "itch.io",
+          "Fangame",
+          "Tactical",
+          "Turn-Based",
+          "Sci-Fi",
+          "Base Building"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Community",
+          "Fangame",
+          "Tactical",
+          "Turn-Based",
+          "Sci-Fi",
+          "Base Building"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "ysoccer/ysoccer-portable",
+      "expected": {
+        "tags": [
+          "Sports",
+          "Soccer",
+          "Football",
+          "Retro",
+          "Pixel Art",
+          "Open Source"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Sports",
+          "Soccer",
+          "Retro",
+          "Pixel Art",
+          "Open Source"
+        ]
+      }
+    }
+  ]
 }
