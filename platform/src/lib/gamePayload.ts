@@ -190,6 +190,14 @@ export const installAddonsSchema = z
 /** A FreeSpace Open mod list alone can pass 40 words, so this is generous. */
 export const launchArgsSchema = z.array(z.string().trim().max(1000)).max(60);
 
+// An installer note can explain several setup steps. Keep short recipe fields
+// (URLs, paths and version labels) on their existing limit.
+export const INSTALLER_NOTE_LIMIT = 2_000;
+export const installerNoteSchema = z.string().trim().max(
+  INSTALLER_NOTE_LIMIT,
+  `Shorten the installer note to ${INSTALLER_NOTE_LIMIT.toLocaleString("en-US")} characters or fewer.`
+).nullish();
+
 export const launcherInstallSchema = z
   .object({
     enabled: z.boolean().default(true),
@@ -236,7 +244,7 @@ export const launcherInstallSchema = z
     connectArgs: z.array(z.string().trim().min(1).max(200)).max(20).default([]),
     launchArgs: launchArgsSchema.nullish().transform((v) => (v?.length ? v : undefined)),
     addons: installAddonsSchema.nullish().transform((v) => (v?.length ? v : undefined)),
-    note: optionalTrimmed,
+    note: installerNoteSchema.transform((v) => v || null),
     detectedVersion: optionalTrimmed,
     versionCheckStatus: optionalTrimmed,
     versionCheckNote: optionalTrimmed,

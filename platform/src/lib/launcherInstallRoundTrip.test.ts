@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { launcherInstallSchema, toPayloadLauncherInstall } from "@/lib/gamePayload";
+import { gamePayloadSchema, INSTALLER_NOTE_LIMIT, launcherInstallSchema, toPayloadLauncherInstall } from "@/lib/gamePayload";
+import { firstZodErrorMessage } from "@/lib/zodError";
 
 /**
  * The recipe the admin API hands back must be a recipe the admin API accepts.
@@ -51,6 +52,31 @@ const AS_READ = {
 };
 
 describe("launcherInstallSchema accepts what the API returns", () => {
+  it.each([599, INSTALLER_NOTE_LIMIT])("preserves a %i-character note on both game and recipe saves", (length) => {
+    const note = "First run downloads the game.\n".padEnd(length, "x");
+    const recipe = launcherInstallSchema.parse({ ...AS_READ, note });
+    const edit = gamePayloadSchema.pick({ launcherInstall: true }).parse({
+      launcherInstall: toPayloadLauncherInstall(recipe as never),
+    });
+    expect(edit.launcherInstall?.note).toBe(note);
+    expect(launcherInstallSchema.parse(edit.launcherInstall).note).toBe(note);
+  });
+
+  it("identifies the installer note and its limit instead of returning an invalid union", () => {
+    const result = gamePayloadSchema.pick({ launcherInstall: true }).safeParse({
+      launcherInstall: { ...AS_READ, note: "x".repeat(INSTALLER_NOTE_LIMIT + 1) },
+    });
+    if (result.success) throw new Error("Accepted an oversized note");
+    expect(firstZodErrorMessage(result.error)).toMatch(/^launcherInstall\.note: .*2,000 characters/);
+  });
+
+  it("keeps empty notes nullable and the short-field limit intact", () => {
+    for (const note of [" ", null, undefined]) {
+      expect(launcherInstallSchema.parse({ ...AS_READ, note }).note).toBeNull();
+    }
+    expect(launcherInstallSchema.safeParse({ ...AS_READ, exeHint: "x".repeat(501) }).success).toBe(false);
+  });
+
   it("keeps launch arguments and add-ons through an admin save", () => {
     const fields = {
       launchArgs: ["-mod", "Pack-1.0,Extra-2.0"],

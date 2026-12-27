@@ -2,6 +2,16 @@ import { describe, expect, it } from "vitest";
 import { editionUpdateSchema } from "@/lib/editionPayload";
 
 describe("edition install config", () => {
+  it("preserves longer installer notes when editing an edition", () => {
+    const note = "Installation instructions".padEnd(599, ".");
+    const parsed = editionUpdateSchema.parse({
+      gameSlug: "example", slug: "community", name: "Community", type: "community",
+      shortDescription: "A patch", description: "One patch", installMethod: "playbound_installer",
+      installConfig: { playbound_installer: { kind: "direct-zip", url: "https://example.org/game.zip", note } },
+    });
+    expect(parsed.installConfig?.playbound_installer?.note).toBe(note);
+  });
+
   it("keeps per-platform GitHub asset patterns instead of stripping them", () => {
     const parsed = editionUpdateSchema.parse({
       gameSlug: "privateer-gemini-gold",

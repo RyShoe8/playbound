@@ -1,5 +1,8 @@
-import { catalogStory } from "./library-owned/catalogStory.mjs";
 import { escapeHtml } from "./shared.js";
+
+// Source checkouts run renderer tests before packaging copies the shared UI.
+const { catalogStory } = await import("./library-owned/catalogStory.mjs")
+  .catch(() => import("../../platform/public/library-owned/catalogStory.mjs"));
 
 function blocksHtml(blocks) {
   return blocks.map(block => {

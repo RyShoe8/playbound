@@ -10,7 +10,7 @@ import {
   normalizeVerificationLevel,
 } from "@/lib/editionTypes";
 import { hardwareRequirementsBlockSchema } from "@/lib/hardware/schema";
-import { installAddonsSchema, launchArgsSchema, normalizeTags, soundtrackSchema } from "@/lib/gamePayload";
+import { installAddonsSchema, installerNoteSchema, launchArgsSchema, normalizeTags, soundtrackSchema } from "@/lib/gamePayload";
 
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -144,7 +144,7 @@ const installConfigSchema = z
         addons: installAddonsSchema.optional(),
         installRoot: z.string().trim().max(300).nullish(),
         connectArgs: z.array(z.string().trim().max(200)).max(20).optional(),
-        note: z.string().trim().max(500).nullish(),
+        note: installerNoteSchema,
         checksumMd5: z.string().trim().max(64).nullish(),
         md5: z.string().trim().max(64).nullish(),
         postInstallDiscord: z.union([z.string().trim().max(500), z.boolean()]).nullish(),

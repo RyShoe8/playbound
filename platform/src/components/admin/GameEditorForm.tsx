@@ -9,6 +9,7 @@ import { upload } from "@vercel/blob/client";
 import {
   FEATURES,
   GENRES,
+  INSTALLER_NOTE_LIMIT,
   LAUNCH_METHODS,
   LAUNCHER_KINDS,
   PLATFORMS,
@@ -769,6 +770,8 @@ export function GameEditorForm({
   const area =
     "mt-1 w-full resize-y rounded-lg border border-input bg-secondary/50 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/40";
   const label = "text-xs font-semibold text-muted-foreground";
+  const noteLength = form.launcherInstall?.note?.trim().length ?? 0;
+  const noteTooLong = noteLength > INSTALLER_NOTE_LIMIT;
 
   return (
     <div className="space-y-6">
@@ -1841,12 +1844,20 @@ export function GameEditorForm({
                     </PremiumSelect>
                   </div>
                   <div>
-                    <label className={label}>Note (optional)</label>
-                    <input
+                    <label className={label} htmlFor="installer-note">Installer note (optional)</label>
+                    <textarea
+                      id="installer-note"
+                      rows={4}
+                      aria-describedby="installer-note-length"
+                      aria-invalid={noteTooLong}
                       value={form.launcherInstall?.note ?? ""}
                       onChange={(e) => patchLauncher({ note: e.target.value || null })}
-                      className={field}
+                      className={area}
                     />
+                    <p id="installer-note-length" className={noteTooLong ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
+                      {noteLength.toLocaleString("en-US")} / {INSTALLER_NOTE_LIMIT.toLocaleString("en-US")} characters
+                      {noteTooLong && " · Shorten this note before saving."}
+                    </p>
                   </div>
                 </div>
                 <LaunchFixesField
