@@ -1,4 +1,451 @@
 {
-  "id": null,
-  "operations": []
+  "id": "integration-gaps-wave-3-20261227",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "garou-mark-of-the-wolves",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/garou",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "For the GOG version. The older arcade ROM set keeps its own saves."
+              },
+              "verified": "GOG's own cloud-save setting for the current build names this folder. Restore not play-tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dark-age-of-camelot",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "os": [
+              "windows"
+            ],
+            "cpuText": "Pentium 4, 2.0 GHz",
+            "gpuText": "3D card with Shader 1.1",
+            "ramMB": 512,
+            "vramMB": 64,
+            "storageMB": 3584,
+            "apis": [
+              "dx9"
+            ],
+            "notes": "Internet connection required."
+          },
+          "recommended": {
+            "os": [
+              "windows"
+            ],
+            "cpuText": "Pentium 4, 3.0 GHz",
+            "gpuText": "GeForce 6800 or ATI X800 class, Shader 2.0",
+            "ramMB": 1024,
+            "vramMB": 256,
+            "storageMB": 3584,
+            "apis": [
+              "dx9"
+            ]
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://www.darkageofcamelot.com/system-requirements/",
+            "verifiedAt": "2026-12-27",
+            "enteredBy": null
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hyperdisc-arena",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "os": [
+              "windows",
+              "macos",
+              "linux"
+            ],
+            "cpuText": "64-bit CPU",
+            "gpuText": "Integrated graphics with Vulkan 1.0",
+            "ramMB": 2048,
+            "storageMB": 150
+          },
+          "recommended": {
+            "os": [
+              "windows",
+              "macos",
+              "linux"
+            ],
+            "cpuText": "Quad-core CPU with SSE4.2",
+            "gpuText": "Dedicated graphics with Vulkan 1.2",
+            "ramMB": 4096,
+            "storageMB": 150
+          },
+          "provenance": {
+            "source": "community",
+            "sourceUrl": "https://docs.godotengine.org/en/4.7/about/system_requirements.html",
+            "verifiedAt": "2026-12-27",
+            "enteredBy": null
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "offroad-recomp",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "os": [
+              "windows",
+              "linux"
+            ],
+            "storageMB": 250,
+            "notes": "Linux needs glibc 2.31 or newer: SteamOS, Ubuntu 20.04, Debian 11 or Fedora 32 and up. The optional HD art is about 960 MB more."
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://github.com/deten/offroad-recomp",
+            "verifiedAt": "2026-12-27",
+            "enteredBy": null
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "queens-domain",
+      "expected": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Attack",
+                  "input": "Left Mouse",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Charged attack",
+                  "input": "Left Mouse (hold)",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Wind Dash",
+                  "input": "Ctrl",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Use quick slot item",
+                  "input": "F",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Change quick slot",
+                  "input": "Mouse Wheel",
+                  "group": "Inventory"
+                }
+              ],
+              "sourceUrl": "https://steamcommunity.com/sharedfiles/filedetails/?id=3830300163",
+              "sourceLabel": "Steam starter guide",
+              "notes": "The keys players ask about most. The rest are in the options menu."
+            }
+          ]
+        }
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Attack",
+                  "input": "Left Mouse",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Charged attack",
+                  "input": "Left Mouse (hold)",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Wind Dash",
+                  "input": "Ctrl",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Use quick slot item",
+                  "input": "F",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Change quick slot",
+                  "input": "Mouse Wheel",
+                  "group": "Inventory"
+                }
+              ],
+              "sourceUrl": "https://steamcommunity.com/sharedfiles/filedetails/?id=3830300163",
+              "sourceLabel": "Steam starter guide",
+              "notes": "The keys players ask about most. The rest are in the options menu."
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Left stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Run (hold)",
+                  "input": "L3",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Jump",
+                  "input": "A",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Wind Dash",
+                  "input": "RB",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Look",
+                  "input": "Right stick",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Main attack",
+                  "input": "RT",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Secondary attack",
+                  "input": "LT",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Special attack",
+                  "input": "Y",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Use throwing weapon",
+                  "input": "LB",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Next weapon",
+                  "input": "D-pad right",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Next throwing weapon",
+                  "input": "D-pad left",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Use item",
+                  "input": "B",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Next / previous item",
+                  "input": "D-pad up / down",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Interact",
+                  "input": "X",
+                  "group": "World"
+                },
+                {
+                  "action": "Status and inventory",
+                  "input": "View",
+                  "group": "Menus"
+                },
+                {
+                  "action": "Pause menu",
+                  "input": "Menu",
+                  "group": "Menus"
+                }
+              ],
+              "sourceUrl": "https://volx.jp/queens-domain-control/",
+              "sourceLabel": "volx.jp controls list",
+              "notes": "Xbox button names. The right stick also aims the Wind Dash."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sid-meiers-simgolf",
+      "expected": {
+        "launcherInstall": null,
+        "sizeMB": 0,
+        "hardwareRequirements": null,
+        "controls": null,
+        "hasControllerSupport": null
+      },
+      "set": {
+        "launcherInstall": {
+          "enabled": true,
+          "kind": "external",
+          "repo": null,
+          "assetPattern": null,
+          "exeHint": "golf.exe",
+          "url": "https://www.ebay.com/sch/i.html?_nkw=Sid+Meier%27s+SimGolf+PC+CD-ROM&_sacat=139973&LH_BIN=1",
+          "urlMac": null,
+          "urlMacX64": null,
+          "urlWinArm64": null,
+          "urlLinuxArm64": null,
+          "urlLinux": null,
+          "assetPatternMac": null,
+          "assetPatternLinux": null,
+          "fileName": null,
+          "fileNameMac": null,
+          "fileNameLinux": null,
+          "uploadId": null,
+          "versionLabel": null,
+          "steamAppId": null,
+          "steamPrerequisites": [],
+          "knownExePaths": [
+            "%PROGRAMFILES(X86)%\\Maxis\\SimGolf\\golf.exe",
+            "%PROGRAMFILES(X86)%\\EA GAMES\\SimGolf\\golf.exe",
+            "%PROGRAMFILES(X86)%\\Electronic Arts\\SimGolf\\golf.exe",
+            "%PROGRAMFILES%\\Maxis\\SimGolf\\golf.exe",
+            "%PROGRAMFILES%\\EA GAMES\\SimGolf\\golf.exe",
+            "%PROGRAMFILES%\\Electronic Arts\\SimGolf\\golf.exe"
+          ],
+          "archiveInstallerName": null,
+          "registryTitles": [
+            "Sid Meier's SimGolf",
+            "SimGolf"
+          ],
+          "installRoot": null,
+          "connectArgs": [],
+          "note": "Original PC disc required. Install from your disc and PlayBound finds it, or use Locate to pick golf.exe.",
+          "detectedVersion": null,
+          "lastVersionCheckAt": null,
+          "versionCheckStatus": null,
+          "versionCheckNote": null,
+          "autoUpdatePinned": true,
+          "overlayUrl": null,
+          "overlayFileName": null,
+          "overlayDest": null,
+          "unwrapSingleRoot": false,
+          "needsDosBox": false,
+          "needsAdmin": false,
+          "needsDirectDrawWrapper": false,
+          "needsDotNetMajor": null,
+          "fixes": {
+            "saves": {
+              "win32": {
+                "path": {
+                  "directory": "{installDir}/Saved Games",
+                  "files": [
+                    "**/*"
+                  ],
+                  "notice": "Saved courses. If the game sits under Program Files, Windows may keep them in its VirtualStore folder."
+                },
+                "verified": "SimGolf Remastered runs the original golf.exe and lists this folder for saves. Restore not play-tested."
+              }
+            }
+          }
+        },
+        "sizeMB": 300,
+        "hardwareRequirements": {
+          "min": {
+            "os": [
+              "windows"
+            ],
+            "cpuText": "300 MHz Pentium II or AMD K6-2",
+            "gpuText": "DirectX 8.0 compatible card",
+            "ramMB": 64,
+            "vramMB": 8,
+            "storageMB": 300,
+            "notes": "Made for Windows 95, 98, Me, 2000 and XP. Windows NT is not supported."
+          },
+          "provenance": {
+            "source": "community",
+            "sourceUrl": "https://www.qvc.com/Sid-Meiers-SimGolf---Windows.product.E113619.html",
+            "verifiedAt": "2026-12-27",
+            "enteredBy": null
+          }
+        },
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Turn the map",
+                  "input": "Page Up / Home",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Select holes 1 to 9",
+                  "input": "1 - 9",
+                  "group": "Course"
+                },
+                {
+                  "action": "Select holes 10 and up",
+                  "input": "Shift + 1 and up",
+                  "group": "Course"
+                },
+                {
+                  "action": "Open hole info",
+                  "input": "Press the hole key again",
+                  "group": "Course"
+                },
+                {
+                  "action": "Plot test shots from the cursor",
+                  "input": "/",
+                  "group": "Course"
+                },
+                {
+                  "action": "Close pop-ups and terrain boxes",
+                  "input": "Space",
+                  "group": "Menus"
+                }
+              ],
+              "sourceUrl": "https://github.com/OpenSMSG/OpenSMSG/wiki/Original-SimGolf-Tips",
+              "sourceLabel": "OpenSMSG notes on the original game",
+              "notes": "Building is done with the mouse."
+            }
+          ]
+        },
+        "hasControllerSupport": false
+      }
+    }
+  ]
 }
