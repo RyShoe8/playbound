@@ -16189,7 +16189,7 @@ ipcMain.handle("open-party-media", async (event, partyId) => {
     if (typeof partyId !== "string" || !/^[a-f0-9]{24}$/.test(partyId)) throw Error();
     const { ticket } = await launcherJson(`/api/parties/${partyId}/media`, { method: "POST" });
     if (typeof ticket !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(ticket)) throw Error();
-    await shell.openExternal("https://media.nucleas.app/#" + ticket);
+    await shell.openExternal("https://browser.nucleas.app/media/#" + ticket);
     return { ok: true };
   } catch {
     return { error: "Party voice is unavailable. Try again or use Discord." };

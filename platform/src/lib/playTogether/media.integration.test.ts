@@ -91,7 +91,7 @@ it("derives identity and MultiPass from stored records and returns only a one-us
   const response = await request();
   expect(response.headers.get("cache-control")).toContain("no-store");
   expect(await response.json()).toEqual({ ticket });
-  expect(outgoing.mock.calls[0][0]).toBe("https://media.nucleas.app/v1/sessions");
+  expect(outgoing.mock.calls[0][0]).toBe("https://browser.nucleas.app/media/v1/sessions");
   expect(JSON.parse(outgoing.mock.calls[0][1].body)).toEqual({ room, subject, name: "Rae", tier: "free" });
   await Passes.create({ _id: subject, grantSeats: 4, grantUntil: new Date(Date.now() + 60000) });
   await request();

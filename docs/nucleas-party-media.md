@@ -1,6 +1,6 @@
 # Party audio and screen sharing
 
-PlayBound uses the shared Nucleas call page on media.nucleas.app. The website and launcher open the same client, so the launcher does not install another media stack or reuse its automatic Couch Mode monitor capture. The call stays open when the player navigates away to a game. Closing the tab leaves the call. Push-to-talk works while the call tab is focused. Players can leave their mic on while gaming.
+PlayBound uses the shared Nucleas call page on browser.nucleas.app/media. The website and launcher open the same client, so the launcher does not install another media stack or reuse its automatic Couch Mode monitor capture. The call stays open when the player navigates away to a game. Closing the tab leaves the call. Push-to-talk works while the call tab is focused. Players can leave their mic on while gaming.
 
 ## Rollout
 

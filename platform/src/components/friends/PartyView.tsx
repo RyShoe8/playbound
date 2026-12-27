@@ -438,7 +438,7 @@ export function PartyView({
       const response = await fetch(`/api/parties/${party.id}/media`, { method: "POST" });
       const { ticket } = await response.json();
       if (!response.ok || typeof ticket !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(ticket)) throw Error();
-      popup.location.replace("https://media.nucleas.app/#" + ticket);
+      popup.location.replace("https://browser.nucleas.app/media/#" + ticket);
     } catch {
       popup.close();
       setVoiceError("Party voice is unavailable. Try again or use Discord.");

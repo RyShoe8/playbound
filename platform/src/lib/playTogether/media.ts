@@ -65,7 +65,7 @@ export async function issueMediaTicket(room: string, subject: string) {
     membership(subject),
   ]);
   if (!user) return false;
-  const response = await fetch("https://media.nucleas.app/v1/sessions", {
+  const response = await fetch("https://browser.nucleas.app/media/v1/sessions", {
     method: "POST",
     cache: "no-store",
     redirect: "error",
