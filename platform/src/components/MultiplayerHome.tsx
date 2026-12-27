@@ -1,4 +1,6 @@
 "use client";
+import { showParty } from "@/components/friends/PartyWorkspace";
+import { PartySchedule } from "./events/PartySchedule";
 import { RoomDirectory } from "./RoomDirectory";
 import { WorkspaceSections, useWorkspaceSection } from "@/components/shell/WorkspaceSections";
 import { inPreview } from "@/lib/preview";
@@ -317,7 +319,7 @@ export function MultiplayerHome({
       </div>
 
       {/* Active Party Notice */}
-      {activeParty && (
+      {!redesign && activeParty && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-primary/50 bg-primary/10 p-4">
           <div className="flex items-center gap-3">
             <div className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold text-xs">
@@ -365,7 +367,8 @@ export function MultiplayerHome({
             gameSlug={selectedGameForParty}
             onCreated={(id) => {
               setCreatePartyOpen(false);
-              partyRouter.push(`/friends?party=${encodeURIComponent(id)}`);
+              if (redesign) showParty("/friends?party="+encodeURIComponent(id));
+              else partyRouter.push(`/friends?party=${encodeURIComponent(id)}`);
             }}
           />
         </div>
@@ -518,7 +521,7 @@ export function MultiplayerHome({
       {redesign && roomsEnabled && section==="rooms" && <RoomDirectory
         partyId={activeParty?.id} onLooking={signedIn ? () => setLtpDrawerOpen(true) : undefined}
       />}
-      {(!redesign || section==="schedule") && <MultiplayerEvents initialEvents={initialEvents} />}
+      {redesign ? section === "schedule" && <PartySchedule /> : <MultiplayerEvents initialEvents={initialEvents} />}
 
       <div data-play-view={redesign?section:undefined} className="new-multiplayer-layout space-y-8">
 

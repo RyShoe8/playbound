@@ -334,6 +334,7 @@ async function renderSettingsView(requested) {
         <button class="btn-secondary btn-sm" id="set-btn-hw-refresh" ${state.accountState.connected ? "" : "disabled title=\"Sign in to sync\""}>Sync now</button>
       </div>
       <div id="set-hw-summary">Loading…</div>
+      <button type="button" class="btn-secondary btn-sm" id="set-devices">Devices · Pair controllers and manage streaming</button>
     </div>
     ${SOFTWARE_SECTION_HTML}
 
@@ -466,6 +467,7 @@ async function renderSettingsView(requested) {
 
   const hwSummary = document.getElementById("set-hw-summary");
   const hwSynced = document.getElementById("set-hw-synced");
+  container.querySelector("#set-devices").onclick = () => api.navigateTo("couch");
   const hwRefresh = document.getElementById("set-btn-hw-refresh");
   if (cachedHwHtml && hwSummary) {
     hwSummary.innerHTML = cachedHwHtml;

@@ -102,7 +102,7 @@ test('signing in and importing owned games stay inside the launcher', async ({},
     await expect(panel.locator('.pb-store-imports')).toHaveCount(0);
     expect(await application.evaluate(() => globalThis.scanCalls)).toBe(1);
     expect(await application.evaluate(() => globalThis.storeCalls)).toEqual([]);
-    await panel.getByRole('button', {name:'Connected accounts'}).click();
+    await panel.getByRole('button', {name:'Store accounts'}).click();
     const imports = page.locator('#library-owned .pb-store-imports');
     await expect(imports).toBeVisible();
     await expect(panel).toBeHidden();

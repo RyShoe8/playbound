@@ -11691,7 +11691,7 @@ textarea.input-text {
 .library-thumb img { position: absolute; inset: 0; }
 
 .nav-group.library-nav-group > .nav-sub { display: flex !important; flex-direction: column; }
-#library-owned[hidden], .library-show-owned #library-add-panel { display:none; }
+.pb-cell:not(.pb-current) .pb-library-blurb, #library-owned[hidden], #library-view-imported[hidden] { display:none; }
 .pb-shelf .pb-add-menu { margin-left:auto; font-size:14px; }
 .pb-shelf .pb-add-menu summary {
   display:flex; align-items:center; gap:8px; padding:0 15px; min-height:40px;
@@ -11851,3 +11851,22 @@ button.pb-pack-switch[aria-checked="true"]::before {
 .ui-icon.is-empty { opacity: 0.25; }
 .ui-icon.pb-spin { animation: ui-icon-spin 0.9s linear infinite; }
 @keyframes ui-icon-spin { to { transform: rotate(360deg); } }
+
+/* A verified, already installed handoff stays above the current view. */
+#view-deep-link.pb-ready-action {
+  display: block;
+  position: fixed;
+  inset: auto 20px 56px auto;
+  z-index: 60;
+  padding: 0;
+  width: min(390px, calc(100vw - 40px));
+  max-height: calc(100vh - 84px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-secondary, #151622);
+  box-shadow: 0 12px 42px #0006;
+}
+#view-deep-link.pb-ready-action > :is(.view-title, .view-sub) { display: none; }
+#view-deep-link.pb-ready-action .settings-group { margin: 0; padding: 16px; }

@@ -156,10 +156,10 @@ async function renderEventsView() {
 
     <!-- Create Event Modal -->
     <div class="modal-overlay" id="modal-create-event">
-      <div class="modal-card">
+      <div class="modal-card" role="dialog" aria-labelledby="create-event-heading">
         <div class="modal-header">
-          <h2 class="modal-title">Create Event</h2>
-          <button type="button" class="modal-close" id="btn-close-create-event">${uiIcon("x")}</button>
+          <h2 class="modal-title" id="create-event-heading">Create Event</h2>
+          <button type="button" class="modal-close" aria-label="Close event form" id="btn-close-create-event">${uiIcon("x")}</button>
         </div>
         <form id="form-create-event" class="modal-body">
           <div class="form-group">
@@ -385,6 +385,7 @@ async function renderEventsView() {
   }
   let sorted;
   const paintSchedule = filter => {
+    container.dataset.filter=filter;
     const scheduled=filter==="party";
     const tournaments=filter==="tournament";
     const campaigns=filter==="campaign";
@@ -467,6 +468,7 @@ async function renderEventsView() {
 
   const closeModal = () => {
     modal.classList.remove("open");
+    if (state.currentView === "events") openBtn?.focus({preventScroll:true});
     if (errorMsg) errorMsg.style.display = "none";
   };
 
@@ -486,6 +488,7 @@ async function renderEventsView() {
     updateCoverPreview();
     syncTeamSize();
     modal.classList.add("open");
+    document.getElementById("event-title")?.focus();
   }
   openBtn?.addEventListener("click",openModal);
 
@@ -503,6 +506,7 @@ async function renderEventsView() {
 
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (document.getElementById("btn-submit-create-event")?.disabled) return;
     const title = document.getElementById("event-title").value.trim();
     const description = document.getElementById("event-description").value.trim();
     const eventType = typeSelect.value;
@@ -547,7 +551,8 @@ async function renderEventsView() {
         : {}),
     };
 
-    const res = await window.playbound.createEvent(payload);
+    const res = await window.playbound.createEvent(payload).catch(() => ({error:"Could not confirm publication. Check Events before retrying."}));
+    if (!form.isConnected) return;
     if (submitBtn) {
       submitBtn.disabled = false;
       submitBtn.textContent = "Create Event";
@@ -558,7 +563,9 @@ async function renderEventsView() {
       setStatus(`Event "${title}" created!`);
       cacheInvalidate("events");
       markViewDirty(views.events);
-      await api.renderEventsView();
+      if (state.currentView !== "events") return;
+      if (res.event?.id) await api.openEventDetail(res.event.id, "events");
+      else await api.renderEventsView();
     } else {
       if (errorMsg) {
         errorMsg.textContent = res?.error || "Failed to create event. Make sure you are signed in from Settings.";
@@ -602,6 +609,13 @@ async function renderEventsView() {
 
 async function renderEventDetailView(eventId) {
   state.currentEventDetailId = eventId;
+  const back = () => {
+    const previous = state.navStack.at(-1);
+    if (previous?.view === state.detailReturnView) return api.goBack();
+    return state.detailReturnView === "multiplayer"
+      ? api.navigateTo("multiplayer", {tab:"schedule"})
+      : api.navigateTo(state.detailReturnView || "events");
+  };
   const container = views.eventDetail;
   if (!container) return;
 
@@ -622,7 +636,7 @@ async function renderEventDetailView(eventId) {
       </div>
     `;
     container.querySelector("#btn-event-detail-back")?.addEventListener("click", () => {
-      api.navigateTo(state.detailReturnView || "events");
+      back();
     });
     return;
   }
@@ -645,7 +659,7 @@ async function renderEventDetailView(eventId) {
   container.innerHTML = `
     <div class="event-detail-wrap">
       <button class="btn-secondary btn-sm" id="btn-event-detail-back" style="align-self: flex-start;">
-        ← Back to ${state.detailReturnView === "games" ? "Games" : "Events"}
+        ← Back to ${state.detailReturnView === "multiplayer" ? "Scheduled parties" : state.detailReturnView === "games" ? "Games" : "Events"}
       </button>
 
       ${
@@ -835,7 +849,7 @@ async function renderEventDetailView(eventId) {
     finally{button.disabled=false}
   });
   container.querySelector("#btn-event-detail-back")?.addEventListener("click", () => {
-    api.navigateTo(state.detailReturnView || "events");
+    back();
   });
 
   // Wire game link & play button

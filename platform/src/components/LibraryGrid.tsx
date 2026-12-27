@@ -1,5 +1,7 @@
 "use client";
 
+import { inPreview } from "@/lib/preview";
+import { PartyLink, showParty } from "@/components/friends/PartyWorkspace";
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { useStoreDevices } from "./StoreDevicePicker";
 import { rankGames } from "../../public/library-owned/gameSearch.mjs";
@@ -325,13 +327,13 @@ function LibraryStartPartyButton({
 
   if (activeParty) {
     return (
-      <Link
+      <PartyLink
         href={`/friends?party=${encodeURIComponent(activeParty.id)}`}
         className={cn(chip, "bg-secondary text-secondary-foreground hover:bg-secondary/70")}
         title="You're already in a party"
       >
         <Users className="size-3" /> View Party
-      </Link>
+      </PartyLink>
     );
   }
 
@@ -351,7 +353,7 @@ function LibraryStartPartyButton({
       </button>
       {open ? (
         <div className="basis-full w-full">
-          <CreatePartyPanel importedSlug={importedSlug && /^custom-(steam|epic|gog|flatpak|xbox)-/.test(importedSlug) ? importedSlug : undefined} initialName={importedTitle} gameSlug={slug} editionSlug={editionSlug} onCreated={(id) => { setOpen(false); partyRouter.push(`/friends?party=${encodeURIComponent(id)}`); }} />
+          <CreatePartyPanel importedSlug={importedSlug && /^custom-(steam|epic|gog|flatpak|xbox)-/.test(importedSlug) ? importedSlug : undefined} initialName={importedTitle} gameSlug={slug} editionSlug={editionSlug} onCreated={(id) => { setOpen(false); if (inPreview("party")) showParty("/friends?party="+encodeURIComponent(id)); else partyRouter.push(`/friends?party=${encodeURIComponent(id)}`); }} />
         </div>
       ) : null}
     </>
@@ -1253,7 +1255,7 @@ export function LibraryGrid({
               </button>
               {!current&&<div className="pb-fast">
                 {play&&<LibraryLauncherAction href={launcherPlayUrl(slug,preferredInstall(bySlug.get(slug)))} label="Play" className=""/>}
-                {party&&inParty&&<Link href={`/friends?party=${encodeURIComponent(inParty)}`}>View party</Link>}
+                {party&&inParty&&<PartyLink href={`/friends?party=${encodeURIComponent(inParty)}`}>View party</PartyLink>}
                 {party&&!inParty&&<button onClick={e=>{origin.current=e.currentTarget.closest(".pb-cell")!.querySelector("button");setQuickParty(true);selectGame(slug);requestAnimationFrame(()=>top.current?.focus());}}>Party</button>}
               </div>}
               {current&&<>
@@ -1265,9 +1267,10 @@ export function LibraryGrid({
                 </div>
                 {remote.controls(storeProducts[slug]||[], title, !showLauncherActions)}
                 {localStores&&storeCopies[slug]&&!installed.has(slug)&&<div className="flex flex-wrap items-center gap-2"><StoreOwnedActions entry={storeCopies[slug]}/></div>}
-                {quickParty&&!inParty&&<CreatePartyPanel importedSlug={entry?.gameSlug&&/^custom-(steam|epic|gog|flatpak|xbox)-/.test(entry.gameSlug)?entry.gameSlug:undefined} initialName={entry?.title} gameSlug={game?.slug} editionSlug={bySlug.get(slug)?.editionSlug||undefined} onCreated={(id) => { setQuickParty(false); partyRouter.push(`/friends?party=${encodeURIComponent(id)}`); }}/>}
+                {quickParty&&!inParty&&<CreatePartyPanel importedSlug={entry?.gameSlug&&/^custom-(steam|epic|gog|flatpak|xbox)-/.test(entry.gameSlug)?entry.gameSlug:undefined} initialName={entry?.title} gameSlug={game?.slug} editionSlug={bySlug.get(slug)?.editionSlug||undefined} onCreated={(id) => { setQuickParty(false); if (inPreview("party")) showParty("/friends?party="+encodeURIComponent(id)); else partyRouter.push(`/friends?party=${encodeURIComponent(id)}`); }}/>}
                 <div className="sm:hidden">{game?<MobileLibraryRow game={game} meta={bySlug.get(slug)} mods={modsByBase[slug]||[]} editions={editions}/>:entry?<MobileOrphanRow entry={entry} local={localStores && !installed.has(slug)} mods={modsByBase[slug]||[]}/>:null}</div>
                 <div className="hidden sm:block">{node}</div>
+                {game?.description && <p className="my-3 text-sm text-muted-foreground">{game.description}</p>}
                 {game&&<nav aria-label="Game hub" className="pb-hub-links">
                   {bySlug.get(slug)?.installed && <Link href={"/games/"+slug+"/manage"}>Manage game</Link>}
                   <Link href={"/games/"+slug}>Game overview →</Link>

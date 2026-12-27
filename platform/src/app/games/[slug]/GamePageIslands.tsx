@@ -1,3 +1,4 @@
+import { PartyLink } from "@/components/friends/PartyWorkspace";
 import { editionInstalledFrom } from "@/lib/editionInstalled";
 import { ownedSources } from "@/lib/library/ownedSources";
 import { SendToPC } from "@/components/launch/SendToPC";
@@ -54,13 +55,13 @@ export async function GameHeroPartyButton({ game, phone, edition }: { game: Game
   if (!(game.partyLaunchable ?? supportsOnlineMultiplayer(game))) return null;
   return (
     <PartyAccess game={game} tier={tierFor(await gameAccessTiers(),game.slug)}>
-    <Link
+    <PartyLink
       href={"/friends?" + new URLSearchParams({game: game.slug, ...(edition && editionSupportsPartyPlay(edition) ? {edition: edition.slug} : {})})}
       className={cn("inline-flex h-12 items-center gap-2 rounded-full border border-border bg-secondary px-7 text-base font-bold text-foreground transition hover:bg-secondary/80", phone ? "phone-only" : "phone-hide")}
     >
       <Users className="size-5" aria-hidden />
       Start Party
-    </Link></PartyAccess>
+    </PartyLink></PartyAccess>
   );
 }
 

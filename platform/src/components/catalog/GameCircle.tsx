@@ -1,5 +1,6 @@
 "use client";
 
+import { PartyLink } from "@/components/friends/PartyWorkspace";
 import Link from "next/link";
 import Image from "next/image";
 import { isBaseEditionSlug } from "@/lib/playTogether/editionMatch";
@@ -218,17 +219,17 @@ export function GameCircle({slug,edition,name,online,party:canParty,directory,ch
   return <>
     {playtimeSlot && time && createPortal(time.label, playtimeSlot)}
     {online&&<section id="lobby" className="game-panel pb-circle scroll-mt-28">
-      <div className="game-panel-head"><Gamepad2/><h2>Lobby</h2><Link href={hub}>{activeParty?"Open party":"Play Online"}</Link></div>
+      <div className="game-panel-head"><Gamepad2/><h2>Lobby</h2>{activeParty?<PartyLink href={hub}>Open party</PartyLink>:<Link href={hub}>Play Online</Link>}</div>
       <div className="desk-lobby-summary">
         {children}
         {roomCount > 0 && <small>{roomCount} active with room</small>}
       </div>
       {!activeParty&&invites.map(i=><Link key={i.id} className="game-tool" href={i.partyId?"/party/"+i.partyId:"/friends"}>View invitation from {i.senderUsername}</Link>)}
-      {activeParty?<Link href={hub} className="game-tool game-tool-main">Return to {activeParty.name||"your party"}</Link>:<>
+      {activeParty?<PartyLink href={hub} className="game-tool game-tool-main">Return to {activeParty.name||"your party"}</PartyLink>:<>
         {parties.slice(0,3).map(p=><div className="pb-row" key={p.id}><Users/><div><b>{p.name||p.leaderUsername+"’s party"}</b><small>Open party · {p.memberCount} / {p.maxSize}</small></div><Link className="game-tool game-tool-main" href={"/party/"+p.id}>Join</Link></div>)}
         {rooms.slice(0,Math.max(0,3-parties.length)).map(r=><div className="pb-row" key={r.id}><Server/><div><b>{r.title}</b><small>{r.map||"Server"} · {r.occupied??"?"} / {r.capacity??"?"} players</small></div><Link className="game-tool" href={hub+"&roomName="+encodeURIComponent(r.title)+(r.edition&&!edition?"&edition="+encodeURIComponent(r.edition):"")}>Join</Link></div>)}
         {!parties.length&&!rooms.length&&<p>{checked?"No open groups listed here yet.":"Checking open groups…"}</p>}
-        {canParty&&<Link className="game-tool game-tool-main desk-lobby-party" href={"/friends?"+params}>Start Party</Link>}
+        {canParty&&<PartyLink className="game-tool game-tool-main desk-lobby-party" href={"/friends?"+params}>Start Party</PartyLink>}
       </>}
       {hosting}
     </section>}

@@ -88,7 +88,9 @@ test("redesigned launcher keeps filters compact, all owned sources visible, and 
     await expect(page.locator("#mp-start-party-sec-btn")).toHaveCount(0);
     await page.locator("#view-multiplayer .pb-tablist").getByText("Scheduled").click();
     await expect(page.getByRole("heading",{name:"Scheduled parties",exact:true})).toBeVisible();
-    await expect(page.locator(".pb-next-event")).toBeVisible();
+    await expect(page.locator("#view-multiplayer")).toBeVisible();
+    await expect(page.locator("#mp-schedule .pb-schedule-row")).toContainText("Saturday Party");
+    await expect(page.locator("#mp-schedule")).not.toContainText("Fixture Cup");
     await expect(page.locator('#sidebar [data-view="friends"]')).toHaveCount(0);
     await require("./openFriends")(page);
     await expect(page.locator('#sidebar [data-view="multiplayer"]')).toHaveClass(/active/);
