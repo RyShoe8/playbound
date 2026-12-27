@@ -38,13 +38,8 @@ existing administration pages.
   backups. World support depends on an isolated, declared data directory.
 - Access: owner, administrator, and moderator roles, checked on every request.
 - Activity: recorded changes with actor and time.
-- Maintenance: choose UTC weekdays, an hour, and either configuration backup
-  only or backup followed by an empty-server restart. Backup-only tasks keep
-  running/stopped state unchanged and do not depend on a player query. The next
-  saved window is shown in your local time. For restarts, player-count
-  failures and occupied servers wait safely; the last check explains why.
-  Only one check snapshot is retained, with one restart claim per calendar day.
-  Existing daily schedules remain unchanged until their owner edits them.
+- Maintenance: scheduled tasks, daily world backups and the owner's alerts.
+  See "Schedule, daily world backups and alerts" below.
 - Console: advanced game commands and responses, restricted by the existing
   customer console guard. This is not a shell or a stream of process logs.
 
@@ -265,32 +260,46 @@ isolation: current recipes share the `playbound` account and host installations.
 Restricting upload extensions alone cannot isolate a plugin's filesystem,
 process, network, or secret access. This queue does not enable arbitrary plugins.
 
-## Daily maintenance
+## Schedule, daily world backups and alerts
 
-Daily maintenance is off by default. Owners/administrators may select a UTC
-hour and weekdays for a configuration backup or an empty-server restart. The
-existing VPS hosting timer checks every 15 minutes. Configuration-only tasks
-also include stopped servers with active subscriptions, require backup permission,
-claim the UTC date before writing, respect existing retention, and never launch,
-stop or restart the game. These are configuration restore points, not world-save
-backups or software updates. Arbitrary scheduled console/shell commands are not
-accepted. Restart maintenance:
+The Maintenance tab is one shared module, `public/library-owned/schedulePanel.mjs`,
+mounted by the website and the launcher. Its endpoint is
+`/api/hosting/servers/[id]/schedule`.
 
-1. Requires a running customer server and a successful zero-human-player query.
-2. Atomically claims the server's UTC date before dispatching side effects.
-3. Saves a configuration restore point using the subscription's retention.
-4. Queries occupancy again and rechecks desired state, runtime identity, and
-   the enable switch immediately before requesting a restart.
-5. Records the outcome in Maintenance and Activity.
+**Schedule.** Up to twelve tasks per server, each on chosen days at a quarter
+hour in the owner's time zone: restart, world backup, setup backup, or a chat
+message. Arbitrary console and shell commands are not accepted. Rules live in
+`schedulePolicy.ts`, work in `schedule.ts`.
 
-Occupied/unreachable servers wait within the hour. A missed window waits until
-the next day. A claimed attempt is not replayed that day after a worker crash
-or ambiguous response; recovery is handled by the existing hosting reconciler.
-This favors avoiding duplicate restarts. It cannot atomically prevent a player
-joining between the final game query and the restart request.
+- The VPS timer visits every 15 minutes. After reconcile answers, the same
+  request runs due work one job at a time (`runScheduledWork`) and starts
+  nothing new after 150 seconds, so a two-minute world copy fits.
+- A task claims its local date in the database before it does anything. A
+  crash loses that day's run; it is never replayed.
+- A task that takes the server offline waits for a confirmed empty server, for
+  up to three hours. Games with a console announcement can instead warn players
+  in chat and go ahead on the next visit. An unknown player count is never
+  treated as empty.
+- Servers that used the earlier single UTC window keep it until someone saves
+  the schedule, which replaces it. Older launchers are then told to update.
 
-Maintenance does not update binaries or save world files. Configuration
-backups are not substitutes for world backups.
+**Daily world backup.** On by default for games with isolated world data. It
+runs once a day, only if somebody played since the last one. Games whose world
+can only be copied while stopped (every isolated runtime) are stopped when
+confirmed empty, copied, and started again whether or not the copy worked.
+Automatic and manual backups have separate retention, so neither pushes out the
+other. The site does nothing until the agent reports `automatic: true` in its
+backup list; install the agent and `customer-world-backups.py` together.
+
+**Alerts.** The owner gets a notification and an email when a server that should
+be online has been down for about 15 minutes, when it is back, and when world
+backups fail. The Discord bot forwards the notification to owners who turned on
+Discord messages.
+
+**Frozen servers.** The agent asks each customer game for its player count every
+minute (`game-host/frozenRooms.js`). One that has answered before and then says
+nothing for five minutes is reported, and the site restarts it, at most once an
+hour. Most rooms falling silent together is treated as a host problem instead.
 
 ## Scope of the comparison
 
@@ -303,7 +312,7 @@ The reference platforms' common management features informed these controls:
 [AMP](https://cubecoders.com/AMP).
 
 This is not complete feature parity with those platforms. FTP/SFTP,
-process-log streaming, a general task scheduler,
+process-log streaming,
 plugin/Workshop installation, database administration, and customer-triggered
 binary updates are not implemented by these changes. Shared binary updates
 are deliberately admin-only and limited to the twenty-three declared installation handlers. None

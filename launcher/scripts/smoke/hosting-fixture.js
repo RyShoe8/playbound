@@ -12,7 +12,7 @@ function createHostingFixture(root) {
     control.definitions.push({key:"raids",label:"Raid frequency",type:"enum",options:[{value:"inherit",label:"Keep saved setting"},{value:"none",label:"None"}],apply:"restart",default:"inherit"});
     control.values.raids="inherit";
   }
-  const maintenance = {enabled:false,hourUTC:6,daysUTC:[0,1,2,3,4,5,6],lastDay:null,result:null};
+  const schedule = {timeZone:'UTC',tasks:[],actions:['restart','world-backup','configuration-backup','message'],canWarn:true,countsPlayers:true,worldBackups:{automatic:true,restarts:true,lastAt:null,result:null},alerts:{enabled:true,email:true,canEdit:true}};
   if (process.env.PLAYBOUND_SMOKE_FILES === '1') { server.online = false; server.runtimeState = 'stopped'; control.status.status = 'stopped'; control.files = !moderator; }
   if (process.env.PLAYBOUND_SMOKE_HOSTING === 'private') {
     Object.assign(server,{gameSlug:'valheim',gameTitle:'Valheim',slots:10,online:false,runtimeState:'stopped'});
@@ -60,7 +60,7 @@ function createHostingFixture(root) {
       if (body.action === 'delete') { saved = null; return {deleted:true}; }
       return {ok:true};
     }
-    if (route === `${BASE}/maintenance`) { if (method === 'PUT') Object.assign(maintenance,input.body); return maintenance; }
+    if (route === `${BASE}/schedule`) { if (method === 'PUT') Object.assign(schedule,input.body); return schedule; }
     if (route === `${BASE}/settings`) { Object.assign(control.values,input.body.settings); return {outcome:'applied-live',rejected:[]}; }
     if (route === `${BASE}/console`) return input.body.command === 'fail' ? {error:'Fixture command rejected'} : {output:'<script>Never execute output</script>'};
     if (route === `${BASE}/logs`) return {available:true,truncated:true,lines:['<script>Never execute captured output</script>','Ready']};

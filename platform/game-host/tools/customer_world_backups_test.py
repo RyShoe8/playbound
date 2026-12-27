@@ -72,8 +72,22 @@ class WorldSnapshots(unittest.TestCase):
         self.file.chmod(0o600)
         os.chown(self.file, 65534, 65534)
 
-    def run_operation(self, action, token=None):
-        return backup.operation(action, ID, token, runtime, self.identities, migration)
+    def run_operation(self, action, token=None, kind='manual'):
+        return backup.operation(action, ID, token, runtime, self.identities, migration, kind=kind)
+
+    def test_automatic_and_manual_snapshots_have_separate_limits(self):
+        self.assertEqual(backup.arguments(['create', ID, '2', 'automatic']), ('create', ID, '2', 'automatic'))
+        for args in [['create', ID, '2', 'other'], ['restore', ID, '2', 'automatic'], ['list', ID, '2', 'manual']]:
+            with self.assertRaises(ValueError): backup.arguments(args)
+        mine = self.run_operation('create', '1')
+        for _ in range(3): self.run_operation('create', '2', 'automatic')
+        rows = self.run_operation('list')
+        self.assertEqual([row['kind'] for row in rows].count('automatic'), 2)
+        self.assertIn(mine['id'], [row['id'] for row in rows])
+        self.run_operation('create', '1')
+        rows = self.run_operation('list')
+        self.assertEqual([row['kind'] for row in rows].count('automatic'), 2)
+        self.assertNotIn(mine['id'], [row['id'] for row in rows])
 
     def test_snapshot_restore_preserves_uid_and_updates_runtime_data_identity(self):
         value = self.run_operation('create')
@@ -234,7 +248,7 @@ class WorldSnapshots(unittest.TestCase):
         self.assertEqual(self.file.read_text(), 'original')
 
     def test_cli_never_accepts_paths_commands_or_another_backup_namespace(self):
-        self.assertEqual(backup.arguments(['list', ID]), ('list', ID, None))
+        self.assertEqual(backup.arguments(['list', ID]), ('list', ID, None, 'manual'))
         for args in [[], ['exec', ID], ['list', '../other'], ['restore', ID, '../other'], ['create', ID, 'extra']]:
             with self.assertRaises(ValueError):
                 backup.arguments(args)

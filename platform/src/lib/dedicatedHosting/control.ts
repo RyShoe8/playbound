@@ -74,6 +74,23 @@ async function adapterFor(server: {
   }), files: hasWorldFileBrowser(recipeSlug) };
 }
 
+/** The game's own "say to everyone" command, where its console has one. */
+function announcement(server: { gameSlug: string; editionSlug?: string | null }) {
+  const slug = getServerSettingProfile(server.gameSlug, server.editionSlug)?.slug;
+  return serverCommandChoices(customerConsoleChannel(server), slug).find((c) => c.input && (c.id === "say" || c.id === "broadcast")) || null;
+}
+
+export function canAnnounce(server: { gameSlug: string; editionSlug?: string | null }): boolean {
+  return Boolean(announcement(server));
+}
+
+/** Say something to everyone on a server. For PlayBound's own scheduled messages; it checks no permission. */
+export async function announce(server: Parameters<typeof adapterFor>[0], text: string): Promise<void> {
+  const choice = announcement(server);
+  if (!choice) throw new Error("PlayBound can't send chat messages in this game.");
+  await (await adapterFor(server)).sendCommand(resolveServerCommand(customerConsoleChannel(server), choice.id, text, getServerSettingProfile(server.gameSlug, server.editionSlug)?.slug));
+}
+
 /** Everything the Server Control page renders, for the caller's role. */
 export async function getControl(userId: string, serverId: string) {
   const auth = await authorizeServer(userId, serverId, "server:view");

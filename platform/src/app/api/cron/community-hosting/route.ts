@@ -1,9 +1,10 @@
 import crypto from "node:crypto";
 import { reportFirewallIncidents } from "@/lib/gameHost/networkIncidents";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { cronAuthorized } from "@/lib/cronAuth";
 import { reconcileCommunityHosting } from "@/lib/communityHosting/reconcile";
 import { reconcileDedicatedServers } from "@/lib/dedicatedHosting/reconcile";
+import { runScheduledWork } from "@/lib/dedicatedHosting/schedule";
 
 import { ensureHostingDatabaseReady, isDatabaseAvailabilityError } from "@/lib/db";
 
@@ -26,7 +27,8 @@ async function runReconcile() {
 
 import { saveEvent } from "@/lib/telemetry/server/saveEvent";
 
-export const maxDuration = 60;
+/** Reconcile answers within the timer's 55 seconds. World backups then use the rest. */
+export const maxDuration = 300;
 
 function authorized(req: Request): boolean {
   if (cronAuthorized(req)) return true;
@@ -42,6 +44,7 @@ export async function POST(req: Request) {
   try {
     const result=await runReconcile();
     await reportFirewallIncidents().catch(()=>console.warn("[hosting] Network incident delivery deferred"));
+    after(() => runScheduledWork().catch((error) => console.error("[dedicated-hosting] scheduled work failed", error)));
     return NextResponse.json({ ok: true, ...result });
   } catch (error) {
     console.error("[community-hosting] reconcile failed", error);

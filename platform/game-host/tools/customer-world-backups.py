@@ -33,11 +33,15 @@ def load_runtime():
 
 
 def arguments(args):
+    kind = 'manual'
+    if len(args) == 4 and args[0] == 'create' and args[3] in ('manual', 'automatic'):
+        kind = args[3]
+        args = args[:3]
     if len(args) not in (2, 3) or args[0] not in ('list', 'create', 'restore', 'recover', 'files') or not re.fullmatch(r'[a-f0-9]{24}', args[1]):
         raise ValueError('Invalid isolated backup operation')
     if args[0] == 'restore' and (len(args) != 3 or not UUID.fullmatch(args[2])) or args[0] == 'create' and len(args) == 3 and not re.fullmatch(r'(?:[1-9]|[1-4][0-9]|50)',args[2]) or args[0] in ('list','recover','files') and len(args) != 2:
         raise ValueError('Invalid isolated backup identity')
-    return args[0], args[1], args[2] if len(args) == 3 else None
+    return args[0], args[1], args[2] if len(args) == 3 else None, kind
 
 
 def read_json(file):
@@ -112,7 +116,7 @@ def reserve_disk(folder, entries):
         raise ValueError('Insufficient disk space for an isolated snapshot')
 
 
-def operation(action, server_id, backup_id, runtime, identities, migration, file_input=None):
+def operation(action, server_id, backup_id, runtime, identities, migration, file_input=None, kind='manual'):
     game = runtime.journal_game(server_id)
     if game not in ("rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded", 'valheim', 'teeworlds', 'bzflag', 'hedgewars', 'openttd', 'luanti', 'openarena', 'battle-for-wesnoth', 'supertuxkart', '0-ad', 'ysoccer', 'flightgear', 'mindustry', 'hurry-curry', 'assaultcube', 'xonotic', 'wolfenstein-enemy-territory', 'medal-of-honor-allied-assault', 'freedoom', 'freeciv', 'warzone-2100', 'hypersomnia', 'terraria','factorio','unvanquished','openra','openhv','earth-2140-trilogy','rimworld-together','space-station-14','triplea','necesse','veloren','barotrauma','dont-starve-together','morrowind','team-fortress-2','counter-strike-2','trackmania','unturned','bombsquad','counter-strike-source','open-fortress','battlefield-1942-anthology','core-keeper'):
         raise ValueError('This isolated engine has no world snapshot profile')
@@ -190,13 +194,14 @@ def operation(action, server_id, backup_id, runtime, identities, migration, file
             entries = migration.tree(data, uid, stage / 'data')
             if entries != original or entries != migration.tree(data, uid) or entries != migration.tree(stage / 'data', 0):
                 raise ValueError('World changed during snapshot')
-            value = {'version': 1, 'id': token, 'serverId': server_id, 'gameSlug': game, 'createdAt': datetime.now(timezone.utc).isoformat(), 'kind': 'manual', 'entries': entries,
+            value = {'version': 1, 'id': token, 'serverId': server_id, 'gameSlug': game, 'createdAt': datetime.now(timezone.utc).isoformat(), 'kind': kind, 'entries': entries,
                      'bytes': sum(row.get('bytes', 0) for row in entries), 'files': sum(row['type'] == 'file' for row in entries)}
             write_json(stage / 'metadata.json', value, migration)
             migration.sync_directory(stage / 'data')
             os.rename(stage, backups / token)
             migration.sync_directory(backups)
-            # Root-only verified snapshots; retain the newest three. Retained
+            # Root-only verified snapshots. Scheduled ones and the owner's own have
+            # separate limits, so one never pushes out the other. Retained
             # pre-restore worlds are separate and never pruned here.
             rows = []
             for child in backups.iterdir():
@@ -204,7 +209,7 @@ def operation(action, server_id, backup_id, runtime, identities, migration, file
                     runtime.directory(child, mode=0o700)
                     old = metadata(child / 'metadata.json', server_id, game)
                     if old['id'] != child.name: raise ValueError('Snapshot identity mismatch')
-                    rows.append((old['createdAt'], child, old))
+                    if (old['kind'] == 'automatic') == (kind == 'automatic'): rows.append((old['createdAt'], child, old))
             for _, child, old in sorted(rows, key=lambda row: row[0], reverse=True)[int(backup_id or 3):]:
                 if migration.tree(child / 'data', 0) != old['entries']: raise ValueError('Retained snapshot changed')
                 shutil.rmtree(child)
@@ -234,7 +239,7 @@ def operation(action, server_id, backup_id, runtime, identities, migration, file
 
 if __name__ == '__main__':
     try:
-        action, server_id, backup_id = arguments(sys.argv[1:])
+        action, server_id, backup_id, kind = arguments(sys.argv[1:])
         def deadline(_signal, _frame): raise TimeoutError('Snapshot deadline exceeded')
         signal.signal(signal.SIGALRM, deadline)
         signal.alarm(110)
@@ -247,7 +252,7 @@ if __name__ == '__main__':
             body = sys.stdin.buffer.read(4 * 1024 ** 2 + 4097)
             if len(body) > 4 * 1024 ** 2 + 4096: raise ValueError('File request exceeds limit')
             file_input = json.loads(body)
-        print(json.dumps(operation(action, server_id, backup_id, runtime, identities, migration, file_input)))
+        print(json.dumps(operation(action, server_id, backup_id, runtime, identities, migration, file_input, kind)))
     except Exception:
         print('Isolated world snapshot failed; stop the server or recover its restore transaction', file=sys.stderr)
         sys.exit(1)

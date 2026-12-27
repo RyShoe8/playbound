@@ -50,7 +50,17 @@ export function createPanelDemo(id) {
     definitions:Object.keys(values).map(key=>({key,type:"number",label:key==="fraglimit"?"Frag limit":"Minutes per round",min:1,max:100,step:1,apply:"live",default:values[key]})),values};
   const backup=label=>({label,id:String(++serial),summary:"Game settings and map rotation",kind:"manual",at:now(),snapshot:structuredClone({values,maps,bans,people})});
   let backups=[backup("Before map changes")];
-  let maintenance={enabled:false,daysUTC:[0,6],hourUTC:5,action:"restart"};
+  const schedule={timeZone:null,actions:["restart","configuration-backup","message"],canWarn:true,countsPlayers:true,worldBackups:null,
+    alerts:{enabled:true,email:true,canEdit:true},tasks:[{id:"1",enabled:true,action:"restart",hour:4,minute:0,days:[1,2,3,4,5],whenBusy:"warn",message:""},
+      {id:"2",enabled:true,action:"message",hour:19,minute:45,days:[5],whenBusy:"wait",message:"Friday Night Arena starts in 15 minutes!"}]};
+  // Times in the demo are the visitor's own.
+  const nextRun=t=>{
+    for(let i=0;t.enabled&&i<8;i++){
+      const d=new Date();d.setDate(d.getDate()+i);d.setHours(t.hour,t.minute,0,0);
+      if(d>new Date()&&t.days.includes(d.getDay()))return d.toISOString();
+    }
+    return null;
+  };
   record("server_started");
   return async (path,method="GET",body={})=>{
     if(path!==base&&!path.startsWith(base+"/"))throw Error("Outside the demo server");
@@ -84,7 +94,10 @@ export function createPanelDemo(id) {
         if(body.action==="next")maps.rotation=[body.map,...maps.rotation.filter(m=>m!==body.map)];
         return structuredClone({...maps,running:server.online});
       case "/settings": Object.assign(values,body.settings);return {ok:true,applied:true};
-      case "/maintenance": if(write)maintenance={...maintenance,...body};return maintenance;
+      case "/schedule":
+        if(write&&body.tasks)Object.assign(schedule,{timeZone:body.timeZone,tasks:body.tasks.map(t=>({...t,id:t.id||String(++serial)}))});
+        if(write&&body.alerts)Object.assign(schedule.alerts,body.alerts);
+        return structuredClone({...schedule,tasks:schedule.tasks.map(t=>({...t,nextRun:nextRun(t)}))});
       case "/access":
         if(method==="POST")people.push({userId:String(++serial),username:body.username,role:body.role});
         if(method==="DELETE")people=people.filter(p=>p.userId!==body.userId);

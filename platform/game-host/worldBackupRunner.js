@@ -27,7 +27,7 @@ export function runWorldBackup(fn, args) {
 /** Root derives the private world from the activated identity journal. */
 export async function runIsolatedWorldBackup(fn, args, execute = promisify(execFile)) {
   const actions = { createWorldBackup: "create", listWorldBackups: "list", restoreWorldBackup: "restore" };
-  const [id, game, third, fourth] = args;
+  const [id, game, third, fourth, fifth] = args;
   if (!Object.hasOwn(actions, fn) || !/^[a-f0-9]{24}$/.test(id || "") || !ISOLATED_DATA_GAMES.has(game)) throw new Error("Invalid isolated snapshot request");
   const action = actions[fn], parameters = [action,id];
   if (action === "restore") {
@@ -38,6 +38,9 @@ export async function runIsolatedWorldBackup(fn, args, execute = promisify(execF
     const retention = third ?? 3;
     if (!Number.isInteger(retention) || retention < 1 || retention > 50) throw new Error("Invalid backup retention");
     parameters.push(String(retention));
+    // Same argument order as createWorldBackup: the fourth is its home folder, which root decides here.
+    if (fifth !== undefined && fifth !== "manual" && fifth !== "automatic") throw new Error("Invalid backup kind");
+    if (fifth === "automatic") parameters.push(fifth);
   }
   try {
     const {stdout} = await execute("/usr/bin/sudo", ["-n","/usr/local/libexec/playbound-customer-world-backups",...parameters], {

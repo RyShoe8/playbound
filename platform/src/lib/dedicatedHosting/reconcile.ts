@@ -20,6 +20,7 @@ import { managedQueryKind, queryManagedOccupancy } from "@/lib/communityHosting/
 import { reconcileAllocations, releaseEndedPartySlots, releaseSlots, RUNNABLE_STATUSES } from "./entitlement";
 import { launchRoom } from "./servers";
 import { recordActivity } from "./access";
+import { noteServerDown, noteServerUp } from "./ownerAlerts";
 import { applyLiveState } from "./liveControl";
 import { automaticBackups } from "./backups";
 import { runMaintenance } from "./maintenance";
@@ -32,6 +33,7 @@ import { isPendingDedicatedProfile } from "./pendingGames";
 
 const MAX_BACKOFF_MINUTES = 30;
 const UNBOUNDED_IDLE_MS = 30 * 60_000;
+const FROZEN_RETRY_MS = 60 * 60_000;
 
 /** Never infer idleness from a failed/unknown player query. */
 export function shouldStopUnboundedIdleServer(input: {
@@ -84,6 +86,8 @@ export async function reconcileDedicatedServers(now = new Date()) {
     const wantOnline = server.desiredState === "running" && runnable && !tiers.get(sub?.tier)?.startsDisabled && !planned;
 
     if (!wantOnline) {
+      server.downSince = null;
+      server.downAlertedAt = null;
       if (room) {
         const res = await stopManagedHostRoom(id);
         if (!res.ok) continue; // Try again next pass; keep the slots until the room is gone.
@@ -109,6 +113,24 @@ export async function reconcileDedicatedServers(now = new Date()) {
         await recordActivity(server._id, { kind: "system" }, "server_stopped", planned ? "This game is not ready for Dedicated hosting" : runnable ? "Server starts are paused" : "Hosting subscription is not active");
       }
       stopped += 1;
+      continue;
+    }
+
+    // The agent saw this game answer and then go silent for minutes. Once an hour at
+    // most, so a game that cannot recover is left for the owner to look at.
+    if (room?.unresponsiveSince && (!server.frozenRestartAt || now.getTime() - server.frozenRestartAt.getTime() > FROZEN_RETRY_MS)) {
+      const result = await stopManagedHostRoom(id);
+      if (!result.ok) continue;
+      const launched = await launchRoom(server);
+      server.frozenRestartAt = now;
+      server.runtimeState = launched.status === "failed" ? "failed" : "pending";
+      server.health = "unhealthy";
+      server.playerCount = null;
+      server.decisionReason = "FROZEN";
+      server.downSince = now;
+      await server.save();
+      await recordActivity(server._id, { kind: "system" }, "server_recovered", `The game stopped answering at ${new Date(room.unresponsiveSince).toISOString().slice(11, 16)} UTC; restarting it`);
+      recovered += 1;
       continue;
     }
 
@@ -157,6 +179,7 @@ export async function reconcileDedicatedServers(now = new Date()) {
       server.health = occupancy ? "healthy" : "unknown";
       server.playerCountCheckedAt = occupancy ? now : null;
       if ((occupancy?.players ?? 0) > 0) server.lastOccupiedAt = now;
+      await noteServerUp(server);
       server.recoveryAttempts = 0;
       server.nextRecoveryAt = null;
       server.lastReconciledAt = now;
@@ -179,12 +202,15 @@ export async function reconcileDedicatedServers(now = new Date()) {
 
     if (agent.jobs[id]?.status === "pending") {
       server.runtimeState = "pending";
+      // A first start can download for a long time. Only one that follows an outage counts as down.
+      if (server.downSince) await noteServerDown(server, now);
       await server.save();
       continue;
     }
 
     // Wanted online, no room: it crashed or the host restarted. Bring it back, with backoff.
-    if (server.nextRecoveryAt && server.nextRecoveryAt > now) continue;
+    await noteServerDown(server, now);
+    if (server.nextRecoveryAt && server.nextRecoveryAt > now) { await server.save(); continue; }
     const attempts = (server.recoveryAttempts || 0) + 1;
     const result = await launchRoom(server);
     server.recoveryAttempts = attempts;

@@ -130,7 +130,7 @@ function DiscordPings() {
         disabled={busy}
         onCheckedChange={(on) => void change(on)}
         label="Message me on Discord"
-        description="When a teammate or opponent arrives, someone invites you to play, or your event is about to start."
+        description="When a teammate or opponent arrives, someone invites you to play, your event is about to start, or a server you rent goes down."
       />
       {shown ? (
         <p role="alert" className="mt-2 text-xs text-destructive">

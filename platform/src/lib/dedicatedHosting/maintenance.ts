@@ -23,6 +23,7 @@ export async function getMaintenance(userId: string, serverId: string) {
 export async function saveMaintenance(userId: string, serverId: string, input: unknown) {
   const auth = await authorizeServer(userId, serverId, "server:configure");
   if ("error" in auth) return auth;
+  if (auth.server.schedule) return { error: "This server now has a schedule with several tasks. Update PlayBound to change it.", status: 409 };
   const settings = maintenanceSettings(input);
   if (!settings) return { error: "Choose an hour from 0 to 23 UTC and at least one day, with no duplicates.", status: 400 };
   const action = settings.action ?? auth.server.maintenance?.action ?? "restart";
