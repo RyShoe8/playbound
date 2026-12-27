@@ -305,7 +305,7 @@ export function AdminGamesTable({
             }}
             placeholder="Search by name, slug, developer, platform…"
             aria-label="Search games"
-            className="h-9 w-full rounded-lg border border-input bg-secondary/50 pr-9 pl-9 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/40"
+            className="h-9 w-full rounded-lg border border-input bg-secondary/50 pr-9 pl-9 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/40 [&::-webkit-search-cancel-button]:appearance-none"
           />
           {query && (
             <button
