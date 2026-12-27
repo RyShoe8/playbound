@@ -110,7 +110,9 @@ it("suggests times from saved weekly play times only", async () => {
   const weekly = [1, 3, 5, 6].map(day => ({ day, startMinute: 1140, endMinute: 1320 }));
   await PlayAvailability.create({ userId: ana, timezone: "America/Chicago", weekly });
   await PlayAvailability.create({ userId: ben, timezone: "America/Chicago", weekly: weekly.map(slot => ({ ...slot, startMinute: 1155 })) });
-  const { times, hasUsualTimes } = await as(ana, { action: "next", id });
+  // Sunday noon in Chicago. During a saved slot, that day's suggestion starts an hour from now instead.
+  const clock = vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-12-27T18:00:00Z"));
+  const { times, hasUsualTimes } = await as(ana, { action: "next", id }).finally(() => clock.mockRestore());
   expect(hasUsualTimes).toBe(true);
   expect(times).toHaveLength(3);
   for (const time of times) expect(new Date(time).toLocaleTimeString("en-US", { timeZone: "America/Chicago", hour: "2-digit", minute: "2-digit" })).toBe("07:30 PM");
