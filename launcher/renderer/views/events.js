@@ -98,6 +98,33 @@ function createEventRow(ev, gameCatalogMap) {
  * 1. EVENTS LIST / OVERVIEW VIEW
  * ═══════════════════════════════════════════════════════════════ */
 
+/** Which campaign games this player has, from this PC, their account and connected stores. */
+async function campaignLibrary(cards) {
+  const slugs = [...new Set(cards.map(card => card.slug))];
+  const bridge = window.playbound;
+  const quiet = work => Promise.resolve(work).catch(() => null);
+  const [catalog, installs, cloud, stores] = await Promise.all([
+    quiet(bridge.getCatalog()),
+    quiet(bridge.getInstalled?.()),
+    quiet(cacheInvoke("cloudLibrary", CACHE_TTL.cloudLibrary, () => bridge.getCloudLibrary?.() || Promise.resolve(null))),
+    quiet(cacheInvoke("ownedStore", CACHE_TTL.cloudLibrary, () => bridge.ownedStoreLibrary?.() || Promise.resolve(null))),
+  ]);
+  const games = new Map((catalog || []).map(game => [game.slug, game]));
+  const here = new Set((installs || []).map(game => game.slug));
+  const kept = new Set([
+    ...(cloud?.entries || []).map(entry => entry.gameSlug),
+    ...Object.keys(cloud?.savedEditionsByGame || {}),
+    ...(stores?.libraries || []).flatMap(library => (library.games || []).map(game => game.catalogSlug)),
+  ]);
+  return {
+    installed: slugs.filter(slug => here.has(slug)),
+    owned: slugs.filter(slug => kept.has(slug) && !here.has(slug)),
+    paid: slugs.filter(slug => games.get(slug)?.accessTier === "VALUE"),
+    covers: Object.fromEntries(slugs.map(slug => [slug, games.get(slug)?.coverImage])),
+    visible: filterRelatedByDiscovery(slugs.map(slug => games.get(slug) || { slug })).map(game => game.slug),
+  };
+}
+
 async function renderEventsView() {
   const container = views.events;
   if (!container) return;
@@ -230,7 +257,8 @@ async function renderEventsView() {
 
   // Modal controls
   if(enabled("party"))void showMissionDesk(container.querySelector("#campaign-desk"),
-    eventId=>api.navigateTo("eventDetail",{eventId,force:true}),enhanceSelect,slug=>api.openGameDetail(slug,"events"),state.accountState?.username);
+    eventId=>api.navigateTo("eventDetail",{eventId,force:true}),enhanceSelect,slug=>api.openGameDetail(slug,"events"),state.accountState?.username,campaignLibrary,
+    ()=>container.querySelector('[data-event-filter="campaign"]').click());
   if(enabled("party")){
     const header=container.querySelector(".events-header-row");
     header.querySelector(".site-eyebrow").remove();
@@ -362,6 +390,11 @@ async function renderEventsView() {
     const campaigns=filter==="campaign";
     const desk=container.querySelector("#campaign-desk");
     desk.hidden=!enabled("party") || scheduled || filter==="tournament";
+    if(("compact" in desk.dataset)===campaigns){
+      if(campaigns)delete desk.dataset.compact;
+      else desk.dataset.compact="";
+      desk.dispatchEvent(new Event("campaigncompact"));
+    }
     const layout=container.querySelector(".site-events-layout");
     if(enabled("party")){
       layout.classList.add("pb-event-index");
@@ -381,7 +414,7 @@ async function renderEventsView() {
       openBtn.hidden=campaigns || (tournaments && !!guide);
       openBtn.textContent=tournaments?"+ Create tournament":"+ Create Event";
       container.querySelector(".events-header-row .view-sub").textContent=scheduled?"Your next chance to play together.":
-        tournaments?"Enter a tournament or host one for your community.":campaigns?"Choose a campaign to see its missions, races or matches.":
+        tournaments?"Enter a tournament or host one for your community.":campaigns?"Stories you finish together, one mission at a time. Games you already have come first.":
         "Want to settle a rivalry tonight? Enter a tournament. For a longer run, bring your team back for each campaign mission and see how the story ends.";
     }
     container.querySelectorAll('[data-event-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.eventFilter === filter)));

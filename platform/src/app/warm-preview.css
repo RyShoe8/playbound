@@ -637,7 +637,6 @@ html[data-pb~="party"] .new-multiplayer .pb-section-nav{background:none;padding:
   .server-switches>button{margin-left:auto}
 }
 
-.pb-campaign-desk .pb-mission-list .campaign-preview-link{background:var(--tone);color:#09121a;border-color:transparent}
 .pb-scenario{width:min(1180px,100%);padding:clamp(14px,2vw,32px);margin-inline:auto}
 .scenario-links,.scenario-controls,.scenario-roles{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .scenario-links{padding-bottom:14px;color:#a5b8c9;font-size:13px;font-weight:700}

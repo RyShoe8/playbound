@@ -1,8 +1,11 @@
 import { connection } from "next/server";
 import type { Metadata } from "next";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/auth";
 import { filterDiscoverableBySlug } from "@/lib/access/discover";
 import { getGame } from "@/lib/catalog";
 import { listPublicEvents } from "@/lib/events/service";
+import { campaignCatalog } from "@/lib/events/campaignShelf.server";
 import { NewEventsSchedule } from "@/components/new/NewEventsSchedule";
 import { JsonLd, graph, breadcrumbSchema } from "@/components/JsonLd";
 import { absoluteUrl } from "@/lib/site";
@@ -20,6 +23,8 @@ export default async function EventsPage() {
   // Cache Components will not allow during a prerender.
   await connection();
   const eventsRaw = await listPublicEvents({ limit: 80 });
+  const session = await getServerSession(authOptions);
+  const catalog = await campaignCatalog(session?.user?.id);
   const events = await filterDiscoverableBySlug(eventsRaw.filter(event=>event.eventType==="tournament"||event.eventType==="campaign"), (e) => e.gameSlug);
 
   const titles = new Map<string, string>();
@@ -41,6 +46,6 @@ export default async function EventsPage() {
         { "@type": "CollectionPage", name: "PlayBound Events", url: absoluteUrl("/events"), description: "Tournaments and campaigns on PlayBound." },
         breadcrumbSchema([{ name: "Events", path: "/events" }])
       )} />
-      <NewEventsSchedule events={[...events].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))} titles={Object.fromEntries(titles)} />
+      <NewEventsSchedule events={[...events].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))} titles={Object.fromEntries(titles)} catalog={catalog} />
     </div>;
 }
