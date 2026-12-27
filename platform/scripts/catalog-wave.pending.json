@@ -1,4 +1,63 @@
 {
-  "id": null,
-  "operations": []
+  "id": "morrowind-bonds-of-loyalty-4-0",
+  "mode": "insert-only",
+  "operations": [
+    {
+      "kind": "mod",
+      "key": "morrowind-bonds-of-loyalty",
+      "expected": null,
+      "insert": {
+        "title": "Bonds of Loyalty",
+        "tagline": "Recruit up to five people you meet in Vvardenfell and lead your party with a gamepad or keyboard.",
+        "description": "Ask a local to travel with you. Some will want a favor first. Once you win them over, you can send them to pick a lock, brew a potion or trade for supplies while you plan the next move. Bonds of Loyalty 4.0 is a companion system by redeWWeder for OpenMW 0.52.",
+        "baseGameSlug": "morrowind",
+        "developerSlug": "redewweder",
+        "developerName": "redeWWeder",
+        "license": "Free community mod · redistribution with author credit",
+        "releaseYear": 2026,
+        "sizeMB": 1.82,
+        "website": "https://www.nexusmods.com/morrowind/mods/61078",
+        "githubRepo": null,
+        "directUrl": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/mods/morrowind-bonds-of-loyalty/redeWWeder-Bonds-of-Loyalty-4.0-360cb6db.zip",
+        "archiveSha256": "360cb6db6284ddca8600dc3ed8d014b750ab38f26d3925cca5436999dc62c986",
+        "installRelativePath": "mods/morrowind-bonds-of-loyalty",
+        "downloadKind": "direct-zip",
+        "status": "draft",
+        "platforms": [
+          "Windows"
+        ],
+        "longDescription": "A fellow guild member can become a traveling companion. A hunter might want a trophy before joining you. Give each recruit equipment, teach them spells and decide how they should fight. Their loyalty carries over when you part ways.\n\nPress G or hold D-pad Down to see nearby recruits. Once you have a party, the same control opens the command wheel. Point at a chest, door or enemy to give an order. Press H or activate a fallen companion to help them up.\n\nPlayBound hosts the original 4.0 archive with permission from its creator, redeWWeder.",
+        "whatItChanges": "Adds recruitment through dialogue, loyalty, a party display and a command wheel for combat, spells, trading and crafting. For gestures, enable Use additional animation sources in the OpenMW launcher under Settings → Animations.",
+        "compatibility": "Use the Windows edition of OpenMW 0.52 with your own Morrowind game files. The author supports 0.52 only. Modern Morrow uses 0.53, where compatibility is experimental. Avoid duplicate installations, including copies under the previous mod name.",
+        "installSteps": [
+          {
+            "platform": "windows",
+            "text": "Install Morrowind and OpenMW 0.52. Launch OpenMW once and close it before adding the mod."
+          },
+          {
+            "platform": "windows",
+            "text": "Open the OpenMW edition in PlayBound, choose Mods and install Bonds of Loyalty. Keep a separate save before recruiting anyone."
+          },
+          {
+            "platform": "windows",
+            "text": "Press G or hold D-pad Down to open recruitment. Customize the controls under Options → Scripts → Bonds of Loyalty."
+          }
+        ],
+        "faq": [
+          {
+            "q": "How do I turn it off safely?",
+            "a": "Back up your save. In the game, open Options → Scripts → Bonds of Loyalty and select Clean this save of the mod. Close the menu, wait for confirmation, save in a separate slot and quit. Then turn it off in Your setup or uninstall it. Cleaning dismisses your companions and drops their favors."
+          },
+          {
+            "q": "Do I need a Nexus account?",
+            "a": "No. PlayBound downloads the original 4.0 archive by redeWWeder and checks its SHA-256 before installation."
+          },
+          {
+            "q": "Can I use an existing character?",
+            "a": "Yes. Start with a separate save and avoid installing a second copy over an older version. Check the author’s update instructions if you already use the mod."
+          }
+        ]
+      }
+    }
+  ]
 }
