@@ -1,4 +1,972 @@
 {
-  "id": null,
-  "operations": []
+  "id": "single-use-tags-2-20261227",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "supertuxkart",
+      "expected": {
+        "tags": [
+          "Kart Racing",
+          "Split-Screen",
+          "Family Friendly",
+          "Party"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Split-Screen",
+          "Family Friendly",
+          "Party"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "tinywind",
+      "expected": {
+        "tags": [
+          "Sailing",
+          "Pixel Art",
+          "Browser",
+          "Roguelite",
+          "Early Access"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Pixel Art",
+          "Browser",
+          "Roguelite",
+          "Early Access"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "trigger-rally",
+      "expected": {
+        "tags": [
+          "Racing",
+          "Rally",
+          "Driving",
+          "Off-Road",
+          "Arcade",
+          "Open Source",
+          "Physics",
+          "Retro",
+          "Time Attack"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Racing",
+          "Rally",
+          "Arcade",
+          "Open Source",
+          "Physics",
+          "Retro"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "unreal-tournament",
+      "expected": {
+        "tags": [
+          "Arena Shooter",
+          "Classic",
+          "Bots",
+          "Unreal Engine"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Arena Shooter",
+          "Classic",
+          "Bots"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "unvanquished",
+      "expected": {
+        "tags": [
+          "Asymmetric",
+          "Team-Based",
+          "Base Building",
+          "Sci-Fi"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Team-Based",
+          "Base Building",
+          "Sci-Fi"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "vector-pinball",
+      "expected": {
+        "tags": [
+          "Pinball",
+          "Open Source",
+          "Vector Graphics",
+          "Mobile",
+          "No Ads",
+          "Physics"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Pinball",
+          "Open Source",
+          "Mobile",
+          "Physics"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "villagers-and-heroes",
+      "expected": {
+        "tags": [
+          "Fantasy",
+          "Cross-Platform",
+          "Casual MMO"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Fantasy",
+          "Cross-Platform"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "visual-pinball-x",
+      "expected": {
+        "tags": [
+          "Pinball",
+          "Physics",
+          "Table Editor",
+          "Open Source",
+          "VR",
+          "Cabinet",
+          "Community Tables"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Pinball",
+          "Physics",
+          "Open Source",
+          "VR"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "warframe",
+      "expected": {
+        "tags": [
+          "Free to Play",
+          "Co-op",
+          "Looter Shooter",
+          "Sci-Fi"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Free to Play",
+          "Co-op",
+          "Sci-Fi"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "warframe-mobile",
+      "expected": {
+        "tags": [
+          "Sci-Fi",
+          "Third-Person Shooter",
+          "Cross-Platform",
+          "Open World"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Sci-Fi",
+          "Cross-Platform",
+          "Open World"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "warzone-2100",
+      "expected": {
+        "tags": [
+          "Unit Design",
+          "Campaign",
+          "Post-Apocalyptic",
+          "Classic"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Campaign",
+          "Post-Apocalyptic",
+          "Classic"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "where-winds-meet",
+      "expected": {
+        "tags": [
+          "Open World",
+          "Martial Arts",
+          "Fantasy"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Open World",
+          "Fantasy"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wild-rift",
+      "expected": {
+        "tags": [
+          "Team Based",
+          "Competitive"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Team-Based",
+          "Competitive"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wing-commander-35th-anniversary-edition",
+      "expected": {
+        "tags": [
+          "Space Sim",
+          "Space Combat",
+          "Retro",
+          "Classic",
+          "Story Rich",
+          "Branching Campaign",
+          "Sci-Fi"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Space Sim",
+          "Space Combat",
+          "Retro",
+          "Classic",
+          "Story Rich",
+          "Sci-Fi"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wings-of-dawn",
+      "expected": {
+        "tags": [
+          "Anime",
+          "Visual Novel",
+          "Total Conversion",
+          "Story Rich"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Anime",
+          "Total Conversion",
+          "Story Rich"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wolfenstein-enemy-territory",
+      "expected": {
+        "tags": [
+          "Class-Based",
+          "Objective",
+          "Classic",
+          "World War II",
+          "Open Source"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Class-Based",
+          "Classic",
+          "World War II",
+          "Open Source"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "world-of-sea-battle",
+      "expected": {
+        "tags": [
+          "Naval Combat",
+          "Pirates",
+          "PvP"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Pirates",
+          "PvP"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wreckage",
+      "expected": {
+        "tags": [
+          "Sci-Fi",
+          "War",
+          "Story Rich",
+          "Total Conversion",
+          "Cinematic"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Sci-Fi",
+          "Story Rich",
+          "Total Conversion"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "xonotic",
+      "expected": {
+        "tags": [
+          "Arena Shooter",
+          "Competitive",
+          "Movement",
+          "Duels"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Arena Shooter",
+          "Competitive"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ysoccer",
+      "expected": {
+        "tags": [
+          "Sports",
+          "Soccer",
+          "Retro",
+          "Pixel Art",
+          "Top-Down",
+          "2D",
+          "Open Source",
+          "Controller Support",
+          "Local Multiplayer"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Sports",
+          "Soccer",
+          "Retro",
+          "Pixel Art",
+          "2D",
+          "Open Source",
+          "Controller Support",
+          "Local Multiplayer"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "zero-k",
+      "expected": {
+        "tags": [
+          "Physics",
+          "Terraforming",
+          "Co-op",
+          "Competitive"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Physics",
+          "Co-op",
+          "Competitive"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "alien-swarm/lambda-wars",
+      "expected": {
+        "tags": [
+          "RTS",
+          "Half-Life",
+          "Free"
+        ]
+      },
+      "set": {
+        "tags": [
+          "RTS",
+          "Free"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "among-us/town-of-us-mira",
+      "expected": {
+        "tags": [
+          "amongus",
+          "amongusmod",
+          "miraapi",
+          "mods",
+          "toumira",
+          "townofus",
+          "townofusmira",
+          "townofusr"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Mods"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "caesar-3/julius",
+      "expected": {
+        "tags": [
+          "citybuilder",
+          "clone",
+          "game"
+        ]
+      },
+      "set": {
+        "tags": [
+          "City Builder",
+          "game"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "chris-sawyers-locomotion/openloco",
+      "expected": {
+        "tags": [
+          "Community",
+          "OpenLoco"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Community"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "counter-strike-2/official",
+      "expected": {
+        "tags": [
+          "FPS",
+          "Tactical",
+          "Esports",
+          "Source 2"
+        ]
+      },
+      "set": {
+        "tags": [
+          "FPS",
+          "Tactical",
+          "Esports"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "descent/dxx-rebirth",
+      "expected": {
+        "tags": [
+          "Source Port",
+          "Open Source",
+          "Six Degrees of Freedom"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Open Source",
+          "Six Degrees of Freedom"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "diablo-hellfire/belzebub",
+      "expected": {
+        "tags": [
+          "Overhaul",
+          "Hack and Slash",
+          "Loot",
+          "Classic"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Overhaul",
+          "Loot",
+          "Classic"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "diablo-hellfire/devilutionx",
+      "expected": {
+        "tags": [
+          "debian",
+          "devilution",
+          "diablo",
+          "game",
+          "hacktober",
+          "hacktoberfest",
+          "homebrew"
+        ]
+      },
+      "set": {
+        "tags": [
+          "game",
+          "hacktoberfest",
+          "Homebrew"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "disciples-2-gold/gallean",
+      "expected": {
+        "tags": [
+          "Community",
+          "Gallean"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Community"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "dota-2/dota-2-steam",
+      "expected": {
+        "tags": [
+          "MOBA",
+          "Esports",
+          "Strategy",
+          "Vulkan"
+        ]
+      },
+      "set": {
+        "tags": [
+          "MOBA",
+          "Esports",
+          "Strategy"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "dota-2/dota-2-workshop",
+      "expected": {
+        "tags": [
+          "Workshop",
+          "Custom Games",
+          "Auto Chess",
+          "Arcade"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Workshop",
+          "Arcade"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "dragons-dogma-online/dogma-rising",
+      "expected": {
+        "tags": [
+          "Private Server",
+          "MMORPG",
+          "Fan Revival",
+          "Dragon's Dogma",
+          "Single-Player Feel"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Private Server",
+          "MMORPG",
+          "Fan Revival",
+          "Dragon's Dogma"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "dragons-dogma-online/legacyddon",
+      "expected": {
+        "tags": [
+          "Private Server",
+          "MMORPG",
+          "Fan Revival",
+          "Dragon's Dogma",
+          "Modernized"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Private Server",
+          "MMORPG",
+          "Fan Revival",
+          "Dragon's Dogma"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "dune-2000/opend2k",
+      "expected": {
+        "tags": [
+          "dune",
+          "dune-2000",
+          "remake",
+          "westwood",
+          "Base Building",
+          "Open Source"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Dune",
+          "Remake",
+          "Base Building",
+          "Open Source"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "dungeon-keeper-gold/keeperfx",
+      "expected": {
+        "tags": [
+          "Strategy",
+          "Management",
+          "Remaster",
+          "KeeperFX"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Strategy",
+          "Management",
+          "Remaster"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "everquest/official",
+      "expected": {
+        "tags": [
+          "Official",
+          "MMORPG",
+          "F2P",
+          "EQ"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Official",
+          "MMORPG",
+          "EQ"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "fallout-4/fallout-london",
+      "expected": {
+        "tags": [
+          "Total Conversion",
+          "Post-Apocalyptic",
+          "Open World",
+          "British"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Total Conversion",
+          "Post-Apocalyptic",
+          "Open World"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/dsda-doom",
+      "expected": {
+        "tags": [
+          "DSDA",
+          "Speedrunning",
+          "Vanilla"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Vanilla"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/pirate-doom",
+      "expected": {
+        "tags": [
+          "GZDoom",
+          "Freedoom",
+          "Humour"
+        ]
+      },
+      "set": {
+        "tags": [
+          "GZDoom",
+          "Freedoom"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/zandronum",
+      "expected": {
+        "tags": [
+          "Co-op",
+          "PvP",
+          "Retro FPS",
+          "Zandronum",
+          "Boomer Shooter",
+          "Controller Support"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Co-op",
+          "PvP",
+          "Retro FPS",
+          "Boomer Shooter",
+          "Controller Support"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "gamebuddies-io/browser",
+      "expected": {
+        "tags": [
+          "Browser",
+          "Party",
+          "Casual",
+          "Trivia"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Browser",
+          "Party",
+          "Casual"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "genshin-impact/genshin-pc-hoyoplay",
+      "expected": {
+        "tags": [
+          "Open World",
+          "Action RPG",
+          "Anime",
+          "Co-op"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Open World",
+          "Anime",
+          "Co-op"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "heroes-of-might-and-magic-3-complete/hota",
+      "expected": {
+        "tags": [
+          "Strategy",
+          "Turn-Based",
+          "Fantasy",
+          "Expansion"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Strategy",
+          "Turn-Based",
+          "Fantasy"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "heroes-of-might-and-magic-3-complete/vcmi",
+      "expected": {
+        "tags": [
+          "Open Source",
+          "Engine Rewrite",
+          "Turn-Based Strategy"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Open Source"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "holocure/playbound",
+      "expected": {
+        "tags": [
+          "Co-op",
+          "Sandbox",
+          "Custom Characters",
+          "Verified Mods",
+          "PlayBound Edition"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Co-op",
+          "Sandbox"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "kenshi/kenshicoop",
+      "expected": {
+        "tags": [
+          "Co-op",
+          "Mod",
+          "Multiplayer Mod",
+          "Open Source",
+          "RE_Kenshi",
+          "Experimental"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Co-op",
+          "Mod",
+          "Open Source"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "luanti/asuna",
+      "expected": {
+        "tags": [
+          "Luanti",
+          "Asuna",
+          "RPG",
+          "Adventure"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Luanti",
+          "RPG"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "luanti/exile",
+      "expected": {
+        "tags": [
+          "Luanti",
+          "Exile",
+          "Wilderness Survival"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Luanti"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "luanti/mineclonia",
+      "expected": {
+        "tags": [
+          "Luanti",
+          "Mineclonia",
+          "Survival",
+          "Sandbox"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Luanti",
+          "Survival",
+          "Sandbox"
+        ]
+      }
+    }
+  ]
 }
