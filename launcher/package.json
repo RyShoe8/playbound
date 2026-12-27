@@ -1,6 +1,6 @@
 {
   "name": "playbound-launcher",
-  "version": "0.3.310",
+  "version": "0.3.311",
   "description": "PlayBound",
   "main": "bootstrap.js",
   "scripts": {
