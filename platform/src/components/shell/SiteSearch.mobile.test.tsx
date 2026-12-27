@@ -27,6 +27,7 @@ it.skipIf(!existsSync(chrome))("frames only mobile global search in gold, leavin
         const other = document.querySelector('#other');
         const rows = [320,375,430,1024].map(width => {
           const frame = document.createElement("iframe");
+          frame.style.border = "0";
           frame.width = width; frame.height = 180; document.body.append(frame);
           const doc = frame.contentDocument;
           doc.open();
