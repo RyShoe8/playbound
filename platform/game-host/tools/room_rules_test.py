@@ -10,8 +10,13 @@ class Rules(unittest.TestCase):
     def test_contract(self):
         spec=json.loads((Path(__file__).parents[1]/"roomRules.json").read_text())
         for slug, fields in room["RULES"].items():
-            self.assertEqual(fields,{field["key"]:[o["value"] for o in field["options"] if o["value"]!="inherit"] for field in spec[slug]})
+            self.assertEqual({key:getattr(choices,"pattern",choices) for key,choices in fields.items()},
+                {field["key"]:field.get("pattern") or [o["value"] for o in field["options"] if o["value"]!="inherit"] for field in spec[slug]})
             for key,choices in fields.items():
+                if hasattr(choices,"pattern"):
+                    room["validate_rules"](slug,{key:"AAAJABJAC"})
+                    for bad in ("", 'A"/><x', "A\n", True):self.assertRaises(ValueError,room["validate_rules"],slug,{key:bad})
+                    continue
                 for choice in choices:room["validate_rules"](slug,{key:choice})
                 self.assertRaises(ValueError,room["validate_rules"],slug,{key:True})
                 self.assertRaises(ValueError,room["validate_rules"],slug,{key:"bad"})

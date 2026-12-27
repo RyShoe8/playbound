@@ -8,7 +8,7 @@ import { MongoMemoryServer } from "mongodb-memory-server";
 
 type Room = { roomId: string; host: string; port: number; communityServerId: string; gameSlug: string; unresponsiveSince?: number | null };
 const host = vi.hoisted(() => ({
-  rooms: new Map<string, unknown>(), calls: [] as string[], players: 0 as number | null, automatic: true, backupError: "", launchFails: false, spawns: 0, status: "",
+  rooms: new Map<string, unknown>(), calls: [] as string[], players: 0 as number | null, automatic: true, backupError: "", launchFails: false, spawns: 0, status: "", recipe: "", wipeError: "",
 }));
 const mail = vi.hoisted(() => vi.fn(async () => undefined));
 const rooms = host.rooms as Map<string, Room>;
@@ -25,12 +25,20 @@ vi.mock("@/lib/gameHost/client", () => ({
   stopManagedHostRoom: vi.fn(async (id: string) => { host.calls.push("stop"); host.rooms.delete(id); return { ok: true }; }),
   listManagedHostRooms: vi.fn(async () => ({ ok: true, rooms: [...host.rooms.values()], jobs: {} })),
   sendRoomCommand: vi.fn(async (_room: string, command: string) => { if (command !== "status") host.calls.push(command); return { ok: true, response: command === "status" ? host.status : "" }; }),
+  filesOnHost: vi.fn(async (_id: string, body: { action: string; blueprints?: boolean }) => {
+    host.calls.push(`${body.action}:${Boolean(body.blueprints)}`);
+    return host.wipeError ? { ok: false, error: host.wipeError } : { ok: true, data: {} };
+  }),
   worldBackupOnHost: vi.fn(async (_id: string, body: { action: string; kind?: string }) => {
     if (body.action === "list") return { ok: true, backups: [], automatic: host.automatic };
     host.calls.push(`backup:${body.kind || "manual"}`);
     return host.backupError ? { ok: false, error: host.backupError } : { ok: true, backup: {} };
   }),
 }));
+vi.mock("@/lib/communityHosting/profileRecipe", async (original) => {
+  const real = await original<typeof import("@/lib/communityHosting/profileRecipe")>();
+  return { ...real, profileRecipeSlug: (p: Parameters<typeof real.profileRecipeSlug>[0]) => host.recipe || real.profileRecipeSlug(p) };
+});
 vi.mock("@/lib/communityHosting/playerQuery", () => ({
   managedQueryKind: () => "agent-local",
   queryManagedOccupancy: async () => host.players === null ? null : { players: host.players, maxPlayers: 8 },
@@ -48,7 +56,7 @@ import { getInsights, saveInsights } from "./playerHistory";
 import { ServerPlayerHour, ServerVisitor } from "@/lib/models/ServerPlayers";
 import { reconcileDedicatedServers } from "./reconcile";
 import { getMaintenance, saveMaintenance } from "./maintenance";
-import { getSchedule, runScheduledWork, saveSchedule } from "./schedule";
+import { getSchedule, requestWipe, runScheduledWork, saveSchedule } from "./schedule";
 import { getTier, saveTier } from "./tier";
 
 let mongo: MongoMemoryServer;
@@ -82,7 +90,7 @@ beforeEach(async () => {
   id = String(made.server._id);
   // An older saved server, whose world can be copied while it runs.
   await CommunityServer.collection.updateOne({ _id: new Types.ObjectId(id) }, { $unset: { privateRuntime: "" } });
-  Object.assign(host, { status: "", players: 0, automatic: true, backupError: "", launchFails: false });
+  Object.assign(host, { status: "", recipe: "", wipeError: "", players: 0, automatic: true, backupError: "", launchFails: false });
   rooms.clear();
   await startServer(owner, id);
   await reconcileDedicatedServers(new Date());
@@ -261,6 +269,47 @@ describe("down alerts and frozen servers", () => {
     freeze();
     await reconcileDedicatedServers(minutes(now, 15));
     expect(host.calls.filter((c) => c === "stop")).toHaveLength(1);
+  });
+});
+
+describe("wipes", () => {
+  const wipe = { action: "wipe", blueprints: true, nextMap: true };
+  const run = async () => { const r = await requestWipe(owner, id, wipe); if ("error" in r) throw new Error(r.error); await r.finish(); };
+  const steps = () => host.calls.filter((c) => c !== "status");
+  beforeEach(() => { host.recipe = "rust"; });
+  it("backs up, wipes and starts again on the next map", async () => {
+    await run();
+    expect(steps()).toEqual(["stop", "backup:automatic", "rust-wipe:true", "start"]);
+    const server = await load();
+    expect(server.settings.mapChoice).toBe("20262");
+    expect(server.wipe).toMatchObject({ startedAt: null, result: "New world ready." });
+  });
+  it("keeps the old world when it could not be backed up, and tells the owner", async () => {
+    host.backupError = "disk full";
+    await run();
+    expect(steps()).toEqual(["stop", "backup:automatic", "start"]);
+    expect((await load()).settings?.mapChoice).toBeUndefined();
+    expect(await Notification.countDocuments({ userId: owner })).toBe(1);
+  });
+  it("starts the server again when the wipe itself fails", async () => {
+    host.wipeError = "no";
+    await run();
+    expect(steps().at(-1)).toBe("start");
+    expect((await load()).wipe).toMatchObject({ startedAt: null, result: "Failed: no" });
+  });
+  it("runs from the schedule, keeping blueprints", async () => {
+    expect(await save(task({ action: "wipe" }))).toEqual({ ok: true });
+    await runScheduledWork(four());
+    expect(steps()).toEqual(["stop", "backup:automatic", "rust-wipe:false", "start"]);
+  });
+  it("is only for Rust, and only for people who may replace the world", async () => {
+    await grantAccess(id, owner, "Admin", "moderator");
+    await setRights(id, owner, admin, ["server:configure", "server:restart"]);
+    expect(await requestWipe(admin, id, wipe)).toMatchObject({ status: 403 });
+    expect(await saveSchedule(admin, id, { timeZone: "UTC", tasks: [task({ action: "wipe" })] })).toMatchObject({ status: 403 });
+    host.recipe = "";
+    expect(await requestWipe(owner, id, wipe)).toMatchObject({ status: 400 });
+    expect(await save(task({ action: "wipe" }))).toMatchObject({ status: 400 });
   });
 });
 

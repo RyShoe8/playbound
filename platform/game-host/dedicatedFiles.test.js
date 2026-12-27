@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { manageDedicatedFiles, MAX_FILE_BYTES, MAX_TRANSFER_BYTES, FILE_CHUNK_BYTES } from "./dedicatedFiles.js";
+import { manageDedicatedFiles, wipeRust, MAX_FILE_BYTES, MAX_TRANSFER_BYTES, FILE_CHUNK_BYTES } from "./dedicatedFiles.js";
 const id = "0123456789abcdef01234567";
 function fixture(t) {
   t.mock.method(fs, "statfsSync", () => ({ bavail: 10_000_000, bsize: 4096, blocks: 20_000_000 }));
@@ -155,4 +155,19 @@ test("upload lifetime, pending count, quota and transfer bounds stay bounded", t
   t.mock.method(fs, "statfsSync", () => ({ bavail: 1, bsize: 4096, blocks: 1_000_000 }));
   assert.throws(() => run({ ...input, action: "upload-chunk", uploadId: session.uploadId, offset: 0, contentBase64: "e30=" }), /disk space/);
   assert.equal(fs.existsSync(path.join(root, "new.dat")), false);
+});
+
+test("a Rust wipe removes the world and keeps who players are", t => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "pb-rust-"));
+  t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+  const keep = ["player.identities.5.db", "player.tokens.db", "companion.id", "server.cfg"];
+  const blueprints = ["player.blueprints.5.db", "player.blueprints.5.db-wal"];
+  const world = ["proceduralmap.1000.101.273.map", "proceduralmap.1000.101.273.sav", "proceduralmap.1000.101.273.sav.1", "sv.files.273.db", "sv.files.273.db-wal", "player.states.273.db", "player.deaths.5.db", "relationship.273.db", "clans.db"];
+  for (const name of [...keep, ...blueprints, ...world]) fs.writeFileSync(path.join(folder, name), "x");
+  fs.mkdirSync(path.join(folder, "cfg"));
+  fs.mkdirSync(path.join(folder, "folder.map"));
+  assert.deepEqual(wipeRust(folder), { wiped: world.length });
+  assert.deepEqual(fs.readdirSync(folder).sort(), [...keep, ...blueprints, "cfg", "folder.map"].sort());
+  assert.deepEqual(wipeRust(folder, true), { wiped: 2 });
+  assert.deepEqual(fs.readdirSync(folder).sort(), [...keep, "cfg", "folder.map"].sort());
 });

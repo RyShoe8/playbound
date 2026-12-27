@@ -17,7 +17,7 @@ import { createBackup } from "./backups";
 import { announce, canAnnounce } from "./control";
 import { alertOwner } from "./ownerAlerts";
 import { restartServer } from "./servers";
-import { backUpWorldNow, backupRequiresStop, hasWorldBackups } from "./worldBackups";
+import { backUpWorldNow, backupRequiresStop, hasWorldBackups, wipeWorldNow } from "./worldBackups";
 import { dueOccurrence, legacyTask, nextRun, parseSchedule, sameRun, type ScheduleAction, type ScheduleTask } from "./schedulePolicy";
 
 /** The timer visits every 15 minutes, so a warning given on one visit is acted on at the next. */
@@ -26,10 +26,10 @@ const DAY_MS = 24 * 3600_000;
 const RETRY_MS = 3600_000;
 
 const ACTION_PERMISSION: Record<ScheduleAction, Permission> = {
-  restart: "server:restart", "world-backup": "server:create_backup", "configuration-backup": "server:create_backup", message: "server:console",
+  restart: "server:restart", "world-backup": "server:create_backup", "configuration-backup": "server:create_backup", message: "server:console", wipe: "server:restore_backup",
 };
 const ACTION_NAME: Record<ScheduleAction, string> = {
-  restart: "Restart", "world-backup": "World backup", "configuration-backup": "Setup backup", message: "Chat message",
+  restart: "Restart", "world-backup": "World backup", "configuration-backup": "Setup backup", message: "Chat message", wipe: "New world",
 };
 
 type StoredTask = Omit<ScheduleTask, "id"> & {
@@ -53,7 +53,7 @@ async function runtimeOf(server: ServerRow) {
 export async function getSchedule(userId: string, serverId: string) {
   const auth = await authorizeServer(userId, serverId, "server:view");
   if ("error" in auth) return auth;
-  const { server, role } = auth;
+  const { server, role, permissions } = auth;
   const { recipe, queryKind } = await runtimeOf(server);
   const worlds = hasWorldBackups(recipe);
   const now = new Date();
@@ -64,7 +64,7 @@ export async function getSchedule(userId: string, serverId: string) {
     tasks: legacy ? [{ ...legacy, nextRun: nextRun(legacy, "UTC", now), lastRunAt: null, result: null }] : stored.map((t) => ({
       ...plain(t), nextRun: nextRun(t, server.schedule.timeZone, now), lastRunAt: t.lastRunAt?.toISOString() || null, result: t.result || null,
     })),
-    actions: (Object.keys(ACTION_PERMISSION) as ScheduleAction[]).filter((a) => a === "world-backup" ? worlds : a === "message" ? canAnnounce(server) : true),
+    actions: (Object.keys(ACTION_PERMISSION) as ScheduleAction[]).filter((a) => a === "wipe" ? recipe === "rust" : a === "world-backup" ? worlds : a === "message" ? canAnnounce(server) : true),
     canWarn: canAnnounce(server),
     countsPlayers: Boolean(queryKind),
     worldBackups: worlds ? {
@@ -72,6 +72,10 @@ export async function getSchedule(userId: string, serverId: string) {
       restarts: backupRequiresStop(recipe, server.privateRuntime),
       lastAt: server.worldBackups?.lastAutomaticAt?.toISOString() || null,
       result: server.worldBackups?.lastResult || null,
+    } : null,
+    wipe: recipe === "rust" ? {
+      canWipe: permissions.includes("server:restore_backup"), running: Boolean(server.wipe?.startedAt),
+      lastAt: server.wipe?.lastAt?.toISOString() || null, result: server.wipe?.result || null,
     } : null,
     alerts: { enabled: server.alerts?.enabled !== false, email: server.alerts?.email !== false, canEdit: role === "owner" },
     status: 200 as const,
@@ -113,6 +117,7 @@ export async function saveSchedule(userId: string, serverId: string, input: unkn
       if (!old || JSON.stringify(plain(old)) !== JSON.stringify({ id, ...task })) {
         if (!permissions.includes(ACTION_PERMISSION[task.action])) return { error: "You don't have permission to schedule that.", status: 403 };
         if (task.action === "world-backup" && !hasWorldBackups(recipe)) return { error: "This game has no world to back up.", status: 400 };
+        if (task.action === "wipe" && recipe !== "rust") return { error: "Only Rust servers can be wiped.", status: 400 };
         if ((task.action === "message" || task.whenBusy === "warn") && !canAnnounce(server)) return { error: "PlayBound can't send chat messages in this game.", status: 400 };
       }
       tasks.push({
@@ -130,6 +135,22 @@ export async function saveSchedule(userId: string, serverId: string, input: unkn
   await CommunityServer.updateOne({ _id: server._id, ownerType: "user" }, { $set: set }, { runValidators: true });
   if (log.length) await recordActivity(server._id, { id: userId }, "maintenance_changed", log.join("; "));
   return { ok: true };
+}
+
+/** Start a wipe the owner asked for. `finish` does the slow part after the answer is sent. */
+export async function requestWipe(userId: string, serverId: string, input: unknown): Promise<{ ok: true; finish: () => Promise<void> } | Fail> {
+  const auth = await authorizeServer(userId, serverId, "server:restore_backup");
+  if ("error" in auth) return auth;
+  const { server } = auth;
+  const body = (input && typeof input === "object" ? input : {}) as { action?: unknown; blueprints?: unknown; nextMap?: unknown };
+  if (body.action !== "wipe" || typeof body.blueprints !== "boolean" || typeof body.nextMap !== "boolean") return { error: "Choose what to wipe.", status: 400 };
+  if ((await runtimeOf(server)).recipe !== "rust") return { error: "Only Rust servers can be wiped.", status: 400 };
+  const options = { blueprints: body.blueprints, nextMap: body.nextMap };
+  return { ok: true, finish: async () => {
+    const wiped = await wipeWorldNow(serverId, options).catch(() => ({ ok: false as const, reason: "The wipe did not finish." }));
+    if (wiped.ok) await recordActivity(server._id, { id: userId }, "world_wiped", options.blueprints ? "Blueprints too" : "Blueprints kept");
+    else await alertOwner(server, { key: `wipe-failed:${Date.now()}`, title: `${server.name}: the wipe failed`, body: `The new world was not made. ${wiped.reason}` });
+  } };
 }
 
 /** Who is on right now: 0 means confirmed empty, null means nobody can say. */
@@ -150,7 +171,7 @@ async function runTask(serverId: string, taskId: string, now: Date) {
   const note = (fields: Record<string, unknown>) => CommunityServer.updateOne(mine, { $set: Object.fromEntries(Object.entries(fields).map(([k, v]) => [`schedule.tasks.$.${k}`, v])) });
   const { recipe, queryKind } = await runtimeOf(server);
   const wanted = server.desiredState === "running";
-  const interrupts = wanted && (task.action === "restart" || (task.action === "world-backup" && backupRequiresStop(recipe, server.privateRuntime)));
+  const interrupts = wanted && (task.action === "restart" || task.action === "wipe" || (task.action === "world-backup" && backupRequiresStop(recipe, server.privateRuntime)));
 
   if (!wanted && (task.action === "restart" || task.action === "message")) {
     await note({ lastKey: run.key, lastRunAt: now, result: "Skipped: the server was stopped." });
@@ -165,7 +186,7 @@ async function runTask(serverId: string, taskId: string, now: Date) {
         return;
       }
       if (task.warnedKey !== run.key) {
-        const sent = await announce(server, "This server restarts in about 15 minutes. Please get somewhere safe.").then(() => true, () => false);
+        const sent = await announce(server, task.action === "wipe" ? "This server gets a new map in about 15 minutes." : "This server restarts in about 15 minutes. Please get somewhere safe.").then(() => true, () => false);
         await note(sent ? { warnedKey: run.key, warnedAt: now, result: "Players were warned. Restarting soon." } : { result: "Waiting: the warning could not be sent." });
         return;
       }
@@ -189,6 +210,10 @@ async function runTask(serverId: string, taskId: string, now: Date) {
       if (!saved.ok) throw new Error(saved.reason);
       await CommunityServer.updateOne({ _id: server._id }, { $set: { "worldBackups.lastAutomaticAt": now, "worldBackups.failures": 0 } });
       result = "World saved.";
+    } else if (task.action === "wipe") {
+      const wiped = await wipeWorldNow(serverId, { blueprints: false, nextMap: true });
+      if (!wiped.ok) throw new Error(wiped.reason);
+      result = "New world ready.";
     } else {
       const saved = await createBackup(String(server.ownerId), serverId, "Before scheduled restart");
       if ("error" in saved) throw new Error(saved.error);
@@ -198,6 +223,7 @@ async function runTask(serverId: string, taskId: string, now: Date) {
     }
   } catch (error) {
     result = `Failed: ${error instanceof Error ? error.message : "unknown error"}`;
+    if (task.action === "wipe") await alertOwner(server, { key: `task-failed:${taskId}:${run.key}`, title: `${server.name}: the scheduled wipe failed`, body: `The new world was not made. ${result}` });
     if (task.action === "world-backup") await alertOwner(server, { key: `task-failed:${taskId}:${run.key}`, title: `${server.name}: world backup failed`, body: `The scheduled world backup did not finish. ${result}` });
   }
   await CommunityServer.updateOne({ _id: server._id, "schedule.tasks._id": task._id }, { $set: { "schedule.tasks.$.result": result.slice(0, 300) } });

@@ -87,7 +87,7 @@ interface SettingBase {
 export type ServerSettingDefinition =
   | (SettingBase & { type: "number"; default: number; min?: number; max?: number })
   | (SettingBase & { type: "boolean"; default: boolean })
-  | (SettingBase & { type: "string"; default: string; maxLength?: number })
+  | (SettingBase & { type: "string"; default: string; maxLength?: number; /** What a non-empty value must match in full. */ pattern?: string })
   | (SettingBase & {
       type: "enum";
       default: string | number;
@@ -1106,8 +1106,11 @@ const COUNTER_STRIKE_2: ServerSettingProfile = {
 };
 
 type RoomRule = {key:string; label:string; help?:string; options:{value:string|number;label:string}[]};
+type TextRule = {key:string; label:string; help?:string; pattern:string; maxLength:number};
 function roomSettings(slug:keyof typeof roomRules): ServerSettingDefinition[] {
-  return (roomRules[slug] as RoomRule[]).map(rule=>({
+  return (roomRules[slug] as (RoomRule|TextRule)[]).map(rule=>"pattern" in rule ? {
+    ...rule, type:"string",default:"",apply:"restart",backend:"config-file",
+  } : ({
     ...rule, type:"enum",default:rule.options[0].value,
     apply:"restart",backend:slug==="star-wars-jedi-knight-ii"||slug==="valheim"?"startup":"config-file",
   }));
@@ -1703,6 +1706,8 @@ export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfi
   "minecraft-bedrock":minecraftProfile(true),
   valheim:{slug:"valheim",settings:roomSettings("valheim")},
   "project-zomboid":{slug:"project-zomboid",settings:roomSettings("project-zomboid")},
+  ...Object.fromEntries((["rust","palworld","7-days-to-die","satisfactory","ark-survival-evolved","ark-survival-ascended","enshrouded"] as const)
+    .map(slug=>[slug,{slug,settings:roomSettings(slug)}])),
   "battlefield-1943-reborn": {
     slug: "battlefield-1943-reborn",
     settings: [
@@ -2047,6 +2052,8 @@ export function coerceSettingValues(
         rejected.push({key,reason:"Enter unique gamertags or Java name:UUID pairs, separated by commas."});
       } else if (setting.maxLength !== undefined && raw.length > setting.maxLength) {
         rejected.push({ key, reason: `longer than ${setting.maxLength} characters` });
+      } else if (setting.pattern && raw && !new RegExp(`^(?:${setting.pattern})$`).test(raw)) {
+        rejected.push({ key, reason: "has characters that don't belong in it" });
       } else {
         values[key] = raw;
       }

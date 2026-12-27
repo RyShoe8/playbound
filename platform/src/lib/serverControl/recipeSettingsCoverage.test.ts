@@ -19,6 +19,8 @@ vi.hoisted(()=>{
 import { getMultiplayerAdapter } from "@/lib/multiplayer/adapters";
 import { SERVER_SETTING_PROFILES, type ServerSettingDefinition } from "./settings";
 import {anivSettings} from "../../../game-host/anivControl.js";
+import {ruleProfiles} from "../../../game-host/roomRules.js";
+import {worldRooms} from "../../../game-host/worldRooms.js";
 import {managedConfig} from "../../../game-host/managedRooms.js";
 import * as recipesModule from "../../../game-host/recipes.js";
 
@@ -69,7 +71,7 @@ describe("declared server settings reach the server", () => {
           expect(anivSettings(accepted)).toMatchObject(accepted);
           continue;
         }
-        if(slug==="valheim" || slug==="project-zomboid"){
+        if(slug==="valheim" || (slug in worldRooms && slug in ruleProfiles)){
           const ctx={customerOwned:true,managed:true,identityProfile:slug+"-unix-v1",settings:accepted};
           const binary=(recipe as unknown as {binaries:string[]}).binaries[0];
           expect(managedConfig(slug,recipe.portStart,ctx,binary,[])).toMatchObject({rules:accepted});

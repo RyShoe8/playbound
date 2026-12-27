@@ -297,7 +297,8 @@ RECIPE_SETTING_TYPES["rimworld-together"] = {
   allowAllMods: "boolean", enforceModSettings: "boolean", storyteller: "string",
 };
 for(const [slug,fields] of Object.entries(ruleProfiles)){
-  for(const field of fields) RECIPE_SETTING_TYPES[slug][field.key]=typeof field.options[0].value;
+  RECIPE_SETTING_TYPES[slug]??={maxPlayers:"number"};
+  for(const field of fields) RECIPE_SETTING_TYPES[slug][field.key]=field.pattern?"string":typeof field.options[0].value;
 }
 RECIPE_SETTING_TYPES.unturned = { map: "string", pve: "boolean", perspective: "string", cheats: "boolean" };
 RECIPE_SETTING_TYPES["aneurism-iv"] = {maxPlayers:"number",map:"string"};

@@ -2,7 +2,7 @@
  * A server's schedule: up to twelve tasks, each at a time of day in the
  * owner's own time zone. Pure rules only; schedule.ts does the work.
  */
-export const SCHEDULE_ACTIONS = ["restart", "world-backup", "configuration-backup", "message"] as const;
+export const SCHEDULE_ACTIONS = ["restart", "world-backup", "configuration-backup", "message", "wipe"] as const;
 export type ScheduleAction = (typeof SCHEDULE_ACTIONS)[number];
 export const MAX_SCHEDULE_TASKS = 12;
 export const MAX_MESSAGE_LENGTH = 140;

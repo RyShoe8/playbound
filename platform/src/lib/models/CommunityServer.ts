@@ -78,7 +78,7 @@ const CommunityServerSchema = new Schema({
       timeZone: { type: String, required: true },
       tasks: [new Schema({
         enabled: { type: Boolean, default: true },
-        action: { type: String, enum: ["restart", "world-backup", "configuration-backup", "message"], required: true },
+        action: { type: String, enum: ["restart", "world-backup", "configuration-backup", "message", "wipe"], required: true },
         hour: { type: Number, min: 0, max: 23, required: true },
         minute: { type: Number, min: 0, max: 59, default: 0 },
         days: { type: [Number], required: true },
@@ -102,6 +102,13 @@ const CommunityServerSchema = new Schema({
     lastAttemptAt: { type: Date, default: null },
     lastResult: { type: String, default: null },
     failures: { type: Number, default: 0, min: 0 },
+  },
+  /** Rust only: the last time its world was replaced with a new one. */
+  wipe: {
+    /** Set while one runs, so two never overlap. */
+    startedAt: { type: Date, default: null },
+    lastAt: { type: Date, default: null },
+    result: { type: String, default: null },
   },
   /** Messages to the owner when the server needs them. */
   alerts: {

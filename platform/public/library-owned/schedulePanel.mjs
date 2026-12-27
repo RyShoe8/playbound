@@ -9,6 +9,7 @@ const ACTIONS={
   "world-backup":["Back up the world","Saves the world and player data."],
   "configuration-backup":["Back up the setup","Saves settings, maps, bans and roles. The server keeps running."],
   message:["Send a chat message","Everyone playing sees it."],
+  wipe:["Start a new world (wipe)","Backs up the world, then moves to the next map. Blueprints are kept."],
 };
 
 export function describeDays(days){
@@ -29,13 +30,14 @@ export function mountSchedule(root,request){
   root.replaceChildren(host);
   host.attachShadow({mode:"open"}).append(panel);
   let data=null,editing=null,busy=false,alive=true,notice="",failed=false;
+  const wipe={nextMap:true,blueprints:false};
   const css=panelTheme+`
     .panel{display:grid;gap:16px;max-width:760px}
     section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:clamp(14px,2vw,20px);display:grid;gap:12px}
     h2,h3,p{margin:0}h2{font-size:17px}h3{font-size:15px}p,small{color:var(--sub)}small{font-size:12px;display:block}
     .line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.between{justify-content:space-between}
     .task{border:1px solid var(--border);border-radius:10px;padding:12px;display:grid;gap:4px}
-    .task.off strong{color:var(--sub)}
+    .task.off strong{color:var(--sub)}section>button{justify-self:start}
     label.check{display:flex;gap:10px;align-items:flex-start;cursor:pointer}label.check input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--active)}
     label.field{display:grid;gap:5px;font-size:13px;color:var(--sub)}label.field select,label.field input{color:var(--ink)}
     .days{display:flex;flex-wrap:wrap;gap:6px}.days button{min-width:52px;min-height:40px}
@@ -86,7 +88,7 @@ export function mountSchedule(root,request){
   const saveTasks=(tasks,done,timeZone=zone())=>save({timeZone,tasks:tasks.map(toSave)},done);
 
   /** Whether running this task means the server goes offline for a moment. */
-  const interrupts=t=>t.action==="restart"||(t.action==="world-backup"&&data.worldBackups?.restarts);
+  const interrupts=t=>t.action==="restart"||t.action==="wipe"||(t.action==="world-backup"&&data.worldBackups?.restarts);
   function editor(){
     const t=editing.task,form=el("form");
     form.onsubmit=e=>{
@@ -168,6 +170,20 @@ export function mountSchedule(root,request){
           :"The server keeps running while its world is copied.",w.automatic,on=>save({worldBackups:{automatic:on}},on?"Daily world backups are on.":"Daily world backups are off.")));
       const last=w.lastAt?"Last backup: "+new Date(w.lastAt).toLocaleString():"No daily backup yet.";
       s.append(el("small",w.result&&w.result!=="World saved."?last+" "+w.result:last),el("small","Restore one from the Backups tab. A world backup in your schedule replaces this one."));
+      panel.append(s);
+    }
+    if(data.wipe){
+      const w=data.wipe,s=el("section");
+      s.append(el("h2","New world (wipe)"),el("p","Replaces the map and everything built on it. PlayBound backs up the old world first, and the server is off for a few minutes. Rust's own monthly update also starts a new world."));
+      if(w.running)s.append(el("p","Making the new world. This takes a few minutes."),button("Check again",()=>void load()));
+      else if(w.canWipe)s.append(check("Move to the next map",null,wipe.nextMap,on=>{wipe.nextMap=on}),check("Also clear learned blueprints",null,wipe.blueprints,on=>{wipe.blueprints=on}),button("Start a new world",async()=>{
+        if(busy||!window.confirm("Wipe this server now? Everyone is disconnected, and the current world is replaced."))return;
+        busy=true;notice="Starting…";failed=false;render();
+        try{await request("POST",{action:"wipe",...wipe});data.wipe={...w,running:true};notice="The wipe has started."}
+        catch(e){notice=e.message;failed=true}
+        busy=false;if(alive)render();
+      }));
+      if(w.result&&!w.running)s.append(el("small",(w.lastAt?"Last new world: "+new Date(w.lastAt).toLocaleString()+". ":"")+(w.result.startsWith("Failed")?w.result:""),w.result.startsWith("Failed")?"bad":""));
       panel.append(s);
     }
     const a=data.alerts,s=el("section");

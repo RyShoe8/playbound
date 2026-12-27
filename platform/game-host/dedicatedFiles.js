@@ -259,19 +259,33 @@ function manageRead(root, relative) {
   return { path: relative, bytes: bytes.length, contentBase64: bytes.toString("base64"), etag: digest(bytes), text };
 }
 
+const RUST_WORLD = /(?:\.map|\.sav(?:\.\d+)?|\.navmesh|_occlusion_.*\.dat|^(?:sv\.files|player\.states|player\.deaths|relationship|clans)\.(?:.*\.)?db(?:-wal|-shm)?)$/;
+const RUST_BLUEPRINTS = /^player\.blueprints\.(?:.*\.)?db(?:-wal|-shm)?$/;
+/**
+ * Rust writes a new world when it finds no save. Player identities, Rust+
+ * pairing and settings stay. The platform makes a world backup first.
+ */
+export function wipeRust(folder, blueprints = false) {
+  const names = fs.readdirSync(folder).filter(name => (RUST_WORLD.test(name) || (blueprints && RUST_BLUEPRINTS.test(name))) && fs.lstatSync(path.join(folder, name)).isFile());
+  for (const name of names) fs.unlinkSync(path.join(folder, name));
+  return { wiped: names.length };
+}
+
 /** Runs synchronously while the agent holds this server's start lock. */
 export function manageDedicatedFiles(id, game, input, home = process.env.HOME || "/var/lib/playbound-host") {
+  if (game === "rust" && input.action === "rust-wipe") return wipeRust(rootFor(id, game, home), input.blueprints === true);
   if (game === "rust") throw new Error("Rust supports whole-world backups only");
   return manageFiles(rootFor(id, game, home), input);
 }
 
 /** Invoked only by the fixed UID worker; no HTTP request chooses this root. */
 export function manageIsolatedDedicatedFiles(id, game, input) {
-  if (game === "rust") throw new Error("Rust supports whole-world backups only");
+  if (game === "rust" && input.action !== "rust-wipe") throw new Error("Rust supports whole-world backups only");
   if (!/^[a-f0-9]{24}$/.test(id || "") || !supportsCustomerIdentity(game)) throw new Error("Invalid isolated world identity");
   const base = "/var/lib/playbound-customer-runtime";
   if (fs.realpathSync(base) !== base) throw new Error("Invalid isolated world root");
   const data = checkedPath(base, [id,"data"]);
+  if (game === "rust") return wipeRust(checkedPath(data, ["server","playbound"]), input.blueprints === true);
   const root = game === "luanti" ? checkedPath(data,["world"]) : data;
   return manageFiles(root,input);
 }

@@ -67,8 +67,58 @@ RULES = {
     "PauseEmpty": ["true", "false"],
     "Open": ["true", "false"],
     "PlayerSafehouse": ["true", "false"]
+  },
+  "rust": {
+    "pve": ["false", "true"],
+    "decay": ["1", "0.5", "0.25", "0"],
+    "teamSize": ["8", "4", "3", "2", "0"],
+    "radiation": ["true", "false"],
+    "instantCraft": ["false", "true"],
+    "mapChoice": ["20262", "30263", "40264", "50265"]
+  },
+  "palworld": {
+    "ExpRate": ["0.5", "2", "3", "5"],
+    "PalCaptureRate": ["0.5", "1.5", "2"],
+    "PalSpawnNumRate": ["0.5", "1.5", "2"],
+    "CollectionDropRate": ["0.5", "2", "3"],
+    "EnemyDropItemRate": ["0.5", "2", "3"],
+    "WorkSpeedRate": ["0.5", "2", "3"],
+    "DayTimeSpeedRate": ["0.5", "2"],
+    "NightTimeSpeedRate": ["0.5", "2", "5"],
+    "PlayerStomachDecreaceRate": ["0.5", "0.1"],
+    "PalEggDefaultHatchingTime": ["24", "6", "1", "0"],
+    "DeathPenalty": ["None", "Item", "ItemAndEquipment", "All"],
+    "bEnableInvaderEnemy": ["False"],
+    "pvp": ["on"]
+  },
+  "7-days-to-die": {
+    "SandboxCode": re.compile("[A-Za-z0-9]{1,512}"),
+    "PlayerKillingMode": ["0", "1", "2"]
+  },
+  "satisfactory": {
+    "DSAutoPause": ["True", "False"],
+    "DSAutoSaveOnDisconnect": ["True", "False"],
+    "AutosaveInterval": ["300", "600", "900", "1800"],
+    "DisableSeasonalEvents": ["False", "True"]
+  },
+  "ark-survival-evolved": {
+    "difficulty": ["official"],
+    "HarvestAmountMultiplier": ["0.5", "2", "3", "5"],
+    "XPMultiplier": ["0.5", "2", "3", "5"],
+    "TamingSpeedMultiplier": ["2", "3", "5", "10"],
+    "breeding": ["1", "3", "10", "25"],
+    "ServerPVE": ["True"],
+    "ShowMapPlayerLocation": ["True", "False"],
+    "NightTimeSpeedScale": ["2", "4"]
+  },
+  "enshrouded": {
+    "gameSettingsPreset": ["Relaxed", "Hard", "Survival"]
   }
 }
+RULES["ark-survival-ascended"] = RULES["ark-survival-evolved"]
+
+RUST_CONVARS = {'pve':'server.pve', 'decay':'decay.scale', 'teamSize':'relationshipmanager.maxteamsize',
+                'radiation':'server.radiation', 'instantCraft':'craft.instant'}
 
 def validate_rules(game, rules):
     allowed = RULES.get(game, {})
@@ -76,6 +126,10 @@ def validate_rules(game, rules):
         raise ValueError('Unknown room rule')
     for key, value in rules.items():
         choices = allowed[key]
+        if isinstance(choices, re.Pattern):
+            if not isinstance(value, str) or not choices.fullmatch(value):
+                raise ValueError('Invalid room rule')
+            continue
         if type(value) is not type(choices[0]) or value not in choices:
             raise ValueError('Invalid room rule')
 
@@ -83,6 +137,44 @@ def valheim_args(rules):
     validate_rules('valheim', rules)
     return [item for key in ('combat','resources','raids') if key in rules
             for item in ('-modifier', key, rules[key])]
+
+def set_ini(text, section, values):
+    """Set keys in one section of an Unreal ini. Leaves every other line alone."""
+    ours = [f'{key}={value}' for key, value in values.items()]
+    names = {key.lower() for key in values}
+    lines, inside, found = [], False, False
+    for line in text.splitlines():
+        if line.strip().startswith('['):
+            inside = line.strip().lower() == f'[{section}]'.lower()
+            lines.append(line)
+            if inside and not found:
+                found = True
+                lines += ours
+        elif not inside or line.partition('=')[0].strip().lower() not in names:
+            lines.append(line)
+    return '\n'.join(lines if found else [*lines, f'[{section}]', *ours]) + '\n'
+
+def ark_settings(saved, platform, password, rules):
+    config = saved/'Config'/platform
+    config.mkdir(parents=True, exist_ok=True)
+    options = {k:v for k,v in rules.items() if k not in ('difficulty','breeding')}
+    if rules.get('difficulty') == 'official':
+        options.update(DifficultyOffset='1.0', OverrideOfficialDifficulty='5.0')
+    (config/'GameUserSettings.ini').write_text('[ServerSettings]\nServerPassword='+password+'\nRCONEnabled=False\n'
+        + ''.join(f'{k}={v}\n' for k,v in options.items()))
+    if 'breeding' in rules:
+        # Owners can keep their own lines in this file, so change only these two.
+        target = config/'Game.ini'
+        if target.is_symlink() or (target.exists() and (not target.is_file() or target.stat().st_size > 2097152)):
+            raise ValueError('Unsupported game settings file')
+        raw = target.read_bytes() if target.exists() else b''
+        encoding = 'utf-16' if raw[:2] in (b'\xff\xfe', b'\xfe\xff') else 'utf-8'
+        text = set_ini(raw.decode(encoding), '/script/shootergame.shootergamemode',
+                       dict(EggHatchSpeedMultiplier=rules['breeding'], BabyMatureSpeedMultiplier=rules['breeding']))
+        temp = config/('.game-'+os.urandom(12).hex())
+        with temp.open('xb') as out:
+            out.write(text.encode(encoding))
+        temp.replace(target)
 
 def zomboid_sandbox(directory, rules):
     validate_rules('project-zomboid', rules)
@@ -177,7 +269,7 @@ def mirror(source, dest, skip=()):
         if entry.name not in skip:
             (dest/entry.name).symlink_to(entry)
 
-def claim_factory(port, owner, name, password):
+def claim_factory(port, owner, name, password, rules=None):
     """Unprivileged, loopback-only client. Refuse even a local listener with the wrong UID."""
     import http.client
     import ssl
@@ -204,6 +296,8 @@ def claim_factory(port, owner, name, password):
                 headers['Authorization']='Bearer '+token
             conn.request('POST','/api/v1',json.dumps({'function':function,'data':data}),headers)
             response = conn.getresponse()
+            if response.status == 204:
+                return True
             if response.status != 200:
                 return None
             body = json.loads(response.read(65536) or b'{}').get('data',{})
@@ -216,8 +310,16 @@ def claim_factory(port, owner, name, password):
             initial = call('PasswordlessLogin',{'minimumPrivilegeLevel':'InitialAdmin'})
             if initial:
                 call('ClaimServer',{'serverName':name,'adminPassword':password},initial)
-            if call('PasswordLogin',{'minimumPrivilegeLevel':'Administrator','password':password}):
-                return True
+            token = call('PasswordLogin',{'minimumPrivilegeLevel':'Administrator','password':password})
+            if token:
+                if not rules:
+                    return True
+                try:
+                    applied = call('ApplyServerOptions',{'updatedServerOptions':{'FG.'+k:v for k,v in rules.items()}},token) is True
+                except (OSError,ValueError,AttributeError,http.client.HTTPException):
+                    applied = False
+                # The owner has the factory either way. The caller reports refused settings.
+                return True if applied else 'settings refused'
         except (OSError,ValueError,AttributeError,http.client.HTTPException):
             pass
         time.sleep(2)
@@ -236,6 +338,8 @@ def world_command(game, port, name, slots, root, work, home, env, password, rule
             if child.name not in skip:
                 (target/child.name).symlink_to(child)
 
+    rules = rules or {}
+    validate_rules(game, rules)
     if game == 'project-zomboid':
         vm = json.loads((root/'ProjectZomboid64.json').read_text())
         directory = home/'Server'
@@ -244,7 +348,6 @@ def world_command(game, port, name, slots, root, work, home, env, password, rule
         settings = dict(PublicName=name, MaxPlayers=slots, DefaultPort=port, UDPPort=port+1,
                         Public='false', UPnP='false', RCONPort=0, Password=password,
                         Mods='', WorkshopItems='')
-        rules = rules or {}
         zomboid_sandbox(directory,rules)
         settings.update({k:rules[k] for k in ('PVP','PauseEmpty','Open','PlayerSafehouse') if k in rules})
         lines = ini.read_text().splitlines() if ini.exists() else []
@@ -271,6 +374,13 @@ def world_command(game, port, name, slots, root, work, home, env, password, rule
                 raise ValueError('Duplicate property')
             prop = matches[0] if matches else ET.SubElement(doc,'property',name=key)
             prop.set('value',str(value))
+        for key,value in rules.items():
+            prop = doc.find(f"property[@name='{key}']")
+            # Older versions of the game don't have a sandbox code.
+            if prop is None:
+                print('PlayBound: this version of the game has no setting named '+key, flush=True)
+            else:
+                prop.set('value',value)
         tree.write(work/'serverconfig.xml', encoding='utf-8', xml_declaration=True)
         return root,[str(root/'7DaysToDieServer.x86_64'),'-batchmode','-nographics','-dedicated',
                      '-configfile='+str(work/'serverconfig.xml'),'-logfile',str(home/'server.log')],env
@@ -283,7 +393,9 @@ def world_command(game, port, name, slots, root, work, home, env, password, rule
                         '+server.ip','0.0.0.0','+server.port',str(port),'+server.queryport',str(port+1),
                         '+rcon.port','0','+app.port','1-','+server.identity','playbound',
                         '+server.hostname',name,'+server.maxplayers',str(slots),
-                        '+server.worldsize','1000','+server.seed','101','-logfile',str(home/'server.log')],env
+                        '+server.worldsize','1000','+server.seed',rules.get('mapChoice','101'),
+                        *(part for key,convar in RUST_CONVARS.items() if key in rules for part in ('+'+convar,rules[key])),
+                        '-logfile',str(home/'server.log')],env
 
     if game == 'satisfactory':
         return root,[str(root/'Engine/Binaries/Linux/FactoryServer-Linux-Shipping'),'FactoryGame',
@@ -302,7 +414,7 @@ def world_command(game, port, name, slots, root, work, home, env, password, rule
         group = dict(name='Friend',password=password,canKickBan=False,canAccessInventories=True,
                      canEditWorld=True,canEditBase=True,canExtendBase=True,reservedSlots=0)
         (runtime/'enshrouded_server.json').write_text(json.dumps(dict(name=name,queryPort=port,
-            slotCount=slots,saveDirectory='./savegame',logDirectory='./logs',userGroups=[group])))
+            slotCount=slots,saveDirectory='./savegame',logDirectory='./logs',userGroups=[group],**rules)))
         return runtime,['/usr/lib/wine/wine64',str(runtime/'enshrouded_server.exe')],env
 
     pal = game == 'palworld'
@@ -334,14 +446,16 @@ def world_command(game, port, name, slots, root, work, home, env, password, rule
             steam.symlink_to(root/'linux64/steamclient.so')
         cfg = saved/'Config/LinuxServer'
         cfg.mkdir(parents=True,exist_ok=True)
+        options = {k:v for k,v in rules.items() if k!='pvp'}
+        if 'pvp' in rules:
+            options.update(bIsPvP='True', bEnablePlayerToPlayerDamage='True')
+        extra = ''.join(f',{k}={v}' for k,v in options.items())
         (cfg/'PalWorldSettings.ini').write_text('[/Script/Pal.PalGameWorldSettings]\n'
             f'OptionSettings=(ServerName="{name}",ServerPlayerMaxNum={slots},ServerPassword="{password}",'
-            f'PublicPort={port},RESTAPIEnabled=False,RCONEnabled=False)\n')
+            f'PublicPort={port},RESTAPIEnabled=False,RCONEnabled=False{extra})\n')
         return runtime,[str(Path('/runtime')/folder/engine),'Pal','-useperfthreads',f'-port={port}',f'-queryport={port+2}'],env
     level = 'TheIsland_WP' if wine else 'TheIsland'
-    cfg = saved/'Config'/('WindowsServer' if wine else 'LinuxServer')
-    cfg.mkdir(parents=True,exist_ok=True)
-    (cfg/'GameUserSettings.ini').write_text('[ServerSettings]\nServerPassword='+password+'\nRCONEnabled=False\n')
+    ark_settings(saved, 'WindowsServer' if wine else 'LinuxServer', password, rules)
     url = f'{level}?listen?SessionName={name}?Port={port}?QueryPort={port+2}?MaxPlayers={slots}?RCONEnabled=False'
     return runtime/folder,(['/usr/lib/wine/wine64'] if wine else [])+[binary,url,'-server','-log','-NoBattlEye'],env
 
@@ -528,7 +642,8 @@ if __name__=='__main__':
     import sys
     if sys.argv[1:] == ['claim-factory']:
         details = json.load(sys.stdin)
-        raise SystemExit(0 if claim_factory(*details) else 1)
+        validate_rules('satisfactory', details[4] if len(details)>4 else {})
+        raise SystemExit({True:0, False:1, 'settings refused':3}[claim_factory(*details)])
     os.umask(0o077)
     game,port,config = json.loads(Path('/server/server.cfg').read_text())
     cwd,args,env=launch(game,port,config,Path('/game-data'),Path('/tmp'))

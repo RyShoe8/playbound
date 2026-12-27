@@ -317,6 +317,32 @@ goes back to the role). Only the keys in `GRANTABLE` count, so deleting the
 server, the subscription and access itself always stay with the owner, even if
 another key were stored. Everyone with access can still open the panel.
 
+## Survival game settings and Rust wipes
+
+`game-host/roomRules.json` declares the choices for Rust, Palworld, 7 Days to
+Die, Satisfactory, both ARK games and Enshrouded, next to Valheim and Project
+Zomboid. The website draws the form from it, the agent checks it, and
+`tools/customer-managed-rooms.py` keeps its own copy (`RULES`) that a test holds
+equal. "Normal" writes nothing where the config file is rebuilt on each start.
+"Keep saved setting" is used where the game itself remembers a value.
+
+- 7 Days to Die 3.0 moved difficulty, loot, blood moons and day length into one
+  `SandboxCode`. Older properties are ignored by the game, so the panel takes
+  the code instead. A game version without that property logs a line.
+- Satisfactory options go through its server API after PlayBound signs in. If
+  the game refuses them the server still runs and the log says so.
+- ARK breeding speed lives in `Game.ini`; only those two lines are changed.
+
+Rust servers can start a new world from the Maintenance tab or a schedule. The
+order is stop, world backup, delete the map and its databases, start. Without a
+good backup nothing is deleted. Blueprints, identities and Rust+ pairing stay
+unless the owner also clears blueprints. By default the server moves to the next
+map choice. Rust's monthly update starts a new world by itself, because its save
+version changes.
+
+The setting names were checked against public documentation. None of this has
+run on a live game server yet.
+
 ## Scope of the comparison
 
 The reference platforms' common management features informed these controls:

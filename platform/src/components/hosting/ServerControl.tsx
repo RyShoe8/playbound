@@ -81,6 +81,7 @@ const ACTION_LABELS: Record<string, string> = {
   player_kicked: "kicked a player",
   console_command: "ran a console command",
   access_granted: "gave someone a role",
+  world_wiped: "started a new world",
   access_rights: "changed someone's rights",
   access_revoked: "removed someone's role",
   access_left: "left the server",

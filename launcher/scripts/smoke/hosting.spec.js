@@ -76,6 +76,9 @@ for (const role of ['owner','moderator']) test(`native hosting workspace (${role
       await expect(schedule.getByRole('status')).toHaveText('Alerts saved.');
       await schedule.locator('section').first().scrollIntoViewIfNeeded();
       await page.screenshot(picture(testInfo.outputPath('hosting-maintenance.png')));
+      await page.evaluate(() => { window.confirm = () => true; });
+      await host.getByRole('button',{name:'Start a new world',exact:true}).click();
+      await expect(host.locator('[data-schedule-panel]')).toContainText('Making the new world');
       await tabs.getByRole('button',{name:'Insights',exact:true}).click();
       await expect(host.locator('[data-insights-panel]')).toContainText('<b>Rook</b>');
       await tabs.getByRole('button',{name:'Access',exact:true}).click();
@@ -106,7 +109,8 @@ for (const role of ['owner','moderator']) test(`native hosting workspace (${role
       expect(writes.find(w => w.path.endsWith('/settings')).body).toEqual({settings:{bots:4}});
       const saved = writes.filter(w => w.path.endsWith('/schedule')).map(w => w.body);
       expect(saved[0]).toEqual({timeZone:'UTC',tasks:[{id:'',enabled:true,action:'message',hour:20,minute:15,days:[1,2,3,4,5],whenBusy:'wait',message:'Event soon!'}]});
-      expect(saved.at(-1)).toEqual({alerts:{enabled:true,email:false}});
+      expect(saved.at(-2)).toEqual({alerts:{enabled:true,email:false}});
+      expect(saved.at(-1)).toEqual({action:'wipe',blueprints:false,nextMap:true});
       await tabs.getByRole('button',{name:'Overview',exact:true}).click();
       await page.screenshot(picture(testInfo.outputPath('hosting-overview.png')));
     } else {

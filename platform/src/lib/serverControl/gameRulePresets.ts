@@ -1,6 +1,10 @@
 import type {ServerSettingValues} from "./settings";
 
 type Preset={name:string;values:ServerSettingValues};
+const arkPresets:Preset[]=[
+  {name:"Small tribe",values:{HarvestAmountMultiplier:"3",XPMultiplier:"3",TamingSpeedMultiplier:"5",breeding:"10",ServerPVE:"True",ShowMapPlayerLocation:"True"}},
+  {name:"Official creatures",values:{difficulty:"official",HarvestAmountMultiplier:"2",XPMultiplier:"2",TamingSpeedMultiplier:"3",breeding:"3"}},
+];
 const presets:Record<string,Preset[]>={
   "fistful-of-frags":[
     {name:"Colt Navy shootout",values:{fof_sv_currentmode:1,loadout:"weapon_coltnavy",fof_sv_weapon_drop:3}},
@@ -24,6 +28,17 @@ const presets:Record<string,Preset[]>={
     {name:"Co-op settlement",values:{population:"low",dayLength:"long",PVP:"false",PauseEmpty:"true",PlayerSafehouse:"true"}},
     {name:"Dense hordes",values:{population:"high",dayLength:"normal",PauseEmpty:"true"}},
   ],
+  rust:[
+    {name:"Friends only",values:{pve:"true",decay:"0.25",radiation:"true"}},
+    {name:"Building without decay",values:{pve:"true",decay:"0",radiation:"false",instantCraft:"true"}},
+    {name:"Normal Rust",values:{pve:"false",decay:"1",radiation:"true",instantCraft:"false",teamSize:"8"}},
+  ],
+  palworld:[
+    {name:"Relaxed",values:{ExpRate:"2",PalCaptureRate:"1.5",CollectionDropRate:"2",PlayerStomachDecreaceRate:"0.5",PalEggDefaultHatchingTime:"1",DeathPenalty:"None",bEnableInvaderEnemy:"False"}},
+    {name:"Quick progress",values:{ExpRate:"3",PalCaptureRate:"1.5",CollectionDropRate:"3",WorkSpeedRate:"2",PalEggDefaultHatchingTime:"0",DeathPenalty:"Item"}},
+  ],
+  "ark-survival-evolved":arkPresets,
+  "ark-survival-ascended":arkPresets,
   "minecraft-java":[
     {name:"Peaceful building",values:{gamemode:"creative",difficulty:"peaceful",pvp:false,"spawn-monsters":false}},
     {name:"Survival co-op",values:{gamemode:"survival",difficulty:"normal",pvp:false,"spawn-monsters":true}},
