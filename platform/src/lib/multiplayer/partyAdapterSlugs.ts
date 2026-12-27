@@ -127,6 +127,10 @@ import { LOCAL_COUCH_GAMES, ONLINE_COUCH_GAMES } from "./couchGames";
 export const COUCH_PARTY_SLUGS: ReadonlySet<string> = new Set([...LOCAL_COUCH_GAMES, ...ONLINE_COUCH_GAMES]);
 
 export const guidedPartySlugs: ReadonlySet<string> = new Set([
+  // Mobile only: friends invite each other in the game.
+  "call-of-duty-mobile",
+  "wild-rift",
+  "mechwarrior-2-mercenaries",
   "dune-2000",
   "bfme-arena",
   "offroad-recomp",
