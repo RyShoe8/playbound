@@ -765,7 +765,7 @@ function openStoreUrl(url) {
 }
 
 function needsPcDisc(slug) {
-  return slug==="crimson-skies" || slug==="mechwarrior-3" || slug==="mechwarrior-2-mercenaries";
+  return slug==="crimson-skies" || slug==="mechwarrior-3" || slug==="mechwarrior-2-mercenaries" || slug==="freelancer";
 }
 function gameRequiresPurchase(detail) {
   return needsPcDisc(detail?.slug) || Boolean(detail?.commerce?.requiresPurchase);
