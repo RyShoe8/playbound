@@ -899,11 +899,17 @@ function moveShelf(container,tab,node,title) {
   const original=node.parentElement;
   const overview=container.querySelector('[data-panel="overview"]');
   const wrapper=shelf(overview,title,node);
+  const heading=wrapper.querySelector("h2");
+  const controls=heading.querySelector(".pb-row-nav");
+  const tabHeading=original.querySelector(".tab-panel-header");
   const swap=()=>{
     const dedicated=container.querySelector('.detail-tab.active')?.dataset.tab===tab;
     wrapper.hidden=dedicated;
     const target=dedicated?original:wrapper;
-    if(node.parentNode!==target)target.append(node);
+    if(node.parentNode!==target) {
+      (dedicated ? tabHeading || original : heading).append(controls);
+      target.append(node);
+    }
   };
   swap();
   container.querySelector(".detail-tabs")?.addEventListener("click",()=>queueMicrotask(swap));

@@ -1,5 +1,6 @@
 "use client";
 
+import { CatalogShelf } from "@/components/catalog/CatalogShelf";
 import Link from "next/link";
 import type { HomeCardGame } from "@/lib/discoverListing";
 import type { Edition } from "@/lib/editionTypes";
@@ -25,10 +26,14 @@ export function NewHomeEditions({ candidates, title }: { candidates: { game: Hom
   const visible = candidates.filter(({ game, edition }) => accessible.has(game.slug) &&
     (mode === "all" || isEditionCompatible(edition, game, device.type))).slice(0, title ? 24 : 8);
   if (!visible.length) return null;
-  return <section><div className="new-section-heading"><h2>{title ?? "Newest Editions"}</h2><Link href={title ? "/discover" : "/editions"}>See all</Link></div>
-    <div className="pb-card-grid new-card-grid">{visible.map(({ game, edition }) => <Link key={edition.id} className="new-panel home-edition overflow-hidden" href={editionPagePath(game.slug, edition)}>
-      <GameArt game={{ ...game, title: edition.name, coverImage: edition.branding.heroImage || edition.branding.logo || game.coverImage }} showTitle={false} className="aspect-video" />
-      <div className="new-pad">{!edition.virtual && <p className="new-eyebrow">{game.title}</p>}<h3>{edition.name}</h3><p className="line-clamp-2">{edition.shortDescription}</p></div>
-    </Link>)}</div>
+  const label = title ?? "Newest Editions";
+  return <section>
+    <CatalogShelf label={label} trackClassName={title ? "pb-card-grid new-card-grid" : "pb-card-grid new-card-grid home-card-row"}
+      heading={<div className="new-section-heading"><h2>{label}</h2><Link href={title ? "/discover" : "/editions"}>See all</Link></div>}>
+      {visible.map(({ game, edition }) => <Link key={edition.id} className="new-panel home-edition overflow-hidden" href={editionPagePath(game.slug, edition)}>
+        <GameArt game={{ ...game, title: edition.name, coverImage: edition.branding.heroImage || edition.branding.logo || game.coverImage }} showTitle={false} className="aspect-video" />
+        <div className="new-pad">{!edition.virtual && <p className="new-eyebrow">{game.title}</p>}<h3>{edition.name}</h3><p className="line-clamp-2">{edition.shortDescription}</p></div>
+      </Link>)}
+    </CatalogShelf>
   </section>;
 }

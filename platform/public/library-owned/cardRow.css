@@ -1,0 +1,58 @@
+/* Consistent navigation for horizontal card rows. Normal grids and scrollable
+   tables retain their own layout. Keep native scrolling until JS connects. */
+html body [data-card-row] {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+[data-card-row]::-webkit-scrollbar { display: none; }
+.pb-row-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin-bottom: 12px;
+}
+.pb-row-heading > :first-child:not(.pb-row-nav) { min-width: 0; flex: 1; }
+.pb-row-optional:has(> .pb-row-nav[hidden]) { display: none; }
+.pb-row-nav {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+.pb-row-nav[hidden] { display: none; }
+html body .pb-row-nav > button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  border: 1px solid #3a4b61;
+  background: #152234;
+  color: #c6d7e9;
+  cursor: pointer;
+  box-shadow: 0 1px 3px #0002;
+}
+.pb-row-nav > button::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateX(1px) rotate(135deg);
+}
+.pb-row-nav > button:last-child::before { transform: translateX(-1px) rotate(-45deg); }
+html body .pb-row-nav > button:enabled:hover { background: #22364e; border-color: #57bff4; color: white; }
+html body .pb-row-nav > button:disabled { opacity: .35; cursor: default; }
+.pb-row-nav > button:focus-visible, [data-card-row]:focus-visible { outline: 2px solid #59cfff; outline-offset: 2px; }
+@media (max-width: 640px), (pointer: coarse) {
+  html body .pb-row-nav > button { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-card-row] { scroll-behavior: auto; }
+}

@@ -78,7 +78,7 @@
 .pb-ready progress{accent-color:#68dfb7;max-width:100%;height:8px}
 .pb-lobby-art{float:left;margin:0 16px 10px 0}
 .pb-ready-line{margin-bottom:10px;font-size:14px}
-#pb-recent:not([hidden]){display:flex;gap:var(--pb-gap);overflow-x:auto;min-width:0;scroll-snap-type:x proximity;scrollbar-width:thin;scroll-padding-inline:4px;padding:4px 4px 8px;margin:0 -4px 12px}
+#pb-recent:not([hidden]){display:flex;gap:var(--pb-gap);overflow-x:auto;min-width:0;scroll-snap-type:x proximity;scroll-padding-inline:4px;padding:4px 4px 8px;margin:0 -4px 12px}
 #pb-recent button{flex:0 0 min(100%,var(--pb-card));min-width:0;scroll-snap-align:start;background:none;border:none;text-align:left;cursor:pointer;color:#eaf5ff;padding:0}
 #pb-recent img:not([hidden]),#pb-recent button:not(:has(img:not([hidden])))::before{aspect-ratio:16/9;width:100%;object-fit:cover;object-position:center 34%;border-radius:10px;display:block;margin-bottom:7px}
 #pb-recent button:not(:has(img:not([hidden])))::before{content:"";background:linear-gradient(130deg,#334b78 5%,#195071 49%,#162639 50%,#244055)}

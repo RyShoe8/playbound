@@ -427,12 +427,3 @@ export function GameCard({
     </div>
   );
 }
-
-/** Horizontally scrolling card row with snap. */
-export function CardRow({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="no-scrollbar -mx-1 flex snap-x items-stretch gap-4 overflow-x-auto px-1 pt-1 pb-2">
-      {children}
-    </div>
-  );
-}

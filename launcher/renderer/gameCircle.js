@@ -1,4 +1,5 @@
 import { uiIcon } from "./uiIcons.js";
+import { addRowNavigation } from "./cardRow.js";
 import { escapeHtml as esc } from "./shared.js";
 import { partyStore } from "./partyStore.js";
 import { bindGamePartyButton } from "./gamePartyAction.js";
@@ -48,12 +49,9 @@ function panel(parent,title){
 export function shelf(parent,title,node) {
   const wrapper=panel(parent,title);
   const header=wrapper.querySelector("h2");
-  const step=dir=>node.scrollBy({left:dir*((node.firstElementChild?.offsetWidth||300)+14),behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth"});
-  const left=button("‹",()=>step(-1)), right=button("›",()=>step(1));
-  left.ariaLabel="Previous "+title;right.ariaLabel="Next "+title;
-  header.append(left,right);
   node.classList.add("pb-slide");
   wrapper.append(node);
+  addRowNavigation(node,header,title);
   return wrapper;
 }
 export function wireParty(b,slug,edition,title,api,report){

@@ -12,6 +12,7 @@ import "./game-page.css";
 import "./soundtrack.css";
 import "./card-size.css";
 import "./mobile-cards.css";
+import "../../public/library-owned/cardRow.css";
 import { previewAreas } from "@/lib/preview";
 import { WELCOME_START_SCRIPT } from "@/lib/welcomeAnimation";
 import { SiteChrome } from "@/components/SiteChrome";

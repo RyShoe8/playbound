@@ -1,9 +1,9 @@
 "use client";
 
 import type { ModCardMod } from "@/lib/mods";
-import { CardRow } from "@/components/GameCard";
+import { CatalogShelf } from "@/components/catalog/CatalogShelf";
 import { ModPreviewCard } from "@/components/ModPreviewCard";
-import { SectionHeader } from "@/components/ui/bits";
+import Link from "next/link";
 import { useDiscoveryMode } from "@/hooks/useDiscoveryMode";
 import { useCompatibilityFilter } from "@/hooks/useCompatibilityFilter";
 import { useAccessTiers } from "@/components/AccessTiersProvider";
@@ -66,12 +66,12 @@ export function FeaturedModsRow({
 
   return (
     <section>
-      <SectionHeader title={title} subtitle="Packageable add-ons for PlayBound titles" href="/mods" />
-      {grid ? <div className="pb-card-grid new-mod-grid">{visible.map(({ mod, baseGame }) => <ModPreviewCard key={mod.slug} mod={mod} baseGame={baseGame} />)}</div> : <CardRow>
+      <CatalogShelf label={title} trackClassName={grid ? "pb-card-grid new-mod-grid home-card-row" : "pb-track"}
+        heading={<div className="new-section-heading"><h2>{title}</h2><Link href="/mods">See all</Link></div>}>
         {visible.map(({ mod, baseGame }) => (
           <ModPreviewCard key={mod.slug} mod={mod} baseGame={baseGame} />
         ))}
-      </CardRow>}
+      </CatalogShelf>
     </section>
   );
 }

@@ -3,7 +3,8 @@
 import { useMemo } from "react";
 import { Gift } from "@/components/icons";
 import type { FreeOfferRecord } from "@/lib/freeOffers/types";
-import { FreeGameCard, FreeGameCardRow } from "@/components/FreeGameCard";
+import { CatalogShelf } from "@/components/catalog/CatalogShelf";
+import { FreeGameCard } from "@/components/FreeGameCard";
 import { Badge } from "@/components/ui/bits";
 import { useCompatibilityFilter } from "@/hooks/useCompatibilityFilter";
 import { isGameCompatible } from "@/lib/compatibility/compatibility";
@@ -26,35 +27,28 @@ export function FreeGamesSectionClient({ offers, diversifyStores = false }: { of
   const displayed = diversifyStores ? interleaveStores(filteredOffers) : filteredOffers;
   return (
     <section id="free-games-this-week">
-      <div className="mb-4 flex items-end justify-between gap-4">
-        <div>
-          <Badge tone="play" className="mb-2">
-            <Gift className="size-3" /> Free Games
-          </Badge>
-          <h2 className="text-xl font-bold tracking-tight">
-            Free Games This Week
-          </h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Claim these games before their free offers expire.
-          </p>
-        </div>
-        <a
-          href="/deals?type=free"
-          className="shrink-0 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
-        >
-          See all free games →
-        </a>
-      </div>
-
-      {/* Single unified row for all stores */}
-      <FreeGameCardRow>
+      <CatalogShelf label="free games" trackClassName="phone-shelf -mx-1 flex snap-x items-stretch gap-4 overflow-x-auto px-1 pt-1 pb-2"
+        heading={<div className="new-section-heading">
+          <div>
+            <Badge tone="play" className="mb-2">
+              <Gift className="size-3" /> Free Games
+            </Badge>
+            <h2 className="text-xl font-bold tracking-tight">
+              Free Games This Week
+            </h2>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              Claim these games before their free offers expire.
+            </p>
+          </div>
+          <a href="/deals?type=free">See all</a>
+        </div>}>
         {displayed.map((offer) => (
           <FreeGameCard
             key={`${offer.store}-${offer.externalId}`}
             offer={offer}
           />
         ))}
-      </FreeGameCardRow>
+      </CatalogShelf>
     </section>
   );
 }

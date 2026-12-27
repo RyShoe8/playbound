@@ -33,10 +33,20 @@
   width: 100%; height: auto; min-height: 0; max-height: none; flex: none; aspect-ratio: 16 / 9; overflow: hidden;
 }
 
-/* Home rows are one row high. Most Popular shows every ranked game, so it wraps. */
-#content #view-home .game-grid { row-gap: 0; }
-#content #view-home #home-popular-grid { grid-auto-rows: auto; row-gap: var(--pb-gap); }
+/* Most Popular remains a grid. The other home rows page through all cards. */
+#content #view-home .home-card-row {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: min(100%, var(--pb-card));
+  overflow: auto hidden;
+  scroll-snap-type: x proximity;
+  padding-block: 4px 8px;
+}
+#view-home .home-card-row > * { scroll-snap-align: start; }
+#view-home .section-header:has(.pb-row-nav) > h2 { flex: 1; }
+#view-home .pb-recent-row { min-width: 0; }
+#view-home .pb-recent-row:has(#pb-recent[hidden]) { display: none; }
 /* Distribute extra scrollbar space just as the full-width grids do. */
-#content #pb-recent:not([hidden]) {
+#content #pb-recent:not([hidden]), #content #view-home .home-card-row {
   column-gap: max(var(--pb-gap), (100% - var(--pb-cols) * var(--pb-card)) / max(1, var(--pb-cols) - 1));
 }

@@ -11528,8 +11528,6 @@ textarea.input-text {
 .play-availability-panel .create-party-error { margin: 0; }
 
 /* Home rows hold a single row of cards, however wide the window is. The cards that do not fit are clipped, not wrapped. */
-.site-main-stack .game-grid { grid-template-rows: auto; grid-auto-rows: 0; row-gap: 0; overflow: hidden; }
-.site-main-stack .game-grid > * { min-height: 0; overflow: hidden; }
 
 /* My servers without a plan: the website's /hosting page. */
 .hosting-promo-page { display: grid; gap: 28px; }

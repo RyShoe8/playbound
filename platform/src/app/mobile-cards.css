@@ -28,8 +28,6 @@
   }
   /* Direct children stretch to the tallest card in the row. */
   html[data-warm-preview] :is(.new-card-grid,.new-mod-grid,.phone-shelf) > * { height:auto; align-self:stretch; }
-  /* The next card already shows there is more; a fade over it looks cut off. */
-  .genre-row-fade { display:none; }
 
   .pb-track { grid-auto-columns:var(--pb-card); gap:12px; }
   .edition-list { display:grid; gap:12px; }
