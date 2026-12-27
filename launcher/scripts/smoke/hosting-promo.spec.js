@@ -170,6 +170,15 @@ test('owner sees the paired machine and can use existing slots',async()=>{
     await machine.getByRole("button",{name:"Restore world"}).click();
     await expect(machine).toContainText("previous world is retained");
     await machine.getByRole("button",{name:"Cancel",exact:true}).click();
+    await expect(machine).toContainText("No mods yet");
+    await machine.getByLabel("Search free Luanti mods").fill("circuits");
+    await machine.getByRole("button",{name:"Find mods"}).click();
+    await machine.getByRole("button",{name:"Add Mesecons"}).click();
+    await expect(machine.getByRole("button",{name:"Remove Mesecons"})).toBeVisible();
+    await machine.getByRole("button",{name:"Remove Mesecons"}).click();
+    await expect(machine).toContainText("shows as unknown until you add it again");
+    if(process.env.PB_SHOT)await machine.screenshot({path:process.env.PB_SHOT});
+    await machine.getByRole("button",{name:"Cancel",exact:true}).click();
     await page.getByText('Orbit · Amazon Lightsail',{exact:true}).click();
     await page.getByLabel('AWS access portal').fill('https://example.awsapps.com/start');
     await page.getByLabel('Identity Center home region').fill('us-east-1');

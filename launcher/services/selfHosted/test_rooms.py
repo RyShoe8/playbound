@@ -5,6 +5,114 @@ import connector
 import agent
 
 
+class Mods(unittest.TestCase):
+    """The library is stubbed. Every other step is the one that a machine runs."""
+    def setUp(self):
+        import io, tempfile, zipfile, hashlib
+        from pathlib import Path
+        holder = tempfile.TemporaryDirectory()
+        self.addCleanup(holder.cleanup)
+        self.world = Path(holder.name)/'30000/world'
+        self.world.mkdir(parents=True)
+        (self.world/'world.mt').touch()
+        game = Path(holder.name)/'game'
+        (game/'default').mkdir(parents=True)
+        (game/'default/init.lua').touch()
+        self.library, self.files, self.hashes = {}, {}, {}
+        def package(ident, files, needs=(), low=None, kind='mod', score=1):
+            data = io.BytesIO()
+            with zipfile.ZipFile(data, 'w') as archive:
+                for name, text in files.items():
+                    archive.writestr(name, text)
+            url = f'https://cdn.content.luanti.org/uploads/{ident.replace("/", "-")}.zip'
+            self.files[url] = data.getvalue()
+            self.library.update({
+                ident+'/': dict(type=kind, title=ident.split('/')[1].title(), score=score),
+                ident+'/releases/': [
+                    dict(id=2, url=url, sha256='0'*64, min_minetest_version=dict(name='5.12')),
+                    dict(id=1, url=url, sha256=hashlib.sha256(data.getvalue()).hexdigest(),
+                         min_minetest_version=low and dict(name=low))],
+                ident+'/dependencies/?only_hard=1': {ident: [dict(name=n, packages=p, is_optional=False) for n, p in needs]}})
+        self.package = package
+        for item in (patch.object(agent, 'mod_library', lambda path: self.library[path]),
+                     patch.object(agent, 'mod_reply', lambda url, limit: self.files[url]),
+                     patch.object(agent, 'MOD_GAME', game)):
+            item.start()
+            self.addCleanup(item.stop)
+
+    def add(self, ident):
+        agent.add_mod(self.world, ident, (5, 6))
+
+    def test_installs_what_a_mod_needs_and_a_release_that_runs_here(self):
+        self.package('ann/pipes', {'pipes-1/init.lua': 'x', 'pipes-1/mod.conf': 'name = pipes\n'},
+                     [('default', ['some/game']), ('metal', ['a/game', 'bob/metal_pack', 'cy/other'])])
+        self.package('a/game', {'g/init.lua': ''}, kind='game', score=99)
+        self.package('bob/metal_pack', {'modpack.conf': '', 'metal/init.lua': 'm'}, score=5)
+        self.package('cy/other', {'init.lua': ''}, score=2)
+        self.add('ann/pipes')
+        mods = agent.installed_mods(self.world)
+        self.assertEqual({k: (m['release'], m['needs']) for k, m in mods.items()},
+                         {'ann/pipes': (1, ['bob/metal_pack']), 'bob/metal_pack': (1, [])})
+        self.assertEqual((self.world/'worldmods/pipes/init.lua').read_text(), 'x')
+        with self.assertRaises(ValueError):
+            agent.remove_mod(self.world, 'bob/metal_pack')
+        self.add('ann/pipes')  # Adding again updates it in place.
+        agent.remove_mod(self.world, 'ann/pipes')
+        agent.remove_mod(self.world, 'bob/metal_pack')
+        self.assertEqual(list((self.world/'worldmods').iterdir()), [])
+        self.assertFalse((self.world.parent/'.mods.next').exists())
+
+    def test_refuses_unsafe_or_unusable_packages_without_changing_the_world(self):
+        import stat, zipfile
+        link = zipfile.ZipInfo('init.lua')
+        link.external_attr = (stat.S_IFLNK | 0o777) << 16
+        self.package('x/up', {'../init.lua': ''})
+        self.package('x/root', {'/init.lua': ''})
+        self.package('x/link', {link: '/etc/passwd'})
+        self.package('x/empty', {'readme.txt': ''})
+        self.package('x/late', {'init.lua': ''}, low='5.9')
+        self.package('x/alone', {'init.lua': ''}, [('ghost', [])])
+        self.package('x/game', {'init.lua': ''}, kind='game')
+        self.package('x/bad', {'init.lua': ''})
+        self.files['https://cdn.content.luanti.org/uploads/x-bad.zip'] += b'!'
+        self.package('x/mine', {'init.lua': ''})
+        (self.world/'worldmods/mine').mkdir(parents=True)
+        for name, reason in dict(up='unsafe', root='unsafe', link='unsafe', empty='unsafe', late='version',
+                                 alone='needs', game='needs', bad='download', mine='clash').items():
+            with self.subTest(name), self.assertRaisesRegex(agent.ModError, '^'+reason+'$'):
+                self.add('x/'+name)
+        self.assertEqual([p.name for p in (self.world/'worldmods').iterdir()], ['mine'])
+        self.assertEqual(agent.installed_mods(self.world), {})
+
+    def test_downloads_only_from_the_library(self):
+        patch.stopall()
+        for url in ('http://content.luanti.org/x', 'https://example.org/x', 'https://content.luanti.org@example.org/x', 'file:///etc/passwd'):
+            with self.subTest(url), patch('urllib.request.urlopen') as opened, self.assertRaises(agent.ModError):
+                agent.mod_reply(url, 10)
+            opened.assert_not_called()
+
+    def test_changes_wait_for_a_stopped_world(self):
+        from unittest.mock import Mock
+        root = self.world.parent.parent
+        child = Mock()
+        child.poll.return_value = None
+        with patch.object(agent, 'ROOT', root), patch.dict(agent.ROOMS, {30000: child}), patch.object(agent, 'start_mod') as start:
+            with self.assertRaisesRegex(ValueError, 'Stop the world'):
+                agent.apply(dict(action='add-mod', port=30000, mod='ann/pipes'))
+            with self.assertRaisesRegex(ValueError, 'Invalid mod'):
+                agent.apply(dict(action='add-mod', port=27960, mod='ann/pipes'))
+            start.assert_not_called()
+        thread = Mock()
+        thread.is_alive.return_value = True
+        with patch.object(agent, 'ROOT', root), patch.dict(agent.MOD_JOBS, {30000: dict(id='ann/pipes', error=None, thread=thread)}):
+            with self.assertRaisesRegex(ValueError, 'finish installing'):
+                agent.apply(dict(action='start', port=30000))
+        for payload in (dict(game='openarena', mod='a/b'), dict(game='luanti', mod='../b'), dict(game='luanti')):
+            with self.subTest(payload), patch.object(connector, 'local') as local, self.assertRaises(ValueError):
+                connector.execute(dict(key=str(uuid.uuid4()), payload=dict(action='add-mod', **payload)))
+            local.assert_not_called()
+
+
 class Rooms(unittest.TestCase):
     def test_source_packages_require_real_queries_and_room_limits(self):
         from unittest.mock import Mock

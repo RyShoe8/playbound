@@ -34,6 +34,7 @@ export const hostGames = {
     "maps": [],
     "world": true,
     "mode": "Minetest Game",
+    "mods": true,
     "windows": true
   },
   "assaultcube": {

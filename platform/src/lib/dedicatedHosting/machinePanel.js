@@ -614,6 +614,92 @@ export function mountMachines(
       }
     }
 
+    // Free mods from the game's own library. The machine downloads and checks them itself.
+    const mods = tag(panel, "section", "");
+    mods.className = "hp-mods";
+    mods.hidden = true;
+    const modErrors = {
+      download: "The download didn’t finish. Try again.",
+      size: "That mod is too large to install here.",
+      version: "That mod has no version for the Luanti release on this machine.",
+      unsafe: "That mod’s files couldn’t be installed safely.",
+      needs: "That mod needs another mod that isn’t in the library.",
+      limit: "This world already has the most mods it can hold. Remove one first.",
+      clash: "Another mod already uses that name in this world.",
+      disk: "This machine needs more free disk space.",
+    };
+    let modWords = "";
+    function showMods(result) {
+      mods.replaceChildren();
+      mods.hidden = !caps?.modsV1 || !hostGames[game.value].mods || !result.mods;
+      if (mods.hidden) return;
+      tag(mods, "h4", "Mods");
+      const installed = new Set(result.mods.map((mod) => mod.id));
+      if (result.modError) {
+        const warning = tag(mods, "p", modErrors[result.modError]);
+        warning.setAttribute("role", "alert");
+      }
+      if (!result.mods.length) tag(mods, "p", "No mods yet. Players don’t install anything: Luanti sends them what they need when they join.");
+      const list = tag(mods, "ul", "");
+      for (const mod of result.mods) {
+        const item = tag(list, "li", "");
+        const text = tag(item, "span", "");
+        tag(text, "strong", mod.title);
+        if (mod.needed) tag(text, "small", "Another mod needs this one");
+        if (online || mod.needed) continue;
+        const remove = tag(item, "button", "Remove");
+        remove.type = "button";
+        remove.setAttribute("aria-label", "Remove " + mod.title);
+        remove.onclick = () =>
+          review(
+            { action: "remove-mod", mod: mod.id },
+            "Remove " + mod.title + "? Anything built with its blocks shows as unknown until you add it again. Back up the world first if you might want it back.",
+          );
+      }
+      if (online || !result.worldReady) {
+        tag(mods, "p", online ? "Stop the game to add or remove mods." : "Start the game once to create your world, then add mods.");
+        return;
+      }
+      const form = tag(mods, "form", "");
+      const words = tag(form, "input", "");
+      words.type = "search";
+      words.maxLength = 60;
+      words.value = modWords;
+      words.placeholder = "Search free Luanti mods";
+      words.setAttribute("aria-label", "Search free Luanti mods");
+      const find = tag(form, "button", "Find mods");
+      find.type = "submit";
+      const note = tag(mods, "p", "");
+      note.setAttribute("role", "status");
+      const results = tag(mods, "ul", "");
+      form.onsubmit = async (event) => {
+        event.preventDefault();
+        if (find.disabled) return;
+        modWords = words.value.trim();
+        find.disabled = true;
+        note.textContent = "Searching…";
+        results.replaceChildren();
+        try {
+          const { found } = await request({ op: "mods", words: modWords });
+          note.textContent = found.length ? "" : "No mods match those words.";
+          for (const mod of found) {
+            const item = tag(results, "li", "");
+            const text = tag(item, "span", "");
+            tag(text, "strong", mod.title);
+            tag(text, "small", mod.about);
+            const add = tag(item, "button", installed.has(mod.id) ? "Update" : "Add");
+            add.type = "button";
+            add.setAttribute("aria-label", add.textContent + " " + mod.title);
+            add.onclick = () => send({ action: "add-mod", mod: mod.id });
+          }
+        } catch {
+          note.textContent = "The mod library isn’t answering. Try again in a minute.";
+        } finally {
+          find.disabled = false;
+        }
+      };
+    }
+
     const usage = tag(panel, "p", "");
     const limit = tag(tools, "select", "");
     limit.setAttribute("aria-label", "Player limit");
@@ -708,7 +794,7 @@ export function mountMachines(
       keyBox.hidden = true;
       setRooms();
       updateLimits();
-      invite.hidden = tools.hidden = enter.hidden = true;
+      invite.hidden = tools.hidden = enter.hidden = mods.hidden = true;
       usage.textContent = "";
       players.replaceChildren();
       connection.textContent = "";
@@ -772,7 +858,7 @@ export function mountMachines(
       }
       prompt.hidden = keyBox.hidden = true;
       if (!viewing) {
-        invite.hidden = tools.hidden = enter.hidden = true;
+        invite.hidden = tools.hidden = enter.hidden = mods.hidden = true;
         usage.textContent = "";
         players.replaceChildren();
         connection.textContent = "";
@@ -821,8 +907,8 @@ export function mountMachines(
               " from " + source() + ". The game starts by itself when this finishes. You can close PlayBound and check status later.";
             return;
           }
-          if (result.phase === "starting" || result.phase === "stopping") {
-            state.textContent = result.detail === "downloading"
+          if (result.phase === "starting" || result.phase === "stopping" || result.installing) {
+            state.textContent = result.installing ? "Installing " + result.installing.split("/")[1] + " and anything it needs…" : result.detail === "downloading"
               ? "Checking " + source() + " for " + titles[game.value] + "…"
               : "Updating " +
                 titles[game.value] +
@@ -843,7 +929,9 @@ export function mountMachines(
             }
             online = false;
             run.hidden = restart.hidden = change.hidden = select.hidden = true;
-            state.textContent = result.phase === "stopping"
+            state.textContent = result.installing
+              ? "Still installing the mod. Check status again shortly."
+              : result.phase === "stopping"
               ? "Still stopping. Check status again shortly."
               : "Still starting. Check status again shortly.";
             return;
@@ -914,6 +1002,7 @@ export function mountMachines(
               select._syncCustomSelect?.();
             }
           }
+          showMods(result);
           const needsKey = result.key === "missing";
           if (!online) showKey(result.key, result.detail === "key");
           run.hidden = needsKey;

@@ -58,6 +58,7 @@ const input = z.discriminatedUnion("op", [
   z.object({ op: z.literal("releaseCloud"), id, scope: z.string() }).strict(),
   z.object({ op: z.literal("enqueue"), id, action: operation, key: id }),
   z.object({ op: z.literal("result"), id, key: id }),
+  z.object({ op: z.literal("mods"), words: z.string().trim().max(60) }).strict(),
 ]);
 export async function POST(req: Request) {
   if (!managementEnabled()) return new Response(null, { status: 404 });
@@ -161,6 +162,11 @@ export async function POST(req: Request) {
       case "enqueue": {
         const job = await enqueue(owner, x.id, x.action, x.key);
         return respond({ key: job.key, state: job.state });
+      }
+      case "mods": {
+        await list(owner); // Only people with a machine plan can use the search.
+        const { searchMods } = await import("@/lib/selfHosted/modLibrary");
+        return respond({ found: await searchMods(x.words) });
       }
       case "result":
         return respond(await readJob(owner, x.id, x.key));

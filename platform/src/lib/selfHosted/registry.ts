@@ -20,6 +20,8 @@ function gameMaps(spec: (typeof hostGames)[Game]): string[] {
   return "windowsMaps" in spec ? spec.windowsMaps : spec.maps;
 }
 const allowedMap = (slug: Game, map: string) => gameMaps(hostGames[slug]).includes(map);
+/** A mod in Luanti's library, written as author/name. */
+export const modId = z.string().regex(/^[A-Za-z0-9_-][A-Za-z0-9._-]{0,59}\/[a-z0-9_]{1,60}$/);
 export const capabilities = z
   .object({
     gameInstall: z.enum(["installing", "ready", "partial", "failed"]).optional(),
@@ -29,6 +31,7 @@ export const capabilities = z
     rosterV1: z.literal(true).optional(),
     rvglLobbyV1: z.literal(true).optional(),
     settingsV1: z.literal(true).optional(),
+    modsV1: z.literal(true).optional(),
     games: z.array(game).min(1).max(Object.keys(hostGames).length),
     rooms: z.number().int().min(1).max(10),
     basePort: z.union([z.literal(27960), z.literal(27969)]).optional(),
@@ -53,6 +56,9 @@ const level = z
 function needsKey(id: Game) {
   const spec = hostGames[id];
   return "steam" in spec && "key" in spec.steam;
+}
+function takesMods(id: Game) {
+  return "mods" in hostGames[id];
 }
 export function managedHostAllowed(id: Game, system?: string, action?: string, map?: string) {
   if (action === "rvgl") return id === "re-volt-rvgl:rvgl-online" && system === "ubuntu" && !map;
@@ -80,7 +86,10 @@ export const operation = z
       "kick",
       "key",
       "rvgl",
+      "add-mod",
+      "remove-mod",
     ]),
+    mod: modId.optional(),
     input: z.discriminatedUnion("type", [
       z.object({ type: z.literal("preview") }).strict(),
       z.object({
@@ -114,6 +123,8 @@ export const operation = z
     if (x.action === "rvgl" && x.game !== "re-volt-rvgl:rvgl-online") return false;
     if ((x.action === "configure") !== (x.limit !== undefined)) return false;
     if ((x.action === "key") !== (x.secret !== undefined)) return false;
+    if (["add-mod", "remove-mod"].includes(x.action) !== (x.mod !== undefined)) return false;
+    if (x.mod && !takesMods(x.game ?? "openarena")) return false;
     if (x.action === "key" && !needsKey(x.game ?? "openarena")) return false;
     const spec = hostGames[x.game ?? "openarena"];
     if (
@@ -502,6 +513,7 @@ export async function enqueue(
     (payload.action === "rvgl" && !caps?.rvglLobbyV1) ||
     (payload.action === "kick" && !caps?.rosterV1) ||
     (payload.action === "key" && !caps?.publicKey) ||
+    (payload.mod && !caps?.modsV1) ||
     (["configure", "backup", "restore"].includes(payload.action) &&
       !caps?.settingsV1) ||
     (payload.room ?? 1) > (caps?.rooms ?? 1) ||
@@ -599,6 +611,7 @@ export async function poll(
     (payload.action === "rvgl" && !info?.rvglLobbyV1) ||
     (payload.action === "kick" && !info?.rosterV1) ||
     (payload.action === "key" && !info?.publicKey) ||
+    (payload.mod && !info?.modsV1) ||
     (["configure", "backup", "restore"].includes(payload.action) &&
       !info?.settingsV1) ||
     (payload.room ?? 1) > (info?.rooms ?? 1) ||
@@ -628,6 +641,12 @@ export const report = z
     // Steam games download on first start and can need a password to join.
     detail: z.enum(["downloading", "disk", "download", "key"]).optional(),
     key: z.enum(["missing", "saved"]).optional(),
+    mods: z
+      .array(z.object({ id: modId, title: z.string().min(1).max(60), needed: z.literal(true).optional() }).strict())
+      .max(40)
+      .optional(),
+    installing: modId.optional(),
+    modError: z.enum(["download", "size", "version", "unsafe", "needs", "limit", "clash", "disk"]).optional(),
     joinPassword: z.string().regex(/^[a-z]{8}$/).optional(),
     adminPassword: z.string().regex(/^[a-z]{12}$/).optional(),
     map: level.nullable(),

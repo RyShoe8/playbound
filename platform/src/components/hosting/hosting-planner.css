@@ -604,3 +604,54 @@ dialog.pb-host-setup::backdrop {
 .pb-machines section > .pbp-usage + p {
   margin-top: 10px;
 }
+
+.pb-machines .hp-mods:not([hidden]) {
+  display: grid;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--pbp-border);
+}
+.pb-machines .hp-mods h4,
+.pb-machines .hp-mods p {
+  margin: 0;
+}
+.pb-machines .hp-mods p:empty,
+.pb-machines .hp-mods ul:empty {
+  display: none;
+}
+.pb-machines .hp-mods ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-machines .hp-mods li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pb-machines .hp-mods li > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pb-machines .hp-mods li small {
+  opacity: 0.75;
+}
+.pb-machines .hp-mods li button {
+  flex: none;
+}
+.pb-machines .hp-mods form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pb-machines .hp-mods input {
+  flex: 1 1 200px;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
