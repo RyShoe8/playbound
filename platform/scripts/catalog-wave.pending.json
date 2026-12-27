@@ -1,4 +1,530 @@
 {
-  "id": null,
-  "operations": []
+  "id": "single-use-tags-6-20261227",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "1942",
+      "expected": {
+        "tags": [
+          "Shoot 'em up",
+          "Vertical Scroller",
+          "Amiga",
+          "Fan Game",
+          "Homebrew",
+          "Retro",
+          "Classic"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Shoot 'em up",
+          "Vertical Scroller",
+          "Fan Game",
+          "Homebrew",
+          "Retro",
+          "Classic"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "asherons-call",
+      "expected": {
+        "tags": [
+          "MMORPG",
+          "Classic",
+          "Fantasy",
+          "Open World",
+          "Community Servers",
+          "Emulator"
+        ]
+      },
+      "set": {
+        "tags": [
+          "MMORPG",
+          "Classic",
+          "Fantasy",
+          "Open World",
+          "Emulator"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "carnage3d",
+      "expected": {
+        "tags": [
+          "c-plus-plus",
+          "gta",
+          "gta1",
+          "reimplementation",
+          "video-game",
+          "C++"
+        ]
+      },
+      "set": {
+        "tags": [
+          "c-plus-plus"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "cataclysm-dda",
+      "expected": {
+        "tags": [
+          "c-plus-plus",
+          "cataclysm",
+          "game",
+          "hacktoberfest",
+          "zombies"
+        ]
+      },
+      "set": {
+        "tags": [
+          "c-plus-plus",
+          "game",
+          "hacktoberfest",
+          "Zombies"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "fistful-of-frags",
+      "expected": {
+        "tags": [
+          "Western",
+          "Source Engine",
+          "Arena",
+          "Skill-Based"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Source Engine",
+          "Arena"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "formula-max",
+      "expected": {
+        "tags": [
+          "Futuristic racing"
+        ]
+      },
+      "set": {
+        "tags": []
+      }
+    },
+    {
+      "kind": "game",
+      "key": "gradius",
+      "expected": {
+        "tags": [
+          "GDScript"
+        ]
+      },
+      "set": {
+        "tags": []
+      }
+    },
+    {
+      "kind": "game",
+      "key": "green-and-grey",
+      "expected": {
+        "tags": [
+          "Maze defense",
+          "Base building"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Base Building"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "grid-leader",
+      "expected": {
+        "tags": [
+          "Python"
+        ]
+      },
+      "set": {
+        "tags": []
+      }
+    },
+    {
+      "kind": "game",
+      "key": "king-of-the-monsters-2-the-next-thing",
+      "expected": {
+        "tags": [
+          "Beat 'em Up",
+          "Kaiju",
+          "2D",
+          "Pixel Art",
+          "Classic",
+          "Retro",
+          "Neo Geo",
+          "Co-op",
+          "PvP"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Beat 'em Up",
+          "2D",
+          "Pixel Art",
+          "Classic",
+          "Retro",
+          "Neo Geo",
+          "Co-op",
+          "PvP"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "microlandia",
+      "expected": {
+        "tags": [
+          "City Builder",
+          "Economy",
+          "Politics",
+          "Agent-based Simulation",
+          "Management",
+          "Cozy",
+          "Indie",
+          "Sandbox"
+        ]
+      },
+      "set": {
+        "tags": [
+          "City Builder",
+          "Economy",
+          "Management",
+          "Cozy",
+          "Indie",
+          "Sandbox"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "openage",
+      "expected": {
+        "tags": [
+          "age-of-empires",
+          "c-plus-plus",
+          "cmake",
+          "cpp",
+          "cpp20",
+          "engine",
+          "entity-component-system",
+          "game",
+          "game-development",
+          "game-engine",
+          "hacktoberfest",
+          "linux",
+          "nyan",
+          "openage",
+          "opengl",
+          "Classic"
+        ]
+      },
+      "set": {
+        "tags": [
+          "c-plus-plus",
+          "Engine",
+          "game",
+          "hacktoberfest",
+          "Classic"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "shooting-game-kari",
+      "expected": {
+        "tags": [
+          "Shoot 'em up",
+          "Vertical Scroller",
+          "Retro",
+          "2D",
+          "Difficult",
+          "Score Attack",
+          "Classic",
+          "Japanese Freeware"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Shoot 'em up",
+          "Vertical Scroller",
+          "Retro",
+          "2D",
+          "Difficult",
+          "Score Attack",
+          "Classic"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sid-meiers-simgolf",
+      "expected": {
+        "tags": [
+          "Golf",
+          "Tycoon"
+        ]
+      },
+      "set": {
+        "tags": []
+      }
+    },
+    {
+      "kind": "game",
+      "key": "srb2",
+      "expected": {
+        "tags": [
+          "C",
+          "Classic",
+          "Co-op",
+          "LAN",
+          "Mods"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Classic",
+          "Co-op",
+          "LAN",
+          "Mods"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "super-nova-strike",
+      "expected": {
+        "tags": [
+          "Space",
+          "Retro",
+          "Arcade",
+          "Bullet Hell",
+          "Sci-Fi",
+          "Mobile",
+          "Touch Controls",
+          "Singleplayer"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Space",
+          "Retro",
+          "Arcade",
+          "Bullet Hell",
+          "Sci-Fi",
+          "Mobile",
+          "Singleplayer"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "super-rapid-fire",
+      "expected": {
+        "tags": [
+          "Vertical shooter"
+        ]
+      },
+      "set": {
+        "tags": []
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-elder-scrolls-v-skyrim-special-edition",
+      "expected": {
+        "tags": [
+          "Open World",
+          "Dragons",
+          "First-Person",
+          "Moddable",
+          "Classic"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Open World",
+          "First-Person",
+          "Moddable",
+          "Classic"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "asherons-call/coldeve",
+      "expected": {
+        "tags": [
+          "ACE",
+          "PvE",
+          "End of Retail",
+          "Community"
+        ]
+      },
+      "set": {
+        "tags": [
+          "PvE",
+          "Community"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "asherons-call/dekarutide",
+      "expected": {
+        "tags": [
+          "Hardcore",
+          "ARPG",
+          "Custom",
+          "Random Loot"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Hardcore"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "asherons-call/levistras",
+      "expected": {
+        "tags": [
+          "Manual Play",
+          "No Bots",
+          "PvE",
+          "Nostalgia"
+        ]
+      },
+      "set": {
+        "tags": [
+          "PvE"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "asherons-call/seedsow",
+      "expected": {
+        "tags": [
+          "Classic",
+          "Pre-ToD",
+          "Vintage",
+          "Retro"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Classic",
+          "Retro"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "jazz-jackrabbit-2-collection/jazz-2-plus",
+      "expected": {
+        "tags": [
+          "Platformer",
+          "Community Patch",
+          "Online"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Online"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "openmohaa/openmohaa",
+      "expected": {
+        "tags": [
+          "WWII",
+          "Shooter",
+          "Open Source",
+          "Classic"
+        ]
+      },
+      "set": {
+        "tags": [
+          "WWII",
+          "Open Source",
+          "Classic"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "populous-the-beginning/populous-reincarnated",
+      "expected": {
+        "tags": [
+          "Classic",
+          "Strategy",
+          "Multiplayer"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Classic",
+          "Strategy"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "supreme-commander-gold-edition/forged-alliance-forever",
+      "expected": {
+        "tags": [
+          "RTS",
+          "Community Client",
+          "Online"
+        ]
+      },
+      "set": {
+        "tags": [
+          "RTS",
+          "Online"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "wipeout-rewrite/phantom-edition",
+      "expected": {
+        "tags": [
+          "Anti-Gravity",
+          "Racing",
+          "Sci-Fi",
+          "Classic",
+          "Combat Racing"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Racing",
+          "Sci-Fi",
+          "Classic"
+        ]
+      }
+    }
+  ]
 }
