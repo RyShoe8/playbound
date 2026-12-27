@@ -112,6 +112,13 @@ function createDeepLinks(protocol) {
         return { action: "link", code: u.searchParams.get("code") || "" };
       }
       const slug = u.pathname.replace(/^\/+|\/+$/g, "").toLowerCase();
+      if (action === "manage") {
+        // Only navigate. Resolve the installation locally before offering any actions.
+        const editionSlug = u.searchParams.get("edition");
+        if (!isCleanSlug(slug) || u.hash || (editionSlug !== null && !isCleanSlug(editionSlug)) ||
+            [...u.searchParams.keys()].some(k => k !== "edition") || u.searchParams.getAll("edition").length > 1) return null;
+        return { action, slug, editionSlug };
+      }
       if (action === "saves") {
         const editionSlug = u.searchParams.get("edition") ?? "official";
         const snapshotId = u.searchParams.get("snapshot");

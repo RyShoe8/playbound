@@ -15,6 +15,7 @@ import { bindAddToLibraryButton, bindLibraryButton, libraryButtonHtml } from "..
 import { inLibrary, refreshLibraryMembership } from "../libraryMembership.js";
 import { createFreeOfferCard, createGameCard, createModCard } from "../cards.js";
 import { mountCircle, shelf, wireParty } from "../gameCircle.js";
+import { addInstallPicker } from "../transfer.js";
 import { mountGamePage } from "../gamePage.js";
 import { mountHeroMedia } from "../heroMedia.js";
 import { discardTrailers } from "../hlsVideo.js";
@@ -1103,6 +1104,49 @@ function populateMods(modsSec,detail,slug,refresh){
     }
 }
 
+function bindRemotePlay(detail,slug,editionSlug=null) {
+  document.getElementById("act-play-remote")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const originalLabel = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Checking devices…";
+    try {
+      const res = await window.playbound.remotePlayListDevices();
+      if (!res?.ok) throw new Error(res?.error || "Could not load your devices.");
+      const devices = (res.devices || []).filter(pc=>pc.capabilities?.remotePlayHost!==false && Date.now()-Date.parse(pc.lastSeenAt)<150000);
+      if (devices.length === 0) {
+        setStatus("No streaming computers online. Sign into PlayBound on your other computer and turn on streaming in Devices.", true);
+        return;
+      }
+      const startOn = async (device) => {
+        setStatus(`Asking ${device.name} to start ${detail.title || slug}…`);
+        const started = await window.playbound.remotePlayRequest({
+          hostDeviceId: device.deviceId,
+          gameSlug: slug,
+          editionSlug,
+        });
+        if (!started?.ok) {
+          setStatus(started?.error || "Remote Play failed to start.", true);
+          return;
+        }
+        setStatus(`Streaming ${detail.title || slug} from ${device.name}.`);
+      };
+      const preferred=localStorage.getItem("pb.streamFrom."+(state.accountState.userId || state.accountState.username || "guest"));
+      const target=devices.find(pc=>pc.deviceId===preferred);
+      if (target || (devices.length === 1 && !preferred)) {
+        await startOn(target || devices[0]);
+        return;
+      }
+      showRemoteDevicePickerModal(devices, startOn);
+    } catch (err) {
+      setStatus(err.message || String(err), true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = originalLabel;
+    }
+  });
+}
+
 async function renderGameDetailView(slug, opts = {}) {
   const renderToken = ++detailRenderToken;
   // Clear the previous game's count first: carrying it over flashes an
@@ -1134,6 +1178,17 @@ async function renderGameDetailView(slug, opts = {}) {
     return;
   }
 
+  const route = state.currentViewParams;
+  if (route?.manage && route.slug === slug && detail.installed) {
+    discardTrailers(container);
+    const { renderGameManager } = await import("./gameManager.js");
+    if (renderToken !== detailRenderToken || state.currentView !== "gameDetail") return;
+    renderGameManager(container, received, filterRealEditions(editionsRes?.editions), route.editionSlug, {
+      playEdition, hasControls:hasControlBindings(detail), bindRemotePlay
+    });
+    markViewReady(container, "manage:" + slug);
+    return;
+  }
   const bgGrad =
     Array.isArray(detail.art) && detail.art.length >= 2
       ? `linear-gradient(135deg, ${detail.art[0]}, ${detail.art[1]})`
@@ -1979,11 +2034,7 @@ async function renderGameDetailView(slug, opts = {}) {
       <button class="btn-success" id="act-play">${outcast ? "Single Player" : "Play Now"}</button>
       ${outcast ? '<button class="btn-secondary" id="act-jk2-mp">Multiplayer</button>' : ""}
       ${canParty ? `<button class="btn-secondary" id="act-create-party">Start Party</button>` : ""}
-      <details class="desk-manage"><summary>Manage</summary>
-      <button class="btn-secondary" id="act-folder">${window.playbound.platform.getOS() === "macos" ? "Open in Finder" : "Open Folder"}</button>
-      ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">${uiIcon("radio")} Play Remotely</button>` : ""}
-      <button class="btn-danger" id="act-uninstall">Uninstall</button>
-      </details>
+      <button class="btn-secondary desk-manage" id="act-manage">Manage</button>
       ${gamePlayHintHtml(slug)}
     `;
     const launchInstalled = async (multiplayer) => {
@@ -2009,29 +2060,8 @@ async function renderGameDetailView(slug, opts = {}) {
     };
     document.getElementById("act-play").addEventListener("click", () => launchInstalled(false));
     document.getElementById("act-jk2-mp")?.addEventListener("click", () => launchInstalled(true));
-    document.getElementById("act-folder").addEventListener("click", () => {
-      if (detail.installedPath) window.playbound.openFolder(detail.installedPath);
-    });
-    document.getElementById("act-uninstall").addEventListener("click", async () => {
-      try {
-        cacheInvalidate(`game:${slug}`);
-        cacheInvalidate(`editions:${slug}`);
-        const res = await window.playbound.uninstall(slug);
-        if (res?.status === "cancelled") return;
-        if (res?.status === "incomplete") {
-          setStatus(res.warning || `Could not finish uninstalling ${detail.title || slug}.`, true);
-          api.renderGameDetailView(slug, { force: true });
-          return;
-        }
-        cacheInvalidate(`game:${slug}`);
-        cacheInvalidate(`editions:${slug}`);
-        if (res?.warning) setStatus(`Removed ${detail.title || slug} from your library. ${res.warning}`, true);
-        else setStatus(`Uninstalled ${detail.title || slug}`);
-        api.renderGameDetailView(slug, { force: true });
-      } catch (err) {
-        setStatus(err.message || String(err), true);
-      }
-    });
+    document.getElementById("act-manage").onclick = () =>
+      api.navigateTo("gameDetail",{slug,manage:true,editionSlug:detail.installedEditionSlug});
   } else if (detail.pendingInstaller && !needsPcDisc(slug)) {
     const locateLabel = selectExecutableLabel();
     actions.innerHTML = `
@@ -2194,46 +2224,8 @@ async function renderGameDetailView(slug, opts = {}) {
     refresh: () => api.refreshFriendsData?.(),
   });
 
-  document.getElementById("act-play-remote")?.addEventListener("click", async (e) => {
-    const btn = e.currentTarget;
-    const originalLabel = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = "Checking devices…";
-    try {
-      const res = await window.playbound.remotePlayListDevices();
-      if (!res?.ok) throw new Error(res?.error || "Could not load your devices.");
-      const devices = (res.devices || []).filter(pc=>pc.capabilities?.remotePlayHost!==false && Date.now()-Date.parse(pc.lastSeenAt)<150000);
-      if (devices.length === 0) {
-        setStatus("No streaming computers online. Sign into PlayBound on your other computer and turn on streaming in Devices.", true);
-        return;
-      }
-      const startOn = async (device) => {
-        setStatus(`Asking ${device.name} to start ${detail.title || slug}…`);
-        const started = await window.playbound.remotePlayRequest({
-          hostDeviceId: device.deviceId,
-          gameSlug: slug,
-          editionSlug: null,
-        });
-        if (!started?.ok) {
-          setStatus(started?.error || "Remote Play failed to start.", true);
-          return;
-        }
-        setStatus(`Streaming ${detail.title || slug} from ${device.name}.`);
-      };
-      const preferred=localStorage.getItem("pb.streamFrom."+(state.accountState.userId || state.accountState.username || "guest"));
-      const target=devices.find(pc=>pc.deviceId===preferred);
-      if (target || (devices.length === 1 && !preferred)) {
-        await startOn(target || devices[0]);
-        return;
-      }
-      showRemoteDevicePickerModal(devices, startOn);
-    } catch (err) {
-      setStatus(err.message || String(err), true);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = originalLabel;
-    }
-  });
+  bindRemotePlay(detail,slug);
+  if (!playUrl) addInstallPicker(actions,slug,undefined,detail.title);
 
   const modsSec=document.getElementById("detail-mods-sec");
   populateMods(modsSec,detail,slug,()=>api.renderGameDetailView(slug,{force:true}));
@@ -2861,7 +2853,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
                  ${libraryButtonHtml("edition-library")}
                  ${buyBaseGameBtn}`
           }
-          ${editionInstalled ? `<button class="btn-danger" id="edition-uninstall">Uninstall</button>` : ""}
+          ${editionInstalled ? `<button class="btn-secondary desk-manage" id="edition-manage">Manage</button>` : ""}
         </div>
       </div>
     </section>
@@ -3053,7 +3045,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
             ${
               missingBase ? prerequisiteHtml : editionInstalled
                 ? `<button class="btn-success" id="install-tab-play">Play Now</button>
-                   <button class="btn-danger" id="install-tab-uninstall">Uninstall</button>`
+                   <button class="btn-secondary" id="install-tab-manage">Manage</button>`
                 : `<button class="btn-primary" id="install-tab-install-btn">Install Edition</button>
                    <button class="btn-secondary" id="install-tab-locate-btn">Already installed? Add to Library</button>`
             }
@@ -3219,28 +3211,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
 
   const triggerPlay = () => playEdition(gameSlug,editionSlug,edition,gameDetail);
 
-  const triggerUninstall = async () => {
-    try {
-      cacheInvalidate(`game:${gameSlug}`);
-      cacheInvalidate(`editions:${gameSlug}`);
-      const res = await window.playbound.uninstall(gameSlug, editionSlug);
-      if (res?.status === "cancelled") return;
-      if (res?.status === "incomplete") {
-        setStatus(res.warning || `Could not finish uninstalling ${edition.editionName}.`, true);
-        api.renderEditionDetailView(gameSlug, editionSlug, { force: true });
-        return;
-      }
-      cacheInvalidate(`game:${gameSlug}`);
-      cacheInvalidate(`editions:${gameSlug}`);
-      if (res?.warning) setStatus(`Removed ${edition.editionName} from your library. ${res.warning}`, true);
-      else setStatus(`Uninstalled ${edition.editionName}`);
-      api.renderEditionDetailView(gameSlug, editionSlug, { force: true });
-    } catch (err) {
-      setStatus(err.message || String(err), true);
-    }
-  };
-
   if(edition.multiPassExclusive||gameDetail?.multiPassExclusive)bindExclusiveAccess(container,container.querySelector(".detail-hero-actions"),gameSlug,()=>state.accountState,refreshMultiPass);
+  if (edition.installMethod !== "browser") addInstallPicker(container.querySelector(".detail-hero-actions"),gameSlug,editionSlug,edition.editionName);
   document.getElementById("edition-install")?.addEventListener("click", triggerInstall);
   document.getElementById("edition-buy-base")?.addEventListener("click", () => openStoreUrl(baseBuy?.url));
   document.getElementById("install-tab-install-btn")?.addEventListener("click", triggerInstall);
@@ -3255,8 +3227,9 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   });
   document.getElementById("edition-play")?.addEventListener("click", triggerPlay);
   document.getElementById("install-tab-play")?.addEventListener("click", triggerPlay);
-  document.getElementById("edition-uninstall")?.addEventListener("click", triggerUninstall);
-  document.getElementById("install-tab-uninstall")?.addEventListener("click", triggerUninstall);
+  document.getElementById("edition-manage")?.addEventListener("click", () =>
+    api.navigateTo("gameDetail",{slug:gameSlug,manage:true,editionSlug}));
+  document.getElementById("install-tab-manage")?.addEventListener("click", () => document.getElementById("edition-manage")?.click());
 
 
   container.querySelectorAll("[data-ext]").forEach((btn) => {

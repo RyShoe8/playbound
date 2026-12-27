@@ -59,6 +59,7 @@ const PlatformSessionSchema = new Schema(
       selection: String,
       gameSlug: String,
       editionSlug: String,
+      intent: {type:String, enum:["install"]},
       title: String,
     }, { _id: false }), default: undefined },
     referrer: { type: String, default: null },

@@ -49,7 +49,6 @@
     background: #0a121cf2; box-shadow: inset 0 2px 6px #0003;
   }
   .game-tab-row { display: flex; flex-wrap: wrap; gap: 5px; }
-  .game-tab-row + .game-tab-row { margin-top: 5px; }
   .game-tab-row[hidden] { display: none; }
   .detail-tabs:is(nav, #detail-tabs) .detail-tab {
     display: flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: 7px; min-height: 40px; margin: 0; padding: 8px 12px;
@@ -60,7 +59,6 @@
     border-color: #3684ae; background: linear-gradient(135deg, #194565, #173850);
     box-shadow: inset 0 -2px #4ac9ff, 0 2px 8px #0003; color: #e6f8ff;
   }
-  .game-tab-more > svg { width: 18px; height: 18px; pointer-events: none; }
   .pb-tab-count { min-width: 20px; padding: 2px 4px; border-radius: 6px; background: #0a151e88; color: #b5cbdb; font-size: 11px; line-height: 1.3; }
 
   /* Media beside the summary */
@@ -282,8 +280,20 @@ body:has(.view.active .game-studio) {
     min-height:46px;white-space:nowrap;border:none;border-radius:0;border-bottom:3px solid transparent;
     font-size:clamp(13px,1.22cqi,16px);font-weight:640;padding:9px 0 8px;margin:0 0 -1px;
   }
-  .detail-tabs:is(nav,#detail-tabs) .detail-tab:is(.active,:hover,[aria-expanded=true]) {color:var(--desk-blue);border-bottom-color:var(--desk-blue);background:transparent;box-shadow:none}
-  .detail-tabs .detail-tab:not([data-tab=achievements]) > svg {display:none}
+  .detail-tabs:is(nav,#detail-tabs) .detail-tab:is(.active,:hover,[aria-expanded=true],[data-active]) {color:var(--desk-blue);border-bottom-color:var(--desk-blue);background:transparent;box-shadow:none}
+  .detail-tabs .detail-tab > svg {display:none}
+  .game-tab-more {anchor-name:--game-more}
+  .game-tab-menu:popover-open {
+    position:fixed; position-anchor:--game-more; margin:0; inset:auto;
+    top:calc(anchor(bottom) + 6px); left:clamp(10px,calc(anchor(right) - 18rem),100% - 18rem - 10px);
+    position-try-fallbacks:flip-block; width:min(18rem,100vw - 20px); max-height:45vh; overflow:auto;
+    display:grid; gap:3px; padding:6px; background:#132131; border:1px solid #354a61;
+    border-radius:14px; box-shadow:0 14px 40px #0006;
+  }
+  .detail-tabs:is(nav,#detail-tabs) .game-tab-menu .detail-tab {
+    justify-content:flex-start; padding:9px 14px; margin:0; border:0; border-radius:8px; white-space:normal;
+    &:is(:hover,:focus-visible,.active) {color:var(--desk-blue);background:#20364a}
+  }
   .detail-tabs .detail-tab[data-tab=servers]::before{content:"";width:7px;height:7px;border-radius:50%;background:#59e6bb;box-shadow:0 0 8px #38fedd75}
   .detail-overview-grid {gap:clamp(16px,2cqi,30px)}
   .detail-hero-inner {border-radius:13px;border-color:#31465a;background:var(--desk-card);box-shadow:none;padding:clamp(16px,1.7cqi,24px)}
@@ -323,14 +333,6 @@ body:has(.view.active .game-studio) {
 .play-desk .desk-choice span {overflow-wrap:anywhere}
 .play-desk .desk-choice small {display:block; font-size:12px; font-weight:550; color:#b6cce4; margin-bottom:3px}
 .play-desk .desk-choice strong {font-size:13px; color:#83dcff; white-space:nowrap}
-#app #content .play-desk .desk-manage summary {
-  display:flex;justify-content:center;align-items:center;min-height:40px;border:1px solid #38526a;
-  background:#172c42;color:#eaf4ff;font-size:14px;font-weight:650;border-radius:9px;cursor:pointer;
-}
-#app #content .play-desk .desk-manage summary:hover {background:#213c56}
-#app #content .play-desk .desk-manage[open] {grid-column:1/-1;width:100%}
-#app #content .play-desk .desk-manage button {display:block;width:100%;margin-top:6px}
-#app #content .play-desk .detail-tools .desk-manage[open] {min-width:170px}
 #app #content .play-desk .desk-choice img {width:60px;height:42px;flex:none;object-fit:cover;border-radius:6px}
 #app #content .play-desk .desk-choice span {flex:1;min-width:0}
 #app #content .play-desk .desk-installed {display:flex;align-items:center;justify-content:space-between;gap:6px;color:#c4d4e4;font-size:13px}

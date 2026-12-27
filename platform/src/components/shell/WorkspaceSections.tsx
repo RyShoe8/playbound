@@ -222,9 +222,9 @@ function DeviceList({owner,status,standalone}:{owner?:string;status:string;stand
       <p role="status">{hostError ? "Couldn’t load your streaming computers. Try refreshing." : !hosts ? "Checking streaming…" : hosts.length ? null : "No linked computers yet."}</p>
       {hosts?.map(pc=><StreamingComputer key={pc.deviceId} pc={pc} />)}
     </div>
-    <div className="pb-kit-panel"><h2>Send to PC</h2>
+    <div className="pb-kit-panel"><h2>Install on device</h2>
     <p role="status" className="text-sm text-muted-foreground">{failed ? "Couldn’t check for computers. Refresh to try again." : !list ? "Checking for computers…" : list.length ?
-      "Choose Send to PC on a game, edition or party page. Accept the prompt in the launcher to open the link. Installation and streaming are separate steps." : "Keep PlayBound open on your computer to receive games and party links."}</p>
+      "Choose Install on device on a game or edition, pick a computer and confirm Install there. For parties, choose Open party on device." : "Keep PlayBound open on your computer to receive games and party links."}</p>
     {list?.map(pc=><div key={pc.device} className="flex flex-wrap items-center gap-3 rounded-xl bg-secondary p-4">
       <Monitor aria-hidden size={21} className="text-primary"/><strong className="break-all">{pc.name}</strong>
       <span className="text-sm text-muted-foreground">{pc.os}</span><span className="ml-auto text-sm font-semibold text-emerald-400">Ready to receive links</span>

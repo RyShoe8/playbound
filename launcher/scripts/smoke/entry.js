@@ -397,6 +397,7 @@ if(process.env.PLAYBOUND_SMOKE_SHELF==="1"){
    }
  }
  handlers["get-installed"]=()=>games.slice(0,100);
+ handlers["get-game-detail"]=(_event,slug)=>games.find(game=>game.slug===slug) || detail();
  handlers["get-catalog"]=()=>games;
  const availability=handlers["get-play-availability"];
  handlers["get-play-availability"]=()=>{
@@ -537,6 +538,23 @@ if (process.env.PLAYBOUND_SMOKE_GRAPHICS) {
   let enabled = false;
   handlers['get-graphics-enhancement'] = () => ({ recipe: { wrapper: 'dgvoodoo', api: 'd3d9', arch: 'x86' }, enabled });
   handlers['set-graphics-enhancement'] = (_event, _slug, _edition, value) => ({ enabled: (enabled = value) });
+}
+if (process.env.PLAYBOUND_SMOKE_DEVICE === "1") {
+  const receivers = [{device:"one",name:"Office",os:"Windows"},{device:"two",name:"Living room",os:"Linux"}];
+  let pending;
+  handlers["install-on-device"] = (_event, action, data) => {
+    if (action === "devices") return {devices:receivers};
+    if (action === "send" && data.device === "two" && data.gameSlug === fixture.slug && !data.editionSlug) {
+      pending = {id:"ticket",gameSlug:data.gameSlug,intent:"install",title:fixture.title,expiresAt:new Date(Date.now()+120000)};
+      return {id:pending.id};
+    }
+    if (action === "cancel" && data.id === pending?.id) { pending=null; return {phase:"cancelled"}; }
+    throw Error("Wrong device or game");
+  };
+  handlers["pc-transfer-response"] = (_event,id,action) => {
+    if (!pending || pending.id !== id) return null;
+    return {...pending,phase:action==="receive"?"received":action==="accept"?"opening":action};
+  };
 }
 ipcMain.handle = (name, listener) => handle(name, name === 'get-bootstrap-state'
   ? async (...args) => ({ ...await listener(...args), ...(process.env.PLAYBOUND_PREVIEW_HOME==="1"?{localMachinePilot:true}:{}), catalog: process.env.PLAYBOUND_SMOKE_SHELF==="1" || process.env.PLAYBOUND_SMOKE_WEB_GAME==="1"?handlers["get-catalog"]():[detail()], account, recent: [] })

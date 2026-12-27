@@ -41,7 +41,6 @@ import Review from "@/lib/models/Review";
 import GuidePost from "@/lib/models/GuidePost";
 import DiscussionTopic from "@/lib/models/DiscussionTopic";
 import LibraryEntry from "@/lib/models/LibraryEntry";
-import { launcherUninstallUrl } from "@/lib/launcher";
 import { PlayCta } from "@/components/GameCard";
 import { ReviewList, type ReviewItem } from "@/components/reviews/ReviewList";
 import { EditorialReviewList, RatingBadges, RatingsSummary } from "@/components/reviews/Ratings";
@@ -335,7 +334,7 @@ async function EditionContent({
     <>
       {game.multiPassExclusive && (multiPassPublic ? <Link href="/multi-pass" className="inline-flex items-center gap-2 font-bold"><MultiPassMark/> Included with Multi Pass</Link> : <span className="font-bold">PlayBound Exclusive</span>)}
       {game.multiPassExclusive && !await mayPlay(session?.user?.id??null,game.slug) ? null : missingBase ? (<>{showcase && prerequisite}{baseGameBuy && <GetGameCta game={game} offer={baseGameBuy} size="lg" affiliates={storeAffiliates} asBaseGame />}</>) : isInstalled ? (
-        <><PlayCta game={game} installed editionSlug={edition.slug} size="lg" /><a className="game-tool" href={launcherUninstallUrl(game.slug,edition.slug)}>Uninstall</a></>
+        <><PlayCta game={game} installed editionSlug={edition.slug} size="lg" /><Link className="game-tool" href={`/games/${game.slug}/manage?edition=${encodeURIComponent(edition.slug)}`}>Manage</Link></>
       ) : (
         <>
           <EditionInstallButton action={action} telemetryProps={telemetryProps} size="lg" />
@@ -364,7 +363,7 @@ async function EditionContent({
         standalone={!!edition.isStandalone && !isBaseRelease(edition) && !needsBase && !["steam","gog","epic"].includes(edition.installMethod)}>
         <Link className="game-tool" href={`/friends?game=${encodeURIComponent(game.slug)}&edition=${encodeURIComponent(edition.slug)}`}>Start Party</Link>
       </PartyAccess>}
-      {session?.user?.id && <SendToPC target={{gameSlug:game.slug,editionSlug:edition.slug}} title={game.title+" · "+edition.name}/>}
+      {session?.user?.id && <SendToPC install={edition.installMethod!=="browser"} target={{gameSlug:game.slug,editionSlug:edition.slug}} title={game.title+" · "+edition.name}/>}
     </>
   );
 

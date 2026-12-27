@@ -1,0 +1,64 @@
+/* Shared by the account page and the desktop game manager. */
+.pb-manage {
+  --gm-edge:#2b4054; --gm-sky:#78daff; --gm-muted:#adc1d4;
+  container-type:inline-size; max-width:1160px; margin:0 auto; padding:clamp(12px,2vw,28px);
+  text-align:left; color:#edf6ff; font:500 15px/1.5 "Geist","Segoe UI",sans-serif;
+}
+#view-game-detail .pb-manage {padding-block:0 20px}
+.pb-manage *, .pb-manage *::before {box-sizing:border-box}
+.pb-manage :is(h1,h2,h3,p) {margin:0;overflow-wrap:anywhere}
+.pb-manage h1 {font-size:clamp(24px,4.2cqi,42px);font-weight:760;line-height:1.1;letter-spacing:-.035em;color:#f3f9ff}
+.pb-manage h2 {font-size:19px;line-height:1.35;font-weight:690;letter-spacing:-.02em}
+.pb-manage p {font-size:14px;color:var(--gm-muted)}
+.pb-manage :is(a,button,summary) {cursor:pointer}
+.pb-manage :is(a,button,summary,select):focus-visible {outline:3px solid var(--gm-sky);outline-offset:3px}
+.pb-manage .gm-back {background:none;border:none;color:var(--gm-sky);display:inline-flex;padding:10px 0;align-items:center;font-size:14px;font-weight:650;min-height:44px}
+.pb-manage .gm-back:hover {text-decoration:underline}
+.pb-manage .gm-title {display:flex;gap:clamp(12px,2cqi,22px);align-items:center;flex-wrap:wrap;padding:6px 0 20px}
+.pb-manage .gm-title img {width:clamp(60px,9cqi,96px);aspect-ratio:4/5;object-fit:cover;border-radius:11px;box-shadow:0 6px 22px #0005}
+.pb-manage .gm-title>div {min-width:0;flex:1 1 140px;display:grid;gap:7px}
+.pb-manage .gm-title small {color:var(--gm-sky);font-size:12px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+.pb-manage .gm-title p {display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px}
+.pb-manage .gm-title b {color:#70ebc5;font-size:13px}
+.pb-manage .gm-grid {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(274px,1fr);gap:18px;align-items:start}
+.pb-manage .gm-stack {display:grid;min-width:0;gap:16px}
+.pb-manage .gm-card {min-width:0;display:grid;gap:14px;padding:clamp(15px,2.1cqi,24px);background:#121f2e;border:1px solid var(--gm-edge);border-radius:16px;box-shadow:inset 0 1px #ffffff05}
+.pb-manage .gm-actions {display:flex;flex-wrap:wrap;gap:8px}
+.pb-manage .gm-btn {
+  display:inline-flex;align-items:center;justify-content:center;min-height:42px;max-width:100%;gap:8px;
+  padding:9px 14px;border:1px solid #395067;background:#1c3044;border-radius:10px;
+  font:650 14px/1.3 "Geist","Segoe UI",sans-serif;color:#ecf6ff;text-decoration:none;overflow-wrap:anywhere;
+}
+.pb-manage .gm-btn:hover {background:#28435c;border-color:#6096b9}
+.pb-manage .gm-play {min-width:136px;min-height:48px;color:#041927;background:#6ed4ff;border-color:#98ddfb;font-size:16px}
+.pb-manage .gm-play:hover {background:#a0e6ff}
+.pb-manage .gm-btn[aria-current=true] {background:#163954;color:var(--gm-sky);border-color:#429acd}
+.pb-manage .gm-btn:disabled {opacity:.6;cursor:wait}
+.pb-manage .gm-list {display:grid;gap:7px}
+.pb-manage .gm-list .gm-btn {justify-content:space-between;text-align:left}
+.pb-manage .gm-list [aria-current=true]::after {content:"✓"}
+.pb-manage .gm-path {color:#c1d5e7;font-size:13px;overflow-wrap:anywhere}
+.pb-manage .gm-remove {border-top:1px solid var(--gm-edge);padding:13px 3px}
+.pb-manage .gm-remove summary {font-weight:600;font-size:14px;min-height:36px;color:#ffb3aa}
+.pb-manage .gm-remove p {margin:0 0 14px}
+.pb-manage .gm-remove .gm-btn {border-color:#86444a;color:#ffbeb6;background:#39242d}
+.pb-manage .gm-remove .gm-btn:hover {background:#552d35}
+.pb-manage .xp {background:none;border:none;padding:0;max-height:none;width:auto;box-shadow:none;overflow:visible}
+.pb-manage .xp .xp-row {gap:12px;padding:12px 0}
+.pb-manage .xp .xp-row:first-child {border-top:0;padding-top:0}
+.pb-manage .xp details {padding-top:10px;border-top:1px solid var(--gm-edge)}
+.pb-manage .gm-card p:empty {display:none}
+.pb-manage .xp .xp-row select {min-height:42px}
+.pb-manage .xp .xp-note {margin-bottom:12px}
+.pb-manage .library-saves-panel {margin:10px 0 0;max-width:100%}
+.pb-manage .game-panel {display:grid;gap:12px}
+.pb-manage summary {font-weight:650;line-height:1.5}
+.pb-manage details[open]>summary {margin-bottom:10px}
+@container (max-width:720px) {
+  .pb-manage .gm-grid {grid-template-columns:minmax(0,1fr);gap:16px}
+  .pb-manage .gm-btn {min-height:44px}
+}
+@container (max-width:460px) {
+  .pb-manage .gm-title .gm-play {width:100%}
+  .pb-manage .gm-actions>* {flex:1 1 auto}
+}

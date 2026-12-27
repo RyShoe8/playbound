@@ -6,7 +6,7 @@ test("cover navigation, favorites and party shortcuts survive changing screens",
   const root=fs.mkdtempSync(path.join(os.tmpdir(),"pb-shelf-"));
   let app;
   try{
-    const env={...process.env,PLAYBOUND_SMOKE_ROOT:root,PLAYBOUND_SMOKE_SHELF:"1"};
+    const env={...process.env,PLAYBOUND_SMOKE_ROOT:root,PLAYBOUND_SMOKE_SHELF:"1",PLAYBOUND_REDESIGN:"1"};
     delete env.ELECTRON_RUN_AS_NODE;
     app=await _electron.launch({args:[path.join(__dirname,"entry.js")],env});
     const page=await app.firstWindow();
@@ -100,7 +100,17 @@ test("cover navigation, favorites and party shortcuts survive changing screens",
     await globalSearch.fill("xonotic");await globalSearch.press("Enter");
     await expect(page.locator("#pb-search-local")).toContainText("Xonotic");
     await page.locator("#pb-search-local").getByRole("button",{name:"Manage"}).click();
-    await expect(grid.locator(".pb-current")).toContainText("Xonotic");
+    await expect(page.locator(".view.active .pb-manage h1")).toHaveText("Xonotic");
+    await expect(page.locator(".pb-manage [data-profile]")).toContainText("Store startup");
+    await page.screenshot(picture(testInfo.outputPath("manager.png")));
+    await page.evaluate(()=>window.playbound.openDeepLink("playbound://manage/openra?edition=combined-arms"));
+    const manager = page.locator(".view.active .pb-manage");
+    await expect(manager.locator(".gm-title")).toContainText("Combined Arms");
+    await manager.getByRole("button",{name:"Base game"}).click();
+    await expect(manager.locator(".gm-title")).toContainText("Base game");
+    await page.evaluate(()=>window.playbound.openDeepLink("playbound://manage/openra?edition=not-installed"));
+    await expect(manager).toContainText("This edition isn’t installed here");
+    await expect(manager.locator("#act-uninstall")).toHaveCount(0);
   }finally{
     if(app)await app.close();
     fs.rmSync(root,{recursive:true,force:true,maxRetries:4});

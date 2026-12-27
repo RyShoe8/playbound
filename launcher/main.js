@@ -1213,6 +1213,10 @@ function handleDeepLink(parsed) {
     showMainWindow({navigate:{view:"eventDetail",eventId:parsed.eventId,force:true}});
     return;
   }
+  if (parsed.action === "manage") {
+    showMainWindow({navigate:{view:"gameDetail",slug:parsed.slug,manage:true,editionSlug:parsed.editionSlug,force:true}});
+    return;
+  }
   if (parsed.action === "hosting") { showMainWindow({navigate:{view:"myServers",force:true}}); return; }
   if (parsed.action === "import-library") { showMainWindow({navigate:{view:"library", importLibrary:true, force:true}}); return; }
   if (parsed.action === "play" && parsed.slug?.startsWith("custom-") && !loadState()[parsed.slug]?.custom) {
@@ -16784,6 +16788,19 @@ function handlePresenceReply(data, sentSession) {
   }
   pushTransfer(data.transferId || null);
 }
+ipcMain.handle("install-on-device", async (event, action, data) => {
+  if (!receiverEnabled || !win || win.isDestroyed() || event.sender !== win.webContents ||
+      !presenceSessionId || !["devices","send","cancel"].includes(action)) return {error:"Sign in to PlayBound first."};
+  const senderSession = presenceSessionId;
+  const body = {action};
+  if (action !== "devices") body.device = data?.device;
+  if (action === "cancel") body.id = data?.id;
+  if (action === "send") body.target = {intent:"install",gameSlug:data?.gameSlug,editionSlug:data?.editionSlug};
+  try {
+    const result = await launcherJson("/api/launcher/transfer", {method:"POST",body,senderSession,timeoutMs:8000});
+    return senderSession === presenceSessionId ? result : {error:"Account changed."};
+  } catch (error) { return {error:error.message || "Could not reach PlayBound."}; }
+});
 ipcMain.handle("pc-transfer-response", async (event, id, action) => {
   if (!receiverEnabled || !win || win.isDestroyed() || event.sender !== win.webContents ||
       !presenceSessionId || !/^[a-f0-9-]{36}$/.test(id) ||

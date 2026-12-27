@@ -26,7 +26,9 @@ async function send(data: object) {
   return result;
 }
 
-export function SendToPC({target, title}: {target: Target; title: string}) {
+export function SendToPC({target, title, install = true}: {target: Target; title: string; install?: boolean}) {
+  const party = "partyId" in target;
+  const installing = !party && install;
   const [devices,setDevices] = useState<Receiver[]>([]);
   const [loading,setLoading] = useState(false);
   const [issue,setIssue] = useState("");
@@ -35,7 +37,7 @@ export function SendToPC({target, title}: {target: Target; title: string}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const revision = useRef(0);
   const titleId = useId();
-  const targetKey = JSON.stringify(target);
+  const targetKey = JSON.stringify([target,installing]);
   const pending = ticket && ["waiting","received","opening"].includes(phase);
   useEffect(() => {
     const node = dialog.current;
@@ -86,7 +88,7 @@ export function SendToPC({target, title}: {target: Target; title: string}) {
   }
   function choose(pc: Receiver) {
     void perform(async () => {
-      const res = await send({action:"send",device:pc.device,target});
+      const res = await send({action:"send",device:pc.device,target:installing ? {...target,intent:"install"} : target});
       return () => {setPhase("waiting"); setTicket({...pc,id:res.id,expiresAt:res.expiresAt});};
     });
   }
@@ -97,11 +99,11 @@ export function SendToPC({target, title}: {target: Target; title: string}) {
       return () => {setPhase(res.phase);setTicket({...ticket});};
     });
   }
-  const openLabel = "partyId" in target ? "Open party" : target.editionSlug ? "View edition" : "View game";
-  const heading = ticket ? ticket.name : "Choose your PC";
+  const openLabel = party ? "Open party" : installing ? "Install" : target.editionSlug ? "View edition" : "View game";
+  const heading = ticket ? ticket.name : "Choose a device";
   return <>
     <button type="button" className="new-button inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-secondary px-4 text-sm font-bold" onClick={()=>pending || loading ? dialog.current?.showModal() : list()}>
-      <Send className="size-4" aria-hidden /> {pending ? "View request" : "Send to PC"}
+      <Send className="size-4" aria-hidden /> {pending ? "View request" : installing ? "Install on device" : party ? "Open party on device" : "Open on device"}
     </button>
     <dialog ref={dialog} aria-labelledby={titleId}
       className="fixed inset-0 m-auto max-h-[85dvh] w-[min(25rem,calc(100vw-1.5rem))] overflow-auto rounded-2xl border border-border bg-card p-0 text-foreground shadow-2xl backdrop:bg-black/75">
@@ -113,19 +115,19 @@ export function SendToPC({target, title}: {target: Target; title: string}) {
         <div className="flex items-start gap-3 rounded-xl bg-background/70 p-3">
           <Monitor className="mt-1 size-5 shrink-0 text-primary"/>
           <div className="min-w-0 [overflow-wrap:anywhere]"><strong>{title}</strong>
-            <p className="text-xs text-muted-foreground">{"partyId" in target ? "Review the party and join on your PC." : "Review the game on your PC before installing or playing."}</p>
+            <p className="text-xs text-muted-foreground">{"partyId" in target ? "Review the party and join on your PC." : installing ? "Choose a device, then confirm Install in PlayBound there. Some games require a store or edition choice." : "Open this game on your other device."}</p>
           </div>
         </div>
         <div role="status" className="flex items-center gap-2">
           {(loading || pending) && <Loader2 className="size-4 shrink-0 animate-spin text-primary motion-reduce:animate-none" />}
           {ticket && phase==="opened" && <Check className="size-5 text-emerald-400"/>}
-          {ticket ? <span>{copy[phase]}{phase==="received" && <> Select <strong>{openLabel}</strong> in PlayBound on that PC.</>}</span> : loading ? "Checking for launchers…" : devices.length || issue ? null :
-            "No PC is online. Open PlayBound Preview on your computer and sign in with this account."}
+          {ticket ? <span>{installing && phase==="opened" ? "Opened in PlayBound. Check the device for installation options or store prompts." : copy[phase]}{phase==="received" && <> Select <strong>{openLabel}</strong> in PlayBound on that PC.</>}</span> : loading ? "Checking for launchers…" : devices.length || issue ? null :
+            "No devices online. Open PlayBound on the computer you want to use and sign in with this account."}
         </div>
         {issue && <p role="alert" className="text-amber-300">{issue}</p>}
         {!ticket && devices.map(pc=><button key={pc.device} type="button" disabled={loading} onClick={()=>choose(pc)}
           className="flex min-h-14 w-full items-center gap-3 rounded-xl border border-border p-3 text-left hover:border-primary disabled:opacity-60">
-          <Laptop className="size-5 shrink-0 text-primary"/><span className="min-w-0 flex-1 break-words font-bold">{pc.name}</span>
+          <Laptop className="size-5 shrink-0 text-primary"/><span className="min-w-0 flex-1 break-words font-bold">{pc.name}<small className="block text-xs font-medium uppercase text-muted-foreground">{pc.os}</small></span>
           <span className="text-xs text-emerald-400">Online</span>
         </button>)}
         {pending ? <div className="flex flex-wrap items-center justify-between gap-2">
@@ -133,7 +135,7 @@ export function SendToPC({target, title}: {target: Target; title: string}) {
           {phase!=="opening" && <button className="new-button min-h-11" type="button" disabled={loading} onClick={cancel}>Cancel request</button>}
         </div> : ticket && phase==="opened" ?
           <button type="button" className="new-button primary min-h-11 w-full" onClick={()=>dialog.current?.close()}>Done</button> :
-          <button type="button" className="new-button min-h-11 w-full" disabled={loading} onClick={list}>{ticket ? "Choose a PC" : "Refresh PCs"}</button>}
+          <button type="button" className="new-button min-h-11 w-full" disabled={loading} onClick={list}>{ticket ? "Choose a device" : "Refresh devices"}</button>}
       </div>
     </dialog>
   </>;

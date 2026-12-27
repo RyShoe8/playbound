@@ -11,7 +11,7 @@ const id = z.string().regex(/^[a-f0-9]{24}$/);
 const slug = z.string().regex(/^[a-z0-9][a-z0-9-]{0,119}$/);
 const key = z.string().uuid();
 export const destination = z.union([
-  z.object({ gameSlug: slug, editionSlug: slug.optional() }).strict(),
+  z.object({ gameSlug: slug, editionSlug: slug.optional(), intent: z.literal("install").optional() }).strict(),
   z.object({ partyId: id, selection: z.string().regex(/^[a-f0-9]{64}$/) }).strict(),
 ]);
 export const browserRequest = z.discriminatedUnion("action", [
@@ -34,8 +34,8 @@ function live(userId: string, now: Date) {
     lastHeartbeat: { $gte: new Date(+now - STALE_AFTER_MS) } };
 }
 
-export async function receivers(userId: string, now = new Date()) {
-  const rows = await PlatformSession.find(live(userId, now))
+export async function receivers(userId: string, now = new Date(), exceptSession?: string) {
+  const rows = await PlatformSession.find({...live(userId, now), ...(exceptSession && {sessionId:{$ne:exceptSession}})})
     .sort({ lastHeartbeat: -1 }).select("_id receiverName os").limit(20).lean();
   return rows.map(r => ({ device: String(r._id), name: r.receiverName, os: r.os }));
 }
@@ -89,5 +89,5 @@ export async function advanceTransfer(userId: string, req: DeviceRequest, now = 
   if (req.action !== "receive" && req.action !== "accept") return { phase };
   return { phase, id: req.id, title: target.title, expiresAt: target.expiresAt,
     ...(target.partyId ? {partyId: target.partyId, selection: target.selection} :
-      {gameSlug: target.gameSlug, editionSlug: target.editionSlug}) };
+      {gameSlug: target.gameSlug, editionSlug: target.editionSlug, ...(target.intent === 'install' && {intent:'install'})}) };
 }

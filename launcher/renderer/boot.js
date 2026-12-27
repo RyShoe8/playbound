@@ -196,7 +196,7 @@ function applyNavChrome(viewName) {
 
 /** Stable key identifying "the same page" for back-button history and scroll memory. */
 function routeKeyFor(viewName, params = {}) {
-  if (viewName === "gameDetail") return `gameDetail:${params.slug}`;
+  if (viewName === "gameDetail") return `gameDetail:${params.slug}` + (params.manage ? ":manage:" + (params.editionSlug || "") : "");
   if (viewName === "modDetail") return `modDetail:${params.slug}`;
   if (viewName === "gearDetail") return `gearDetail:${params.slug}`;
   if (viewName === "editionDetail") return `editionDetail:${params.gameSlug}:${params.editionSlug}`;
@@ -418,7 +418,8 @@ async function navigateToView(viewName, params = {}) {
   if (viewName === "myServers") return api.renderMyServersView?.();
   if (viewName === "developer") return api.renderDeveloperView?.();
   if (viewName === "gameDetail") {
-    if (!force && isViewReady(views.gameDetail, params.slug)) return;
+    if (!force && !params.manage && !params.tab && isViewReady(views.gameDetail, params.slug)) return;
+    if (params.tab) state.detailActiveTab = params.tab;
     return api.renderGameDetailView?.(params.slug);
   }
   if (viewName === "modDetail") {
@@ -683,7 +684,7 @@ function wireMainEvents() {
   window.playbound.onNavigate?.((data) => {
     if (!data?.view) return;
     window.dispatchEvent(new Event("pb-setup-interrupt"));
-    if (data.view === "gameDetail" && data.slug) {
+    if (data.view === "gameDetail" && data.slug && !data.manage) {
       void openGameDetail(data.slug, data.fromView || "friends");
       return;
     }

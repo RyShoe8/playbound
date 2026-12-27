@@ -1,9 +1,8 @@
 /*
  * Behaviour of the framed game and edition pages: the section tabs with their
- * More row, and the actions, which sit in the summary on Overview and next
+ * More menu, and the actions, which sit in the summary on Overview and next
  * to the title everywhere else. Styles: gamePage.css.
  */
-import { uiIcon } from "./uiIcons.js";
 
 const CORE_TABS = ["overview", "editions", "mods", "achievements", "servers", "controls", "guides", "reviews"];
 const EDITION_TABS = ["overview","servers","install","controls","mods","achievements","guides","reviews"];
@@ -88,7 +87,8 @@ export function mountGamePage(container,detail={},parent=null) {
   const core = document.createElement("div");
   core.className = "game-tab-row";
   const extra = document.createElement("div");
-  extra.className = "game-tab-row";
+  extra.className = "game-tab-menu";
+  extra.popover = "auto";
   extra.id = `${nav.id}-more`;
   const tabs=[...nav.querySelectorAll(".detail-tab[data-tab]")];
   if(nav.id==="mod-detail-tabs")core.append(...tabs);
@@ -103,15 +103,39 @@ export function mountGamePage(container,detail={},parent=null) {
   more.type = "button";
   more.className = "detail-tab game-tab-more";
   more.setAttribute("aria-controls", extra.id);
-  more.innerHTML = `${uiIcon("ellipsis")}<span>More</span>${uiIcon("chevronDown")}`;
+  more.popoverTargetElement = extra;
   if (extra.children.length) core.append(more);
   nav.replaceChildren(core, extra);
 
-  const openMore = open => {
-    extra.hidden = !open;
-    more.setAttribute("aria-expanded", String(open));
+  const selectTab = tab => {
+    const secondary = Boolean(tab && extra.contains(tab));
+    more.textContent = secondary ? tab.textContent.trim() : "More";
+    more.toggleAttribute("data-active", secondary);
+    more.setAttribute("aria-label", secondary ? "More, " + more.textContent : "More");
+    if (extra.matches(":popover-open")) {
+      extra.hidePopover();
+      if (secondary) more.focus({ preventScroll: true });
+    }
   };
-  more.addEventListener("click", () => openMore(extra.hidden));
+  extra.addEventListener("beforetoggle", event => {
+    more.setAttribute("aria-expanded", String(event.newState === "open"));
+  });
+  more.setAttribute("aria-expanded", "false");
+  more.addEventListener("keydown", event => {
+    if (!["ArrowDown","ArrowUp"].includes(event.key)) return;
+    event.preventDefault();
+    extra.showPopover();
+    (event.key === "ArrowDown" ? extra.firstElementChild : extra.lastElementChild)?.focus();
+  });
+  extra.addEventListener("keydown", event => {
+    if (!["ArrowDown","ArrowUp","Home","End"].includes(event.key)) return;
+    event.preventDefault();
+    const items = [...extra.children];
+    const index = items.indexOf(document.activeElement);
+    const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 :
+      (index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+    items[next].focus();
+  });
 
   // Two independent stacks. The media and actions remain live while moving
   // between tabs, and either column can grow without pushing down the other.
@@ -154,12 +178,12 @@ export function mountGamePage(container,detail={},parent=null) {
     }
   };
   const active = nav.querySelector(".detail-tab.active[data-tab]");
-  openMore(Boolean(active && extra.contains(active)));
+  selectTab(active);
   arrange(active?.dataset.tab || "overview");
   nav.addEventListener("click", event => {
     const tab = event.target.closest(".detail-tab[data-tab]");
     if (!tab) return;
-    openMore(extra.contains(tab));
+    selectTab(tab);
     arrange(tab.dataset.tab);
   });
 }

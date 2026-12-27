@@ -212,7 +212,15 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       expect(fs.existsSync(path.join(gameDir, 'SmokeFixture.exe'))).toBe(true);
       expect(record()).toBeTruthy();
       // The real uninstall: the folder and the library record must both be gone.
-      await page.locator('.desk-manage summary').click();
+      await page.locator('#act-manage').click();
+      const manager = page.getByRole('region',{name:'Manage game'});
+      await expect(manager.getByRole('heading',{name:'Smoke Fixture Game'})).toBeVisible();
+      await expect(manager.getByText('Store startup')).toBeVisible();
+      await expect(manager.locator('#act-uninstall')).toBeHidden();
+      await page.screenshot(picture(testInfo.outputPath('manage.png')));
+      await manager.getByText('Saves & cloud storage',{exact:true}).click();
+      await expect(manager.locator('.library-saves-panel')).toBeVisible();
+      await manager.getByText('Uninstall from this device').click();
       await page.locator('#act-uninstall').click();
       // Uninstall asks in PlayBound's own prompt, not a native dialog.
       const prompt = page.locator('.pb-prompt-overlay');

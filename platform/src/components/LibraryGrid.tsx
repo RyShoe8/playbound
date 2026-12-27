@@ -1268,7 +1268,9 @@ export function LibraryGrid({
                 {quickParty&&!inParty&&<CreatePartyPanel importedSlug={entry?.gameSlug&&/^custom-(steam|epic|gog|flatpak|xbox)-/.test(entry.gameSlug)?entry.gameSlug:undefined} initialName={entry?.title} gameSlug={game?.slug} editionSlug={bySlug.get(slug)?.editionSlug||undefined} onCreated={(id) => { setQuickParty(false); partyRouter.push(`/friends?party=${encodeURIComponent(id)}`); }}/>}
                 <div className="sm:hidden">{game?<MobileLibraryRow game={game} meta={bySlug.get(slug)} mods={modsByBase[slug]||[]} editions={editions}/>:entry?<MobileOrphanRow entry={entry} local={localStores && !installed.has(slug)} mods={modsByBase[slug]||[]}/>:null}</div>
                 <div className="hidden sm:block">{node}</div>
-                {game&&<nav aria-label="Game hub" className="pb-hub-links"><Link href={"/games/"+slug}>Game overview →</Link>
+                {game&&<nav aria-label="Game hub" className="pb-hub-links">
+                  {bySlug.get(slug)?.installed && <Link href={"/games/"+slug+"/manage"}>Manage game</Link>}
+                  <Link href={"/games/"+slug}>Game overview →</Link>
                   {game.controls?.schemes?.length?<Link href={"/games/"+slug+"?tab=controls"}>Controls</Link>:null}
                   {!!modsByBase[slug]?.length&&<Link href={"/games/"+slug+"?tab=mods"}>Mods</Link>}
                   {editions.filter(ed=>ed.href).map(ed=><Link key={ed.slug} href={ed.href!}>{ed.name} →</Link>)}</nav>}

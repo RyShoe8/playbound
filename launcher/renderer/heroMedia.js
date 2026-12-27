@@ -81,7 +81,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
     if (icon && !tab.querySelector("svg")) tab.insertAdjacentHTML("afterbegin",navIconSvg(icon,"pb-section-icon"));
     tab.setAttribute("aria-pressed",String(tab.classList.contains("active")));
     tab.addEventListener("click",()=>queueMicrotask(()=>{
-      for (const sibling of tab.parentElement?.querySelectorAll(".detail-tab") || []) {
+      for (const sibling of tab.closest(".detail-tabs")?.querySelectorAll(".detail-tab[data-tab]") || []) {
         sibling.setAttribute("aria-pressed",String(sibling.classList.contains("active")));
       }
     }));

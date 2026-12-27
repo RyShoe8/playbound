@@ -442,6 +442,7 @@ contextBridge.exposeInMainWorld("playbound", {
    * there to read.
    */
   onSystemIdle: (cb) => ipcRenderer.on("system-idle", (_event, data) => cb(Boolean(data?.idle))),
+  installOnDevice: (action, data) => ipcRenderer.invoke("install-on-device", action, data),
   onTransfer: cb => ipcRenderer.on("pc-transfer", (_event, id) => cb(id)),
   respondTransfer: (id, action) => ipcRenderer.invoke("pc-transfer-response", id, action),
   onWebPage: (cb) => ipcRenderer.on("web-page", (_event, message) => cb(message)),

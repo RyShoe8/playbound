@@ -1431,8 +1431,10 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
   block.className = "library-game-block";
   if(!game.pending&&!opts.ownedElsewhere&&Date.parse(game.lastPlayed))block.dataset.played=String(Date.parse(game.lastPlayed));
   const profileItem = ed => ({
-    label: "Launch profile & milestones",
-    onClick: () => window.dispatchEvent(new CustomEvent("pb-profile",{detail:{game,ed}})),
+    label: game.slug.startsWith("custom-") || opts.orphan ? "Launch profile & milestones" : "Manage game",
+    onClick: () => game.slug.startsWith("custom-") || opts.orphan
+      ? window.dispatchEvent(new CustomEvent("pb-profile",{detail:{game,ed}}))
+      : api.navigateTo("gameDetail",{slug:game.slug,manage:true,editionSlug:ed?.installedRecord?.editionSlug || ed?.slug || game.editionSlug}),
   });
   // State drives the dimming and cursor that used to live on the old card
   // classes, which this layout no longer emits.
@@ -3026,7 +3028,12 @@ api.renderLibraryView = renderLibraryView;
 export function libraryShortcuts(game,entry){
   const actions=document.createElement("div");actions.className="pb-shortcuts";
   const open=document.createElement("button");open.className="btn-secondary";open.textContent="Manage";
-  open.onclick=()=>api.navigateTo("library",{focusGame:game.slug,force:true});
+  open.onclick=()=>{
+    if(!play) return api.navigateTo("library",{focusGame:game.slug,force:true});
+    if(game.slug.startsWith("custom-") || !entry)
+      return window.dispatchEvent(new CustomEvent("pb-profile",{detail:{game}}));
+    return api.navigateTo("gameDetail",{slug:game.slug,manage:true,editionSlug:game.editionSlug});
+  };
   const card=buildLibraryGameBlock(game,[],new Map(),{catalogEntry:entry});
   const play=quickPlayButton(card);
   if(play)actions.append(play);

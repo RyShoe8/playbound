@@ -96,6 +96,11 @@ export function launcherUninstallUrl(slug: string, editionSlug?: string | null):
   return `playbound://uninstall/${slug}`;
 }
 
+/** Navigation only. The launcher checks which editions are on this computer. */
+export function launcherManageUrl(slug: string, editionSlug: string): string {
+  return "playbound://manage/" + encodeURIComponent(slug) + "?edition=" + encodeURIComponent(editionSlug);
+}
+
 /** Open a game install folder via the launcher. */
 export function launcherOpenFolderUrl(slug: string): string {
   return `playbound://open-folder/${slug}`;

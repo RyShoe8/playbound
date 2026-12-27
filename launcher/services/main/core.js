@@ -2635,7 +2635,7 @@ async function fetchCatalogLiveStats() {
   return await res.json();
 }
 
-async function launcherJson(path, { method = "GET", body, timeoutMs } = {}) {
+async function launcherJson(path, { method = "GET", body, timeoutMs, senderSession } = {}) {
   /*
    * apiFetch, not fetch: thirty call sites route through here, including the
    * parties and play-together reads the home page waits on. A bare fetch has
@@ -2644,7 +2644,7 @@ async function launcherJson(path, { method = "GET", body, timeoutMs } = {}) {
    */
   const res = await apiFetch(`${getApiBase()}${path}`, {
     method,
-    headers: launcherApiHeaders(body != null ? { "content-type": "application/json" } : {}),
+    headers: launcherApiHeaders(body != null ? { "content-type": "application/json", ...(senderSession && {"x-playbound-sender":senderSession}) } : {}),
     body: body != null ? JSON.stringify(body) : undefined,
   }, timeoutMs);
   const data = await res.json().catch(() => ({}));

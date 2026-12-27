@@ -45,9 +45,26 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await expect(gamePage.locator('.play-desk .game-heading .desk-meta')).toBeVisible();
   await expect(gamePage.locator('.play-desk [data-tab="overview"]')).toHaveCSS('border-bottom-color','rgb(98, 214, 255)');
   if (process.env.PLAYBOUND_DESK_CAPTURE) await page.screenshot({path:path.join(os.tmpdir(),'pb-electron-game.png')});
+  await expect(gamePage.locator('[data-tab="achievements"] svg')).toBeHidden();
+  const more = gamePage.locator('.game-tab-more');
+  const menu = gamePage.locator('.game-tab-menu');
+  await more.click();
+  await expect(menu).toBeVisible();
+  const triggerBounds = await more.boundingBox(), menuBounds = await menu.boundingBox();
+  expect(menuBounds.x).toBeLessThanOrEqual(triggerBounds.x + 1);
+  expect(menuBounds.x + menuBounds.width).toBeGreaterThanOrEqual(triggerBounds.x + triggerBounds.width - 1);
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await more.press("ArrowDown");
+  await expect(menu.locator("button").first()).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(menu.locator("button").last()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
   for (const [tab,body] of [['guides','Full guide <text>'],['discussion','Full topic text']]) {
     if(tab==='discussion') await gamePage.locator('.game-tab-more').click();
     await page.locator('#view-game-detail [data-tab="'+tab+'"]:visible').first().click();
+    await expect(menu).toBeHidden();
     await expect(gamePage.locator('.detail-hero')).toBeHidden();
     await expect(gamePage.locator('.game-heading #detail-actions')).toBeVisible();
     const panel = page.locator('#detail-'+tab+'-sec');

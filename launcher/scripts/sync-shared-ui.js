@@ -13,7 +13,7 @@ const files = [
   "coop-freedoom-route.svg", "coop-mindustry-route.svg", "coop-battle-for-wesnoth-route.svg",
   "tournamentPreview.mjs",
   "owned.mjs", "storeModel.mjs", "inputDevices.mjs", "steamArt.mjs", "gameSearch.mjs",
-  "owned.css", "shelf.css", "sync.mjs", "gameIdentity.mjs", "serverTools.mjs",
+  "owned.css", "shelf.css", "gameManage.css", "sync.mjs", "gameIdentity.mjs", "serverTools.mjs",
   "retroProfile.mjs", "worldTools.mjs", "competition.mjs", "gamingProfile.mjs",
   "profilePictures.mjs", "picturePicker.mjs",
   "profile.css", "preview.css", "dead-letter.webp", "northline.webp",
