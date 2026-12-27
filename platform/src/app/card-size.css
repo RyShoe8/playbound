@@ -35,6 +35,11 @@
   html :is(.pb-card-grid, .edition-list) :is(.new-game-card, .preview-mod-card, .free-game-card, .deal-card) { width: 100%; }
   html .pb-track { grid-auto-columns: min(100%, var(--pb-card)); gap: var(--pb-gap); }
 
+  /* Rows that scroll sideways, spaced so their cards line up with the grids above and below. */
+  html :is(.phone-shelf, .genre-game-carousel) {
+    column-gap: calc((100% - var(--pb-cols) * var(--pb-card)) / (var(--pb-cols) - 1));
+  }
+
   /* One row: hide the cards past the last column, so they are not focusable either. */
   @media (width < 764px) { .home-one-row .pb-card-grid > :nth-child(n+3) { display: none; } }
   @media (width < 1282px) { .home-one-row .pb-card-grid > :nth-child(n+4) { display: none; } }

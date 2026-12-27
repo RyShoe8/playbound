@@ -16,7 +16,7 @@
 .pb-face small:empty{display:none}
 .pb-shelf .pb-face:focus-visible,.pb-shelf .pb-face:hover{outline:0;color:var(--pb-sky)}
 .pb-cell:is(:hover,:focus-within) .pb-face>:first-child{outline:2px solid var(--pb-sky);outline-offset:3px}
-.pb-shelf .pb-fast{display:flex;position:absolute;top:auto;bottom:calc(100% - (100cqi * 9 / 16) + 5px);left:5px;right:5px;background:#061523f5;border-radius:9px;opacity:0;pointer-events:none;overflow:hidden}
+.pb-shelf .pb-fast{display:flex;position:absolute;top:5px;left:5px;right:5px;background:#061523f5;border-radius:9px;opacity:0;pointer-events:none;overflow:hidden}
 .pb-cell:is(:hover,:focus-within) .pb-fast{opacity:1;pointer-events:auto}
 .pb-fast:empty{display:none}
 .pb-shelf .pb-fast :is(a,button){border:0;border-radius:0;background:none;flex:1;min-height:40px;display:flex;align-items:center;justify-content:center;gap:4px;color:white;font-size:13px;font-weight:700;cursor:pointer;padding:0 4px}

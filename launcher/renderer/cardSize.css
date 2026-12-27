@@ -3,24 +3,23 @@
  *
  * The same rules as the website's card-size.css: --pb-card is the width,
  * --pb-cols how many of them fill a full-width screen, stepped so the width
- * stays as near 276px as the window allows, and covers are 16:9. It is measured
- * from #content rather than from each grid, so a narrow section shows fewer
- * cards instead of smaller ones. Registering the property makes it one fixed
- * length by the time a grid inside another container reads it.
+ * stays as near 276px as the window allows, and covers are 16:9. It comes from
+ * the window rather than from each grid, so a narrow section shows fewer cards
+ * instead of smaller ones. 286px is the menu, the page edges and a scrollbar.
  */
-@property --pb-card { syntax: "<length>"; inherits: true; initial-value: 276px; }
-#content > * { --pb-gap: 16px; --pb-cols: 1; --pb-card: calc((100cqw - 64px - (var(--pb-cols) - 1) * var(--pb-gap)) / var(--pb-cols)); }
-@container launcher-content (width >= 462px) { #content > * { --pb-cols: 2; } }
-@container launcher-content (width >= 764px) { #content > * { --pb-cols: 3; } }
-@container launcher-content (width >= 1060px) { #content > * { --pb-cols: 4; } }
-@container launcher-content (width >= 1354px) { #content > * { --pb-cols: 5; } }
-@container launcher-content (width >= 1648px) { #content > * { --pb-cols: 6; } }
-@container launcher-content (width >= 1941px) { #content > * { --pb-cols: 7; } }
-@container launcher-content (width >= 2233px) { #content > * { --pb-cols: 8; } }
-@container launcher-content (width >= 2526px) { #content > * { --pb-cols: 9; } }
-@container launcher-content (width >= 2818px) { #content > * { --pb-cols: 10; } }
-@container launcher-content (width >= 3111px) { #content > * { --pb-cols: 11; } }
-@container launcher-content (width >= 3403px) { #content > * { --pb-cols: 12; } }
+:root { --pb-gap: 16px; --pb-cols: 1; }
+@media (min-width: 684px) { :root { --pb-cols: 2; } }
+@media (min-width: 986px) { :root { --pb-cols: 3; } }
+@media (min-width: 1282px) { :root { --pb-cols: 4; } }
+@media (min-width: 1576px) { :root { --pb-cols: 5; } }
+@media (min-width: 1870px) { :root { --pb-cols: 6; } }
+@media (min-width: 2163px) { :root { --pb-cols: 7; } }
+@media (min-width: 2455px) { :root { --pb-cols: 8; } }
+@media (min-width: 2748px) { :root { --pb-cols: 9; } }
+@media (min-width: 3040px) { :root { --pb-cols: 10; } }
+@media (min-width: 3333px) { :root { --pb-cols: 11; } }
+@media (min-width: 3625px) { :root { --pb-cols: 12; } }
+:root { --pb-card: calc((100vw - 286px - (var(--pb-cols) - 1) * var(--pb-gap)) / var(--pb-cols)); }
 
 #content :is(.game-grid, .unlocks-game-grid, .dev-game-grid, .edition-list:not(.pb-slide)) {
   display: grid; grid-template-columns: repeat(auto-fill, min(100%, var(--pb-card)));
