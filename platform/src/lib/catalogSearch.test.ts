@@ -17,7 +17,7 @@ const find = createGameSearch(catalogDocuments(games, [studio]));
 
 it("keeps live suggestions and full results in the same relevance order", () => {
   for (const q of ["arct", "Arctic Dawn 2", "Arctic Dawn II", "AD2", "Frostfall", "arcitc dawn",
-    "linux co-op RPG", "Linux coop", "polar bear linux", "glacier 2008 linux", "short sessions linux",
+    "linux r", "linux rp", "linux co-op RPG", "Linux coop", "polar bear linux", "glacier 2008 linux", "short sessions linux",
     "steam deck linux", "linux islands", "frozen islands", "fantasy linux", "tundra linux"]) {
     const slugs = find(q).map(row => row.slug);
     expect(slugs, q).toContain(game.slug);

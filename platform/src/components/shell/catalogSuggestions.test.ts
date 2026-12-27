@@ -24,7 +24,8 @@ it("shares an in-flight load, reuses typed results, and replaces the entire cach
   for (const query of ["drag", "drago", "dragon", "dragon fl", "dragon fli"]) search(query);
   expect(search(" DRA ")).toBe(hits);
   expect(await loadSuggestions()).toBe(search);
-  expect(fetch).toHaveBeenCalledExactlyOnceWith("/api/search/index", { credentials: "omit" });
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch).toHaveBeenCalledWith("/api/search/index", { credentials: "omit" });
   for (let i = 0; i < 64; i++) search("miss " + i);
   expect(search("dra")).not.toBe(hits);
 

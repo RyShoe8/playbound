@@ -87,6 +87,11 @@ function metadataScore(row, query, tokens, distinct) {
   if (!distinct) return 0;
   const hasToken = t => row.fields.includes(" " + t + (t.length >= 3 && !/^\d+$/.test(t) ? "" : " "));
   if (tokens.every(hasToken)) return 30;
+  // Keep matches visible while the final word is still being typed (Linux r → rt → rts).
+  // A partial number or Roman sequel must never select the next installment.
+  const last = tokens.at(-1);
+  if (tokens.length > 1 && last.length < 3 && !numerals.has(last) && /^\p{L}+$/u.test(last) &&
+      row.fields.includes(" " + last) && tokens.slice(0, -1).every(hasToken)) return 25;
   if (query.length < 5) return 0;
   if (row.description.includes(" " + query + " ")) return 15;
   // Only use description words as supporting evidence for a structured match.
