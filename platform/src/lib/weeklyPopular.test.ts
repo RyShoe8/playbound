@@ -25,6 +25,13 @@ it("lists games known only by their launches after those with playtime, within t
   expect(match.isBot).toEqual({$ne:true});
   expect(Math.abs(Date.now() - match.createdAt.$gte.getTime() - 14 * 86400000)).toBeLessThan(1000);
 });
+it("keeps base game play reported as official and play under a renamed edition slug", () => {
+  const holocure = {slug:"holocure", title:"HoloCure"} as Game;
+  const mod = {slug:"multiplayer-mod", name:"Multiplayer"} as Edition;
+  expect(resolvePopular([
+    {gameSlug:"holocure",editionSlug:"official"}, {gameSlug:"holocure",editionSlug:"playbound"}, {gameSlug:"holocure",editionSlug:"retired"},
+  ], new Map([["holocure", holocure]]), new Map([["holocure", [mod]]]))).toEqual([{game:holocure,edition:null},{game:holocure,edition:mod}]);
+});
 it("offers more games than Home shows, so filtered shelves can still fill", () => {
   const many = Array.from({length:80}, (_, i) => ({slug:"g" + i, title:"G" + i} as Game));
   const rows = resolvePopular(many.map(game => ({gameSlug:game.slug, editionSlug:null})), new Map(many.map(game => [game.slug, game])), new Map());

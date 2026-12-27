@@ -3,6 +3,8 @@ import dbConnect from "@/lib/db";
 import TelemetryEvent from "@/lib/models/TelemetryEvent";
 import type { Game } from "./data/types";
 import type { Edition } from "./editionTypes";
+import { currentEditionSlug } from "./editionRedirects";
+import { isBaseEditionSlug } from "./playTogether/editionMatch";
 import { GAMEPLAY_ID, PLAY_END_MATCH, PLAY_START_MATCH } from "@/lib/admin/gameplayEvents";
 
 type Ranking = { gameSlug: string; editionSlug: string | null };
@@ -51,9 +53,10 @@ export function resolvePopular(
   for (const { gameSlug, editionSlug } of ranks) {
     const game = published.get(gameSlug);
     if (!game) continue;
-    const edition = editionSlug ? editions.get(gameSlug)?.find(e => e.slug === editionSlug) : null;
-    // A missing edition must never give its playtime to the base game.
-    if (editionSlug && !edition) continue;
+    const edition = editionSlug ? editions.get(gameSlug)?.find(e => e.slug === currentEditionSlug(gameSlug, editionSlug)) : null;
+    // A missing edition must never give its playtime to the base game. The base
+    // game itself can be reported under a slug such as "official", with no row.
+    if (!edition && !isBaseEditionSlug(editionSlug)) continue;
     entries.push({ game, edition: edition ?? null });
     if (entries.length === POPULAR_CANDIDATES) break;
   }
