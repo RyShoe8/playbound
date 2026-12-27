@@ -28,6 +28,26 @@ describe("cloud save coverage notices", () => {
     expect(selected?.detail).toContain("trail progress is excluded");
     expect(selected?.detail).not.toContain("Mac saves");
   });
+  it("explains the storage allowance and keeps the GZDoom version and folder requirements", () => {
+    const notice = "Windows GZDoom 4.14.2 default Saved Games folder for Simon’s Destiny 1.4 only. Portable builds and custom save paths are excluded. Restore with the same game and engine versions.";
+    const fixture = { ...game, launcherInstall: { ...game.launcherInstall, fixes: { saves: { win32: rule(notice) } } } } as typeof game;
+    const saves = deriveGameEnhancements({ game: fixture }).find(e => e.key === "cloud_saves");
+    expect(saves?.platforms).toEqual(["Windows"]);
+    expect(saves?.detail).toContain("100 MB of cloud storage across all games");
+    expect(saves?.detail).toContain("Multi Pass includes 2 GB");
+    expect(saves?.detail).toContain("250 MB per backup");
+    expect(saves?.detail).toContain("Simon’s Destiny 1.4 with GZDoom 4.14.2");
+    expect(saves?.detail).toContain("default Windows Saved Games folder");
+    expect(saves?.detail).toContain("Portable installs and custom save folders");
+    expect(saves?.detail).not.toContain("Windows: Windows");
+  });
+  it("keeps manual folder setup and shows the same account limits for editions", () => {
+    const selected = deriveEditionEnhancements({ game: { ...game, slug: "minecraft" }, edition: edition({ slug: "windows", platforms: ["Windows"] }) });
+    const detail = selected.find(e => e.key === "cloud_saves")?.detail;
+    expect(detail).toContain("link one folder");
+    expect(detail).toContain("100 MB");
+    expect(detail).not.toContain("each time you close");
+  });
   it("uses only the active edition recipe's notice and removes it on opt-out", () => {
     const selected = edition({ slug: "mod", installConfig: { playbound_installer: { fixes: { saves: { win32: rule("Mod save slots only.") } } } } });
     const feature = deriveEditionEnhancements({ game, edition: selected }).find(e => e.key === "cloud_saves");
@@ -120,9 +140,10 @@ describe("PlayBound Pulse", () => {
     slug: "combined-arms", name: "Combined Arms", installConfig: { playbound_installer: recipe },
   });
 
-  it("offers free, automatic background limits on configured desktop builds, including solo games", () => {
+  it("explains background limits without a price pitch on configured desktop builds, including solo games", () => {
     expect(pulse()).toMatchObject({ title: "PlayBound Pulse", platforms: ["Windows", "Linux"] });
-    expect(pulse()?.detail).toMatch(/automatically.*downloads.*background work.*free/);
+    expect(pulse()?.detail).toMatch(/while you play.*downloads.*background tasks/i);
+    expect(pulse()?.detail).not.toMatch(/\bfree\b/i);
     expect(pulse({ slug: "terraria", features: ["Multiplayer"] })?.detail).not.toMatch(/server|response times/i);
     expect(pulse({ slug: "openttd" })?.detail).toContain("public rooms hosted by PlayBound");
     expect(pulse({ platforms: ["Mac"], launcherInstall: { ...recipe, urlMac: "https://games.test/mac.zip" } })?.platforms).toEqual(["macOS"]);

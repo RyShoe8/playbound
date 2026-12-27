@@ -299,7 +299,7 @@
   .desk-benefits button {display:flex;flex:1 1 74px;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:650;line-height:1.25;color:#f3f8ff;background:none;border:0;cursor:pointer}
   .desk-benefits button:hover, .desk-benefit-card summary {color:var(--desk-blue)}
   .desk-benefit-card summary {margin-top:12px}
-  .desk-benefit-card p {line-height:1.6;padding:6px}
+  .desk-benefit-card p {line-height:1.6;padding:6px;white-space:pre-line}
   .detail-tab-panel .detail-one-thing-card {background:radial-gradient(ellipse at top right,#87562938,transparent 66%),#241e19;border-color:#5b4432}
   .game-media:not(:fullscreen){padding:0;border:0;box-shadow:none;background:none;position:relative;gap:10px}
 }

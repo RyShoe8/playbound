@@ -1,4 +1,5 @@
 import { uniqueGames } from "./catalogCounts";
+import { MB, savePlan } from "./saves/allowance";
 /**
  * What the PlayBound launcher adds to a specific game, for game pages and the
  * marketing pages that count them.
@@ -74,7 +75,7 @@ export type GameEnhancement = {
 export const ENHANCEMENT_COPY: Record<EnhancementKey, { title: string; pitch: string }> = {
   pulse: {
     title: "PlayBound Pulse",
-    pitch: "Pulse automatically slows competing PlayBound downloads and reduces the launcher’s background work while you play. It’s free.",
+    pitch: "While you play, Pulse slows down PlayBound downloads and cuts back on the launcher’s background tasks.",
   },
   game_options: { title: "Optional game tweaks", pitch: "Choose game-specific settings from the launcher, with descriptions of what each option changes." },
   graphics_options: { title: "Optional graphics enhancements", pitch: "Enable a game-specific graphics wrapper from its launcher page, with a simple way to turn it off." },
@@ -82,7 +83,7 @@ export const ENHANCEMENT_COPY: Record<EnhancementKey, { title: string; pitch: st
   compatibility_preset: { title: "Compatibility presets", pitch: "Per-game presets choose an installed Wine-compatible runtime and the launch settings it needs." },
   cloud_saves: {
     title: "Cloud saves",
-    pitch: "Your saves are backed up after every session, and a free account lets you upload them and restore them on another PC.",
+    pitch: "When you’re signed in, PlayBound backs up your saves each time you close the game. You can restore them after a reinstall or on another PC.",
   },
   party: {
     title: "Party",
@@ -98,7 +99,7 @@ export const ENHANCEMENT_COPY: Record<EnhancementKey, { title: string; pitch: st
   },
   launch_fixes: {
     title: "Launch fixes",
-    pitch: "Per-game fixes for the things that stop old games starting: the right executable, sane display settings, missing files.",
+    pitch: "PlayBound opens the right game file and adjusts startup settings to help prevent crashes and black screens.",
   },
   graphics_wrapper: {
     title: "Graphics wrapper set up",
@@ -189,6 +190,23 @@ function hasSaveRecipe(recipe: Recipe | null | undefined, slug: string): boolean
   return CLOUD_SAVES.has(slug);
 }
 
+const freeSaves = savePlan(false);
+const passSaves = savePlan(true);
+const storageLimits = `Free accounts get ${freeSaves.maxAccountBytes / MB} MB of cloud storage across all games. Multi Pass includes ${passSaves.maxAccountBytes / (1024 * MB)} GB, with up to ${passSaves.maxBytes / MB} MB per backup.`;
+
+function cloudSaveInstructions(slug: string) {
+  if (["marble-blast", "wings-of-dawn", "norco-act-one", "resident-evil-containment"].includes(slug)) {
+    return "Open Cloud Saves in your Library and choose what to back up. When you restore, PlayBound gives you a separate copy.";
+  }
+  if (["poco", "minecraft", "gemrb", "veloren", "dont-starve-together"].includes(slug)) {
+    return "Open Cloud Saves in your Library and link one folder. Close the game before you back it up. PlayBound restores your files to a separate folder.";
+  }
+  if (slug === "castlevania-revamped" || slug === "unfortunate-spacemen") {
+    return "On Windows, open Cloud Saves in your Library and choose a save file. PlayBound backs it up when you close the game and restores it as a separate copy.";
+  }
+  return ENHANCEMENT_COPY.cloud_saves.pitch;
+}
+
 function saveRecipeNotices(recipe: Recipe | null | undefined, supportedPlatforms?: string[]): string[] {
   const root = record(recipe?.fixes?.saves);
   if (!root) return [];
@@ -204,7 +222,14 @@ function saveRecipeNotices(recipe: Recipe | null | undefined, supportedPlatforms
     const text = notice.trim();
     notices.set(text, [...(notices.get(text) ?? []), label]);
   }
-  return [...notices].map(([text, labels]) => `${labels.join(" / ")}: ${text}`);
+  return [...notices].map(([text, labels]) => {
+    // Older catalog entries describe the engine, folder and version in one shorthand line.
+    const gzdoom = text.match(/^Windows GZDoom ([\d.]+) default Saved Games folder for (.+?) only\. Portable builds and custom save paths are excluded\. Restore with the same game and engine versions\.?$/);
+    if (gzdoom && labels.length === 1 && labels[0] === "Windows") {
+      return `Use ${gzdoom[2]} with GZDoom ${gzdoom[1]} for both backups and restores. Keep your saves in the default Windows Saved Games folder. Portable installs and custom save folders won’t sync.`;
+    }
+    return `${labels.join(" / ")}: ${text}`;
+  });
 }
 
 function gameOptions(recipe: Recipe | null | undefined, editionSlug: string, supportedPlatforms?: string[]) {
@@ -447,13 +472,7 @@ function deriveEnhancements(input: GameEnhancementInput, pulse?: GameEnhancement
     out,
     "cloud_saves",
     saveApplies,
-    [["marble-blast","wings-of-dawn","norco-act-one","resident-evil-containment"].includes(game.slug)
-      ? "Choose your progress in Library > Cloud Saves. Recovery exports a separate copy."
-      : ["poco","minecraft","gemrb","veloren","dont-starve-together"].includes(game.slug)
-      ? "Link one folder in Library > Cloud Saves. Close the game before backing up. Recovery exports a separate folder. Check your cloud storage limit for larger worlds."
-      : game.slug === "castlevania-revamped" || game.slug === "unfortunate-spacemen"
-      ? "Choose a save in Library > Cloud Saves on Windows. PlayBound backs up that file after play and exports a separate copy for recovery."
-      : `The launcher backs up supported ${game.title} save files after every session. Sign in with a free PlayBound account to upload them and restore them after a reinstall or on another PC.`, ...new Set(saveNotices)].join(" "),
+    [cloudSaveInstructions(game.slug), storageLimits, ...new Set(saveNotices)].join("\n\n"),
     savePlatforms.length ? { platforms: savePlatforms } : {}
   );
 
@@ -485,7 +504,7 @@ function deriveEnhancements(input: GameEnhancementInput, pulse?: GameEnhancement
       () => LAUNCH_FIXES.has(game.slug) || recipeHasFixes(gameRecipe),
       (e) => LAUNCH_FIXES.has(e.slug) || recipeHasFixes(playboundRecipe(e))
     ),
-    `PlayBound applies fixes we found testing ${game.title}, so it starts with the right executable and settings instead of a crash or a blank window.`
+    ENHANCEMENT_COPY.launch_fixes.pitch
   );
 
   push(

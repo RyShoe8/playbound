@@ -424,7 +424,6 @@ html body .play-desk .game-summary .game-actions > :is(button,a):hover {filter:b
 .desk-benefits > a:hover {color:var(--desk-blue)}
 .desk-benefit-info {margin-top:10px;font-size:14px}
 .desk-benefit-info > summary {text-align:right;color:var(--desk-blue);font-size:13px}
-.desk-benefit-info[open] > h2 {margin-top:1em;color:white;font-size:17px;font-weight:700}
 .desk-benefit-info li {scroll-margin-top:5rem}
 .desk-benefit-info li:target {outline:1px solid var(--desk-blue);border-radius:9px}
 @container (max-width: 845px) {

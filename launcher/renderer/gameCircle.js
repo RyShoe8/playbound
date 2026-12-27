@@ -15,9 +15,12 @@ function showBenefits(container,benefits){
   const list=card.querySelector(".desk-benefits"),info=card.querySelector("details");
   for(const [index,benefit] of benefits.entries()){
     const body=document.createElement("p");
-    body.innerHTML="<b>"+esc(benefit.title)+"</b> "+esc(benefit.detail||"");
+    const title=document.createElement("b");
+    title.textContent=benefit.title;
+    body.append(title);
     if(benefit.editions?.length)body.append(" · "+benefit.editions.join(", "));
-    if(benefit.platforms?.length)body.append(" · "+benefit.platforms.join(", "));
+    if(benefit.platforms?.length)body.append(" · "+benefit.platforms.join(", ")+" only");
+    body.append(document.createElement("br"),benefit.detail||"");
     info.append(body);
     if(index>=5)continue;
     const b=document.createElement("button");

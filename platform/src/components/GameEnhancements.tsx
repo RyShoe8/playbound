@@ -123,8 +123,6 @@ export async function GameEnhancementsSection({ game, editions = [], edition }: 
         })}
       </div>
       <details className="desk-benefit-info"><summary>How it works</summary>
-      <h2>Better with the PlayBound launcher</h2>
-      <p>What the free launcher adds to {edition?.name ?? game.title}, on top of installing it for you.</p>
       <ul className="game-perks">
         {list.map((e) => {
           const Icon = ENHANCEMENT_ICONS[e.key];
@@ -135,7 +133,7 @@ export async function GameEnhancementsSection({ game, editions = [], edition }: 
               <div>
                 <h3>{e.title}</h3>
                 {note ? <p className="game-perk-note">{note}</p> : null}
-                <p>
+                <p className="whitespace-pre-line">
                   {e.detail}
                   {e.key === "pulse" && (
                     <> <Link href="/pulse" className="font-semibold text-primary underline underline-offset-2">How Pulse works</Link></>
