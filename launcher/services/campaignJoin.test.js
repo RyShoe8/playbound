@@ -24,7 +24,7 @@ test("mission recognizes both installs of the ET Legacy client",()=>{
 });
 test("a duel uses the official install and presents the seat each server can read",()=>{
   const ticket="d".repeat(32);
-  for(const gameSlug of ["openarena","xonotic","unvanquished"]){
+  for(const gameSlug of ["openarena","xonotic","unvanquished","warzone-2100"]){
     const input={...endpoint,gameSlug,editionSlug:"official",ticket};
     const plan=campaignJoin(input,{official:{exe:"game.exe"}},exe);
     assert.deepEqual(plan,{gameSlug,join:endpoint,edition:"official",options:{missionSeat:ticket}});

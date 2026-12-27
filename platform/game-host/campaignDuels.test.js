@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {EventEmitter} from "node:events";
-import {checkDuel,duelArgs,duelGame,duelObserver,observeDuel,openDuels} from "./campaignDuels.js";
+import {checkDuel,duelArgs,duelGame,duelObserver,observeDuel,openDuels,warzoneSeatKey} from "./campaignDuels.js";
 import {checkMission} from "./campaignRooms.js";
 import {recipes} from "./recipes.js";
 
@@ -34,7 +34,7 @@ test("only a reviewed game, build, map and pair of tickets can open a duel",()=>
 });
 
 test("a duel keeps the room's own port and password and replaces the party preset",()=>{
-  for(const slug of logged){
+  for(const slug of logged.filter(slug=>slug!=="warzone-2100")){
     const args=duelArgs(spec(slug),recipes[slug].args(27999,{name:"Room",settings:{},rconPassword:"secret"}));
     assert.ok(args.includes("27999"));
     assert.ok(args.includes("secret"));
@@ -43,6 +43,17 @@ test("a duel keeps the room's own port and password and replaces the party prese
     const names=args.filter((_,i)=>/^[-+]set$/.test(args[i-1]));
     assert.equal(new Set(names).size,names.length);
   }
+});
+
+test("a Warzone duel keeps the port, waits for two players and lets nobody in unasked",()=>{
+  const mission=spec("warzone-2100");
+  const args=duelArgs(mission,recipes["warzone-2100"].args(27999,{name:"Room",settings:{},dir:"/games"}));
+  assert.ok(args.includes("--gameport=27999"));
+  assert.ok(args.includes("--async-join-approve"));
+  for(const name of ["configdir","autohost","startplayers"])assert.equal(args.filter(a=>a.startsWith("--"+name+"=")).length,1);
+  assert.ok(args.includes("--startplayers=2"));
+  assert.match(args.find(a=>a.startsWith("--configdir=")),/d{32}/);
+  assert.throws(()=>duelArgs(mission,["--gameport=27999"]),/recipe changed/);
 });
 
 test("OpenArena counts the match after warmup and only for the two seats",()=>{
@@ -152,8 +163,57 @@ test("Unvanquished leaves stalemates, one-sided games, leavers and chat undecide
   assert.equal(again.orders.filter(o=>o==="map_restart").length,2);
 });
 
+// Lines captured from two 4.7.0 clients and the server PlayBound runs.
+const KNOCK=(id,key,as="play")=>"WZEVENT: join approval needed: "+id+" 127.0.0.1 0a1b "+key+" QWNl "+as;
+const report=(rows,game={})=>"__REPORTextended__"+JSON.stringify({JSONversion:12,gameTime:9002,
+  playerData:rows.map((row,index)=>({index,kills:0,droidsLost:0,score:0,...row})),
+  game:{mapName:"Vision",timeout:false,cheated:false,...game}})+"__ENDREPORTextended__";
+const [keyA,keyB,keyX]=[A,B,X].map(warzoneSeatKey);
+const won={publicKey:keyA,usertype:"winner",kills:4,droidsLost:2,score:310},lost={publicKey:keyB,usertype:"loser",kills:2,droidsLost:4,score:90};
+const joined="WZEVENT: allPlayersJoined";
+
+test("Warzone seats the two ticket holders and turns everybody else away",()=>{
+  const room=follow(spec("warzone-2100"));
+  room.read([KNOCK("j1",keyB),KNOCK("j2",keyA),KNOCK("j3",keyX),KNOCK("j4",keyA,"spec"),"chat: "+KNOCK("j5",keyA)]);
+  assert.deepEqual(room.orders,["join approve j1 1 ok","join approve j2 0 ok",
+    "join reject j3 4 This room is reserved","join reject j4 4 This room is reserved"]);
+});
+
+test("Warzone saves the winner its closing report names, by key",()=>{
+  const room=follow(spec("warzone-2100"));
+  room.read([joined,report([lost,won])]);
+  assert.equal(room.saved.length,1);
+  assert.equal(room.saved[0].winner,0);
+  assert.equal(room.saved[0].seconds,10);
+  assert.deepEqual(room.saved[0].players,[{score:310,kills:4,deaths:2},{score:90,kills:2,deaths:4}]);
+  // Quitting gives up the match.
+  const quit=follow(spec("warzone-2100"));
+  quit.read([joined,"info    |12:00:00: [NETprocessSystemMessage:2725] Player 1 has left the game.",report([won,{...lost,playerLeftGameTime:8602}])]);
+  assert.equal(quit.saved[0].winner,0);
+});
+
+test("Warzone leaves dropped players, timeouts, cheats and other maps undecided",()=>{
+  for(const lines of [
+    [report([won,lost])],
+    [joined,report([won,{...lost,playerLeftGameTime:8602}])],
+    [joined,"info    |12:00:00: [printConsole:1] Ace: ] Player 1 has left the game.",report([won,{...lost,playerLeftGameTime:8602}])],
+    [joined,report([won,lost],{timeout:true})],
+    [joined,report([won,lost],{cheated:true})],
+    [joined,report([won,lost],{mapName:"Roughness"})],
+    [joined,report([won,{...lost,publicKey:keyX}])],
+    [joined,report([won,{...lost,usertype:"winner"}])],
+    [joined,report([won,lost,lost])],
+    [joined,"chat: "+report([won,lost])],
+    [joined,"__REPORTextended__{broken}__ENDREPORTextended__"],
+  ]){
+    const room=follow(spec("warzone-2100"));
+    room.read(lines);
+    assert.equal(room.saved.length,0);
+  }
+});
+
 test("the observer listens where each server prints",()=>{
-  for(const [slug,stream] of [["openarena","stderr"],["xonotic","stdout"],["unvanquished","stderr"]]){
+  for(const [slug,stream] of [["openarena","stderr"],["xonotic","stdout"],["unvanquished","stderr"],["warzone-2100","stderr"]]){
     const child={stdout:new EventEmitter(),stderr:new EventEmitter()};
     observeDuel(spec(slug),{},child,async()=>"");
     assert.equal(child[stream].listenerCount("data"),1);

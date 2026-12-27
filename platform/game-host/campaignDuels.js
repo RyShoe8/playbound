@@ -3,9 +3,11 @@
 // never presented a ticket can't decide a match.
 import fs from "node:fs";
 import path from "node:path";
+import {createHash,createPrivateKey,createPublicKey} from "node:crypto";
 import {verifyNativePackageInstallation} from "./nativePackageUpdates.js";
 import {verifyXonoticInstallation} from "./xonoticUpdates.js";
 import {verifyUnvanquishedInstallation} from "./unvanquishedUpdates.js";
+import {verifyPairedInstallation} from "./pairedRuntimeUpdates.js";
 
 const duels=JSON.parse(fs.readFileSync(new URL("./campaignDuels.json",import.meta.url),"utf8"));
 const root=path.join(process.env.HOME||"/var/lib/playbound-host","campaigns");
@@ -21,10 +23,22 @@ export const duelBuilds={
   openarena(dir){verifyNativePackageInstallation(dir,"openarena");return {buildId:duels.openarena.build};},
   xonotic(dir){verifyXonoticInstallation(dir);return {buildId:duels.xonotic.build};},
   unvanquished:verifyUnvanquishedInstallation,
+  "warzone-2100":dir=>verifyPairedInstallation(dir,"warzone-2100"),
 };
 
 /** Unvanquished rooms have no control password of their own. A duel needs one to read its seats. */
 export const duelControl=mission=>mission?.gameSlug==="unvanquished"?"quake3":null;
+
+/**
+ * Warzone signs every player with an Ed25519 key. The launcher makes that key
+ * from the seat ticket, so the server knows each player before letting them in.
+ * launcher/services/warzoneSeat.js must make the same one.
+ */
+export function warzoneSeatKey(code){
+  const seed=createHash("sha256").update("playbound-warzone-seat:"+code).digest();
+  const key=createPrivateKey({key:Buffer.concat([Buffer.from("302e020100300506032b657004220420","hex"),seed]),format:"der",type:"pkcs8"});
+  return createPublicKey(key).export({format:"der",type:"spki"}).subarray(-32).toString("base64");
+}
 
 /** Games this agent can run a duel for. An older agent reports none. */
 export const openDuels=()=>Object.keys(duels);
@@ -69,9 +83,27 @@ function daemonArgs(mission,args){
   return [...room.options.filter(o=>o[0]!=="-set"||!names.has(o[1])),...duel.options,
     ...room.commands.filter(c=>!actions.has(c[0])),...duel.commands].flat();
 }
+/** A headless referee hosts. Only the two seats are open, and the room stays off the public list. */
+function warzoneArgs(spec,args){
+  const drop=/^--(?:configdir|autohost|startplayers)=/;
+  if(!args.every(a=>/^--[a-z]+(?:=.+)?$/.test(a))||args.filter(a=>drop.test(a)).length!==3)throw Error("Duel recipe changed");
+  return [...args.filter(a=>!drop.test(a)),"--configdir="+path.join(folder(spec),"game"),"--autohost=duel.json","--startplayers=2",
+    "--enablecmdinterface=stdin","--async-join-approve","--gamelog-output=cmdinterface","--gametimelimit=60"];
+}
+function writeWarzone(spec){
+  const dir=path.join(folder(spec),"game");
+  fs.mkdirSync(path.join(dir,"autohost"),{recursive:true,mode:0o700});
+  fs.writeFileSync(path.join(dir,"config"),"[General]\nlobbyserver=http://127.0.0.1:9/lobby\nportMapping=0\n",{mode:0o600});
+  fs.writeFileSync(path.join(dir,"autohost","duel.json"),JSON.stringify({
+    locked:{alliances:true,scavengers:true,bases:true,power:true,teams:true},
+    challenge:{map:spec.map,maxPlayers:2,scavengers:0,alliances:0,powerLevel:1,bases:1,techLevel:1,name:"PlayBound campaign",
+      spectatorHost:true,openSpectatorSlots:0,blindMode:"none"},
+  }),{mode:0o600});
+}
 /** Keep the transport, paths and control password. Replace the party preset. */
 export function duelArgs(spec,args){
   checkDuel(spec);
+  if(spec.gameSlug==="warzone-2100")return warzoneArgs(spec,args);
   const mission=settings[spec.gameSlug](spec.map);
   if(spec.gameSlug==="unvanquished")return daemonArgs(mission,args);
   const names=new Set();
@@ -100,7 +132,7 @@ export function duelArgs(spec,args){
  */
 export function duelObserver(spec,{look,kick,order,save}){
   checkDuel(spec);
-  const arena=spec.gameSlug==="openarena",daemon=spec.gameSlug==="unvanquished";
+  const arena=spec.gameSlug==="openarena",daemon=spec.gameSlug==="unvanquished",warzone=spec.gameSlug==="warzone-2100";
   const seated=new Map();
   const sides=new Map();
   let match=null,pending="",done=false,final=null,asked=null,placing=null;
@@ -267,15 +299,45 @@ export function duelObserver(spec,{look,kick,order,save}){
       final=null;
     }
   }
+  const keys=warzone?spec.seats.map(warzoneSeatKey):[];
+  const left=new Set();
+  function warzone2100(line){
+    // The server holds each player at the door until this answers.
+    const knock=/^WZEVENT: join approval needed: (\S+) \S+ \S+ (\S+) \S+ (play|spec)$/.exec(line);
+    if(knock){
+      const seat=knock[3]==="play"?keys.indexOf(knock[2]):-1;
+      order(seat<0?"join reject "+knock[1]+" 4 This room is reserved":"join approve "+knock[1]+" "+seat+" ok");
+      return;
+    }
+    if(line==="WZEVENT: allPlayersJoined"){left.clear();return start();}
+    const quit=/^info +\|[\d:]{8}: \[NETprocessSystemMessage:\d+\] Player (\d+) has left the game\.$/.exec(line);
+    if(quit){left.add(Number(quit[1]));return;}
+    const text=/^__REPORTextended__(\{.*\})__ENDREPORTextended__$/.exec(line)?.[1];
+    if(!text||!match)return;
+    let end;
+    try{end=JSON.parse(text);}catch{return;}
+    const {game,playerData:rows}=end;
+    if(!game||game.mapName!==spec.map||game.timeout!==false||game.cheated!==false||!Array.isArray(rows)||rows.length!==2)return;
+    const players=keys.map(key=>rows.find(row=>row?.publicKey===key));
+    const winner=players.findIndex(p=>p?.usertype==="winner"),loser=players[1-winner];
+    if(winner<0||loser?.usertype!=="loser")return;
+    // Quitting gives up the match. A lost connection leaves it open.
+    if(loser.playerLeftGameTime!==undefined&&!left.has(loser.index))return;
+    const whole=n=>Number.isSafeInteger(n)&&n>=0?n:0;
+    match.kills=players.map(p=>whole(p.kills));
+    match.deaths=players.map(p=>whole(p.droidsLost));
+    finish(new Map(players.map((p,seat)=>[seat,whole(p.score)])),end.gameTime/1000,winner);
+  }
   return buf=>{
     const lines=(pending+String(buf)).split(/\r?\n/);
     pending=lines.pop();
-    if(pending.length>16384)pending="invalid";
+    // Warzone's closing report is one long line with every item researched.
+    if(pending.length>(warzone?1048576:16384))pending="invalid";
     for(const raw of lines){
       if(done)return;
       // OpenArena can prefix its game log with the match clock.
       const line=arena?raw.replace(/^\s*\d+:\d\d /,""):raw;
-      (arena?openarena:daemon?unvanquished:xonotic)(line);
+      (arena?openarena:daemon?unvanquished:warzone?warzone2100:xonotic)(line);
     }
   };
 }
@@ -298,12 +360,13 @@ export function prepareDuel(spec,args,games){
   const marker=path.join(dir,"pb-room.json");
   if(!fs.existsSync(marker))fs.writeFileSync(marker,identity(spec),{mode:0o600,flag:"wx"});
   verify(dir,spec);
+  if(spec.gameSlug==="warzone-2100")writeWarzone(spec);
   return duelArgs(spec,args);
 }
 /** Listens to the room's own output. A restarted server is followed too. */
 export function observeDuel(spec,room,child,rcon){
   if(!spec||!duelGame(spec.gameSlug))return;
-  // The ioquake3 and Daemon servers print everything on stderr, Xonotic on stdout.
+  // Xonotic prints on stdout. The others print everything on stderr.
   const stream=spec.gameSlug==="xonotic"?child.stdout:child.stderr;
   if(!stream)return;
   const dir=folder(spec);
@@ -327,7 +390,8 @@ export function observeDuel(spec,room,child,rcon){
       }
     },
     kick:slot=>void command(spec.gameSlug==="unvanquished"?"eject "+slot+" This room is reserved":"clientkick "+slot),
-    order:text=>void command(text),
+    // Warzone takes its orders on the process input. The others take them over rcon.
+    order:text=>void(spec.gameSlug==="warzone-2100"?child.stdin?.write(text+"\n"):command(text)),
     save(result){
       try{
         verify(dir,spec);

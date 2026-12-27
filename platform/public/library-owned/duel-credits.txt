@@ -36,4 +36,13 @@ recaps/duel-unvanquished.jpg and .mp4
   cropped, cut together and scaled.
   https://unvanquished.net
 
+duel-warzone-2100.webp, duel-warzone-2100-route.svg,
+recaps/duel-warzone-2100.jpg and .mp4
+  Made from Warzone 2100 4.7.0: footage of matches between bots, and terrain
+  plans drawn from three of its maps, Vision, Roughness and Startup.
+  Warzone 2100 and its content are licensed under the GNU GPL, version 2 or
+  later. Some wheel, weapon and scenery art by Thomas Barlow is CC BY-SA 3.0.
+  Changes: cropped, cut together and scaled.
+  https://wz2100.net
+
 These files are available under the same licenses as the games they come from.

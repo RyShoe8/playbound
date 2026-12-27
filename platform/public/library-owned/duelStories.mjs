@@ -173,6 +173,48 @@ export const duelStories = [
     honors: ["Call logged", "Return visit", "Certified clear", "Clean sweep"],
     sample: [[0, "14:12", [[9, 6], [6, 9]]], [1, "19:40", [[7, 12], [12, 7]]], [0, "24:05", [[15, 11], [11, 15]]]],
   },
+  {
+    key: "duel-warzone-2100",
+    slug: "warzone-2100",
+    game: "Warzone 2100",
+    title: "Salvage Rights",
+    label: "Base building · 1v1",
+    story: "The world ended and the paperwork didn’t. Two salvage crews hold the same permit for the same three valleys. The office suggests you sort it out between you.",
+    summary: "One permit. Two crews. Everything else is scrap.",
+    setup: "Check Ready once you’re both in the lobby. You each start with a small base and the same supplies.",
+    credit: "Real gameplay · Bot match · Warzone 2100 art is GPL",
+    sender: "Salvage licensing",
+    role: "Warzone 2100 · 1v1",
+    goal: "Destroy every factory and unit your rival has.",
+    rule: "Last crew standing wins, and quitting gives up the match. If someone loses connection or an hour runs out, play it again.",
+    contact: "The other permit belongs to",
+    log: "Site records",
+    caption: "The valleys · Terrain",
+    pins: [[17, 86], [50, 86], [83, 86]],
+    chapters: [
+      {
+        name: "Vision", title: "Duplicate copy",
+        story: "The permit says Vision, in triplicate. There are three copies because the old machine printed three. You have one, your rival has one, and the third is holding up a table at the licensing office.\n\nThe two camps sit on high ground in opposite corners. Every road down from them ends up at the same crossroads in the middle, beside a crater that nobody will take credit for. The other corners are water, so there’s no going round.\n\nOil comes first. The office accepts payment in barrels, and so does everyone else.",
+        steps: ["Send your trucks out for oil early. Every derrick adds to your power.", "Put up a research facility next to your factory. New parts change what you can build.", "Watch the crossroads. Whoever holds it decides who gets to visit."],
+        tip: "A truck can pick up an oil drum by driving over it. It’s the closest thing to a refund you’ll get.",
+      },
+      {
+        name: "Roughness", title: "Access road",
+        story: "The second valley is called Roughness, after the survey team’s only comment. Four ridges run through the middle of it. Two long roads run past them, one below each camp, both built by somebody who expected more traffic.\n\nThe ridges make it hard to see what’s coming and easy to pretend you did. There are several ways between the camps. Your rival is probably using the one you’re not looking at.\n\nThe office has asked both crews to keep the roads clear. It didn’t say of what.",
+        steps: ["Design your own units. Pick a body, how it moves and what it’s carrying.", "Send a cheap scout along the road before you send anything expensive.", "Build a repair facility. Damaged units drive home to it by themselves."],
+        tip: "Tracks are slow and tough, and wheels are quick and sorry. Half-tracks are for people who can’t decide.",
+      },
+      {
+        name: "Startup", title: "Final notice",
+        story: "The last site is a long, dry valley with a camp at either end. The office calls it Startup. It’s where the first salvage permit was ever issued, and where the first complaint about one was filed that afternoon.\n\nThe valley is twice as long as it is wide, so an attack takes a while to arrive. That’s good news if you’re defending and a long drive if you’ve forgotten something.\n\nOne permit gets stamped today. The stamp works. The office checked.",
+        steps: ["Put defenses where the valley narrows. They’ll buy you time to answer.", "Research upgrades for the weapon you use most. Two half-finished ideas lose to one good one.", "Attack in a group and go for the factories first. Without them, nothing gets replaced."],
+        tip: "Send trucks behind your army. A new base near the front is still a base.",
+      },
+    ],
+    ending: ["Your permit is stamped and valid until the next end of the world. Please keep it somewhere dry.", "Your permit was a duplicate after all. The office is happy to offer you a different valley, once somebody has finished fighting over it."],
+    honors: ["First claim", "Second opinion", "Majority owner", "Sole permit holder"],
+    sample: [[0, "18:35", [[21, 14], [14, 21]]], [1, "24:10", [[17, 26], [26, 17]]], [0, "31:20", [[34, 25], [25, 34]]]],
+  },
 ];
 
 const bySlug = new Map(duelStories.map(duel => [duel.slug, duel]));
