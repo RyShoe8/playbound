@@ -228,6 +228,7 @@ export function CreatePartyPanel({
         </div>
         <div className="pt-0.5">
           <Checkbox
+            aria-label="Voice channel"
             checked={wantVoice}
             onCheckedChange={setWantVoice}
           />

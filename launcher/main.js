@@ -13025,7 +13025,7 @@ function storeHandler(channel,read){
     const token=loadSettings().launcherToken;
     if(!token)throw Error("Sign in to manage your connected accounts.");
     const data=await read();
-    if(loadSettings().launcherToken!==token)throw Error("Your account changed. Reopen Connected accounts.");
+    if(loadSettings().launcherToken!==token)throw Error("Your account changed. Reopen Store accounts.");
     return data;
   });
 }
@@ -13050,7 +13050,7 @@ storeHandler("store-enable",async()=>{
   const {response}=await dialog.showMessageBox({type:"question",buttons:["Cancel","Allow requests"],defaultId:0,cancelId:0,
     message:"Allow remote store requests on this computer?",
     detail:"PlayBound will share installed game IDs with your account. You can open store installers here from your other devices. Store sign-in and confirmation may still be required."});
-  if (loadSettings().launcherToken !== token) throw new Error("Your account changed. Reopen Connected accounts.");
+  if (loadSettings().launcherToken !== token) throw new Error("Your account changed. Reopen Store accounts.");
   return response===1?storeController.enable():storeController.list();
 });
 ipcMain.handle("library-shelf",async(event,body)=>{
@@ -13070,11 +13070,11 @@ ipcMain.handle("owned-store-library", async (event, body) => {
     body: encoded, signal: AbortSignal.timeout(20000),
   });
   const result = await response.json();
-  if (loadSettings().launcherToken !== token) throw new Error("Your account changed. Reopen Connected accounts.");
+  if (loadSettings().launcherToken !== token) throw new Error("Your account changed. Reopen Store accounts.");
   if (!response.ok) throw new Error(result.error || "Could not load the store library.");
   if (!body && result.libraries?.length) {
     result.installedProducts=await connectedStores.matchInstalls(result.libraries,storeHandoffs);
-    if (loadSettings().launcherToken !== token) throw new Error("Your account changed. Reopen Connected accounts.");
+    if (loadSettings().launcherToken !== token) throw new Error("Your account changed. Reopen Store accounts.");
   }
   return result;
 });
@@ -14371,14 +14371,14 @@ ipcMain.handle("get-gear-detail", async (_event, slug) => {
 ipcMain.handle("get-events", async (_event, opts) => {
   try {
     const past = Boolean(opts?.past);
-    const qs = past ? "?past=1" : "";
+    const qs = opts?.scheduled ? "/scheduled?after=" + encodeURIComponent(opts.after || "") : past ? "?past=1" : "";
     const res = await apiFetch(`${getApiBase()}/api/events${qs}`, {
       headers: launcherApiHeaders({ accept: "application/json" }),
     });
-    if (!res.ok) return { events: [] };
+    if (!res.ok) return { events: [], error: "Events unavailable" };
     return resolveEventMedia(await res.json());
   } catch {
-    return { events: [] };
+    return { events: [], error: "Events unavailable" };
   }
 });
 ipcMain.handle("get-friends-upcoming-events", async () => {

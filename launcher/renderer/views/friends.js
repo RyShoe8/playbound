@@ -598,6 +598,7 @@ async function renderFriendsView({partyId} = {}) {
   const container = views.friends;
   
   if (!state.accountState.connected) {
+    api.restorePartyArea?.();
     partyStore.clear();
     prefetchedBundle = null;
     // Never carry one account's friends into the next sign-in.
@@ -3433,6 +3434,7 @@ function paintPartyArea(partiesData, { force = false } = {}) {
   if (!force && partyStore.pending) return;
 
 
+  if (!active) api.closeEmptyParty?.();
   // The site hides "Start Party" while you are already in one.
   const startBtn = document.getElementById("btn-toggle-create-party");
   if (startBtn) startBtn.style.display = active ? "none" : "";

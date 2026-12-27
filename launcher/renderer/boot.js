@@ -1,3 +1,5 @@
+import { restorePartyArea } from "./partyWorkspace.js";
+import { readyAction } from "./readyAction.mjs";
 import { mountGameActivity } from "./gameActivity.js";
 import { discardTrailers } from "./hlsVideo.js";
 import { renderHomeView } from "./home.js";
@@ -202,6 +204,7 @@ function routeKeyFor(viewName, params = {}) {
   if (viewName === "editionDetail") return `editionDetail:${params.gameSlug}:${params.editionSlug}`;
   if (viewName === "eventDetail") return `eventDetail:${params.eventId}`;
   if (viewName === "multiplayer") return `multiplayer:${params.tab || "overview"}`;
+  if (viewName === "events") return "events:" + (params.filter || "all");
   if (viewName === "library") return "library:" + (params?.section || "installed");
   if (viewName === "editions") return "editions";
   return viewName;
@@ -362,6 +365,7 @@ async function navigateToView(viewName, params = {}) {
     }
   }
 
+  if (routeKeyFor(cameFromView, cameFromParams) !== routeKeyFor(viewName, params)) restorePartyArea();
   state.currentView = viewName;
   state.currentViewParams = params;
   applyNavChrome(viewName);
@@ -381,6 +385,10 @@ async function navigateToView(viewName, params = {}) {
       if (params.section || params.availability) return api.renderFriendsView?.(params);
       void api.refreshFriendsData?.();
     }
+    if (viewName === "events" && (params.filter || "all") !== views.events.dataset.filter) {
+      return api.renderEventsView?.();
+    }
+    if (viewName === "multiplayer") api.showPlaySection?.(params.tab);
     if (viewName === "multiplayer" && params.tab === "servers") {
       views.multiplayer.querySelector("#mp-overview-servers-sec")?.scrollIntoView({block:"start"});
     }
@@ -635,6 +643,25 @@ function refreshGameActivity(slug) {
     const game = view?.querySelector("[data-play-stats]")?.dataset.game;
     if (game && (!slug || game === slug)) void mountGameActivity(view, game);
   }
+}
+
+let checkingAction = null;
+async function openRequestedAction(data) {
+  if (state.currentView && state.currentView !== "deepLink" && data.installed === true &&
+      (data.action === "play" || data.action === "join")) {
+    checkingAction = data;
+    const list = await window.playbound.getInstalled().catch(() => null);
+    if (checkingAction !== data) return;
+    if (readyAction(data, list)) {
+      await ensureViewModule("deepLink");
+      if (checkingAction !== data) return;
+      checkingAction = null;
+      api.renderDeepLinkView({...data, installChecked:true}, {compact:true});
+      return;
+    }
+    checkingAction = null;
+  }
+  await navigateTo("deepLink", {ctx:data});
 }
 
 function wireMainEvents() {
@@ -1068,6 +1095,10 @@ function wireMainEvents() {
   });
 
   window.playbound.onContext((data) => {
+    const compact = views.deepLink.classList.contains("pb-ready-action");
+    if ((checkingAction || compact) && data && isSameDeepLinkContext(state.deepLinkCtx, data)) return;
+    checkingAction = null;
+    if (compact) api.dismissReadyAction?.();
     if (data) {
       window.dispatchEvent(new Event("pb-setup-interrupt"));
       if (data.action === "install" && data.slug) {
@@ -1086,7 +1117,7 @@ function wireMainEvents() {
       // Remounting this panel auto-starts install/mod-install. A second
       // identical context event must not start a second download.
       if (same) return;
-      void navigateTo("deepLink", { ctx: data });
+      void openRequestedAction(data);
     } else if (state.currentView === "deepLink") {
       void navigateTo("home");
     }

@@ -19,10 +19,10 @@ export function OwnedStoreImportButton() {
     <>
       <button type="button" onClick={() => setOpen(true)}
         className="inline-flex items-center rounded-full border border-border px-4 py-2 text-sm font-bold">
-        <Download className="mr-2 size-4" /> Connected accounts
+        <Download className="mr-2 size-4" /> Store accounts
       </button>
       {open && (
-        <div role="dialog" aria-modal="true" aria-label="Connected accounts"
+        <div role="dialog" aria-modal="true" aria-label="Store accounts"
           className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-4 pt-[10vh]"
           onClick={event => { if (event.target === event.currentTarget) close(); }}
           onKeyDown={event => { if (event.key === "Escape") close(); }}>
@@ -59,7 +59,7 @@ function OwnedStoreImportPanel({ onChange }: { onChange: () => void }) {
     return () => { active = false; };
   }, []);
   return <><div className="mb-4 space-y-2 pr-7 text-sm text-muted-foreground">
-    <h2 className="text-lg font-bold text-foreground">Connected accounts</h2>
+    <h2 className="text-lg font-bold text-foreground">Store accounts</h2>
     <p>Link once to use your games on every device. Your library stays private. Choose who sees playtime and achievements in My profile.</p>
   </div><link rel="stylesheet" href="/library-owned/owned.css"/><div ref={ref} className="pb-owned" aria-label="Import store libraries">Loading…</div></>;
 }

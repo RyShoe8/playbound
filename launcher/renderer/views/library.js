@@ -97,8 +97,8 @@ function showLibrarySection(container, showOwned) {
   group.value=showOwned && !wasOwned ? "uninstalled" : prior;
   group._syncCustomSelect?.();
   container.querySelector(".pb-add-menu").open = false;
-  if (showOwned) closeLibraryScan();
-  else toggleOwnedImportPanel(false);
+  closeLibraryScan();
+  void toggleOwnedImportPanel(false);
 }
 
 const isConnected = () => Boolean(state.accountState?.connected);
@@ -113,43 +113,57 @@ function closeLibraryScan() {
 
 async function showConnectedAccounts() {
   closeLibraryScan();
-  if (!views.library.classList.contains("library-show-owned")) {
-    await api.navigateTo("library", { section: "owned", force: true });
-  }
   if (state.currentView === "library") await toggleOwnedImportPanel(true);
 }
 
-/** Import, sync and remove store libraries; the games themselves are grid cards. */
+function focusAddGames() {
+  if (state.currentView === "library") views.library.querySelector(".pb-add-menu summary")?.focus({preventScroll:true});
+}
+
+function offerImportedGames() {
+  const button = document.getElementById("library-view-imported");
+  if (button) button.hidden = false;
+}
+
+/** Store connections and scanning share a single space above the current shelf. */
 async function toggleOwnedImportPanel(forceOpen) {
   const panel = document.getElementById("library-owned");
   if (!panel) return;
-  const willOpen = forceOpen ?? panel.hidden;
-  panel.hidden = !willOpen;
-  if (!willOpen) { panel.replaceChildren(); return; }
-  panel.textContent = "Loading…";
+  panel.hidden = !(forceOpen ?? panel.hidden);
+  if (panel.hidden) { panel.replaceChildren(); return; }
+  closeLibraryScan();
+  const close = document.createElement("button");
+  close.type = "button"; close.className = "btn-secondary btn-sm"; close.textContent = "Close";
+  close.onclick = () => { void toggleOwnedImportPanel(false); focusAddGames(); };
+  const host = document.createElement("div");
+  host.textContent = "Loading…";
+  panel.replaceChildren(close, host);
+  close.focus({preventScroll:true});
   try {
     const { view, base } = await loadOwnedModule();
-    if (panel.hidden || !panel.isConnected) return;
+    if (!host.isConnected) return;
     const css = document.createElement("link");
     css.rel = "stylesheet"; css.href = new URL("owned.css", base).href;
-    const close = document.createElement("button");
-    close.type = "button"; close.className = "btn-secondary btn-sm"; close.textContent = "Close";
-    close.onclick = () => void toggleOwnedImportPanel(false);
-    const host = document.createElement("div");
-    panel.replaceChildren(css, host, close);
+    panel.prepend(css);
     await view.mountOwned(host, body => window.playbound.ownedStoreLibrary(body), url => window.playbound.openExternal(url),
       () => window.playbound.localStoreLibraries(), {
         connected: isConnected,
         importOnly: true,
         reload: () => cacheInvoke("ownedStore", CACHE_TTL.cloudLibrary, () => window.playbound.ownedStoreLibrary()),
-        onChange: () => { void renderLibraryList(); },
+        onChange: () => { if (host.isConnected) { offerImportedGames(); void renderLibraryList(); } },
       });
     if (!isConnected()) document.addEventListener("pass-access", function changed() {
       if (panel.contains(host) && !isConnected()) return;
       document.removeEventListener("pass-access", changed);
       if (panel.contains(host)) void toggleOwnedImportPanel(true);
     });
-  } catch { panel.textContent = "Could not load store imports. Close and try again."; }
+  } catch {
+    host.textContent = "Could not load store accounts. ";
+    const retry = document.createElement("button");
+    retry.type = "button"; retry.className = "btn-secondary btn-sm"; retry.textContent = "Try again";
+    retry.onclick = () => void toggleOwnedImportPanel(true);
+    host.append(retry);
+  }
 }
 
 function ensureLibraryShell() {
@@ -162,11 +176,12 @@ function ensureLibraryShell() {
       <div>
         <h1 class="view-title" style="margin: 0"><span id="library-section-name">Library</span> <small id="library-count" class="library-count"></small></h1>
         </div>
+      <button hidden type="button" class="btn-secondary btn-sm" id="library-view-imported">View imported games</button>
       <details class="pb-add-menu">
         <summary>${uiIcon("plus")}Add games${uiIcon("chevronDown")}</summary>
         <div>
           <button type="button" data-add="scan">${uiIcon("search")}Import your games</button>
-          <button type="button" data-add="import">${uiIcon("installed")}Connected accounts</button>
+          <button type="button" data-add="import">${uiIcon("installed")}Store accounts</button>
           <button type="button" data-add="folder">${uiIcon("folderSearch")}Scan a folder</button>
           <button type="button" data-add="manual">${uiIcon("pencil")}Add manually</button>
         </div>
@@ -175,7 +190,7 @@ function ensureLibraryShell() {
     <div id="pb-ownership" hidden>
       <span role="status"></span>
       <button type="button" class="btn-secondary btn-sm" data-refresh>Refresh</button>
-      <button type="button" class="btn-secondary btn-sm" data-import>Connected accounts</button>
+      <button type="button" class="btn-secondary btn-sm" data-import>Store accounts</button>
     </div>
     <section hidden id="library-owned" class="pb-owned library-add-panel"></section>
     <div id="library-add-panel" class="library-add-panel hidden"></div>
@@ -190,6 +205,19 @@ function ensureLibraryShell() {
     <div id="library-list" class="library-grid" style="margin-top: 20px"></div>
   `;
 
+  const importedButton = container.querySelector("#library-view-imported");
+  importedButton.onclick = async () => {
+    importedButton.hidden = true;
+    closeLibraryScan();
+    await toggleOwnedImportPanel(false);
+    await api.navigateTo("library", {section:"owned", force:true});
+    for (const id of ["pb-name","pb-group","library-source","library-genre"]) {
+      const field = container.querySelector("#"+id);
+      field.value = ""; field._syncCustomSelect?.();
+    }
+    activeSlug = "";
+    await renderLibraryList();
+  };
   container.querySelector("#pb-ownership [data-import]").onclick=()=>toggleOwnedImportPanel();
   container.querySelector("#pb-ownership [data-refresh]").onclick=()=>{
     for(const key of ["ownedStore","cloudLibrary","installed"]) cacheInvalidate(key);
@@ -250,9 +278,6 @@ function ensureLibraryShell() {
     trigger.focus();
     if (mode === "manual") return addManual();
     if (mode === "import") return showConnectedAccounts();
-    if (container.classList.contains("library-show-owned")) {
-      await api.navigateTo("library", { section: "installed", force: true });
-    }
     await toggleLibraryAddPanel(true, mode === "folder");
   });
 
@@ -591,7 +616,7 @@ function paintLibraryList(list, snapshot) {
     const here=sectionRows.filter(row=>localGames.has(row.slug)).length;
     count.textContent=(matches.length===n ? "" : matches.length+" of ")+n+(n===1?" game":" games")+(savedView?" saved for later or included with a subscription":" · "+here+" installed here · "+(n-here)+" not installed");
   }
-  paintShelf(list,matches);
+  paintShelf(list,matches,catalogBySlug);
   if (!matches.length) {
     const message=document.createElement("div");message.className="pb-empty";message.textContent="No matching games. ";
     const clear=document.createElement("button");clear.className="btn-secondary";clear.textContent="Clear filters";
@@ -650,6 +675,8 @@ function shelfSettings(){
   void shelf.refresh();
 }
 api.changeShelfOwner=()=>{
+  const importedButton = document.getElementById("library-view-imported");
+  if (importedButton) importedButton.hidden = true;
   discovery.clear();
   closeLibraryScan();
   ++libraryRevision;
@@ -703,7 +730,7 @@ function renderShelfBatches(list, rows, buildCell, complete) {
   next();
 }
 
-function paintShelf(list,rows){
+function paintShelf(list,rows,catalogBySlug){
   list.classList.add("pb-covers");
   list.dataset.density=document.querySelector("#pb-density").value;
   const buildCell = row => {
@@ -741,7 +768,7 @@ function paintShelf(list,rows){
       const b=document.createElement("button");b.type="button";b.textContent=text;b.onclick=fn;host.append(b);return b;
     };
     const scroll=list.closest(".view");
-    const back=action(bar,"← Library",()=>{
+    const back=action(bar,list.closest(".library-show-owned")?"← Owned":"← Library",()=>{
       activeSlug="";block.classList.remove("pb-current");
       if(["favorites","collections"].includes(state.currentViewParams?.section)||document.querySelector("#pb-group").value==="star"){paintLibraryList(list,librarySnapshot);list.querySelector(".pb-face")?.focus();return;}
       if(scroll)scroll.scrollTop=returnY;
@@ -759,6 +786,13 @@ function paintShelf(list,rows){
       const backdrop=art.cloneNode();backdrop.loading='lazy';backdrop.className="pb-backdrop";bindCoverFallback(backdrop, thumb);block.append(backdrop);
     }
     if(!row.slug.startsWith("custom-")&&!block.classList.contains("is-orphan")){
+      const blurb = catalogBySlug.get(row.slug)?.blurb;
+      if (blurb) {
+        const summary = document.createElement("p");
+        summary.className = "view-sub pb-library-blurb";
+        summary.textContent = blurb;
+        block.querySelector(".library-card-copy")?.append(summary);
+      }
       const links=document.createElement("nav");links.className="pb-hub-links";
       action(links,"Game overview",()=>api.openGameDetail(row.slug,"library"));
       if(row.lastPlayed){
@@ -960,6 +994,7 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false, refresh 
   if (!panel) return;
   if (!forceOpen && !panel.classList.contains("hidden")) return closeLibraryScan();
   if (panel.getAttribute("aria-busy") === "true" && !panel.classList.contains("hidden") && !folder) return;
+  void toggleOwnedImportPanel(false);
   const generation = ++scanGeneration;
   const device = isMacOS() ? "Mac" : "PC";
   panel.classList.remove("hidden");
@@ -974,7 +1009,7 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false, refresh 
       <div><strong>Checking games on this ${device}…</strong>
       <p class="view-sub">Looking for installed games and saved store libraries. No sign-in needed.</p></div>
     </div>`;
-  panel.querySelector("#library-add-close").onclick = closeLibraryScan;
+  panel.querySelector("#library-add-close").onclick = () => { closeLibraryScan(); focusAddGames(); };
 
   let installed, scanned, settings;
   try {
@@ -1031,7 +1066,7 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false, refresh 
     </div>
     <div class="library-add-header library-scan-accounts">
       <span class="view-sub">Missing a store library?</span>
-      <button type="button" class="btn-secondary btn-sm" id="library-connect">Connected accounts</button>
+      <button type="button" class="btn-secondary btn-sm" id="library-connect">Store accounts</button>
     </div>
     <details class="library-scan-options"><summary>More options</summary>
     <div class="library-scan-actions">
@@ -1158,8 +1193,8 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false, refresh 
       setStatus(res?.warning || `Added ${added} of ${slugs.length} selected game${slugs.length === 1 ? "" : "s"}.${res?.localCount ? " Find games you haven’t installed in Owned." : ""}${added < slugs.length ? " Scan again to check missing games." : ""}`);
       if (generation === scanGeneration) {
         closeLibraryScan();
-        if (res?.localCount && added === res.localCount) await api.navigateTo("library", { section:"owned", force:true });
-        else if (res?.localCount) await api.renderLibraryView();
+        if (res?.localCount) offerImportedGames();
+        if (state.currentView === "library") await api.renderLibraryView();
       }
     } catch (err) {
       adding = false;
@@ -2769,7 +2804,7 @@ function buildStartPartyButton(game, opts = {}, edition = null) {
   btn.addEventListener("click", async (e) => {
     e.stopPropagation();
     if (Boolean(state._activeParty && state._activeParty.status !== "ended")) {
-      api.navigateTo("friends", { partyId: state._activeParty.id });
+      api.openPartyHere(state._activeParty.id);
       return;
     }
 
@@ -2796,7 +2831,7 @@ function buildStartPartyButton(game, opts = {}, edition = null) {
       const res = await window.playbound.createParty?.(payload);
       if (res?.error || !res?.party?.id) throw new Error(res?.error || "Couldn't create party.");
       if (!partyStore.finishAction(action, { party: res.party })) return;
-      void api.navigateTo("friends", { partyId: res.party.id });
+      void api.openPartyHere(res.party.id);
       setStatus(`Party created for ${targetTitle}`);
       if (res.needsDiscordLink) {
         window.playbound.linkDiscord?.();

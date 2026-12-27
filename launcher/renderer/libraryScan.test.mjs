@@ -25,7 +25,7 @@ test("Add Game shows detected titles without fetching or rendering the catalog p
   }
   const messages = [];
   const context = {
-    scanGeneration: 0, cacheInvalidate() {}, showConnectedAccounts() {},
+    scanGeneration: 0, cacheInvalidate() {}, showConnectedAccounts() {}, toggleOwnedImportPanel() {}, state: { currentView: "library" },
     document: { getElementById: (id) => elements.get(id) },
     window: { playbound: {
       getCatalog: () => { throw new Error("Catalog picker must not load"); },

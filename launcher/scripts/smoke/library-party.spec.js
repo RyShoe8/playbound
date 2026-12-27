@@ -4,7 +4,7 @@ test("Library opens the created lobby and lets the host scroll filtered games",a
   const root=fs.mkdtempSync(path.join(os.tmpdir(),"pb-library-party-"));
   let app;
   try{
-    const env={...process.env,PLAYBOUND_SMOKE_ROOT:root,PLAYBOUND_SMOKE_SHELF:"1",PLAYBOUND_SMOKE_LIBRARY_PARTY:"1"};
+    const env={...process.env,PLAYBOUND_SMOKE_ROOT:root,PLAYBOUND_SMOKE_SHELF:"1",PLAYBOUND_SMOKE_LIBRARY_PARTY:"1",PLAYBOUND_REDESIGN:"1"};
     delete env.ELECTRON_RUN_AS_NODE;
     app=await _electron.launch({args:[path.join(__dirname,"entry.js")],env});
     const page=await app.firstWindow();
@@ -14,6 +14,8 @@ test("Library opens the created lobby and lets the host scroll filtered games",a
     await page.locator("#library-list .pb-face").filter({hasText:"Xonotic"}).click();
     await page.locator("#library-list .pb-current .btn-lib-party").first().click();
     const panel=page.locator("#friends-party-area");
+    await expect(page.locator("#view-library")).toBeVisible();
+    await expect(page.locator("#mp-live-party #friends-party-area")).toHaveCount(1);
     await expect(panel).toBeFocused();
     await expect(panel).toContainText("Community slots available: 0");
     await page.locator("#party-genre-select").selectOption("Action",{force:true});

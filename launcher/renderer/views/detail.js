@@ -2190,7 +2190,7 @@ async function renderGameDetailView(slug, opts = {}) {
   bindGamePartyButton(document.getElementById("act-create-party"), {
     gameSlug: slug, editionSlug: selectedPartyEdition?.editionSlug,
     title: selectedPartyEdition?.editionName || detail.title, bridge: window.playbound,
-    navigate: (view, params) => api.navigateTo(view, params), report: setStatus,
+    navigate: (_view, params) => api.openPartyHere(params.partyId), report: setStatus,
     refresh: () => api.refreshFriendsData?.(),
   });
 

@@ -111,7 +111,7 @@ export function steamPanel(d,appId,accountButton=true){
     }catch(e){result.textContent=e.message;}
   });
   section.append(element("h3","Steam achievements"),result);
-  if(accountButton)section.append(button("Connected accounts",async b=>{
+  if(accountButton)section.append(button("Store accounts",async b=>{
     let root=section.querySelector(".pb-owned");
     if(root){root.remove();return}
     const module=await import("./library-owned/owned.mjs").catch(()=>import("../../platform/public/library-owned/owned.mjs"));

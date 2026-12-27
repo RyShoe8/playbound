@@ -146,7 +146,8 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       // Same items and order as the website's NewSiteShell, without Administration.
       await expect(page.locator('.site-workspace > .nav-btn')).toHaveText(['Multi Pass','My Servers','Devices','Developer Tools']);
       await expect(page.locator('#site-feedback')).toHaveText('Feedback');
-      await expect(page.locator('.pb-play-navigation [data-play-view="pass"]').first()).toBeAttached();
+      await expect(page.locator('.pb-play-navigation [data-play-view="pass"]')).toHaveCount(0);
+      await expect(page.locator('#site-multi-pass')).toBeVisible();
       await page.locator('#site-my-servers').click();
       await expect(page.getByRole('heading',{name:'My Servers',exact:true})).toBeVisible();
       await expect(page.getByText('No saved servers yet.',{exact:true})).toBeVisible();

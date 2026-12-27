@@ -30,6 +30,7 @@ export function WorkspaceSections({area,active,requests=0,rooms=false}:{area: Ar
     {choices[area].filter(([id])=>rooms || id!=="rooms").map(([id,title,Icon])=>
       <button type="button" key={id} aria-pressed={active===id} onClick={()=>{
         if(active===id)return;
+        if(area==="hub" && id==="devices"){router.push("/devices");return;}
         if(area==="play" && id==="friends"){router.push("/friends");return;}
         if(area==="play" && path==="/friends"){router.push("/multiplayer?section="+id);return;}
         const url=new URL(location.href);

@@ -315,7 +315,7 @@ export async function mountOwned(root, request, openLink, localLibraries, option
   };
   local.querySelector("p").textContent=localLibraries
     ?"Choose which libraries to share with PlayBound. For Xbox, Ubisoft and Rockstar, use a linked GOG Galaxy library or a Playnite export."
-    :web?"Use the PlayBound launcher to sync games from your computer, or import a file under Devices and file imports.":"Open Connected accounts in the PlayBound launcher to sync from your computer. You can also import a file below.";
+    :web?"Use the PlayBound launcher to sync games from your computer, or import a file under Devices and file imports.":"Open Store accounts in the PlayBound launcher to sync from your computer. You can also import a file below.";
   if(localLibraries){
     const choices=add(local,"div","");
     const preview=async files=>{
@@ -387,7 +387,7 @@ export async function mountOwned(root, request, openLink, localLibraries, option
     devices.replaceChildren();
     if(!result?.devices)return;
     if(!options.profileLayout)add(devices,"strong","Install from another device");
-    if(!result.devices.length&&!desktop)add(devices,"p","Open Connected accounts on the computer you want to install on and allow requests there.");
+    if(!result.devices.length&&!desktop)add(devices,"p","Open Store accounts on the computer you want to install on and allow requests there.");
     for(const pc of result.devices){
       const line=add(devices,"div","");
       add(line,"span",pc.name+" · "+(Date.now()-pc.seen<90000?"Online":"Last seen "+new Date(pc.seen).toLocaleString()));

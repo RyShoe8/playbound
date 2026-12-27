@@ -1,4 +1,5 @@
 "use client";
+import { PartyLink } from "@/components/friends/PartyWorkspace";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -128,7 +129,7 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
   const style = "new-button";
   return <PlayTogetherPanel>
     <label className="play-when">When <select value={when} onChange={e=>setWhen(Number(e.target.value))}><option value={0}>Now</option>{slots.map(t=><option key={t} value={t}>{new Date(t).getDate() !== new Date(now).getDate() ? "Tomorrow · " : ""}{clock(t)}</option>)}</select></label>
-    <div className="home-play-actions">{when ? <button disabled={busy} className={style} onClick={()=>{setPlanningAt(when);setNotice("");planner.current?.showModal();}}>{plans[when] ? "View party plan" : "Plan a party"}</button> : <Link className={style} href={partyId ? `/party/${partyId}` : "/multiplayer?startParty=1"}>{partyId ? "Open your party" : "Start a Party"}</Link>}
+    <div className="home-play-actions">{when ? <button disabled={busy} className={style} onClick={()=>{setPlanningAt(when);setNotice("");planner.current?.showModal();}}>{plans[when] ? "View party plan" : "Plan a party"}</button> : <PartyLink className={style} href={partyId ? `/party/${partyId}` : "/multiplayer?startParty=1"}>{partyId ? "Open your party" : "Start a Party"}</PartyLink>}
     {!when && <Link className={style} href="/hosting/servers">Launch Server</Link>}
     <button disabled={busy || !snapshot} className="new-button primary" onClick={()=>void run(async()=>{
       const start = when || Date.now();
@@ -172,6 +173,6 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
     {target && <div><h3>{target.username}<MultiPassBadge name={target.username}/></h3><p>{target.recentGames?.length ? "Recently played · "+target.recentGames.join(", "):""}</p><button className={style} disabled={busy || alreadySent} onClick={()=>void run(()=>invite(target,at,chosen?.game.slug))}>{alreadySent?"Invited":at>now?`Invite for ${clock(at)}`:"Invite to party"}</button>
     <label>Message <input maxLength={500} value={message} onChange={e=>setMessage(e.target.value)} /></label><button disabled={busy || !message.trim()} onClick={()=>void run(async()=>{await request("/api/friends/message","POST",{friendId:selected,message});setMessage("");return "Message sent.";})}>Send message</button></div>}
     {!edit && !planningAt && notice && <p role="status">{notice}</p>}
-    <div><Link href="/friends">Friends & schedule →</Link></div>
+    <div><Link href="/friends">Friends</Link> · <Link href="/multiplayer?section=schedule">Scheduled parties →</Link></div>
   </PlayTogetherPanel>;
 }

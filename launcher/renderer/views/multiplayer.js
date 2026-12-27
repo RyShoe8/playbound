@@ -1,5 +1,6 @@
 import { uiIcon } from "../uiIcons.js";
 import { enabled } from "../preview.js";
+import { mountPartySchedule } from "./partySchedule.js";
 import { playNavigation } from "../playNavigation.js";
 import { partyStore } from "../partyStore.js";
 import {
@@ -24,10 +25,30 @@ let loadGeneration = 0;
 let recheckTimer;
 
 function drawerOpen() {
-  return state.multiplayerState.createPartyOpen || state.multiplayerState.ltpDrawerOpen;
+  return state.multiplayerState.createPartyOpen || state.multiplayerState.ltpDrawerOpen || Boolean(document.querySelector("#mp-live-party:not([hidden])"));
 }
 let _liveLookingCount = null;
 let _activeParty = null;
+let creatingParty = false;
+
+api.partyClosed = () => {
+  _activeParty = null;
+  if (state.currentView === "multiplayer") paintMultiplayerView(views.multiplayer);
+};
+
+api.clearPlayAccount = () => {
+  ++loadGeneration;
+  _activeParty = null;
+  _cachedParties = [];
+  _cachedEvents = [];
+  _cachedActivity = null;
+  state.multiplayerState.createPartyOpen = false;
+  state.multiplayerState.ltpDrawerOpen = false;
+  state.multiplayerState.ltpSelectedSlugs = [];
+  state.multiplayerState.ltpActive = false;
+  views.multiplayer.replaceChildren();
+  if (state.currentView === "multiplayer") void renderMultiplayerView(state.currentViewParams);
+};
 
 function formatEventDate(isoStr) {
   if (!isoStr) return "";
@@ -82,7 +103,7 @@ async function loadMultiplayerData() {
     if (Array.isArray(partiesRes.parties)) {
       _cachedParties = partiesRes.parties;
     }
-    _activeParty = partiesRes.activeParty || null;
+    _activeParty = partiesRes.activeParty || partiesRes.myParties?.[0] || null;
   }
   if (eventsRes && Array.isArray(eventsRes.events)) {
     _cachedEvents = eventsRes.events;
@@ -124,7 +145,7 @@ export async function renderMultiplayerView(params = {}) {
   let rechecks = 0;
   const recheck = async () => {
     rechecks += 1;
-    const stale = () => generation !== loadGeneration || state.currentView !== "multiplayer" || drawerOpen();
+    const stale = () => generation !== loadGeneration || state.currentView !== "multiplayer" || state.currentViewParams?.tab === "schedule" || drawerOpen();
     if (stale()) return;
     const [next, count] = await Promise.all([
       window.playbound.getMultiplayerActivity?.().catch(() => null),
@@ -165,7 +186,8 @@ function paintMultiplayerView(container) {
   };
   const stat = (n) => (hasActivity ? Number(n || 0).toLocaleString() : "—");
   const ltpActive = state.multiplayerState.ltpActive;
-  const inParty = Boolean((partyStore.current || _activeParty)?.id);
+  const party = partyStore.current || _activeParty;
+  const inParty = Boolean(party?.id);
   const ltpDrawerOpen = !inParty && state.multiplayerState.ltpDrawerOpen;
   const createPartyOpen = !inParty && state.multiplayerState.createPartyOpen;
 
@@ -235,13 +257,13 @@ function paintMultiplayerView(container) {
 
       <!-- Active Party Alert Banner -->
       ${
-        _activeParty
+        party
           ? `<div class="mp-active-party-bar">
               <div class="mp-active-party-info">
                 <span class="chip chip-accent" style="font-weight: 800;">PARTY</span>
                 <div>
-                  <strong>You are in an active party for ${escapeHtml(_activeParty.gameTitle || _activeParty.gameSlug || "Game")}</strong>
-                  <span class="mp-party-sub">${_activeParty.members?.length || 1} / ${_activeParty.maxSize || 8} players · Status: ${_activeParty.status || "ready"}</span>
+                  <strong>You are in an active party for ${escapeHtml(party.gameTitle || party.gameSlug || "Game")}</strong>
+                  <span class="mp-party-sub">${party.members?.length || 1} / ${party.maxSize || 8} players · Status: ${escapeHtml(party.status || "ready")}</span>
                 </div>
               </div>
               <button type="button" class="btn-primary btn-sm" id="mp-btn-go-party">Open Party View →</button>
@@ -272,7 +294,7 @@ function paintMultiplayerView(container) {
               <select id="mp-party-vis-select" class="input-text">
                 <option value="public" selected>Public (Show in Hub &amp; Parties list)</option>
                 <option value="friends">Friends Only</option>
-                <option value="invite">Invite Only</option>
+                <option value="invite_only">Invite Only</option>
               </select>
             </div>
           </div>
@@ -327,7 +349,7 @@ function paintMultiplayerView(container) {
       </div>
 
       <!-- Live & starting-soon events replace the old All Activity / Games / Server Browser / Events tabs. -->
-      ${renderSoonEventsSection()}
+      ${enabled("party") ? '<div id="mp-schedule" hidden></div>' : renderSoonEventsSection()}
 
       <!-- Tab Content Area -->
       <div id="mp-tab-content-area" class="mp-tab-content-area"></div>
@@ -338,8 +360,7 @@ function paintMultiplayerView(container) {
   bindSoonEvents();
   paintTabContent();
   if(enabled("party")){
-    const bar = playNavigation("parties");
-    container.querySelector(".mp-hub-banner-top").after(bar);
+    showPlaySection(state.currentViewParams?.tab);
     container.querySelector("#mp-open-friends")?.parentElement.remove();
     const parties=container.querySelector(".site-multiplayer-main .mp-section");
     if(parties){
@@ -349,6 +370,27 @@ function paintMultiplayerView(container) {
     }
   }
 }
+
+function showPlaySection(tab) {
+  const container = views.multiplayer;
+  const host = container.querySelector("#mp-schedule");
+  if (!host) return;
+  const scheduled = tab === "schedule";
+  const focusTab = container.querySelector(".pb-play-navigation :focus")?.dataset.playView;
+  const bar = playNavigation(scheduled ? "schedule" : "parties");
+  container.querySelector(".pb-play-navigation")?.remove();
+  container.querySelector(".mp-hub-banner-top").after(bar);
+  if (focusTab) bar.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  host.hidden = !scheduled;
+  container.querySelector("#mp-tab-content-area").hidden = scheduled;
+  host.replaceChildren();
+  if (scheduled) {
+    const content = document.createElement("div");
+    host.append(content);
+    mountPartySchedule(content);
+  }
+}
+api.showPlaySection = showPlaySection;
 
 function renderLtpGameChips(query) {
   const q = (query || "").trim().toLowerCase();
@@ -411,11 +453,15 @@ function bindHeaderListeners() {
   });
 
   document.getElementById("mp-btn-go-party")?.addEventListener("click", () => {
-    api.navigateTo?.("friends", { partyId: (partyStore.current || _activeParty)?.id });
+    void api.openPartyHere((partyStore.current || _activeParty)?.id);
   });
-
   // Create party submit
   document.getElementById("mp-submit-create-party")?.addEventListener("click", async () => {
+    if (creatingParty || partyStore.current || _activeParty) return;
+    creatingParty = true;
+    const button = document.getElementById("mp-submit-create-party");
+    button.disabled = true;
+    const owner = state.accountState.userId;
     const gameSelect = document.getElementById("mp-party-game-select");
     const visSelect = document.getElementById("mp-party-vis-select");
     const gameSlug = gameSelect?.value || null;
@@ -429,12 +475,19 @@ function bindHeaderListeners() {
         maxSize: 8,
       });
       if (res?.error || !res?.party?.id) throw new Error(res?.error || "Failed to create party");
+      if (owner !== state.accountState.userId) return;
+      _activeParty = res.party;
       partyStore.set(res.party);
       setStatus("Party created!");
       state.multiplayerState.createPartyOpen = false;
-      api.navigateTo?.("friends", { partyId: res.party.id });
+      if (state.currentView !== "multiplayer") return;
+      paintMultiplayerView(views.multiplayer);
+      await api.openPartyHere(res.party.id);
     } catch (err) {
       setStatus(err?.message || "Failed to create party", true);
+    } finally {
+      creatingParty = false;
+      button.disabled = false;
     }
   });
 
@@ -581,7 +634,7 @@ async function paintRooms(panel, cursor = "") {
     button.textContent = (partyStore.current || _activeParty)?.id ? "Open party" : "View in browser";
     button.onclick = async () => {
       const party = partyStore.current || _activeParty;
-      if (party?.id) return api.navigateTo("friends", { partyId: party.id });
+      if (party?.id) return api.openPartyHere(party.id);
       if (!(Date.parse(room.expiresAt) > Date.now())) return paintRooms(panel);
       state.serversState.search = room.title;
       const search = document.getElementById("servers-search");
@@ -646,7 +699,7 @@ function paintOverviewTab(container) {
 
 
 
-  state.serversState.partyId = _activeParty?.id;
+  state.serversState.partyId = (partyStore.current || _activeParty)?.id;
   state.serversState.roomOffers = Boolean(_cachedActivity?.roomOffers);
   // Wire embedded server browser
   void wireServersBrowser(null, state.serversState.selectedSlug);
@@ -717,6 +770,11 @@ function renderPartyCard(p) {
 function bindPartyCardActions(container) {
   container.querySelectorAll(".mp-btn-join-party").forEach((btn) => {
     btn.onclick = async () => {
+      const existing = partyStore.current || _activeParty;
+      if (existing?.id) return api.openPartyHere(existing.id);
+      if (btn.disabled) return;
+      btn.disabled = true;
+      const owner = state.accountState.userId;
       const partyId = btn.dataset.id;
       setStatus("Joining party…");
       try {
@@ -725,10 +783,20 @@ function bindPartyCardActions(container) {
           setStatus(res.error, true);
           return;
         }
+        if (!res || owner !== state.accountState.userId) return;
+        if (res.party?.id) {
+          partyStore.set(res.party);
+          _activeParty = res.party;
+        }
         setStatus("Joined party!");
-        api.navigateTo?.("friends");
+        if (state.currentView === "multiplayer") {
+          paintMultiplayerView(views.multiplayer);
+          await api.openPartyHere(res.party?.id || partyId);
+        }
       } catch (err) {
         setStatus(err?.message || "Failed to join party", true);
+      } finally {
+        btn.disabled = false;
       }
     };
   });

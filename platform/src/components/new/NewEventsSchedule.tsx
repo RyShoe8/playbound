@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import dynamic from "next/dynamic";
 import { inPreview } from "@/lib/preview";
 import { CampaignDesk } from "@/components/events/CampaignDesk";
 import { TournamentDesk } from "@/components/events/TournamentDesk";
@@ -11,11 +13,17 @@ import { EventLocalWhen } from "@/components/LocalTime";
 import type { CampaignCatalog } from "@/lib/events/campaignShelf.server";
 import { eventTypeLabel } from "@/lib/events/types";
 
-export function NewEventsSchedule({ events, titles, catalog }: {
+const CommunityForm = dynamic(() => import("@/components/events/NewEventForm").then(m => m.NewEventForm), {
+  loading: () => <p role="status">Opening event form…</p>,
+});
+
+export function NewEventsSchedule({ events, titles, catalog, gameOptions }: {
+  gameOptions?: { slug: string; title: string; coverImage: string | null }[];
   events: SerializedEvent[];
   titles: Record<string, string>;
   catalog?: CampaignCatalog;
 }) {
+  const [editor, setEditor] = useState<"closed" | "hidden" | "open">("closed");
   const requested = useSearchParams().get("filter");
   const filter = requested === "tournament" || requested === "campaign" ? requested : "all";
   const campaigns = filter === "campaign";
@@ -39,8 +47,23 @@ export function NewEventsSchedule({ events, titles, catalog }: {
           : "Want to settle a rivalry tonight? Enter a tournament. For a longer run, bring your team back for each campaign mission and see how the story ends."}</p>
       </div>
       {tournaments && visible.length>0 && <a className="new-button" href="#tournament-schedule">View schedule ↓</a>}
-      {filter==="all" && <Link href="/events/create" className="new-button primary"><Plus className="size-4" />Create event</Link>}
+      <div className="new-actions">
+        {preview && <Link className="new-button" href="/multiplayer?section=schedule">Scheduled parties</Link>}
+        {filter==="all" && (preview && gameOptions ?
+          <button className="new-button primary" aria-expanded={editor==="open"} aria-controls="event-editor"
+            onClick={() => setEditor(editor==="open" ? "hidden" : "open")}>
+            {editor==="open" ? "Hide form" : <><Plus className="size-4" />{editor==="hidden" ? "Resume event" : "Create event"}</>}
+          </button> :
+          <Link href="/events/create" className="new-button primary"><Plus className="size-4" />Create event</Link>)}
+      </div>
     </header>
+    {gameOptions && <section id="event-editor" hidden={editor!=="open" || filter!=="all"}>
+      {editor!=="closed" && <div className="new-panel new-pad space-y-4">
+        <h2 className="text-xl font-bold">Create a community event</h2>
+        <p>Publishing an event does not reserve a server. <Link className="underline" href="/events/create" target="_blank" rel="noopener">Open the event guide in a new tab</Link></p>
+        <CommunityForm gameOptions={gameOptions} community />
+      </div>}
+    </section>}
     <section className="pb-event-index" aria-label="Event schedule">
       <div className="new-events-filters" role="group" aria-label="Filter events">
         {[["all","All events"],["tournament","Tournaments"],["campaign","Campaigns"]].map(([value,label]) =>
