@@ -10,6 +10,14 @@ The launcher remembers the default on the current device. Turning an engine off 
 
 Managed OpenMW content and supported Jedi Outcast packs can be switched independently. A managed OpenMW entry must match the installed plugin files and the exact engine configuration. Back up saves and follow the mod author's removal instructions before disabling content. Modern Morrow is a separate engine build. It does not contain Bonds of Loyalty.
 
+## Morrowind release check
+
+Bonds of Loyalty 4.0 by [redeWWeder](https://www.nexusmods.com/morrowind/mods/61078) is a separate add-on. The author allows redistribution with credit. The original ZIP has SHA-256 `360cb6db6284ddca8600dc3ed8d014b750ab38f26d3925cca5436999dc62c986`. Keep its three root entries together in the same managed block. Use OpenMW 0.52 for the author-supported setup.
+
+On Windows, test in an isolated profile with owned Morrowind, Tribunal and Bloodmoon data. Verify the recruitment screen opens and closes using the command wheel trigger. Quit, disable the pack, and start a new game to verify no companion content loads. Re-enable and compare the configuration with the original enabled file. For a continuing character, first use **Clean this save of the mod** in the mod's script options, wait for confirmation and save separately before disabling.
+
+[Modern Morrow 0.1.2](https://github.com/DurhamG/modern-morrow/releases/tag/v0.1.2) reports OpenMW 0.53.0. The same smoke test passed on this fork, but full companion progression is unverified. Its stock configuration omits the ashstorm and blight cloud limits. The Windows catalog recipe supplies both through launch arguments without editing settings. Recheck the outdoor Balmora load and the engine log on each version change. Remove the arguments when the upstream package provides both values.
+
 ## Overlap review
 
 | Game | Overlapping records | Decision |

@@ -48,6 +48,24 @@ test("install and switch the selected engine without touching its sibling, setti
   assert.doesNotMatch(config.withoutModContent(off,"party"),/Party|PlayBound off/);
 });
 
+
+test("root plugins and a script companion survive disabling, updating and enabling", t=>{
+  const {game,dir,info,read}=fixture(t);
+  const names=["Party.esp","Party.omwscripts","Party.omwscripts.esp"];
+  for(const name of names) fs.writeFileSync(path.join(dir,name),"");
+  const original=read();
+  assert.deepEqual(packs.register(game,"party",dir).plugins,names);
+  const enabled=read();
+  assert.deepEqual(enabled.split(/\r?\n/).filter(l=>l.startsWith("content=Party")),names.map(n=>"content="+n));
+  packs.toggle(game,info,"party","fork",false);
+  packs.register(game,"party",dir);
+  assert.doesNotMatch(read(),/^(data=|content=Party)/m);
+  assert.equal(packs.describe(game,info,"party").packEnabled,false);
+  packs.toggle(game,info,"party","fork",true);
+  assert.equal(read(),enabled);
+  assert.equal(config.withoutModContent(read(),"party").trimEnd(),original.trimEnd());
+});
+
 test("unknown, edited, partial and duplicate content cannot be switched",t=>{
   const {game,dir,info,cfg,read}=fixture(t);
   packs.register(game,"party",dir);

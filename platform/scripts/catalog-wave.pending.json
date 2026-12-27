@@ -1,4 +1,53 @@
 {
-  "id": null,
-  "operations": []
+  "id": "modern-morrow-windows-weather-012",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "morrowind/modern-morrow",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "exeHint": {
+            "win32": "openmw.exe"
+          },
+          "editionChoice": {
+            "base": "openmw",
+            "platforms": [
+              "windows"
+            ],
+            "label": "Modern Morrow",
+            "detail": "Larger menus, a 3D map and a journal built for gamepad navigation. Requires your own Morrowind data."
+          }
+        }
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "exeHint": {
+            "win32": "openmw.exe"
+          },
+          "editionChoice": {
+            "base": "openmw",
+            "platforms": [
+              "windows"
+            ],
+            "label": "Modern Morrow",
+            "detail": "Larger menus, a 3D map and a journal built for gamepad navigation. Requires your own Morrowind data."
+          },
+          "args": [
+            {
+              "platforms": [
+                "win32"
+              ],
+              "unlessPresent": "--fallback",
+              "add": [
+                "--fallback",
+                "Weather_Ashstorm_Clouds_Maximum_Percent,1.0",
+                "--fallback",
+                "Weather_Blight_Clouds_Maximum_Percent,1.0"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
 }
