@@ -150,7 +150,7 @@ export default async function SearchPage({
       {developerResults.length > 0 && (
         <section>
           <SectionHeader title={`Developers (${developerResults.length})`} />
-          <div className="search-card-grid">
+          <div className="pb-card-grid search-card-grid">
             {developerResults.map((d) => (
               <Link
                 key={d.slug}

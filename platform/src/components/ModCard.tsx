@@ -42,7 +42,7 @@ export function ModCard({
 
   const body = (
     <>
-      <ModArt mod={mod} baseGame={baseGame} className="preview-mod-art h-[152px] w-full" />
+      <ModArt mod={mod} baseGame={baseGame} className="preview-mod-art w-full" />
       <div className="mod-card-body flex flex-1 flex-col p-4">
         <p className="mod-card-title truncate text-[19px] font-bold leading-tight">{mod.title}</p>
         <p className="mod-card-tagline mt-1 flex-1 text-[14px] leading-relaxed text-muted-foreground line-clamp-2">

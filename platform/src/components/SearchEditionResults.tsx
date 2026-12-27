@@ -28,7 +28,7 @@ export function SearchEditionResults({ hits }: { hits: EditionSearchHit[] }) {
   return (
     <section>
       <SectionHeader title={`Editions (${visible.length})`} />
-      <div className="search-card-grid">
+      <div className="pb-card-grid search-card-grid">
         {visible.map(({ edition, game }) => (
           <Link
             key={edition.id}

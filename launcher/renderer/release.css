@@ -123,17 +123,6 @@ html[data-pb~="catalog"] .filter-chip {border-radius:8px;font-size:13px;line-hei
 html[data-pb~="catalog"] .filter-chip.active,.pb-tablist button[aria-pressed=true]{background:#133f5b;color:#99e2ff;border-color:#2675a6}
 @media(max-width:1070px){.pb-browse-links button{padding:7px 10px}}
 
-html[data-pb~="catalog"] #content :is(#view-games,#view-editions,#view-deals,#view-home) .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr));gap:16px}
-html[data-pb~="catalog"] #content .game-grid .game-card .card-art{height:auto;min-height:0;aspect-ratio:1.52;width:100%;flex:0 0 auto;overflow:hidden}
-html[data-pb~="catalog"] #content .game-grid .game-card{min-width:0}
-/* Every Home row shares one card size. The smaller steps match the compact window sizes in styles.css. */
-#view-home{--home-card:236px}
-@media (max-width:1200px),(max-height:800px){#view-home{--home-card:173px}}
-@media (max-width:960px),(max-height:680px){#view-home{--home-card:144px}}
-@media (max-width:760px){#view-home{--home-card:127px}}
-html[data-pb~="catalog"] #content #view-home .game-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--home-card)),1fr)) !important}
-/* Most Popular shows every ranked game, so it wraps instead of being clipped to one row. */
-html[data-pb~="catalog"] #content #view-home #home-popular-grid{grid-auto-rows:auto}
 html[data-pb~="catalog"] #content .game-grid .game-card .card-title-text {font-size:15px;white-space:normal;line-height:1.22}
 html[data-pb~="catalog"] #content .games-filter-count{display:block;white-space:nowrap}
 html[data-pb~="catalog"] #content .games-filter-row .premium-select{min-width:140px}

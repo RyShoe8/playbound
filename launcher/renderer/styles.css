@@ -434,12 +434,6 @@ body {
 }
 
 /* Cards & Grids */
-.game-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
-  gap: 20px;
-}
-
 .game-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -477,31 +471,18 @@ body {
 }
 
 /*
- * Game card art, matching the website's GameCard: a 3/4 portrait cover with
- * the title laid over its foot, an incompatibility corner top-left and the
- * launch badge top-right. The card itself still takes its width from the grid.
+ * Game card art, matching the website's GameCard: a cover with the title laid
+ * over its foot, an incompatibility corner top-left and the launch badge
+ * top-right. Card and cover sizes are in cardSize.css.
  */
 .card-art {
   position: relative;
-  aspect-ratio: 3 / 4;
-  flex-shrink: 0;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   background-size: cover;
   background-position: center;
-}
-
-/*
- * Game cards sit 20% shorter than the default 3/4 portrait (mod cards retain
- * their own wide art). The height comes off the artwork rather than the footer
- * so tags and player counts stay usable. Free Games This Week uses the same
- * responsive track as the rest of the game-card family instead of becoming a
- * tall outlier on a smaller launcher window.
- */
-.game-card:not(.mod-card) .card-art {
-  aspect-ratio: 29 / 30;
 }
 
 .card-art-fallback {
@@ -1113,11 +1094,6 @@ body {
 }
 
 /* Mod Cards */
-.mod-card .card-art {
-  aspect-ratio: 16 / 10;
-  max-height: 155px;
-}
-
 .mod-card-body {
   display: flex;
   flex-direction: column;
@@ -1895,16 +1871,6 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  width: 240px;
-  max-width: 240px;
-}
-
-#detail-unlocks-body .game-grid,
-#detail-unlocks-body .unlocks-game-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 240px);
-  justify-content: start;
-  gap: 20px;
 }
 
 #detail-unlocks-body .unlocks-editions-grid {
@@ -3069,9 +3035,6 @@ body {
 
 /* ── Mods Grid ─────────────────────────────────────────────── */
 .mod-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
-  gap: 18px;
   margin-top: 14px;
 }
 
@@ -3092,7 +3055,6 @@ body {
 }
 
 .mod-card-banner {
-  height: 130px;
   position: relative;
   width: 100%;
   background: linear-gradient(135deg, #1e1b4b, #312e81);
@@ -8105,31 +8067,7 @@ textarea.input-text {
   margin-top: 4px;
 }
 
-/*
- * Launcher windows include a persistent 220px sidebar, so a 1280px window
- * only leaves about 1,000px for a directory. These adaptive tracks preserve
- * the card designs while fitting more useful content in that space. They are
- * deliberately shared by every directory instead of per-page one-offs.
- */
-.game-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
-  gap: 16px;
-}
-
-/* Maximized / wide launcher windows — match website card proportions (~250–276px). */
-@media (min-width: 1410px) {
-  .game-grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-    gap: 20px;
-  }
-}
-
-@media (min-width: 1680px) {
-  .game-grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  }
-}
-
+/* Directory grids. Game, edition and mod cards are sized in cardSize.css. */
 .events-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 380px));
   gap: 20px;
@@ -8153,11 +8091,6 @@ textarea.input-text {
 
   .launcher-topbar {
     padding-inline: 24px;
-  }
-
-  .game-grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
-    gap: 14px;
   }
 
   .card-meta {
@@ -8609,8 +8542,6 @@ textarea.input-text {
   }
 
   /* Grids & Cards (50% scale-down on min-width) */
-  .game-grid,
-  .editions-grid,
   .mods-grid,
   .servers-grid,
   .gear-grid,
@@ -8618,14 +8549,8 @@ textarea.input-text {
   .community-grid,
   .home-section-grid,
   #library-grid,
-  #games-grid,
-  #editions-grid,
-  #mods-grid,
   #servers-grid,
-  #home-recent-grid,
-  #home-newest-grid,
-  #home-popular-grid,
-  #home-free-offers-grid {
+  #home-recent-grid {
     grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)) !important;
     gap: 12px !important;
   }
@@ -8734,8 +8659,6 @@ textarea.input-text {
   }
 
   /* Grids & Cards (~50% compact footprint) */
-  .game-grid,
-  .editions-grid,
   .mods-grid,
   .servers-grid,
   .gear-grid,
@@ -8743,14 +8666,8 @@ textarea.input-text {
   .community-grid,
   .home-section-grid,
   #library-grid,
-  #games-grid,
-  #editions-grid,
-  #mods-grid,
   #servers-grid,
-  #home-recent-grid,
-  #home-newest-grid,
-  #home-popular-grid,
-  #home-free-offers-grid {
+  #home-recent-grid {
     grid-template-columns: repeat(auto-fill, minmax(min(125px, 100%), 1fr)) !important;
     gap: 8px !important;
   }
@@ -8814,8 +8731,6 @@ textarea.input-text {
     padding: 8px 0;
     width: 40px;
   }
-  .game-grid,
-  .editions-grid,
   .mods-grid,
   .servers-grid,
   .gear-grid,
@@ -8823,14 +8738,8 @@ textarea.input-text {
   .community-grid,
   .home-section-grid,
   #library-grid,
-  #games-grid,
-  #editions-grid,
-  #mods-grid,
   #servers-grid,
-  #home-recent-grid,
-  #home-newest-grid,
-  #home-popular-grid,
-  #home-free-offers-grid {
+  #home-recent-grid {
     grid-template-columns: repeat(auto-fill, minmax(min(110px, 100%), 1fr)) !important;
     gap: 6px !important;
   }
@@ -11582,9 +11491,8 @@ textarea.input-text {
 .dev-stat-label svg { color: var(--accent-light); }
 .dev-stat strong { display: block; margin-top: 8px; font-size: 26px; font-weight: 800; }
 .dev-section h2 { margin: 0 0 14px; font-size: 18px; font-weight: 800; }
-.dev-game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 16px; }
 .dev-game-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); }
-.dev-game-art { position: relative; height: 144px; background: rgba(255, 255, 255, 0.04); display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--text-muted); }
+.dev-game-art { position: relative; background: rgba(255, 255, 255, 0.04); display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--text-muted); }
 .dev-game-art img { width: 100%; height: 100%; object-fit: cover; }
 .dev-status { position: absolute; top: 10px; right: 10px; padding: 2px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.7); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
 .dev-game-body { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px; flex: 1; }
@@ -11655,8 +11563,6 @@ textarea.input-text {
 .search-filter-section > .search-chips-wrap { padding: 4px 0 12px; }
 .search-result-section { margin-top: 20px; }
 .search-section-title { margin: 0 0 16px; font-size: 22px; font-weight: 700; }
-.game-grid.search-card-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 287.5px), 1fr)); gap: 16px; }
-.game-grid.search-card-grid .game-card .card-art { aspect-ratio: 16 / 9 !important; height: auto !important; min-height: 0; }
 .search-card-sub { margin: 0; font-size: 12px; font-weight: 600; color: var(--text-muted); }
 .search-card-title { margin: 0 0 4px; font-size: 14px; font-weight: 700; }
 .search-card-text { margin: 4px 0 0; font-size: 12px; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

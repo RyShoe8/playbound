@@ -1,0 +1,53 @@
+/*
+ * One card size for every game, edition, mod and deal, on every page.
+ *
+ * --pb-card is the width, --pb-cols how many of them fill a full-width page.
+ * It comes from the window rather than from each grid, so a card is as wide on
+ * Search as on Home, and a narrow section shows fewer cards instead of smaller
+ * ones. The column steps keep the width as near 276px as the window allows.
+ * Covers are 16:9. The launcher has the same rules in renderer/cardSize.css.
+ *
+ * Phones have their own two layouts in mobile-cards.css, loaded after this.
+ */
+:root { --pb-gap: 16px; --pb-cols: 2; --pb-main: calc(100vw - 64px); }
+@media (min-width: 764px) { :root { --pb-cols: 3; } }
+/* From here the 206px sidebar is on the page. Both insets leave 16px for a scrollbar. */
+@media (min-width: 1024px) { :root { --pb-main: calc(100vw - 286px); } }
+@media (min-width: 1282px) { :root { --pb-cols: 4; } }
+@media (min-width: 1576px) { :root { --pb-cols: 5; } }
+@media (min-width: 1870px) { :root { --pb-cols: 6; } }
+@media (min-width: 2163px) { :root { --pb-cols: 7; } }
+@media (min-width: 2455px) { :root { --pb-cols: 8; } }
+@media (min-width: 2748px) { :root { --pb-cols: 9; } }
+@media (min-width: 3040px) { :root { --pb-cols: 10; } }
+@media (min-width: 3333px) { :root { --pb-cols: 11; } }
+@media (min-width: 3625px) { :root { --pb-cols: 12; } }
+:root { --pb-card: calc((var(--pb-main) - (var(--pb-cols) - 1) * var(--pb-gap)) / var(--pb-cols)); }
+
+@media (min-width: 641px) {
+  html :is(.pb-card-grid, .edition-list) {
+    display: grid; grid-template-columns: repeat(auto-fill, min(100%, var(--pb-card)));
+    justify-content: space-between; align-items: stretch; gap: var(--pb-gap);
+  }
+  /* Inside a game page the section is narrower than the page, so cards start at the left. */
+  html .game-studio :is(.pb-card-grid, .edition-list) { justify-content: start; }
+  html :is(.pb-card-grid, .edition-list) > * { min-width: 0; }
+  html :is(.pb-card-grid, .edition-list) :is(.new-game-card, .preview-mod-card, .free-game-card, .deal-card) { width: 100%; }
+  html .pb-track { grid-auto-columns: min(100%, var(--pb-card)); gap: var(--pb-gap); }
+
+  /* One row: hide the cards past the last column, so they are not focusable either. */
+  @media (width < 764px) { .home-one-row .pb-card-grid > :nth-child(n+3) { display: none; } }
+  @media (width < 1282px) { .home-one-row .pb-card-grid > :nth-child(n+4) { display: none; } }
+  @media (width < 1576px) { .home-one-row .pb-card-grid > :nth-child(n+5) { display: none; } }
+  @media (width < 1870px) { .home-one-row .pb-card-grid > :nth-child(n+6) { display: none; } }
+  @media (width < 2163px) { .home-one-row .pb-card-grid > :nth-child(n+7) { display: none; } }
+  @media (width < 2455px) { .home-one-row .pb-card-grid > :nth-child(n+8) { display: none; } }
+  @media (width < 2748px) { .home-one-row .pb-card-grid > :nth-child(n+9) { display: none; } }
+  @media (width < 3040px) { .home-one-row .pb-card-grid > :nth-child(n+10) { display: none; } }
+  @media (width < 3333px) { .home-one-row .pb-card-grid > :nth-child(n+11) { display: none; } }
+  @media (width < 3625px) { .home-one-row .pb-card-grid > :nth-child(n+12) { display: none; } }
+}
+
+/* Outside a grid, in rows that scroll sideways. */
+:is(.new-game-card, .preview-mod-strip, .free-game-card) { width: var(--pb-card); }
+:is(.new-card-art, .preview-mod-art, .free-game-art, .edition-art, .home-edition > .aspect-video) { height: auto; aspect-ratio: 16 / 9; }

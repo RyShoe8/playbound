@@ -98,7 +98,7 @@ export function ModsFilters({
         </p>
       ) : (
         <CompatibleGamesFade animKey={animKey}>
-          <ul className="phone-card-grid mt-4 grid grid-cols-[repeat(auto-fill,minmax(288px,1fr))] gap-5">
+          <ul className="pb-card-grid phone-card-grid mt-4">
             {visible.map((mod) => {
               const game = gamesBySlug[mod.baseGameSlug];
               return (

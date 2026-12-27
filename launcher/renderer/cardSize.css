@@ -1,0 +1,39 @@
+/*
+ * One card size for every game, edition, mod and deal, on every screen.
+ *
+ * The same rules as the website's card-size.css: --pb-card is the width,
+ * --pb-cols how many of them fill a full-width screen, stepped so the width
+ * stays as near 276px as the window allows, and covers are 16:9. It is measured
+ * from #content rather than from each grid, so a narrow section shows fewer
+ * cards instead of smaller ones. Registering the property makes it one fixed
+ * length by the time a grid inside another container reads it.
+ */
+@property --pb-card { syntax: "<length>"; inherits: true; initial-value: 276px; }
+#content > * { --pb-gap: 16px; --pb-cols: 1; --pb-card: calc((100cqw - 64px - (var(--pb-cols) - 1) * var(--pb-gap)) / var(--pb-cols)); }
+@container launcher-content (width >= 462px) { #content > * { --pb-cols: 2; } }
+@container launcher-content (width >= 764px) { #content > * { --pb-cols: 3; } }
+@container launcher-content (width >= 1060px) { #content > * { --pb-cols: 4; } }
+@container launcher-content (width >= 1354px) { #content > * { --pb-cols: 5; } }
+@container launcher-content (width >= 1648px) { #content > * { --pb-cols: 6; } }
+@container launcher-content (width >= 1941px) { #content > * { --pb-cols: 7; } }
+@container launcher-content (width >= 2233px) { #content > * { --pb-cols: 8; } }
+@container launcher-content (width >= 2526px) { #content > * { --pb-cols: 9; } }
+@container launcher-content (width >= 2818px) { #content > * { --pb-cols: 10; } }
+@container launcher-content (width >= 3111px) { #content > * { --pb-cols: 11; } }
+@container launcher-content (width >= 3403px) { #content > * { --pb-cols: 12; } }
+
+#content :is(.game-grid, .unlocks-game-grid, .dev-game-grid, .edition-list:not(.pb-slide)) {
+  display: grid; grid-template-columns: repeat(auto-fill, min(100%, var(--pb-card)));
+  justify-content: space-between; gap: var(--pb-gap);
+}
+/* Inside a game page the section is narrower than the screen, so cards start at the left. */
+#content .game-studio :is(.game-grid, .unlocks-game-grid, .edition-list:not(.pb-slide)) { justify-content: start; }
+#content .pb-slide { grid-auto-columns: min(100%, var(--pb-card)); gap: var(--pb-gap); }
+#content :is(.game-grid, .unlocks-game-grid) .game-card { min-width: 0; }
+#content :is(.card-art, .mod-card-banner, .dev-game-art, .edition-art) {
+  width: 100%; height: auto; min-height: 0; max-height: none; flex: none; aspect-ratio: 16 / 9; overflow: hidden;
+}
+
+/* Home rows are one row high. Most Popular shows every ranked game, so it wraps. */
+#content #view-home .game-grid { row-gap: 0; }
+#content #view-home #home-popular-grid { grid-auto-rows: auto; row-gap: var(--pb-gap); }

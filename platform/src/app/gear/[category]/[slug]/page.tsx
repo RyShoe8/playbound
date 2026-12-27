@@ -346,20 +346,20 @@ export default async function GearProductPage({
                 Officially tested with {recommendedGames.length} game
                 {recommendedGames.length === 1 ? "" : "s"}
               </h2>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="pb-card-grid phone-card-grid">
                 {recommendedGames.map(({ game, rec }: { game: { slug: string; title: string; coverImage?: string | null }; rec: { rank?: string; notes?: string } }) => (
                   <Link
                     key={game.slug}
                     href={`/games/${game.slug}`}
-                    className="flex items-start gap-4 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+                    className="new-game-card flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/40"
                   >
                     {game.coverImage ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={game.coverImage} alt={`${game.title} cover art`} className="h-16 w-16 rounded object-cover" />
+                      <img src={game.coverImage} alt={`${game.title} cover art`} className="new-card-art w-full object-cover" />
                     ) : (
-                      <div className="h-16 w-16 rounded bg-secondary/50" />
+                      <div className="new-card-art w-full bg-secondary/50" />
                     )}
-                    <div>
+                    <div className="p-3">
                       <h3 className="font-bold hover:underline">{game.title}</h3>
                       {rec.rank && <div className="mt-1 text-xl leading-none">{rec.rank}</div>}
                       {rec.notes && (

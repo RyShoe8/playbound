@@ -41,7 +41,7 @@ export function CompatibleGameCardGrid({
     <CompatibleGamesFade animKey={animKey}>
       <div
         className={cn(
-          "grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6",
+          "pb-card-grid search-card-grid",
           className
         )}
       >
@@ -53,7 +53,6 @@ export function CompatibleGameCardGrid({
           >
             <GameCard
               game={g}
-              className="w-full sm:w-full"
               playingNow={playingNowBySlug[g.slug] ?? 0}
             />
           </div>

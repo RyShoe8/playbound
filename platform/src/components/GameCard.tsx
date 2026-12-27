@@ -327,12 +327,12 @@ export function GameCard({
        */
       data-mobile-compat={isGameCompatible(game, "mobile") ? "true" : "false"}
       className={cn(
-        "new-game-card group flex h-full w-[270px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.7)] sm:w-[292px]",
+        "new-game-card group flex h-full shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.7)]",
         className
       )}
     >
       <Link href={`/games/${game.slug}`} className="flex flex-1 flex-col">
-      <div className="new-card-art relative w-full aspect-[3/4] shrink-0 overflow-hidden">
+      <div className="new-card-art relative w-full shrink-0 overflow-hidden">
         <GameArt game={game} className="size-full" />
         {/* Top-left stack: device warning, then the sale pill under it. */}
         <div className="absolute top-2 left-2 z-20 flex flex-col items-start gap-1">
