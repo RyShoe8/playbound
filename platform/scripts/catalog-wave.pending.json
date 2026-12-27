@@ -1,4 +1,26 @@
 {
-  "id": null,
-  "operations": []
+  "id": "single-use-tags-4-20261227",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "ysoccer/ysoccer-tournament",
+      "expected": {
+        "tags": [
+          "Sports",
+          "Tournament",
+          "Retro",
+          "SWOS",
+          "Local PvP"
+        ]
+      },
+      "set": {
+        "tags": [
+          "Sports",
+          "Tournament",
+          "Retro",
+          "Local PvP"
+        ]
+      }
+    }
+  ]
 }
