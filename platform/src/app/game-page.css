@@ -241,10 +241,7 @@ html[data-warm-preview] .game-studio > .game-content { padding: 0 var(--inset); 
 .pb-shelf {position:relative;min-width:0;container-type:inline-size}
 .pb-track {display:grid;grid-auto-flow:column;overflow:auto hidden;scroll-snap-type:x proximity;overscroll-behavior-x:contain;scrollbar-color:#50677c #101924;padding:.75rem 0}
 .pb-track>* {min-width:0;scroll-snap-align:start}
-.pb-page {display:flex;justify-content:flex-end;gap:.4rem;margin-top:.45rem}
-.pb-page button {padding:.45rem;border-radius:50%;border:1px solid #334659;background:#203142}
-.pb-page button:disabled{opacity:.35}
-.pb-page svg,.pb-host button svg,.pb-notice svg{width:1.15rem;height:1.15rem}
+.pb-host button svg,.pb-notice svg{width:1.15rem;height:1.15rem}
 .pb-fold,.pb-notes,.pb-roster details,.pb-time{color:#b9cadd;font-size:.925rem;line-height:1.6}
 .pb-fold{background:#121f2c;border:1px solid #2a3949;border-radius:15px;padding:1rem 1.25rem}
 .pb-fold summary,.game-fit summary,.pb-circle summary,.pb-notes summary{font-weight:680;cursor:pointer;color:#f3f7ff}
@@ -252,7 +249,7 @@ html[data-warm-preview] .game-studio > .game-content { padding: 0 var(--inset); 
 .pb-fold[open]>summary,.game-fit[open]>summary,.pb-notes[open]>summary{margin-bottom:.75rem}
 .pb-circle,.pb-host,.pb-recommendations{overflow-wrap:anywhere}
 .pb-circle,.pb-dialog form{display:flex;flex-direction:column;gap:.8rem}
-.pb-circle :is(button,a:not(.game-tool)),.pb-actions button,.pb-dialog button,.pb-recommendations button:not(.pb-page button){color:#86dfff;font-size:.875rem;font-weight:650}
+.pb-circle :is(button,a:not(.game-tool)),.pb-actions button,.pb-dialog button,.pb-recommendations button:not(.pb-row-nav button){color:#86dfff;font-size:.875rem;font-weight:650}
 .pb-circle :is(button,a):hover,.pb-actions button:hover,.pb-dialog button:hover{text-decoration:underline}
 .pb-host p,.pb-circle p,.pb-notes p,.pb-recommendations p{font-size:.925rem;color:#bdcddd;line-height:1.55}
 .pb-notes,.pb-switch{border-top:1px solid #2e4053;padding-top:.85rem;margin-top:.35rem}

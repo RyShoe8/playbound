@@ -37,21 +37,26 @@
   html .pb-track { grid-auto-columns: min(100%, var(--pb-card)); gap: var(--pb-gap); }
 
   /* Rows that scroll sideways, spaced so their cards line up with the grids above and below. */
-  html :is(.phone-shelf, .genre-game-carousel) {
-    column-gap: calc((100% - var(--pb-cols) * var(--pb-card)) / (var(--pb-cols) - 1));
+  html :is(.phone-shelf, .genre-game-carousel, .home-card-row) {
+    column-gap: max(var(--pb-gap), (100% - var(--pb-cols) * var(--pb-card)) / (var(--pb-cols) - 1));
   }
+  html .pb-card-grid.home-card-row {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(100%, var(--pb-card));
+    overflow: auto hidden;
+    scroll-snap-type: x proximity;
+    padding-block: 4px 8px;
+  }
+  .home-card-row > * { scroll-snap-align: start; }
+}
 
-  /* One row: hide the cards past the last column, so they are not focusable either. */
-  @media (width < 849px) or (1024px <= width < 1071px) { .home-one-row .pb-card-grid > :nth-child(n+3) { display: none; } }
-  @media (width < 1414px) { .home-one-row .pb-card-grid > :nth-child(n+4) { display: none; } }
-  @media (width < 1752px) { .home-one-row .pb-card-grid > :nth-child(n+5) { display: none; } }
-  @media (width < 2089px) { .home-one-row .pb-card-grid > :nth-child(n+6) { display: none; } }
-  @media (width < 2425px) { .home-one-row .pb-card-grid > :nth-child(n+7) { display: none; } }
-  @media (width < 2760px) { .home-one-row .pb-card-grid > :nth-child(n+8) { display: none; } }
-  @media (width < 3095px) { .home-one-row .pb-card-grid > :nth-child(n+9) { display: none; } }
-  @media (width < 3429px) { .home-one-row .pb-card-grid > :nth-child(n+10) { display: none; } }
-  @media (width < 3763px) { .home-one-row .pb-card-grid > :nth-child(n+11) { display: none; } }
-  @media (width < 4097px) { .home-one-row .pb-card-grid > :nth-child(n+12) { display: none; } }
+.phone-shelf, .genre-game-carousel { scroll-padding-inline: 4px; }
+html[data-warm-preview] .pb-row-heading .new-section-heading { margin: 0; }
+html[data-warm-preview] .pb-row-heading h2 { font-size: 20px; font-weight: 700; }
+@media (max-width: 640px) {
+  html[data-warm-preview] .pb-row-heading .new-section-heading { gap: 4px 10px; flex-wrap: wrap; }
+  html[data-warm-preview] .pb-row-heading h2 { font-size: 18px; }
 }
 
 /* Outside a grid, in rows that scroll sideways. */

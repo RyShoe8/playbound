@@ -46,6 +46,21 @@ test("game, edition and mod cards are one size on every screen", async ({}, test
         if (name === "home") {
           await expect(page.locator("#pb-recent button").last()).toBeVisible();
           expect(now.widths[0]).toBeCloseTo(({1024:361,1440:276.5,1920:314})[width], 0);
+          const recent = page.locator("#pb-recent");
+          const previous = page.getByRole("button", { name: "Previous recently played games" });
+          const next = page.getByRole("button", { name: "Next recently played games" });
+          await expect(recent).toHaveCSS("scrollbar-width", "none");
+          await expect(previous).toBeDisabled();
+          const target = await recent.evaluate(row => {
+            const cards = Array.from(row.children);
+            const first = cards[0].getBoundingClientRect().left;
+            const hidden = cards.find(card => card.getBoundingClientRect().right > row.getBoundingClientRect().right + 1);
+            return Math.min(row.scrollWidth - row.clientWidth, hidden.getBoundingClientRect().left - first);
+          });
+          await next.click();
+          await expect.poll(() => recent.evaluate(row => row.scrollLeft)).toBeCloseTo(target, -1);
+          await previous.click();
+          await expect(previous).toBeDisabled();
         }
         await page.screenshot(picture(testInfo.outputPath(name + "-" + width + ".png")));
         size ??= now.widths[0];

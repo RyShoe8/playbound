@@ -1,7 +1,8 @@
 "use client";
 
 import type { Game } from "@/lib/data/types";
-import { CardRow, GameCard } from "@/components/GameCard";
+import { CatalogShelf } from "@/components/catalog/CatalogShelf";
+import { GameCard } from "@/components/GameCard";
 import {
   CompatibleGamesFade,
   useFilteredGames,
@@ -25,7 +26,7 @@ export function CompatibleCardRow({
         </p>
       ) : (
         <CompatibleGamesFade animKey={animKey}>
-          <CardRow>
+          <CatalogShelf label="games">
             {filtered.map((g, i) => (
               <div
                 key={g.slug}
@@ -35,7 +36,7 @@ export function CompatibleCardRow({
                 <GameCard game={g} playingNow={playingNowBySlug[g.slug] ?? 0} />
               </div>
             ))}
-          </CardRow>
+          </CatalogShelf>
         </CompatibleGamesFade>
       )}
     </div>

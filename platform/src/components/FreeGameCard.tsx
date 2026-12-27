@@ -202,12 +202,3 @@ export function FreeGameCard({
     </div>
   );
 }
-
-/** Horizontally scrolling row for free game cards. */
-export function FreeGameCardRow({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="phone-shelf no-scrollbar -mx-1 flex snap-x items-stretch gap-4 overflow-x-auto px-1 pt-1 pb-2">
-      {children}
-    </div>
-  );
-}

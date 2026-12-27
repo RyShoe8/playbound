@@ -18,6 +18,8 @@ it("keeps all recent games in the shared horizontal shelf without a second libra
   );
   expect(html).not.toContain('href="/library"');
   expect(html).toContain("phone-shelf");
+  expect(html).toContain('aria-label="Previous recently played games"');
+  expect(html).toContain('aria-label="Next recently played games"');
   expect(html.match(/aria-pressed=/g)).toHaveLength(resume.length);
   expect(html).toContain('href="/games/game-0"');
 });

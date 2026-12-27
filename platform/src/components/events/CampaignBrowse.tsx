@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { CatalogShelf } from "@/components/catalog/CatalogShelf";
 import { CoverImage } from "@/components/CoverImage";
 import { campaignPart, savedCampaignLabel, type MissionCard } from "../../../public/library-owned/campaignSamples.mjs";
 import { accessChoices, campaignGameList, campaignPicture, campaignReady, countWith, filtersActive, noFilters, partySizes, playStyles, type CampaignFilters, type CampaignRooms, type CampaignShelf } from "../../../public/library-owned/campaignBrowse.mjs";
@@ -40,12 +41,12 @@ type Saved = {id:string;name:string;total:number;next:number;game:string};
 export function SavedCampaigns({items}:{items:Saved[]}) {
   const rows = [...items].sort((a,b)=>Number(a.next>=a.total)-Number(b.next>=b.total));
   return <section className="pb-camp-saved" aria-label="Your campaigns">
-    <h2>Pick up where you left off</h2>
-    <div>{rows.map(row=><Link key={row.id} href={"/events/"+row.id} aria-label={savedCampaignLabel(row)}>
+    <CatalogShelf label="saved campaigns" trackClassName="pb-camp-resume" heading={<h2>Pick up where you left off</h2>}>
+    {rows.map(row=><Link key={row.id} href={"/events/"+row.id} aria-label={savedCampaignLabel(row)}>
       <strong>{row.name}</strong>
       <span className="pb-camp-track" aria-hidden="true">{Array.from({length:row.total},(_,i)=><i key={i} data-done={i<row.next||undefined}/>)}</span>
       <span>{row.next>=row.total?"Finished · View results":`Continue to ${campaignPart(row.game).title} ${row.next+1} of ${row.total}`}</span>
-    </Link>)}</div>
+    </Link>)}</CatalogShelf>
   </section>;
 }
 
@@ -68,7 +69,7 @@ export function CampaignFilterBar({filters,change,shelf,rooms,cards,covers,found
       })}
     </div>;
   return <div className="pb-camp-filters" role="search" aria-label="Filter campaigns">
-    <div className="pb-camp-games" role="group" aria-label="Game">
+    <CatalogShelf label="campaign games" groupLabel="Game" trackClassName="pb-camp-games" heading={<strong>Games</strong>} hideHeadingWhenFit>
       <button type="button" aria-pressed={!filters.game} onClick={()=>change({game:""})}><strong>All games</strong><small>{count({game:""})}</small></button>
       {campaignGameList(shelf,cards).map(({slug,game})=>{
         const total=count({game});
@@ -77,7 +78,7 @@ export function CampaignFilterBar({filters,change,shelf,rooms,cards,covers,found
           {covers?.[slug]&&<span className="pb-camp-cover" aria-hidden="true"><CoverImage src={covers[slug]} alt={game+" cover"} sizes="48px"/></span>}
           <strong>{game}</strong><small>{total}</small></button>;
       })}
-    </div>
+    </CatalogShelf>
     <div className="pb-camp-row">
       <input type="search" aria-label="Search campaigns" placeholder="Find a campaign" value={filters.search} onChange={e=>change({search:e.target.value})}/>
       {choice("access","Show",shown,true)}

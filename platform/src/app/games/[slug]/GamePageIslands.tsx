@@ -331,7 +331,6 @@ export async function GameSimilarBlock({ game }: { game: Game }) {
   if (similar.length === 0) return null;
   return (
     <section>
-      <h2 className="mb-4 text-lg font-bold">More Like This</h2>
       {/*
        * Do not load the catalog-wide activity snapshot here. A single game
        * page should query that game, not fan out to every provider merely to
