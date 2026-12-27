@@ -301,11 +301,9 @@ export const TAGS = [
   "Sandbox",
   "Sci-Fi",
   "Fantasy",
-  "Evil",
   "Space Trading",
   "Turn-Based",
   "Arena Shooter",
-  "Kart Racing",
   "Browser",
   "Indie",
   /*
