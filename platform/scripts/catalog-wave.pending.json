@@ -1,15 +1,4 @@
 {
-  "id": "bonds-of-loyalty-openmw-placement",
-  "operations": [
-    {
-      "kind": "mod",
-      "key": "morrowind-bonds-of-loyalty",
-      "expected": {
-        "editionSlug": null
-      },
-      "set": {
-        "editionSlug": "openmw"
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
