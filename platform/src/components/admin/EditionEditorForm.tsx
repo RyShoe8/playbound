@@ -1171,8 +1171,11 @@ export function EditionEditorForm({
         </div>
         <CreditsEditor credits={form.credits} onChange={(credits) => patch("credits", credits)} />
         <div>
-          <label className={label}>Long description</label>
+          <label className={label} htmlFor="edition-overview">Long description</label>
+          <p className="mb-2 text-xs text-muted-foreground" id="edition-format">Separate paragraphs with a blank line. Start a heading with <code>## </code> and each list item with <code>- </code>. The first two paragraphs appear before Read more.</p>
           <textarea
+            id="edition-overview"
+            aria-describedby="edition-format"
             rows={8}
             value={form.longDescription}
             onChange={(e) => patch("longDescription", e.target.value)}

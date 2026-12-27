@@ -591,16 +591,42 @@ async function OverviewTab({
       <div className="game-main">
         {media}
         <div className="game-story min-w-0">
-        {/* What the launcher adds to this game: cloud saves, Connect, fixes,
-            controller setup. Each claim comes from the data the launcher acts
-            on (see lib/launcherEnhancements.ts); renders nothing when the
-            launcher does nothing special for this game. */}
-        <Suspense fallback={null}>
-          <GameEnhancementsSection game={game} editions={editions} />
-        </Suspense>
+          {/* What the launcher adds to this game: cloud saves, Connect, fixes,
+              controller setup. Each claim comes from the data the launcher acts
+              on (see lib/launcherEnhancements.ts); renders nothing when the
+              launcher does nothing special for this game. */}
+          <Suspense fallback={null}>
+            <GameEnhancementsSection game={game} editions={editions} />
+          </Suspense>
           <GameEditorial
             game={game}
             weeklyLink={<Suspense fallback={null}><GameWhyIssueLink gameSlug={game.slug} /></Suspense>}
+            afterHighlight={
+              <>
+                {(!!game.bestFor?.length || !!game.notFor?.length) && (
+                  <details id="player-fit" className="game-panel game-fit scroll-mt-24">
+                    <summary>Who it’s for</summary>
+                    {game.bestFor?.length ? (
+                      <>
+                        <p className="game-kicker">Great if you want</p>
+                        <ul>{game.bestFor.map((item) => <li key={item}>{item}</li>)}</ul>
+                      </>
+                    ) : null}
+                    {game.notFor?.length ? (
+                      <>
+                        <p className="game-kicker">Look elsewhere if</p>
+                        <ul>{game.notFor.map((item) => <li key={item}>{item}</li>)}</ul>
+                      </>
+                    ) : null}
+                  </details>
+                )}
+                <Suspense fallback={<EditionsSectionFallback game={game} editions={editions} />}>
+                  <GameEditionsBlock game={game} editions={editions} />
+                </Suspense>
+                <Suspense fallback={null}><ModsTab game={game} mods={mods} userId={userId} compact /></Suspense>
+                {unlocks ? <MasterCopyUnlocks game={game} unlocks={unlocks} affiliates={affiliates} /> : null}
+              </>
+            }
           >
             <OverviewDescription
               title={game.title}
@@ -608,25 +634,84 @@ async function OverviewTab({
               summaries={[game.description, game.tagline, game.whyWePickedIt, game.thatOneThing, game.qualityBar?.verdict, game.verdictHighlight]}
             />
           </GameEditorial>
-        {(!!game.bestFor?.length || !!game.notFor?.length) && (
-          <details id="player-fit" className="game-panel game-fit scroll-mt-24">
-            <summary>Who it’s for</summary>
-            {game.bestFor?.length ? (
-              <>
-                <p className="game-kicker">Great if you want</p>
-                <ul>{game.bestFor.map((item) => <li key={item}>{item}</li>)}</ul>
-              </>
-            ) : null}
-            {game.notFor?.length ? (
-              <>
-                <p className="game-kicker">Look elsewhere if</p>
-                <ul>{game.notFor.map((item) => <li key={item}>{item}</li>)}</ul>
-              </>
-            ) : null}
-          </details>
-        )}
-          <SystemRequirements game={game} showDetails={panels} />
-          <GameSaves game={game} />
+          <ReviewedAnswers game={game} editions={editions} />
+          {/* Question-shaped headings that mirror real queries. Paired with
+              FAQPage schema, this is the highest-yield block for AI citation. */}
+          {game.faq?.length ? (
+            <section>
+              <h2 className="text-lg font-bold">
+                Frequently asked questions about {game.title}
+              </h2>
+              <div className="game-faq mt-3 grid gap-px overflow-hidden rounded-2xl border border-border bg-border">
+                {game.faq.map((item) => (
+                  <div key={item.q} className="bg-card p-5">
+                    <h3 className="font-semibold">{item.q}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                      {item.a}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {comparableToLinks.length > 0 && (
+            <section>
+              <h2 className="text-lg font-bold">Similar to</h2>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {comparableToLinks.map(({ name, href }) =>
+                  href ? (
+                    <Link
+                      key={name}
+                      href={href}
+                      className="rounded-full border border-border bg-card px-3 py-1.5 text-sm font-semibold transition-colors hover:border-primary/40"
+                    >
+                      {name}
+                    </Link>
+                  ) : (
+                    <span
+                      key={name}
+                      className="rounded-full border border-border bg-card px-3 py-1.5 text-sm font-semibold text-muted-foreground"
+                    >
+                      {name}
+                    </span>
+                  )
+                )}
+              </div>
+            </section>
+          )}
+
+          {(relatedComparisons.length > 0 || relatedAlternatives.length > 0) && (
+            <section>
+              <h2 className="text-lg font-bold">Compare and decide</h2>
+              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                {relatedComparisons.map((c) => (
+                  <li key={c.slug}>
+                    <Link
+                      href={`/compare/${c.slug}`}
+                      className="block rounded-lg border border-border bg-card px-3 py-2.5 text-sm font-semibold transition-colors hover:border-primary/40"
+                    >
+                      {c.title}
+                    </Link>
+                  </li>
+                ))}
+                {relatedAlternatives.map((p) => (
+                  <li key={p.slug}>
+                    <Link
+                      href={`/alternatives/${p.slug}`}
+                      className="block rounded-lg border border-border bg-card px-3 py-2.5 text-sm font-semibold transition-colors hover:border-primary/40"
+                    >
+                      {p.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <Suspense fallback={null}>
+            <CompatibleGearList gameSlug={game.slug} gameTitle={game.title} />
+          </Suspense>
         </div>
       </div>
       <div className="game-side">
@@ -639,20 +724,9 @@ async function OverviewTab({
 
         <Suspense fallback={null}><GameHeroPartyButton game={game} phone /></Suspense>
         <aside className="game-aside min-w-0">
-          {developer && (
-            <Link
-              href={`/developers/${developer.slug}`}
-              className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
-            >
-              <Avatar name={developer.name} hue={developer.artHue} size="lg" />
-              <div className="min-w-0">
-                <p className="text-[10px] font-extrabold tracking-wider text-muted-foreground uppercase">Developer</p>
-                <p className="truncate font-bold">{developer.name}</p>
-                <p className="text-xs break-words text-muted-foreground">{developer.tagline}</p>
-              </div>
-            </Link>
-          )}
+          <SystemRequirements game={game} showDetails={panels} />
           <div className="space-y-3 rounded-xl border border-border bg-card p-4 text-sm">
+            <h2 className="text-base font-bold">Game details</h2>
             {[
               ["Released", String(game.releaseYear)],
               ["License", game.license],
@@ -677,6 +751,22 @@ async function OverviewTab({
               Official website
             </a>
           </div>
+          {panels && <GameDecision game={game} editions={editions} />}
+          <GameSaves game={game} />
+          <GameSoundtrack title={game.title} soundtrack={game.soundtrack} />
+          {developer && (
+            <Link
+              href={`/developers/${developer.slug}`}
+              className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+            >
+              <Avatar name={developer.name} hue={developer.artHue} size="lg" />
+              <div className="min-w-0">
+                <p className="text-[10px] font-extrabold tracking-wider text-muted-foreground uppercase">Developer</p>
+                <p className="truncate font-bold">{developer.name}</p>
+                <p className="text-xs break-words text-muted-foreground">{developer.tagline}</p>
+              </div>
+            </Link>
+          )}
           <ObservedActivity slug={game.slug} />
           {hasCheckins(game.slug) && <GameCheckin key={game.slug} slug={game.slug} />}
           <GameActivity slug={game.slug} />
@@ -685,8 +775,6 @@ async function OverviewTab({
           </Suspense>
           <Suspense fallback={null}>
             <GameCommerceSection game={game} affiliates={affiliates} />
-          </Suspense>
-          <Suspense fallback={<div className="h-32 animate-pulse rounded-xl bg-muted/40" />}>
           </Suspense>
           {game.tags.length > 0 && (
             <div className="rounded-xl border border-border bg-card p-4">
@@ -706,96 +794,6 @@ async function OverviewTab({
         </aside>
       </div>
       <div className="game-depth min-w-0">
-        {panels && <GameDecision game={game} editions={editions} />}
-        {unlocks ? <MasterCopyUnlocks game={game} unlocks={unlocks} affiliates={affiliates} /> : null}
-
-
-          <Suspense fallback={<EditionsSectionFallback game={game} editions={editions} />}>
-            <GameEditionsBlock game={game} editions={editions} />
-          </Suspense>
-
-        <Suspense fallback={null}><ModsTab game={game} mods={mods} userId={userId} compact /></Suspense>
-        <ReviewedAnswers game={game} editions={editions} />
-        <GameSoundtrack title={game.title} soundtrack={game.soundtrack} />
-
-        {/* Question-shaped headings that mirror real queries. Paired with
-            FAQPage schema, this is the highest-yield block for AI citation. */}
-        {game.faq?.length ? (
-          <section>
-            <h2 className="text-lg font-bold">
-              Frequently asked questions about {game.title}
-            </h2>
-            <div className="game-faq mt-3 grid gap-px overflow-hidden rounded-2xl border border-border bg-border">
-              {game.faq.map((item) => (
-                <div key={item.q} className="bg-card p-5">
-                  <h3 className="font-semibold">{item.q}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                    {item.a}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        {comparableToLinks.length > 0 && (
-          <section>
-            <h2 className="text-lg font-bold">Similar to</h2>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {comparableToLinks.map(({ name, href }) =>
-                href ? (
-                  <Link
-                    key={name}
-                    href={href}
-                    className="rounded-full border border-border bg-card px-3 py-1.5 text-sm font-semibold transition-colors hover:border-primary/40"
-                  >
-                    {name}
-                  </Link>
-                ) : (
-                  <span
-                    key={name}
-                    className="rounded-full border border-border bg-card px-3 py-1.5 text-sm font-semibold text-muted-foreground"
-                  >
-                    {name}
-                  </span>
-                )
-              )}
-            </div>
-          </section>
-        )}
-
-        {(relatedComparisons.length > 0 || relatedAlternatives.length > 0) && (
-          <section>
-            <h2 className="text-lg font-bold">Compare and decide</h2>
-            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-              {relatedComparisons.map((c) => (
-                <li key={c.slug}>
-                  <Link
-                    href={`/compare/${c.slug}`}
-                    className="block rounded-lg border border-border bg-card px-3 py-2.5 text-sm font-semibold transition-colors hover:border-primary/40"
-                  >
-                    {c.title}
-                  </Link>
-                </li>
-              ))}
-              {relatedAlternatives.map((p) => (
-                <li key={p.slug}>
-                  <Link
-                    href={`/alternatives/${p.slug}`}
-                    className="block rounded-lg border border-border bg-card px-3 py-2.5 text-sm font-semibold transition-colors hover:border-primary/40"
-                  >
-                    {p.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <Suspense fallback={null}>
-          <CompatibleGearList gameSlug={game.slug} gameTitle={game.title} />
-        </Suspense>
-
         <div id="game-picks" /><div className="pb-pick-fallback"><Suspense fallback={<GameSimilarFallback />}>
           <GameSimilarBlock game={game} />
         </Suspense></div>

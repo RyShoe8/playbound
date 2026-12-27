@@ -61,29 +61,33 @@ export function SystemRequirements({ game, edition, showDetails }: {
   const target = facts.get("Performance target");
   return (
     <section id="system-requirements" className="scroll-mt-24 space-y-4">
-      <h2 className="text-lg font-bold">System requirements</h2>
       <Suspense fallback={null}>
         <GameHardwareCompatibility gameSlug={game.slug} editionSlug={edition?.slug} />
       </Suspense>
-      {levels.length > 0 && <dl className="grid gap-4 sm:grid-cols-2">
-        {levels.map(({ label, value }) => (
-          <div key={label} className="min-w-0 rounded-xl border border-border bg-card p-4 only:col-span-full">
-            <dt className="font-semibold">{label}</dt>
-            <dd className="mt-2 text-sm leading-relaxed [overflow-wrap:anywhere]">
-              <RequirementText value={value!} />
-            </dd>
-          </div>
-        ))}
-      </dl>}
-      {inherited.length > 0 && <p className="text-xs text-muted-foreground">
-        Base game requirements from {game.title} · {inherited.map(level => level.label.toLowerCase()).join(" and ")}
-      </p>}
-      {target && <p className="text-sm">Performance target · {target}</p>}
-      {sources && <details id="hardware-evidence" className="text-sm text-muted-foreground">
-        <summary className="cursor-pointer font-medium">Where these numbers come from</summary>
-        <p className="mt-2">{sources}</p>
-        <p>Your settings, game version and hardware can all affect how smoothly the game runs.</p>
-      </details>}
+      {(levels.length > 0 || target || sources) && (
+        <details className="game-panel game-specs">
+          <summary>System requirements</summary>
+          {levels.length > 0 && <dl className="grid gap-3">
+            {levels.map(({ label, value }) => (
+              <div key={label} className="min-w-0 rounded-xl border border-border bg-card p-4 only:col-span-full">
+                <dt className="font-semibold">{label}</dt>
+                <dd className="mt-2 text-sm leading-relaxed [overflow-wrap:anywhere]">
+                  <RequirementText value={value!} />
+                </dd>
+              </div>
+            ))}
+          </dl>}
+          {inherited.length > 0 && <p className="text-xs text-muted-foreground">
+            Base game requirements from {game.title} · {inherited.map(level => level.label.toLowerCase()).join(" and ")}
+          </p>}
+          {target && <p className="text-sm">Performance target · {target}</p>}
+          {sources && <details id="hardware-evidence" className="text-sm text-muted-foreground">
+            <summary className="cursor-pointer font-medium">Where these numbers come from</summary>
+            <p className="mt-2">{sources}</p>
+            <p>Your settings, game version and hardware can all affect how smoothly the game runs.</p>
+          </details>}
+        </details>
+      )}
     </section>
   );
 }

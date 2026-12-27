@@ -160,6 +160,8 @@ html[data-warm-preview] .game-studio .new-game-overview {
 .game-side > .border-b { border: 1px solid #2a3b4e; border-radius: 15px; }
 .game-side .game-aside { grid-template-columns: minmax(0, 1fr); }
 .game-aside > section { max-width: none; }
+.game-aside #play-options dl > div { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+.game-aside :is(#play-options, #system-requirements) { min-width: 0; overflow-wrap: anywhere; }
 .game-showcase-art { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid #36506a; border-radius: 15px; }
 .game-summary {
   display: flex; flex-direction: column; align-items: stretch; gap: .8rem; padding: clamp(1rem, 2.1cqi, 1.5rem);

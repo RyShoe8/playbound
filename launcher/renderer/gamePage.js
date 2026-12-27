@@ -21,6 +21,12 @@ function mountTitle(container, nav, detail, parent) {
     art.className="desk-backdrop";
     art.style.backgroundImage="url("+JSON.stringify(String(source))+")";
     heading.append(art);
+    const highlight = container.querySelector(".detail-one-thing-card");
+    if (highlight) {
+      const image = art.cloneNode();
+      image.className = "highlight-art";
+      highlight.prepend(image);
+    }
   }
   const meta=document.createElement("div");
   meta.className="desk-meta";

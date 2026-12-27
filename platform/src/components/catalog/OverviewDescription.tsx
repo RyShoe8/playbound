@@ -1,23 +1,37 @@
-/** Editorial fields can repeat the tagline or the change summary verbatim. */
+import { catalogStory, type StoryBlock } from "../../../public/library-owned/catalogStory.mjs";
+
+function Blocks({ blocks }: { blocks: StoryBlock[] }) {
+  return blocks.map((block, i) => {
+    if (block.kind === "heading") return <h3 key={i}>{block.text}</h3>;
+    if (block.kind === "list") return (
+      <ul key={i}>
+        {block.items.map((item, j) => (
+          <li key={j}>{item.label && <strong>{item.label} — </strong>}{item.text}</li>
+        ))}
+      </ul>
+    );
+    return <p key={i}>{block.text}</p>;
+  });
+}
+
 export function OverviewDescription({ title, initiallyOpen = false, text, summaries }: {
   title: string;
   initiallyOpen?: boolean;
   text?: string;
   summaries: Array<string | null | undefined>;
 }) {
-  const normalize = (value: string) => value.trim().replace(/\s+/g, " ").toLowerCase();
-  const seen = new Set(summaries.map(value => normalize(value || "")));
-  const paragraphs = (text || "").split(/\r?\n\s*\r?\n/).filter(paragraph => {
-    const key = normalize(paragraph);
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-  if (!paragraphs.length) return null;
+  const { intro, more } = catalogStory(text, summaries, title);
+  if (!intro.length) return null;
   return (
-    <details className="pb-fold" open={initiallyOpen}>
-      <summary>About {title}</summary>
-      {paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-    </details>
+    <section className="game-panel catalog-story">
+      <h2>About {title}</h2>
+      <Blocks blocks={intro} />
+      {more.length > 0 && (
+        <details open={initiallyOpen}>
+          <summary><span className="story-expand">Read more</span><span className="story-collapse">Show less</span></summary>
+          <Blocks blocks={more} />
+        </details>
+      )}
+    </section>
   );
 }

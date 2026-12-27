@@ -5,7 +5,7 @@ import { partyStore } from "./partyStore.js";
 import { bindGamePartyButton } from "./gamePartyAction.js";
 
 const bridge=window.playbound;
-function showBenefits(container,benefits){
+function showBenefits(container,benefits,edition){
   const hero=container.querySelector(".detail-overview-main .detail-hero");
   if(!hero||!benefits?.length)return;
   const icons={party:"friends",dedicated_servers:"servers",cloud_saves:"cloud",pulse:"activity",controller_profile:"controllers",controller_autoconfig:"controllers",mac_install:"laptop",mod_loader:"mods",multiplayer_connect:"radio",launch_fixes:"wrench",graphics_wrapper:"monitorCheck"};
@@ -29,7 +29,9 @@ function showBenefits(container,benefits){
     b.onclick=()=>{info.open=true;body.scrollIntoView({block:"nearest"});body.tabIndex=-1;body.focus({preventScroll:true})};
     list.append(b);
   }
-  hero.after(card);
+  const facts=edition && container.querySelector(".detail-overview-sidebar > .detail-sidebar-card:not(.game-completion)");
+  if (facts) facts.after(card);
+  else hero.after(card);
 }
 const button=(label,fn,style="btn-secondary")=>{
   const b=document.createElement("button");
@@ -129,7 +131,7 @@ export function mountCircle(container,{slug,edition,title,online,api,report,join
   void refresh().catch(()=>report("Lobby unavailable.",true));
   void read().then(data=>{
     if(!block.isConnected||!data?.roster)return;
-    showBenefits(container,data.benefits);
+    showBenefits(container,data.benefits,edition);
     const slot=container.querySelector("[data-time-for]");
     if (slot) {
       const key = slot.dataset.timeFor || "official";

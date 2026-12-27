@@ -30,6 +30,10 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await expect(page.locator('#view-edition-detail')).toHaveClass(/active/);
   const editionTimes = page.locator('#view-edition-detail .detail-overview-sidebar > .game-completion');
   await expect(editionTimes).toBeVisible();
+  const editionPage = page.locator('#view-edition-detail');
+  await expect(editionPage.locator('.detail-overview-main .catalog-story')).toContainText('An alternative campaign.');
+  await expect(editionPage.locator('.detail-overview-sidebar #edition-hw-compat')).toBeVisible();
+  await expect(editionPage.locator('.detail-overview-sidebar .game-specs')).toContainText('8 GB RAM');
   await expect(page.locator('#view-edition-detail .play-desk .desk-meta')).toBeVisible();
   expect(await shellBounds()).toEqual(homeBounds);
   if (process.env.PLAYBOUND_DESK_CAPTURE) await page.screenshot({path:path.join(os.tmpdir(),'pb-electron-edition.png')});
@@ -47,6 +51,16 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   const gamePage = page.locator('#view-game-detail');
   const gameTimes = gamePage.locator('.detail-overview-sidebar > .game-completion');
   await expect(gameTimes).toBeVisible();
+  await expect(gamePage.locator('.detail-overview-sidebar #detail-hw-compat')).toBeVisible();
+  await expect(gamePage.locator('.detail-overview-sidebar .game-specs')).toContainText('4 GB RAM');
+  await expect(gamePage.locator('.detail-overview-main #player-fit, .detail-overview-main .fit-grid')).toContainText('Playing with friends');
+  const story = gamePage.locator('.detail-overview-main .catalog-story');
+  await expect(story.locator('ul')).toBeHidden();
+  await story.locator('summary').click();
+  await expect(story.locator('h3')).toHaveText('Teams');
+  await expect(story.locator('li')).toHaveText(['Allies — Decoys', 'GDI — Walkers <sample>']);
+  await story.locator('summary').click();
+  await gamePage.locator('.game-heading').scrollIntoViewIfNeeded();
   await expect(gameTimes).toContainText('23 h');
   await expect(gameTimes).toContainText('333 player reports');
   await expect(gamePage.locator('.detail-overview-sidebar > .detail-hero-inner #detail-actions')).toBeVisible();
