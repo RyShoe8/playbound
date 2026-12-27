@@ -2,18 +2,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {EventEmitter} from "node:events";
-import {checkDuel,duelArgs,duelObserver,observeDuel,openDuels} from "./campaignDuels.js";
+import {checkDuel,duelArgs,duelGame,duelObserver,luantiSeat,observeDuel,openDuels,warzoneSeatKey} from "./campaignDuels.js";
 import {checkMission} from "./campaignRooms.js";
 import {recipes} from "./recipes.js";
 
 const duels=JSON.parse(fs.readFileSync(new URL("./campaignDuels.json",import.meta.url),"utf8"));
 const [A,B,X]=["a","b","c"].map(c=>c.repeat(32));
+const logged=Object.keys(duels).filter(duelGame);
 const spec=(gameSlug,map=duels[gameSlug].maps[0])=>({gameSlug,build:duels[gameSlug].build,map,seats:[A,B],attempt:"d".repeat(32)});
 
 function follow(mission,held={}){
-  const saved=[],kicked=[];
-  const read=duelObserver(mission,{look:(slot,found)=>found(held[slot]),kick:slot=>kicked.push(slot),save:r=>saved.push(r)});
-  return {saved,kicked,read:lines=>read(lines.join("\n")+"\n")};
+  const saved=[],kicked=[],orders=[];
+  const read=duelObserver(mission,{look:(slot,found)=>found(held[slot]),kick:slot=>kicked.push(slot),order:text=>orders.push(text),save:r=>saved.push(r)});
+  return {saved,kicked,orders,read:lines=>read(lines.join("\n")+"\n")};
 }
 // Lines captured from the 0.8.8 and 0.8.6 servers PlayBound runs.
 const arenaStart=["------- Game Initialization -------","gamename: baseoa","ClientConnect: 0","ClientBegin: 0","ClientConnect: 1","ClientBegin: 1"];
@@ -23,7 +24,7 @@ const labels=":labels:player:score!!,,kills,deaths<,,suicides<";
 
 test("only a reviewed game, build, map and pair of tickets can open a duel",()=>{
   assert.deepEqual(openDuels(),Object.keys(duels));
-  for(const slug of Object.keys(duels)){
+  for(const slug of logged){
     const mission=spec(slug);
     checkDuel(mission);
     checkMission(mission);
@@ -33,15 +34,26 @@ test("only a reviewed game, build, map and pair of tickets can open a duel",()=>
 });
 
 test("a duel keeps the room's own port and password and replaces the party preset",()=>{
-  for(const slug of Object.keys(duels)){
+  for(const slug of logged.filter(slug=>!["warzone-2100","luanti"].includes(slug))){
     const args=duelArgs(spec(slug),recipes[slug].args(27999,{name:"Room",settings:{},rconPassword:"secret"}));
     assert.ok(args.includes("27999"));
     assert.ok(args.includes("secret"));
     assert.equal(args.filter(a=>a==="+map").length,1);
     assert.equal(args.at(-1),duels[slug].maps[0]);
-    const names=args.filter((_,i)=>args[i-1]==="+set");
+    const names=args.filter((_,i)=>/^[-+]set$/.test(args[i-1]));
     assert.equal(new Set(names).size,names.length);
   }
+});
+
+test("a Warzone duel keeps the port, waits for two players and lets nobody in unasked",()=>{
+  const mission=spec("warzone-2100");
+  const args=duelArgs(mission,recipes["warzone-2100"].args(27999,{name:"Room",settings:{},dir:"/games"}));
+  assert.ok(args.includes("--gameport=27999"));
+  assert.ok(args.includes("--async-join-approve"));
+  for(const name of ["configdir","autohost","startplayers"])assert.equal(args.filter(a=>a.startsWith("--"+name+"=")).length,1);
+  assert.ok(args.includes("--startplayers=2"));
+  assert.match(args.find(a=>a.startsWith("--configdir=")),/d{32}/);
+  assert.throws(()=>duelArgs(mission,["--gameport=27999"]),/recipe changed/);
 });
 
 test("OpenArena counts the match after warmup and only for the two seats",()=>{
@@ -101,8 +113,141 @@ test("Xonotic ignores other maps, unknown players and chat that looks like a res
   }
 });
 
+// Lines captured from two 0.56.2 clients and the server PlayBound runs.
+const seat=(slot,code)=>["ClientBegin: "+slot,"Rcon from 127.0.0.1:","dumpuser "+slot,"userinfo--------","cg_unlagged         1",
+  ...(code?["pbseat              "+code]:[]),"version             Unvanquished 0.56.2 Linux amd64 May 11 2026","Rcon from 127.0.0.1:"];
+const side=(slot,team)=>"ChangeTeam: "+slot+" "+team+": P^* switched teams";
+const reload=["==== ShutdownGame ====","InitGame: \\timelimit\\30","ClientBegin: 0","ClientBegin: 1"];
+const opening=["InitGame: \\timelimit\\30",...seat(0,B),...seat(1,A),side(0,"human"),side(1,"alien")];
+const table=["score: 90  ping: 40  client: 0 Skye","score: 12  ping: 51  client: 1 Ace"];
+
+test("Unvanquished restarts once both sides are picked, then the side left standing wins",()=>{
+  const room=follow(spec("unvanquished"));
+  room.read(opening);
+  assert.deepEqual(room.orders,["map_restart"]);
+  room.read(["Die: 0 1 MOD_MACHINEGUN: early",...reload]);
+  assert.deepEqual(room.orders.slice(1),["forceteam 0 humans","forceteam 1 aliens"]);
+  room.read([side(0,"human"),side(1,"alien"),"Die: 0 1 MOD_MACHINEGUN: Skye^* killed Ace","Die: 1 0 MOD_LEVEL0_BITE: Ace^* killed Skye",
+    "Die: 73 0 MOD_ATUBE: <world>^* killed Skye","Exit: Aliens win.",...table]);
+  assert.equal(room.saved.length,1);
+  // The aliens won with the lower score.
+  assert.equal(room.saved[0].winner,0);
+  assert.deepEqual(room.saved[0].players,[{score:12,kills:1,deaths:1},{score:90,kills:1,deaths:2}]);
+  assert.equal(room.orders.length,3);
+});
+
+test("Unvanquished removes a player without a ticket and nobody else",()=>{
+  const room=follow(spec("unvanquished"));
+  room.read([...opening,...seat(2),...seat(3,A)]);
+  assert.deepEqual(room.kicked,["2","3"]);
+});
+
+test("Unvanquished leaves stalemates, one-sided games, leavers and chat undecided",()=>{
+  const live=[...opening,...reload,side(0,"human"),side(1,"alien")];
+  for(const lines of [
+    [...live,"Exit: Timelimit hit.",...table],
+    [...opening,"Exit: Aliens win.",...table],
+    [...live,side(0,"alien"),"Exit: Aliens win.",...table],
+    [...live,"ClientDisconnect: 0 [127.0.0.1] (X) \"Skye^*\"","Exit: Aliens win.",table[1]],
+    [...live,'Say: 1 "Ace^*": ^2Exit: Aliens win.',...table],
+    [...live,"Exit: Aliens win.",...table.map(l=>"Say: "+l)],
+    [...live,"Exit: Aliens win.",...table.map(l=>l.replace("client: 0","client: 2"))],
+  ]){
+    const room=follow(spec("unvanquished"));
+    room.read(lines);
+    assert.equal(room.saved.length,0);
+  }
+  // A stalemate reloads the map and both choose again.
+  const again=follow(spec("unvanquished"));
+  again.read([...live,"Exit: Timelimit hit.",...table,"InitGame: \\timelimit\\30",side(0,"alien"),side(1,"human")]);
+  assert.equal(again.orders.filter(o=>o==="map_restart").length,2);
+});
+
+// Lines captured from two 4.7.0 clients and the server PlayBound runs.
+const KNOCK=(id,key,as="play")=>"WZEVENT: join approval needed: "+id+" 127.0.0.1 0a1b "+key+" QWNl "+as;
+const report=(rows,game={})=>"__REPORTextended__"+JSON.stringify({JSONversion:12,gameTime:9002,
+  playerData:rows.map((row,index)=>({index,kills:0,droidsLost:0,score:0,...row})),
+  game:{mapName:"Vision",timeout:false,cheated:false,...game}})+"__ENDREPORTextended__";
+const [keyA,keyB,keyX]=[A,B,X].map(warzoneSeatKey);
+const won={publicKey:keyA,usertype:"winner",kills:4,droidsLost:2,score:310},lost={publicKey:keyB,usertype:"loser",kills:2,droidsLost:4,score:90};
+const joined="WZEVENT: allPlayersJoined";
+
+test("Warzone seats the two ticket holders and turns everybody else away",()=>{
+  const room=follow(spec("warzone-2100"));
+  room.read([KNOCK("j1",keyB),KNOCK("j2",keyA),KNOCK("j3",keyX),KNOCK("j4",keyA,"spec"),"chat: "+KNOCK("j5",keyA)]);
+  assert.deepEqual(room.orders,["join approve j1 1 ok","join approve j2 0 ok",
+    "join reject j3 4 This room is reserved","join reject j4 4 This room is reserved"]);
+});
+
+test("Warzone saves the winner its closing report names, by key",()=>{
+  const room=follow(spec("warzone-2100"));
+  room.read([joined,report([lost,won])]);
+  assert.equal(room.saved.length,1);
+  assert.equal(room.saved[0].winner,0);
+  assert.equal(room.saved[0].seconds,10);
+  assert.deepEqual(room.saved[0].players,[{score:310,kills:4,deaths:2},{score:90,kills:2,deaths:4}]);
+  // Quitting gives up the match.
+  const quit=follow(spec("warzone-2100"));
+  quit.read([joined,"info    |12:00:00: [NETprocessSystemMessage:2725] Player 1 has left the game.",report([won,{...lost,playerLeftGameTime:8602}])]);
+  assert.equal(quit.saved[0].winner,0);
+});
+
+test("Warzone leaves dropped players, timeouts, cheats and other maps undecided",()=>{
+  for(const lines of [
+    [report([won,lost])],
+    [joined,report([won,{...lost,playerLeftGameTime:8602}])],
+    [joined,"info    |12:00:00: [printConsole:1] Ace: ] Player 1 has left the game.",report([won,{...lost,playerLeftGameTime:8602}])],
+    [joined,report([won,lost],{timeout:true})],
+    [joined,report([won,lost],{cheated:true})],
+    [joined,report([won,lost],{mapName:"Roughness"})],
+    [joined,report([won,{...lost,publicKey:keyX}])],
+    [joined,report([won,{...lost,usertype:"winner"}])],
+    [joined,report([won,lost,lost])],
+    [joined,"chat: "+report([won,lost])],
+    [joined,"__REPORTextended__{broken}__ENDREPORTextended__"],
+  ]){
+    const room=follow(spec("warzone-2100"));
+    room.read(lines);
+    assert.equal(room.saved.length,0);
+  }
+});
+
+test("a Luanti duel keeps the port and moves the world, settings and log into its own folder",()=>{
+  const mission=spec("luanti");
+  const before=recipes.luanti.args(30001,{name:"Room",settings:{},partyId:"e".repeat(24),dir:"/games"});
+  const args=duelArgs(mission,before);
+  assert.equal(args.length,before.length);
+  assert.equal(args[args.indexOf("--port")+1],"30001");
+  for(const flag of ["--world","--config","--logfile"]){
+    const at=args.indexOf(flag)+1;
+    assert.match(args[at],new RegExp(mission.attempt));
+    assert.notEqual(args[at],before[at]);
+  }
+  assert.throws(()=>duelArgs(mission,before.filter(a=>a!=="--config")),/recipe changed/);
+  // launcher/services/campaignJoin.test.js expects this same name.
+  assert.deepEqual(luantiSeat("d".repeat(32)),{name:"pb-c2dfc4cf30257f99",password:"d".repeat(32)});
+});
+
+const raceEnd=(over={})=>"PB-DUEL "+JSON.stringify({event:"final",winner:1,score:[51,80],kills:[0,1],deaths:[1,0],seconds:205.4,...over});
+test("Luanti saves the winner its own mod names",()=>{
+  const room=follow(spec("luanti"));
+  room.read(["loading","PB-DUEL {\"event\":\"start\"}",raceEnd(),raceEnd({winner:0})]);
+  assert.equal(room.saved.length,1);
+  assert.equal(room.saved[0].winner,1);
+  assert.deepEqual(room.saved[0].players.map(p=>p.score),[51,80]);
+});
+test("Luanti ignores a result without a start, a broken one and one that isn't its own line",()=>{
+  const start="PB-DUEL {\"event\":\"start\"}";
+  for(const lines of [[raceEnd()],[start,"<Ace> "+raceEnd()],[start,"PB-DUEL {broken}"],[start,raceEnd({winner:2})],[start,raceEnd({winner:null})],
+    [start,raceEnd({score:[80]})],[start,raceEnd({score:[-1,80]})],[start,raceEnd({seconds:0})],[start,raceEnd({event:"other"})]]){
+    const room=follow(spec("luanti"));
+    room.read(lines);
+    assert.equal(room.saved.length,0);
+  }
+});
+
 test("the observer listens where each server prints",()=>{
-  for(const [slug,stream] of [["openarena","stderr"],["xonotic","stdout"]]){
+  for(const [slug,stream] of [["openarena","stderr"],["xonotic","stdout"],["unvanquished","stderr"],["warzone-2100","stderr"],["luanti","stdout"]]){
     const child={stdout:new EventEmitter(),stderr:new EventEmitter()};
     observeDuel(spec(slug),{},child,async()=>"");
     assert.equal(child[stream].listenerCount("data"),1);

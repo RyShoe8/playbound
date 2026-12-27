@@ -2,7 +2,7 @@ import {describe,expect,it} from "vitest";
 import {duelStories} from "../../../public/library-owned/duelStories.mjs";
 import {campaignScores} from "../../../public/library-owned/campaignSamples.mjs";
 import {applyFinal,beginChapter,campaignSummary} from "./campaign";
-import {duelPlan,duelSlugs,ticketDuelReader} from "./campaignDuels";
+import {duelPlan,duelSlugs,replayGame,ticketDuelReader,usesProfiles} from "./campaignDuels";
 import {missionReader,scheduleMissions} from "./campaignMissions";
 import {campaignCheck,hostedCampaign} from "./campaignVerification";
 import {campaignHonors} from "./campaignHonors";
@@ -15,7 +15,7 @@ const order=(slug:string,stage:number)=>({attempt:String(stage+1).repeat(32),map
 const report=(slug:string,stage:number,winner:0|1=0)=>({...order(slug,stage),winner,seconds:300,
   players:[0,1].map(i=>i===winner?{score:15,kills:14,deaths:6}:{score:-1,kills:6,deaths:15})});
 
-describe.each(duelSlugs)("%s duels",slug=>{
+describe.each(duelSlugs.filter(slug=>!usesProfiles(slug)))("%s duels",slug=>{
   it("plays three matches from the server's own report",async()=>{
     let campaign=scheduleMissions(slug,"event","one",people,new Date(start));
     const story=duelStories.find(duel=>duel.slug===slug)!;
@@ -38,14 +38,16 @@ describe.each(duelSlugs)("%s duels",slug=>{
   });
   it("refuses a report from another match, map, build or player",async()=>{
     const campaign=scheduleMissions(slug,"event","one",people,new Date(start));
-    const mission=order(slug,0),good=report(slug,0);
+    const mission=order(slug,0),good=report(slug,0),plan=duelPlan(slug)!;
     const read=(raw:unknown,now=start+600000)=>ticketDuelReader(campaign,mission,raw,start,now).readFinal(mission.attempt);
     await expect(read(good)).resolves.toMatchObject({winner:"North"});
-    for(const change of [{attempt:"f".repeat(32)},{map:"other"},{build:"other"},{seats:[seats[1],seats[0]]},{winner:1},{winner:null},{extra:1},
-      {players:[good.players[0],good.players[0]]}])
+    for(const change of [{attempt:"f".repeat(32)},{map:"other"},{build:"other"},{seats:[seats[1],seats[0]]},...(plan.bySide?[]:[{winner:1}]),{winner:null},{extra:1},
+      ...(plan.bySide?[]:[{players:[good.players[0],good.players[0]]}]),{winner:2}])
       await expect(read({...good,...change})).rejects.toThrow();
     await expect(read(good,start+60000)).rejects.toThrow();
   });
+});
+describe.each(duelSlugs)("%s campaign",slug=>{
   it("passes the campaign check on the exact server build",()=>{
     const {build}=hostedCampaign(slug)!;
     const host={slug,edition:null,version:build,ready:true,verified:true};
@@ -54,7 +56,20 @@ describe.each(duelSlugs)("%s duels",slug=>{
     expect(hostedCampaign(slug,"some-mod")).toBeNull();
   });
 });
+it("lets the last side standing win with the lower score only where sides decide",async()=>{
+  expect(duelSlugs.filter(slug=>duelPlan(slug)!.bySide)).toEqual(["unvanquished","warzone-2100"]);
+  const campaign=scheduleMissions("unvanquished","event","one",people,new Date(start)),mission=order("unvanquished",0);
+  const read=ticketDuelReader(campaign,mission,{...report("unvanquished",0),winner:1},start,start+600000);
+  await expect(read.readFinal(mission.attempt)).resolves.toMatchObject({winner:"South"});
+});
 it("needs two people",()=>{
   expect(()=>scheduleMissions("openarena","event","one",people.slice(0,1),new Date(start))).toThrow();
   expect(duelPlan("openra")).toBeUndefined();
+});
+it("reads only OpenRA engine games from a recording",()=>{
+  expect(duelSlugs.filter(usesProfiles)).toEqual(["openhv"]);
+  expect(usesProfiles("openra")).toBe(true);
+  expect(replayGame("openra")).toBeUndefined();
+  expect(replayGame("xonotic")).toBeUndefined();
+  expect(replayGame("openhv")).toMatchObject({mod:"hv",build:"20250725",source:"openhv-server-replay-v1"});
 });

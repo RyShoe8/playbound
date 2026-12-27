@@ -9621,6 +9621,15 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   const arbiterArgs = join?.arbiter ? arbiterLaunchArgs(slug) : null;
   if (opts?.campaignSeat) {
     args = await require("./services/campaignAssets").campaignArgs(slug,edSlug,resolvedJoin,opts.campaignSeat,info.exe,app.getPath("userData"),undefined,downloadTo);
+  } else if (slug === "warzone-2100" && opts?.missionSeat) {
+    args.push(...require("./services/warzoneSeat").seatLaunch({
+      join: resolvedJoin,
+      ticket: opts.missionSeat,
+      name: activePlayerName,
+      folder: path.join(app.getPath("userData"), "campaigns", "warzone-2100"),
+      home: app.getPath("home"),
+      appData: app.getPath("appData"),
+    }));
   } else if (arbiterArgs) {
     args = args.filter((a) => !/^--connect(?:=|$)/i.test(String(a)));
     args.push(...applyConnectTemplates(arbiterArgs, join, edSlug));

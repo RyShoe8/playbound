@@ -1,4 +1,9 @@
 {
   "openarena": {"key": "duel-openarena", "build": "1.36", "maps": ["slimefac", "oa_dm4", "czest1tourney"]},
-  "xonotic": {"key": "duel-xonotic", "build": "0.8.6", "maps": ["fuse", "darkzone", "finalrage"]}
+  "xonotic": {"key": "duel-xonotic", "build": "0.8.6", "maps": ["fuse", "darkzone", "finalrage"]},
+  "unvanquished": {"key": "duel-unvanquished", "build": "0.56.2", "winBy": "side", "maps": ["plat23", "forlorn", "vega"]},
+  "warzone-2100": {"key": "duel-warzone-2100", "build": "4.7.0", "winBy": "side", "maps": ["Vision", "Roughness", "Sk-Startup"]},
+  "luanti": {"key": "duel-luanti", "build": "5.6.1", "maps": ["greenwood", "dryridge", "coldshaft"]},
+  "openhv": {"key": "duel-openhv", "build": "20250725", "mod": "hv", "maps": [
+    "812393d7e3aab475c2665bb04a42805cb779d888", "7d23f5a8ac33463d3e79beaf9a9f9ea9b4c956a9", "3d7d3992519b329bb36c461552e435d138f87ce4"]}
 }

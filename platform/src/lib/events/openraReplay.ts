@@ -10,6 +10,8 @@ import type {Evidence,ResultReader} from "./campaign";
 export const openRaBuild = {
   gameSlug:"openra",editionSlug:"official",build:"release-20250330",source:"openra-server-replay-v1",
 } as const;
+const openRaGame={...openRaBuild,mod:"ra"};
+export type ReplayGame={gameSlug:string;editionSlug:string;build:string;source:string;mod:string};
 
 const identifier=z.string().trim().min(1).max(160);
 const binding=z.object({
@@ -80,13 +82,13 @@ export function openRaReader(snapshot:OpenRaLobby,recording:FileHandle):ResultRe
   return readerForLobby(snapshot,()=>readMetadata(recording));
 }
 
-function readerForLobby(snapshot:OpenRaLobby,read:()=>Promise<Buffer>,duel=false):ResultReader {
+function readerForLobby(snapshot:OpenRaLobby,read:()=>Promise<Buffer>,duel=false,{mod,...game}:ReplayGame=openRaGame):ResultReader {
   const lobby=binding.parse(snapshot);
-  return {...openRaBuild,async readFinal(attempt:string):Promise<Evidence>{
+  return {...game,async readFinal(attempt:string):Promise<Evidence>{
     if(attempt!==lobby.attempt)throw Error("OpenRA attempt changed");
     const bytes=await read();
     const [root,...slots]=decode(bytes);
-    if(root.get("Mod")!=="ra" || root.get("Version")!==openRaBuild.build || root.get("MapUid")!==lobby.mapId)
+    if(root.get("Mod")!==mod || root.get("Version")!==game.build || root.get("MapUid")!==lobby.mapId)
       throw Error("OpenRA build or map mismatch");
     const start=utc(root.get("StartTimeUtc")),end=utc(root.get("EndTimeUtc"));
     // OpenRA writes UTC timestamps with one-second precision. Use the last
@@ -119,7 +121,7 @@ function readerForLobby(snapshot:OpenRaLobby,read:()=>Promise<Buffer>,duel=false
     });
     if(winners.size!==1 || decision<=start ||
        slots.some(p=>p.get("Outcome")==="Won" && utc(p.get("OutcomeTimestampUtc"))!==decision))invalid();
-    return {...openRaBuild,attempt,mapId:lobby.mapId,players,winner:[...winners][0],
+    return {...game,attempt,mapId:lobby.mapId,players,winner:[...winners][0],
       matchId:createHash("sha256").update(bytes).digest("hex"),
       durationSeconds:(decision-start)/1000,finishedAt:new Date(decision).toISOString()};
   }};
@@ -132,7 +134,7 @@ const duelReport=z.object({
 
 // A stock 1v1 uses team zero for BOTH unaffiliated players. Bind server
 // connection indexes to authenticated OpenRA profiles before decoding the result.
-export function duelReader(report:unknown,attempt:string,mapId:string,roster:{id:string;team:string;profile:number}[],started:number,closed:number){
+export function duelReader(report:unknown,attempt:string,mapId:string,roster:{id:string;team:string;profile:number}[],started:number,closed:number,game?:ReplayGame){
   const {players,tail}=duelReport.parse(report);
   const bytes=unframe(Buffer.from(tail,"base64"));
   const [root,...slots]=decode(bytes);
@@ -146,5 +148,5 @@ export function duelReader(report:unknown,attempt:string,mapId:string,roster:{id
     if(matches.length!==1)throw Error("OpenRA profile did not authenticate");
     return {...member,teamNumber:i+1,clientIndex:matches[0].clientIndex,fingerprint:matches[0].fingerprint};
   });
-  return readerForLobby({attempt,mapId,players:bound,startedAt:new Date(start).toISOString(),closedAt:new Date(closed).toISOString()},async()=>bytes,true);
+  return readerForLobby({attempt,mapId,players:bound,startedAt:new Date(start).toISOString(),closedAt:new Date(closed).toISOString()},async()=>bytes,true,game);
 }

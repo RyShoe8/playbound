@@ -24,7 +24,7 @@ test("mission recognizes both installs of the ET Legacy client",()=>{
 });
 test("a duel uses the official install and presents the seat each server can read",()=>{
   const ticket="d".repeat(32);
-  for(const gameSlug of ["openarena","xonotic"]){
+  for(const gameSlug of ["openarena","xonotic","unvanquished","warzone-2100","luanti"]){
     const input={...endpoint,gameSlug,editionSlug:"official",ticket};
     const plan=campaignJoin(input,{official:{exe:"game.exe"}},exe);
     assert.deepEqual(plan,{gameSlug,join:endpoint,edition:"official",options:{missionSeat:ticket}});
@@ -32,10 +32,20 @@ test("a duel uses the official install and presents the seat each server can rea
     assert.throws(()=>campaignJoin({...input,ticket:'x" +quit'},{official:{exe:"game.exe"}},exe));
   }
   assert.deepEqual(seatArgs("openarena",ticket),["+setu","pbseat",ticket]);
+  assert.deepEqual(seatArgs("unvanquished",ticket),["+setu","pbseat",ticket]);
   assert.deepEqual(seatArgs("wolfenstein-enemy-territory",ticket),["+setu","pbseat",ticket]);
   assert.deepEqual(seatArgs("xonotic",ticket),["+alias","cl_hook_gamestart_all","say_team PB-"+ticket]);
   assert.deepEqual(seatArgs("xonotic","x; quit"),[]);
+  // game-host/campaignDuels.test.js expects this same name from luantiSeat.
+  assert.deepEqual(seatArgs("luanti",ticket),["--name","pb-c2dfc4cf30257f99","--password",ticket]);
+  assert.deepEqual(seatArgs("luanti","x --go"),[]);
   assert.deepEqual(seatArgs("openarena"),[]);
+});
+test("OpenHV joins with the base game and no ticket",()=>{
+  const hv={...endpoint,gameSlug:"openhv",editionSlug:"official",mod:"hv"};
+  assert.deepEqual(campaignJoin(hv,{official:{exe:"OpenHV.exe"}},exe),{gameSlug:"openhv",join:endpoint,edition:"official",options:{}});
+  assert.throws(()=>campaignJoin(hv,{},exe),/Install OpenHV/);
+  assert.throws(()=>campaignJoin({...hv,mod:"ra"},{official:{exe:"OpenHV.exe"}},exe));
 });
 test("Red Alert honors the installed edition without accepting unrelated titles or arguments",()=>{
   const editions={"red-alert":{exe:"OpenRA.exe"},"ra2":{exe:"other.exe"}};

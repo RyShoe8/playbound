@@ -9,10 +9,22 @@ export const duelSlugs=duelStories.map(duel=>duel.slug);
 export function duelPlan(gameSlug:string){
   const story=duelForGame(gameSlug);
   if(!story)return;
-  const server=(maps as Record<string,{key:string;build:string;maps:string[]}>)[gameSlug];
+  const server=(maps as Record<string,{key:string;build:string;mod?:string;winBy?:string;maps:string[]}>)[gameSlug];
   if(server?.key!==story.key||server.maps.length!==story.chapters.length)throw Error("Duel maps and story differ");
-  return {gameSlug,editionSlug:"official",build:server.build,source:gameSlug+"-duel-log-v1",
-    template:{key:story.key,version:1},teams:["North","South"],size:2,maps:server.maps};
+  return {gameSlug,editionSlug:"official",build:server.build,source:gameSlug+(server.mod?"-server-replay-v1":"-duel-log-v1"),
+    template:{key:story.key,version:1},teams:["North","South"],size:2,maps:server.maps,
+    // The side left standing wins these. Its player can still have the lower score.
+    bySide:server.winBy==="side"};
+}
+
+/** OpenRA engine games. The server checks each player's OpenRA profile and records the match. */
+export const usesProfiles=(gameSlug:string)=>gameSlug==="openra"||!!replayGame(gameSlug);
+
+/** What the server's recording must say about itself. Red Alert has its own reviewed defaults. */
+export function replayGame(gameSlug:string){
+  const plan=duelPlan(gameSlug);
+  const mod=(maps as Record<string,{mod?:string}>)[gameSlug]?.mod;
+  if(plan&&mod)return {gameSlug,editionSlug:plan.editionSlug,build:plan.build,source:plan.source,mod};
 }
 
 const ticket=z.string().regex(/^[a-f0-9]{32}$/);
@@ -30,11 +42,13 @@ type Order={attempt:string;map:string;build:string;seats:unknown[]};
 export function ticketDuelReader(c:Campaign,order:Order,raw:unknown,started:number,now:number):ResultReader{
   const plan=duelPlan(c.gameSlug);
   if(!plan)throw Error("Unsupported duel");
-  return {...plan,async readFinal(attempt:string):Promise<Evidence>{
+  const {bySide,...source}=plan;
+  return {...source,async readFinal(attempt:string):Promise<Evidence>{
     const final=report.parse(raw);
     if(final.attempt!==attempt||final.attempt!==order.attempt||final.build!==plan.build||final.map!==order.map||
       final.map!==plan.maps[c.next]||final.seats.some((seat,i)=>seat!==order.seats[i])||c.players.length!==2||
-      now-started+2000<final.seconds*1000||final.players[final.winner].score<=final.players[1-final.winner].score)
+      now-started+2000<final.seconds*1000||
+      (!bySide&&final.players[final.winner].score<=final.players[1-final.winner].score))
       throw Error("Unrelated or incomplete duel");
     return {source:plan.source,gameSlug:plan.gameSlug,editionSlug:plan.editionSlug,build:plan.build,attempt,mapId:final.map,
       matchId:c.gameSlug+"-"+attempt,finishedAt:new Date(now).toISOString(),durationSeconds:final.seconds,

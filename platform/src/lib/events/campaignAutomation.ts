@@ -7,7 +7,7 @@ import {applyFinal,beginChapter,type Campaign} from "./campaign";
 import type {CampaignDocument} from "./campaignRepository";
 import {etReader,manifest,missionReader} from "./campaignMissions";
 import {duelReader} from "./openraReplay";
-import {duelPlan,ticketDuelReader} from "./campaignDuels";
+import {duelPlan,replayGame,ticketDuelReader,usesProfiles} from "./campaignDuels";
 import type {campaignHost} from "../gameHost/client";
 
 type Host=typeof campaignHost;
@@ -42,7 +42,7 @@ function missions(c:Campaign,runner:Runner,now:number,go=false):Order|null {
   if(ch.mapId!==plan.maps[c.next] || c.template.key!==plan.template.key || c.players.length!==plan.size ||
      c.players.some((p,i)=>p.team!==plan.teams[i%2]))throw Error("Campaign plan has changed");
   if(new Set(c.players.filter(p=>!p.bot && runner.ready[p.id]>now).map(p=>p.team)).size!==2)return null;
-  const profiles=c.gameSlug==="openra";
+  const profiles=usesProfiles(c.gameSlug);
   const seats=c.players.map(p=>profiles?runner.profiles[p.id]:p.bot?null:randomBytes(16).toString("hex"));
   if(profiles && (!seats.every(Number.isSafeInteger)||seats[0]===seats[1]))throw Error("Use two different OpenRA profiles");
   return {gameSlug:c.gameSlug,attempt:randomBytes(16).toString("hex"),map:ch.mapId,build:c.build,seats,
@@ -63,7 +63,7 @@ export function runnerView(c:Campaign,r:Runner,id:string,now:number){
     ...(c.gameSlug==="mindustry"&&m?.port&&!m.stop&&seat>=0?{
       seatCode:m.order.seats[seat],roomAddress:m.host+":"+m.port,
     }:{}),
-    needsProfile:c.gameSlug==="openra"&&!r.profiles[id],
+    needsProfile:usesProfiles(c.gameSlug)&&!r.profiles[id],
     ready:r.ready[id]>now,starting:!!m&&!m.port&&!m.stop,available:!!m?.port&&!m.stop&&seat>=0,
     scheduled:!!c.chapters[c.next]&&Date.parse(c.chapters[c.next].startsAt)>now,
     message:r.message,arrived:c.players.filter(p=>!p.bot&&r.ready[p.id]>now).map(p=>p.name)};
@@ -106,7 +106,7 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
           throw Error("Enter different Factorio usernames");
         names[actor.id]=name;
       }
-      if(c.gameSlug==="openra"){
+      if(usesProfiles(c.gameSlug)){
         const profile=actor.profile??r.profiles[actor.id];
         if(!Number.isSafeInteger(profile)||profile<=0||profile>2147483647||
           Object.entries(r.profiles).some(([id,p])=>p===profile&&id!==actor.id))throw Error("Use two different OpenRA profiles");
@@ -154,9 +154,9 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
           if(snapshot.report){
             let next:Campaign|undefined;
             try{
-              const reader=coopPlan(c.gameSlug,c.template.key)?coopReader(c,order,snapshot.report,began,now,crewOf(c,mission)):duelPlan(c.gameSlug)?
-                ticketDuelReader(c,order,snapshot.report,began,now):c.gameSlug==="openra"?
-                duelReader(snapshot.report,order.attempt,order.map,c.players.map(p=>({...p,profile:r.profiles[p.id]})),began,now):
+              const reader=coopPlan(c.gameSlug,c.template.key)?coopReader(c,order,snapshot.report,began,now,crewOf(c,mission)):usesProfiles(c.gameSlug)?
+                duelReader(snapshot.report,order.attempt,order.map,c.players.map(p=>({...p,profile:r.profiles[p.id]})),began,now,replayGame(c.gameSlug)):
+                duelPlan(c.gameSlug)?ticketDuelReader(c,order,snapshot.report,began,now):
                 etReader(c,snapshot.report,began,now);
               next=await applyFinal(c,reader,order.attempt,crewOf(c,mission).map(p=>p.id));
               if(routeFor(c.template.key) && !next.chapters[c.next].evidence?.objective?.met){
@@ -210,7 +210,7 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
     const connect=actor?.join&&seat>=0&&m?.port&&!m.stop&&!r.ended?{
       host:m.host,port:m.port,gameSlug:c.gameSlug,editionSlug:c.editionSlug,
       ...(m.order.route?{route:m.order.route,stage:m.order.stage,ticket:m.order.seats[seat]}:
-        coopPlan(c.gameSlug,c.template.key)?{}:c.gameSlug==="openra"?{mod:"ra"}:{ticket:m.order.seats[seat]})
+        coopPlan(c.gameSlug,c.template.key)?{}:usesProfiles(c.gameSlug)?{mod:replayGame(c.gameSlug)?.mod??"ra"}:{ticket:m.order.seats[seat]})
     }:undefined;
     return {done:!!r.ended&&!r.mission,connect,view:actor?runnerView(c,r,actor.id,now):undefined};
   }

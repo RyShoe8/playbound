@@ -25,7 +25,7 @@ import crypto from "node:crypto";
 import {managedTestOptions, spacemenTestToken} from "./managedRooms.js";
 import path from "node:path";
 import {verifiedRoutes,observeRoute} from "./campaignRouteRooms.js";
-import {observeDuel,openDuels} from "./campaignDuels.js";
+import {duelControl,observeDuel,openDuels} from "./campaignDuels.js";
 import {mindustryInput} from "./campaignCoop.js";
 import {campaignEndpoint,prepareMission} from "./campaignRooms.js";
 import { worldRooms, worldMemoryError } from "./worldRooms.js";
@@ -1178,7 +1178,7 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
      * administer a game server directly and a leaked platform token does not
      * become console access.
      */
-    rconPassword: recipe.rcon ? generateRconPassword() : null,
+    rconPassword: recipe.rcon || duelControl(mission) ? generateRconPassword() : null,
   };
 
   // A port can be occupied by something outside our own bookkeeping (a stale
@@ -1332,7 +1332,7 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
        * Only the keys the recipe accepted â€” see settingsForRecipe.
        */
       settings: acceptedSettingsFor(gameSlug, ctx.settings),
-      rcon: recipe.rcon || null,
+      rcon: recipe.rcon || duelControl(mission),
       rconPassword: ctx.rconPassword,
     };
 

@@ -43,8 +43,8 @@ export function exampleStats(c:Campaign):ExampleStats {
       ]);
   }
   const duel=duelForKey(c.template.key);
-  if(duel)return contest(["Ace","Skye"],[["Ace",0],["Skye",1]],["Kills","Deaths"],
-    duel.sample.map(([winner,label,values])=>({winner,label,values})));
+  if(duel)return contest(["Ace","Skye"],[["Ace",0],["Skye",1]],duel.sample[0][2].length?["Kills","Deaths"]:[],
+    duel.sample.map(([winner,label,values])=>({winner,label,values:values.length?values:[[],[]]})));
   if(game==="openra"){
     return contest(["South","North"],[["Normal",0],["Rush",1]],["Final hits","Losses"],[
       {winner:0,label:"14:23",values:[[148,117],[117,148]]},

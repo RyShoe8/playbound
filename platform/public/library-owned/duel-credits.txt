@@ -15,4 +15,43 @@ duel-xonotic.webp, duel-xonotic-route.svg, recaps/duel-xonotic.jpg and .mp4
   Xonotic and its content are licensed under the GNU GPL, version 3 or later.
   https://xonotic.org
 
+duel-openhv.webp, duel-openhv-route.svg, recaps/duel-openhv.jpg and .mp4
+  Made from OpenHV 20250725: footage of a match between two bots, and the
+  maps' own preview pictures.
+  Maps: Business As Usual by Graion Dilach and SiegeSpud, Diminishing Returns
+  by SiegeSpud, Supercharged by Cromha.
+  Sprites from Hard Vacuum and Tyrian by Daniel Cook, CC BY 3.0 US. Rules and
+  additional artwork by the OpenHV developers, CC BY-SA 4.0. Changes: cropped,
+  cut together and scaled.
+  https://www.openhv.net
+
+duel-unvanquished.webp, duel-unvanquished-route.svg,
+recaps/duel-unvanquished.jpg and .mp4
+  Made from Unvanquished 0.56.2: footage of matches between bots, and floor
+  plans drawn from the geometry of three maps.
+  Maps: Platform 23 and Forlorn by Jack 'EmperorJack' Purvis. Vega Industries:
+  Research Outpost 13 by Stijn 'Ingar' Buys.
+  Unvanquished media is licensed under CC BY-SA 2.5. Forlorn and Vega are
+  CC BY-SA 3.0. Textures include PK02 by Philip Klevestav, CC BY 3.0. Changes:
+  cropped, cut together and scaled.
+  https://unvanquished.net
+
+duel-warzone-2100.webp, duel-warzone-2100-route.svg,
+recaps/duel-warzone-2100.jpg and .mp4
+  Made from Warzone 2100 4.7.0: footage of matches between bots, and terrain
+  plans drawn from three of its maps, Vision, Roughness and Startup.
+  Warzone 2100 and its content are licensed under the GNU GPL, version 2 or
+  later. Some wheel, weapon and scenery art by Thomas Barlow is CC BY-SA 3.0.
+  Changes: cropped, cut together and scaled.
+  https://wz2100.net
+
+duel-luanti.webp, duel-luanti-route.svg,
+recaps/duel-luanti.jpg and .mp4
+  Made from Luanti (Minetest) 5.6.1 and Minetest Game: footage of matches
+  between bots, and maps drawn from three generated worlds.
+  Minetest Game textures and models are licensed under CC BY-SA 3.0, with
+  some parts under CC BY-SA 4.0 or CC0. Luanti is GNU LGPL 2.1 or later.
+  Changes: cropped, cut together and scaled.
+  https://www.luanti.org
+
 These files are available under the same licenses as the games they come from.
