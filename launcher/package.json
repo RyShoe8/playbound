@@ -5,6 +5,7 @@
   "main": "bootstrap.js",
   "scripts": {
     "start": "electron .",
+    "pretest": "node scripts/sync-shared-ui.js",
     "test": "node scripts/run-tests.js",
     "lint": "eslint .",
     "test:resolve": "electron . --test-resolve",

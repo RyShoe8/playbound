@@ -2,6 +2,8 @@ import { cacheInvalidate, setStatus } from "./shared.js";
 
 export function bindPackSwitch(button, mod) {
   if (!button) return;
+  // Mod detail has a nested base game. Catalog cards carry its slug directly.
+  const baseGameSlug = mod.baseGameSlug || mod.baseGame?.slug;
   button.type = "button";
   button.setAttribute("role", "switch");
   button.classList.add("pb-pack-switch");
@@ -31,11 +33,11 @@ export function bindPackSwitch(button, mod) {
     button.textContent = "Checking…";
     try {
       const next = mod.managedEdition
-        ? await window.playbound.setOpenMwPack(mod.baseGameSlug,mod.managedEdition,mod.slug,!mod.packEnabled)
+        ? await window.playbound.setOpenMwPack(baseGameSlug,mod.managedEdition,mod.slug,!mod.packEnabled)
         : await window.playbound.setPackEnabled(mod.slug, !mod.packEnabled);
       peers.forEach(el => el.dispatchEvent(new CustomEvent("pack-state", { detail: next })));
       cacheInvalidate("installedMods");
-      cacheInvalidate("game:" + mod.baseGameSlug);
+      cacheInvalidate("game:" + baseGameSlug);
       cacheInvalidate("mod:" + mod.slug);
       setStatus((mod.title || mod.slug) + (next.packEnabled ? " enabled" : " disabled") + " for the next launch.");
     } catch (error) {

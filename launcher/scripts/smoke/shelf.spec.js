@@ -119,6 +119,17 @@ test("cover navigation, favorites and party shortcuts survive changing screens",
     await page.evaluate(()=>window.playbound.openDeepLink("playbound://manage/openra?edition=not-installed"));
     await expect(manager).toContainText("This edition isn’t installed here");
     await expect(manager.locator("#act-uninstall")).toHaveCount(0);
+    // The mod detail and game cards provide different base game shapes.
+    await page.evaluate(async()=>{
+      const {bindPackSwitch}=await import("./packSwitch.js");
+      for(const base of [{baseGame:{slug:"sample"}},{baseGameSlug:"sample"}]){
+        const button=document.createElement("button");
+        document.body.prepend(button);
+        bindPackSwitch(button,{...base,slug:"sample-content",managedEdition:"custom",packEnabled:false});
+      }
+      document.querySelectorAll('[data-pack-slug="sample-content"]')[1].click();
+    });
+    await expect(page.locator('[data-pack-slug="sample-content"]')).toHaveText(["On","On"]);
   }finally{
     if(app)await app.close();
     fs.rmSync(root,{recursive:true,force:true,maxRetries:4});

@@ -46,6 +46,8 @@ if (require.main === module) {
   const tests = selectTests(JSON.parse(process.env.CHANGED_FILES), sources);
   if (!tests.length) throw Error("No launcher checks selected");
   console.log("Running %d related launcher test files", tests.length);
+  // Related tests invoke node directly, bypassing npm's pretest hook.
+  execFileSync(process.execPath, ["launcher/scripts/sync-shared-ui.js"], { stdio: "inherit" });
   const result = spawnSync(process.execPath, ["--test", "--", ...tests.map(file => "./" + file.slice("launcher/".length))],
     { cwd: "launcher", stdio: "inherit" });
   if (result.error) throw result.error;

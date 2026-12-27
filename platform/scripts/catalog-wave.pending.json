@@ -88,7 +88,7 @@
     },
     {
       "kind": "edition",
-      "key": "ground-control-2-operation-exodus/gc2-essentials",
+      "key": "ground-control-2-operation-exodus/playbound-essentials",
       "expected": {
         "installConfig.playbound_installer.fixes.editionChoice": null
       },

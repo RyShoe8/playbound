@@ -401,6 +401,10 @@ if(process.env.PLAYBOUND_SMOKE_SHELF==="1"){
  }
  handlers["get-installed"]=()=>games.slice(0,100);
  handlers["get-game-detail"]=(_event,slug)=>games.find(game=>game.slug===slug) || detail();
+ handlers["set-openmw-pack"]=(_event,game,ed,slug,enabled)=>{
+   if(game!=="sample" || ed!=="custom" || slug!=="sample-content")throw Error("Wrong mod target");
+   return {packEnabled:enabled};
+ };
  multi.installedEditionSlug = "combined-arms";
  handlers["get-editions"]=(_event,slug)=>({editions:slug==="openra"?[{
    gameSlug:slug,editionSlug:"combined-arms",editionName:"Combined Arms",

@@ -41,3 +41,10 @@ module.exports = async function syncSharedUI() {
     await fs.copyFile(path.join(source, file), path.join(destination, file));
   }
 };
+
+if (require.main === module) {
+  module.exports().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}
