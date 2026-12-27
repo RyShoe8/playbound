@@ -504,6 +504,7 @@ async function runLibrarySync(readExternalMods = async () => []) {
 function loadState() {
   try {
     const state = JSON.parse(fs.readFileSync(STATE_FILE, "utf8"));
+    require("../importUninstall").repairDetections(state);
     return migrateInstalledSlugAliases(state);
   } catch {
     return {};

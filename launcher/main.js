@@ -3148,7 +3148,9 @@ function exeHintFor(entry) {
  * Unknown Horizons is launched via run_uh.bat → bundled python + run_uh.py;
  * that bat is a valid discovery target (GameLauncher resolves it at spawn).
  */
+const { ambiguousName, validGameTarget, externalRemoval, storeHandoff } = require("./services/importUninstall");
 function acceptsKnownExecutable(entry, candidate) {
+  if (!validGameTarget(entry?.slug, candidate)) return false;
   return entry?.slug !== "firestorm" || require("./services/totemArts").isFirestormClient(candidate);
 }
 
@@ -3180,7 +3182,7 @@ function findExeFromUninstallRegistry(entry) {
   });
   const knownBases = knownExecutablePathsFor(entry)
     .map((p) => path.basename(expandWinPath(p)).toLowerCase())
-    .filter(Boolean);
+    .filter(base => base && !ambiguousName(base));
   const cacheKey = titleList.join("|") || knownBases.join("|") || entry.slug || "unknown";
   if (titleList.length === 0 && knownBases.length === 0) return null;
 
@@ -3337,7 +3339,7 @@ if (-not $hit) { return }
                 if (exe) break;
                 const full = path.join(dir, ent.name);
                 if (ent.isDirectory()) walk(full, depth + 1);
-                else if (ent.isFile() && want.has(ent.name.toLowerCase()) && !isUninstallerExe(full)) {
+                else if (ent.isFile() && want.has(ent.name.toLowerCase()) && !ambiguousName(ent.name) && !isUninstallerExe(full)) {
                   exe = full;
                 }
               }
@@ -3453,7 +3455,7 @@ function findExeUnderGamesDir(entry) {
     }
     for (const ent of entries) {
       const full = path.join(dir, ent.name);
-      if (ent.isFile() && want.has(ent.name.toLowerCase())) return full;
+      if (ent.isFile() && want.has(ent.name.toLowerCase()) && !ambiguousName(ent.name)) return full;
       if (ent.isDirectory() && depth < maxDepth && !shouldSkipScanDir(ent.name)) {
         if (entry?.slug && sameFsPath(dir, path.join(gamesDir, entry.slug))) {
           if (editionSubdirsToSkip.has(ent.name.toLowerCase())) continue;
@@ -3690,16 +3692,16 @@ function pickExeInFolder(dir, entry) {
 
 function findKnownExecutable(entry) {
   const known = findKnownPathOnly(entry);
-  if (known) return known;
+  if (known && acceptsKnownExecutable(entry, known)) return known;
   if (entry?.slug === "firestorm") {
     const exe = findExeInSlugGamesDir(entry);
     return acceptsKnownExecutable(entry, exe) ? exe : null;
   }
   // Before any guessing: Steam knows exactly where it put things.
   const steamExe = findSteamInstallExe(entry);
-  if (steamExe) return steamExe;
+  if (steamExe && acceptsKnownExecutable(entry, steamExe)) return steamExe;
   const storeExe = findExeInStoreTitleDirs(entry);
-  if (storeExe) return storeExe;
+  if (storeExe && acceptsKnownExecutable(entry, storeExe)) return storeExe;
   /*
    * macOS installs land in /Applications, and almost no recipe carries a mac
    * knownExePath — 28 of the 33 that define any are Windows-only. Every other
@@ -3713,7 +3715,7 @@ function findKnownExecutable(entry) {
   const macApp = findMacApplication(entry);
   if (macApp) return macApp;
   const inSlugDir = findExeInSlugGamesDir(entry);
-  if (inSlugDir) return inSlugDir;
+  if (inSlugDir && acceptsKnownExecutable(entry, inSlugDir)) return inSlugDir;
   /*
    * Never claim a store-installed edition from our own games directory.
    *
@@ -3729,10 +3731,10 @@ function findKnownExecutable(entry) {
    */
   if (entry?.kind !== "external") {
     const underGames = findExeUnderGamesDir(entry);
-    if (underGames && isAllowedExecutablePath(underGames)) return underGames;
+    if (underGames && acceptsKnownExecutable(entry, underGames) && isAllowedExecutablePath(underGames)) return underGames;
   }
   const fromReg = findExeFromUninstallRegistry(entry);
-  if (fromReg) {
+  if (fromReg && acceptsKnownExecutable(entry, fromReg)) {
     /*
      * Windows' own record of where this game was installed.
      *
@@ -5058,6 +5060,7 @@ function markInstalled(
   { version, exe, dir, importedExisting, editionSlug, editionName, editionType, connectArgs, launchArgs, features, tags, hasControllerSupport }
 ) {
   stopExeScan(slug);
+  if (!validGameTarget(slug, exe)) throw new Error("This launcher belongs to another game. Use Locate to select this game’s executable.");
   completeInstallerPoll(slug, {
     status: "installed",
     version,
@@ -5345,7 +5348,7 @@ async function startExeScan(slug, entry, version) {
           if (shouldSkipScanDir(ent.name)) continue;
           if (skipGamesDir && normalizeFsPath(full).toLowerCase() === skipGamesDir) continue;
           queue.push(full);
-        } else if (ent.isFile() && want.has(ent.name.toLowerCase())) {
+        } else if (ent.isFile() && want.has(ent.name.toLowerCase()) && !ambiguousName(ent.name)) {
           /*
            * The allowlist applies here too. This path adopted whatever matched
            * the executable name anywhere on any fixed drive and handed it
@@ -11555,90 +11558,101 @@ function startWithShell(file, args = []) {
 const importUninstallWatches = new Map();
 
 /** Drop the library entry once the store or uninstaller has removed the files. */
-function watchImportRemoval(slug, record) {
-  clearInterval(importUninstallWatches.get(slug));
+function watchImportRemoval(slug, record, editionSlug) {
+  const key = JSON.stringify([slug, editionSlug]);
+  clearInterval(importUninstallWatches.get(key));
   const target = record.exe || record.dir;
   if (!target) return;
   const started = Date.now();
   const timer = setInterval(() => {
-    const gone = !fs.existsSync(target);
+    let gone = false;
+    try { fs.statSync(target); } catch (err) {
+      gone = err.code === "ENOENT" && fs.existsSync(path.parse(target).root);
+    }
     if (!gone && Date.now() - started < 30 * 60_000) return;
     clearInterval(timer);
-    importUninstallWatches.delete(slug);
+    importUninstallWatches.delete(key);
     if (!gone) return;
     const state = loadState();
-    if (!state[slug]?.custom) return;
-    delete state[slug];
+    const game = state[slug];
+    const current = editionSlug ? game?.editions?.[editionSlug] : game;
+    if (!current || (current.exe || current.dir) !== target || current.installedAt !== record.installedAt) return;
+    if (editionSlug) delete game.editions[editionSlug];
+    if (editionSlug && Object.keys(game.editions).length) syncGameInstallSummary(game);
+    else delete state[slug];
     saveState(state);
     scheduleQuietLibrarySyncRetry();
     notifyUninstalled(slug);
   }, 3000);
-  importUninstallWatches.set(slug, timer);
+  timer.unref();
+  importUninstallWatches.set(key, timer);
 }
 
-/**
- * Uninstall a game PlayBound imported from another store or folder.
- * The store or the game's own uninstaller removes the files; PlayBound only
- * starts it and then forgets the game once the files are gone.
- */
-async function confirmAndUninstallImport(slug) {
-  const record = { ...loadState()[slug], slug };
-  const title = record.title || slug;
+async function confirmAndUninstallImport(slug, editionSlug) {
+  const state = loadState();
+  const keys = Object.keys(state[slug]?.editions || {});
+  if (!editionSlug && keys.length > 1) throw new Error("Select the edition to uninstall first.");
+  const key = editionSlug || keys[0];
+  const record = externalRemoval(state, slug, key);
+  if (!record.exe || !fs.existsSync(record.exe)) throw new Error("Game files not found. Check the install drive or use Locate.");
+  const title = record.title || catalogEntry(slug)?.title || slug;
+  const manifest = record.exe && steamAppIdFromLibraryPath(record.exe);
+  if (manifest) {
+    if (record.store === "steam" && record.storeId && String(record.storeId) !== String(manifest))
+      throw new Error("Steam reports a different game at this location. Locate the game again.");
+    Object.assign(record, {store:"steam", storeId:manifest});
+  }
+  if (record.store === "steam" && !manifest && !record.custom)
+    throw new Error("Cannot confirm this game's Steam installation. Use Locate to check the folder.");
   const { planImportUninstall } = require("./services/importUninstall");
-  const plan = planImportUninstall(record, await listUninstallRegistryDump());
-  if (!plan) {
-    const { response } = await askBranded({
-      type: "warning",
-      tone: "danger",
-      eyebrow: "Uninstall",
-      icon: "trash",
-      buttons: ["Remove from Library", "Cancel"],
-      buttonStyles: ["danger", "ghost"],
-      defaultId: 1,
-      cancelId: 1,
-      title: "Uninstall game",
-      message: `PlayBound can't find an uninstaller for ${title}.`,
-      detail: "Uninstall it from the store app that installed it, or from Windows Settings > Apps. You can remove it from your PlayBound library now; its files stay on this PC.",
-    });
-    if (response !== 0) return { status: "cancelled" };
-    const state = loadState();
-    delete state[slug];
-    saveState(state);
-    scheduleQuietLibrarySyncRetry();
-    notifyUninstalled(slug);
-    return { status: "uninstalled", dir: null };
-  }
+  const plan = process.platform === "win32"
+    ? planImportUninstall(record, await listUninstallRegistryDump()) || storeHandoff(record)
+    : require("./services/importUninstall").unixPlan(record, process.platform);
+  if (!plan) throw new Error("Use the original store to remove this game.");
+  const manual = Boolean(plan.name);
   const { response } = await askBranded({
-    type: "warning",
-    tone: "danger",
-    eyebrow: "Uninstall",
-    icon: "trash",
-    buttons: ["Uninstall", "Cancel"],
-    buttonStyles: ["danger", "ghost"],
-    defaultId: 1,
-    cancelId: 1,
-    title: "Uninstall game",
-    message: `Uninstall ${title}?`,
-    detail: plan.kind === "steam"
-      ? "Steam will open its uninstall confirmation. PlayBound removes the game from your library once Steam has deleted it."
-      : "The game's own uninstaller will open. PlayBound removes the game from your library once its files are gone.",
+    type:"warning", tone:"danger", eyebrow:"Uninstall", icon:"trash",
+    buttons:[manual ? "Open " + plan.name : "Uninstall", "Cancel"],
+    buttonStyles:["danger", "ghost"], defaultId:1, cancelId:1,
+    title:"Uninstall game", message:`Uninstall ${title}?`,
+    detail:(manual ? `Find ${title} in ${plan.name} and choose Uninstall. ` :
+      plan.kind === "flatpak" ? "Flatpak will remove this app and keep its user data. " : plan.kind === "steam" ? "Steam will ask you to confirm. " : "The game's uninstaller will open. ") +
+      "PlayBound keeps the library entry until the files are gone.",
   });
-  if (response !== 0) return { status: "cancelled" };
+  if (response !== 0) return { status:"cancelled" };
+  const current = externalRemoval(loadState(), slug, key);
+  if (current.exe !== record.exe || current.dir !== record.dir || current.installedAt !== record.installedAt)
+    throw new Error("Installation changed. Try again.");
   if (plan.kind === "steam") {
-    await ensureSteamRunning();
-    await safeOpenExternal(plan.url, { skipUtm: true });
-  } else {
-    await startWithShell(plan.file, plan.args);
-  }
-  watchImportRemoval(slug, record);
-  return { status: "handed-off", handler: plan.kind };
+    await safeOpenExternal(plan.url, { skipUtm:true });
+  } else if (plan.kind === "flatpak") {
+    await new Promise((resolve,reject) => execFile("flatpak", plan.args, {timeout:120000}, err => err ? reject(err) : resolve()));
+  } else if (manual) {
+    try { await shell.openExternal(plan.url); }
+    catch (err) {
+      if (plan.kind === "settings") throw err;
+      await shell.openExternal("ms-settings:appsfeatures");
+      plan.name = "Windows Installed apps";
+    }
+  } else await startWithShell(plan.file, plan.args);
+  watchImportRemoval(slug, record, key);
+  return { status:"handed-off", handler:plan.kind, destination:plan.name };
+}
+
+function usesStoreUninstaller(slug, info, editionSlug) {
+  if (process.platform !== "win32") return !!require("./services/importUninstall").unixPlan({...info, slug},process.platform);
+  const copy = editionSlug ? info.editions?.[editionSlug] : info;
+  return Boolean(info.custom || copy?.importedExisting || slug === "genshin-impact" ||
+    (!editionSlug && Object.values(info.editions || {}).some(item => item.importedExisting)) ||
+    (copy?.exe && !isPlayBoundManagedInstallDir(slug, path.dirname(copy.exe)) &&
+      (copy.store || info.store || info.provider || copy.version === "detected" || steamAppIdFromLibraryPath(copy.exe))));
 }
 
 async function confirmAndUninstallGame(slug, editionSlug = null) {
   const state = loadState();
   const info = state[slug];
   if (!info) throw new Error("Game is not installed");
-  if (info.custom && process.platform === "win32") return confirmAndUninstallImport(slug);
+  if (usesStoreUninstaller(slug, info, editionSlug)) return confirmAndUninstallImport(slug, editionSlug);
   const entry = catalogEntry(slug);
   const title = entry?.title || slug;
   const target = editionSlug ? info.editions?.[editionSlug] || info : info;
@@ -11712,6 +11726,10 @@ async function uninstallGameFromDeepLink(slug, editionSlug = null) {
       });
     });
     return { status: "not-installed" };
+  }
+  if (usesStoreUninstaller(slug, state[slug], editionSlug)) {
+    context = null;
+    return confirmAndUninstallImport(slug, editionSlug);
   }
   const confirmed = await confirmDestructiveDeepLink(
     `Uninstall ${title}?`,
@@ -11817,14 +11835,15 @@ function findUninstallStringFromRegistry(entry, dir = null) {
     return true;
   });
 
+  const literal = value => "'" + String(value).replace(/'/g, "''") + "'";
   const targetDir = dir ? path.resolve(dir) : null;
   if (titleList.length === 0 && !targetDir) return null;
 
   try {
     const ps = `
 $ErrorActionPreference = 'SilentlyContinue'
-$titles = @(${titleList.map((t) => JSON.stringify(t)).join(",")})
-$targetDir = ${JSON.stringify(targetDir || "")}
+$titles = @(${titleList.map(literal).join(",")})
+$targetDir = ${literal(targetDir || "")}
 $paths = @(
   'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*',
   'HKLM:\\Software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*',
@@ -11837,7 +11856,7 @@ if ($targetDir) {
     $loc = [string]$_.InstallLocation
     $un = [string]$_.UninstallString
     if ($loc -and (Test-Path $loc) -and ((Resolve-Path $loc).Path.TrimEnd('\\').ToLower() -eq $targetDir.TrimEnd('\\').ToLower())) { return $true }
-    if ($un -and ($un.ToLower().Contains($targetDir.ToLower()))) { return $true }
+    if (-not $loc -and $un -and $un.TrimStart('"').StartsWith($targetDir.TrimEnd('\\') + '\\', [StringComparison]::OrdinalIgnoreCase)) { return $true }
     $false
   } | Select-Object -First 1 DisplayName, InstallLocation, DisplayIcon, UninstallString, QuietUninstallString
 }
@@ -11845,7 +11864,7 @@ if (-not $hit) {
   foreach ($title in $titles) {
     if (-not $title) { continue }
     $hit = $items |
-      Where-Object { $_.DisplayName -and ($_.DisplayName -eq $title -or $_.DisplayName -like ($title + '*')) } |
+      Where-Object { $_.DisplayName -eq $title -and (-not $targetDir -or -not $_.InstallLocation) } |
       Select-Object -First 1 DisplayName, InstallLocation, DisplayIcon, UninstallString, QuietUninstallString
     if ($hit) { break }
   }
@@ -12117,6 +12136,13 @@ async function uninstallGame(slug, editionSlug = null) {
   clearLaunchTracking(slug);
   const current = loadState();
   if (!current[slug]) return { status: "not-installed" };
+  const selected = editionSlug ? [current[slug].editions?.[editionSlug]] : [current[slug], ...Object.values(current[slug].editions || {})];
+  if (process.platform === "win32" && !current[slug].custom) {
+    if (selected.some(item => item?.exe && Object.entries(current).some(([id, game]) =>
+        id !== slug && !game?.custom && [game,...Object.values(game?.editions || {})].some(row => row?.exe && sameFsPath(row.exe,item.exe)))))
+      throw new Error("Another game uses this executable. Check both locations before uninstalling.");
+  }
+  if (selected.some(copy => !validGameTarget(slug, copy?.exe))) throw new Error("Wrong game detected. Locate the correct game first.");
   const copies = current[slug].editions || {};
   const keys = editionSlug ? [editionSlug] : Object.keys(copies);
   if (current[slug].custom || (keys.length && keys.every(key => copies[key]?.importedExisting))) {
@@ -12412,7 +12438,8 @@ function listInstalledGames() {
       // Imported games can only be uninstalled by the store or the game's own
       // uninstaller; offer the button where one of those exists.
       canUninstall: isCustom
-        ? process.platform === "win32" && importUninstallAvailable({ ...raw, slug })
+        ? (process.platform === "win32" ? importUninstallAvailable({ ...raw, slug })
+          : Boolean(require("./services/importUninstall").unixPlan({...raw,slug},process.platform)))
         : true,
     });
   }

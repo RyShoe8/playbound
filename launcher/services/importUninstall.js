@@ -70,8 +70,7 @@ function canUninstallImport(record, deps = {}) {
   if (!record || (!record.custom && !String(record.slug || "").startsWith("custom-"))) return false;
   if (steamIdFor(record)) return true;
   if (rootUninstaller(record.dir, deps)) return true;
-  // GOG Galaxy and EA register an uninstaller with Windows.
-  return ["gog", "ea"].includes(String(record.store || "").toLowerCase());
+  return Boolean(record.dir || record.exe);
 }
 
 /**
@@ -80,10 +79,13 @@ function canUninstallImport(record, deps = {}) {
  */
 function planImportUninstall(record, registryRows = [], deps = {}) {
   if (!record) return null;
+  if (record.slug === "genshin-impact" && !/^(GenshinImpact|YuanShen)\.exe$/i.test(path.win32.basename(record.exe || ""))) return null;
   const steamId = steamIdFor(record);
   if (steamId) return { kind: "steam", url: `steam://uninstall/${steamId}` };
   const dir = record.dir || (record.exe ? path.win32.dirname(record.exe) : null);
   if (!dir) return null;
+  if (!/^[a-z]:[\\/].+/i.test(dir) || !normalizeDir(dir).slice(2)) return null;
+  if (record.exe && !inside(dir, record.exe)) return null;
   const own = rootUninstaller(dir, deps);
   if (own) return { kind: "run", file: own, args: [] };
   const wanted = normalizeDir(dir);
@@ -95,4 +97,63 @@ function planImportUninstall(record, registryRows = [], deps = {}) {
   return null;
 }
 
-module.exports = { canUninstallImport, parseUninstallString, planImportUninstall, rootUninstaller, steamIdFor };
+// A launcher.exe is not evidence that Genshin is installed. HoYoPlay is
+// shared with other games and must never be removed as a game uninstaller.
+const ambiguousName = value => /^(?:launcher|game|start|play|client|run|main|launch|gameclient|solarus-run|dosbox|retroarch|javaw?)\.exe$/i.test(path.win32.basename(value || ""));
+function validGameTarget(slug, exe) {
+  if (slug && !slug.startsWith("custom-") && slug !== "city-of-heroes-homecoming" &&
+      /[\\/]Homecoming[\\/]bin[\\/]win(?:32|64)[\\/]launcher\.exe$/i.test(exe)) return false;
+  if (slug !== "genshin-impact" || !exe) return true;
+  return /^(GenshinImpact|YuanShen|HoYoPlay)\.exe$/i.test(path.win32.basename(exe)) ||
+    /[\\/](?:HoYoPlay|Genshin Impact)[\\/]launcher\.exe$/i.test(exe);
+}
+
+function externalRemoval(state, slug, key) {
+  const game = state[slug];
+  const target = key ? game?.editions?.[key] : game;
+  if (!target) throw new Error("This install is no longer in your library.");
+  const paths = obj => [obj?.exe, obj?.dir].filter(Boolean).map(normalizeDir);
+  const selected = paths(target);
+  if (!selected.length) throw new Error("Locate the game first.");
+  const shared = obj => paths(obj).some(p => selected.includes(p));
+  if (!validGameTarget(slug, target.exe) || Object.entries(state).some(([other, item]) =>
+      other !== slug && item && [item, ...Object.values(item.editions || {})].some(shared))) {
+    throw new Error("This installation appears to belong to another game. Use Locate to select the correct game before uninstalling.");
+  }
+  if (key && Object.entries(game.editions).some(([other, item]) => other !== key && shared(item)))
+    throw new Error("Other editions use this installation. Remove the edition from your library separately.");
+  return { ...target, slug, custom: game.custom, title: game.title,
+    store: target.store || game.store || game.provider, storeId: target.storeId || (!target.store ? game.storeId : undefined),
+    steamImportId: game.steamImportId, flatpakId:game.flatpakId };
+}
+
+function storeHandoff(record) {
+  const store = String(record.store || "").toLowerCase();
+  if (store === "epic" || store === "epic games") return {kind:"library", name:"Epic Games Launcher", url:"com.epicgames.launcher://store/library"};
+  if (store === "steam") return {kind:"library", name:"Steam", url:"steam://open/games"};
+  return { kind:"settings", name:"Windows Installed apps", url:"ms-settings:appsfeatures" };
+}
+
+function unixPlan(record, platform) {
+  if (!record?.custom) return null;
+  const id = steamIdFor(record);
+  if (id) return {kind:"steam", url:"steam://uninstall/"+id};
+  const app = record.flatpakId;
+  if (platform !== "linux" || !app || !/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+){2,}$/.test(app) ||
+      record.slug !== "custom-flatpak-" + app.toLowerCase().replaceAll(".", "_") ||
+      path.posix.basename(record.exe || "") !== app+".desktop") return null;
+  const root = path.posix.dirname(record.exe);
+  if (!root.endsWith("/flatpak/exports/share/applications")) return null;
+  return {kind:"flatpak",args:["uninstall",root.startsWith("/var/lib/")?"--system":"--user","--noninteractive","--assumeyes","--app",app]};
+}
+
+function repairDetections(state) {
+  for (const [slug, game] of Object.entries(state)) {
+    if (game?.version !== "detected" || game.custom || typeof game.exe !== "string" || !game.exe || validGameTarget(slug, game.exe)) continue;
+    if (game.editions && (Object.keys(game.editions).length !== 1 || game.editions.official?.exe !== game.exe)) continue;
+    delete state[slug];
+  }
+  return state;
+}
+
+module.exports = { ambiguousName, repairDetections, unixPlan, validGameTarget, externalRemoval, storeHandoff, canUninstallImport, parseUninstallString, planImportUninstall, rootUninstaller, steamIdFor };

@@ -38,7 +38,47 @@ test("parseUninstallString keeps quoted arguments together", () => {
 test("the library offers Uninstall only for imports something can remove", () => {
   assert.equal(canUninstallImport({ slug: "custom-steam-10", custom: true }, noFiles), true);
   assert.equal(canUninstallImport({ slug: "custom-gog-5", custom: true, store: "gog", dir: "C:\\G" }, noFiles), true);
-  assert.equal(canUninstallImport({ slug: "custom-epic-x", custom: true, store: "epic", dir: "C:\\E" }, noFiles), false);
+  assert.equal(canUninstallImport({ slug: "custom-epic-x", custom: true, store: "epic", dir: "C:\\E" }, noFiles), true);
   assert.equal(canUninstallImport({ slug: "custom-mine", custom: true, dir: "C:\\M" }, withUninstaller), true);
   assert.equal(canUninstallImport({ slug: "doom", dir: "C:\\D" }, withUninstaller), false);
+});
+
+const {validGameTarget, externalRemoval, storeHandoff} = require("./importUninstall");
+test("a shared launcher cannot be mistaken for Genshin or uninstalled under another title", () => {
+  const exe = "D:\\Games\\Homecoming\\bin\\win32\\launcher.exe";
+  assert.equal(validGameTarget("genshin-impact", exe), false);
+  assert.equal(validGameTarget("genshin-impact", "D:\\Genshin Impact Game\\GenshinImpact.exe"), true);
+  assert.equal(planImportUninstall({slug:"genshin-impact",exe:"C:\\HoYoPlay\\launcher.exe"}, [], withUninstaller),null);
+  assert.throws(() => externalRemoval({one:{exe}, two:{editions:{official:{exe:exe.toLowerCase()}}}}, "one"), /another game/);
+});
+test("catalog imports keep their store identity and use fixed fallback destinations", () => {
+  const state = {one:{store:"epic",editions:{official:{exe:"D:\\Games\\One\\game.exe"}}}};
+  const item = externalRemoval(state,"one","official");
+  assert.equal(storeHandoff(item).name,"Epic Games Launcher");
+  for(const store of ["ea","ubisoft","gog","xbox","battle.net","other"]) {
+    assert.equal(storeHandoff({store}).url,"ms-settings:appsfeatures");
+    assert.equal(planImportUninstall({...item,store},[],withUninstaller).kind,"run");
+  }
+});
+
+test("only a matching Flatpak desktop registration selects its own install scope", () => {
+  const {unixPlan} = require("./importUninstall");
+  const record = { custom:true, slug:"custom-flatpak-org_test_game", flatpakId:"org.test.Game",
+    exe:"/var/lib/flatpak/exports/share/applications/org.test.Game.desktop" };
+  assert.ok(unixPlan(record,"linux").args.includes("--system"));
+  assert.equal(unixPlan({...record, flatpakId:"org.test.Other"},"linux"),null);
+  assert.equal(unixPlan(record,"darwin"),null);
+});
+
+test("broad scans exclude shared runtime names and repair only false automatic matches", () => {
+  const {ambiguousName,repairDetections} = require("./importUninstall");
+  for(const exe of ["Launcher.exe","GAME.exe","solarus-run.exe"]) assert.ok(ambiguousName(exe));
+  assert.equal(ambiguousName("Warframe.x64.exe"),false);
+  const exe="D:\\Games\\Homecoming\\bin\\win32\\launcher.exe";
+  const detected={version:"detected",exe,editions:{official:{exe}}};
+  const state={"city-of-heroes-homecoming":detected, "warframe":detected,"genshin-impact":detected,
+    "wings-of-dawn":detected, "star-wars-the-old-republic":detected, located:{...detected,version:"located"},
+    multi:{...detected,editions:{official:{exe}, custom:{exe:"other"}}}};
+  assert.deepEqual(Object.keys(repairDetections(state)),["city-of-heroes-homecoming","located","multi"]);
+  assert.ok(validGameTarget("warframe","D:\\Warframe\\Tools\\Launcher.exe"));
 });
