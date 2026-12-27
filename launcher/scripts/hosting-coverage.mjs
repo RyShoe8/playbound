@@ -28,7 +28,8 @@ const locallyChecked = new Set([
 ]);
 // Recipes still waiting for their first live PlayBound host check. Forge and Orbit
 // have no installer for them, so remove an entry when its machine profile is added.
-export const awaitingHost = new Set(["mechwarrior-living-legends"]);
+// Frontier needs a dedicated supervisor and a private database on a managed host.
+export const awaitingHost = new Set(["mechwarrior-living-legends", "monster-hunter-frontier"]);
 const prerequisites = {
   "arma-cold-war-assault-remastered": "Match the Cold War Assault Remastered server and edition files",
   "deus-ex-goty-edition": "Verify the HX co-op package and licensed Deus Ex data",
