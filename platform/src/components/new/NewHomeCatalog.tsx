@@ -7,7 +7,7 @@ import Link from "next/link";
 import type { HomeCardGame } from "@/lib/discoverListing";
 import { useFilteredGames } from "@/components/compatibility/useFilteredGames";
 import { GameCard } from "@/components/GameCard";
-import { GameArt, POSTER_ART_SIZES } from "@/components/GameArt";
+import { GameArt } from "@/components/GameArt";
 
 export function NewHomeHeading({username}:{username?:string|null}) {
   const greeting=username ? "Welcome back, "+username : "Good to see you, Commander";
@@ -25,5 +25,5 @@ export function NewHomeFeature({ games }: { games: HomeCardGame[] }) {
 export function NewHomeGames({ games, title, counts }: { games: HomeCardGame[]; title: string; counts: Record<string, number> }) {
   const visible = useFilteredGames(games, { limit: 12 });
   if (!visible.length) return null;
-  return <section className="home-one-row"><div className="new-section-heading"><h2>{title}</h2><Link href={title === "Your library" ? "/library" : "/discover"}>View all →</Link></div><div className="new-card-grid">{visible.map(game => <GameCard key={game.slug} game={game} playingNow={counts[game.slug] ?? 0} artSizes={POSTER_ART_SIZES} />)}</div></section>;
+  return <section className="home-one-row"><div className="new-section-heading"><h2>{title}</h2><Link href={title === "Your library" ? "/library" : "/discover"}>View all →</Link></div><div className="new-card-grid">{visible.map(game => <GameCard key={game.slug} game={game} playingNow={counts[game.slug] ?? 0} />)}</div></section>;
 }
