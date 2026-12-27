@@ -43,6 +43,21 @@ try {
     { projection: { _id: 0, slug: 1, status: 1, tagline: 1, description: 1, verdictHighlight: 1, qualityBar: 1,
       longDescription: 1, whyWePickedIt: 1, thatOneThing: 1, bestFor: 1, notFor: 1, comparableTo: 1, soundtrack: 1,
       installSteps: 1, firstPlaySteps: 1, multiplayerGamingSteps: 1, faq: 1 } }).sort({ slug: 1 }).toArray();
+  // Every record that holds a tag nothing else uses, so a catalog wave can remove it.
+  // This names unpublished games: approved for this cleanup only.
+  const tagged = [
+    ...(await db.collection('cataloggames').find({ 'tags.0': { $exists: true } },
+      { projection: { _id: 0, slug: 1, status: 1, tags: 1 } }).sort({ slug: 1 }).toArray())
+      .map(row => ({ kind: 'game', key: row.slug, status: row.status, tags: row.tags })),
+    ...(await db.collection('editions').find({ 'tags.0': { $exists: true } },
+      { projection: { _id: 0, gameSlug: 1, slug: 1, status: 1, tags: 1 } }).sort({ gameSlug: 1, slug: 1 }).toArray())
+      .map(row => ({ kind: 'edition', key: `${row.gameSlug}/${row.slug}`, status: row.status, tags: row.tags })),
+  ];
+  const tagTotals = {};
+  for (const row of tagged) for (const tag of new Set(row.tags)) tagTotals[tag] = (tagTotals[tag] ?? 0) + 1;
+  const singleUse = tagged.filter(row => row.tags.some(tag => tagTotals[tag] === 1));
+  await writeFile('../docs/catalog-reviews/single-use-tags.json',
+    JSON.stringify({ capturedAt: new Date().toISOString(), tagTotals, singleUse }, null, 2) + '\n');
   await writeFile('../docs/catalog-reviews/editorial-review.json', JSON.stringify(review, null, 2) + '\n');
   await writeFile('../docs/catalog-reviews/hosting-editorial.json', JSON.stringify({hosting, variants}, null, 2) + '\n');
   await writeFile('../docs/catalog-reviews/editorial-baseline-20261204.json',
