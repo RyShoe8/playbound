@@ -54,4 +54,25 @@ recaps/duel-luanti.jpg and .mp4
   Changes: cropped, cut together and scaled.
   https://www.luanti.org
 
+duel-supertuxkart.webp, duel-supertuxkart-route.svg,
+recaps/duel-supertuxkart.jpg and .mp4
+  Made from SuperTuxKart 1.5: footage of races between computer drivers, and
+  track plans drawn from the drivelines of three tracks.
+  Tracks: Cornfield Crossing and Cocoa Temple by Jean-Manuel Clemencon
+  (samuncle). Around the Lighthouse by Jean-Manuel Clemencon (samuncle),
+  Marianne Gagnon (Auria) and Matthew Trescott.
+  Licensed under CC BY-SA 4.0. Karts and other art are by the SuperTuxKart
+  team, under CC BY-SA 3.0, CC BY-SA 4.0 or the GNU GPL.
+  Changes: cropped, cut together and scaled.
+  https://supertuxkart.net
+
+duel-0ad.webp, duel-0ad-route.svg,
+recaps/duel-0ad.jpg and .mp4
+  Made from 0 A.D. 0.28.0 by Wildfire Games: footage of matches between
+  computer players, and terrain plans drawn from three skirmish maps, Arabian
+  Oases, Gallic Highlands and Punjab.
+  Licensed under CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+  Changes: cropped, cut together and scaled.
+  https://www.wildfiregames.com
+
 These files are available under the same licenses as the games they come from.

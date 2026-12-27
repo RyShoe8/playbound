@@ -152,8 +152,8 @@ const parts = {
   race: {one:"race", many:"races", title:"Race"},
   match: {one:"match", many:"matches", title:"Match"},
 };
-const races = ["librecorsa","re-volt-rvgl"];
-const matches = ["dota-2","league-of-legends","valorant","red-eclipse","team-fortress-2","counter-strike-source","openarena","xonotic","luanti"];
+const races = ["librecorsa","re-volt-rvgl","supertuxkart"];
+const matches = ["dota-2","league-of-legends","valorant","red-eclipse","team-fortress-2","counter-strike-source","openarena","xonotic","luanti","0ad"];
 
 export function campaignPart(slug) {
   return parts[races.includes(slug) ? "race" : matches.includes(slug) ? "match" : "mission"];
@@ -287,6 +287,9 @@ export const routeMetrics = {
   mindustry:["Blocks built","Blocks removed","Deaths"],
 };
 
+/** A race is scored in tenths of a second. */
+const raceTime = tenths => Math.floor(tenths / 600) + ":" + ((tenths % 600) / 10).toFixed(1).padStart(4, "0");
+
 export function campaignScores(players, et, totals, gameSlug) {
   if (Object.hasOwn(routeMetrics,gameSlug) && players.some(p=>p.campaignStats)) {
     return { labels: [...(totals?["Won","Played"]:["Result"]), ...routeMetrics[gameSlug]],
@@ -294,8 +297,8 @@ export function campaignScores(players, et, totals, gameSlug) {
         values:[...(totals?[p.wins,p.played]:[p.decision]),...(p.campaignStats??["—","—","—"])].map(v=>String(v??"—"))})) };
   }
   const duel = duelForGame(gameSlug);
-  const shooter = gameSlug === "valorant" || Boolean(duel && !duel.strategy);
-  const fields = totals
+  const shooter = gameSlug === "valorant" || Boolean(duel && !duel.strategy && !duel.race);
+  const fields = duel?.race ? (totals ? [["wins","Won"],["played","Played"]] : [["decision","Result"],["score","Time"]]) : totals
     ? [["wins","Won"],["played","Played"],...(et || shooter ? [["kills","Kills"],["deaths","Deaths"]] : []),...(et ? [["assists","Assists"],["xp","XP"]] : [])]
     : [["decision","Result"],["kills","Kills"],["losses",et||shooter?"Deaths":"Losses"],["assists","Assists"],["score",et?"XP":"Points"]];
   const columns = fields.filter(([key]) => players.some(p => p[key] != null));
@@ -303,7 +306,7 @@ export function campaignScores(players, et, totals, gameSlug) {
     labels: columns.map(([,label]) => label),
     rows: players.map(p => ({
       name: p.name, team: p.team,
-      values: columns.map(([key]) => typeof p[key] === "number" ? p[key].toLocaleString("en-US") : p[key] ?? "—"),
+      values: columns.map(([key,label]) => label === "Time" && p[key] != null ? raceTime(p[key]) : typeof p[key] === "number" ? p[key].toLocaleString("en-US") : p[key] ?? "—"),
     })),
   };
 }

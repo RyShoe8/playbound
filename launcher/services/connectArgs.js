@@ -143,8 +143,8 @@ const CLIENT_CONNECT_ARGS = {
   // RTS / Turn-based & Classic Engines
   // Wesnoth stops with "unrecognised option" on --host.
   "battle-for-wesnoth": ["--server", "{host}:{port}"],
-  "0-ad": ["-autostart={host}:{port}"],
-  "0ad": ["-autostart={host}:{port}"],
+  "0-ad": ["-autostart-client={host}", "-autostart-port={port}"],
+  "0ad": ["-autostart-client={host}", "-autostart-port={port}"],
   keeperfx: ["-connect", "{host}:{port}"],
   "marathon": ["-connect", "{host}:{port}"],
   "marathon-2": null,

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {EventEmitter} from "node:events";
-import {checkDuel,duelArgs,duelGame,duelObserver,luantiSeat,observeDuel,openDuels,warzoneSeatKey} from "./campaignDuels.js";
+import {checkDuel,duelArgs,duelGame,duelLaunch,duelObserver,luantiSeat,observeDuel,openDuels,warzoneSeatKey,zeroAdSeat} from "./campaignDuels.js";
 import {checkMission} from "./campaignRooms.js";
 import {recipes} from "./recipes.js";
 
@@ -34,7 +34,7 @@ test("only a reviewed game, build, map and pair of tickets can open a duel",()=>
 });
 
 test("a duel keeps the room's own port and password and replaces the party preset",()=>{
-  for(const slug of logged.filter(slug=>!["warzone-2100","luanti"].includes(slug))){
+  for(const slug of logged.filter(slug=>!["warzone-2100","luanti","supertuxkart","0ad"].includes(slug))){
     const args=duelArgs(spec(slug),recipes[slug].args(27999,{name:"Room",settings:{},rconPassword:"secret"}));
     assert.ok(args.includes("27999"));
     assert.ok(args.includes("secret"));
@@ -246,8 +246,49 @@ test("Luanti ignores a result without a start, a broken one and one that isn't i
   }
 });
 
+test("a SuperTuxKart duel hides the race server behind the room's port",()=>{
+  const mission=spec("supertuxkart");
+  const before=recipes.supertuxkart.args(27999,{name:"Room",settings:{},dir:"/games"});
+  const args=duelArgs(mission,before);
+  assert.ok(!args.some(a=>a.includes("27999")));
+  const port=Number(args.find(a=>a.startsWith("--port=")).slice(7));
+  assert.ok(port>=31000&&port<32700);
+  assert.notEqual(args.find(a=>a.startsWith("--port=")),duelArgs({...mission,attempt:"e".repeat(32)},before).find(a=>a.startsWith("--port=")));
+  assert.match(args[0],/^--server-config=.*d{32}/);
+  assert.throws(()=>duelArgs(mission,before.filter(a=>!a.startsWith("--lan-server="))),/recipe changed/);
+  const {binary,env}=duelLaunch(mission,{binary:"kart",env:{PATH:"/bin"}},"/games");
+  assert.equal(binary,"kart");
+  assert.equal(env.PATH,"/bin");
+  assert.match(env.SUPERTUXKART_SAVEDIR,/d{32}$/);
+});
+
+test("a 0 A.D. duel runs its own release with two named seats and nobody else's settings",()=>{
+  const mission=spec("0ad");
+  const args=duelArgs(mission,recipes["0ad"].args(20595,{name:"Room",settings:{},dir:"/games"}));
+  assert.ok(args.includes("-autostart=skirmishes/"+mission.map));
+  assert.ok(args.includes("-autostart-nonvisual"));
+  assert.equal(args.filter(a=>a.startsWith("-autostart-port=")).length,1);
+  assert.ok(!args.join(" ").includes(A));
+  const {binary,env}=duelLaunch(mission,{binary:"/games/0ad/pyrogenesis",env:{}},"/games");
+  assert.equal(binary,"/games/0ad-campaign/bin/pyrogenesis");
+  assert.match(env.HOME,/d{32}$/);
+  // launcher/services/campaignJoin.test.js expects this same name.
+  assert.equal(zeroAdSeat("d".repeat(32)),"pb-d4024fc5b211b787");
+});
+test("other games keep their own program and settings",()=>{
+  const launch={binary:"game",env:{A:"1"}};
+  assert.equal(duelLaunch(spec("openarena"),launch,"/games"),launch);
+  assert.equal(duelLaunch(undefined,launch,"/games"),launch);
+});
+test("0 A.D. saves the winner its own match names",()=>{
+  const room=follow(spec("0ad"));
+  room.read(["Turn 12 (200)...","PB-DUEL {\"event\":\"start\"}",raceEnd({winner:0})]);
+  assert.equal(room.saved.length,1);
+  assert.equal(room.saved[0].winner,0);
+});
+
 test("the observer listens where each server prints",()=>{
-  for(const [slug,stream] of [["openarena","stderr"],["xonotic","stdout"],["unvanquished","stderr"],["warzone-2100","stderr"],["luanti","stdout"]]){
+  for(const [slug,stream] of [["openarena","stderr"],["xonotic","stdout"],["unvanquished","stderr"],["warzone-2100","stderr"],["luanti","stdout"],["0ad","stdout"]]){
     const child={stdout:new EventEmitter(),stderr:new EventEmitter()};
     observeDuel(spec(slug),{},child,async()=>"");
     assert.equal(child[stream].listenerCount("data"),1);
