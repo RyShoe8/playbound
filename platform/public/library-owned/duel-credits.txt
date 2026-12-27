@@ -15,4 +15,14 @@ duel-xonotic.webp, duel-xonotic-route.svg, recaps/duel-xonotic.jpg and .mp4
   Xonotic and its content are licensed under the GNU GPL, version 3 or later.
   https://xonotic.org
 
+duel-openhv.webp, duel-openhv-route.svg, recaps/duel-openhv.jpg and .mp4
+  Made from OpenHV 20250725: footage of a match between two bots, and the
+  maps' own preview pictures.
+  Maps: Business As Usual by Graion Dilach and SiegeSpud, Diminishing Returns
+  by SiegeSpud, Supercharged by Cromha.
+  Sprites from Hard Vacuum and Tyrian by Daniel Cook, CC BY 3.0 US. Rules and
+  additional artwork by the OpenHV developers, CC BY-SA 4.0. Changes: cropped,
+  cut together and scaled.
+  https://www.openhv.net
+
 These files are available under the same licenses as the games they come from.

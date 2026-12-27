@@ -8,7 +8,9 @@ export type DuelStory = {
   /** Read after a won campaign, then after a lost one. */
   ending:[string,string];
   honors:[string,string,string,string];
-  /** Example board: winning seat, score line, then kills and deaths by seat. */
+  /** A strategy game has units to lose, not a score. */
+  strategy?:boolean;
+  /** Example board: winning seat, score or time, then kills and deaths by seat if the server reports them. */
   sample:[number,string,[number,number][]][];
 };
 export const duelStories:readonly DuelStory[];

@@ -9,10 +9,20 @@ export const duelSlugs=duelStories.map(duel=>duel.slug);
 export function duelPlan(gameSlug:string){
   const story=duelForGame(gameSlug);
   if(!story)return;
-  const server=(maps as Record<string,{key:string;build:string;maps:string[]}>)[gameSlug];
+  const server=(maps as Record<string,{key:string;build:string;mod?:string;maps:string[]}>)[gameSlug];
   if(server?.key!==story.key||server.maps.length!==story.chapters.length)throw Error("Duel maps and story differ");
-  return {gameSlug,editionSlug:"official",build:server.build,source:gameSlug+"-duel-log-v1",
+  return {gameSlug,editionSlug:"official",build:server.build,source:gameSlug+(server.mod?"-server-replay-v1":"-duel-log-v1"),
     template:{key:story.key,version:1},teams:["North","South"],size:2,maps:server.maps};
+}
+
+/** OpenRA engine games. The server checks each player's OpenRA profile and records the match. */
+export const usesProfiles=(gameSlug:string)=>gameSlug==="openra"||!!replayGame(gameSlug);
+
+/** What the server's recording must say about itself. Red Alert has its own reviewed defaults. */
+export function replayGame(gameSlug:string){
+  const plan=duelPlan(gameSlug);
+  const mod=(maps as Record<string,{mod?:string}>)[gameSlug]?.mod;
+  if(plan&&mod)return {gameSlug,editionSlug:plan.editionSlug,build:plan.build,source:plan.source,mod};
 }
 
 const ticket=z.string().regex(/^[a-f0-9]{32}$/);

@@ -37,6 +37,12 @@ test("a duel uses the official install and presents the seat each server can rea
   assert.deepEqual(seatArgs("xonotic","x; quit"),[]);
   assert.deepEqual(seatArgs("openarena"),[]);
 });
+test("OpenHV joins with the base game and no ticket",()=>{
+  const hv={...endpoint,gameSlug:"openhv",editionSlug:"official",mod:"hv"};
+  assert.deepEqual(campaignJoin(hv,{official:{exe:"OpenHV.exe"}},exe),{gameSlug:"openhv",join:endpoint,edition:"official",options:{}});
+  assert.throws(()=>campaignJoin(hv,{},exe),/Install OpenHV/);
+  assert.throws(()=>campaignJoin({...hv,mod:"ra"},{official:{exe:"OpenHV.exe"}},exe));
+});
 test("Red Alert honors the installed edition without accepting unrelated titles or arguments",()=>{
   const editions={"red-alert":{exe:"OpenRA.exe"},"ra2":{exe:"other.exe"}};
   assert.equal(campaignJoin(ra,editions,exe).edition,"red-alert");

@@ -2,7 +2,7 @@ import {describe,expect,it} from "vitest";
 import {duelStories} from "../../../public/library-owned/duelStories.mjs";
 import {campaignScores} from "../../../public/library-owned/campaignSamples.mjs";
 import {applyFinal,beginChapter,campaignSummary} from "./campaign";
-import {duelPlan,duelSlugs,ticketDuelReader} from "./campaignDuels";
+import {duelPlan,duelSlugs,replayGame,ticketDuelReader,usesProfiles} from "./campaignDuels";
 import {missionReader,scheduleMissions} from "./campaignMissions";
 import {campaignCheck,hostedCampaign} from "./campaignVerification";
 import {campaignHonors} from "./campaignHonors";
@@ -15,7 +15,7 @@ const order=(slug:string,stage:number)=>({attempt:String(stage+1).repeat(32),map
 const report=(slug:string,stage:number,winner:0|1=0)=>({...order(slug,stage),winner,seconds:300,
   players:[0,1].map(i=>i===winner?{score:15,kills:14,deaths:6}:{score:-1,kills:6,deaths:15})});
 
-describe.each(duelSlugs)("%s duels",slug=>{
+describe.each(duelSlugs.filter(slug=>!usesProfiles(slug)))("%s duels",slug=>{
   it("plays three matches from the server's own report",async()=>{
     let campaign=scheduleMissions(slug,"event","one",people,new Date(start));
     const story=duelStories.find(duel=>duel.slug===slug)!;
@@ -46,6 +46,8 @@ describe.each(duelSlugs)("%s duels",slug=>{
       await expect(read({...good,...change})).rejects.toThrow();
     await expect(read(good,start+60000)).rejects.toThrow();
   });
+});
+describe.each(duelSlugs)("%s campaign",slug=>{
   it("passes the campaign check on the exact server build",()=>{
     const {build}=hostedCampaign(slug)!;
     const host={slug,edition:null,version:build,ready:true,verified:true};
@@ -57,4 +59,11 @@ describe.each(duelSlugs)("%s duels",slug=>{
 it("needs two people",()=>{
   expect(()=>scheduleMissions("openarena","event","one",people.slice(0,1),new Date(start))).toThrow();
   expect(duelPlan("openra")).toBeUndefined();
+});
+it("reads only OpenRA engine games from a recording",()=>{
+  expect(duelSlugs.filter(usesProfiles)).toEqual(["openhv"]);
+  expect(usesProfiles("openra")).toBe(true);
+  expect(replayGame("openra")).toBeUndefined();
+  expect(replayGame("xonotic")).toBeUndefined();
+  expect(replayGame("openhv")).toMatchObject({mod:"hv",build:"20250725",source:"openhv-server-replay-v1"});
 });

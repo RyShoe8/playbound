@@ -2,12 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {EventEmitter} from "node:events";
-import {checkDuel,duelArgs,duelObserver,observeDuel,openDuels} from "./campaignDuels.js";
+import {checkDuel,duelArgs,duelGame,duelObserver,observeDuel,openDuels} from "./campaignDuels.js";
 import {checkMission} from "./campaignRooms.js";
 import {recipes} from "./recipes.js";
 
 const duels=JSON.parse(fs.readFileSync(new URL("./campaignDuels.json",import.meta.url),"utf8"));
 const [A,B,X]=["a","b","c"].map(c=>c.repeat(32));
+const logged=Object.keys(duels).filter(duelGame);
 const spec=(gameSlug,map=duels[gameSlug].maps[0])=>({gameSlug,build:duels[gameSlug].build,map,seats:[A,B],attempt:"d".repeat(32)});
 
 function follow(mission,held={}){
@@ -23,7 +24,7 @@ const labels=":labels:player:score!!,,kills,deaths<,,suicides<";
 
 test("only a reviewed game, build, map and pair of tickets can open a duel",()=>{
   assert.deepEqual(openDuels(),Object.keys(duels));
-  for(const slug of Object.keys(duels)){
+  for(const slug of logged){
     const mission=spec(slug);
     checkDuel(mission);
     checkMission(mission);
@@ -33,7 +34,7 @@ test("only a reviewed game, build, map and pair of tickets can open a duel",()=>
 });
 
 test("a duel keeps the room's own port and password and replaces the party preset",()=>{
-  for(const slug of Object.keys(duels)){
+  for(const slug of logged){
     const args=duelArgs(spec(slug),recipes[slug].args(27999,{name:"Room",settings:{},rconPassword:"secret"}));
     assert.ok(args.includes("27999"));
     assert.ok(args.includes("secret"));

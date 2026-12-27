@@ -2,6 +2,7 @@ import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {authenticatedPlayers,checkMission,etFinal,mergeArgs,etScriptHeader} from "./campaignRooms.js";
+import {recipes} from "./recipes.js";
 
 const attempt="e".repeat(32);
 const et={attempt,gameSlug:"wolfenstein-enemy-territory",build:"2.86.2",map:"battery",seats:["a".repeat(32),"b".repeat(32),null,null,null,null]};
@@ -28,6 +29,15 @@ test("duels replace conflicting settings and correlate server auth with the clie
   assert.throws(()=>checkMission({...ra,seats:[1,1]}));
   const log=["[10:23:42] 127.0.0.1:8888 authenticated as Same (UID 42)","Client 5: Accepted connection from 127.0.0.1:8888.","Client 4: Player fingerprint is aced.","Client 5: Player fingerprint is cafe."];
   assert.deepEqual(authenticatedPlayers(log.join("\n")),[{profile:42,clientIndex:5,fingerprint:"cafe"}]);
+});
+test("an OpenHV match uses its own reviewed maps with the same sign-in",()=>{
+  const {build,maps}=JSON.parse(readFileSync(new URL("./campaignDuels.json",import.meta.url),"utf8")).openhv;
+  const hv={...ra,gameSlug:"openhv",build,map:maps[0]};
+  const args=mergeArgs(hv,recipes.openhv.args(1255,{name:"Room",settings:{}},"/game/OpenHV.Server"),"/game","/home");
+  for(const value of ["Game.Mod=hv","Server.ListenPort=1255","Server.Map="+maps[0],"Server.RequireAuthentication=True","Server.ProfileIDWhitelist=1,2"])
+    assert.ok(args.includes(value),value);
+  for(const change of [{map:ra.map},{build:ra.build},{seats:["a".repeat(32),"b".repeat(32)]},{seats:[1,1]}])
+    assert.throws(()=>checkMission({...hv,...change}));
 });
 test("ET waits for a closed scoreboard and reads the objective winner independently from kills",()=>{
   const rows=Array.from({length:6},(_,i)=>[i,i%2+1,i<2?0:1,i%2?0:12,3,4,121].join(" "));

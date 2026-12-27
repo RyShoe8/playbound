@@ -9,7 +9,10 @@ import {verifyXonoticInstallation} from "./xonoticUpdates.js";
 const duels=JSON.parse(fs.readFileSync(new URL("./campaignDuels.json",import.meta.url),"utf8"));
 const root=path.join(process.env.HOME||"/var/lib/playbound-host","campaigns");
 const ticket=/^[a-f0-9]{32}$/;
-export const duelGame=slug=>typeof slug==="string"&&Object.hasOwn(duels,slug);
+const known=slug=>typeof slug==="string"&&Object.hasOwn(duels,slug);
+export const duelGame=slug=>known(slug)&&!duels[slug].mod;
+/** OpenRA engine games. campaignRooms.js reads their server recording instead of a log. */
+export const replayDuel=slug=>known(slug)&&duels[slug].mod?duels[slug]:undefined;
 
 // Each verifier checks the exact reviewed binary. The build is the short
 // version the players and the site see.

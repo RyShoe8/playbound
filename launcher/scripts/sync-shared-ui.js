@@ -22,6 +22,7 @@ const files = [
   "factorio-route.svg", "valorant-route.svg",
   "project-reality-bf2-route.svg", "dune-2000-route.svg", "no-more-room-in-hell-route.svg",
   "duel-openarena.webp", "duel-xonotic.webp", "duel-openarena-route.svg", "duel-xonotic-route.svg",
+  "duel-openhv.webp", "duel-openhv-route.svg",
 ];
 
 module.exports = async function syncSharedUI() {

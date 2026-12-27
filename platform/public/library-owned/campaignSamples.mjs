@@ -293,7 +293,8 @@ export function campaignScores(players, et, totals, gameSlug) {
       rows: players.map(p=>({name:p.name,team:p.team,
         values:[...(totals?[p.wins,p.played]:[p.decision]),...(p.campaignStats??["—","—","—"])].map(v=>String(v??"—"))})) };
   }
-  const shooter = gameSlug === "valorant" || Boolean(duelForGame(gameSlug));
+  const duel = duelForGame(gameSlug);
+  const shooter = gameSlug === "valorant" || Boolean(duel && !duel.strategy);
   const fields = totals
     ? [["wins","Won"],["played","Played"],...(et || shooter ? [["kills","Kills"],["deaths","Deaths"]] : []),...(et ? [["assists","Assists"],["xp","XP"]] : [])]
     : [["decision","Result"],["kills","Kills"],["losses",et||shooter?"Deaths":"Losses"],["assists","Assists"],["score",et?"XP":"Points"]];

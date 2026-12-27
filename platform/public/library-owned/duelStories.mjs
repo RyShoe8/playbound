@@ -1,6 +1,7 @@
 // One-on-one campaigns on PlayBound servers. The cards, orders, map pins and
 // results all read from here, and game-host/campaignDuels.json names the maps.
-// To add a game, add both entries plus a score reader in campaignDuels.js.
+// To add a game, add both entries plus a score reader in campaignDuels.js. An
+// OpenRA engine game names its mod instead, and its server recording is read.
 export const duelStories = [
   {
     key: "duel-openarena",
@@ -86,6 +87,49 @@ export const duelStories = [
     ending: ["The lights came back at 23:51, street by street. The invoice went out at 23:52 with your name on it.", "The lights are on and the other van has gone. Grid control suggests bringing a spare fuse next time."],
     honors: ["First call-out", "Back on the grid", "Signed off", "Full power"],
     sample: [[0, "15–12", [[15, 13], [12, 15]]], [1, "13–15", [[13, 15], [15, 14]]], [0, "15–8", [[15, 8], [8, 15]]]],
+  },
+  {
+    key: "duel-openhv",
+    slug: "openhv",
+    game: "OpenHV",
+    title: "Hostile Takeover",
+    label: "Strategy · 1v1",
+    strategy: true,
+    story: "Two managers were each promised the same regional director’s chair. Settle it over three mining sites. Whoever wins the most gets the office.",
+    summary: "One promotion. Two managers. Three sites with their own artillery.",
+    setup: "Both players need their own OpenRA profile number and must ready up for each match.",
+    credit: "Real gameplay · Bot match · OpenHV art is CC BY and CC BY-SA",
+    sender: "Human resources",
+    role: "OpenHV · 1v1",
+    goal: "Destroy the other manager’s base, or make them resign.",
+    rule: "The last manager with a base wins. There’s no clock and no draw.",
+    contact: "You’re being considered alongside",
+    log: "Personnel file",
+    caption: "The region · Site maps",
+    pins: [[17, 86], [50, 86], [83, 86]],
+    chapters: [
+      {
+        name: "Business As Usual", title: "A friendly chat",
+        story: "Head office sent two offer letters for one director’s chair. Human resources noticed on Thursday, looked at the cost of printing a third letter, and proposed a performance review instead. Both candidates have been given a base, some money and the same patch of sea.\n\nBusiness As Usual is one small platform cut in half. Two bridges join the halves, with a pool of lava between them that nobody has put on the risk register. There isn’t much ore on either side, so a quiet start gets expensive.\n\nClear the other half of the platform. The review form has a box for that.",
+        steps: ["Get a miner onto the nearest ore before you spend anything on soldiers.", "Watch both bridges. A rival who loses one will try the other.", "Attack early if you see an empty bridge. The walk is short."],
+        tip: "Turrets at the end of a bridge cover both directions. Put the first one where the two roads meet.",
+      },
+      {
+        name: "Diminishing Returns", title: "Budget season",
+        story: "The second site is Diminishing Returns, a walled plant with a sea view and a pool in the middle that glows green. The last manager called it a water feature. The last manager has since retired, at some speed.\n\nThere’s more ore here and more places to lose it. Your deposits run along the edge of your own yard, and there’s a repair station on a platform out in the water, which belongs to whoever gets there. The walls funnel everything toward the center, which is where the pool is.\n\nWin the quarter. Human resources would like the figures by Friday, and would prefer that they weren’t on fire.",
+        steps: ["Send miners along your own edge of the map first. Those deposits are the safest.", "Capture the Nano Reconstructor on the water to your south. With power, it repairs your units.", "Go around the green pool. Meet your rival on the open ground above or below it."],
+        tip: "Raid miners before you raid buildings. A manager who can’t pay can’t rebuild.",
+      },
+      {
+        name: "Supercharged", title: "The corner office",
+        story: "The last site is Supercharged, the biggest the company owns and the reason it wants a director. It’s ridge and ore from one end to the other, and the rest is lava. The two offices sit on their own headlands, each with a single road out.\n\nThat road is good news until you need to leave in a hurry. The rich deposits are up on the ridge, close enough to the middle that both managers will call them theirs. Expect a meeting.\n\nTake this one and the chair’s yours. It reclines. Everyone who’s sat in it says so.",
+        steps: ["Hold the road off your headland. It’s the only way your rival can walk in.", "Claim the ore at the foot of the ridge, then push out to the far deposits.", "Build a radar and scout before you commit. It’s a long way to march to an empty base."],
+        tip: "Keep a few units at home. An army that’s crossed the whole ridge can’t get back in time.",
+      },
+    ],
+    ending: ["The chair arrived this morning with your name on the back. Human resources has asked you to stop spinning in it.", "The other manager got the chair. Human resources has found you a lovely stool, and three more sites to look at."],
+    honors: ["First review", "Better figures", "Regional director", "Total acquisition"],
+    sample: [[0, "11:48", []], [1, "16:20", []], [0, "21:05", []]],
   },
 ];
 

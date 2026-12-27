@@ -4,6 +4,7 @@ import path from "node:path";
 import {duelBuilds} from "./campaignDuels.js";
 import {verifyEtlegacyInstallation} from "./etlegacyUpdates.js";
 import {verifyOpenRAInstallation} from "./openraUpdates.js";
+import {verifyOpenHVInstallation} from "./openhvUpdates.js";
 
 const checks = {
   mindustry:verifyMindustryInstallation,
@@ -16,6 +17,7 @@ const checks = {
     return stamp;
   },
   openra: verifyOpenRAInstallation,
+  openhv: verifyOpenHVInstallation,
   "wolfenstein-enemy-territory": verifyEtlegacyInstallation,
   ...duelBuilds,
 };

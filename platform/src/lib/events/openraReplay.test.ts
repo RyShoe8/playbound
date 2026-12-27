@@ -4,6 +4,8 @@ import {join} from "node:path";
 import {it,expect} from "vitest";
 import {duelMaps,scheduleMissions} from "./campaignMissions";
 import {duelReader,openRaBuild,openRaReader} from "./openraReplay";
+import {duelPlan,replayGame} from "./campaignDuels";
+import {campaignHonors} from "./campaignHonors";
 import {applyFinal,beginChapter,campaignSummary,planCampaign} from "./campaign";
 
 const mapId="c".repeat(40);
@@ -93,4 +95,22 @@ it("binds team-zero duels to authenticated profiles across all five maps",async(
     campaign=await applyFinal(beginChapter(campaign,id,reader),reader,id);
   }
   expect(campaignSummary(campaign).teams[0].wins).toBe(5);
+});
+
+it("reads three OpenHV matches and refuses a recording from another mod",async()=>{
+  const players=lobby.players.map((p,i)=>({...p,profile:22+i,name:p.id}));
+  const game=replayGame("openhv")!,start=Date.parse(lobby.startedAt);
+  let campaign=scheduleMissions("openhv","event","host",players.map(({id,name})=>({id,name})),new Date(start));
+  const hv=info.replace("Mod: ra","Mod: hv").replace(openRaBuild.build,game.build).replaceAll(/Team: [12]/g,"Team: 0");
+  for(const [i,uid] of duelPlan("openhv")!.maps.entries()){
+    const raw=hv.replace(mapId,uid).replaceAll("2026-05-02","2026-05-0"+(i+2));
+    const report=(text:string)=>({players,tail:recording(text).subarray(-102421).toString("base64")});
+    const t=start+i*86400000,id="round-"+i;
+    const read=(text:string,as=game)=>duelReader(report(text),id,uid,players,t,t+1700000,as);
+    await expect(read(raw.replace("Mod: hv","Mod: ra")).readFinal(id)).rejects.toThrow();
+    await expect(read(raw.replace(game.build,"20240101")).readFinal(id)).rejects.toThrow();
+    campaign=await applyFinal(beginChapter(campaign,id,read(raw)),read(raw),id);
+  }
+  expect(campaignSummary(campaign).teams[0].wins).toBe(3);
+  expect(campaignHonors(campaign,players[0].id).at(-1)!.unlocked).toBe(true);
 });

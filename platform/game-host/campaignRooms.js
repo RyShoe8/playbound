@@ -1,10 +1,11 @@
 import {checkRoute,prepareRoute,removeRoute,routeResult} from "./campaignRouteRooms.js";
 import {coopGame,coopStage,prepareCoop,coopResult,removeCoop} from "./campaignCoop.js";
-import {duelGame,checkDuel,prepareDuel,duelResult,removeDuel} from "./campaignDuels.js";
+import {duelGame,replayDuel,checkDuel,prepareDuel,duelResult,removeDuel} from "./campaignDuels.js";
 import fs from "node:fs";
 import path from "node:path";
 import {verifyEtlegacyInstallation} from "./etlegacyUpdates.js";
 import {verifyOpenRAInstallation} from "./openraUpdates.js";
+import {verifyOpenHVInstallation} from "./openhvUpdates.js";
 
 const callSigns=JSON.parse(fs.readFileSync(new URL("./campaignSquads.json",import.meta.url),"utf8"));
 if(callSigns.length!==6||new Set(callSigns).size!==6||callSigns.some(s=>!/^[A-Za-z]{1,15}$/.test(s)))throw Error("Invalid bot callsigns");
@@ -16,6 +17,13 @@ export function etScriptHeader(spec){
     'local callsigns = {'+callSigns.map(s=>JSON.stringify(s)).join(",")+'}\n';
 }
 const et="wolfenstein-enemy-territory";
+const hv=replayDuel("openhv");
+// One engine, so one kind of recording and one kind of sign-in.
+const replays={
+  openra:{mod:"ra",verify:verifyOpenRAInstallation,fits:(build,map)=>build==="release-20250330"&&/^[a-f0-9]{40}$/.test(map)},
+  openhv:{mod:hv.mod,verify:verifyOpenHVInstallation,fits:(build,map)=>build===hv.build&&hv.maps.includes(map)},
+};
+const replayGame=slug=>Object.hasOwn(replays,slug)?replays[slug]:undefined;
 const maps=["oasis","battery","goldrush","radar","fueldump"];
 const root=path.join(process.env.HOME||"/var/lib/playbound-host","campaigns");
 const games=process.env.GAME_HOST_GAMES_DIR||"/opt/playbound-host/games";
@@ -30,13 +38,13 @@ export function checkMission(spec) {
   if(gameSlug===et && build==="2.86.2" && maps.includes(map) && seats.length===6 &&
     seats.every((s,i)=>s===null?i>=2:typeof s==="string"&&/^[0-9a-f]{32}$/.test(s)) &&
     new Set(seats.filter(Boolean)).size===seats.filter(Boolean).length)return;
-  if(gameSlug==="openra" && build==="release-20250330" && /^[a-f0-9]{40}$/.test(map) &&
+  if(replayGame(gameSlug)?.fits(build,map) &&
     seats.length===2 && seats[0]!==seats[1] && seats.every(n=>Number.isSafeInteger(n)&&n>0&&n<=2147483647))return;
   throw Error("Unsupported campaign settings");
 }
 export function missionArgs(spec,dir,home){
   checkMission(spec);
-  if(spec.gameSlug==="openra")return [
+  if(replayGame(spec.gameSlug))return [
     "Engine.SupportDir="+home,"Server.Map="+spec.map,"Server.MapPool="+spec.map,
     "Server.RequireAuthentication=True","Server.ProfileIDWhitelist="+spec.seats.join(","),
     "Server.RecordReplays=True","Server.EnableSingleplayer=False",
@@ -51,7 +59,7 @@ export function missionArgs(spec,dir,home){
 }
 export function mergeArgs(spec,args,dir,home){
   const mission=missionArgs(spec,dir,home);
-  if(spec.gameSlug==="openra"){
+  if(replayGame(spec.gameSlug)){
     const replaced=new Set(["Server.LockBots",...mission.map(a=>a.split("=")[0])]);
     return [...args.filter(a=>!replaced.has(a.split("=")[0])),...mission];
   }
@@ -82,7 +90,7 @@ export function prepareMission(spec,args) {
   if(coopGame(spec.gameSlug))return prepareCoop(spec,args,games);
   if(duelGame(spec.gameSlug))return prepareDuel(spec,args,games);
   const dir=path.join(games,spec.gameSlug);
-  const installed=(spec.gameSlug===et?verifyEtlegacyInstallation:verifyOpenRAInstallation)(dir);
+  const installed=(spec.gameSlug===et?verifyEtlegacyInstallation:replayGame(spec.gameSlug).verify)(dir);
   if(installed.buildId!==spec.build)throw Error("Campaign build has changed");
   const home=path.join(root,spec.attempt);
   fs.mkdirSync(home,{recursive:true,mode:0o700});
@@ -166,7 +174,7 @@ export function campaignResult(spec){
     const file=path.join(home,"legacy","pb-final.txt");
     return plainFile(file,4096)?etFinal(fs.readFileSync(file,"utf8"),spec.build):null;
   }
-  const folder=path.join(home,"Replays","ra",spec.build);
+  const folder=path.join(home,"Replays",replayGame(spec.gameSlug).mod,spec.build);
   if(!fs.existsSync(folder))return null;
   const log=path.join(home,"Logs","dedicated-server.log");
   for(const name of fs.readdirSync(folder).sort()){
@@ -196,7 +204,7 @@ export function campaignEndpoint({lookup,start,stop,lock,address}){
     switch(spec.action){
       case "start": {
         const result=await start({mission:spec,partyId,gameSlug:spec.gameSlug,name:"PlayBound campaign",
-          editionSlug:spec.gameSlug==="freedoom"?"zandronum":spec.gameSlug===et?"et-legacy":"official",mod:spec.gameSlug==="openra"?"ra":undefined});
+          editionSlug:spec.gameSlug==="freedoom"?"zandronum":spec.gameSlug===et?"et-legacy":"official",mod:replayGame(spec.gameSlug)?.mod});
         if(!result.room)return [409,{error:"Campaign room unavailable"}];
         const {host,port}=address(result.room);
         return [201,{host,port}];
