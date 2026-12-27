@@ -34,7 +34,7 @@ describe.each(duelSlugs.filter(slug=>!usesProfiles(slug)))("%s duels",slug=>{
     expect(campaignHonors(campaign,"one").map(b=>b.unlocked)).toEqual([true,true,true,false]);
     expect(campaignHonors(campaign,"two").map(b=>b.unlocked)).toEqual([true,true,false,false]);
     const summary=campaignSummary(campaign);
-    expect(campaignScores(summary.chapters[0].stats,false,false,slug).labels).toContain("Deaths");
+    expect(campaignScores(summary.chapters[0].stats,false,false,slug).labels).toContain(story.race?"Time":story.strategy?"Losses":"Deaths");
   });
   it("refuses a report from another match, map, build or player",async()=>{
     const campaign=scheduleMissions(slug,"event","one",people,new Date(start));
@@ -57,10 +57,15 @@ describe.each(duelSlugs)("%s campaign",slug=>{
   });
 });
 it("lets the last side standing win with the lower score only where sides decide",async()=>{
-  expect(duelSlugs.filter(slug=>duelPlan(slug)!.bySide)).toEqual(["unvanquished","warzone-2100"]);
+  expect(duelSlugs.filter(slug=>duelPlan(slug)!.bySide)).toEqual(["unvanquished","warzone-2100","supertuxkart","0ad"]);
   const campaign=scheduleMissions("unvanquished","event","one",people,new Date(start)),mission=order("unvanquished",0);
   const read=ticketDuelReader(campaign,mission,{...report("unvanquished",0),winner:1},start,start+600000);
   await expect(read.readFinal(mission.attempt)).resolves.toMatchObject({winner:"South"});
+});
+it("shows race times and says who never finished",()=>{
+  const row=(name:string,score:number)=>({name,team:name,decision:"win",score});
+  const table=campaignScores([row("Ace",1891),row("Skye",0)],false,false,"supertuxkart");
+  expect(table.rows.map((r:{values:string[]})=>r.values.at(-1))).toEqual(["3:09.1","Didn’t finish"]);
 });
 it("needs two people",()=>{
   expect(()=>scheduleMissions("openarena","event","one",people.slice(0,1),new Date(start))).toThrow();

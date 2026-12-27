@@ -7,7 +7,9 @@ import {createHash,createPrivateKey,createPublicKey} from "node:crypto";
 import {verifyNativePackageInstallation} from "./nativePackageUpdates.js";
 import {verifyXonoticInstallation} from "./xonoticUpdates.js";
 import {verifyUnvanquishedInstallation} from "./unvanquishedUpdates.js";
-import {verifyPairedInstallation} from "./pairedRuntimeUpdates.js";
+import {verifyPairedInstallation,verifyPairedTree} from "./pairedRuntimeUpdates.js";
+import {kartSeat,openRace} from "./campaignRace.js";
+import {isLinuxPortBound} from "./portReadiness.js";
 
 const duels=JSON.parse(fs.readFileSync(new URL("./campaignDuels.json",import.meta.url),"utf8"));
 const root=path.join(process.env.HOME||"/var/lib/playbound-host","campaigns");
@@ -25,7 +27,13 @@ export const duelBuilds={
   unvanquished:verifyUnvanquishedInstallation,
   "warzone-2100":dir=>verifyPairedInstallation(dir,"warzone-2100"),
   luanti(dir){verifyNativePackageInstallation(dir,"luanti");return {buildId:duels.luanti.build};},
+  supertuxkart(dir){verifyNativePackageInstallation(dir,"supertuxkart");return {buildId:duels.supertuxkart.build};},
+  // Ordinary rooms still run Alpha 26. The launcher installs release 28, so a
+  // campaign has its own copy beside it, made by campaign0adPackage.py.
+  "0ad":dir=>verifyPairedTree(zeroAd(path.dirname(dir)),"0ad",{profile:{binaries:["bin/pyrogenesis"],versions:[
+    {buildId:duels["0ad"].build,...duels["0ad"].package}]}}),
 };
+const zeroAd=games=>path.join(games,"0ad-campaign");
 
 /** Unvanquished rooms have no control password of their own. A duel needs one to read its seats. */
 export const duelControl=mission=>mission?.gameSlug==="unvanquished"?"quake3":null;
@@ -43,6 +51,9 @@ export function warzoneSeatKey(code){
 
 /** The sign-in each Luanti seat uses. launcher/services/campaignJoin.js makes the same name from its ticket. */
 export const luantiSeat=code=>({name:"pb-"+createHash("sha256").update("playbound-luanti-seat:"+code).digest("hex").slice(0,16),password:code});
+
+/** The name each 0 A.D. seat plays under. launcher/services/campaignJoin.js makes the same one from its ticket. */
+export const zeroAdSeat=code=>"pb-"+createHash("sha256").update("playbound-0ad-seat:"+code).digest("hex").slice(0,16);
 
 /** Games this agent can run a duel for. An older agent reports none. */
 export const openDuels=()=>Object.keys(duels);
@@ -133,9 +144,69 @@ function writeLuanti(spec){
   write(path.join(mod,"mod.conf"),"name = playbound_race\ndepends = default, farming\n");
   write(path.join(mod,"init.lua"),fs.readFileSync(new URL("./campaign-luanti.lua",import.meta.url),"utf8"));
 }
+/** Both sides lead the same people, so neither starts with an edge. */
+const zeroAdSides={arabian_oases_2p:"pers",gallic_highlands_2p:"gaul",punjab_2p:"maur"};
+function zeroAdArgs(spec,args){
+  if(!args.includes("-autostart-host")||!args.includes("-autostart-nonvisual"))throw Error("Duel recipe changed");
+  const civ=zeroAdSides[spec.map];
+  return ["-mod=public","-mod=playbound","-autostart=skirmishes/"+spec.map,"-autostart-host","-autostart-port=20595","-autostart-nonvisual",
+    "-autostart-civ=1:"+civ,"-autostart-civ=2:"+civ,"-autostart-seed=-1","-autostart-victory=conquest_civic_centers","-quickstart","-nosound"];
+}
+function writeZeroAd(spec){
+  const mod=path.join(folder(spec),"data","0ad","mods","playbound");
+  for(const dir of ["autostart",path.join("maps","scripts")])fs.mkdirSync(path.join(mod,dir),{recursive:true,mode:0o700});
+  const write=(file,text)=>fs.writeFileSync(path.join(mod,file),text,{mode:0o600});
+  // Players' games need no copy of a mod that says it changes nothing for them.
+  write("mod.json",JSON.stringify({name:"playbound",version:"1.0.0",label:"PlayBound",description:"Seats two players and reports the winner.",
+    dependencies:[],ignoreInCompatibilityChecks:true}));
+  write(path.join("maps","pb-duel.json"),JSON.stringify({seats:spec.seats.map(zeroAdSeat)}));
+  for(const [from,to] of [["campaign-0ad-host.js",["autostart","autostart_host.js"]],["campaign-0ad-result.js",["maps","scripts","NonVisualTrigger.js"]]])
+    write(path.join(...to),fs.readFileSync(new URL("./"+from,import.meta.url),"utf8"));
+}
+
+// The race server listens where only the relay looks for it. The tickets are
+// private, so the number can't be worked out from outside.
+const racePort=spec=>31000+createHash("sha256").update("playbound-race-port:"+spec.attempt+spec.seats).digest().readUInt16BE(0)%1700;
+function kartArgs(spec,args){
+  const name=args.find(a=>a.startsWith("--lan-server="));
+  if(!name||args.filter(a=>/^--port=\d+$/.test(a)).length!==1||!args.includes("--no-graphics"))throw Error("Duel recipe changed");
+  return ["--server-config="+path.join(folder(spec),"race.xml"),name,"--port="+racePort(spec),"--no-graphics"];
+}
+/** One race over the track's usual laps. The clock ends it soon after the first racer is home. */
+function writeKart(spec){
+  const dir=folder(spec),data=["/usr/share/games/supertuxkart/data"].find(d=>fs.existsSync(path.join(d,"tracks",spec.map,"track.xml")));
+  if(!data)throw Error("SuperTuxKart tracks are missing");
+  const own=path.join(dir,"share","data");
+  // With one track on the server there is nothing to vote for. The single-player
+  // challenges name the other tracks, so they stay out too.
+  const skip=["tracks","challenges","grandprix"];
+  for(const name of skip)fs.mkdirSync(path.join(own,name),{recursive:true,mode:0o700});
+  const link=(from,to)=>{if(!fs.existsSync(to))fs.symlinkSync(from,to);};
+  for(const name of fs.readdirSync(data))if(!skip.includes(name))link(path.join(data,name),path.join(own,name));
+  link(path.join(data,"tracks",spec.map),path.join(own,"tracks",spec.map));
+  const settings={"server-mode":3,"server-difficulty":1,"gp-track-count":1,"wan-server":false,"enable-console":false,"server-max-players":2,
+    "max-players-in-game":2,"private-server-password":"","track-voting":false,"voting-timeout":20,"owner-less":true,"start-game-counter":10,
+    "min-start-game-players":2,"official-karts-threshold":0,"official-tracks-threshold":0,"auto-end":true,"strict-players":false,"ranked":false,"server-configurable":false,
+    "live-spectate":false,"auto-game-time-ratio":1,"ipv6-connection":false,"firewalled-server":false,"sql-management":false};
+  fs.writeFileSync(path.join(dir,"race.xml"),'<?xml version="1.0"?>\n<server-config version="6">\n'+
+    Object.entries(settings).map(([k,v])=>"  <"+k+' value="'+v+'"/>\n').join("")+"</server-config>\n",{mode:0o600});
+}
+/** Where a match's own files and settings live, for games that take them from the environment. */
+export function duelLaunch(spec,launch,games){
+  if(!duelGame(spec?.gameSlug))return launch;
+  const dir=folder(spec);
+  if(spec.gameSlug==="supertuxkart")
+    return {...launch,env:{...launch.env,SUPERTUXKART_SAVEDIR:dir,SUPERTUXKART_DATADIR:path.join(dir,"share"),XDG_DATA_HOME:dir,XDG_CACHE_HOME:dir}};
+  if(spec.gameSlug==="0ad")
+    return {...launch,binary:path.join(zeroAd(games),"bin","pyrogenesis"),
+      env:{...launch.env,HOME:dir,XDG_DATA_HOME:path.join(dir,"data"),XDG_CONFIG_HOME:path.join(dir,"config"),XDG_CACHE_HOME:path.join(dir,"cache")}};
+  return launch;
+}
 /** Keep the transport, paths and control password. Replace the party preset. */
 export function duelArgs(spec,args){
   checkDuel(spec);
+  if(spec.gameSlug==="supertuxkart")return kartArgs(spec,args);
+  if(spec.gameSlug==="0ad")return zeroAdArgs(spec,args);
   if(spec.gameSlug==="warzone-2100")return warzoneArgs(spec,args);
   if(spec.gameSlug==="luanti")return luantiArgs(spec,args);
   const mission=settings[spec.gameSlug](spec.map);
@@ -362,8 +433,8 @@ export function duelObserver(spec,{look,kick,order,save}){
     match.deaths=players.map(p=>whole(p.droidsLost));
     finish(new Map(players.map((p,seat)=>[seat,whole(p.score)])),end.gameTime/1000,winner);
   }
-  // Our own server mod prints these. Players can't write to this output.
-  function luanti(line){
+  // Our own server mods print these. Players can't write to this output.
+  function ownMod(line){
     const text=/^PB-DUEL (\{.*\})$/.exec(line)?.[1];
     if(!text)return;
     let event;
@@ -385,7 +456,7 @@ export function duelObserver(spec,{look,kick,order,save}){
       if(done)return;
       // OpenArena can prefix its game log with the match clock.
       const line=arena?raw.replace(/^\s*\d+:\d\d /,""):raw;
-      (spec.gameSlug==="luanti"?luanti:arena?openarena:daemon?unvanquished:warzone?warzone2100:xonotic)(line);
+      (["luanti","0ad"].includes(spec.gameSlug)?ownMod:arena?openarena:daemon?unvanquished:warzone?warzone2100:xonotic)(line);
     }
   };
 }
@@ -410,15 +481,31 @@ export function prepareDuel(spec,args,games){
   verify(dir,spec);
   if(spec.gameSlug==="warzone-2100")writeWarzone(spec);
   if(spec.gameSlug==="luanti")writeLuanti(spec);
+  if(spec.gameSlug==="supertuxkart")writeKart(spec);
+  if(spec.gameSlug==="0ad")writeZeroAd(spec);
   return duelArgs(spec,args);
 }
 /** Listens to the room's own output. A restarted server is followed too. */
 export function observeDuel(spec,room,child,rcon){
   if(!spec||!duelGame(spec.gameSlug))return;
-  // Xonotic and our Luanti mod print on stdout. The others print everything on stderr.
-  const stream=["xonotic","luanti"].includes(spec.gameSlug)?child.stdout:child.stderr;
-  if(!stream)return;
   const dir=folder(spec);
+  function save(result){
+    try{
+      verify(dir,spec);
+      fs.writeFileSync(path.join(dir,"pb-final.json"),JSON.stringify(result),{mode:0o600,flag:"wx"});
+    }catch{console.warn("Duel room closed before the result was saved");}
+  }
+  if(spec.gameSlug==="supertuxkart"){
+    const inner=racePort(spec);
+    const close=openRace({port:room.port,inner,names:spec.seats.map(kartSeat),track:spec.map,ready:()=>isLinuxPortBound(inner,"udp"),
+      save:(winner,seconds)=>save({attempt:spec.attempt,map:spec.map,seats:spec.seats,winner,seconds:Math.ceil(seconds[winner]),
+        players:[0,1].map(seat=>({score:Math.round((seconds[seat]??0)*10),kills:0,deaths:0}))})});
+    child.once("exit",close);
+    return;
+  }
+  // These print on stdout. The others print everything on stderr.
+  const stream=["xonotic","luanti","0ad"].includes(spec.gameSlug)?child.stdout:child.stderr;
+  if(!stream)return;
   const send=text=>rcon(room,text).catch(()=>"");
   // Daemon drops commands that arrive together and only answers a few of them.
   let queue=Promise.resolve();
@@ -441,12 +528,7 @@ export function observeDuel(spec,room,child,rcon){
     kick:slot=>void command(spec.gameSlug==="unvanquished"?"eject "+slot+" This room is reserved":"clientkick "+slot),
     // Warzone takes its orders on the process input. The others take them over rcon.
     order:text=>void(spec.gameSlug==="warzone-2100"?child.stdin?.write(text+"\n"):command(text)),
-    save(result){
-      try{
-        verify(dir,spec);
-        fs.writeFileSync(path.join(dir,"pb-final.json"),JSON.stringify(result),{mode:0o600,flag:"wx"});
-      }catch{console.warn("Duel room closed before the result was saved");}
-    },
+    save,
   }));
 }
 export function duelResult(spec,plainFile){

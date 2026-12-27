@@ -10,6 +10,8 @@ export type DuelStory = {
   honors:[string,string,string,string];
   /** A strategy game has units to lose, not a score. */
   strategy?:boolean;
+  /** A race is decided by time alone. The score is each player's time in tenths of a second. */
+  race?:boolean;
   /** Example board: winning seat, score or time, then kills and deaths by seat if the server reports them. */
   sample:[number,string,[number,number][]][];
 };

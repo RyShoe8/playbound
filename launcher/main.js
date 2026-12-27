@@ -10128,6 +10128,14 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   if (fixEnv) {
     launchEnv = { ...(launchEnv || process.env), ...fixEnv };
   }
+  if (slug === "supertuxkart" && opts?.missionSeat) {
+    launchEnv = { ...(launchEnv || process.env), ...require("./services/kartSeat").seatEnv({
+      ticket: opts.missionSeat,
+      folder: path.join(app.getPath("userData"), "campaigns", "supertuxkart"),
+      home: app.getPath("home"),
+      appData: app.getPath("appData"),
+    }) };
+  }
   if (graphicsEnv.WINEDLLOVERRIDES) {
     // Keep unrelated catalog overrides; the selected wrapper wins for its DLLs.
     launchEnv = { ...(launchEnv || process.env), WINEDLLOVERRIDES:
