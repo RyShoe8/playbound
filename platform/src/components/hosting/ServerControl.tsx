@@ -978,7 +978,7 @@ function WorldDataSection({
   canRestore: boolean;
   run: (w: () => Promise<unknown>, done?: string) => Promise<void>;
 }) {
-  const [data, setData] = useState<{ supported: boolean; backups: WorldBackupRow[]; retention: number } | null>(null);
+  const [data, setData] = useState<{ supported: boolean; requiresStop: boolean; backups: WorldBackupRow[]; retention: number } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const load = useCallback(async () => {
     try {
@@ -999,13 +999,14 @@ function WorldDataSection({
     <section className="space-y-3 border-t border-border pt-4">
       <h3 className="font-semibold">World data</h3>
       <p className="text-xs text-muted-foreground">
-        A world backup saves this server&apos;s saved games and player data on the host. Up to {data.retention} are kept; the oldest goes first.
-        Restoring replaces the current world, so the server must be stopped. The current world is backed up first.
+        The host keeps up to {data.retention} backups of this world and its player data. Restoring saves a copy of the current world before replacing it.{" "}
+        {data.requiresStop ? "Stop the server before creating or restoring a backup." : "Stop the server before restoring a backup."}
       </p>
       {canCreate ? (
         <button
           type="button"
-          className="rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
+          disabled={data.requiresStop && !stopped}
+          className="rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => void run(async () => { await api(`${base}/world-backups`, { method: "POST", body: JSON.stringify({ action: "create" }) }); await load(); }, "World data backed up.")}
         >
           Back up world data

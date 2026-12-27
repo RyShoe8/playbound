@@ -1,3 +1,4 @@
+import { runRatingHtml } from "../runRating.js";
 import { uiIcon } from "../uiIcons.js";
 import { enabled } from "../preview.js";
 import {partyAllowed,watchPartyAccess,bindExclusiveAccess} from "../passAccess.mjs";
@@ -6,12 +7,14 @@ import { bindPackSwitch } from "../packSwitch.js";
 import {uniqueServers,serverInfo} from "./serverTools.js";
 import { mountGameActivity } from "../gameActivity.js";
 import { brandedConfirm, showBrandedPrompt } from "../installPrompt.js";
+import { bindBrowserPlay } from "../browserGame.js";
 import { mountModRollback } from "../modRollback.js";
 import { mountGraphicsEnhancement, mountHardwareDefaults, mountLaunchOptions } from "../graphicsEnhancement.js";
 import { bindGamePartyButton } from "../gamePartyAction.js";
-import { bindAddToLibraryButton, libraryButtonHtml } from "../libraryButton.js";
+import { bindAddToLibraryButton, bindLibraryButton, libraryButtonHtml } from "../libraryButton.js";
 import { inLibrary, refreshLibraryMembership } from "../libraryMembership.js";
 import { createFreeOfferCard, createGameCard, createModCard } from "../cards.js";
+import { mountCircle, shelf, wireParty } from "../gameCircle.js";
 import { mountGamePage } from "../gamePage.js";
 import { mountHeroMedia } from "../heroMedia.js";
 import { discardTrailers } from "../hlsVideo.js";
@@ -62,8 +65,10 @@ const detailServersSort = { sort: "players", sortDir: "desc" };
  * PC, then offers the game folder picker (or an account-only add).
  * `rerender` repaints the page once the game was found on this PC.
  */
-function bindAccountLibraryButton(button, { slug, editionSlug = null, name, rerender }) {
-  bindAddToLibraryButton(button, {
+function bindAccountLibraryButton(button, { slug, editionSlug = null, name, rerender, webOnly = false }) {
+  // Browser games can be saved to the account without looking for a local executable.
+  const bind = webOnly ? bindLibraryButton : bindAddToLibraryButton;
+  bind(button, {
     slug,
     editionSlug,
     name,
@@ -313,12 +318,42 @@ function hardwareMeterHtml(row) {
   const pct = value => Math.min(100,Math.max(0,Number(value)||0));
   return `<div class="pc-meter" data-state="${escapeHtml(row.state)}">
     <div><span>${escapeHtml(row.label)} <strong>${escapeHtml(row.have)}</strong></span><b>${escapeHtml(row.status)}</b></div>
-    <div aria-hidden="true" class="pc-track"><i style="width:${pct(row.percent)}%"></i>${row.mark != null && row.mark < 100 ? `<i style="left:${pct(row.mark)}%"></i>` : ""}</div>
+    <div aria-hidden="true" class="pc-track"><i style="width:${pct(row.percent)}%"></i>${[...new Set([row.mark,row.targetMark])].filter(v=>v!=null && v<100).map(v=>`<i style="left:${pct(v)}%"></i>`).join("")}</div>
     <div>${row.min ? `<small>Minimum ${escapeHtml(row.min)}</small>` : ""}${row.rec ? `<small>Recommended ${escapeHtml(row.rec)}</small>` : ""}</div>
     ${row.action ? `<p>${escapeHtml(row.action)}</p>` : ""}
   </div>`;
 }
 
+function addThreadActions(area,feed) {
+  const link = (host,label,url) => {
+    if (!host || !url) return;
+    const b=document.createElement("button");
+    b.type="button";
+    b.className="btn-secondary btn-sm";
+    b.textContent=label;
+    b.onclick=()=>window.playbound.openExternal(url,{skipUtm:true});
+    host.append(b);
+  };
+  link(area.querySelector(".tab-panel-header"),"Start a discussion",feed?.boardUrl);
+  area.querySelectorAll(".community-body").forEach((body,i)=>link(body,"Read replies & comment",feed?.topics?.[i]?.url));
+}
+
+function mountDetailSaves(id, game, edition) {
+  const parent=document.getElementById(id)?.parentElement;
+  if(!parent)return;
+  const block=document.createElement("div"),button=document.createElement("button");
+  block.className="pb-detail-saves";
+  button.className="btn-secondary";
+  const editionName=game.installedEditions?.find(e=>e.editionSlug===edition)?.editionName;
+  button.textContent="Saves & cloud storage"+(edition!=="official"&&editionName?" · "+editionName:"");
+  button.onclick=async()=>{
+    button.disabled=true;
+    try{const library=await import("./library.js");await library.toggleSavesPanel(block,game,edition)}
+    catch(err){setStatus(err.message,true)}
+    finally{button.disabled=false}
+  };
+  block.appendChild(button); parent.after(block);
+}
 async function fillGameHardwareCompat(slug, targetId = "detail-hw-compat-body", editionSlug) {
   const body = document.getElementById(targetId);
   if (!body) return;
@@ -360,10 +395,10 @@ async function fillGameHardwareCompat(slug, targetId = "detail-hw-compat-body", 
     const symbol = ["limited", "unsupported"].includes(r.verdict) ? "!" : r.verdict === "unknown" ? "?" : uiIcon("check");
     body.innerHTML = `
       <div class="hardware-compat-card verdict-${escapeHtml(r.verdict || "unknown")}">
-        <div class="hardware-compat-heading">
+        ${display?.rating ? runRatingHtml(display.rating, display.label, escapeHtml) : `<div class="hardware-compat-heading">
           <span class="hardware-verdict-mark" aria-hidden="true">${symbol}</span>
           <div><span class="hardware-compat-kicker">PlayBound PC check</span><strong>${escapeHtml(display?.label || HW_VERDICT_LABEL[r.verdict] || "Unknown")}</strong></div>
-        </div>
+        </div>`}
         ${device.length ? `<p class="hardware-compat-summary">${escapeHtml(device.join(" · "))}</p>` : ""}
         ${notes.map(note=>`<p>${escapeHtml(note)}</p>`).join("")}
         ${(display?.bars || []).map(hardwareMeterHtml).join("")}
@@ -540,23 +575,20 @@ function buildOverviewSidebarHtml(detail, slug, activity, fitHtml, commerceHtml 
       <div class="detail-sidebar-card">
         <div class="detail-sidebar-title">
           ${uiIcon("link", "", 18)}
-          <span>Links & Community</span>
+          <span>Project links</span>
         </div>
         <div class="detail-sidebar-links">
           ${detail.website ? `
           <button class="detail-sidebar-link-btn" type="button" id="sidebar-link-website">
             <span>${uiIcon("globe")} Official Website</span>
-            <span>↗</span>
           </button>` : ""}
           ${detail.discord || detail.discordInvite ? `
           <button class="detail-sidebar-link-btn" type="button" id="sidebar-link-discord">
             <span>${uiIcon("discord")} Discord Community</span>
-            <span>↗</span>
           </button>` : ""}
           ${detail.githubRepo ? `
           <button class="detail-sidebar-link-btn" type="button" id="sidebar-link-github">
             <span>${uiIcon("developer")} GitHub Repository</span>
-            <span>↗</span>
           </button>` : ""}
         </div>
       </div>` : ""}
@@ -733,7 +765,7 @@ function openStoreUrl(url) {
 }
 
 function needsPcDisc(slug) {
-  return slug==="crimson-skies" || slug==="mechwarrior-3" || slug==="mechwarrior-2-mercenaries";
+  return slug==="crimson-skies" || slug==="mechwarrior-3" || slug==="mechwarrior-2-mercenaries" || slug==="freelancer";
 }
 function gameRequiresPurchase(detail) {
   return needsPcDisc(detail?.slug) || Boolean(detail?.commerce?.requiresPurchase);
@@ -861,6 +893,216 @@ function bindGameCommerce(detail) {
  */
 let detailRenderToken = 0;
 
+function moveShelf(container,tab,node,title) {
+  if(!node || !node.children.length)return;
+  const original=node.parentElement;
+  const overview=container.querySelector('[data-panel="overview"]');
+  const wrapper=shelf(overview,title,node);
+  const swap=()=>{
+    const dedicated=container.querySelector('.detail-tab.active')?.dataset.tab===tab;
+    wrapper.hidden=dedicated;
+    const target=dedicated?original:wrapper;
+    if(node.parentNode!==target)target.append(node);
+  };
+  swap();
+  container.querySelector(".detail-tabs")?.addEventListener("click",()=>queueMicrotask(swap));
+}
+function populateMods(modsSec,detail,slug,refresh){
+
+  const mods = (Array.isArray(detail.mods) ? detail.mods : []).filter((m) =>
+    state.compatibilityFilter === "compatible" ? isModDesktopCompatible(m) : true
+  );
+  if (mods.length) {
+    modsSec.innerHTML = `
+      <div class="tab-panel-header">
+        <h2>Available Mods &amp; Addons</h2>
+        <span class="tab-panel-meta">${mods.length} ${mods.length === 1 ? "mod" : "mods"}</span>
+      </div>
+      <div class="mod-cards-grid pb-slide"></div>
+    `;
+    const modsList = modsSec.querySelector(".mod-cards-grid");
+    for (const mod of mods) {
+      const card = document.createElement("div");
+      card.className = "mod-full-card";
+      const external = mod.downloadKind === "external";
+      const modCover = mod.coverImage || detail.coverImage || "";
+      const modBanner = modCover
+        ? `<img src="${escapeHtml(modCover)}" alt="" loading="lazy" />`
+        : `<span style="font-size:32px;font-weight:900;color:rgba(255,255,255,0.8)">${escapeHtml((mod.title || "?").charAt(0))}</span>`;
+
+      const meta = [
+        mod.approxSize || (mod.sizeMB ? `~${mod.sizeMB} MB` : null),
+        mod.version ? `v${mod.version}` : null,
+      ].filter(Boolean).join(" · ");
+
+      card.innerHTML = `
+        <div class="mod-card-banner">${modBanner}</div>
+        <div class="mod-card-body">
+          <div class="mod-card-title">${escapeHtml(mod.title)}</div>
+          <div class="mod-card-tagline">${escapeHtml(mod.tagline || mod.description || "")}</div>
+          <div class="card-tags">
+            ${mod.category ? `<span class="chip">${escapeHtml(mod.category)}</span>` : ""}
+            ${mod.tags?.slice(0, 2).map((t) => `<span class="chip">${escapeHtml(t)}</span>`).join("") || ""}
+            ${meta ? `<span class="chip chip-accent">${escapeHtml(meta)}</span>` : ""}
+          </div>
+        </div>
+        <div class="mod-card-actions">
+          ${
+            mod.installUnavailableReason && !mod.installed
+              ? `<span class="view-sub">Download unavailable</span>`
+              : mod.installed && !external
+              ? `
+                <div style="display:flex;gap:6px;width:100%;align-items:center;justify-content:space-between">
+                  <div style="display:flex;gap:6px">
+                    ${mod.loadsWithBaseGame ? '<button class="btn-sm pack-toggle"></button>' : '<button class="btn-primary btn-sm btn-mod-play" type="button">Play</button>'}
+                    ${mod.installedPath ? `<button class="btn-secondary btn-sm btn-mod-folder" type="button">Folder</button>` : ""}
+                  </div>
+                  <div style="display:flex;gap:6px">
+                    <button class="btn-secondary btn-sm btn-mod-details" type="button">Details</button>
+                    <button class="btn-danger btn-sm btn-mod-uninstall" type="button">Remove</button>
+                  </div>
+                </div>
+              `
+              : mod.installed && mod.installedPath
+              ? `
+                <div style="display:flex;gap:6px;width:100%;align-items:center;justify-content:space-between">
+                  <div style="display:flex;gap:6px">
+                    <button class="btn-secondary btn-sm btn-mod-folder" type="button">Folder</button>
+                    <button class="btn-danger btn-sm btn-mod-uninstall" type="button">Remove</button>
+                  </div>
+                  <button class="btn-secondary btn-sm btn-mod-details" type="button">Details</button>
+                </div>
+              `
+              : `
+                <div style="display:flex;gap:6px;width:100%;align-items:center;justify-content:space-between">
+                  <button class="btn-primary btn-sm btn-mod-install" type="button">${external ? "Download" : "Install"}</button>
+                  <button class="btn-secondary btn-sm btn-mod-details" type="button">Details</button>
+                </div>
+              `
+          }
+        </div>
+      `;
+
+      card.querySelector(".mod-card-title")?.addEventListener("click", () => api.openModDetail(mod.slug, "gameDetail"));
+      card.querySelector(".btn-mod-details")?.addEventListener("click", () => api.openModDetail(mod.slug, "gameDetail"));
+      bindPackSwitch(card.querySelector(".pack-toggle"), mod);
+      card.querySelector(".btn-mod-play")?.addEventListener("click", async () => {
+        try {
+          setStatus(`Launching ${mod.title}…`);
+          const res = await playModWithInputChoice(mod.slug, slug);
+          if (!res) return;
+          maybeShowLaunchGuidance(res, {
+            title: mod.title || mod.slug,
+            slug: mod.slug,
+          });
+          setStatus(`Launched ${mod.title}`);
+        } catch (err) {
+          setStatus(err.message || String(err), true);
+        }
+      });
+      card.querySelector(".btn-mod-folder")?.addEventListener("click", () => {
+        window.playbound.openFolder(mod.installedPath);
+      });
+      card.querySelector(".btn-mod-uninstall")?.addEventListener("click", async () => {
+        if (!(await brandedConfirm({ title: `Uninstall ${mod.title}?`, body: "This removes the mod's files from this PC. The base game stays installed.", confirmLabel: "Uninstall mod", tone: "danger", eyebrow: "Uninstall" }))) return;
+        try {
+          setStatus(`Removing ${mod.title}…`);
+          await window.playbound.uninstallMod(mod.slug);
+          setStatus(`Removed ${mod.title}`);
+          refresh();
+        } catch (err) {
+          setStatus(err.message || String(err), true);
+        }
+      });
+      card.querySelector(".btn-mod-install")?.addEventListener("click", async () => {
+        setStatus(external ? `Opening download page for ${mod.title}…` : `Installing ${mod.title}…`);
+        try {
+          const res = await window.playbound.installMod(mod.slug);
+          if (res?.status === "external") {
+            setStatus("Opened download page in browser.");
+            setProgress(null);
+          } else if (res?.status === "waiting-base") {
+            setStatus(res.external
+              ? "Install the base game from the page that just opened. This mod installs automatically once it's detected."
+              : "Installing base game first — finish the setup wizard…");
+            setProgress(null);
+          } else {
+            setStatus("Mod install complete");
+            setProgress(null);
+            refresh();
+          }
+        } catch (err) {
+          setStatus(err.message || String(err), true);
+          setProgress(null);
+        }
+      });
+
+      void window.playbound.getLiveStats?.({ mod: mod.slug }).then((stats) => {
+        if (!stats || !card.isConnected) return;
+        const titleNode = card.querySelector(".mod-card-title");
+        if (!titleNode) return;
+        const chip = document.createElement("span");
+        chip.className = "playing-now-chip";
+        chip.style.marginLeft = "8px";
+        chip.textContent = `${formatStatNumber(stats.playingNow)} playing now`;
+        titleNode.appendChild(chip);
+      });
+
+      modsList.appendChild(card);
+    }
+  } else {
+    modsSec.innerHTML = `
+      <div class="tab-panel-header"><h2>Available Mods &amp; Addons</h2></div>
+      <div class="tab-empty">
+        <div class="tab-empty-icon">${uiIcon("wrench")}</div>
+        <h3>No mods listed yet</h3>
+        <p>Community mods, maps, and texture packs for ${escapeHtml(detail.title || "this game")} will appear here.</p>
+      </div>
+    `;
+  }
+}
+
+  async function playEdition(gameSlug,editionSlug,edition,gameDetail,destination=null){
+    try {
+      const pickList = (...cands) => {
+        for (const c of cands) {
+          if (Array.isArray(c) && c.length > 0) return c;
+        }
+        return [];
+      };
+      const launched = await maybeOfferPhoneControllerThenPlay(
+        {
+          title: edition.gameTitle || edition.editionName,
+          slug: gameSlug,
+          gameSlug,
+          editionSlug,
+          editionName: edition.editionName,
+          features: pickList(edition.features, gameDetail?.features),
+          tags: pickList(edition.tags, gameDetail?.tags),
+          gameFeatures: pickList(gameDetail?.features),
+          gameTags: pickList(gameDetail?.tags),
+          controllerSupport: edition.controllerSupport || gameDetail?.controllerSupport,
+          hasControllerSupport: edition.hasControllerSupport ?? gameDetail?.hasControllerSupport,
+          editionHasControllerSupport: edition.hasControllerSupport,
+        },
+        async (launchOpts) => {
+          setStatus("Checking Java / launching…");
+          const res = await window.playbound.play(gameSlug, destination, editionSlug, launchOpts);
+          startGameSession(gameSlug, edition.gameTitle || gameSlug, res?.editionSlug || editionSlug);
+          maybeShowLaunchGuidance(res, {
+            title: edition.editionName || edition.gameTitle || gameSlug,
+            slug: gameSlug,
+          });
+          setStatus(`Launched ${edition.editionName || edition.gameTitle || gameSlug}`);
+        },
+        gameSlug
+      );
+      if (!launched) return;
+    } catch (err) {
+      setStatus(err.message || String(err), true);
+    }
+}
+
 async function renderGameDetailView(slug, opts = {}) {
   const renderToken = ++detailRenderToken;
   // Clear the previous game's count first: carrying it over flashes an
@@ -877,7 +1119,7 @@ async function renderGameDetailView(slug, opts = {}) {
     discardTrailers(container);
     container.innerHTML = `<p class="view-sub">Loading game details...</p>`;
   }
-  const [detail, editionsRes] = await Promise.all([
+  const [received, editionsRes] = await Promise.all([
     cacheInvoke(`game:${slug}`, CACHE_TTL.gameDetail, () =>
       window.playbound.getGameDetail(slug)
     ),
@@ -886,6 +1128,7 @@ async function renderGameDetailView(slug, opts = {}) {
     ).catch(() => null),
   ]);
   if (renderToken !== detailRenderToken || state.currentView !== "gameDetail") return;
+  const detail = received && {...received,mods:received.mods?.filter(m=>!m.editionSlug)};
   if (!detail) {
     container.innerHTML = `<p class="view-sub">Game not found.</p>`;
     return;
@@ -999,7 +1242,9 @@ async function renderGameDetailView(slug, opts = {}) {
 
   const genreFirst = (detail.genres || ["game"])[0]?.toLowerCase() || "game";
   const paid = gameRequiresPurchase(detail);
-  const commerceHtml = detail.multiPassExclusive ? "" : buildGameCommerceHtml(detail, {
+  const playUrl = !paid && !detail.multiPassExclusive && !detail.installed && !installChoices.length
+    ? detail.browserPlayUrl : null;
+  const commerceHtml = detail.multiPassExclusive || detail.installed || inLibrary(slug) ? "" : buildGameCommerceHtml(detail, {
     owned: Boolean(detail.installed || detail.pendingInstaller) || inLibrary(slug),
   });
   const reqGridHtml = requirementsHtml(detail.systemRequirements);
@@ -1033,10 +1278,10 @@ async function renderGameDetailView(slug, opts = {}) {
       ${editions.length > 0 ? `<button type="button" class="detail-tab ${state.detailActiveTab === "editions" ? "active" : ""}" data-tab="editions">Editions <span class="pb-tab-count">${editions.length}</span></button>` : ""}
       ${detail.mods && detail.mods.length > 0 ? `<button type="button" class="detail-tab ${state.detailActiveTab === "mods" ? "active" : ""}" data-tab="mods">${modsLabel(detail.slug)} <span class="pb-tab-count">${detail.mods.length}</span></button>` : ""}
       ${hasControlBindings(detail) ? `<button type="button" class="detail-tab ${state.detailActiveTab === "controls" ? "active" : ""}" data-tab="controls">Controls</button>` : ""}
-      <button type="button" class="detail-tab ${state.detailActiveTab === "install" ? "active" : ""}" data-tab="install">Install</button>
+      <button type="button" class="detail-tab ${state.detailActiveTab === "install" ? "active" : ""}" data-tab="install">${playUrl ? "How to play" : "Install"}</button>
       <button type="button" class="detail-tab ${state.detailActiveTab === "reviews" ? "active" : ""}" data-tab="reviews">Reviews</button>
       <button type="button" class="detail-tab ${state.detailActiveTab === "achievements" ? "active" : ""}" data-tab="achievements">Achievements</button>
-      ${(detail.hasServerBrowser ?? detail.multiplayer) ? `<button type="button" class="detail-tab ${state.detailActiveTab === "servers" ? "active" : ""}" data-tab="servers">Servers</button>` : ""}
+      ${(detail.hasServerBrowser ?? detail.multiplayer) ? `<button type="button" class="detail-tab ${state.detailActiveTab === "servers" ? "active" : ""}" data-tab="servers">Play Online</button>` : ""}
       <button type="button" class="detail-tab ${state.detailActiveTab === "guides" ? "active" : ""}" data-tab="guides">Guides</button>
       <button type="button" class="detail-tab ${state.detailActiveTab === "news" ? "active" : ""}" data-tab="news">News</button>
       <button type="button" class="detail-tab ${state.detailActiveTab === "discussion" ? "active" : ""}" data-tab="discussion">Discussion</button>
@@ -1085,7 +1330,7 @@ async function renderGameDetailView(slug, opts = {}) {
             <section class="detail-section detail-about-card" id="detail-tuning" hidden></section>
             <section class="detail-section detail-about-card" id="detail-launch-options" hidden></section>
             <section class="detail-section detail-about-card" id="detail-hw-compat">
-              <div class="detail-section-heading"><div><h2 class="detail-section-title">Will this run on your PC?</h2><p>A quick comparison with the gaming PC saved in your settings.</p></div></div>
+              <div class="detail-section-heading"><div><h2 class="detail-section-title">Will This Game Run</h2><p>A quick comparison with the gaming PC saved in your settings.</p></div></div>
               <div class="hardware-compat-panel" id="detail-hw-compat-body"><span class="hardware-compat-loading" aria-hidden="true"></span>Checking compatibility with your hardware…</div>
             </section>
 
@@ -1103,6 +1348,12 @@ async function renderGameDetailView(slug, opts = {}) {
 
       <!-- ── Install Tab ─────────────────────────────────────── -->
       <div class="detail-tab-panel ${state.detailActiveTab === "install" ? "active" : ""}" data-panel="install">
+        ${playUrl ? `<section class="detail-section">
+          <h2 class="detail-section-title">Play ${escapeHtml(detail.title)} in PlayBound</h2>
+          <p class="view-sub">Play Now opens the game fullscreen. Press Esc, hold your game controls button or move the pointer to the top edge. Choose Close game to return to PlayBound.</p>
+          <button class="btn-secondary" id="play-previous">Open previous web player</button>
+          <p class="view-sub">Use the previous player for saves made there. It uses the original shared web storage on this device.</p>
+        </section>` : `
         <div class="tab-panel-header"><h2>How to install ${escapeHtml(detail.title)}${paid || detail.multiPassExclusive ? "" : " for free"}</h2></div>
         <div class="install-header-card">
           <p class="install-header-prose">
@@ -1152,7 +1403,7 @@ async function renderGameDetailView(slug, opts = {}) {
         <section class="detail-section">
           <h3 class="detail-section-title">Installation Steps</h3>
           ${buildInstallStepsHtml(detail)}
-        </section>
+        </section>`}
 
         ${
           reqGridHtml
@@ -1239,13 +1490,55 @@ async function renderGameDetailView(slug, opts = {}) {
 
   const editionsList = document.getElementById("detail-editions-list");
   mountHeroMedia(container, detail, classifyMediaUrl, isPlayableVideo, src => resizedImageUrl(src, 128));
-  mountGamePage(container);
+  mountGamePage(container, detail);
   document.getElementById("detail-browse-games")?.addEventListener("click", () => api.navigateTo("games"));
   if (editionsList && editions.length > 0) {
-    editionsList.append(...editions.map(ed => editionCard(
-      ed, { game: detail, needsBase: blockedEdition(ed) }, () => api.openEditionDetail(slug, ed.editionSlug)
-    )));
+    for(const ed of editions) {
+      const card=editionCard(ed,{game:detail,needsBase:blockedEdition(ed)},()=>api.openEditionDetail(slug,ed.editionSlug));
+      const row=card.querySelector(".edition-actions");
+      const installed=detail.installedEditions?.some(i=>i.editionSlug===ed.editionSlug&&i.exe&&!i.pending);
+      const button=row.querySelector("button");
+      button.textContent=installed?"Play":"Install";
+      button.onclick=async e=>{
+        e.stopPropagation();
+        button.disabled=true;
+        try{
+          if(installed)await playEdition(slug,ed.editionSlug,ed,detail);
+          else if(detail.multiPassExclusive||blockedEdition(ed))api.openEditionDetail(slug,ed.editionSlug);
+          else await runInstallGated(ed.editionSlug);
+        }finally{button.disabled=false}
+      };
+      const open=document.createElement("button");
+      open.className="edition-link";open.textContent=ed.editionName;
+      card.querySelector("h3").replaceChildren(open);
+      if(installed){
+        if(ed.editionParty&&state.accountState.connected){
+          const party=document.createElement("button");party.className="btn-secondary btn-sm";row.append(party);
+          wireParty(party,slug,ed.editionSlug,ed.editionName,api,setStatus);
+        }
+        const remove=document.createElement("button");remove.className="btn-danger btn-sm";remove.textContent="Uninstall";
+        remove.onclick=async e=>{
+          e.stopPropagation();
+          if(!await brandedConfirm({title:"Uninstall "+ed.editionName+"?",body:"This removes the selected edition from this PC.",confirmLabel:"Uninstall"}))return;
+          remove.disabled=true;
+          try{
+            const result=await window.playbound.uninstall(slug,ed.editionSlug);
+            if(result?.status==="incomplete")setStatus(result.warning||"Uninstall incomplete.",true);
+            if(state.currentDetailSlug===slug&&state.currentView==="gameDetail")await api.renderGameDetailView(slug,{force:true});
+          }catch(err){setStatus(err.message,true)}finally{remove.disabled=false}
+        };
+        row.append(remove);
+      }
+      editionsList.append(card);
+    }
+    moveShelf(container,"editions",editionsList,"Editions");
   }
+  mountCircle(container,{slug,title:detail.title,online:Boolean((detail.partyLaunchable??multiplayer)&&state.accountState.connected&&partyAllowed(detail,state.accountState)),servers:!!(detail.hasServerBrowser??detail.multiplayer),api,report:setStatus,
+    join:async r=>{try{await maybeOfferPhoneControllerThenPlay(detail,async opts=>{
+      const res=await window.playbound.play(slug,{host:r.host,port:r.port,mod:r.mod||undefined},r.editionSlug||null,opts);
+      startGameSession(slug,detail.title,res?.editionSlug||null);
+      maybeShowLaunchGuidance(res,{title:detail.title,slug,address:r.host+":"+r.port});
+    },slug)}catch(err){setStatus(err.message,true)}}});
 
   paintMasterCopyUnlocks(detail);
   bindGameCommerce(detail);
@@ -1571,6 +1864,7 @@ async function renderGameDetailView(slug, opts = {}) {
               ""
             )}</div>`;
       }
+      addThreadActions(discussionSec,discussionsRes);
     }
     if (reviewsSec) {
       const reviews = reviewsRes?.reviews || [];
@@ -1624,6 +1918,11 @@ async function renderGameDetailView(slug, opts = {}) {
   })();
 
   void api.fillGameHardwareCompat(slug);
+  if(detail.installed) {
+    const base=detail.installedEditions?.find(e=>e.editionSlug==="official"&&!e.pending);
+    const selected=base?.editionSlug||detail.installedEditionSlug||"official";
+    mountDetailSaves("detail-hw-compat-body",detail,selected);
+  }
   void mountGraphicsEnhancement(document.getElementById("detail-graphics"), slug);
   void mountHardwareDefaults(document.getElementById("detail-tuning"), slug);
   void mountLaunchOptions(document.getElementById("detail-launch-options"), slug);
@@ -1641,17 +1940,50 @@ async function renderGameDetailView(slug, opts = {}) {
   });
 
   const actions = document.getElementById("detail-actions");
-  const canParty=state.accountState.connected;
-  if (detail.installed) {
+  const canParty=state.accountState.connected && Boolean(detail.partyLaunchable ?? multiplayer);
+  if (playUrl) {
+    actions.innerHTML = `
+      <button type="button" class="btn-success" id="act-play">Play Now</button>
+      ${libraryButtonHtml("act-library")}
+      ${canParty ? '<button class="btn-secondary" id="act-create-party">Create Party</button>' : ""}
+    `;
+    bindAccountLibraryButton(document.getElementById("act-library"), {
+      slug, name: detail.title, webOnly: true,
+    });
+    document.getElementById("play-previous").onclick = () => window.playbound.openExternal(playUrl, {skipUtm:true});
+    bindBrowserPlay(document.getElementById("act-play"), slug);
+  } else if (detail.installed) {
     const outcast = slug === "star-wars-jedi-knight-ii" && window.playbound.platform.getOS() === "windows" &&
       ["official", "base"].includes(detail.installedEditionSlug || "official");
+    if (editions.length) {
+      const selected = detail.installedEditionSlug || "official";
+      const edition = editions.find(ed => ed.editionSlug === selected);
+      const choice = document.createElement("button");
+      choice.type = "button";
+      choice.className = "desk-choice";
+      const count = new Set((detail.installedEditions || []).filter(i => i.exe && !i.pending).map(i => i.editionSlug)).size;
+      choice.innerHTML = `<span><small>${count > 1 ? count + " installed editions" : "Installed"}</small>${escapeHtml(edition?.editionName || (selected === "official" ? "Base game" : selected))}</span><strong>Switch edition</strong>`;
+      const art = edition?.heroImage || edition?.coverImage || detail.coverImage;
+      if (art) {
+        const thumb = document.createElement("img");
+        thumb.src = art;
+        thumb.alt = "";
+        thumb.onerror = () => thumb.remove();
+        choice.prepend(thumb);
+      }
+      choice.onclick = () => container.querySelector('#detail-tabs [data-tab="editions"]')?.click();
+      container.querySelector(".detail-hero-inner .detail-hero-sub").after(choice);
+    }
+    actions.insertAdjacentHTML("beforebegin", `<div class="desk-installed"><strong>Installed</strong><span data-time-for="${escapeHtml(detail.installedEditionSlug || "official")}"></span></div>`);
     actions.innerHTML = `
       <button class="btn-success" id="act-play">${outcast ? "Single Player" : "Play Now"}</button>
       ${outcast ? '<button class="btn-secondary" id="act-jk2-mp">Multiplayer</button>' : ""}
+      ${canParty ? `<button class="btn-secondary" id="act-create-party">Start Party</button>` : ""}
+      <details class="desk-manage"><summary>Manage</summary>
       <button class="btn-secondary" id="act-folder">${window.playbound.platform.getOS() === "macos" ? "Open in Finder" : "Open Folder"}</button>
-      ${canParty ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
       ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">${uiIcon("radio")} Play Remotely</button>` : ""}
       <button class="btn-danger" id="act-uninstall">Uninstall</button>
+      </details>
       ${gamePlayHintHtml(slug)}
     `;
     const launchInstalled = async (multiplayer) => {
@@ -1854,8 +2186,10 @@ async function renderGameDetailView(slug, opts = {}) {
 
   if(detail.multiPassExclusive)bindExclusiveAccess(container,actions,slug,()=>state.accountState,refreshMultiPass);
   watchPartyAccess(document.getElementById("act-create-party"),()=>state.accountState.connected && partyAllowed(detail,state.accountState));
+  const selectedPartyEdition = detail.installed && editions.find(e => e.editionSlug === detail.installedEditionSlug && e.editionParty);
   bindGamePartyButton(document.getElementById("act-create-party"), {
-    gameSlug: slug, title: detail.title, bridge: window.playbound,
+    gameSlug: slug, editionSlug: selectedPartyEdition?.editionSlug,
+    title: selectedPartyEdition?.editionName || detail.title, bridge: window.playbound,
     navigate: (view, params) => api.navigateTo(view, params), report: setStatus,
     refresh: () => api.refreshFriendsData?.(),
   });
@@ -1901,158 +2235,9 @@ async function renderGameDetailView(slug, opts = {}) {
     }
   });
 
-  const modsSec = document.getElementById("detail-mods-sec");
-  const mods = (Array.isArray(detail.mods) ? detail.mods : []).filter((m) =>
-    state.compatibilityFilter === "compatible" ? isModDesktopCompatible(m) : true
-  );
-  if (mods.length) {
-    modsSec.innerHTML = `
-      <div class="tab-panel-header">
-        <h2>Available Mods &amp; Addons</h2>
-        <span class="tab-panel-meta">${mods.length} ${mods.length === 1 ? "mod" : "mods"}</span>
-      </div>
-      <div class="mod-cards-grid"></div>
-    `;
-    const modsList = modsSec.querySelector(".mod-cards-grid");
-    for (const mod of mods) {
-      const card = document.createElement("div");
-      card.className = "mod-full-card";
-      const external = mod.downloadKind === "external";
-      const modCover = mod.coverImage || detail.coverImage || "";
-      const modBanner = modCover
-        ? `<img src="${escapeHtml(modCover)}" alt="" loading="lazy" />`
-        : `<span style="font-size:32px;font-weight:900;color:rgba(255,255,255,0.8)">${escapeHtml((mod.title || "?").charAt(0))}</span>`;
-      
-      const meta = [
-        mod.approxSize || (mod.sizeMB ? `~${mod.sizeMB} MB` : null),
-        mod.version ? `v${mod.version}` : null,
-      ].filter(Boolean).join(" · ");
-
-      card.innerHTML = `
-        <div class="mod-card-banner">${modBanner}</div>
-        <div class="mod-card-body">
-          <div class="mod-card-title">${escapeHtml(mod.title)}</div>
-          <div class="mod-card-tagline">${escapeHtml(mod.tagline || mod.description || "")}</div>
-          <div class="card-tags">
-            ${mod.category ? `<span class="chip">${escapeHtml(mod.category)}</span>` : ""}
-            ${mod.tags?.slice(0, 2).map((t) => `<span class="chip">${escapeHtml(t)}</span>`).join("") || ""}
-            ${meta ? `<span class="chip chip-accent">${escapeHtml(meta)}</span>` : ""}
-          </div>
-        </div>
-        <div class="mod-card-actions">
-          ${
-            mod.installUnavailableReason && !mod.installed
-              ? `<span class="view-sub">Download unavailable</span>`
-              : mod.installed && !external
-              ? `
-                <div style="display:flex;gap:6px;width:100%;align-items:center;justify-content:space-between">
-                  <div style="display:flex;gap:6px">
-                    ${mod.loadsWithBaseGame ? '<button class="btn-sm pack-toggle"></button>' : '<button class="btn-primary btn-sm btn-mod-play" type="button">Play</button>'}
-                    ${mod.installedPath ? `<button class="btn-secondary btn-sm btn-mod-folder" type="button">Folder</button>` : ""}
-                  </div>
-                  <div style="display:flex;gap:6px">
-                    <button class="btn-secondary btn-sm btn-mod-details" type="button">Details</button>
-                    <button class="btn-danger btn-sm btn-mod-uninstall" type="button">Remove</button>
-                  </div>
-                </div>
-              `
-              : mod.installed && mod.installedPath
-              ? `
-                <div style="display:flex;gap:6px;width:100%;align-items:center;justify-content:space-between">
-                  <div style="display:flex;gap:6px">
-                    <button class="btn-secondary btn-sm btn-mod-folder" type="button">Folder</button>
-                    <button class="btn-danger btn-sm btn-mod-uninstall" type="button">Remove</button>
-                  </div>
-                  <button class="btn-secondary btn-sm btn-mod-details" type="button">Details</button>
-                </div>
-              `
-              : `
-                <div style="display:flex;gap:6px;width:100%;align-items:center;justify-content:space-between">
-                  <button class="btn-primary btn-sm btn-mod-install" type="button">${external ? "Download" : "Install"}</button>
-                  <button class="btn-secondary btn-sm btn-mod-details" type="button">Details</button>
-                </div>
-              `
-          }
-        </div>
-      `;
-
-      card.querySelector(".mod-card-title")?.addEventListener("click", () => api.openModDetail(mod.slug, "gameDetail"));
-      card.querySelector(".btn-mod-details")?.addEventListener("click", () => api.openModDetail(mod.slug, "gameDetail"));
-      bindPackSwitch(card.querySelector(".pack-toggle"), mod);
-      card.querySelector(".btn-mod-play")?.addEventListener("click", async () => {
-        try {
-          setStatus(`Launching ${mod.title}…`);
-          const res = await playModWithInputChoice(mod.slug, slug);
-          if (!res) return;
-          maybeShowLaunchGuidance(res, {
-            title: mod.title || mod.slug,
-            slug: mod.slug,
-          });
-          setStatus(`Launched ${mod.title}`);
-        } catch (err) {
-          setStatus(err.message || String(err), true);
-        }
-      });
-      card.querySelector(".btn-mod-folder")?.addEventListener("click", () => {
-        window.playbound.openFolder(mod.installedPath);
-      });
-      card.querySelector(".btn-mod-uninstall")?.addEventListener("click", async () => {
-        if (!(await brandedConfirm({ title: `Uninstall ${mod.title}?`, body: "This removes the mod's files from this PC. The base game stays installed.", confirmLabel: "Uninstall mod", tone: "danger", eyebrow: "Uninstall" }))) return;
-        try {
-          setStatus(`Removing ${mod.title}…`);
-          await window.playbound.uninstallMod(mod.slug);
-          setStatus(`Removed ${mod.title}`);
-          api.renderGameDetailView(slug, { force: true });
-        } catch (err) {
-          setStatus(err.message || String(err), true);
-        }
-      });
-      card.querySelector(".btn-mod-install")?.addEventListener("click", async () => {
-        setStatus(external ? `Opening download page for ${mod.title}…` : `Installing ${mod.title}…`);
-        try {
-          const res = await window.playbound.installMod(mod.slug);
-          if (res?.status === "external") {
-            setStatus("Opened download page in browser.");
-            setProgress(null);
-          } else if (res?.status === "waiting-base") {
-            setStatus(res.external
-              ? "Install the base game from the page that just opened. This mod installs automatically once it's detected."
-              : "Installing base game first — finish the setup wizard…");
-            setProgress(null);
-          } else {
-            setStatus("Mod install complete");
-            setProgress(null);
-            api.renderGameDetailView(slug, { force: true });
-          }
-        } catch (err) {
-          setStatus(err.message || String(err), true);
-          setProgress(null);
-        }
-      });
-
-      void window.playbound.getLiveStats?.({ mod: mod.slug }).then((stats) => {
-        if (!stats || !card.isConnected) return;
-        const titleNode = card.querySelector(".mod-card-title");
-        if (!titleNode) return;
-        const chip = document.createElement("span");
-        chip.className = "playing-now-chip";
-        chip.style.marginLeft = "8px";
-        chip.textContent = `${formatStatNumber(stats.playingNow)} playing now`;
-        titleNode.appendChild(chip);
-      });
-
-      modsList.appendChild(card);
-    }
-  } else {
-    modsSec.innerHTML = `
-      <div class="tab-panel-header"><h2>Available Mods &amp; Addons</h2></div>
-      <div class="tab-empty">
-        <div class="tab-empty-icon">${uiIcon("wrench")}</div>
-        <h3>No mods listed yet</h3>
-        <p>Community mods, maps, and texture packs for ${escapeHtml(detail.title || "this game")} will appear here.</p>
-      </div>
-    `;
-  }
+  const modsSec=document.getElementById("detail-mods-sec");
+  populateMods(modsSec,detail,slug,()=>api.renderGameDetailView(slug,{force:true}));
+  moveShelf(container,"mods",modsSec.querySelector(".mod-cards-grid"),modsLabel(slug));
 
   async function loadDetailServers() {
     const sSec = document.getElementById("detail-servers-sec");
@@ -2237,23 +2422,18 @@ async function renderModDetailView(slug) {
 
   discardTrailers(container);
   container.innerHTML = `
-    <!-- Same hero as the game and edition pages; see renderGameDetailView. -->
+    <div class="game-studio">
+    <header class="game-heading">
+      <div><p class="game-kicker">Mods</p>
+      <h1 class="detail-hero-title">${escapeHtml(detail.title)}</h1></div>
+      <div class="game-heading-tools"><button type="button" class="btn-secondary" id="mod-back-game">Back to game</button></div>
+    </header>
     <section class="detail-hero" style="${
       coverUrl ? `background-image:url('${escapeHtml(coverUrl)}')` : `background:${bgGrad}`
     }">
-      <div class="detail-hero-scrim"></div>
       <div class="detail-hero-inner">
-        <div class="detail-hero-copy">
-          <div class="chip-row"><span class="chip chip-accent">Mod</span>${
-            baseTitle ? `<span class="chip">For ${escapeHtml(baseTitle)}</span>` : ""
-          }</div>
-          <h1 class="detail-hero-title">${escapeHtml(detail.title)}</h1>
-          <p class="detail-hero-sub">${escapeHtml(detail.tagline || "")}${
-            detail.approxSize
-              ? ` <span class="detail-hero-size">${escapeHtml(detail.approxSize)}</span>`
-              : ""
-          }</p>
-        </div>
+        <p class="game-kicker">${escapeHtml(baseTitle)} mod</p>
+        <p class="detail-hero-sub">${escapeHtml(detail.tagline || "")}</p>
         <div class="detail-hero-actions" id="mod-detail-actions"></div>
       </div>
     </section>
@@ -2268,6 +2448,7 @@ async function renderModDetailView(slug) {
 
     <div class="detail-tab-panels">
       <div class="detail-tab-panel ${state.modDetailActiveTab === "overview" ? "active" : ""}" data-panel="overview">
+        <div class="detail-overview-grid"><div class="detail-overview-main">
         ${
           detail.whatItChanges
             ? `<section class="detail-section"><h2 class="detail-section-title">What it changes</h2><p>${escapeHtml(
@@ -2288,6 +2469,14 @@ async function renderModDetailView(slug) {
               )}</p></section>`
             : ""
         }
+          </div>
+          <aside class="detail-overview-sidebar">
+            <section class="detail-section"><h2 class="detail-section-title">Mod details</h2>
+              <p>${escapeHtml([detail.developerName, detail.releaseYear, detail.approxSize].filter(Boolean).join(" · "))}</p>
+              <p>${escapeHtml(baseTitle ? "For "+baseTitle : "See installation requirements")}</p>
+            </section>
+          </aside>
+        </div>
       </div>
       <div class="detail-tab-panel ${state.modDetailActiveTab === "install" ? "active" : ""}" data-panel="install">
         <section class="detail-section">
@@ -2314,10 +2503,16 @@ async function renderModDetailView(slug) {
       </div>
       <div class="detail-tab-panel ${state.modDetailActiveTab === "guides" ? "active" : ""}" data-panel="guides" id="mod-detail-guides-sec"><p class="view-sub">Loading guides…</p></div>
     </div>
+    </div>
   `;
 
   const guidesSec = document.getElementById("mod-detail-guides-sec");
-  mountHeroMedia(container, detail, classifyMediaUrl, isPlayableVideo, src => resizedImageUrl(src, 128));
+  mountHeroMedia(container, {...detail,coverImage:coverUrl}, classifyMediaUrl, isPlayableVideo, src => resizedImageUrl(src, 128));
+  mountGamePage(container, detail, detail.baseGame);
+  const back = document.getElementById("mod-back-game");
+  const parentSlug = detail.baseGameSlug || detail.baseGame?.slug;
+  if (back && parentSlug) back.onclick=()=>api.openGameDetail(parentSlug, "modDetail");
+  else back?.remove();
   void (async () => {
     const guidesRes =
       (await window.playbound.getModGuides?.(slug)) || { guides: [] };
@@ -2461,7 +2656,8 @@ async function renderModDetailView(slug) {
     const recovery = document.createElement("div");
     recovery.id = "mod-rollback-controls";
     recovery.className = "detail-section";
-    actions.closest(".detail-hero").after(recovery);
+    // The actions move to the header on other tabs. Keep recovery with the install summary.
+    container.querySelector(".detail-overview-sidebar .detail-hero-inner").after(recovery);
     mountModRollback(recovery, slug, {
       api: window.playbound,
       confirm: brandedConfirm,
@@ -2550,6 +2746,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
    * at where to buy it, unless the player already has it.
    */
   const missingBase = edition.requiresBaseGame && !edition.baseInstalled;
+  const installer = edition.installConfig?.playbound_installer;
+  const ownMediaOnly = installer?.verifiesOwnership && installer.kind === "direct-installer" && !installer.requiresBaseDir;
   const requiredTitle = escapeHtml(gameDetail?.title || edition.gameTitle || gameSlug);
   const prerequisiteHtml = `<div class="edition-prerequisite">
     <strong>${requiredTitle} is required</strong>
@@ -2610,17 +2808,10 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
 
   const reqGridHtml = requirementsHtml(edition.requirements, gameDetail?.systemRequirements);
 
-  const thatOneThingHtml = gameDetail?.thatOneThing
-    ? `<section class="detail-section">
-        <div class="detail-one-thing-card">
-          <h2 class="game-kicker">That One Thing</h2>
-          <p>${escapeHtml(gameDetail.thatOneThing)}</p>
-        </div>
-      </section>`
-    : "";
-
-  const hasMultiplayer = Boolean(edition.hasServerBrowser ?? gameDetail?.hasServerBrowser ?? gameDetail?.multiplayer);
-  const hasMods = Boolean(gameDetail?.mods && gameDetail.mods.length > 0);
+  const hasMultiplayer=Boolean(edition.editionParty||edition.hasServerBrowser);
+  const editionMods=(gameDetail?.mods||[]).filter(m=>m.editionSlug===editionSlug);
+  const hasMods=editionMods.length>0;
+  if(!hasMods&&state.editionDetailActiveTab==="mods"||!hasMultiplayer&&state.editionDetailActiveTab==="servers")state.editionDetailActiveTab="overview";
 
   discardTrailers(container);
   container.innerHTML = `
@@ -2639,7 +2830,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
       <button type="button" class="detail-tab ${state.editionDetailActiveTab === "install" ? "active" : ""}" data-tab="install">Install</button>
       <button type="button" class="detail-tab ${state.editionDetailActiveTab === "reviews" ? "active" : ""}" data-tab="reviews">Reviews</button>
       <button type="button" class="detail-tab ${state.editionDetailActiveTab === "achievements" ? "active" : ""}" data-tab="achievements">Achievements</button>
-      ${hasMultiplayer ? `<button type="button" class="detail-tab ${state.editionDetailActiveTab === "servers" ? "active" : ""}" data-tab="servers">Servers</button>` : ""}
+      ${hasMultiplayer ? `<button type="button" class="detail-tab ${state.editionDetailActiveTab === "servers" ? "active" : ""}" data-tab="servers">Play Online</button>` : ""}
       <button type="button" class="detail-tab ${state.editionDetailActiveTab === "guides" ? "active" : ""}" data-tab="guides">Guides</button>
       <button type="button" class="detail-tab ${state.editionDetailActiveTab === "news" ? "active" : ""}" data-tab="news">News</button>
       <button type="button" class="detail-tab ${state.editionDetailActiveTab === "discussion" ? "active" : ""}" data-tab="discussion">Discussion</button>
@@ -2661,10 +2852,11 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
           ${sizeText !== "—" ? `<span class="chip">${escapeHtml(sizeText)}</span>` : ""}
           <span id="edition-ratings-chip"></span>
         </div>
+        ${editionInstalled && !missingBase ? `<div class="desk-installed"><strong>Installed</strong><span data-time-for="${escapeHtml(editionSlug)}"></span></div>` : ""}
         <div class="detail-hero-actions">
           ${
             missingBase ? prerequisiteHtml + buyBaseGameBtn : editionInstalled
-              ? `<button class="btn-success" id="edition-play">Play</button>`
+              ? `<button class="btn-success" id="edition-play">Play Now</button>`
               : `<button class="btn-primary" id="edition-install">Install this edition</button>
                  ${libraryButtonHtml("edition-library")}
                  ${buyBaseGameBtn}`
@@ -2680,8 +2872,6 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
       <div class="detail-tab-panel ${state.editionDetailActiveTab === "overview" ? "active" : ""}" data-panel="overview">
         <div class="detail-overview-grid">
           <div class="detail-overview-main">
-            ${thatOneThingHtml}
-
             ${
               featureItems
                 ? `<section class="detail-section detail-about-card detail-features-section">
@@ -2721,7 +2911,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
             <section class="detail-section detail-about-card" id="edition-hw-compat">
               <div class="detail-section-heading">
                 <div>
-                  <h2 class="detail-section-title">Will this run on your PC?</h2>
+                  <h2 class="detail-section-title">Will This Game Run</h2>
                   <p>A quick comparison with the gaming PC saved in your settings.</p>
                 </div>
               </div>
@@ -2920,11 +3110,23 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
     ...edition,
     title: edition.editionName,
     // Same fallback as the website: the edition's own media, the game's otherwise.
-    videos: edition.videos?.length ? edition.videos : gameDetail?.videos,
-    screenshots: edition.screenshots?.length ? edition.screenshots : gameDetail?.screenshots,
+    videos: edition.videos?.length ? edition.videos : ownMediaOnly ? [] : gameDetail?.videos,
+    screenshots: edition.screenshots?.length ? edition.screenshots : ownMediaOnly ? [] : gameDetail?.screenshots,
     coverImage: coverUrl,
   }, classifyMediaUrl, isPlayableVideo, src => resizedImageUrl(src, 128));
-  mountGamePage(container);
+  mountGamePage(container, edition, gameDetail);
+  const partyEnabled=!!(edition.editionParty&&state.accountState.connected&&partyAllowed(gameDetail||edition,state.accountState));
+  if(partyEnabled&&editionInstalled){
+    const button=document.createElement("button");button.className="btn-secondary";
+    button.id="act-create-party";
+    document.getElementById("edition-play")?.after(button);
+    wireParty(button,gameSlug,editionSlug,edition.editionName,api,setStatus);
+  }
+  const modsSec=document.getElementById("edition-mods-sec");
+  populateMods(modsSec,{...gameDetail,mods:editionMods},gameSlug,()=>api.renderEditionDetailView(gameSlug,editionSlug,{force:true}));
+  moveShelf(container,"mods",modsSec.querySelector(".mod-cards-grid"),modsLabel(gameSlug));
+  mountCircle(container,{slug:gameSlug,edition:editionSlug,title:edition.editionName,online:partyEnabled,servers:hasMultiplayer,api,report:setStatus,
+    join:r=>playEdition(gameSlug,editionSlug,edition,gameDetail,{host:r.host,port:r.port,mod:r.mod||undefined})});
   document.getElementById("edition-detail-tabs")?.addEventListener("click", (e) => {
     const btn = e.target.closest(".detail-tab");
     if (!btn) return;
@@ -2940,7 +3142,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   });
 
   // ── Hardware Compatibility ────────────────────────────────────────────────
-  void fillGameHardwareCompat(gameSlug, "edition-hw-compat-body", edition.slug);
+  void fillGameHardwareCompat(gameSlug, "edition-hw-compat-body", editionSlug);
+  if(editionInstalled) mountDetailSaves("edition-hw-compat-body",{...gameDetail,slug:gameSlug,title:edition.editionName},editionSlug);
   const graphicsPanel = document.createElement("section");
   graphicsPanel.className = "detail-section detail-about-card";
   graphicsPanel.hidden = true;
@@ -3014,46 +3217,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
     }
   };
 
-  const triggerPlay = async () => {
-    try {
-      const pickList = (...cands) => {
-        for (const c of cands) {
-          if (Array.isArray(c) && c.length > 0) return c;
-        }
-        return [];
-      };
-      const launched = await maybeOfferPhoneControllerThenPlay(
-        {
-          title: edition.gameTitle || edition.editionName,
-          slug: gameSlug,
-          gameSlug,
-          editionSlug,
-          editionName: edition.editionName,
-          features: pickList(edition.features, gameDetail?.features),
-          tags: pickList(edition.tags, gameDetail?.tags),
-          gameFeatures: pickList(gameDetail?.features),
-          gameTags: pickList(gameDetail?.tags),
-          controllerSupport: edition.controllerSupport || gameDetail?.controllerSupport,
-          hasControllerSupport: edition.hasControllerSupport ?? gameDetail?.hasControllerSupport,
-          editionHasControllerSupport: edition.hasControllerSupport,
-        },
-        async (launchOpts) => {
-          setStatus("Checking Java / launching…");
-          const res = await window.playbound.play(gameSlug, null, editionSlug, launchOpts);
-          startGameSession(gameSlug, edition.gameTitle || gameSlug, res?.editionSlug || editionSlug);
-          maybeShowLaunchGuidance(res, {
-            title: edition.editionName || edition.gameTitle || gameSlug,
-            slug: gameSlug,
-          });
-          setStatus(`Launched ${edition.editionName || edition.gameTitle || gameSlug}`);
-        },
-        gameSlug
-      );
-      if (!launched) return;
-    } catch (err) {
-      setStatus(err.message || String(err), true);
-    }
-  };
+  const triggerPlay = () => playEdition(gameSlug,editionSlug,edition,gameDetail);
 
   const triggerUninstall = async () => {
     try {
@@ -3115,10 +3279,10 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
     const discussionSec = document.getElementById("edition-discussion-sec");
     const reviewsSec = document.getElementById("edition-reviews-sec");
     const [guidesRes, releasesRes, discussionsRes, reviewsRes, ratingsRes] = await Promise.all([
-      window.playbound.getGameGuides?.(gameSlug) || Promise.resolve({ guides: [] }),
-      window.playbound.getGameReleases?.(gameSlug) || Promise.resolve({ releases: [] }),
-      window.playbound.getGameDiscussions?.(gameSlug) || Promise.resolve({ topics: [] }),
-      window.playbound.getGameReviews?.(gameSlug) || Promise.resolve({ reviews: [] }),
+      window.playbound.getGameGuides?.(gameSlug, editionSlug) || Promise.resolve({ guides: [] }),
+      window.playbound.getGameReleases?.(gameSlug, editionSlug) || Promise.resolve({ releases: [] }),
+      window.playbound.getGameDiscussions?.(gameSlug, editionSlug) || Promise.resolve({ topics: [] }),
+      window.playbound.getGameReviews?.(gameSlug, editionSlug) || Promise.resolve({ reviews: [] }),
       window.playbound.getGameRatings?.(gameSlug, editionSlug) || Promise.resolve(null),
     ]);
     const editionRatingsChip = container.querySelector("#edition-ratings-chip");
@@ -3211,8 +3375,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
             )
             .join("")}</div>`;
       }
+      addThreadActions(discussionSec,discussionsRes);
     }
-
     if (reviewsSec) {
       const reviews = reviewsRes?.reviews || [];
       if (!reviews.length) {

@@ -56,7 +56,7 @@ import {
 // An invite, a click or any real work takes priority over a cold-start restart.
 let interactedSinceOpen = false;
 let cancelOpeningRestart;
-for (const event of ["pointerdown","keydown","wheel","touchstart"]) {
+for (const event of ["pointerdown","keydown","wheel","touchstart","pb-controller"]) {
   window.addEventListener(event, () => {
     interactedSinceOpen = true;
     cancelOpeningRestart?.();
@@ -262,7 +262,7 @@ function restoreEntry(entry) {
   }
   // A progressive grid may take several frames to recreate the old row.
   cancelBackRestore = stop;
-  for (const event of ["pointerdown","wheel","touchstart","keydown"])
+  for (const event of ["pointerdown","wheel","touchstart","keydown","pb-controller"])
     window.addEventListener(event,stop,{passive:true,capture:true,signal:ctrl.signal});
   observer.observe(content,{childList:true,subtree:true});
   queue();
@@ -318,6 +318,12 @@ export async function navigateTo(viewName, params = {}) {
   // in case anything moved the container while it loaded.
   if (freshPage && routeKeyFor(state.currentView, state.currentViewParams) === routeKeyFor(viewName, params)) {
     scrollContentToTop();
+    if (document.body.classList.contains("pb-pad") && !document.querySelector("dialog[open]")) {
+      const view=views[viewName];
+      const first=Array.from(view?.querySelectorAll(".catalog-query,button:not(:disabled),a[href],[tabindex='0']") || [])
+        .find(node=>node.getClientRects().length && !node.closest("[hidden],[inert]"));
+      first?.focus({preventScroll:true});
+    }
   }
   if (viewName === "friends" && state.currentView === "friends" && params.partyId) {
     const panel = document.getElementById("friends-party-area");
@@ -676,6 +682,7 @@ function wireMainEvents() {
   wireWebPages();
   window.playbound.onNavigate?.((data) => {
     if (!data?.view) return;
+    window.dispatchEvent(new Event("pb-setup-interrupt"));
     if (data.view === "gameDetail" && data.slug) {
       void openGameDetail(data.slug, data.fromView || "friends");
       return;
@@ -1062,6 +1069,7 @@ function wireMainEvents() {
 
   window.playbound.onContext((data) => {
     if (data) {
+      window.dispatchEvent(new Event("pb-setup-interrupt"));
       if (data.action === "install" && data.slug) {
         state.deepLinkCtx = data;
         if (data.editionSlug) {
@@ -1253,8 +1261,8 @@ async function boot() {
   const accountReady = refreshAccountStatus();
   void accountReady.then(() => onNotificationsAccountChanged());
 
-  // Once, after PlayBound is installed: explain NetBird and controller support.
-  if (!bootState?.localMachinePilot) void maybeShowFirstRunSetup();
+  // Never cover an invite, store handoff or install requested by a deep link.
+  if (bootState && !bootState.localMachinePilot && !bootState.context) void maybeShowFirstRunSetup();
 
   const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 400));
   idle(() => {

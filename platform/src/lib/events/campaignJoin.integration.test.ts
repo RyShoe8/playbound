@@ -21,7 +21,7 @@ vi.mock("@/lib/friendsAuth", () => ({ getFriendsUserId: async () => viewer }));
 vi.mock("@/lib/gameHost/client", async original => ({ ...(await original<object>()), campaignHost: vi.fn() }));
 vi.mock("./campaignAvailability.server", () => ({
   siteRoomsEnabled: () => true, startableGames: async () => ["mindustry"],
-  openCampaigns: async () => ({ startable: ["mindustry"], solo: ["mindustry"], keys: { startable: ["series-mindustry"], solo: ["series-mindustry"] } }), guestSoloGames: async () => ({ games: [], keys: alone ? ["series-mindustry"] : [] }),
+  openCampaigns: async () => ({ startable: ["mindustry"], solo: ["mindustry"] }), guestSoloGames: async () => alone ? ["mindustry"] : [],
 }));
 
 let database: MongoMemoryServer;

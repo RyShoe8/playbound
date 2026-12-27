@@ -18,6 +18,7 @@ export async function publicAvailability(recipientId?: string, now = Date.now(),
     .map(row => [String(row.userId), row.preferences]));
   const result = new Map<string, { availability: Availability; preferences: typeof defaultPlayPreferences }>();
   for (const row of schedules) {
+    if (row.pausedUntil && new Date(row.pausedUntil).getTime() > now) continue;
     const availability: Availability = { timezone: row.timezone || "UTC", publishLooking: true,
       weekly: row.weekly || [], window: row.window && new Date(row.window.endsAt).getTime() > now
         ? { startsAt: new Date(row.window.startsAt).toISOString(), endsAt: new Date(row.window.endsAt).toISOString() } : null };

@@ -112,6 +112,16 @@ function createDeepLinks(protocol) {
         return { action: "link", code: u.searchParams.get("code") || "" };
       }
       const slug = u.pathname.replace(/^\/+|\/+$/g, "").toLowerCase();
+      if (action === "saves") {
+        const editionSlug = u.searchParams.get("edition") ?? "official";
+        const snapshotId = u.searchParams.get("snapshot");
+        if (snapshotId!==null && !/^[a-z0-9_-]{1,120}$/i.test(snapshotId)) return null;
+        if (!isCleanSlug(slug) || !isCleanSlug(editionSlug) || u.hash ||
+          [...u.searchParams.keys()].some(k=>k!=="edition"&&k!=="snapshot") ||
+          u.searchParams.getAll("snapshot").length>1 || u.searchParams.getAll("edition").length>1) return null;
+        // A website can open the chooser, never restore files or pass a local path.
+        return { action, slug, editionSlug, ...(snapshotId ? {snapshotId} : {}) };
+      }
       if (!slug || !SLUG_ACTIONS.includes(action)) return null;
       /*
        * A slug names one game or mod and is used to look up install state and

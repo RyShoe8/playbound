@@ -100,3 +100,12 @@ it("keeps retries idempotent while retaining both phases and separate sessions",
   expect(keys[1]).toEqual(keys[2]);
   expect(new Set(keys).size).toBe(3);
 });
+
+it("stores browser location, referrer and device only once while retaining event dimensions", async () => {
+  const { saveEvent } = await import("./saveEvent");
+  const url = "https://example.org/game", referrer = "https://example.org/";
+  await saveEvent({ event: "page_view", userId: "server-user", properties: { url, referrer, path: "/game", deviceType: "mobile" } });
+  expect(create).toHaveBeenLastCalledWith(expect.objectContaining({
+    url, referrer, userId: "server-user", device: "mobile", properties: { path: "/game" },
+  }));
+});

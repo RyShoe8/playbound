@@ -610,8 +610,10 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
     return ['/usr/bin/prlimit', '--as=' + str(max(256 * 1024 ** 3 if GAME in WORLD_ROOMS or GAME in ('renegade-x','firestorm','unfortunate-spacemen') else 16 * 1024 ** 3 if GAME in ('arma-3','core-keeper','alien-swarm-reactive-drop','unturned','factorio') else 128 * 1024 ** 3 if GAME == 'unvanquished' else 4 * 1024 ** 3 if GAME == 'arma-cold-war-assault-remastered' else 1024 ** 3, memory * (3 if GAME in ('openra','openhv','earth-2140-trilogy') else 2) * 1024 ** 2)), '--nofile=8192' if GAME in WORLD_ROOMS or GAME in ('renegade-x','firestorm') else '--nofile=1024', '--core=0', '--', '/usr/bin/bwrap',
             *(['--seccomp', str(seccomp_fd)] if seccomp_fd is not None else []),
             '--unshare-user', '--unshare-pid', '--unshare-ipc', '--unshare-uts', '--unshare-cgroup', '--disable-userns', '--cap-drop', 'ALL', '--die-with-parent',
-            *([arg for item in ('/usr/bin','/usr/lib','/usr/lib64','/usr/share') for arg in ('--ro-bind',item,item)]
-              if GAME in ('arma-3','star-wars-jedi-knight-ii') or GAME in MANAGED_ROOMS else ['--ro-bind','/usr','/usr']),
+            # Never bind all of /usr. It holds every game's download-on-demand volume,
+            # and bubblewrap would wait for any that is still downloading.
+            *[arg for item in ('/usr/bin','/usr/lib','/usr/lib64','/usr/share',
+                *(() if GAME in ('arma-3','star-wars-jedi-knight-ii') or GAME in MANAGED_ROOMS else ('/usr/games',))) for arg in ('--ro-bind',item,item)],
             *(['--ro-bind','/usr/local/libexec/playbound-customer-renegade-x','/rx-start.py',
                '--ro-bind','/usr/local/libexec/playbound-customer-rx-assets','/rx-assets.py'] if GAME=='renegade-x' else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-firestorm','/firestorm-start.py'] if GAME=='firestorm' else []),

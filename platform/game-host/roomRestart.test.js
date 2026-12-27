@@ -73,3 +73,7 @@ test("a long startup check never restarts as a finished match", () => {
   const decision = shouldRestartRoom({ testSpawn: true, uptimeMs: 5 * MINUTES });
   assert.equal(decision.restart, false);
 });
+
+test("waiting for upstream login does not count as a healthy run", () => {
+  assert.equal(shouldRestartRoom({ uptimeMs: 120000, initialReady: false }).restart, false);
+});

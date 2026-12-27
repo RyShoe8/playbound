@@ -72,6 +72,8 @@ const WORLD_SOURCES = {
 /** Games whose customer servers keep world data worth a restore point. */
 export const WORLD_BACKUP_GAMES = Object.freeze(Object.keys(WORLD_SOURCES));
 
+export const OFFLINE_BACKUP_GAMES = ["aneurism-iv", "rust", "palworld", "enshrouded", "factorio"];
+
 export function isWorldBackupGame(gameSlug) {
   return Object.hasOwn(WORLD_SOURCES, gameSlug);
 }

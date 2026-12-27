@@ -5,7 +5,7 @@ import type { CategoryMeta, DiscussionCategory } from "@/lib/discussion/categori
 import { CATEGORY_META } from "@/lib/discussion/categories";
 import { formatRelative } from "@/lib/discussion/formatRelative";
 import { TopicComposer } from "@/components/discussion/TopicComposer";
-import { EmptyHint } from "@/components/ui/bits";
+import { Avatar, EmptyHint } from "@/components/ui/bits";
 import { cn } from "@/lib/utils";
 import { CommunityCard } from "@/components/discussion/CommunityCard";
 import type { GameCommunityLinks } from "@/lib/data/types";
@@ -25,6 +25,7 @@ export type TopicListItem = {
   lastReplyAt?: string | Date | null;
   createdAt: string | Date;
   authorUsername: string;
+  image?:string;
   lastReplyUsername?: string | null;
 };
 
@@ -75,7 +76,7 @@ export function DiscussionBoard({
       ? `/gear/${categoryPath}/${gearSlug}/discussion/${topic.slug}`
       : modSlug
         ? `/mods/${topic.modSlug || modSlug}/discussion/${topic.slug}`
-        : `/games/${gameSlug}/discussion/${topic.slug}`;
+        : `/games/${gameSlug}/discussion/${topic.slug}${editionSlug?"?edition="+encodeURIComponent(editionSlug):""}`;
   const withParams = (extra: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
     p.set("tab", "discussion");
@@ -227,7 +228,7 @@ export function DiscussionBoard({
                           {t.title}
                         </Link>
                         <p className="mt-0.5 text-xs text-muted-foreground">
-                          {t.authorUsername}<MultiPassBadge name={t.authorUsername} /> · {CATEGORY_META[t.category]?.shortLabel}
+                          <Avatar name={t.authorUsername} image={t.image} size="sm" className="mr-2 inline-flex align-middle" />{t.authorUsername}<MultiPassBadge name={t.authorUsername} /> · {CATEGORY_META[t.category]?.shortLabel}
                           {t.isSolved ? " · Solved" : ""}
                           {t.status === "locked" ? " · Locked" : ""}
                         </p>
@@ -251,7 +252,7 @@ export function DiscussionBoard({
                 >
                   <p className="font-semibold">{t.title}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {t.authorUsername}<MultiPassBadge name={t.authorUsername} /> · {CATEGORY_META[t.category]?.shortLabel} · {t.replyCount} replies
+                    <Avatar name={t.authorUsername} image={t.image} size="sm" className="mr-2 inline-flex align-middle" />{t.authorUsername}<MultiPassBadge name={t.authorUsername} /> · {CATEGORY_META[t.category]?.shortLabel} · {t.replyCount} replies
                     {t.isSolved ? " · Solved" : ""}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -274,7 +275,7 @@ function TopicRow({ href, topic: t }: { href: string; topic: TopicListItem }) {
       <div>
         <p className="font-semibold">{t.title}</p>
         <p className="text-xs text-muted-foreground">
-          {t.authorUsername}<MultiPassBadge name={t.authorUsername} /> · {CATEGORY_META[t.category]?.shortLabel}
+          <Avatar name={t.authorUsername} image={t.image} size="sm" className="mr-2 inline-flex align-middle" />{t.authorUsername}<MultiPassBadge name={t.authorUsername} /> · {CATEGORY_META[t.category]?.shortLabel}
           {t.isSolved ? " · Solved" : ""}
         </p>
       </div>

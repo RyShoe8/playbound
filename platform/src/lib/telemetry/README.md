@@ -181,7 +181,13 @@ GA4 / Ahrefs scripts load only when `gaEnabled` is true (production via `IS_PROD
 
 ## Admin
 
-`/admin/analytics` shows volumes, top events, daily bars, and a filterable recent feed. Admin APIs require `requireAdminSession()`.
+The Analytics pages use the existing admin access checks and the admin timezone. The overview, player journey and diagnostics compare 7, 28 or 90 completed local days with the preceding equal period. The cache key includes the local date, zone and period. Only aggregate reports are cached for 15 minutes.
+
+- **Overview** counts distinct signed-in accounts with a launcher start or completed install, party creation or join, friend acceptance, discussion topic or reply. The allowlist lives in `admin/analyticsReport.ts`. One person can use several features. A period total counts each account once. New accounts come from User creation dates.
+- **Player journey** uses the earliest recorded signed-in launcher start. Activation counts starts through the sixth day after signup. Week 2 return counts another start on days 7 through 13 after first play. Each rate pools eligible accounts across complete cohorts only. Anonymous launches count toward launches and valid completed `game_ended` durations, never unique people. Browser redirects and library claims cannot confirm a launcher install.
+- **Diagnostics** reads page and guide counts through the existing hourly summaries. A comparison with an expired page-view day is unavailable. The event explorer, game history, and top paths and guides run only on request. Campaigns retain their separate schedule-based eligibility logic.
+
+Mongo ingest authenticates each request. The browser Mongo provider skips standalone identify posts, sends the envelope fields once and omits unused display metadata. Other providers still receive the original context. The server stores URL, referrer and device in their dedicated fields. No historical records are rewritten.
 
 ## Ingest API
 

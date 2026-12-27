@@ -5,18 +5,23 @@ import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/db";
 import DiscussionTopic from "@/lib/models/DiscussionTopic";
 import DiscussionReply from "@/lib/models/DiscussionReply";
+import {getEditionBySlug} from "@/lib/editions";
 import { getGame } from "@/lib/catalog";
 import { viewerCanSeeTesting } from "@/lib/requestIncludesTesting";
 import { pageMetadata, privateMetadata } from "@/lib/seo";
+import {threadData} from "@/lib/discussion/participants";
 import { TopicThread } from "@/components/discussion/TopicThread";
 import { canAcceptSolution } from "@/lib/discussion/permissions";
 
 export async function generateMetadata({
-  params,
+  params,searchParams,
 }: {
+  searchParams:Promise<{edition?:string|string[]}>;
   params: Promise<{ slug: string; topicSlug: string }>;
 }): Promise<Metadata> {
   const { slug, topicSlug } = await params;
+  const requested=(await searchParams).edition;
+  const editionSlug=typeof requested==="string"?requested:null;
   const includeTesting = await viewerCanSeeTesting();
   const game = await getGame(slug, { includeTesting });
   if (!game) return privateMetadata("Discussion");
@@ -25,17 +30,18 @@ export async function generateMetadata({
     await dbConnect();
     const topic = await DiscussionTopic.findOne({
       gameSlug: slug,
-      modSlug: null,
+      modSlug: null,gearSlug:null,
+      ...(editionSlug?{editionSlug}:{}),
       slug: topicSlug,
       status: { $ne: "removed" },
     })
-      .select("title")
+      .select("title editionSlug")
       .lean();
-    if (!topic) return privateMetadata("Discussion");
+    if (!topic || (topic.editionSlug && !await getEditionBySlug(game,topic.editionSlug))) return privateMetadata("Discussion");
     return pageMetadata({
       title: `${topic.title} · ${game.title} discussion`,
       description: `${topic.title} — Discussion about ${game.title} on PlayBound.`,
-      path: `/games/${slug}/discussion/${topicSlug}`,
+      path: `/games/${slug}/discussion/${topicSlug}${topic.editionSlug?"?edition="+encodeURIComponent(topic.editionSlug):""}`,
     });
   } catch {
     return privateMetadata("Discussion");
@@ -43,11 +49,14 @@ export async function generateMetadata({
 }
 
 export default async function DiscussionTopicPage({
-  params,
+  params,searchParams,
 }: {
+  searchParams:Promise<{edition?:string|string[]}>;
   params: Promise<{ slug: string; topicSlug: string }>;
 }) {
   const { slug, topicSlug } = await params;
+  const requested=(await searchParams).edition;
+  const editionSlug=typeof requested==="string"?requested:null;
   const includeTesting = await viewerCanSeeTesting();
   const game = await getGame(slug, { includeTesting });
   if (!game) notFound();
@@ -57,11 +66,14 @@ export default async function DiscussionTopicPage({
 
   const topic = await DiscussionTopic.findOne({
     gameSlug: slug,
-    modSlug: null,
-    slug: topicSlug,
+    modSlug: null,gearSlug:null,
+      ...(editionSlug?{editionSlug}:{}),
+      slug: topicSlug,
     status: { $ne: "removed" },
   }).lean();
   if (!topic) notFound();
+  const edition=topic.editionSlug?await getEditionBySlug(game,topic.editionSlug,{includeHidden:includeTesting}):null;
+  if(topic.editionSlug&&!edition)notFound();
 
   await DiscussionTopic.updateOne({ _id: topic._id }, { $inc: { viewCount: 1 } });
 
@@ -80,6 +92,7 @@ export default async function DiscussionTopicPage({
   const topicView = {
     _id: String(topic._id),
     gameSlug: topic.gameSlug,
+    editionSlug: topic.editionSlug,
     modSlug: topic.modSlug ?? null,
     slug: topic.slug,
     title: topic.title,
@@ -113,7 +126,8 @@ export default async function DiscussionTopicPage({
   return (
     <div className="px-4 py-8 sm:px-6 lg:px-8">
       <TopicThread
-        gameTitle={game.title}
+        community={await threadData(topicView,replyViews,session?.user?.id)}
+        gameTitle={edition?.name || game.title}
         topic={topicView}
         replies={replyViews}
         accepted={accepted ? replyViews.find((r) => r._id === String(accepted._id)) ?? null : null}

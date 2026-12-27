@@ -128,6 +128,7 @@ ConvertTo-Json -InputObject @($certs | Select-Object -Property Thumbprint, Subje
     }
   }
 
+  run("Building the Windows setup UI", path.join(__dirname, "build-setup-ui.js"), [], env);
   run("Building Galaxy library reader", path.join(__dirname, "build-galaxy-library.js"), [], env);
 
   // 1. Vendor ViGEmBus redistributable (skipped if already pinned).
@@ -160,6 +161,7 @@ ConvertTo-Json -InputObject @($certs | Select-Object -Property Thumbprint, Subje
   //    main.js otherwise produces a valid-looking installer that replaces the
   //    working app and then fails before the first window can open.
   run("Checking launcher syntax", path.join(__dirname, "check-launcher-syntax.js"), [], env);
+  run("Running launcher unit tests", path.join(__dirname, "run-tests.js"), [], env);
   run("Testing the running launcher", path.join(__dirname, "run-smoke.js"), [], { ...env, PLAYBOUND_PREVIEW: "" });
 
   // 6. Build. electron-builder.config.js reads the same env vars and decides

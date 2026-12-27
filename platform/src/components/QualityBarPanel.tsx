@@ -40,6 +40,7 @@ function formatDate(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleDateString("en-US", {
+    timeZone: "UTC",
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -152,7 +153,7 @@ export function QualityBarPanel({
           </>
         )}
         <Link href="/standards" className="font-semibold text-primary hover:underline">
-          Read the full standard →
+          Read the full standard
         </Link>
       </p>
     </section>

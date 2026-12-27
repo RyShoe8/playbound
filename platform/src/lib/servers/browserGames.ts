@@ -75,3 +75,9 @@ export function isSingleMasterGame(slug: string): boolean {
 export function listServerBrowserSlugs(): string[] {
   return Array.from(DEDICATED_SERVER_GAMES).filter((slug) => !SINGLE_MASTER_GAMES.has(slug));
 }
+
+/** Keep the legacy launcher alias in lockstep with the public directory. */
+export function launcherBrowserFields(slug: string) {
+  const publicList = hasServerBrowser(slug);
+  return { hasServerBrowser: publicList, multiplayer: publicList };
+}

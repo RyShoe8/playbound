@@ -50,10 +50,6 @@ export type StoreMatchSummary = {
   idsWritten: number;
 };
 
-function retailerOnGame(offers: RetailOffer[], retailer: string): boolean {
-  return offers.some((o) => o.retailer.toLowerCase() === retailer.toLowerCase());
-}
-
 function existingUrl(game: LeanGame, store: CommerceStoreSlug): string | null {
   if (store === "steam") {
     const id = game.steamAppId || game.externalIds?.steam;

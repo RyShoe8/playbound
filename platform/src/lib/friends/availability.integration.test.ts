@@ -158,3 +158,22 @@ it("allows contact with opted-in nonfriends, rejects blocked and private recipie
   await PlayAvailability.updateOne({userId:stranger!._id}, {$set:{publishLooking:false}});
   expect(await checkInviteRecipient(owner, String(stranger!._id))).toMatchObject({status:403});
 });
+
+it("pauses only the current recurring window and keeps future weekly sharing intact",async()=>{
+  const now = Date.now();
+  const weekly=[{day:(new Date().getUTCDay()+2)%7,startMinute:600,endMinute:690}];
+  await PlayAvailability.updateOne({userId:owner},{$set:{
+    timezone:"UTC",weekly,publishLooking:true,window:{startsAt:new Date(now-60000),endsAt:new Date(now+3600000)}
+  }},{upsert:true});
+  const response=await stopLooking(new Request("https://test/api/presence/lfg",{method:"POST",body:JSON.stringify({enabled:false})}));
+  expect(response.status).toBe(200);
+  const saved=await PlayAvailability.findOne({userId:owner}).lean();
+  expect(saved?.publishLooking).toBe(true);
+  expect(saved?.weekly).toEqual(weekly);
+  expect(saved?.pausedUntil.getTime()).toBeGreaterThan(now);
+  const {publicAvailability}=await import("./publicAvailability");
+  expect((await publicAvailability(owner,now,true)).has(owner)).toBe(false);
+  const next=new Date(now+2*86400000);
+  next.setUTCHours(10,15,0,0);
+  expect((await publicAvailability(owner,next.getTime(),true)).has(owner)).toBe(true);
+});

@@ -6,6 +6,7 @@ import { palworldOccupancy } from "./palworldStaging.js";
  * "unknown" and must never be read as an empty server: rotation only retires
  * servers confirmed empty.
  */
+import { queryEnshrouded } from "./enshroudedStaging.js";
 import { queryValheimLog } from "./valheimReadiness.js";
 import { isSameProcess } from "./managedRegistry.js";
 import { queryNativeConsole } from "./nativeConsoleQuery.js";
@@ -23,6 +24,7 @@ import { queryA2sOccupancy } from "./a2sQuery.js";
 import { rimworldOccupancy } from "./rimworldControl.js";
 import { queryAnivOccupancy } from "./anivControl.js";
 import { queryArmaCwr } from "./armaCwrQuery.js";
+import { isSofBase } from "./sofRuntime.js";
 
 const TIMEOUT_MS = 2500;
 
@@ -148,7 +150,7 @@ export async function queryRedEclipse(gamePort) {
   return reply ? parseRedEclipseStatus(reply) : null;
 }
 
-/** openMERC's GameSpy info socket lives on gameplay port + 1. */
+/** Platinum 1.07f and openMERC both answer GameSpy info on gameplay port + 1. */
 export function parseOpenMercInfo(packet, gamePort) {
   if (!Buffer.isBuffer(packet) || packet.length > 4096 || !Number.isInteger(gamePort)) return null;
   const text = packet.toString("latin1");
@@ -807,7 +809,7 @@ const TCP_CLIENT_GAMES = new Set(["openrct2","freeciv", "battle-for-wesnoth", "t
 
 /** Games this module can answer for, so the platform knows to ask. */
 export const LOCAL_QUERY_GAMES = new Set([
-  "minecraft-java", "minecraft-bedrock", "minecraft", "7-days-to-die", "palworld", "satisfactory", "project-zomboid", "valheim", "rust", "ark-survival-evolved", "red-eclipse", "battlefield-1943-reborn",
+  "enshrouded", "minecraft-java", "minecraft-bedrock", "minecraft", "7-days-to-die", "palworld", "satisfactory", "project-zomboid", "valheim", "rust", "ark-survival-evolved", "red-eclipse", "battlefield-1943-reborn",
   "deus-ex-goty-edition",
   "mechwarrior-living-legends",
   "soldier-of-fortune-platinum-edition",
@@ -850,7 +852,8 @@ export async function sevenDaysOccupancy(room, home = process.env.HOME || "/var/
     const age = Date.now() - st.mtimeMs;
     if (!st.isFile() || st.nlink !== 1 || st.size > 32 || age < -1000 || age > 15000) return null;
     const buffer = Buffer.alloc(33);
-    const { bytesRead } = await handle.read(buffer);
+    // Node 18 can default to a zero-byte read when only a buffer is supplied.
+    const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0);
     const match = /^(\d+) (\d{1,4})$/.exec(buffer.toString("ascii", 0, bytesRead));
     if (!match || Number(match[1]) !== room.pid || !isSameProcess(room.pid, room.processIdentity)) return null;
     return { players: Number(match[2]), maxPlayers: null, bots: 0 };
@@ -881,6 +884,7 @@ export async function queryRoomOccupancy(room) {
     }
     return null;
   }
+  if (slug === "enshrouded") return queryEnshrouded(room.port);
   if (slug === "valheim") return await queryValheimLog(room) ?? queryA2sOccupancy(room.port + 1, { appId: 892970 });
   if (slug === "red-eclipse") return queryRedEclipse(room.port);
   if (slug === "unfortunate-spacemen") return queryA2sOccupancy(room.port+1, {appId:408900,zeroAppFolder:"UnfortunateSpacemen"});
@@ -888,7 +892,7 @@ export async function queryRoomOccupancy(room) {
   if (slug === "arma-3") return queryA2sOccupancy(room.port + 1, { appId: 107410, zeroAppFolder: "Arma3" });
   if (slug === "arma-cold-war-assault-remastered") return queryArmaCwr(room.port);
   if (slug === "deus-ex-goty-edition") return !room.editionSlug || ["hx-coop", "playbound-hx-coop"].includes(room.editionSlug) ? queryHxOccupancy(room.port) : null;
-  if (slug === "soldier-of-fortune-platinum-edition") return room.editionSlug === "openmerc" ? queryOpenMerc(room.port) : null;
+  if (slug === "soldier-of-fortune-platinum-edition") return (isSofBase(room) || room.editionSlug === "openmerc") ? queryOpenMerc(room.port) : null;
   if (slug === "mechwarrior-living-legends") return queryCrysisWars(room.port);
   if (slug === "aneurism-iv") return queryAnivOccupancy(room);
   if (slug === "rimworld-together") {

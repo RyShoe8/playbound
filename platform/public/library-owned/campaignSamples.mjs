@@ -1,4 +1,10 @@
-import { libraryCards } from "./campaignLibraryCards.mjs";
+import { coopStories } from "./coopStories.mjs";
+
+const coopGames = {
+  "battle-for-wesnoth": ["The Battle for Wesnoth", "Follow the scenario objectives together. Keep every required leader alive."],
+  freedoom: ["Freedoom", "Find the keys, regroup at the exit and finish the map together."],
+  mindustry: ["Mindustry", "Protect your core and capture each sector before moving on."],
+};
 
 export const missions = [
   {
@@ -57,8 +63,7 @@ export const missions = [
     "chapters": 3,
     "sample": "Ascent",
     "setup": "All ten players must link their Riot accounts before starting and ready up for each match."
-  },
-  ...libraryCards,
+  }
 ];
 
 // Keep previews out of the startable catalog and admin activation controls.
@@ -95,7 +100,35 @@ export const previewCards = [...missions, {
   "sample": "Is anybody there?",
   "setup": "Work through the map objectives together. At least one player must escape before the rescue window closes.",
   "previewOnly": true
-}];
+}, ...coopStories.map(route => ({
+  key: route.key,
+  slug: route.slug,
+  title: route.title,
+  game: coopGames[route.slug][0],
+  label: "Co-op · " + route.seats + " players",
+  story: route.story,
+  setup: coopGames[route.slug][1],
+  chapters: route.chapters.length,
+  sample: route.chapters[0].name,
+  gameplay: true,
+  previewOnly: true,
+  collection: route.slug,
+  requirements: route.requires.join(" · "),
+  joinSteps: route.slug==="battle-for-wesnoth"?
+    (route.key==="coop-world-conquest"?"Choose World Conquest for four players. ":"Install the named campaign and dependencies from Wesnoth’s Add-ons menu. ")+
+    "The leader creates or loads the campaign with PlayBound tracking enabled. Each player takes a human side. Save at each transition.":
+    route.slug==="freedoom"?"Use the Zandronum edition. Stay together through the exit and the next map loading.":
+    "Join from PlayBound and enter /pb followed by your own seat code in chat. Both engineers must be connected.",
+
+  credit: route.author,
+}))];
+
+export const campaignGames = [...new Set(previewCards.map(card => card.game))];
+
+export function matchesCampaign(card, game, search) {
+  return (!game || card.game === game) &&
+    (card.title + " " + card.game).toLowerCase().includes(search.trim().toLowerCase());
+}
 
 // It is a campaign in every genre. What one part of it is called depends on
 // how the game is played. Stored data keeps the neutral name "chapters".
@@ -119,7 +152,7 @@ export function countParts(slug, count) {
 export function campaignWait(slug) {
   if (slug === "openra") return {status:"Waiting for an opponent", hint:"Both players must ready up to open the room."};
   if (slug === "wolfenstein-enemy-territory") return {status:"Waiting for an opponent", hint:"One player from each squad opens the room."};
-  if (["mindustry","factorio","battle-for-wesnoth","freedoom"].includes(slug)) return {status:"Waiting for a teammate", hint:"Ready up when you’re at your computer."};
+  if (slug === "mindustry" || slug === "factorio") return {status:"Waiting for a teammate", hint:"Ready up when you’re at your computer."};
   return {status:"Waiting for players", hint:"Everyone must ready up."};
 }
 
@@ -129,13 +162,32 @@ export function campaignProgress(slug) {
     ". Come back to Events whenever your group is ready. Unfinished " + many + " must be replayed.";
 }
 
+// Shared by the party planner and both ready screens. Never infer the route
+// from a game slug — Mindustry also has a flexible, solo-capable campaign.
+export function crewSetup(key, stage = 0) {
+  const route = coopStories.find(row => row.key === key);
+  if (!route || !route.chapters[stage]) return;
+  const ready = route.seats === 2 ? "Both players must ready up." : "All " + route.seats + " players must ready up.";
+  const card = previewCards.find(row => row.key === key);
+  if (route.slug !== "battle-for-wesnoth") return {text: ready + " " + card.requirements + ". " + card.joinSteps};
+
+  const packages = route.requires.slice(1).join(", ");
+  const install = packages ? " Install " + packages + " from Add-ons. Use campaign version " + route.version + "." : "";
+  const start = stage === 0 ? "create " + route.title : "load the save for " + route.chapters[stage].name;
+  return {
+    text: ready + " Use Wesnoth 1.18.x." + install + " The leader must " + start +
+      " with PlayBound tracking enabled. Assign each player a human side." +
+      (stage < route.chapters.length - 1 ? " Save at the next scenario." : ""),
+  };
+}
+
 export function campaignFacts(card) {
+  if(card.collection)return [["What you need",card.requirements],["How to join",card.joinSteps],["Party play","The leader starts with a full party. Everyone must ready up for each mission."]];
   if(card.previewOnly)return [[countParts(card.slug,card.chapters),"Explore each mission on the map."],["How to win",card.setup],["Preview only","Read the orders and see example results. Signups are closed."]];
   return [
     [countParts(card.slug, card.chapters), "Play back to back or come back another night. Your party leader can add dates for individual " + campaignPart(card.slug).many + " if you want."],
     ["Before you play", card.setup],
     ["Saved progress", campaignProgress(card.slug)],
-    ...(card.credit ? [["Made by", card.credit + (card.addons.length ? ". The launcher installs " + card.addons.join(", ") + "." : "")]] : []),
   ];
 }
 
@@ -174,6 +226,13 @@ const maps = {
 };
 
 export function missionMap(card, chapters) {
+  if (card.collection) {
+    const positions = [[19,62],[50,27],[81,57]];
+    return {
+      caption: "Campaign route · Select a stop for orders and results.",
+      stops: chapters.map(({name}, i) => ({name, x: positions[i][0], y: positions[i][1]})),
+    };
+  }
   const map = maps[card.key];
   if (!map || !chapters.every(c => Object.hasOwn(map.pins, c.name))) return null;
   return {
@@ -191,22 +250,23 @@ export function recapSample(card) {
     path: "/library-owned/recaps/" + card.key + ".mp4",
     poster: "/library-owned/recaps/" + card.key + ".jpg",
     label: card.title + " · " + card.sample,
-    note: card.library ? "Filmed in the game. " + card.credit : card.gameplay ? "Gameplay sample · Bot exhibition" : "Illustrated sample · Fictional match",
+    note: card.credit || (card.gameplay ? "Gameplay sample · Bot exhibition" : "Illustrated sample · Fictional match"),
   };
 }
 
-// Twenty-eight campaigns of one game would bury the rest, so each game folds into one group.
-export function campaignGroups(cards) {
-  const own = cards.filter(card => !card.library);
-  const games = [...new Set(cards.filter(card => card.library).map(card => card.slug))];
-  return { own, games: games.map(slug => {
-    const list = cards.filter(card => card.library && card.slug === slug);
-    return { slug, game: list[0].game, cards: list };
-  }) };
-}
-
 // A missing measurement and a measured zero mean different things.
+export const routeMetrics = {
+  "battle-for-wesnoth":["Recruits","Moves","Attacks"],
+  freedoom:["Attacks","Deaths","Active seconds"],
+  mindustry:["Blocks built","Blocks removed","Deaths"],
+};
+
 export function campaignScores(players, et, totals, gameSlug) {
+  if (Object.hasOwn(routeMetrics,gameSlug) && players.some(p=>p.campaignStats)) {
+    return { labels: [...(totals?["Won","Played"]:["Result"]), ...routeMetrics[gameSlug]],
+      rows: players.map(p=>({name:p.name,team:p.team,
+        values:[...(totals?[p.wins,p.played]:[p.decision]),...(p.campaignStats??["—","—","—"])].map(v=>String(v??"—"))})) };
+  }
   const valorant = gameSlug === "valorant";
   const fields = totals
     ? [["wins","Won"],["played","Played"],...(et || valorant ? [["kills","Kills"],["deaths","Deaths"]] : []),...(et ? [["assists","Assists"],["xp","XP"]] : [])]
@@ -242,6 +302,12 @@ export function planWithGroup(card) {
     </form>`;
     const form=dialog.querySelector("form");
     form.querySelector("h2").textContent=card.title;
+    const setup=crewSetup(card.key);
+    if(setup){
+      const instructions=document.createElement("p");
+      instructions.textContent=setup.text;
+      form.querySelector("details").before(instructions);
+    }
     const dates=form.querySelector("details");
     const error=form.querySelector("[role=alert]");
     const count=form.querySelector("summary span");

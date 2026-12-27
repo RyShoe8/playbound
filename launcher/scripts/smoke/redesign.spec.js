@@ -29,19 +29,22 @@ test("redesigned launcher keeps filters compact, all owned sources visible, and 
           await expect(view.locator("#deals-genre-chips .premium-select-btn")).toBeVisible();
           expect((await view.locator(".pb-deal-filters").boundingBox()).height).toBeLessThan(195);
         } else {
-          await expect(view.locator("#games-genre-pills")).toBeHidden();
+          const menu = view.locator(".catalog-menu");
+          await expect(menu).toBeHidden();
           expect((await view.locator("#games-grid").boundingBox()).y).toBeLessThan(340);
-          await view.locator(".pb-filter-drawer summary").click();
-          const pills=view.locator("#games-genre-pills");
-          await expect(pills).toBeVisible();
-          expect(await pills.evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThanOrEqual(1);
+          await view.locator("[data-filter=genres]").click();
+          await expect(menu).toBeVisible();
+          expect(await menu.evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThanOrEqual(1);
           if(section==="games"){
-            await pills.locator('[data-genre=Strategy]').click();
-            await pills.locator('[data-genre=Action]').click();
-            await expect(pills.locator('[aria-pressed=true]')).toHaveCount(2);
-            await view.getByRole("button",{name:"Reset filters"}).click();
+            await menu.locator('[data-value=Strategy]').click();
+            await expect(view.locator(".catalog-total")).toHaveText("243");
+            await menu.locator('[data-value=Action]').click();
+            await expect(menu.locator('[aria-pressed=true]')).toHaveCount(2);
+            await menu.locator("[data-clear]").click();
+            await expect(view.locator(".catalog-total")).toHaveText("255");
           }
-          await view.locator(".pb-filter-drawer summary").click();
+          await page.keyboard.press("Escape");
+          await expect(menu).toBeHidden();
         }
         expect(await page.locator("#content").evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThanOrEqual(1);
       }

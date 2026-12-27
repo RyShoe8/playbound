@@ -17,7 +17,7 @@ import { games } from "./games";
  * published on the site but absent from the seed. Without this allowlist the
  * check below would reject a perfectly valid recommendation.
  */
-const PUBLISHED_ONLY_IN_DB = ["next-gen-chess", "villagers-and-heroes", "path-of-exile"];
+const PUBLISHED_ONLY_IN_DB = ["hydorah", "opentyrian-2000", "next-gen-chess", "villagers-and-heroes", "path-of-exile"];
 
 describe("alternatives pages", () => {
   const knownSlugs = new Set([...games.map((g) => g.slug), ...PUBLISHED_ONLY_IN_DB]);

@@ -1,4 +1,5 @@
 "use client";
+import { RoomDirectory } from "./RoomDirectory";
 import { WorkspaceSections, useWorkspaceSection } from "@/components/shell/WorkspaceSections";
 import { inPreview } from "@/lib/preview";
 import { pageHref } from "@/lib/designPreview";
@@ -34,6 +35,8 @@ type Props = {
   installedGameSlugs: string[];
   installedModSlugs: string[];
   signedIn: boolean;
+  roomOffers?: boolean;
+  roomsEnabled?: boolean;
   allowedSlugs?: string[] | null;
   initialActivity?: MultiplayerActivityResponse | null;
   initialParties?: PublicPartyPayload[];
@@ -44,6 +47,8 @@ export function MultiplayerHome({
   installedGameSlugs,
   installedModSlugs,
   signedIn,
+  roomOffers = false,
+  roomsEnabled = false,
   allowedSlugs,
   initialActivity,
   initialParties,
@@ -61,7 +66,7 @@ export function MultiplayerHome({
   // Old ?tab=servers / ?game= links now just land on the server browser.
   const redesign=inPreview("party");
   const directServer=queryTab==="servers" || Boolean(searchParams.get("game"));
-  const section=useWorkspaceSection("play",directServer?"servers":queryTab==="events"?"schedule":undefined);
+  const section=useWorkspaceSection("play",directServer?"servers":queryTab==="events"?"schedule":roomsEnabled?"rooms":undefined, roomsEnabled);
   const wantsServers = directServer && (!redesign || section==="servers");
 
   // Create party drawer
@@ -69,18 +74,20 @@ export function MultiplayerHome({
   const [createPartyOpen, setCreatePartyOpen] = useState(
     signedIn && searchParams.get("startParty") === "1"
   );
-  const [selectedGameForParty] = useState<string | undefined>(undefined);
+  const allowedGame = (slug:string|null) => slug && allowedSlugs?.includes(slug) ? slug : undefined;
+  const selectedGameForParty = allowedGame(searchParams.get("partyGame"));
+  const freeNow = roomOffers ? allowedGame(searchParams.get("freeNow")) : undefined;
 
   useEffect(() => {
-    if (searchParams.get("startParty") === "1" && !signedIn) {
-      window.location.assign(`/login?callbackUrl=${encodeURIComponent(pageHref("/multiplayer?startParty=1"))}`);
+    if ((searchParams.get("startParty") === "1" || freeNow) && !signedIn) {
+      partyRouter.replace(`/login?callbackUrl=${encodeURIComponent(pageHref("/multiplayer?" + searchParams.toString()))}`);
     }
-  }, [searchParams, signedIn]);
+  }, [searchParams, signedIn, freeNow, partyRouter]);
 
   // Looking to party state
-  const [ltpDrawerOpen, setLtpDrawerOpen] = useState(false);
+  const [ltpDrawerOpen, setLtpDrawerOpen] = useState(Boolean(signedIn && freeNow && !activeParty));
   const [ltpActive, setLtpActive] = useState(false);
-  const [ltpSelectedSlugs, setLtpSelectedSlugs] = useState<string[]>([]);
+  const [ltpSelectedSlugs, setLtpSelectedSlugs] = useState<string[]>(freeNow ? [freeNow] : []);
   const [ltpBusy, setLtpBusy] = useState(false);
   const [ltpSearchQuery, setLtpSearchQuery] = useState("");
   const [installedOnly, setInstalledOnly] = useState(false);
@@ -123,24 +130,23 @@ export function MultiplayerHome({
         const data = await res.json();
         const myLfg = data.myLfg;
         setLtpActive(Boolean(myLfg?.active));
-        setLtpSelectedSlugs(
-          Array.isArray(myLfg?.gameSlugs)
+        const saved:string[] = Array.isArray(myLfg?.gameSlugs)
             ? myLfg.gameSlugs
             : myLfg?.gameSlug
             ? [myLfg.gameSlug]
-            : []
-        );
+            : [];
+        setLtpSelectedSlugs(freeNow ? [...new Set([freeNow,...saved])] : saved);
       } catch (err) {
         console.error("Failed to check Looking to Party status:", err);
       }
     }
     checkMyLtp();
-  }, [signedIn]);
+  }, [signedIn,freeNow]);
 
   // Toggle or update Looking to Party
   async function handleToggleLtp(slugs: string[]) {
     if (!signedIn) {
-      window.location.href = `/login?callbackUrl=${encodeURIComponent(pageHref("/multiplayer"))}`;
+      partyRouter.push(`/login?callbackUrl=${encodeURIComponent(pageHref("/multiplayer"))}`);
       return;
     }
     setLtpBusy(true);
@@ -226,12 +232,12 @@ export function MultiplayerHome({
           </div>
 
           {/* Quick CTAs */}
-          <div className="flex flex-wrap items-center gap-3">
+          {!activeParty && <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => {
                 if (!signedIn) {
-                  window.location.href = `/login?callbackUrl=${encodeURIComponent(pageHref("/multiplayer"))}`;
+                  partyRouter.push(`/login?callbackUrl=${encodeURIComponent(pageHref("/multiplayer"))}`);
                   return;
                 }
                 setCreatePartyOpen((v) => !v);
@@ -247,7 +253,7 @@ export function MultiplayerHome({
               type="button"
               onClick={() => {
                 if (!signedIn) {
-                  window.location.href = `/login?callbackUrl=${encodeURIComponent(pageHref("/multiplayer"))}`;
+                  partyRouter.push(`/login?callbackUrl=${encodeURIComponent(pageHref("/multiplayer"))}`);
                   return;
                 }
                 setLtpDrawerOpen((v) => !v);
@@ -261,9 +267,9 @@ export function MultiplayerHome({
               )}
             >
               <Radio className={cn("size-4", ltpActive && "animate-pulse text-amber-400")} />
-              {ltpActive ? "Looking to Party (Active)" : "Looking to Party"}
+              {roomOffers ? (ltpActive ? "Free now · Active" : "Free now") : (ltpActive ? "Looking to Party (Active)" : "Looking to Party")}
             </button>
-          </div>
+          </div>}
         </div>
 
         {/* Real-time Summary Stat Bar */}
@@ -337,7 +343,7 @@ export function MultiplayerHome({
       )}
 
       {/* Expandable: Create Party Drawer */}
-      {createPartyOpen && (
+      {createPartyOpen && !activeParty && (
         <div className="rounded-2xl border border-primary/40 bg-card p-6 shadow-xl animate-in fade-in slide-in-from-top-4 duration-200">
           <div className="flex items-center justify-between pb-4 border-b border-border/60 mb-4">
             <div>
@@ -366,7 +372,7 @@ export function MultiplayerHome({
       )}
 
       {/* Expandable: Looking to Party Drawer */}
-      {ltpDrawerOpen && (
+      {ltpDrawerOpen && !activeParty && (
         <div className="rounded-2xl border border-amber-500/40 bg-card p-6 shadow-xl animate-in fade-in slide-in-from-top-4 duration-200 space-y-4">
           <div className="flex items-center justify-between pb-4 border-b border-border/60">
             <div>
@@ -378,7 +384,7 @@ export function MultiplayerHome({
                 What games do you want to play right now?
               </h2>
               <p className="text-xs text-muted-foreground">
-                Select games you want to play. PlayBound will match you with other players searching for overlapping games or direct you into open parties.
+                {roomOffers ? "Signed-in players can see your name, installed games and picks for an hour. Pick games to receive public room suggestions." : "Select games you want to play. PlayBound will match you with other players searching for overlapping games or direct you into open parties."}
               </p>
             </div>
             <button
@@ -399,7 +405,7 @@ export function MultiplayerHome({
             <div className="flex flex-wrap gap-2">
               {ltpSelectedSlugs.length === 0 ? (
                 <span className="text-xs text-muted-foreground italic">
-                  No specific games selected (you will match for anything)
+                  No specific games selected
                 </span>
               ) : (
                 ltpSelectedSlugs.map((slug) => {
@@ -508,7 +514,10 @@ export function MultiplayerHome({
       )}
 
       {/* Live & starting-soon events replace the old All Activity / Games / Server Browser / Events tabs. */}
-      {redesign && <WorkspaceSections area="play" active={section}/>}
+      {redesign && <WorkspaceSections area="play" active={section} rooms={roomsEnabled}/>}
+      {redesign && roomsEnabled && section==="rooms" && <RoomDirectory
+        partyId={activeParty?.id} onLooking={signedIn ? () => setLtpDrawerOpen(true) : undefined}
+      />}
       {(!redesign || section==="schedule") && <MultiplayerEvents initialEvents={initialEvents} />}
 
       <div data-play-view={redesign?section:undefined} className="new-multiplayer-layout space-y-8">
@@ -538,14 +547,15 @@ export function MultiplayerHome({
         </div>
         <div hidden={redesign && section!=="servers"} ref={serverBrowserRef} className="new-multiplayer-servers">
           <h2 className="sr-only">Live community and dedicated servers</h2>
-          <GlobalServerBrowser
+          {(!redesign || section!=="rooms") && <GlobalServerBrowser
             installedGameSlugs={installedGameSlugs}
             installedModSlugs={installedModSlugs}
             signedIn={signedIn}
+            roomOffers={roomOffers}
             allowedSlugs={allowedSlugs}
             installedOnly={installedOnly}
             onInstalledOnlyChange={setInstalledOnly}
-          />
+          />}
         </div>
       </div>
     </div>

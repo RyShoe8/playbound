@@ -2,84 +2,10 @@ name: Build Linux Launcher
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "launcher/**"
-      - ".github/workflows/build-linux.yml"
-      - "platform/scripts/upload-launcher.ts"
-    branches:
-      - main
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Skip if this version is already on the admin feed
-        id: check
-        # Unsigned / admin channel parity with Windows: upload writes admin-linux.yml.
-        # electron-builder output is not byte-reproducible, so only rebuild on a
-        # real version bump against the admin feed (not public latest-linux.yml).
-        run: |
-          LOCAL_VERSION=$(node -p "require('./launcher/package.json').version")
-          LIVE_VERSION=$(curl -fsSL "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/launcher/admin-linux.yml" | grep '^version:' | awk '{print $2}' || echo "")
-          echo "local=$LOCAL_VERSION admin=$LIVE_VERSION"
-          if [ "$LOCAL_VERSION" = "$LIVE_VERSION" ]; then
-            echo "Version $LOCAL_VERSION is already on admin-linux.yml — skipping rebuild."
-            echo "should_build=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "should_build=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Setup Node.js
-        if: steps.check.outputs.should_build == 'true'
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install Linux packaging dependencies
-        if: steps.check.outputs.should_build == 'true'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y fakeroot dpkg libopenjp2-tools libfuse2 xvfb libnss3 libgtk-3-0 libgbm1 libasound2t64
-
-      - name: Install Platform Dependencies
-        if: steps.check.outputs.should_build == 'true'
-        run: npm install
-        working-directory: platform
-
-      - name: Install Launcher Dependencies
-        if: steps.check.outputs.should_build == 'true'
-        run: npm install
-        working-directory: launcher
-
-      - name: Install Chromium for the Forge setup tests
-        if: steps.check.outputs.should_build == 'true'
-        run: npx playwright install chromium --only-shell
-        working-directory: launcher
-
-      - name: Build Linux Launcher (AppImage)
-        if: steps.check.outputs.should_build == 'true'
-        run: npm run dist:linux
-        working-directory: launcher
-
-      - name: Verify native Flatpak launcher lifecycle
-        if: steps.check.outputs.should_build == 'true'
-        run: node --test services/flatpakInstall.test.js
-        working-directory: launcher
-
-      - name: Upload unsigned build to admin Blob channel
-        if: steps.check.outputs.should_build == 'true'
-        run: npm run upload:launcher -- --linux
-        working-directory: platform
-        env:
-          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN || vars.BLOB_READ_WRITE_TOKEN }}
-
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: linux-launcher-smoke-failure
-          path: launcher/test-results/
+    uses: ./.github/workflows/build-launchers.yml
+    with:
+      target: linux
+    secrets: inherit

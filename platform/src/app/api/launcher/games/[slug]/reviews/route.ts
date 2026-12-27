@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
+import { getEditionBySlug } from "@/lib/editions";
+import { editionScopedUgcFilter } from "@/lib/ugcTarget";
 import { getGame } from "@/lib/catalog";
 import dbConnect from "@/lib/db";
 import Review from "@/lib/models/Review";
@@ -22,8 +24,12 @@ export async function GET(
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
+    const requested = new URL(req.url).searchParams.get("edition");
+    const edition = requested===null ? null : await getEditionBySlug(game,requested,{includeHidden:includeTesting});
+    if(requested!==null && !edition)return NextResponse.json({error:"Edition not found"},{status:404});
+    const path = "/games/"+encodeURIComponent(slug)+(edition?"/editions/"+encodeURIComponent(edition.slug):"");
     await dbConnect();
-    const docs = await Review.find({ gameSlug: slug, ...await resolvedGameUgcFilter(slug) })
+    const docs = await Review.find({ gameSlug: slug, ...(edition ? editionScopedUgcFilter(edition.slug) : await resolvedGameUgcFilter(slug)) })
       .sort({ createdAt: -1 })
       .limit(30)
       .lean();
@@ -36,7 +42,7 @@ export async function GET(
       body: String(r.body || "").slice(0, 400),
       username: r.username,
       createdAt: r.createdAt instanceof Date ? r.createdAt.toISOString() : String(r.createdAt || ""),
-      url: `${origin}/games/${encodeURIComponent(slug)}?tab=reviews`,
+      url: `${origin}${path}?tab=reviews`,
     }));
 
     return NextResponse.json(

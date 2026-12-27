@@ -826,9 +826,23 @@ export const alternativePages: AlternativePage[] = [
     aliases: ["Gradius", "R-Type", "arcade shmup", "side-scrolling shooter", "bullet hell", "Salamander"],
     title: "Free Alternatives to Gradius & Classic Arcade Shoot 'em Ups",
     intro:
-      "The golden era of side-scrolling arcade space shooters — collecting power-up capsules, building laser beams, dodging dense bullet curtains, and destroying giant core bosses — is celebrated in faithful modern remakes.",
-    topPick: "gradius-remake",
+      "Do you want the pressure of threading a ship through a narrowing gap, or the satisfaction of turning a weak gun into a screen full of lasers? Those are two different reasons to reach for another credit.",
+    topPick: "hydorah",
     picks: [
+      {
+        slug: "hydorah",
+        pitch:
+          "Hydorah gives you that moment when the whole screen is moving and the only safe place is a gap barely wider than your ship. Learn the route, then come back with a loadout built for the boss.",
+        differences:
+          "You choose your weapons before each mission and power them up during the level. A bad loadout can make the boss harder long before you get there.",
+      },
+      {
+        slug: "opentyrian-2000",
+        pitch:
+          "OpenTyrian 2000 is the pick if you keep playing for the next weapon upgrade. Spend your credits in the shop between stages and take the new build straight into the next fight.",
+        differences:
+          "You fly up the screen. Shopping between levels gives you time to plan each upgrade while the action is on hold.",
+      },
       {
         slug: "gradius-remake",
         pitch:
@@ -845,7 +859,7 @@ export const alternativePages: AlternativePage[] = [
       },
     ],
     verdict:
-      "Gradius Remake is the best free alternative to classic arcade shoot 'em ups: a pristine, responsive side-scrolling shooter with authentic weapon upgrade gauges and thrilling retro boss encounters.",
+      "Start with Hydorah for free side-scrolling arcade combat and intricate boss patterns. Pick OpenTyrian 2000 if tinkering with your weapons is half the fun.",
   },
   {
     slug: "overwatch",

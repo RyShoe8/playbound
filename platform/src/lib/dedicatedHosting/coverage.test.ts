@@ -57,7 +57,8 @@ it("separates standard packages from prepared hosts and Windows trials", () => {
   const games = ["terraria", "arma-cold-war-assault-remastered", "bombsquad"].map(slug => ({
     key: slug, slug, title: slug, name: slug, edition: "",
   }));
-  const { machines } = auditHosting([], { games, plans: [], online: true }, [], []);
+  const { machines, products } = auditHosting([], { games, plans: [], online: true }, [], []);
+  expect(products).toEqual({ arena: 0, forge: 3, orbit: 2 });
   expect(machines[0]).toMatchObject({
     ubuntu: true, ubuntuPrepared: false, windows: true, windowsTrial: false,
   });

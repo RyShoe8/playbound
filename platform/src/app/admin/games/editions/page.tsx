@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
-import { Plus } from "@/components/icons";
 import { listAllEditions } from "@/lib/editions";
 import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";

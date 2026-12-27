@@ -6,9 +6,13 @@ import { connection } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { listGamesNewestFirst } from "@/lib/catalog";
-import { weeklyPopular } from "@/lib/weeklyPopular";
+import { weeklyRanks, resolvePopular } from "@/lib/weeklyPopular";
 import { toHomeCardGame } from "@/lib/discoverListing";
-import { listMods } from "@/lib/mods";
+import { listMods, toModCard } from "@/lib/mods";
+import { homeShelves, popularHomeEntries } from "@/lib/homeShelves";
+import { gameAccessTiers } from "@/lib/access/tiers";
+import { recentHomeGames } from "@/lib/recentHomeGames";
+import { HomeFeature } from "./HomeFeature";
 import { listPublicEvents } from "@/lib/events/service";
 import { getCatalogLiveStats, playingNowBySlug } from "@/lib/liveActivity";
 import { catalogFeatures } from "@/lib/catalogFeatures";
@@ -20,27 +24,35 @@ import { HomePlayTogether } from "./HomePlayTogether";
 import { PlayTogetherPanel } from "./PlayTogetherPanel";
 import { gameRequiresPurchase } from "@/lib/access/resolver";
 import { EventCard } from "@/components/events/EventCard";
-import { NewHomeFeature, NewHomeGames, NewHomeHeading } from "@/components/new/NewHomeCatalog";
+import { NewHomeGames, NewHomeHeading } from "@/components/new/NewHomeCatalog";
 
 
 export default async function NewHomePage() {
   await connection();
-  const [roster, popular, mods, events, stats, session] = await Promise.all([
-    listGamesNewestFirst(), weeklyPopular(), listMods({ view: "card" }),
-    listPublicEvents({ limit: 7 }), getCatalogLiveStats().catch(() => null), getServerSession(authOptions),
+  const [{ gamesWithParty: games, editionsByGame, enhancements: features }, ranks, mods, events, stats,
+    { session, launcherLinked, recent }, tiers] = await Promise.all([
+    listGamesNewestFirst().then(catalogFeatures),
+    weeklyRanks(),
+    listMods({ view: "card" }),
+    listPublicEvents({ limit: 7 }),
+    getCatalogLiveStats().catch(() => null),
+    getServerSession(authOptions).then(async session => {
+      const userId = session?.user?.id;
+      const [launcherLinked, recent] = await Promise.all([
+        userId ? hasLinkedLauncher(userId) : false,
+        userId ? recentHomeGames(userId).catch(() => []) : [],
+      ]);
+      return { session, launcherLinked, recent };
+    }),
+    gameAccessTiers(),
   ]);
-  const launcherLinked = session?.user?.id ? await hasLinkedLauncher(session.user.id) : false;
-  const {editionsByGame, enhancements: features, gamesWithParty: games} = await catalogFeatures(roster);
-  const bySlug = new Map(games.map(game => [game.slug, game]));
+  const { editions, mods: additions, bySlug } = homeShelves(games, editionsByGame, mods, tiers);
+  const popular = resolvePopular(ranks, bySlug, editionsByGame);
   const enhancements = features
     .sort((a, b) => b.count - a.count)
     .slice(0, 5);
-  const newestEditions = games.flatMap(game => (editionsByGame.get(game.slug) || [])
-    .filter(edition => edition.createdAt && !edition.id.startsWith("seed:"))
-    .map(edition => ({ game, edition })))
-    .sort((a, b) => Date.parse(b.edition.createdAt!) - Date.parse(a.edition.createdAt!)).slice(0, 24)
-    .map(({ game, edition }) => ({
-      game: toHomeCardGame(bySlug.get(game.slug) ?? game),
+  const newestEditions = editions.map(({ game, item: edition }) => ({
+      game: toHomeCardGame(game),
       edition: {
         id: edition.id, slug: edition.slug, virtual: edition.virtual, name: edition.name, shortDescription: edition.shortDescription,
         platforms: edition.platforms, branding: { heroImage: edition.branding.heroImage, logo: edition.branding.logo },
@@ -49,24 +61,36 @@ export default async function NewHomePage() {
   // Keep publication order: latest released on PlayBound, not original release year.
   const released = games.filter(game => game.releaseYear <= new Date().getFullYear());
   /*
-   * The client filters these by Discovery and Compatibility and shows four, so
+   * The client filters these by Discovery and Compatibility and shows twelve, so
    * it needs a deep-enough slice of the newest games, not the whole catalog.
    * Sending every released game twice made the home page's payload ~1.1MB.
    */
   const newestForClient = released.slice(0, 80).map(toHomeCardGame);
   const upcoming = events.find(event => event.eventType === "tournament" || event.eventType === "campaign");
-  const modCandidates = [...mods].sort((a, b) => (Date.parse(b.createdAt || "") || 0) - (Date.parse(a.createdAt || "") || 0)).slice(0, 24).map(mod => {
-    const base = bySlug.get(mod.baseGameSlug);
-    return { mod, baseGame: base ? { slug: base.slug, title: base.title, coverImage: base.coverImage, platforms: base.platforms, browserPlayable: base.browserPlayable, steamDeck: base.steamDeck } : null };
-  });
+  const modCandidates = additions.map(({ item, game }) => ({
+    mod: toModCard(item), baseGame: { slug: game.slug, title: game.title, coverImage: game.coverImage,
+      platforms: game.platforms, browserPlayable: game.browserPlayable, steamDeck: game.steamDeck },
+  }));
+  const resume = recent.flatMap(({ gameSlug, editionSlug }) => {
+    const game = bySlug.get(gameSlug);
+    if (!game) return [];
+    const edition = editionSlug && editionsByGame.get(gameSlug)?.find(e => e.slug === editionSlug &&
+      e.status === "active" && e.visibility === "public");
+    if (editionSlug && !edition) return [];
+    return [{ slug: gameSlug, title: game.title, editionSlug, editionName: edition ? edition.name : "",
+      cover: (edition && edition.branding.heroImage) || game.coverImage || "", tagline: game.tagline,
+      platforms: (edition && edition.platforms?.length ? edition.platforms : game.platforms) }];
+  }).slice(0, 9);
   const counts = stats ? playingNowBySlug(stats) : {};
   return <div className="new-home new-page">
     <NewHomeHeading username={session?.user?.username || session?.user?.name} />
+    <HomeFeature games={newestForClient} resume={resume}>
+        {session?.user ? <HomePlayTogether games={games.filter(g => g.partyLaunchable).map(g => ({ slug:g.slug, title:g.title, genres:g.genres || [], free:g.launchMethods.includes("install") && !gameRequiresPurchase(g.access) }))} /> : <PlayTogetherPanel><p>Find friends who are free and invite them to play.</p><div className="home-play-actions"><Link className="new-button" href="/multiplayer?startParty=1">Start a Party</Link><Link className="new-button primary" href="/login?callbackUrl=/">Sign in to share availability</Link></div></PlayTogetherPanel>}
+    </HomeFeature>
     <div className="new-home-layout">
       <div className="new-main-stack">
-        <NewHomeFeature games={newestForClient} />
-        <NewHomeEditions title="Most Popular · Last 14 Days" candidates={popular.map(({ game, edition }) => ({
-          game: toHomeCardGame(bySlug.get(game.slug) ?? game),
+        <NewHomeEditions title="Most Popular" candidates={popularHomeEntries(popular).map(({ game, edition }) => ({
+          game: toHomeCardGame(game),
           edition: edition ? { id: edition.id, slug: edition.slug, virtual: edition.virtual, name: edition.name, shortDescription: edition.shortDescription, platforms: edition.platforms, branding: {heroImage: edition.branding.heroImage, logo: edition.branding.logo} }
             : { id: game.slug, slug: "", virtual: true, name: game.title, shortDescription: game.tagline || "", platforms: game.platforms, branding: {} },
         }))} />
@@ -77,7 +101,6 @@ export default async function NewHomePage() {
         <FeaturedModsRow candidates={modCandidates} limit={8} title="Newest Mods" grid />
       </div>
       <aside className="new-home-rail">
-        {session?.user ? <HomePlayTogether games={games.filter(g => g.partyLaunchable).map(g => ({ slug:g.slug, title:g.title, genres:g.genres || [], free:g.launchMethods.includes("install") && !gameRequiresPurchase(g.access) }))} /> : <PlayTogetherPanel><p>Find players who are free and invite them to play.</p><div className="home-play-actions"><Link className="new-button" href="/multiplayer?startParty=1">Start a Party</Link><Link className="new-button primary" href="/login?callbackUrl=/">Sign in to share availability</Link></div></PlayTogetherPanel>}
         <section className="new-panel new-pad friend-view-cta">
           <h2><NavIcon name="friendView" size={24} />Friend View</h2>
           <p>See who’s free and invite friends without leaving your game.</p>

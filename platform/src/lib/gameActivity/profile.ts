@@ -1,4 +1,5 @@
 import { awards, DAY, personal, type Play } from "./stats";
+import {routeFor} from "../events/campaignRoutes";
 import { careerHonors } from "../events/campaignHonors";
 import type { Campaign } from "../events/campaign";
 
@@ -39,8 +40,11 @@ export function buildProfile(games: ProfileGame[], plays: ProfileEvent[], shared
   }).sort((a,b) => b.total-a.total || (b.last??0)-(a.last??0) || a.title.localeCompare(b.title));
   const campaign = careerHonors(runs,viewer).filter(a=>a.unlocked);
   const podium = library.flatMap(game => game.badges.map(b=>({...b, label:game.title, slug:game.slug, campaign:false})));
-  const medals = [...campaign.map(b=>({...b,label:b.id.startsWith("dead-letter:")?"Dead Letter":"Northline",
-    slug:b.id.startsWith("dead-letter:")?"dead-letter":"northline",campaign:true})), ...podium];
+  const medals = [...campaign.map(b=>{
+    const route=routeFor(b.id.split(":")[0]);
+    return {...b,label:route?.story.title??(b.id.startsWith("dead-letter:")?"Dead Letter":"Northline"),
+      slug:route?.key??(b.id.startsWith("dead-letter:")?"dead-letter":"northline"),campaign:true};
+  }), ...podium];
   const tiers = {bronze:0, silver:0, gold:0, platinum:0};
   for (const badge of medals) tiers[badge.tier]++;
   const played = library.filter(g=>g.sessions || g.total);

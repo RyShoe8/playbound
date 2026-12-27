@@ -1,3 +1,4 @@
+import { AnalyticsReport, type Options } from "@/components/admin/AnalyticsReport";
 import Link from "next/link";
 import { connection } from "next/server";
 import { cookies } from "next/headers";
@@ -5,15 +6,15 @@ import dbConnect from "@/lib/db";
 import TelemetryEvent from "@/lib/models/TelemetryEvent";
 import User from "@/lib/models/User";
 import { Types } from "mongoose";
-import { loadAnalyticsSummary } from "@/lib/admin/analyticsSummary";
 import { formatEventName } from "@/lib/telemetry/eventLabels";
 import { ADMIN_TZ_COOKIE, normalizeTimeZone, zonedDateEndExclusive, zonedDateStart } from "@/lib/admin/zonedTime";
 import { TimezoneField } from "@/components/admin/AdminTimezone";
 import { loadEventNames } from "@/lib/admin/analyticsEventNames";
-import { SectionHeader, StatTile } from "@/components/ui/bits";
+import { SectionHeader } from "@/components/ui/bits";
 import { LocalTime } from "@/components/LocalTime";
 
-type SearchParams = Promise<{
+type SearchParams = Promise<Options & {
+  events?: string;
   event?: string;
   from?: string;
   to?: string;
@@ -63,9 +64,7 @@ async function loadAnalytics(filters: {
 
   const SELECT = "event userId sessionId url country browser os device isBot createdAt properties";
 
-  // Recent events remain live; only the expensive aggregate cards are shared.
-  const [summary, recent, eventNames] = await Promise.all([
-    loadAnalyticsSummary(Boolean(filters.includeBots), filters.tz),
+  const [recent, eventNames] = await Promise.all([
     TelemetryEvent.find(recentFilter)
       .sort({ createdAt: -1 })
       .limit(50)
@@ -85,7 +84,7 @@ async function loadAnalytics(filters: {
     username: doc.userId ? usernameMap.get(doc.userId) || null : null,
   });
 
-  return { ...summary, eventNames, recent: recent.map(withUsername) };
+  return { eventNames, recent: recent.map(withUsername) };
 }
 
 function clientFromEvent(doc: TelemetryDoc): string {
@@ -129,6 +128,7 @@ export default async function AdminAnalyticsPage({
   // independently, so the layout's opt-out does not cover this page.
   await connection();
   const sp = await searchParams;
+  if (!sp.events && !sp.from && !sp.to && !sp.event && !sp.includeBots) return <AnalyticsReport view="overview" options={sp} />;
   let data: Awaited<ReturnType<typeof loadAnalytics>> | null = null;
   let loadError = false;
   // The form's own tz field wins, then the cookie the admin layout sets, then UTC.
@@ -148,14 +148,12 @@ export default async function AdminAnalyticsPage({
     loadError = true;
   }
 
-  const maxDaily = Math.max(1, ...(data?.dailyVolume.map((d) => d.count) || [1]));
-
   return (
     <div className="space-y-8 px-4 py-6 sm:px-6 lg:px-8">
       <div>
-        <h1 className="text-3xl font-extrabold tracking-tight">Analytics</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Event explorer</h1>
         <p className="mt-1 text-muted-foreground">
-          Summary metrics refresh every 15 minutes. Recent events are live. Times and days follow your timezone ({tz}).
+          <Link href="/admin/analytics/content" className="text-primary">← Diagnostics</Link> · Recent events are live. Times and days follow your timezone ({tz}).
         </p>
       </div>
 
@@ -165,112 +163,6 @@ export default async function AdminAnalyticsPage({
         </div>
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <StatTile
-              label="Events today"
-              value={String(data.eventsToday)}
-              trend={{ value: data.eventsTodayPrev, label: "yesterday" }}
-            />
-            <StatTile
-              label="Events (7d)"
-              value={String(data.events7d)}
-              trend={{ value: data.events7dPrev }}
-            />
-            <StatTile
-              label="Events (30d)"
-              value={String(data.events30d)}
-              trend={{ value: data.events30dPrev }}
-            />
-            <StatTile
-              label="Sessions (7d)"
-              value={String(data.uniqueSessions7d)}
-              trend={{ value: data.uniqueSessions7dPrev }}
-            />
-            <StatTile
-              label="Users (7d)"
-              value={String(data.identifiedUsers7d)}
-              hint="Identified only"
-              trend={{ value: data.identifiedUsers7dPrev }}
-            />
-          </div>
-
-          <section>
-            <SectionHeader
-              title="Daily volume"
-              subtitle="Events over the last 14 days"
-            />
-            {data.dailyVolume.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No volume data.</p>
-            ) : (
-              <ul className="space-y-2">
-                {data.dailyVolume.map((day) => (
-                  <li
-                    key={day._id}
-                    className="flex items-center gap-3 text-sm"
-                  >
-                    <span className="w-24 shrink-0 font-mono text-xs text-muted-foreground">
-                      {day._id}
-                    </span>
-                    <div className="h-4 flex-1 rounded-full bg-secondary overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-primary"
-                        style={{
-                          width: `${Math.max(4, (day.count / maxDaily) * 100)}%`,
-                        }}
-                      />
-                    </div>
-                    <span className="w-12 shrink-0 text-right font-semibold">
-                      {day.count}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section>
-            <SectionHeader title="Top events" subtitle="Last 7 days" />
-            <div className="overflow-x-auto rounded-xl border border-border">
-              <table className="w-full min-w-[320px] text-left text-sm">
-                <thead className="bg-secondary/40 text-xs uppercase text-muted-foreground">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">Event</th>
-                    <th className="px-4 py-3 font-semibold">Count</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.topEvents.length === 0 ? (
-                    <tr className="bg-card">
-                      <td
-                        colSpan={2}
-                        className="px-4 py-6 text-muted-foreground"
-                      >
-                        No events in the last 7 days.
-                      </td>
-                    </tr>
-                  ) : (
-                    data.topEvents.map((row) => (
-                      <tr
-                        key={row._id}
-                        className="border-t border-border bg-card"
-                      >
-                        <td className="px-4 py-2.5">
-                          <Link
-                            href={`/admin/analytics?event=${encodeURIComponent(row._id)}`}
-                            className="font-semibold text-primary hover:underline"
-                          >
-                            {formatEventName(row._id)}
-                          </Link>
-                        </td>
-                        <td className="px-4 py-2.5 font-mono">{row.count}</td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
           <section>
             <SectionHeader
               title="Recent events"
@@ -289,6 +181,7 @@ export default async function AdminAnalyticsPage({
               className="mb-4 flex flex-wrap items-end gap-3"
             >
               <TimezoneField />
+              <input type="hidden" name="events" value="1" />
               <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
                 Event
                 <select
@@ -344,7 +237,7 @@ export default async function AdminAnalyticsPage({
               </button>
               {(sp.event || sp.from || sp.to || sp.includeBots) && (
                 <Link
-                  href="/admin/analytics"
+                  href="/admin/analytics?events=1"
                   className="rounded-full border border-border bg-secondary px-4 py-2 text-sm font-bold"
                 >
                   Clear

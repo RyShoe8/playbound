@@ -1,6 +1,5 @@
+import {checkRoute,prepareRoute,removeRoute,routeResult} from "./campaignRouteRooms.js";
 import {coopGame,coopStage,prepareCoop,coopResult,removeCoop} from "./campaignCoop.js";
-import {libraryStage,prepareLibrary,libraryResult,removeLibrary} from "./campaignLibrary.js";
-import {verifyMindustryInstallation} from "./mindustryUpdates.js";
 import fs from "node:fs";
 import path from "node:path";
 import {verifyEtlegacyInstallation} from "./etlegacyUpdates.js";
@@ -23,7 +22,8 @@ const games=process.env.GAME_HOST_GAMES_DIR||"/opt/playbound-host/games";
 export function checkMission(spec) {
   const {attempt,gameSlug,build,map,seats}=spec;
   if(typeof attempt!=="string"||typeof map!=="string"||!/^[a-f0-9]{32}$/.test(attempt)||!Array.isArray(seats))throw Error("Invalid campaign room");
-  if(spec.campaign!==undefined){libraryStage(spec);return;}
+  if(spec.route!==undefined){checkRoute(spec);return;}
+  if(spec.stage!==undefined)throw Error("Missing route");
   if(coopGame(gameSlug)){coopStage(spec);return;}
   if(gameSlug===et && build==="2.86.2" && maps.includes(map) && seats.length===6 &&
     seats.every((s,i)=>s===null?i>=2:typeof s==="string"&&/^[0-9a-f]{32}$/.test(s)) &&
@@ -66,7 +66,7 @@ export function mergeArgs(spec,args,dir,home){
 }
 export function forgetMission(spec){
   checkMission(spec);
-  if(spec.campaign)return removeLibrary(spec);
+  if(spec.route)return removeRoute(spec);
   if(coopGame(spec.gameSlug))return removeCoop(spec);
   const home=path.join(root,spec.attempt);
   if(!fs.existsSync(home))return;
@@ -75,10 +75,7 @@ export function forgetMission(spec){
 }
 export function prepareMission(spec,args) {
   checkMission(spec);
-  if(spec.campaign){
-    if(spec.gameSlug==="mindustry"&&verifyMindustryInstallation(path.join(games,spec.gameSlug)).buildId!==spec.build)throw Error("Campaign build has changed");
-    return prepareLibrary(spec,args);
-  }
+  if(spec.route)return prepareRoute(spec,args);
   if(coopGame(spec.gameSlug))return prepareCoop(spec,args,games);
   const dir=path.join(games,spec.gameSlug);
   const installed=(spec.gameSlug===et?verifyEtlegacyInstallation:verifyOpenRAInstallation)(dir);
@@ -157,7 +154,7 @@ function heldRecording(spec,file){
 }
 export function campaignResult(spec){
   checkMission(spec);
-  if(spec.campaign)return libraryResult(spec,plainFile);
+  if(spec.route)return routeResult(spec,plainFile);
   if(coopGame(spec.gameSlug))return coopResult(spec,plainFile);
   const home=path.join(root,spec.attempt);
   if(spec.gameSlug===et){
@@ -194,13 +191,13 @@ export function campaignEndpoint({lookup,start,stop,lock,address}){
     switch(spec.action){
       case "start": {
         const result=await start({mission:spec,partyId,gameSlug:spec.gameSlug,name:"PlayBound campaign",
-          editionSlug:spec.gameSlug===et?"et-legacy":spec.gameSlug==="freedoom"?"zandronum":"official",mod:spec.gameSlug==="openra"?"ra":undefined});
+          editionSlug:spec.gameSlug==="freedoom"?"zandronum":spec.gameSlug===et?"et-legacy":"official",mod:spec.gameSlug==="openra"?"ra":undefined});
         if(!result.room)return [409,{error:"Campaign room unavailable"}];
         const {host,port}=address(result.room);
         return [201,{host,port}];
       }
       case "progress":
-        return [200,{running:!!lookup(partyId),report:campaignResult(spec)}];
+        return [200,{running:!!lookup(partyId),report:await campaignResult(spec)}];
       case "stop":
         return lock("party:"+partyId,async()=>{
           const room=lookup(partyId);

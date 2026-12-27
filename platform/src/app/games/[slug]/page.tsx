@@ -2,8 +2,7 @@ import { withPartyEligibility } from "@/lib/multiplayer/catalogParty";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { GameEditorial } from "@/components/catalog/GameEditorial";
 import { OverviewDescription } from "@/components/catalog/OverviewDescription";
-import { PhoneFold } from "@/components/PhoneFold";
-import { countParts, missions } from "../../../../public/library-owned/campaignSamples.mjs";
+import { missions } from "../../../../public/library-owned/campaignSamples.mjs";
 import { PlayFirstWhenOpen } from "@/components/events/CampaignDesk";
 import { answersFor } from "@/lib/publicFacts/store";
 import { isBaseGameRequirement } from "@/lib/access/resolver";
@@ -25,14 +24,11 @@ import { SITE_URL } from "@/lib/site";
 import { modNounFor } from "@/lib/modNoun";
 import { GameSubmitCtas } from "@/components/submissions/GameSubmitCtas";
 import Link from "next/link";
-import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { gamePageSession } from "./session";
-import { LayoutGrid, Newspaper, Play, Wrench } from "@/components/icons";
-import dbConnect from "@/lib/db";
+import { Newspaper, Wrench } from "@/components/icons";
 import Review from "@/lib/models/Review";
 import GuidePost from "@/lib/models/GuidePost";
-import DiscussionTopic from "@/lib/models/DiscussionTopic";
-import LibraryModEntry from "@/lib/models/LibraryModEntry";
 import { fetchGithubReleases } from "@/lib/github";
 import { getGame, canonicalSlugFor } from "@/lib/catalog";
 import { isTestingGameStatus } from "@/lib/catalogStatus";
@@ -52,14 +48,19 @@ import { GameFeatureIcon } from "@/components/GameFeatureIcon";
 import { GameSoundtrack } from "@/components/GameSoundtrack";
 import { LaunchBadge } from "@/components/GameCard";
 import { CompatibleGearList } from "@/components/gear/CompatibleGearList";
+import { GameSaves } from "@/components/catalog/GameSaves";
 import { SystemRequirements } from "@/components/catalog/SystemRequirements";
 import { ContentForm } from "@/components/ContentForm";
 import { ReviewList } from "@/components/reviews/ReviewList";
 import { EditorialReviewList, RatingBadges, RatingsSummary } from "@/components/reviews/Ratings";
 import { getRatings } from "@/lib/ratingsData";
+import { boardTopics, type BoardQuery } from "@/lib/discussion/board";
+import { safeQuery } from "@/lib/catalogPageQuery";
 import { DiscussionBoard } from "@/components/discussion/DiscussionBoard";
 import { GameUpcomingEvents } from "@/components/events/GameUpcomingEvents";
 import { GameHeading } from "@/components/catalog/GameHeading";
+import { CatalogModsShelf } from "@/components/catalog/CatalogModsShelf";
+import { GameCircle } from "@/components/catalog/GameCircle";
 import { CatalogNav } from "@/components/catalog/CatalogNav";
 import { visibleCategories } from "@/lib/discussion/categories";
 import { resolvedGameUgcFilter } from "@/lib/gameUgcScope";
@@ -71,15 +72,12 @@ import { canViewAdmin } from "@/lib/adminAccess";
 import { supportsMultiplayer } from "@/lib/multiplayer/support";
 import { Avatar, Badge, EmptyHint } from "@/components/ui/bits";
 import { modsForGame } from "@/lib/mods";
-import { LauncherInstallButton } from "@/components/LauncherInstallButton";
 import { MasterCopyUnlocks } from "@/components/MasterCopyUnlocks";
 import { getStoreAffiliateMap } from "@/lib/commerce/affiliates";
 import { FreeOfferBanner } from "@/components/FreeOfferBanner";
 import { offersForGame } from "@/lib/freeOffers/service";
 import { GameInstallContent } from "@/components/GameInstallContent";
 import { InstallHealthNotice } from "@/components/InstallHealthNotice";
-import { ModCard } from "@/components/ModCard";
-import { launcherPlayModUrl } from "@/lib/launcher";
 import {
   JsonLd,
   graph,
@@ -91,7 +89,7 @@ import {
 } from "@/components/JsonLd";
 import { TelemetryOnce } from "@/components/TelemetryOnce";
 import { pageMetadata, privateMetadata, gameDescription, gameTitle } from "@/lib/seo";
-import { canAccessTesting, viewerCanSeeTesting } from "@/lib/requestIncludesTesting";
+import { canAccessTesting } from "@/lib/requestIncludesTesting";
 import { availableComparisonsFeaturing } from "@/lib/comparisonsAvailable";
 import { withAccurateMultiplayerFaq } from "@/lib/multiplayerFaq";
 import { alternativePages } from "@/lib/data/alternatives";
@@ -103,7 +101,6 @@ import { GameEnhancementChips, GameEnhancementsSection } from "@/components/Game
 import { deriveInstallSteps, deriveFaq } from "@/lib/enrich";
 import {
   GameCommerceSection,
-  GameCommunityAside,
   GameEditionsBlock,
   GameFeaturingAside,
   GameHeroActions,
@@ -171,16 +168,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
-async function safeQuery<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
-  try {
-    await dbConnect();
-    return await fn();
-  } catch (err) {
-    console.error("DB query failed:", err);
-    return fallback;
-  }
-}
-
 async function GamePageFrame({
   params,
   searchParams,
@@ -221,11 +208,7 @@ async function GamePageFrame({
   const [developer, editions, gameMods, gameOffers, answers] = await Promise.all([
     getDeveloper(parentGame.developerSlug),
     editionList,
-    // Awaited here so the Mods tab can be hidden when a game has none. The tab
-    // filter below used to call modsForGame() without awaiting and read .length
-    // off the Promise, which is undefined — so the comparison never matched and
-    // the tab showed on every game regardless. listMods is cached per request,
-    // so ModsTab re-reading this costs nothing.
+    // Use the same scoped list for the count, overview and dedicated tab.
     modsForGame(parentGame.slug, { includeTesting }),
     offersForGame(parentGame.slug),
     editionList.then(editions => answersFor({ game: parentGame, editions })),
@@ -261,7 +244,7 @@ async function GamePageFrame({
           Boolean(game.controls?.unlistedControllerSource && game.controls.notes?.trim())
         );
       case "servers":
-        return hasServerBrowser(game.slug);
+        return !!game.partyLaunchable || supportsMultiplayer(game) || hasServerBrowser(game.slug);
       case "news":
         return Boolean(game.githubRepo);
       default:
@@ -271,10 +254,10 @@ async function GamePageFrame({
   const sections = available.map(key => ({
     key,
     href: key === "overview" ? root
-      : key === "servers" ? `/multiplayer?game=${encodeURIComponent(game.slug)}`
+      : key === "servers" ? `${root}#lobby`
       : key === "controls" || key === "install" ? guideHref(game, key)
       : `${root}?tab=${key}`,
-    label: key === "mods" ? modNounFor(game.slug).many
+    label: key === "servers" ? "Play Online" : key === "mods" ? modNounFor(game.slug).many
       : key === "install" && isBrowserGame(game) ? "Play" : key,
     count: key === "editions" || key === "mods" ? (
       <span className="game-tab-count">{key === "editions" ? editions.filter(isAlternateEdition).length : gameMods.length}</span>
@@ -297,7 +280,7 @@ async function GamePageFrame({
   const actions = (
     <>
       <Suspense fallback={<GameHeroActionsFallback game={game} choosable={choosable} hasBase={hasBase} />}>
-        <GameHeroActions game={game} choosable={choosable} hasBase={hasBase} />
+        <GameHeroActions game={game} choosable={choosable} hasBase={hasBase} editions={showcase ? editions : []} />
       </Suspense>
     </>
   );
@@ -310,22 +293,7 @@ async function GamePageFrame({
   const summary = (
     <>
       <div className="game-summary">
-        <p className="game-kicker">
-          {[developer?.name, game.releaseYear].filter(Boolean).join(" / ")}
-        </p>
         <p className="game-lead">{game.tagline}</p>
-        <div className="game-tags">
-          <LaunchBadge game={game} />
-          <Suspense fallback={null}>
-            <GameHeroInLibraryBadge slug={game.slug} />
-          </Suspense>
-          {game.genres.map((g) => (
-            <Link key={g} href={`/discover?genre=${encodeURIComponent(g)}`}>
-              <Badge tone="outline">{g}</Badge>
-            </Link>
-          ))}
-          {game.platforms.map((platform) => <Badge key={platform} tone="outline">{platform}</Badge>)}
-        </div>
         <div className="game-meta">
           <Suspense fallback={null}>
             <GameHeroRatings slug={game.slug} />
@@ -341,15 +309,21 @@ async function GamePageFrame({
         )}
         <div className="game-actions">
           {actions}
-          <ShareButtons
-            url={`${SITE_URL}/games/${game.slug}`}
-            title={game.title}
-            text={game.tagline}
-            kind="game"
-            slug={game.slug}
-          />
           {panels && game.launcherInstall?.versionCheckStatus === "broken" &&
             <div className="game-actions-note"><InstallHealthNotice game={game} /></div>}
+        </div>
+        <details className="desk-specs"><summary>Features &amp; platforms</summary>
+        <div className="game-tags">
+          <LaunchBadge game={game} />
+          <Suspense fallback={null}>
+            <GameHeroInLibraryBadge slug={game.slug} />
+          </Suspense>
+          {game.genres.map((g) => (
+            <Link key={g} href={`/discover?genre=${encodeURIComponent(g)}`}>
+              <Badge tone="outline">{g}</Badge>
+            </Link>
+          ))}
+          {game.platforms.map((platform) => <Badge key={platform} tone="outline">{platform}</Badge>)}
         </div>
         {tab === "overview" && game.features.length > 0 && (
           <ul className="game-features" aria-label="Game features">
@@ -358,6 +332,7 @@ async function GamePageFrame({
             ))}
           </ul>
         )}
+        </details>
         {(activeOffer || historicalOffers.length > 0) && (
           <FreeOfferBanner activeOffer={activeOffer} historicalOffers={historicalOffers} />
         )}
@@ -369,7 +344,7 @@ async function GamePageFrame({
   );
 
   return (
-    <div className="new-game-page game-studio">
+    <div className="new-game-page game-studio play-desk">
       <TelemetryOnce
         event="game_viewed"
         properties={{ gameSlug: game.slug, gameTitle: game.title }}
@@ -403,6 +378,8 @@ async function GamePageFrame({
 
       {/* ── Heading and tabs ───────────────────────────────────── */}
       <GameHeading
+        artwork={parentGame.screenshots?.find(Boolean) || game.coverImage}
+        meta={<>{developer && <Link href={"/developers/"+developer.slug}>{developer.name}</Link>}{game.releaseYear && <span>{game.releaseYear}</span>}{game.genres.slice(0,2).map(g=><Link key={g} href={"/discover?genre="+encodeURIComponent(g)}>{g}</Link>)}</>}
         title={game.title}
         crumbs={[
           { label: "Games", href: "/discover" },
@@ -411,7 +388,13 @@ async function GamePageFrame({
       >
         {/* The summary carries the actions on Overview and Media. The other tabs keep them up here. */}
         {!showcase && actions}
-        <Link href="/discover" className="game-tool phone-hide"><LayoutGrid aria-hidden /> Browse games</Link>
+          <ShareButtons
+            url={`${SITE_URL}/games/${game.slug}`}
+            title={game.title}
+            text={game.tagline}
+            kind="game"
+            slug={game.slug}
+          />
       </GameHeading>
       <LegacyControlsAnchor slug={game.slug} active={tab === "controls"} />
       <CatalogNav surface="Game" active={tab} grouped={grouped} items={[...sections, ...extras]} />
@@ -419,6 +402,8 @@ async function GamePageFrame({
       <div className="game-content">
         {tab === "overview" && (
           <OverviewTab
+            mods={gameMods}
+            userId={session?.user?.id}
             panels={panels}
             game={game}
             developer={developer}
@@ -482,7 +467,7 @@ async function GamePageFrame({
         ))}
         {tab === "mods" && (
           <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-muted/40" />}>
-            <ModsTab game={game} />
+            <ModsTab game={game} mods={gameMods} userId={session?.user?.id} />
           </Suspense>
         )}
         {tab === "guides" && (
@@ -541,6 +526,8 @@ export default function GamePage(props: GamePageProps) {
 /* ────────────────────────── Tabs ────────────────────────── */
 
 async function OverviewTab({
+  mods,
+  userId,
   panels,
   game,
   developer,
@@ -552,6 +539,8 @@ async function OverviewTab({
   game: Game;
   developer: Developer | undefined;
   panels: boolean;
+  userId?: string;
+  mods: Awaited<ReturnType<typeof modsForGame>>;
   editions: Edition[];
   includeTesting: boolean;
   media: React.ReactNode;
@@ -559,9 +548,7 @@ async function OverviewTab({
 }) {
   if (!game) return null;
   const capacity = gameServerCapacity(game.slug, editions);
-  const campaigns = missions.filter(card => card.slug === game.slug);
-  const campaign = campaigns.find(card => !card.library);
-  const library = campaigns.filter(card => card.library);
+  const campaign = missions.find(card => card.slug === game.slug);
   const [affiliates, unlocks, relatedComparisons] = await Promise.all([
     getStoreAffiliateMap(),
     game.masterCopy ? listUnlockedByMaster(game.slug, { includeTesting }) : Promise.resolve(null),
@@ -604,42 +591,26 @@ async function OverviewTab({
       <div className="game-main">
         {media}
         <div className="game-story min-w-0">
-          <GameEditorial
-            game={game}
-            weeklyLink={<Suspense fallback={null}><GameWhyIssueLink gameSlug={game.slug} /></Suspense>}
-          >
-            <PhoneFold label="Read more"><OverviewDescription
-              title={game.title}
-              heading="The long read"
-              text={game.longDescription}
-              summaries={[game.description, game.tagline, game.whyWePickedIt, game.thatOneThing, game.qualityBar?.verdict, game.verdictHighlight]}
-            /></PhoneFold>
-          </GameEditorial>
-        </div>
-      </div>
-      <div className="game-side">
-        {summary}
-        {campaign && <PlayFirstWhenOpen card={campaign} heading={campaign.title + " campaign"} />}
-        {!!library.length && <section className="game-panel">
-          <h2>Campaigns</h2>
-          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-            {library.map(card => <li key={card.key}><Link className="font-semibold hover:underline" href={"/events/campaigns/" + card.key}>{card.title}</Link>
-              <span className="block text-sm text-muted-foreground">{countParts(card.slug, card.chapters)} · {card.label}</span></li>)}
-          </ul>
-        </section>}
-        <CompletionTimes gameSlug={game.slug} />
         {/* What the launcher adds to this game: cloud saves, Connect, fixes,
             controller setup. Each claim comes from the data the launcher acts
             on (see lib/launcherEnhancements.ts); renders nothing when the
             launcher does nothing special for this game. */}
         <Suspense fallback={null}>
-          <PhoneFold label="Show what it adds"><GameEnhancementsSection game={game} editions={editions} /></PhoneFold>
+          <GameEnhancementsSection game={game} editions={editions} />
         </Suspense>
-        {supportsMultiplayer(game) && <GameMultiplayerSection gameSlug={game.slug} />}
-        <Suspense fallback={null}><GameHeroPartyButton game={game} phone /></Suspense>
+          <GameEditorial
+            game={game}
+            weeklyLink={<Suspense fallback={null}><GameWhyIssueLink gameSlug={game.slug} /></Suspense>}
+          >
+            <OverviewDescription
+              title={game.title}
+              text={game.longDescription}
+              summaries={[game.description, game.tagline, game.whyWePickedIt, game.thatOneThing, game.qualityBar?.verdict, game.verdictHighlight]}
+            />
+          </GameEditorial>
         {(!!game.bestFor?.length || !!game.notFor?.length) && (
-          <section id="player-fit" className="game-panel game-fit scroll-mt-24">
-            <h2>Who it&apos;s for</h2>
+          <details id="player-fit" className="game-panel game-fit scroll-mt-24">
+            <summary>Who it’s for</summary>
             {game.bestFor?.length ? (
               <>
                 <p className="game-kicker">Great if you want</p>
@@ -652,8 +623,21 @@ async function OverviewTab({
                 <ul>{game.notFor.map((item) => <li key={item}>{item}</li>)}</ul>
               </>
             ) : null}
-          </section>
+          </details>
         )}
+          <SystemRequirements game={game} showDetails={panels} />
+          <GameSaves game={game} />
+        </div>
+      </div>
+      <div className="game-side">
+        {summary}
+        <GameCircle key={game.slug} slug={game.slug} name={game.title} online={!!game.partyLaunchable || supportsMultiplayer(game) || hasServerBrowser(game.slug)} party={!!game.partyLaunchable} directory={process.env.PLAYBOUND_ROOMS_READ==="1"&&process.env.PLAYBOUND_ROOMS_WEB==="1"}>
+          {supportsMultiplayer(game) && <GameMultiplayerSection gameSlug={game.slug} compact roomOffers={process.env.PLAYBOUND_ROOM_OFFERS === "1"} />}
+        </GameCircle>
+        {campaign && <PlayFirstWhenOpen card={campaign} heading={campaign.title + " campaign"} />}
+        <CompletionTimes gameSlug={game.slug} />
+
+        <Suspense fallback={null}><GameHeroPartyButton game={game} phone /></Suspense>
         <aside className="game-aside min-w-0">
           {developer && (
             <Link
@@ -690,7 +674,7 @@ async function OverviewTab({
               rel="noreferrer"
               className="block pt-1 text-sm font-semibold text-primary hover:underline"
             >
-              Official website →
+              Official website
             </a>
           </div>
           <ObservedActivity slug={game.slug} />
@@ -703,7 +687,6 @@ async function OverviewTab({
             <GameCommerceSection game={game} affiliates={affiliates} />
           </Suspense>
           <Suspense fallback={<div className="h-32 animate-pulse rounded-xl bg-muted/40" />}>
-            <GameCommunityAside game={game} />
           </Suspense>
           {game.tags.length > 0 && (
             <div className="rounded-xl border border-border bg-card p-4">
@@ -727,13 +710,11 @@ async function OverviewTab({
         {unlocks ? <MasterCopyUnlocks game={game} unlocks={unlocks} affiliates={affiliates} /> : null}
 
 
-        {unlocks && (unlocks.editions.length > 0 || (unlocks.standaloneEditions?.length ?? 0) > 0) ? null : (
           <Suspense fallback={<EditionsSectionFallback game={game} editions={editions} />}>
             <GameEditionsBlock game={game} editions={editions} />
           </Suspense>
-        )}
 
-        <SystemRequirements game={game} showDetails={panels} />
+        <Suspense fallback={null}><ModsTab game={game} mods={mods} userId={userId} compact /></Suspense>
         <ReviewedAnswers game={game} editions={editions} />
         <GameSoundtrack title={game.title} soundtrack={game.soundtrack} />
 
@@ -768,7 +749,7 @@ async function OverviewTab({
                     href={href}
                     className="rounded-full border border-border bg-card px-3 py-1.5 text-sm font-semibold transition-colors hover:border-primary/40"
                   >
-                    {name} →
+                    {name}
                   </Link>
                 ) : (
                   <span
@@ -793,7 +774,7 @@ async function OverviewTab({
                     href={`/compare/${c.slug}`}
                     className="block rounded-lg border border-border bg-card px-3 py-2.5 text-sm font-semibold transition-colors hover:border-primary/40"
                   >
-                    {c.title} →
+                    {c.title}
                   </Link>
                 </li>
               ))}
@@ -803,7 +784,7 @@ async function OverviewTab({
                     href={`/alternatives/${p.slug}`}
                     className="block rounded-lg border border-border bg-card px-3 py-2.5 text-sm font-semibold transition-colors hover:border-primary/40"
                   >
-                    {p.title} →
+                    {p.title}
                   </Link>
                 </li>
               ))}
@@ -815,9 +796,9 @@ async function OverviewTab({
           <CompatibleGearList gameSlug={game.slug} gameTitle={game.title} />
         </Suspense>
 
-        <Suspense fallback={<GameSimilarFallback />}>
+        <div id="game-picks" /><div className="pb-pick-fallback"><Suspense fallback={<GameSimilarFallback />}>
           <GameSimilarBlock game={game} />
-        </Suspense>
+        </Suspense></div>
       </div>
     </div>
   );
@@ -828,31 +809,14 @@ function EditionsSectionFallback({ game, editions }: { game: Game; editions: Edi
   return <EditionsSection game={game} editions={editions} />;
 }
 
-async function ModsTab({ game }: { game: Game }) {
-  const includeTesting = await viewerCanSeeTesting();
-  const mods = await modsForGame(game.slug, { includeTesting });
-
-  let installedModSlugs = new Set<string>();
-  try {
-    const session = await gamePageSession();
-    if (session?.user?.id) {
-      await dbConnect();
-      const rows = await LibraryModEntry.find({
-        userId: session.user.id,
-        installed: true,
-        baseGameSlug: game.slug,
-      })
-        .select("modSlug")
-        .lean();
-      installedModSlugs = new Set(rows.map((r) => String(r.modSlug)));
-    }
-  } catch (err) {
-    // Let Next's own control-flow errors through — see unstable_rethrow.
-    unstable_rethrow(err);
-    console.error("Mods tab library load failed:", err);
-  }
-
+function ModsTab({ game, mods, userId, compact }: {
+  game: Game;
+  mods: Awaited<ReturnType<typeof modsForGame>>;
+  userId?: string;
+  compact?: boolean;
+}) {
   if (mods.length === 0) {
+    if (compact) return null;
     return (
       <div>
         <EmptyHint icon={Wrench}>
@@ -874,57 +838,7 @@ async function ModsTab({ game }: { game: Game }) {
             : "Install packageable mods with the PlayBound Launcher, or open hub pages for browse-only content."}
         </p>
       </div>
-      <div className="phone-card-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {mods.map((mod) => {
-          const isExternal = mod.downloadKind === "external";
-          const showPlay = installedModSlugs.has(mod.slug) && !isExternal;
-          return (
-            <ModCard
-              key={mod.slug}
-              mod={mod}
-              baseGame={{
-                slug: game.slug,
-                title: game.title,
-                coverImage: game.coverImage,
-              }}
-              meta={[
-                isExternal
-                  ? "Opens in your browser via the launcher"
-                  : `Installs to ${mod.installRelativePath || "(game root)"}`,
-                mod.sizeMB ? `~${mod.sizeMB} MB` : null,
-                showPlay ? "Installed" : null,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-              actions={
-                <>
-                  {showPlay ? (
-                    <a
-                      href={launcherPlayModUrl(mod.slug)}
-                      className="inline-flex items-center gap-1 rounded-full bg-play px-3 py-1.5 text-xs font-bold text-play-foreground hover:brightness-110"
-                    >
-                      <Play className="size-3" /> Play {game.title}
-                    </a>
-                  ) : (
-                    <LauncherInstallButton
-                      slug={mod.slug}
-                      kind="install-mod"
-                      label={isExternal ? "Open with launcher" : "Install mod"}
-                      className="border-transparent bg-play px-3 py-1.5 text-xs text-play-foreground"
-                    />
-                  )}
-                  <Link
-                    href={`/mods/${mod.slug}`}
-                    className="rounded-full border border-border bg-secondary px-3 py-1.5 text-xs font-bold"
-                  >
-                    Details
-                  </Link>
-                </>
-              }
-            />
-          );
-        })}
-      </div>
+      <CatalogModsShelf game={game} mods={mods} userId={userId} />
     </div>
   );
 }
@@ -1062,56 +976,13 @@ async function DiscussionTabSection({
 }: {
   game: Game;
   isSignedIn: boolean;
-  query: { category?: string; sort?: string; filter?: string; q?: string };
+  query: BoardQuery;
 }) {
   const categories = visibleCategories(game);
-  const filter = query.filter ?? "all";
-  const sort = query.sort ?? "activity";
-  const category = query.category;
-  const q = query.q?.trim() ?? "";
-
-  const mongoQuery: Record<string, unknown> = {
+  const { topics, pinned } = await boardTopics({
     gameSlug: game.slug,
     ...await resolvedGameUgcFilter(game.slug),
-    status: { $ne: "removed" },
-  };
-  if (category && category !== "all") mongoQuery.category = category;
-  if (filter === "unanswered") {
-    mongoQuery.replyCount = 0;
-    mongoQuery.isSolved = false;
-  } else if (filter === "solved") {
-    mongoQuery.isSolved = true;
-  } else if (filter === "pinned") {
-    mongoQuery.isPinned = true;
-  }
-  if (q) mongoQuery.$text = { $search: q };
-
-  let sortSpec: Record<string, 1 | -1> = { isPinned: -1, lastReplyAt: -1, createdAt: -1 };
-  if (sort === "newest") sortSpec = { isPinned: -1, createdAt: -1 };
-  else if (sort === "replies") sortSpec = { isPinned: -1, replyCount: -1, lastReplyAt: -1 };
-
-  const all = await safeQuery(
-    () => DiscussionTopic.find(mongoQuery).sort(sortSpec).limit(40).lean(),
-    []
-  );
-  const pinned = all.filter((t) => t.isPinned);
-  const topics = all.filter((t) => !t.isPinned || filter === "pinned");
-
-  const mapTopic = (t: (typeof all)[number]) => ({
-    _id: String(t._id),
-    slug: t.slug,
-    title: t.title,
-    category: t.category,
-    replyCount: t.replyCount,
-    viewCount: t.viewCount,
-    isPinned: Boolean(t.isPinned),
-    isSolved: Boolean(t.isSolved),
-    status: t.status,
-    lastReplyAt: t.lastReplyAt,
-    createdAt: t.createdAt,
-    authorUsername: t.authorUsername,
-    lastReplyUsername: t.lastReplyUsername,
-  });
+  }, query);
 
   return (
     <DiscussionBoard
@@ -1119,8 +990,8 @@ async function DiscussionTabSection({
       gameTitle={game.title}
       isSignedIn={isSignedIn}
       categories={categories}
-      topics={topics.map(mapTopic)}
-      pinned={filter === "pinned" ? [] : pinned.map(mapTopic)}
+      topics={topics}
+      pinned={pinned}
       communityLinks={game.communityLinks}
       query={query}
     />

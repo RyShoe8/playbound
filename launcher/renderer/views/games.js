@@ -1,6 +1,7 @@
 import { uiIcon } from "../uiIcons.js";
 import { enabled } from "../preview.js";
-import { navIconSvg } from "../navIcons.js";
+import { attachPerformanceFilter, controls } from "../catalogControls.js";
+import { createCatalogToolbar } from "./catalogToolbar.js";
 import { createGameCard } from "../cards.js";
 import {
   api,
@@ -26,6 +27,9 @@ const PRICE_OPTIONS = [
 let browseMode = "games";
 let browseCatalog = [];
 let gridTimer;
+let displayedGames = [];
+let toolbar;
+let legacyPerformance;
 let snapshotRevision = 0;
 
 // Keep the first row interactive while building a large catalog. A filter
@@ -77,57 +81,11 @@ function updateActivity(grid, counts) {
 const CHECK_ICON = uiIcon("check");
 
 function selectedGenres() {
-  const {genre,genres} = state.gamesFilters;
-  return enabled("catalog") && Array.isArray(genres) ? genres : genre ? [genre] : [];
+  return state.gamesFilters.genre ? [state.gamesFilters.genre] : [];
 }
 
 function matchesGenre(game, genres) {
   return genres.length === 0 || genres.some(genre => game.genres?.includes(genre));
-}
-
-function setupBrowseTools(container, apply) {
-  const filters = state.gamesFilters;
-  const heading = container.querySelector(".section-header");
-  const card = container.querySelector(".games-filter-card");
-  const sortRow = card.firstElementChild;
-  const checks = card.lastElementChild;
-  const genre = container.querySelector("#games-genre-pills");
-  const tags = container.querySelector("#games-tag-section");
-  const toolbar = document.createElement("div");
-  toolbar.className = "pb-browse-bar";
-  toolbar.innerHTML = '<nav aria-label="Browse catalog" class="pb-browse-links"></nav>';
-  for (const [view,label] of [["games","Games"],["editions","Editions"],["mods","Mods"],["deals","Deals"]]) {
-    if (view === browseMode) continue;
-    const link = document.createElement("button");
-    link.innerHTML = navIconSvg(view) + label;
-    link.onclick = () => api.navigateTo(view);
-    toolbar.firstElementChild.append(link);
-  }
-  const details = document.createElement("details");
-  details.className = "pb-filter-drawer";
-  details.innerHTML = '<summary>Filters</summary><div class="pb-filters"><div><span>Genres</span><button type="button">Reset filters</button></div></div>';
-  const body = details.lastElementChild;
-  const reset = body.querySelector("button");
-  const summary = details.querySelector("summary");
-  heading.append(sortRow);
-  toolbar.append(checks,details);
-  heading.after(toolbar);
-  body.append(genre,tags,card);
-  if (browseMode === "editions") card.querySelector(".games-filter-label").textContent = "Base game price";
-  reset.onclick = () => {
-    Object.assign(filters,{genre:"", genres:[], tags:[],features:[],tagsOpen:false, featuresOpen:false, price:"any",multiplayerOnly:false,hasPlayersOnly:false});
-    for(const input of checks.querySelectorAll("input")) input.checked=false;
-    apply();
-  };
-  const close = () => {details.open=false;summary.focus();};
-  details.addEventListener("keydown",ev=>{
-    if(ev.key==="Escape" && details.open){ev.stopPropagation();close();}
-  });
-  const done = document.createElement("button");
-  done.className="btn-primary";
-  done.textContent="Show results";
-  done.onclick=close;
-  body.append(done);
 }
 
 function ensureGamesShell() {
@@ -139,10 +97,17 @@ function ensureGamesShell() {
     previous.dataset.ready = "";
   }
   if (document.getElementById("games-grid")) return false;
+  toolbar = null;
+  legacyPerformance = null;
+  if (enabled("catalog")) {
+    container.innerHTML = '<div id="games-grid" class="game-grid"></div>';
+    toolbar = createCatalogToolbar(container, browseMode, () => paintGamesGrid(), PRICE_OPTIONS);
+    return true;
+  }
   container.innerHTML = `
     <div class="section-header" style="margin-top: 0">
       <div>
-        <h1 class="view-title" style="margin: 0">${browseMode === "editions" ? "Editions" : "Games"}</h1>
+        <div class="catalog-legacy-heading"><h1 class="view-title" style="margin: 0">${controls.catalogTitles[browseMode]}</h1><span class="catalog-total" id="games-count" role="status"></span></div>
         <p class="view-sub" style="margin: 5px 0 0">${browseMode === "editions" ? "Browse alternate builds, remasters, and community editions from across the catalog." : "Free to play, or worth every cent — deep discounts and deep mod support. Tested by PlayBound, with one memorable reason to play."}</p>
       </div>
     </div>
@@ -166,7 +131,6 @@ function ensureGamesShell() {
             <option value="players" ${state.gamesFilters.sort === "players" ? "selected" : ""}>Most Players</option>
           </select>
         </div>
-        <p class="games-filter-count" id="games-count"></p>
       </div>
       <div class="games-filter-row games-price-row ${state.discoveryMode !== "FREE" ? "is-visible" : ""}" id="games-price-row">
         <span class="games-filter-label">Price:</span>
@@ -190,7 +154,7 @@ function ensureGamesShell() {
 
 
   const apply = () => paintGamesGrid(browseCatalog);
-  if (enabled("catalog")) setupBrowseTools(container, apply);
+  legacyPerformance = attachPerformanceFilter(container.querySelector(".games-filter-row"), browseMode, apply);
   document.getElementById("games-sort").addEventListener("change", (e) => {
     state.gamesFilters.sort = e.target.value;
     apply();
@@ -352,11 +316,7 @@ function syncGenreOptions(catalog) {
   host.querySelectorAll("[data-genre]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const value = btn.dataset.genre || "";
-      if (enabled("catalog")) {
-        const next = !value ? [] : genres.includes(value) ? genres.filter(v => v !== value) : [...genres,value];
-        state.gamesFilters.genres = next;
-        state.gamesFilters.genre = next[0] || "";
-      } else state.gamesFilters.genre = state.gamesFilters.genre === value ? "" : value;
+      state.gamesFilters.genre = state.gamesFilters.genre === value ? "" : value;
       paintGamesGrid(catalog);
       host.querySelector('[data-genre="'+window.CSS.escape(value)+'"]')?.focus({preventScroll:true});
     });
@@ -383,21 +343,13 @@ function syncPriceChips() {
   });
 }
 
-function parseSizeMB(label) {
-  if (!label) return 0;
-  const m = String(label).match(/([\d.]+)\s*(GB|MB)/i);
-  if (!m) return 0;
-  const n = Number(m[1]);
-  return /gb/i.test(m[2]) ? n * 1000 : n;
-}
-
-export function paintGamesGrid(catalog = browseCatalog) {
-  browseCatalog = catalog;
+function legacyResults(catalog) {
   syncGenreOptions(catalog);
   syncTagOptions(catalog);
   syncPriceChips();
   const q = state.gamesFilters.query.trim().toLowerCase();
   let list = filterCatalogGames(catalog.slice());
+  if (legacyPerformance?.active) list = list.filter(legacyPerformance.matches);
   if (state.discoveryMode !== "FREE") {
     list = filterGamesByPrice(list, state.gamesFilters.price);
   }
@@ -421,7 +373,7 @@ export function paintGamesGrid(catalog = browseCatalog) {
     const wanted = selectedTags.map((t) => t.toLowerCase());
     list = list.filter((game) => {
       const has = new Set((game.tags || []).map((t) => t.toLowerCase()));
-      return enabled("catalog") ? wanted.some(item=>has.has(item)) : wanted.every(item=>has.has(item));
+      return wanted.every(item => has.has(item));
     });
   }
 
@@ -432,7 +384,7 @@ export function paintGamesGrid(catalog = browseCatalog) {
     const wanted = selectedFeatures.map((f) => f.toLowerCase());
     list = list.filter((game) => {
       const has = new Set((game.features || []).map((f) => f.toLowerCase()));
-      return enabled("catalog") ? wanted.some(item=>has.has(item)) : wanted.every(item=>has.has(item));
+      return wanted.every(item => has.has(item));
     });
   }
   if (state.gamesFilters.multiplayerOnly) {
@@ -457,18 +409,21 @@ export function paintGamesGrid(catalog = browseCatalog) {
     list.sort((a, b) => String(a.title).localeCompare(String(b.title)));
   }
 
-  const drawer = document.querySelector(".pb-filter-drawer");
-  if (drawer) {
-    const {tags,features,price}=state.gamesFilters;
-    const n = genres.length + tags.length + features.length + Number(state.discoveryMode !== "FREE" && parsePriceFilter(price)!=="any");
-    drawer.querySelector("summary").textContent = n ? "Filters (" + n + ")" : "Filters";
-    drawer.querySelector(".btn-primary").textContent = "Show " + list.length + (list.length===1?" result":" results");
-  }
   const count = document.getElementById("games-count");
-  if (count) count.textContent = `${list.length} ${browseMode === "editions" ? "edition" : "game"}${list.length === 1 ? "" : "s"}`;
+  if (count) count.textContent = controls.formatCount(controls.catalogCount(list));
+  return list;
+}
 
+export function paintGamesGrid(catalog = browseCatalog, activityOnly = false) {
+  browseCatalog = catalog;
+  const list = toolbar ? toolbar.filter(filterCatalogGames(catalog), gamesPlayingNow) : legacyResults(catalog);
   const grid = document.getElementById("games-grid");
   if (!grid) return;
+  if (activityOnly && list.length === displayedGames.length && list.every((game, i) => game === displayedGames[i])) {
+    updateActivity(grid, gamesPlayingNow);
+    return;
+  }
+  displayedGames = list;
   clearTimeout(gridTimer);
   if (!list.length) {
     grid.innerHTML = `<p class="view-sub" style="grid-column:1/-1">No ${browseMode === "editions" ? "editions" : "games"} match your filters.</p>`;
@@ -489,7 +444,7 @@ export async function renderGamesView(mode = "games", entries = null) {
   if (revision !== snapshotRevision || state.currentView !== mode) return;
   if (!state.catalogCache.length && Array.isArray(catalog)) state.catalogCache = catalog;
   browseCatalog = entries || catalog;
-  if (created) {
+  if (created && !toolbar) {
     // The genre select is a pill row now; sort is the only dropdown left.
     const sortSelect = document.getElementById("games-sort");
     enhanceSelect(sortSelect);
@@ -504,8 +459,8 @@ export async function renderGamesView(mode = "games", entries = null) {
   const grid = views[mode].querySelector("#games-grid");
   if (revision !== snapshotRevision || !grid || !counts.size) return;
   gamesPlayingNow = counts;
-  if (state.gamesFilters.hasPlayersOnly || state.gamesFilters.sort === "players") {
-    paintGamesGrid(browseCatalog);
+  if (toolbar ? toolbar.usesActivity : state.gamesFilters.hasPlayersOnly || state.gamesFilters.sort === "players") {
+    paintGamesGrid(browseCatalog, true);
   } else updateActivity(grid, counts);
 }
 

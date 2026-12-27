@@ -12,6 +12,7 @@
  */
 
 import { catalogIntegrationEntries, catalogIntegrations } from "@/lib/integrations/overlay";
+import { editionPartyClients } from "./partyClients";
 
 export type MultiplayerAdapterType =
   | "playbound-native"
@@ -121,6 +122,7 @@ export interface GameMultiplayerAdapter {
 /** Native services still need join guidance, without pretending a server was provisioned. */
 // Keep the label and the native join instructions together. These never provision a room.
 const nativeLobbies: Record<string, [string, ...string[]]> = {
+  "dune-2000": ["Dune 2000", "Open CnCNet from the Dune 2000 folder and choose Dune 2000. Use the same map and game version.", "Leader: create a game in the CnCNet lobby. Share the room name and password in party chat. Friends: join that room and ready up."],
   "offroad-recomp": ["Offroad Recomp", "Use the same revision and mods. In Options > Online Play, choose Host a Game and share Your Code privately.", "Choose Code or Address, enter the code and select Join. The arcade version seats three, NES four and SNES two."],
   "bfme-arena": ["BFME Arena","Sign in to Arena and select the same game and patch. Have one player host a private match from the multiplayer lobby.","Share the room name in your party and join it in Arena. Confirm the map and team slots together."],
   "arcane-merchant": ["Arcane Merchant","Choose the same build and have the shop owner load their game with online co-op enabled.","Accept the owner’s co-op invitation and check that everyone is in the same shop before opening for business."],
@@ -146,6 +148,7 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
   "ark-survival-ascended": ["ARK: Survival Ascended","Launch ARK: Survival Ascended on the same build as the host.","Open Join Game, choose Unofficial and search for the session name. Allow time for the server's required mods to download."],
   "ark-survival-evolved": ["ARK: Survival Evolved","Launch ARK: Survival Evolved and select the map used by the server.","In Join ARK, find the host's session under Unofficial. Share its exact session name with the party."],
   "arma-3": ["Arma 3","Share the server address and required mod preset.","Use the Arma 3 launcher to join the same server with the matching mods."],
+  "dark-age-of-camelot": ["Dark Age of Camelot","Pick the same edition first: the official game, Eden and Blackthorn are separate worlds. Then choose the same realm before making characters.","Share character names in party chat, meet in the same starting area and invite each other to a group."],
   "dayz": ["DayZ","Share the server name, region and address with the party. Check that everyone is on the same branch.","Find the same server in the DayZ launcher and let it set up the required mods before joining."],
   "descent": ["Descent","For a DXX-Rebirth match, use the same engine version and mission files.","Create a network game on the Online Tracker. Share the game name and join it from the tracker."],
   "diablo-hellfire": ["Diablo + Hellfire","For multiplayer, launch the original Diablo game on matching versions.","Agree on a connection method in Multiplayer. The retail Hellfire expansion has no standard multiplayer menu."],
@@ -195,6 +198,7 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
   "valheim": ["Valheim","Open Start Game, select your character, and choose Join Game.","Add the server by its address and port, or enter the join code from a crossplay host. Use the world password when prompted."],
   "villagers-and-heroes": ["Villagers And Heroes","Choose characters on the same server.","Meet in the same zone and invite the other players to a group."],
   "warfork": ["Warfork","Choose a server and share its name and game type.","Open the in-game browser and join that server."],
+  "mechwarrior-2-mercenaries": ["MechWarrior 2: Mercenaries","Use the same release of the game on every PC.","Open MercNet and choose a network game. One player hosts and the others join."],
   "warframe-mobile": ["Warframe Mobile","Check that cross-platform play is enabled when mixing devices.","Invite the other Tenno to your squad before selecting a mission."],
   "widelands": ["Widelands","Use the same version and matching add-ons. One player hosts a game in the Internet lobby.","Share the room name and join it from the lobby. Pick starting positions before launching."],
   // https://www.playtyr.com/patch-notes/tyr-patch-notes-2026-02-28
@@ -270,6 +274,12 @@ const optionalLan = new Map<string, string[]>([
   // https://device.report/m/d80f930b4afb24c5f45e3a770cbe71fe5c16822777d1ec27ed042e2a4cd52867
   ["s-t-a-l-k-e-r-clear-sky", ["Match patches and mods. The leader creates a local multiplayer game with Public Server off and shares their NetBird IPv4 address and port.","In Multiplayer choose Direct IP and enter the leader's NetBird details. Enter the server password if prompted."]],
 ]);
+
+nativeLobbies["populous-the-beginning"] = [
+  "Populous: The Beginning",
+  "Install the PopRe Matchmaker and point it at your GOG Populous folder.",
+  ...nativeLobbies["populous-reincarnated"].slice(1),
+];
 
 const guidedParties = Object.fromEntries(
   Object.entries(nativeLobbies).map(([gameSlug, [title, ...inGameSteps]]) => [gameSlug, {
@@ -515,6 +525,40 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       ],
     },
     notes: "Publisher-operated worlds only. PlayBound coordinates the party; it does not host a server, bypass queues, or automatically join a squad.",
+  },
+  "far-cry": {
+    gameSlug: "far-cry",
+    title: "Far Cry",
+    tier: "tier1_improved",
+    adapterType: "virtual-lan",
+    protocol: "udp",
+    client: { inGameJoinPrompt: true },
+    virtualLan: {
+      requiresBroadcast: false,
+      hostPort: 49001,
+      inGameSteps: [
+        "Use the same Far Cry patch and map files as the leader.",
+        "Leader: open Multiplayer, select LAN and create the game.",
+        "Friends: join by Direct IP using the leader’s PlayBound network address. On older builds, open the console and type \\connect followed by a space and that address.",
+      ],
+    },
+  },
+  "return-to-castle-wolfenstein": {
+    gameSlug: "return-to-castle-wolfenstein",
+    title: "Return to Castle Wolfenstein",
+    tier: "tier1_improved",
+    adapterType: "virtual-lan",
+    protocol: "udp",
+    client: { inGameJoinPrompt: true },
+    virtualLan: {
+      requiresBroadcast: false,
+      hostPort: 27960,
+      inGameSteps: [
+        "Select Multiplayer (WolfMP.exe) and use the same version and mod as the leader.",
+        "Leader: create a LAN server and choose a map.",
+        "Friends: open the multiplayer console and type /connect followed by a space and the leader’s PlayBound network address.",
+      ],
+    },
   },
   "f-e-a-r-platinum": {
     gameSlug: "f-e-a-r-platinum",
@@ -1215,7 +1259,7 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     adapterType: "direct-ip",
     protocol: "tcp",
     client: {
-      launchArguments: ["--server", "{host}:{port}"],
+      launchArguments: ["--host", "{host}:{port}"],
     },
     notes: "Uses Wesnoth's own lobby / wesnothd; not apt-installable on Ubuntu 24.04 VPS.",
   },
@@ -2128,25 +2172,6 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       "Official Ballistica headless server; clients enter the private host and port in-game (Gather → Manual). Ballistica's public party list is in-client only — there is no official complete HTTP master for PlayBound's server browser, so we do not invent player counts.",
   },
 
-  "populous-the-beginning": {
-    gameSlug: "populous-the-beginning",
-    title: "Populous: The Beginning",
-    tier: "tier1_improved",
-    adapterType: "direct-ip",
-    protocol: "udp",
-    client: {
-      inGameJoinPrompt: true,
-      inGameSteps: [
-        "Install the Populous Reincarnated Matchmaker edition",
-        "Open the Matchmaker and point it at your GOG Populous folder",
-        "Log in on PopRe.net, then host or join from the Matchmaker lobby",
-      ],
-    },
-    notes:
-      "Online play goes through Populous Reincarnated's Matchmaker (popre.net), not a PlayBound VPS recipe. " +
-      "Party Join copies reachability and shows Matchmaker steps; there is no CLI connect string.",
-  },
-
   wolfenstein: {
     gameSlug: "wolfenstein",
     title: "Wolfenstein 3D via ECWolf",
@@ -2373,6 +2398,7 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "wild-rift": {
     gameSlug: "wild-rift",
+    client: { inGameJoinPrompt: true, inGameSteps: ["Add each other as friends on the same regional server.", "Invite everyone to your party before starting the queue."] },
     title: "League of Legends: Wild Rift",
     tier: "tier3_official",
     adapterType: "official",
@@ -2432,6 +2458,20 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       "One persistent world on HorizonXI — no lobby to host. PlayBound provides party launch and presence; players group in-game. Horizon is single-box (one account per IP), so a party of housemates needs an IP exception from its Discord.",
   },
 
+  "rollercoaster-tycoon": {
+    gameSlug: "rollercoaster-tycoon",
+    title: "OpenRCT2",
+    tier: "tier1_improved",
+    adapterType: "direct-ip",
+    protocol: "tcp",
+    client: {
+      launchArguments: ["join", "{host}", "--port", "{port}"],
+      inGameSteps: ["Open Multiplayer in OpenRCT2.", "Add the park server address and join with the same game version as your friends."],
+    },
+    selfHost: { port: 11753, protocol: "tcp", verified: false,
+      inGameSteps: ["Select Multiplayer, then Start Server.", "Choose a park and share the server address with your party."] },
+    notes: "Requires the OpenRCT2 edition. The original single-player executable cannot join a park.",
+  },
   "battlefield-1943": {
     gameSlug: "battlefield-1943",
     title: "Battlefield 1943 Reborn",
@@ -2801,6 +2841,7 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "call-of-duty-mobile": {
     gameSlug: "call-of-duty-mobile",
+    client: { inGameJoinPrompt: true, inGameSteps: ["Add each other as friends in the game first.", "Invite everyone to your lobby before choosing a mode."] },
     title: "Call of Duty: Mobile",
     tier: "tier3_official",
     adapterType: "official",
@@ -3015,25 +3056,6 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     notes: "Cross-platform RVGL engine with automated dedicated and direct P2P lobby hosting.",
   },
 
-  "chris-sawyers-locomotion": {
-    gameSlug: "chris-sawyers-locomotion",
-    title: "Chris Sawyer's Locomotion",
-    tier: "tier1_improved",
-    adapterType: "direct-ip",
-    protocol: "tcp",
-    client: {
-      launchArguments: ["--connect", "{host}:{port}"],
-      inGameSteps: ["Multiplayer", "Join Direct IP"],
-    },
-    selfHost: {
-      port: 2300,
-      protocol: "both",
-      verified: true,
-      inGameSteps: ["Two Player", "Host TCP/IP Network Game"],
-    },
-    notes: "Locomotion transport simulation with OpenLoco local TCP/IP multiplayer.",
-  },
-
   "renegade-x": {
     gameSlug: "renegade-x",
     title: "Renegade X",
@@ -3050,25 +3072,6 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       inGameSteps: ["Host LAN / Internet Server"],
     },
     notes: "Unreal Engine 3 C&C Renegade reboot with player-hosted servers (Windows only).",
-  },
-
-  gemrb: {
-    gameSlug: "gemrb",
-    title: "GemRB",
-    tier: "tier1_improved",
-    adapterType: "direct-ip",
-    protocol: "tcp",
-    client: {
-      launchArguments: ["--connect={host}:{port}"],
-      inGameSteps: ["Multiplayer", "TCP/IP Connection"],
-    },
-    selfHost: {
-      port: 47624,
-      protocol: "tcp",
-      verified: true,
-      inGameSteps: ["Multiplayer", "Host Party Game"],
-    },
-    notes: "Infinity Engine reimplementation with local party host TCP/IP multiplayer.",
   },
 
   exult: {
@@ -3447,9 +3450,30 @@ function minecraftPartySteps(edition?: string | null): string[] {
   return ["Agree on Java Edition or Bedrock Edition with your party. Use a server that supports that edition.", "On Java, enter the address in Multiplayer. On Bedrock for Windows, add the address and port under Play → Servers."];
 }
 
+export function usesUnboundLobby(gameSlug: string, editionSlug?: string | null): boolean {
+  return gameSlug === "command-conquer-generals-zero-hour" && editionSlug === "zero-hour-unbound";
+}
+
+function usesRebellionLobby(gameSlug: string, editionSlug?: string | null): boolean {
+  return gameSlug === "star-wars-empire-at-war-gold-pack" && editionSlug === "rebellion-2";
+}
+
+export function usesEditionLobby(gameSlug: string, editionSlug?: string | null): boolean {
+  return usesUnboundLobby(gameSlug, editionSlug) || usesRebellionLobby(gameSlug, editionSlug);
+}
+
 export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode | null, editionSlug?: string | null): string[] {
   if (hostMode !== null) return [];
+  if (usesRebellionLobby(gameSlug, editionSlug)) return [
+    "Both players open Rebellion 2 on the same version. In Multiplayer, one player selects Host Game.",
+    "The other player selects Refresh, picks the host’s game, then selects Join Game. Take opposite sides and ready up.",
+  ];
+  if (usesUnboundLobby(gameSlug, editionSlug)) return [
+    "Start Zero Hour Unbound on the same build with matching mods. Have one player host a game.",
+    "Join the host's game through https://zerohourunbound.com/play and let the browser open Unbound.",
+  ];
   if (gameSlug === "resident-evil" && editionSlug !== "shattered") return [];
+  if (editionPartyClients[gameSlug] && editionSlug !== editionPartyClients[gameSlug]) return [];
   const adapter = getMultiplayerAdapter(gameSlug);
   if (adapter.adapterType !== "official") return [];
   if (gameSlug === "mechwarrior-3" && editionSlug === "unmech3") return nativeLobbies.unmech3.slice(1);

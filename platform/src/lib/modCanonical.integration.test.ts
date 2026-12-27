@@ -9,6 +9,7 @@ import { listMods, getMod, toInstallMeta } from "./mods";
 import { modCanonicalContext } from "./modCanonical.server";
 import { catalogRouteExists, catalogRouteInventory } from "./catalogRoutes.server";
 import CatalogGame from "./models/CatalogGame";
+import Edition from "./models/Edition";
 
 let mongo: MongoMemoryServer;
 beforeAll(async () => {
@@ -30,6 +31,30 @@ beforeAll(async () => {
 afterAll(async () => { await mongoose.disconnect(); await mongo?.stop(); });
 
 describe("non-destructive catalog consolidation", () => {
+  it("removes a duplicate from public and launcher lists only while the edition is listed", async () => {
+    vi.stubEnv("MONGODB_URI", mongo.getUri());
+    try {
+      const baseGameSlug = "edition-fixture";
+      const slug = "edition-fixture-rebuilt";
+      const item = { baseGameSlug, published: true, status: "published", downloadKind: "external" };
+      await CatalogMod.collection.insertMany([
+        { ...item, slug, title: "Rebuilt" },
+        { ...item, slug: "rebuilt-fixes", title: "Rebuilt fixes", editionSlug: "rebuilt" },
+      ]);
+      const project = { gameSlug: baseGameSlug, slug: "rebuilt", name: "Rebuilt", type: "mod" };
+      await Edition.collection.insertOne({ ...project, visibility: "public" });
+      for (const includeAliases of [false, true]) {
+        expect((await listMods({ baseGameSlug, includeAliases, view: "card" })).map(m => m.slug)).toEqual(["rebuilt-fixes"]);
+      }
+      expect((await listMods({ baseGameSlug, includeEditionRecords: true })).map(m => m.slug)).toContain(slug);
+      expect((await listMods({ baseGameSlug, includeUnpublished: true })).map(m => m.slug)).toContain(slug);
+      expect((await getMod(slug))?.title).toBe("Rebuilt");
+      for (const change of [{ visibility: "hidden" }, { visibility: "public", status: "archived" }]) {
+        await Edition.collection.updateOne({ gameSlug: baseGameSlug }, { $set: change });
+        expect((await listMods({ baseGameSlug })).map(m => m.slug)).toContain(slug);
+      }
+    } finally { vi.unstubAllEnvs(); }
+  });
   it("does not revive a seed installer when Mongo cannot confirm its review status", async () => {
     const query = vi.spyOn(CatalogMod, "findOne").mockImplementationOnce(() => { throw new Error("Database unavailable"); });
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);

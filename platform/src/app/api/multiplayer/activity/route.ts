@@ -1,3 +1,4 @@
+import { hasServerBrowser } from "@/lib/servers/browserGames";
 import { firestormDirectory } from "@/lib/servers/providers/firestorm";
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
@@ -88,7 +89,7 @@ export async function GET(req: Request) {
         serverPlayerCount: directory?.players ?? stats.multiplayerPlayers ?? 0,
         platformPlayerCount: stats.platformPlayers || 0,
         isMmo,
-        supportsDirectJoin: game.slug !== "firestorm" && game.launchMethods.includes("server"),
+        supportsDirectJoin: hasServerBrowser(game.slug),
         supportsParty: catalogParty(game, await listEditionsForGame(game, { includeInactive: false })).launchable,
         score: openPartyCount * 20 + usersLooking * 10 + (stats.multiplayerPlayers || 0),
         updatedAt: new Date().toISOString(),
@@ -110,7 +111,7 @@ export async function GET(req: Request) {
     // 2. Full multiplayer discovery catalog snapshot (cached)
     const response = await getMultiplayerActivitySnapshot();
 
-    return NextResponse.json(response, {
+    return NextResponse.json({ ...response, roomOffers: process.env.PLAYBOUND_ROOM_OFFERS === "1", roomsEnabled: process.env.PLAYBOUND_ROOMS_READ === "1" && process.env.PLAYBOUND_ROOMS_LAUNCHER === "1" }, {
       headers: {
         "Cache-Control": "private, no-store",
       },

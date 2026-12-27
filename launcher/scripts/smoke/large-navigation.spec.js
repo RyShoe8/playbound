@@ -55,8 +55,11 @@ test("large catalog can navigate through events, games and library without rebui
     await visit("library","#library-list .pb-cell",100);
     await expect.poll(() => page.evaluate(() => window.initialCell.isConnected)).toBe(false);
     await visit("games","#games-grid .game-card",255);
-    if(await page.locator(".pb-filter-drawer").count()) await page.locator(".pb-filter-drawer summary").click();
-    await page.locator("#games-genre-pills [data-genre=Strategy]").click();
+    if(await page.locator("[data-filter=genres]").count()){
+      await page.locator("[data-filter=genres]").click();
+      await page.locator(".catalog-menu [data-value=Strategy]").click();
+      await page.keyboard.press("Escape");
+    } else await page.locator("#games-genre-pills [data-genre=Strategy]").click();
     await expect(page.locator("#games-grid .game-card")).toHaveCount(243);
     await visit("events","#event-game option",256);
     expect(counts.cards).toBe(255);

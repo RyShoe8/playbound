@@ -5,11 +5,10 @@ import Edition from "@/lib/models/Edition";
 import CommunityServerProfile from "@/lib/models/CommunityServerProfile";
 import CommunityHostingConfig from "@/lib/models/CommunityHostingConfig";
 import { serverEditionIndex, publicServerEdition } from "./serverEditions";
-import { editions as fallback } from "@/lib/data/editions";
 import { isNonDedicatedCatalogGame } from "./nonDedicatedCatalog";
 import { normalizeStatus } from "@/lib/catalogStatus";
 import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
-import { rotationCatalog } from "@/lib/communityHosting/rotationCatalog";
+import { rotationFromIndex } from "@/lib/communityHosting/rotationCatalog";
 import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
 import { pendingEditions, pendingGameRequirement, rentalProfileAllowed, isPendingEditionOnlyGame } from "@/lib/dedicatedHosting/pendingGames";
 import { fetchGameHostHealth, type GameHostHealth } from "./client";
@@ -67,17 +66,11 @@ export async function catalogSnapshot() {
   ]);
   const region = String(node?.node?.regionKey || "us-central");
   const ready = readyRecipes(probe.stale ? undefined : probe.health);
-  const inventory = rotationCatalog(
-    games,
-    editions,
-    fallback,
-    profiles,
-    ready,
-    true,
-  );
+  const editionMap = serverEditionIndex(editions);
+  const inventory = rotationFromIndex(games, editionMap, profiles, ready, true);
+  const hostedGames = new Set(Array.from(inventory.values(), row => row.gameSlug));
   const gamesBySlug = new Map(games.map((g) => [g.slug, g]));
   const byKey = new Map(profiles.map((p) => [p.key, p]));
-  const editionMap = serverEditionIndex(editions);
   const keys = new Set([
     ...inventory.keys(),
     ...games
@@ -86,8 +79,7 @@ export async function catalogSnapshot() {
           !isNonDedicatedCatalogGame(g.slug, g.title) &&
           !isPendingEditionOnlyGame(g.slug) &&
           (g.features?.includes("Dedicated Servers") || pendingGameRequirement(g.slug)) &&
-          !inventory.has(g.slug + ":base") &&
-          !Array.from(inventory.values()).some((x) => x.gameSlug === g.slug),
+          !hostedGames.has(g.slug),
       )
       .map((g) => g.slug + ":base"),
     ...games.filter((g) => rentalTrial(g.slug)).map((g) => g.slug + ":base"),

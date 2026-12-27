@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { supportsMultiplayer, supportsOnlineMultiplayer, supportsLauncherParty, hasServerBrowser, editionSupportsPartyPlay } from "./support";
+import { supportsMultiplayer, supportsOnlineMultiplayer, supportsLauncherParty, hasServerLaunchMethod, editionSupportsPartyPlay } from "./support";
 import { games } from "@/lib/data/games";
 
 describe("supportsMultiplayer", () => {
@@ -38,8 +38,8 @@ describe("supportsMultiplayer", () => {
 
   it("treats a server browser as multiplayer whatever the features say", () => {
     expect(supportsMultiplayer({ features: ["Singleplayer"], launchMethods: ["server"] })).toBe(true);
-    expect(hasServerBrowser({ launchMethods: ["server"] })).toBe(true);
-    expect(hasServerBrowser({ launchMethods: ["install"] })).toBe(false);
+    expect(hasServerLaunchMethod({ launchMethods: ["server"] })).toBe(true);
+    expect(hasServerLaunchMethod({ launchMethods: ["install"] })).toBe(false);
   });
 
   it("does not fire on words that merely contain a marker", () => {

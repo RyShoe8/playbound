@@ -3,6 +3,7 @@ import { pageHref } from "@/lib/designPreview";
 import { compareRecommendedServers, compareServerRows, serverLocationLabel as formatLocation } from "@/lib/servers/sort";
 import { matchesServerSearch } from "@/lib/servers/search";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
+import { RoomWatch } from "./RoomWatch";
 import { Checkbox } from "@/components/ui/Checkbox";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -78,6 +79,7 @@ type Props = {
   allowedSlugs?: string[] | null;
   installedOnly?: boolean;
   onInstalledOnlyChange?: (val: boolean) => void;
+  roomOffers?: boolean;
   hideInstalledToggle?: boolean;
 };
 
@@ -138,6 +140,7 @@ export function GlobalServerBrowser({
   allowedSlugs = null,
   installedOnly: propInstalledOnly,
   onInstalledOnlyChange,
+  roomOffers = false,
   hideInstalledToggle = false,
 }: Props) {
   const router = useRouter();
@@ -162,7 +165,7 @@ export function GlobalServerBrowser({
   const withPlayersOnly = useSyncExternalStore(
     subscribeWithPlayersPref, readWithPlayersPref, serverWithPlayersPref
   );
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(searchParams.get("roomName")?.slice(0,150) || "");
   const [data, setData] = useState<ApiResponse | null>(null);
   const [viewer, setViewer] = useState<ViewerGeo | null>(null);
   const [loading, setLoading] = useState(false);
@@ -172,44 +175,9 @@ export function GlobalServerBrowser({
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [recommendedOrder, setRecommendedOrder] = useState(true);
   const { mode, device } = useCompatibilityFilter();
-  const { activeParty, createParty, setPublicServer } = usePartyStore();
-  const [partyTargeting, setPartyTargeting] = useState<string | null>(null);
+  const { activeParty } = usePartyStore();
   const lastViewedSlug = useRef<string | null>(null);
   const urlSyncSkip = useRef(true);
-
-  async function handleJoinWithParty(server: GameServer) {
-    const srvKey = server.id || `${server.host}:${server.port}`;
-    const targetSlug = server.gameSlug || effectiveGameSlug;
-    if (!targetSlug) return;
-    setPartyTargeting(srvKey);
-    try {
-      let partyId = activeParty?.id;
-      if (!partyId) {
-        const newParty = await createParty({
-          gameSlug: targetSlug,
-          hostMode: "public",
-          name: `${server.name} Party`,
-          visibility: "public",
-        });
-        partyId = newParty?.id;
-      }
-      if (partyId) {
-        await setPublicServer(partyId, {
-          id: server.id || srvKey,
-          name: server.name,
-          host: server.host,
-          port: server.port,
-          mod: server.mod || null,
-          protected: server.protected,
-        });
-        router.push(pageHref(`/party/${partyId}`));
-      }
-    } catch (err) {
-      console.error("Failed to join server with party:", err);
-    } finally {
-      setPartyTargeting(null);
-    }
-  }
 
   function setSort(key: SortKey) {
     setRecommendedOrder(false);
@@ -506,7 +474,6 @@ export function GlobalServerBrowser({
     const editionLabel = effectiveEditionSlug
       ? editionNamesRef.current.get(effectiveEditionSlug) || effectiveEditionSlug
       : "";
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadServers(effectiveGameSlug, mod, effectiveEditionSlug, editionLabel);
     return () => {
       abortRef.current?.abort();
@@ -724,6 +691,9 @@ export function GlobalServerBrowser({
         <strong>{rows.length.toLocaleString()} {rows.length === 1 ? "server" : "servers"} · {totalPlayers.toLocaleString()} {totalPlayers === 1 ? "player" : "players"}</strong>
         {recommendedOrder && rows.length > 1 && <span>Active servers first, then lowest estimated ping</span>}
       </div>}
+      {["medal-of-honor-allied-assault", "openmohaa"].includes(effectiveGameSlug) && <p className="text-xs text-muted-foreground">Directory provided by <a className="underline" href="https://333networks.com/">333networks</a></p>}
+      {signedIn && roomOffers && effectiveGameSlug && effectiveGameSlug!=="community" &&
+        <RoomWatch key={effectiveGameSlug} game={effectiveGameSlug} title={selectedTitle || effectiveGameSlug}/>}
       {effectiveGameSlug === "openra" ? (
         <p className="text-xs text-muted-foreground">
           Joining a listed server never needs port forwarding. Hosting from your PC does —
@@ -749,7 +719,7 @@ export function GlobalServerBrowser({
           {data?.error
             ? "No servers returned (see error above)."
             : effectiveGameSlug && listedServers.length === 0 && !effectiveEditionSlug && !effectiveModSlug
-              ? `No public ${selectedTitle} servers are running right now.`
+              ? `No public ${selectedTitle} servers are listed right now.`
             : search.trim()
               ? "No servers match your search."
             : effectiveEditionSlug && !listedServers.length
@@ -780,7 +750,7 @@ export function GlobalServerBrowser({
                   : null;
                 const isInstalled = targetGameSlug ? installedGames.has(targetGameSlug) : false;
                 return (
-                  <tr key={targetGameSlug+":"+addr} className="border-b border-border last:border-0">
+                  <tr key={JSON.stringify([targetGameSlug, s.editionSlug, s.id, addr])} className="border-b border-border last:border-0">
                     <td className="px-3 py-3">
                       <div className="flex items-center gap-2 flex-wrap">
                         {s.gameTitle && (
@@ -827,7 +797,9 @@ export function GlobalServerBrowser({
                     <td className="px-3 py-3 tabular-nums text-muted-foreground">{formatEstMs(estFor(s))}</td>
                     <td className="px-3 py-3">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        {s.gameType === "steam-concurrent" ? (
+                        {activeParty ? (
+                          <Link className="text-sm font-bold text-play" href={pageHref(`/party/${activeParty.id}`)}>Open party</Link>
+                        ) : s.gameType === "steam-concurrent" ? (
                           isInstalled ? (
                             <a
                               href={launcherPlayUrl(targetGameSlug)}
@@ -859,7 +831,8 @@ export function GlobalServerBrowser({
                                   s.host,
                                   s.port,
                                   s.name,
-                                  s.mod
+                                  s.mod,
+                                  s.editionSlug || effectiveEditionSlug || undefined
                                 )}
                                 onClick={() => {
                                   void telemetry.track("server_join_clicked", {
@@ -878,17 +851,7 @@ export function GlobalServerBrowser({
                                 className="px-3 py-1 text-xs"
                               />
                             )}
-                            {signedIn && (
-                              <button
-                                type="button"
-                                disabled={partyTargeting === (s.id || addr)}
-                                onClick={() => handleJoinWithParty(s)}
-                                className="rounded-full bg-primary/20 hover:bg-primary/30 border border-primary/40 px-2.5 py-1 text-xs font-bold text-primary transition-colors disabled:opacity-50"
-                                title="Target this server with your party or start a party for it"
-                              >
-                                {partyTargeting === (s.id || addr) ? "Connecting…" : "Join With Party"}
-                              </button>
-                            )}
+
                             <button
                               type="button"
                               onClick={async () => {

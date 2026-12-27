@@ -193,7 +193,8 @@ function createSaveOperations({ worldPicker, stagedWorld, saveData, cloudSaves, 
     }
     if (!locations.supportsCloudSaves(slug, op.context)) return { supported: false, noLocalSaves: locations.noLocalSavesReason(slug), snapshots: [] };
     const snapshots = await op.data.list(slug, edition, op.ownership);
-    return { supported: true, saveDir: op.saveDir, saveDirExists: Boolean(op.saveDir && fs.existsSync(op.saveDir)),
+    const playable = await require("./resumeFiles").listPlayable(op.saveDir, op.context?.executable, op.policy.filter);
+    return { supported: true, playable, saveDir: op.saveDir, saveDirExists: Boolean(op.saveDir && fs.existsSync(op.saveDir)),
       restoreNotice: op.policy.notice || null,
       snapshots: snapshots.map(s => ({ id: s.id, createdAt: s.createdAt || null, files: s.files ?? null, bytes: s.bytes ?? null, reason: s.reason || null })) };
   }
@@ -217,7 +218,8 @@ function createSaveOperations({ worldPicker, stagedWorld, saveData, cloudSaves, 
     const settings = loadSettings();
     if (!settings.launcherToken) return { supported: true, signedIn: false };
     const [local] = await saveData.list(slug, edition, op.ownership);
-    const remote = await cloudSaves.listRemote(slug, edition, op.ownership);
+    const info = cloudSaves.remoteInfo ? await cloudSaves.remoteInfo(slug, edition, op.ownership) : null;
+    const remote = info?.snapshots ?? await cloudSaves.listRemote(slug, edition, op.ownership);
     const timestampFilter = op.luantiBinding ? { directory: op.saveDir,
       files: require("./luantiWorldSaves").FILES.map(file => `*/${file}`) } : op.policy.filter;
     const localUpdatedAt = stagedWorld ? stagedWorld.localUpdatedAt : (op.saveDir && await cloudSaves.newestMtime(fsp, path, op.saveDir, { filter: timestampFilter })) || local?.createdAt || null;
@@ -225,6 +227,7 @@ function createSaveOperations({ worldPicker, stagedWorld, saveData, cloudSaves, 
     op.ownership.assertCurrent?.();
     const lastSyncedAt = settings.saveSyncedAt?.[op.syncKey] || null;
     return { supported: true, signedIn: true, localUpdatedAt, lastSyncedAt, remote: remote[0] || null,
+      enabled: info?.enabled!==false, usedBytes: info?.usedBytes, maxBytes: info?.plan?.maxAccountBytes,
       decision: cloudSaves.decideSync({ localUpdatedAt, remoteUpdatedAt: remote[0]?.uploadedAt || null, lastSyncedAt, deviceId: settings.analyticsId || "this-device" }) };
   }
   async function upload(slug, edition = "official") {
@@ -288,14 +291,24 @@ function createSaveOperations({ worldPicker, stagedWorld, saveData, cloudSaves, 
     const baseline = settings.saveCloudBaseline?.[accountSyncKey(settings, op)];
     const fingerprint = await saveFingerprint(captured.dir);
     if (baseline?.fingerprint === fingerprint) return { ...captured, cloudStatus: "unchanged" };
-    const [latest] = await op.cloud.listRemote(slug, edition, guarded);
+    const info = op.cloud.remoteInfo ? await op.cloud.remoteInfo(slug, edition, guarded) : null;
+    if(info?.enabled===false)return { ...captured, cloudStatus:"disabled" };
+    const [latest] = info?.snapshots ?? await op.cloud.listRemote(slug, edition, guarded);
     assertCurrent();
     if (latest && latest.snapshotId !== baseline?.snapshotId) return { ...captured, cloudStatus: "conflict" };
     const result = await op.cloud.upload(slug, edition, op.saveDir, { ...guarded, capturedSnapshot: captured, expectedSnapshotId: latest?.snapshotId ?? null, maxSnapshotMb: limit });
     if (result.status === "uploaded") await markSynced({ ...op, ownership: { ...op.ownership, assertCurrent } }, result.snapshotId, fingerprint);
     return { ...captured, cloudStatus: result.status };
   }
-  const operations = { list, snapshot, restore, syncStatus, upload, download, openFolder, captureLaunch, afterPlay };
+  async function setEnabled(slug,edition,enabled){
+    const op=await prepare(slug,edition);
+    return cloudSaves.setEnabled(slug,edition,enabled,op.ownership);
+  }
+  async function resumeArgs(slug,edition,executable,choice){
+    const op=await prepare(slug,edition);
+    return require("./resumeFiles").resumeArgs(op.saveDir,executable,op.policy.filter,choice);
+  }
+  const operations = { list, snapshot, restore, syncStatus, upload, download, openFolder, captureLaunch, afterPlay, setEnabled, resumeArgs };
   if (!worldPicker) return operations;
   return require("./pickedWorld").withWorldPicker(operations,
     { contextFor, loadSettings, saveSettings, worldPicker, locations, saveData, cloudSaves, openPath }, createSaveOperations);

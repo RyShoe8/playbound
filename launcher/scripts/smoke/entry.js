@@ -31,7 +31,11 @@ if(localTransfer) {
   fs.writeFileSync(path.join(root, "settings.json"),JSON.stringify({ gamesDir:path.join(root,"games"),
     apiBase:"http://localhost:1", launcherToken:"offline-test", remoteDeviceName:process.env.PB_TRANSFER_NAME || "Studio PC" }));
 }
+if (process.env.PLAYBOUND_SMOKE_SIGN_IN === "1") global.createStoreSignIn = require("../../services/storeSignIn").createStoreSignIn;
 global.fetch = async (raw,init) => {
+  // The sign-in test hands its code to its own loopback site.
+  if (process.env.PLAYBOUND_SMOKE_SIGN_IN === "1" && /^http:\/\/localhost:\d+\/api\/library\/token(?:\/exchange)?$/.test(String(raw))
+    && String(raw).startsWith(process.env.PLAYBOUND_SMOKE_SITE + "/")) return loopbackFetch(raw, init);
   if(localTransfer && init?.method==="POST"){
     const route=new URL(String(raw)).pathname;
     if(["/api/presence/start","/api/presence/heartbeat","/api/launcher/transfer"].includes(route)){
@@ -46,6 +50,14 @@ global.fetch = async (raw,init) => {
   return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
 };
 app.whenReady().then(() => {
+  if (process.env.PLAYBOUND_SMOKE_WEB_GAME === "1") {
+    const partition = require("../../services/browserGames").partitionFor("poolsim", {});
+    session.fromPartition(partition).protocol.handle("https", request =>
+      request.url === "https://poolsim.com/login-test" ? Response.redirect("https://accounts.google.com/o/oauth2/auth?state=private-test") :
+      request.url === "https://poolsim.com/" ? new Response("<title>Offline pool table</title>", {
+        headers: {"content-type":"text/html"},
+      }) : new Response(null, {status:404}));
+  }
   // Player pictures come from the checked-out site instead of the network.
   if (process.env.PLAYBOUND_SMOKE_PICTURES === "1") {
     require("electron").protocol.handle("https", request => {
@@ -111,9 +123,16 @@ const handlers = {
   'get-live-stats': () => ({ ok: false }),
   'get-free-offers': () => ({ offers: [] }),
   'get-events': () => ({events:[{id:'smoke-event',title:'Fixture Cup',gameSlug:'smoke-fixture',eventType:'tournament',status:'scheduled',startsAt:'2030-01-01T20:00:00Z',endsAt:'2030-01-01T22:00:00Z',description:'Bring your friends for a relaxed evening of multiplayer.',maxParticipants:8,counts:{going:2},coverImage:process.env.PLAYBOUND_SMOKE_SIGNED_OUT === '1' ? null : 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect width="400" height="300" fill="%23123456"/%3E%3C/svg%3E'},{id:'smoke-planned',title:'Saturday Party',gameSlug:'smoke-fixture',eventType:'party',status:'scheduled',startsAt:'2030-01-02T20:00:00Z',endsAt:'2030-01-02T22:00:00Z',maxParticipants:8,counts:{going:2}}]}),
-  'get-mods-catalog': () => ({mods:[]}),
+  'get-mods-catalog': () => ({mods: process.env.PLAYBOUND_SMOKE_CATALOG ? Array.from({length:85}, (_, i) => ({
+    slug: "mod-" + i, title: "Mod " + i, baseGameSlug: i === 0 ? "xonotic" : "catalog-15",
+    baseGameTitle: i === 0 ? "Xonotic" : "Catalog game 15", tags: [i % 2 ? "Maps" : "Textures"],
+    platforms: ["Windows", "macOS", "Linux"], downloadKind: "direct-zip",
+  })) : []}),
   'get-hosting-promo': () => null,
-  'get-multiplayer-activity': () => ({summary:{totalServerPlayers:0,totalOpenParties:0,totalUsersLooking:0,totalServersOnline:0},games:[]}),
+  'get-multiplayer-activity': () => ({
+    summary: {totalServerPlayers:0,totalOpenParties:0,totalUsersLooking:0,totalServersOnline:0},
+    games: [{gameSlug:"fixture-one",gameTitle:"Fixture One"}, {gameSlug:"fixture-two",gameTitle:"Fixture Two"}],
+  }),
   'get-controller-support': () => ({ supported: false }),
   'get-recently-played': () => [],
   'get-catalog': () => [process.env.PLAYBOUND_SMOKE_EDITIONS ? {...detail(),accessTier:'VALUE',fromPriceCents:499,saleListPriceCents:999,salePercentOff:50} : detail()],
@@ -171,12 +190,44 @@ const handlers = {
   },
   // No 'uninstall' entry: the real handler in main.js runs.
 };
-// First-run setup as Windows or macOS would show it (Linux has nothing to offer).
+// Simulate discovery on each OS without scanning the developer's machine.
 if (process.env.PLAYBOUND_SMOKE_SETUP_OS) {
   const { firstRunComponents } = require('../../services/setupComponents');
   const os = process.env.PLAYBOUND_SMOKE_SETUP_OS;
-  handlers['get-first-run-setup'] = () => ({ show: true, os, components: firstRunComponents(os).map(c => ({ ...c, installed: false })) });
-  handlers['complete-first-run-setup'] = () => true;
+  const report = {scans:0, selected:[], completed:[]};
+  app.on('smoke:setup-report', fn => fn(report));
+  handlers['get-first-run-setup'] = (_,opts) => ({
+    show: !report.completed.length || opts?.force, os, components:firstRunComponents(os),
+    gamesDir: os==="windows" ? "D:\\PlayBound\\Games" : "/home/player/Games",
+  });
+  handlers['complete-first-run-setup'] = (_,outcome) => {report.completed.push(outcome);return true;};
+  if (process.env.PB_SETUP_PERSIST) {
+    delete handlers["get-first-run-setup"];
+    delete handlers["complete-first-run-setup"];
+  }
+  handlers['get-netbird-status'] = handlers['get-vigem-status'] = () => ({installed:false});
+  handlers['scan-library-candidates'] = async (event, folder, id) => {
+    report.scans++;
+    if(process.env.PB_SETUP_WAIT && report.scans===1) {
+      event.sender.send("library-scan-progress",id,{stage:"catalog",checked:63,total:250});
+      await new Promise(resolve=>app.once("smoke:finish-scan",resolve));
+    }
+    if (os==="linux" && !folder) return {games:[],localScan:report.scans};
+    return {localScan:report.scans,games:[
+      ...["Portal 2","OpenTTD","Xonotic","The Battle for Wesnoth","Doom","0 A.D.","Quake","Freeciv"].map((title,i)=>({title,slug:"localgame-"+i})),
+      ...Array.from({length:16},(_,i)=>({title:"Store game "+i,slug:"local:demo-"+i,provider:i%2?"Steam":"GOG",autoSource:"steam-local",uninstalled:true})),
+      {slug:"unknown",title:"Possible game",review:true,reviewPath:"D:/Files/possible.exe"}
+    ]};
+  };
+  handlers['add-scanned-games'] = async (event, slugs, id, scan) => {
+    if(scan!==report.scans) throw Error("Review expired");
+    report.selected=slugs;
+    if(process.env.PB_SETUP_WAIT) {
+      event.sender.send("library-import-progress",id,4,8);
+      await new Promise(resolve=>app.once("smoke:finish-import",resolve));
+    }
+    return {added:slugs.map(slug=>({slug})),localCount:slugs.filter(s=>s.startsWith("local:")).length};
+  };
   // Keep the simulation in progress until the test has captured that state.
   // Slow screenshot encoding must not race the overlay's auto-dismiss timer.
   const installed = new Promise(resolve => app.once('smoke:finish-driver-install', () => resolve({ ok: true })));
@@ -224,6 +275,20 @@ if (process.env.PLAYBOUND_SMOKE_ARMA) {
 }
 if (process.env.PLAYBOUND_SMOKE_IMPORT) {
   delete handlers['get-installed'];
+  // Never read the test runner's actual store libraries.
+  require('../../services/steamLibraryCache').steamCache = async () => process.env.PLAYBOUND_SMOKE_IMPORT === "combined"
+    ? {source:"steam-local",accountRef:"fixture",games:[
+      {store:"Steam",id:"1",title:"Steam History",cached:true},
+      {store:"Steam",id:"2",title:"Unverified Title",review:true,cached:true},
+    ]} : null;
+  const localStores = require('../../services/connectedStores');
+  localStores.amazon = async () => null;
+  localStores.readLocal = async () => process.env.PLAYBOUND_SMOKE_IMPORT === "combined" ? [
+    {name:"galaxy.json", text: JSON.stringify({source:"galaxy",accountRef:"fixture",games:[
+      {store:"GOG",id:"12",title:"Galaxy Adventure"},
+      {store:"GOG",id:"12",title:"Galaxy Adventure"},
+    ]})},
+  ] : [];
   require('../../catalog');
   require.cache[require.resolve('../../catalog')].exports = [];
   const steam = require('../../services/discoverSteamGames');
@@ -363,6 +428,10 @@ if(process.env.PLAYBOUND_SMOKE_MACHINES==="1"){
  };
 }
 if (process.env.PLAYBOUND_SMOKE_CAMPAIGN) {
+  handlers["campaign-mission"]=(_event,input)=>{
+    if(!input)return {enabled:true,startable:[],routes:["coop-serpulo"]};
+    throw Error("The fixture cannot start a real room");
+  };
   const event={id:"688000000000000000000002",title:"Northline",gameSlug:"smoke-fixture",eventType:"campaign",status:"live",
     startsAt:"2030-01-01T20:00:00Z",endsAt:"2030-01-06T20:00:00Z",description:"Only one rail line crosses the mountains."};
   const campaign={name:event.title,revision:2,next:1,
@@ -446,7 +515,19 @@ if(process.env.PLAYBOUND_SMOKE_HERO==="1"){
       medals:[{tier:"silver",glyph:"fire",name:"Back on track",description:"Win a duel after a loss.",label:"Northline",campaign:true}]
     }};
 }
+if (process.env.PLAYBOUND_SMOKE_WEB_GAME === "1") {
+  // Use the actual bundled entries and main-process detail resolution offline.
+  delete handlers["get-game-detail"];
+  handlers["get-catalog"] = () => require("../../catalog").filter(g => ["poolsim", "librecorsa"].includes(g.slug))
+    .map(g => ({...g, instantPlay: Boolean(require("../../services/webPages").browserPlayUrl(g))}));
+  handlers["get-cloud-library"] = () => ({entries:[{gameSlug:"poolsim",saved:true}]});
+}
 const handle = ipcMain.handle.bind(ipcMain);
+if (process.env.PLAYBOUND_SMOKE_CATALOG) {
+  handlers["get-catalog-ratings"] = (_event, mode) => ({ hasProfile: true, ratings: mode === "games"
+    ? { "catalog-15": "Absolute Overkill", "catalog-16": "Game On", "catalog-17": "Make Some Room" }
+    : { "smoke-fixture/editions/community": "Might Chug" } });
+}
 if (process.env.PLAYBOUND_SMOKE_GRAPHICS) {
   handlers['get-hardware-defaults'] = () => ({ profiles: ['Balanced'] });
   let enabled = false;
@@ -454,6 +535,6 @@ if (process.env.PLAYBOUND_SMOKE_GRAPHICS) {
   handlers['set-graphics-enhancement'] = (_event, _slug, _edition, value) => ({ enabled: (enabled = value) });
 }
 ipcMain.handle = (name, listener) => handle(name, name === 'get-bootstrap-state'
-  ? async (...args) => ({ ...await listener(...args), ...(process.env.PLAYBOUND_PREVIEW_HOME==="1"?{localMachinePilot:true}:{}), catalog: process.env.PLAYBOUND_SMOKE_SHELF==="1"?handlers["get-catalog"]():[detail()], account, recent: [] })
+  ? async (...args) => ({ ...await listener(...args), ...(process.env.PLAYBOUND_PREVIEW_HOME==="1"?{localMachinePilot:true}:{}), catalog: process.env.PLAYBOUND_SMOKE_SHELF==="1" || process.env.PLAYBOUND_SMOKE_WEB_GAME==="1"?handlers["get-catalog"]():[detail()], account, recent: [] })
   : handlers[name] || listener);
 require(path.join(appPath, "bootstrap.js"));

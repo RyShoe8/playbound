@@ -1,5 +1,6 @@
 import { navIconSvg } from "./navIcons.js";
 import { uiIcon } from "./uiIcons.js";
+import { mountControlCenter } from "./experience.js";
 /**
  * The in-game overlay — the one in-game helper, opened with Ctrl+P.
  *
@@ -1191,25 +1192,57 @@ function renderFriendsTab() {
   root.replaceChildren(friendsHost);
 }
 
+let leaveCenter;
+let previousTab = "friends";
+function closeCenter() {
+  if (!leaveCenter) return;
+  leaveCenter();
+  leaveCenter = null;
+  root.scrollTop = 0;
+}
+function selectTab(tab) {
+  if (state.activeTab !== "center" && tab === "center") previousTab = state.activeTab;
+  state.tabInitialized = true;
+  state.activeTab = tab;
+  if (tab === "friends") void refreshFriends();
+  else render();
+  tabsEl.querySelector?.('[data-tab="' + (tab === "server" ? "friends" : tab) + '"]')?.focus();
+}
+
 function renderTabs() {
+  // Party and catalog responses may land between pointerdown and click.
+  // Keep the same tab buttons mounted so clicks and keyboard focus survive.
+  if (tabsEl.firstElementChild) {
+    for (const btn of tabsEl.querySelectorAll("[data-tab]")) {
+      const active = btn.dataset.tab === (state.activeTab === "server" ? "friends" : state.activeTab);
+      btn.classList.toggle("active", active);
+      if (active) btn.setAttribute("aria-current", "page");
+      else btn.removeAttribute("aria-current");
+    }
+    return;
+  }
   tabsEl.innerHTML = `
     <button class="tab ${["friends", "server"].includes(state.activeTab) ? "active" : ""}" data-tab="friends">${navIconSvg("friends")}Play</button>
     <button class="tab ${state.activeTab === "game" ? "active" : ""}" data-tab="game">${navIconSvg("games")}Games</button>
     <button class="tab ${state.activeTab === "library" ? "active" : ""}" data-tab="library">${navIconSvg("library")}Library</button>
-    <button class="tab" type="button" data-control-center title="Open Control Center" aria-haspopup="dialog">${navIconSvg("settings")}Hub</button>
+    <button class="tab ${state.activeTab === "center" ? "active" : ""}" type="button" data-tab="center" title="Control Center (F9)">${navIconSvg("settings")}<span>Control Center</span></button>
   `;
   tabsEl.querySelectorAll("[data-tab]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.tabInitialized = true;
-      state.activeTab = btn.dataset.tab;
-      if (state.activeTab === "friends") return void refreshFriends();
-      render();
-    });
+    if (btn.classList?.contains("active")) btn.setAttribute("aria-current","page");
+    btn.addEventListener("click", () => selectTab(btn.dataset.tab));
   });
 }
 
 function render() {
+  // A late catalog or party refresh must not rebuild the controls, reset
+  // focus, or start a second metrics poll.
+  if (state.activeTab === "center" && (leaveCenter || !overlayShowing)) return;
+  closeCenter();
   renderTabs();
+  if (state.activeTab === "center") {
+    leaveCenter = mountControlCenter(root, () => selectTab(previousTab));
+    return;
+  }
   if (state.activeTab === "game") renderGameTab();
   else if (state.activeTab === "library") renderLibraryTab();
   else if (state.activeTab === "friends") renderFriendsTab();
@@ -1421,7 +1454,7 @@ document.addEventListener("keydown", (event) => {
 
 // Re-read on each open rather than polling: a hidden overlay asking the server
 // what the map is every few seconds is cost with nobody watching it.
-window.playbound?.onOverlayHidden?.(() => { overlayShowing = false; });
+window.playbound?.onOverlayHidden?.(() => { overlayShowing = false; closeCenter(); });
 if (window.playbound?.onOverlayOpened) window.playbound.onOverlayOpened(tab => {
   overlayShowing = true;
   resetGamePicker();

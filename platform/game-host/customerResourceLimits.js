@@ -16,6 +16,8 @@ export function customerResourceLimits(game, input) {
   if (input === undefined && game === "unfortunate-spacemen") return { cpuMillis: 1000, memoryMiB: 3072 };
   // Match the private CS2 runtime envelope in customer-resources.py.
   if (input === undefined && game === "counter-strike-2") return { cpuMillis: 2000, memoryMiB: 3072 };
+  // An empty Unturned server on Germany, its largest map, peaks above 1.5 GiB.
+  if (input === undefined && game === "unturned") return { cpuMillis: 1000, memoryMiB: 3072 };
   if (input === undefined) return { cpuMillis: ["luanti","0-ad"].includes(game) ? 2000 : 1000, memoryMiB: ["space-station-14","openra","openhv","earth-2140-trilogy"].includes(game) ? 4096 : ["luanti","0-ad","core-keeper","factorio","barotrauma","rimworld-together"].includes(game) ? 2048 : 1024 };
   if (!input || typeof input !== "object" || Array.isArray(input) || Object.keys(input).some(key => !["cpuMillis", "memoryMiB"].includes(key)) ||
       !Number.isInteger(input.cpuMillis) || input.cpuMillis < 250 || input.cpuMillis > 6000 ||

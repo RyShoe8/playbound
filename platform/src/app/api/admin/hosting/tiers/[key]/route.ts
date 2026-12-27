@@ -13,7 +13,9 @@ import { HOSTING_INVENTORY_TAG } from "@/lib/dedicatedHosting/inventory";
 import { getEffectiveEnvelope } from "@/lib/communityHosting/reconcile";
 import { loadServerInventory } from "@/lib/gameHost/catalogSnapshot";
 import { fetchGameHostHealth } from "@/lib/gameHost/client";
-import { lastIdleTestReading } from "@/lib/gameHost/spawnTestSamples";
+import { lastStartupReading } from "@/lib/gameHost/spawnTestSamples";
+import { startupProfileKey } from "@/lib/gameHost/serverCapacity";
+import { MIN_SETTLED_SAMPLES } from "@/lib/communityHosting/resourceMeasurement";
 import { basicSalesBlockers } from "@/lib/dedicatedHosting/salesReadiness";
 
 type Ctx = { params: Promise<{ key: string }> };
@@ -99,8 +101,9 @@ export async function GET(_req: Request, ctx: Ctx) {
   const profileInfo = allProfiles.map((p) => {
     const env = getEffectiveEnvelope(p.envelope, p.gameSlug, p.sampleCount);
     const worst = Math.max(env.cpuCores / Math.max(rc.cpuPerUnit, 1e-9), env.ramBytes / Math.max(unitRam, 1));
-    const idleTest = health.configured && !p.editionSlug
-      ? lastIdleTestReading(health.health.lastSpawnTest?.[p.gameSlug]) : null;
+    const recipe = profileRecipeSlug(p);
+    const startupTest = health.configured && startupProfileKey(recipe) === p.key
+      ? lastStartupReading(health.health.lastSpawnTest?.[recipe]) : null;
     return {
       key: p.key,
       stored: p.stored,
@@ -115,15 +118,15 @@ export async function GET(_req: Request, ctx: Ctx) {
       joinVerified: Boolean(p.joinVerified),
       measuredThroughPlayers: p.envelope?.measuredThroughPlayers || 0,
       lastVerifiedAt: p.lastVerifiedAt || null,
-      capEnforced: slotCapEnforced(profileRecipeSlug(p)),
+      capEnforced: slotCapEnforced(recipe),
       samples: p.sampleCount || 0,
-      idleTest,
+      startupTest,
       cpuCores: env.cpuCores,
       ramBytes: env.ramBytes,
       requiredUnits: Math.max(1, Math.ceil(worst)),
       requiredSlots: Math.max(1, Math.ceil(worst)) * rc.slotsPerUnit,
       // Measured envelopes are padded peaks across all observed player counts.
-      fit: (p.sampleCount || 0) < 3 || !p.envelope?.cpuCores || !p.envelope?.ramBytes ? "unknown" : worst <= 0.8 ? "safe" : worst <= 1 ? "warning" : "exceeds",
+      fit: (p.sampleCount || 0) < MIN_SETTLED_SAMPLES || !p.envelope?.cpuCores || !p.envelope?.ramBytes ? "unknown" : worst <= 0.8 ? "safe" : worst <= 1 ? "warning" : "exceeds",
     };
   });
   return NextResponse.json({ tier, profiles: profileInfo, lineup });

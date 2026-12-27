@@ -8,7 +8,7 @@ import PlatformEvent from "@/lib/models/PlatformEvent";
 import { checkInviteRecipient } from "@/lib/playTogether/invites";
 import { checkRateLimit } from "@/lib/discussion/rateLimit";
 
-const schema = z.object({ friendId: z.string().regex(/^[a-f0-9]{24}$/i), message: z.string().trim().min(1).max(500), eventId: z.string().regex(/^[a-f0-9]{24}$/i).optional() });
+const schema = z.object({ recommendation: z.string().regex(/^\/games\/[a-z0-9_-]+(?:\/editions\/[a-z0-9_-]+)?$/i).max(315).optional(), friendId: z.string().regex(/^[a-f0-9]{24}$/i), message: z.string().trim().min(1).max(500), eventId: z.string().regex(/^[a-f0-9]{24}$/i).optional() });
 export async function POST(req: Request) {
   const sender = await getFriendsUserId(req);
   if (!sender) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   const quota = await checkRateLimit(`friend-message:${sender}`, { max: 30, windowMs: 3600000 });
   if (!quota.ok) return NextResponse.json({ error: "Try sending again later." }, { status: 429 });
   const user = await User.findById(sender).select("username").lean();
-  const notification = { userId: friendId, type: "friend_message", title: `Message from ${user?.username || "a friend"}`, body: message, href: eventId ? `/events/${eventId}` : `/?friend=${sender}`, meta: { senderId: sender } };
+  const notification = { userId: friendId, type: "friend_message", title: `Message from ${user?.username || "a friend"}`, body: message, href: eventId ? `/events/${eventId}` : result.data.recommendation || `/?friend=${sender}`, meta: { senderId: sender } };
   if (eventId) {
     const dedupeKey = `planned-party:${eventId}`;
     await Notification.updateOne({ userId: friendId, dedupeKey }, { $setOnInsert: { ...notification, dedupeKey } }, { upsert: true });

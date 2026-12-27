@@ -2,6 +2,10 @@ import http from "node:http";
 import { GAMES, gameSource, pollGame } from "./poll.js";
 import { sendJson } from "./jsonResponse.js";
 
+// The provider registry is fixed for the lifetime of this adapter.
+const gameBySlug = new Map(GAMES.map(game => [game.slug, game]));
+const gameSlugs = [...gameBySlug.keys()];
+
 const PORT = Number(process.env.PORT || 8787);
 const ADAPTER_KEY = process.env.MASTER_ADAPTER_KEY || "";
 const REFRESH_MS = Number(process.env.REFRESH_MS || 40_000);
@@ -170,15 +174,14 @@ function envCredsFor(game) {
 
 /**
  * Fresh authenticated list usable for live-cred requests (never lobby pointers).
- * @param {string} slug
+ * @param {{ slug: string, kind?: string }} game
  * @returns {CacheEntry | null}
  */
-function freshAuthenticatedEntry(slug) {
-  const entry = cache.get(slug);
+function freshAuthenticatedEntry(game) {
+  const entry = cache.get(game.slug);
   if (!entry || entry.error) return null;
   if (!Array.isArray(entry.servers) || entry.servers.length === 0) return null;
   if (isLobbyPointerList(entry.servers)) return null;
-  const game = GAMES.find((g) => g.slug === slug);
   // Live CMS credentials must not reuse guest/background pointer caches.
   if (acceptsLiveCreds(game?.kind) && !entry.authenticated) return null;
   const parsed = Date.parse(entry.updatedAt || "");
@@ -194,7 +197,7 @@ function freshAuthenticatedEntry(slug) {
 async function pollLiveCached(game, liveCreds) {
   const slug = game.slug;
   if (game.kind === "zerod" || game.kind === "wesnoth" || game.kind === "zerok") {
-    const hit = freshAuthenticatedEntry(slug);
+    const hit = freshAuthenticatedEntry(game);
     if (hit) return hit;
   }
 
@@ -374,7 +377,7 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === "/health") {
     sendJson(req, res, 200, {
         ok: true,
-        games: GAMES.map((g) => g.slug),
+        games: gameSlugs,
         cached: [...cache.keys()],
         responseBytes,
         polls: Object.fromEntries(pollCounts),
@@ -390,7 +393,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const slug = match[1];
-    const game = GAMES.find((g) => g.slug === slug);
+    const game = gameBySlug.get(slug);
     if (!game) {
       sendJson(req, res, 404, { error: "Unknown slug", servers: [] }, {}, countResponse);
       return;
@@ -414,7 +417,7 @@ const server = http.createServer(async (req, res) => {
     } else if (acceptsLiveCreds(game.kind)) {
       // CMS headers missing: never poll Render env on the request path.
       // A bad ZEROAD_LOBBY_* login must not become the JSON Vercel sees.
-      const hit = freshAuthenticatedEntry(slug);
+      const hit = freshAuthenticatedEntry(game);
       entry = hit || {
         servers: lobbyPointerFor(game),
         updatedAt: new Date().toISOString(),
@@ -455,7 +458,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`playbound-master-adapter listening on :${PORT}`);
-  console.log(`games: ${GAMES.map((g) => g.slug).join(", ")}`);
+  console.log(`games: ${gameSlugs.join(", ")}`);
   refreshAll(true).finally(() => {
     setInterval(() => {
       refreshAll(false).catch((err) => console.error("[poll] loop", err));

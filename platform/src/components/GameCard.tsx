@@ -219,7 +219,7 @@ export function PlayCta({
         ) : isInstalled ? (
           <>
             <Play className={iconClass} />
-            Play
+            {size === "lg" ? "Play Now" : "Play"}
           </>
         ) : (
           <>

@@ -1,7 +1,7 @@
+import { admitLegacyJoin } from "@/lib/multiplayer/legacyJoin";
 import {canEnterGame} from "@/lib/multiPass/access";
 import {getFriendsUserId} from "@/lib/friendsAuth";
 import { NextResponse } from "next/server";
-import { joinMultiplayerSession } from "@/lib/multiplayer/sessionManager";
 
 interface RouteContext {
   params: Promise<{ slug: string; id: string }>;
@@ -21,33 +21,9 @@ export async function POST(req: Request, context: RouteContext) {
       return NextResponse.json({ error: "Missing room code" }, { status: 400 });
     }
 
-    const joined = await joinMultiplayerSession(code);
-    if (!joined) {
-      return NextResponse.json(
-        { error: "Session not found or expired. Check the room code." },
-        { status: 404 }
-      );
-    }
-
-    const session = joined.session;
-
-    // Verify game slug matches if provided
-    if (slug && session.gameSlug !== slug.toLowerCase()) {
-      return NextResponse.json(
-        { error: `Room code ${code} is for ${session.gameSlug}, not ${slug}.` },
-        { status: 400 }
-      );
-    }
-
-    const body = await req.json().catch(() => ({}));
-    const clientModVersion = body.modVersion;
-    const clientGameVersion = body.gameVersion;
-
-    // Check version compatibility
-    const versionMismatch =
-      (clientGameVersion && clientGameVersion !== session.gameVersion) ||
-      (clientModVersion && session.modVersion && clientModVersion !== session.modVersion);
-
+    const joined = await admitLegacyJoin(req, code, slug);
+    if (joined instanceof Response) return joined;
+    const { session } = joined;
     return NextResponse.json({
       sessionId: session.sessionId,
       gameSlug: session.gameSlug,
@@ -58,7 +34,7 @@ export async function POST(req: Request, context: RouteContext) {
       playerCount: session.playerCount,
       maxPlayers: session.maxPlayers,
       clientToken: joined.clientToken,
-      versionMismatch,
+      versionMismatch: false,
       stunServers: joined.stunServers,
       turnServers: joined.turnServers,
       extraConfig: session.extraConfig,

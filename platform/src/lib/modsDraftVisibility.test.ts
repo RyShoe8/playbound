@@ -56,25 +56,6 @@ describe("mods visibility and seed fallback integrity", () => {
     const seedSlug = targetSeed.slug;
     const baseGameSlug = targetSeed.baseGameSlug;
 
-    // Simulate MongoDB having this mod saved in draft status
-    const draftDoc = {
-      slug: seedSlug,
-      title: "Draft Version of Mod",
-      tagline: "Draft Tagline",
-      description: "Draft Description",
-      baseGameSlug,
-      developerSlug: "community",
-      license: "MIT",
-      releaseYear: 2024,
-      sizeMB: 50,
-      website: "https://example.com",
-      downloadKind: "github-zip",
-      installRelativePath: "mods",
-      art: { from: "#000", to: "#fff", icon: "Package" },
-      status: "draft",
-      published: false,
-    };
-
     // First find() is existingDbDocs to find slugs in scope
     // Second find() is query with mongoVisibleFilter
     mockFind.mockImplementation((filter: Record<string, unknown>, projection?: Record<string, unknown>) => {
@@ -100,6 +81,18 @@ describe("mods visibility and seed fallback integrity", () => {
     // The draft mod MUST NOT be present in results (neither from DB nor resurrected from seed)
     const found = results.find((m) => m.slug === seedSlug);
     expect(found).toBeUndefined();
+  });
+
+  it("keeps base-only seed mods out of edition listings", async () => {
+    mockFind.mockImplementation(() => ({
+      lean: async () => [],
+      sort: () => ({ lean: async () => [] }),
+    }));
+    const baseGameSlug = seedMods[0].baseGameSlug;
+    const scoped = await listMods({ baseGameSlug, editionSlug: "different-edition", includeUnpublished: true });
+    expect(scoped).toEqual([]);
+    const base = await listMods({ baseGameSlug, editionSlug: null, includeUnpublished: true });
+    expect(base.some(mod => mod.slug === seedMods[0].slug)).toBe(true);
   });
 
   it("returns draft mod from MongoDB when includeUnpublished is true", async () => {

@@ -18,6 +18,7 @@ app.commandLine.appendSwitch(
 );
 
 const sourceBuilds = require("./services/sourceBuilds");
+const { browserPlayUrl } = require("./services/webPages");
 const baseballNine = require("./services/baseballNine");
 const starcraftLutris = require("./services/starcraftLutris");
 const { selectDownloadUrl, isPortableArchive, steamStoreRoute } = require("./services/downloadSelection");
@@ -146,6 +147,7 @@ const daggerfallBaseFirst = require("./services/daggerfallBaseFirst");
 const gamepadBridge = require("./services/gamepadBridge");
 const { resolveControlsForGame, resolveQuitHint } = require("./services/gameControls");
 const { setOpenInside, CATALOG_LIVE_STATS_TTL_MS, CATALOG_TTL_MS, DEFAULT_API_BASE, DEFAULT_EDITION_SLUG, DEFAULT_GAMES_DIR, INSTALLED_SLUG_ALIASES, PROTOCOL, UPDATER_FEED_URL, apiFetch, assertDownloadUrl, assertOpenExternalUrl, catalogEntryFromEdition, cloudSaves, collectHardwareProfile, configureYoutubeEmbedIdentity, editionInstallDir, ensureGameInstallRecord, ensureUnixExecutable, exeOnDisk, expandWinPath, extract7z, extractDmg, extractLinkHandoff, extractPkg, extractZip, fetchCatalogLiveStats, fetchControlProfile, fetchLauncherEditions, findExecutable, findInstallerInDir, findNamedPortableExe, findYSoccerOnlineJar, gamesRoot, getApiBase, getAvailableDiskSpace, getRemoteDeviceId, getRemoteDeviceName, httpStatusFromInstallError, installErrorCode, installQueue, isAllowedApiBase, launcherApiHeaders, launcherJson, listEditionEntries, listFixedDriveRoots, liveStatsDisk, loadCachedCatalog, loadCachedCatalogFile, loadSettings, loadState, normalizeFsPath, normalizeProcessImageName, parseDeepLink, pathUnderRoot, playableExePath, probeServerLatency, takeRollbackDir, setCarryPlayerFiles, promoteStagingDir, pullCompatibilityPreference, pushCompatibilityPreference, pushDiscoveryPreference, registerCatalogEntryHosts, registerDownloadHostFromUrl, rememberLocatedRoot, repairUnixExtractedBinaries, reportInstall, resolveDownload, resolveEditionForInstall, resolveEventMedia, resolveMediaUrl, resolvePlayerPictures, resolveModDownload, runLibrarySync, safeOpenExternal, saveCatalogCache, saveData, saveLiveStatsDiskCache, saveSettings, saveState, sevenZipBinary, shouldSkipScanDir, shouldSyncHardwareProfile, steamAppIdForEntry, stripRegQuotes, syncGameInstallSummary, uninstallExeCache, unpackNestedArchives, unwrapSingleRootDirectory, verifyChecksumMd5, verifyChecksumSha256, writeJarLauncher } = require("./services/main/core");
+const { activityFor, createDiscordProfile } = require("./services/discordProfile");
 const { ensureSteamRunning, isDiscordUrl, parseDiscordInviteCode, steamAppIdFor, steamBaseDir } = require("./services/main/steam");
 const { epicStoreOpenUrl } = require("./services/epicLauncher");
 const { SOLARUS_REPAIR_SLUGS, elevationRemembered, findDirContainingFile, flattenWadFiles, flightGearAddonLaunchArgs, isAuriePatched, isBaseGameReady, isExecutableLocked, isFlightGearAircraftMod, listUninstallRegistryDump, looksLikeElevationRefusal, maybeRepairWolfensteinEtInstall, maybeRepairZeldaMudoraInstall, modUsesUserDataFolder, persistEditionExe, prepareClassicDosInstall, rememberElevation, removeEditionModPatch, resolveInsideGameDir, resolveModTargetDir, runAuriePatcher } = require("./services/main/gameFixes");
@@ -670,7 +672,6 @@ let context = null;
 /** Background poll after opening a Windows installer wizard */
 let installerPollTimer = null;
 let installerPollSlug = null;
-let installerPollCancel = null;
 let installerPollOnComplete = null;
 let installerPollGeneration = 0;
 /** Delayed full-drive BFS — only after known-path poll grace period */
@@ -714,7 +715,6 @@ if (!gotLock) {
 
 const CONNECTED_LIBRARY_MSG = "Signed in. Your installs sync automatically.";
 
-let authWin = null;
 let friendsWin = null;
 let isAppQuitting = false;
 let lastLibrarySyncAt = 0;
@@ -734,9 +734,14 @@ function persistLauncherToken(token, { notify = true } = {}) {
   const settings = loadSettings();
   const trimmed = String(token || "").trim();
   // The saved name belongs to the previous token until the new one is checked.
-  if (trimmed !== settings.launcherToken) delete settings.cachedUsername;
+  if (trimmed !== settings.launcherToken) {
+    browserGames.close();
+    delete settings.cachedUsername;
+    delete settings.localLibraryUser;
+  }
   if (!trimmed) {
     delete settings.launcherToken;
+    void webPages.signOut();
   } else {
     settings.launcherToken = trimmed;
   }
@@ -842,8 +847,9 @@ async function validateLauncherToken(token) {
     if (data.username) {
       try {
         const s = loadSettings();
-        if (s.cachedUsername !== data.username) {
+        if (s.launcherToken === token && (s.cachedUsername !== data.username || s.localLibraryUser !== data.userId)) {
           s.cachedUsername = data.username;
+          s.localLibraryUser = data.userId;
           saveSettings(s);
         }
       } catch {}
@@ -970,6 +976,8 @@ async function refreshAdminUpdateChannel() {
 }
 
 function clearLocalToken(message) {
+  browserGames.close();
+  void webPages.signOut();
   const settings = loadSettings();
   delete settings.launcherToken;
   delete settings.cachedUsername;
@@ -1180,101 +1188,6 @@ function scheduleLibrarySync() {
   librarySyncTimer = setInterval(sync, LIBRARY_SYNC_INTERVAL_MS);
 }
 
-function clearAuthWindowSecrets() {
-  if (!authWin || authWin.isDestroyed()) return;
-  try {
-    authWin.webContents.clearHistory();
-  } catch {
-    /* ignore */
-  }
-  try {
-    void authWin.loadURL("about:blank");
-  } catch {
-    /* ignore */
-  }
-}
-
-/**
- * Open launcher account linking in the system browser.
- *
- * An Electron BrowserWindow does not share Chrome/Edge cookies, so Google users
- * who already signed up on playbound.club were forced through a second Google
- * login (often Windows Hello / passkeys). The system browser reuses their site
- * session; LauncherAuthHandoff then fires playbound://link?code=… which the OS
- * routes back into this process.
- *
- * Falls back to an in-app window only if shell.openExternal fails.
- */
-function openAuthWindow(targetUrl) {
-  const authUrl = targetUrl || `${getApiBase()}/launcher/auth?from=app`;
-
-  const openEmbeddedFallback = () => {
-    try {
-      if (authWin && !authWin.isDestroyed()) {
-        authWin.focus();
-        void authWin.loadURL(authUrl);
-        return;
-      }
-      authWin = new BrowserWindow({
-        width: 520,
-        height: 740,
-        parent: win && !win.isDestroyed() ? win : undefined,
-        modal: false,
-        title: "Sign in to PlayBound",
-        autoHideMenuBar: true,
-        backgroundColor: "#0c0a12",
-        webPreferences: {
-          contextIsolation: true,
-          nodeIntegration: false,
-          sandbox: true,
-        },
-      });
-
-      const handleUrl = (url) => {
-        // Only consume a one-time sign-in handoff from the embedded auth
-        // flow. Never register the stable app's URL scheme in a preview.
-        const handoff = extractLinkHandoff(url) || (require("./services/preview").preview &&
-          createDeepLinks("playbound").extractLinkHandoff(url));
-        if (!handoff) return false;
-        clearAuthWindowSecrets();
-        void connectWithHandoff(handoff).finally(() => {
-          if (authWin && !authWin.isDestroyed()) authWin.close();
-        });
-        return true;
-      };
-
-      authWin.webContents.on("will-navigate", (e, url) => {
-        if (handleUrl(url)) e.preventDefault();
-      });
-      authWin.webContents.on("will-redirect", (e, url) => {
-        if (handleUrl(url)) e.preventDefault();
-      });
-      authWin.webContents.on("did-fail-load", (_e, _code, _desc, validatedURL) => {
-        handleUrl(validatedURL);
-      });
-      authWin.on("closed", () => {
-        authWin = null;
-      });
-      void authWin.loadURL(authUrl);
-    } catch (err) {
-      console.warn("Auth window failed:", err?.message || err);
-    }
-  };
-
-  if (require("./services/preview").preview) return openEmbeddedFallback();
-  void safeOpenExternal(authUrl)
-    .then(() => {
-      notifyAccount({
-        connected: Boolean(loadSettings().launcherToken),
-        message: "Finish signing in in your browser — this app will connect automatically.",
-      });
-    })
-    .catch((err) => {
-      console.warn("System browser auth failed, using embedded window:", err?.message || err);
-      openEmbeddedFallback();
-    });
-}
-
 async function handleSyncDeepLink() {
   showMainWindow();
   context = null;
@@ -1308,7 +1221,7 @@ function handleDeepLink(parsed) {
   }
   if (parsed.action === "friend-size") { setFriendSize(true); return; }
   if (parsed.action === "auth") {
-    openAuthWindow();
+    void signInWindow.open();
     return;
   }
   if (parsed.action === "sync") {
@@ -1318,7 +1231,8 @@ function handleDeepLink(parsed) {
   if (parsed.action === "link") {
     showMainWindow();
     if (parsed.code) {
-      void connectWithHandoff(parsed);
+      // Google sign-in finishes in the browser. Close the window it started from.
+      void connectWithHandoff(parsed).then((result) => { if (result.connected) signInWindow.connected(); });
     }
     return;
   }
@@ -1418,7 +1332,7 @@ async function setContext(parsed) {
     }
   }
   context = parsed;
-  if (parsed?.slug && !parsed.slug.startsWith("custom-") && ["install", "play", "join", "uninstall"].includes(parsed.action)) {
+  if (parsed?.slug && !parsed.slug.startsWith("custom-") && ["install", "play", "join", "uninstall", "saves"].includes(parsed.action)) {
     await ensureCatalogEntry(parsed.slug);
   }
   pushContext();
@@ -1807,6 +1721,7 @@ function mapCatalogList(entries = catalog) {
     isMultiplayer: e.isMultiplayer ?? Boolean(e.multiplayer),
     platforms: Array.isArray(e.platforms) ? e.platforms : [],
     browserPlayable: Boolean(e.browserPlayable),
+    instantPlay: Boolean(browserPlayUrl(e)),
     steamDeck: Boolean(e.steamDeck),
     createdAt: e.createdAt || null,
     testing: Boolean(e.testing),
@@ -1827,8 +1742,8 @@ function listRecentlyPlayed() {
   const games = [];
   for (const [slug, data] of Object.entries(recent)) {
     const info = state[slug];
-    if (!exeOnDisk(info)) continue;
     const entry = catalogEntry(slug);
+    if (!exeOnDisk(info) && !browserPlayUrl(entry)) continue;
     /*
      * Spread the whole catalog entry rather than hand-picking fields. The old
      * list left out genres, tags, approxSize and kind, so Recently Played cards
@@ -1864,7 +1779,7 @@ function buildSettingsPayload() {
   return {
     remoteDeviceName: getRemoteDeviceName(),
     remotePlayHost: settings.remotePlayHost !== false,
-    canUndoLibraryImport: Boolean(settings.lastLibraryImport?.length),
+    canUndoLibraryImport: Boolean(settings.lastLibraryImport?.length || settings.lastLocalImport),
     ignoredLibraryCount: settings.ignoredLibraryCandidates?.length || 0,
     matchableImports: settings.matchableImports || [],
     apiBase: settings.apiBase || DEFAULT_API_BASE,
@@ -1881,6 +1796,7 @@ function buildSettingsPayload() {
     partyInviteTrayNotifications:
       settings.partyInviteTrayNotifications !== false,
     autoUpdates: settings.autoUpdates !== false,
+    discordProfile: settings.discordProfile !== false,
   };
 }
 
@@ -1888,6 +1804,7 @@ function buildBootstrapAccount() {
   const settings = loadSettings();
   return {
     connected: Boolean(settings.launcherToken),
+    userId: settings.launcherToken ? settings.localLibraryUser : undefined,
     apiBase: getApiBase(),
     // Home greets the player by name at once instead of after the session check.
     username: (settings.launcherToken && settings.cachedUsername) || null,
@@ -2482,6 +2399,11 @@ function buildContextPayload() {
   if (!entry) return { action: context.action, slug: context.slug, entry: null };
   const installed = state[entry.slug];
   let contentInstalled = Boolean(installed);
+  if(context.action==="saves" && installed) {
+    const chosen = context.editionSlug || DEFAULT_EDITION_SLUG;
+    const local = ensureGameInstallRecord(installed);
+    contentInstalled = Boolean(playableExePath(local.editions?.[chosen] || (local.editionSlug===chosen?local:null)));
+  }
   let baseInstalled = false;
   if (entry.slug === 'arma-cold-war-assault-remastered') {
     const game = ensureGameInstallRecord(installed);
@@ -2495,6 +2417,7 @@ function buildContextPayload() {
     slug: entry.slug,
     entry,
     receiptPartyId: context.receiptPartyId,
+    ...(context.action==="saves" ? {snapshotId:context.snapshotId} : {}),
     editionSlug: context.editionSlug || null,
     /*
      * Mods the link asked for alongside the game — the site's party
@@ -3996,12 +3919,11 @@ function markInstalledFromExe(slug, entry, exe, version) {
 
 function stopInstallerPoll() {
   installerPollGeneration++;
-  installerPollCancel = null;
+  installerPollSlug = null;
   installerPollOnComplete = null;
   if (installerPollTimer) {
     clearInterval(installerPollTimer);
     installerPollTimer = null;
-    installerPollSlug = null;
   }
   if (exeScanDelayTimer) {
     clearTimeout(exeScanDelayTimer);
@@ -4028,15 +3950,10 @@ function completeInstallerPoll(slug, result) {
 /** Stop a waiting installer poll for `slug`, failing whoever awaits it. */
 function abortInstallerPoll(slug) {
   if (slug && installerPollSlug && installerPollSlug !== slug) return false;
-  const cancel = installerPollCancel;
   const cb = installerPollOnComplete;
   stopInstallerPoll();
   const err = new Error("Install cancelled");
   err.code = "INSTALL_CANCELLED";
-  if (cancel) {
-    cancel(err);
-    return true;
-  }
   if (cb) {
     cb(err);
     return true;
@@ -4088,25 +4005,13 @@ async function discoverInProductFolders(entry, isCancelled) {
   return isAllowedExecutablePath(exe) ? exe : null;
 }
 
-function startInstallerPoll(slug, entry, version, onComplete) {
-  stopInstallerPoll();
+function startInstallerPoll(slug, entry, version, onComplete, started = Date.now()) {
+  abortInstallerPoll();
   stopExeScan(slug);
   installerPollSlug = slug;
   installerPollOnComplete = typeof onComplete === "function" ? onComplete : null;
-  /*
-   * How cancelling reaches a poll that is already waiting.
-   *
-   * This waits up to ten minutes for an installer the player is driving, and
-   * an AbortController cannot touch it — there is no request to abort. Without
-   * a hook the install queue sat behind a cancelled item until the poll timed
-   * out on its own.
-   */
-  installerPollCancel = (err) => {
-    const cb = installerPollOnComplete;
-    stopInstallerPoll();
-    if (cb) cb(err);
-  };
   markPendingInstall(slug, version, {
+    started,
     editionSlug: entry?.editionSlug,
     editionName: entry?.editionName,
     editionType: entry?.editionType,
@@ -4114,7 +4019,6 @@ function startInstallerPoll(slug, entry, version, onComplete) {
 
   const generation = installerPollGeneration;
   let discoveryInFlight = false;
-  const started = Date.now();
   const maxMs = isDarkModSlug(entry?.slug || slug) ? tdmInstallerPollMaxMs() : 10 * 60 * 1000;
   const title = entry?.title || slug;
 
@@ -4203,6 +4107,7 @@ function startInstallerPoll(slug, entry, version, onComplete) {
     if (Date.now() - started > maxMs) {
       const cb = installerPollOnComplete;
       stopInstallerPoll();
+      clearPendingInstaller(slug);
       // Keep the pending Library card so Play is Locate, not a vanished install.
       // Do not start a full-disk exe scan — that freezes the launcher.
       setPendingScanning(
@@ -4222,25 +4127,22 @@ function startInstallerPoll(slug, entry, version, onComplete) {
 
 /** Resume watching pending installs after app restart. */
 function resumePendingInstallerPoll() {
-  const state = loadState();
-  for (const [slug, info] of Object.entries(state)) {
-    if (slug === "__mods__") continue;
-    if (!info || typeof info !== "object") continue;
-    if (exeOnDisk(info)) continue;
-    if (!info.pending) continue;
-    const entry = catalogEntry(slug);
-    if (!entry) continue;
-    markPendingInstall(slug, info.version);
-    startInstallerPoll(slug, entry, info.version);
-  }
   const pending = getPendingInstaller();
-  if (pending?.slug && !state[pending.slug]) {
-    const entry = catalogEntry(pending.slug);
-    if (entry) {
-      markPendingInstall(pending.slug, pending.version);
-      startInstallerPoll(pending.slug, entry, pending.version);
-    }
+  if (!pending || installerPollSlug) return;
+  const info = loadState()[pending.slug];
+  const started = Date.parse(pending.startedAt);
+  const maxMs = isDarkModSlug(pending.slug) ? tdmInstallerPollMaxMs() : 10 * 60 * 1000;
+  const elapsed = Date.now() - started;
+  // The base catalog has no executable recipe for an interrupted edition.
+  // Leave the library's Locate/Dismiss controls available for manual recovery.
+  if (!info?.pending || exeOnDisk(info) || !Number.isFinite(elapsed) || elapsed < 0 || elapsed >= maxMs ||
+      (info.editionSlug && info.editionSlug !== DEFAULT_EDITION_SLUG)) {
+    clearPendingInstaller(pending.slug);
+    if (info?.pending) setPendingScanning(pending.slug, false);
+    return;
   }
+  const entry = catalogEntry(pending.slug);
+  if (entry) startInstallerPoll(pending.slug, entry, info.version, null, started);
 }
 
 function matchUninstallDump(entry, dump) {
@@ -4303,7 +4205,20 @@ function matchUninstallDump(entry, dump) {
 
 let reviewedLibraryCandidates = new Map();
 let latestLibraryScan = 0;
-async function listLibraryScanCandidates(includeFolder = false) {
+
+// Standalone editions (a fan server with its own launcher) already on this PC.
+// The catalog lists where each one installs; `find` picks the detection method.
+function findDetectableEditions(entry, record, find) {
+  const found = [];
+  for (const edition of Array.isArray(entry?.editions) ? entry.editions : []) {
+    if (!edition?.slug || !edition.detect || exeOnDisk(record?.editions?.[edition.slug])) continue;
+    const exe = find({ slug: entry.slug, title: edition.name, ...edition.detect });
+    if (exe) found.push({ slug: edition.slug, name: edition.name, type: edition.type, exe });
+  }
+  return found;
+}
+
+async function listLibraryScanCandidates(includeFolder = false, report) {
   _steamLibraryDirs = null;
   const scanId = ++latestLibraryScan;
   _steamLibraryRoots = null;
@@ -4317,14 +4232,25 @@ async function listLibraryScanCandidates(includeFolder = false) {
   steamLibraryRoots(typeof registeredRoot === "string" ? registeredRoot : null);
   const scanRoots = process.platform === "win32" ? require("./services/installationRoots").standardInstallationRoots({ drives }) : {};
   const folderCache = new Map();
-  let checked = 0;
-  for (const entry of catalog) {
-    if (!entry?.slug) continue;
-    if (++checked % 12 === 0) await new Promise(resolve => setImmediate(resolve));
+  const entries = catalog.filter(entry => entry?.slug);
+  // The default argument reads settings from disk and unlocks the account
+  // token. Resolve the directory once for this pass, never once per game.
+  const gamesDir = loadSettings().gamesDir || DEFAULT_GAMES_DIR;
+  let checked = 0, lastReport = 0;
+  report?.("catalog", 0, entries.length);
+  for (const entry of entries) {
+    if (checked && checked % 12 === 0) {
+      if (report && Date.now() - lastReport >= 100) {
+        lastReport = Date.now();
+        report("catalog", checked, entries.length);
+      }
+      await new Promise(resolve => setImmediate(resolve));
+    }
+    checked++;
     const existing = installed[entry.slug];
     if (exeOnDisk(existing)) continue;
     // Reuse exact Steam manifests and matching store folders before the registry.
-    const known = findKnownPathOnly(entry) || findExeInSlugGamesDir(entry) ||
+    const known = findKnownPathOnly(entry) || findExeInSlugGamesDir(entry, gamesDir) ||
       findSteamInstallExe(entry) || findExeInStoreTitleDirs(entry, scanRoots.gameRoots, folderCache);
     if (known && acceptsKnownExecutable(entry,known)) {
       found.push({
@@ -4336,6 +4262,8 @@ async function listLibraryScanCandidates(includeFolder = false) {
       remaining.push(entry);
     }
   }
+  report?.("catalog", checked, entries.length);
+  report?.("editions");
   const dump = await registry;
   if (remaining.length > 0) {
     await new Promise((r) => setImmediate(r));
@@ -4349,14 +4277,32 @@ async function listLibraryScanCandidates(includeFolder = false) {
       });
     }
   }
+  for (const entry of entries) {
+    const editions = entry?.slug ? findDetectableEditions(entry, installed[entry.slug], (recipe) =>
+      findKnownPathOnly(recipe) || matchUninstallDump(recipe, dump)) : [];
+    if (!editions.length) continue;
+    // One row per game: every edition found joins the same library card. A server
+    // can keep its own client in a folder named after the game, so beside one
+    // only the base game's listed path counts as the base game.
+    const candidate = found.find((row) => row.slug === entry.slug);
+    const base = candidate && findKnownPathOnly(entry);
+    if (base && normalizeFsPath(base) === normalizeFsPath(candidate.exe)) {
+      candidate.editions = editions;
+      continue;
+    }
+    if (candidate) found.splice(found.indexOf(candidate), 1);
+    found.push({ slug: entry.slug, title: `${entry.title || entry.slug} (${editions.map((edition) => edition.name).join(", ")})`,
+      exe: editions[0].exe, editions, editionsOnly: true });
+  }
+  report?.("stores");
   if (process.platform === "win32") {
     const inventory = require("./services/storeInventory").readStoreInventory({
       steamRoots: steamLibraryDirs(), epicManifestRoots: scanRoots.epicManifestRoots, gameRoots: scanRoots.gameRoots,
-      gogProducts: new Set(catalog.map(entry => entry?.gogPresenceId).filter(Boolean)),
+      gogProducts: new Set(entries.map(entry => entry.gogPresenceId).filter(Boolean)),
       uninstallRows: dump, findExecutable,
     });
     const installedRecords = Object.values(installed).flatMap((record) => [record, ...Object.values(record?.editions || {})]);
-    const knownPaths = new Set([...found, ...installedRecords]
+    const knownPaths = new Set([...found, ...found.flatMap((row) => row.editions || []), ...installedRecords]
       .filter((item) => item?.exe).map((item) => normalizeFsPath(item.exe)));
     for (const item of inventory) {
       // Preserve store identity when a catalog folder found the same install.
@@ -4366,9 +4312,9 @@ async function listLibraryScanCandidates(includeFolder = false) {
         return relative && relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
       };
       if (installedRecords.some((record) => inInstall(record?.exe) && exeOnDisk(record))) continue;
-      const catalogMatch = found.find((candidate) => inInstall(candidate.exe));
+      const catalogMatch = found.find((candidate) => !candidate.editionsOnly && inInstall(candidate.exe));
       const matchedGogTask = catalogMatch && item.store === "gog" && item.gogPrimary &&
-        catalog.some(entry => entry?.slug === catalogMatch.slug && entry.gogPresenceId === item.storeId);
+        entries.some(entry => entry.slug === catalogMatch.slug && entry.gogPresenceId === item.storeId);
       if (catalogMatch && (matchedGogTask || ["steam", "epic", "ea"].includes(item.store))) {
         Object.assign(catalogMatch, { exe: item.store === "steam" ? catalogMatch.exe : item.exe, store: item.store, storeId: item.storeId, storeNamespace: item.storeNamespace, storeItemId: item.storeItemId, dir: item.dir });
         knownPaths.add(normalizeFsPath(item.exe));
@@ -4398,7 +4344,7 @@ async function listLibraryScanCandidates(includeFolder = false) {
     }
   }
   const detected = new Set(found.map(game => game.slug));
-  const catalogSteam = new Map(catalog.map(entry => [String(steamAppIdFor(entry) || steamAppIdForEntry(entry)), entry]));
+  const catalogSteam = new Map(entries.map(entry => [String(steamAppIdFor(entry) || steamAppIdForEntry(entry)), entry]));
   const home = app.getPath("home");
   const unix = require("./services/unixLibraryLocations");
   const mounted = process.platform === "win32" ? [] : await unix.mountedVolumes(home, process.platform);
@@ -4493,11 +4439,16 @@ async function listLibraryScanCandidates(includeFolder = false) {
         found.push(game);
       }
   }
+  report?.("matches");
   const ignored = new Set(loadSettings().ignoredLibraryCandidates || []);
   if (scanId !== latestLibraryScan) return { games: [], truncated:false };
   const unique = require("./services/uniqueLibraryInstalls").uniqueLibraryInstalls(found, Object.values(installed).filter(record => record && exeOnDisk(record)));
   reviewedLibraryCandidates = new Map(unique.map(game => [game.slug, game]));
-  return { rootCount:roots.size, games: unique.filter(game => !ignored.has(game.slug)).map(({ slug, title, review, provider, exe }) => ({ slug, title, review, provider, reviewPath:review ? exe : undefined })), truncated };
+  const games = unique.filter(game => !ignored.has(game.slug)).map(({ slug, title, review, provider, exe, editions }) => ({
+    slug, title, review, provider, reviewPath: review ? exe : undefined,
+    editionSlugs: editions?.map(edition => edition.slug),
+  }));
+  return { rootCount: roots.size, games, truncated };
 }
 
 function importRecordDigest(record) {
@@ -4539,9 +4490,22 @@ async function addScannedLibraryGames(slugs, progress, detected) {
   const installedAt = new Date().toISOString();
   for (const { slug, candidate, custom, entry, dir } of verified) {
     const previous = state[slug];
-    if (previous?.pending || exeOnDisk(previous)) continue;
-    const key = entry?.editionSlug || (custom ? "default" : DEFAULT_EDITION_SLUG);
+    if (previous?.pending || (exeOnDisk(previous) && !candidate.editions?.length)) continue;
     const game = ensureGameInstallRecord(previous);
+    const editions = (candidate.editions || []).filter((edition) =>
+      !exeOnDisk(game.editions[edition.slug]) && fs.existsSync(edition.exe));
+    for (const { slug: editionSlug, name: editionName, type: editionType, exe } of editions) {
+      game.editions = { ...game.editions, [editionSlug]: { ...game.editions[editionSlug], exe, dir: path.dirname(exe), installedAt,
+        importedExisting: true, editionSlug, editionName, editionType, version: "detected", pending: false, scanning: false } };
+    }
+    if (candidate.editionsOnly || exeOnDisk(previous)) {
+      if (!editions.length) continue;
+      state[slug] = syncGameInstallSummary(game);
+      journal.push({slug, before:previous || null, after:importRecordDigest(game)});
+      added.push({slug,title:candidate.title});
+      continue;
+    }
+    const key = entry?.editionSlug || (custom ? "default" : DEFAULT_EDITION_SLUG);
     const edition = {
       ...game.editions[key], exe: candidate.exe, dir, installedAt, importedExisting: true,
       editionSlug: key, editionName: entry?.editionName || candidate.provider || (candidate.steamId ? "Steam" : "Official"),
@@ -4558,7 +4522,7 @@ async function addScannedLibraryGames(slugs, progress, detected) {
   }
   if (added.length) {
     saveState(state);
-    if(!detected)saveSettings({...loadSettings(), lastLibraryImport:journal});
+    if(!detected)saveSettings({...loadSettings(), lastLibraryImport:journal, lastLocalImport:undefined});
     scheduleQuietLibrarySyncRetry();
     if (win && !win.isDestroyed()) win.webContents.send("install-detected", {slug:added[0].slug,scanned:added.length});
   }
@@ -4612,7 +4576,9 @@ async function scanCatalogInstalls(entries, scan, folders, registry, defer) {
   // The Windows discovery pass can return after a game has already started.
   if (defer?.()) return 0;
   const state = loadState();
-  const gamesDir = loadSettings().gamesDir || DEFAULT_GAMES_DIR;
+  const settings = loadSettings();
+  const gamesDir = settings.gamesDir || DEFAULT_GAMES_DIR;
+  const excluded = new Set(settings.setupExcludedInstalls || []);
   let found = 0;
   let deadline = performance.now() + 7;
   const byTitle = new Map(scan.rows.map(row => [row.title.toLowerCase(), row]));
@@ -4624,7 +4590,7 @@ async function scanCatalogInstalls(entries, scan, folders, registry, defer) {
     }
     if (catalog !== entries) break;
     const detected = byTitle.get(entry?.title?.toLowerCase());
-    if (!entry?.slug || (!entry.knownExePaths?.length && !detected)) continue;
+    if (!entry?.slug || excluded.has(entry.slug) || (!entry.knownExePaths?.length && !detected)) continue;
     const existing = state[entry.slug];
     if (exeOnDisk(existing)) continue;
     let known = findKnownPathOnly(entry) || findExeInSlugGamesDir(entry, gamesDir);
@@ -4653,6 +4619,15 @@ async function scanCatalogInstalls(entries, scan, folders, registry, defer) {
       found += 1;
     }
   }
+  // After the base games, so an edition never hides its own base from the pass above.
+  for (const entry of catalog === entries && !defer?.() ? entries : []) {
+    if (!entry?.slug || excluded.has(entry.slug) || !entry.editions?.some((edition) => edition?.detect)) continue;
+    for (const edition of findDetectableEditions(entry, loadState()[entry.slug], findKnownPathOnly)) {
+      markInstalled(entry.slug, { version: "detected", exe: edition.exe, dir: path.dirname(edition.exe), importedExisting: true,
+        editionSlug: edition.slug, editionName: edition.name, editionType: edition.type });
+      found += 1;
+    }
+  }
   if (found > 0 && win && !win.isDestroyed()) {
     win.webContents.send("install-detected", { slug: null, scanned: found });
   }
@@ -4661,17 +4636,19 @@ async function scanCatalogInstalls(entries, scan, folders, registry, defer) {
 
 // Base installation can take hours. Never write its old settings snapshot
 // over a player's newer transfer preferences or another pending mod.
-function clearPendingMod(slug) {
-  const current = loadSettings();
-  if (current.pendingModSlug !== slug) return;
-  delete current.pendingModSlug;
-  saveSettings(current);
+function clearPendingMod(modSlug) {
+  const settings = loadSettings();
+  if (!modSlug || settings.pendingModSlug !== modSlug) return false;
+  delete settings.pendingModSlug;
+  delete settings.pendingModBaseSlug;
+  saveSettings(settings);
+  return true;
 }
 
 async function maybeResumePendingMod(justInstalledBaseSlug) {
   const settings = loadSettings();
   const pending = settings.pendingModSlug;
-  if (!pending) return;
+  if (!pending || (settings.pendingModBaseSlug && settings.pendingModBaseSlug !== justInstalledBaseSlug)) return;
   try {
     const install = await fetchModInstall(pending);
     if (justInstalledBaseSlug && install.baseGameSlug !== justInstalledBaseSlug) return;
@@ -4681,7 +4658,7 @@ async function maybeResumePendingMod(justInstalledBaseSlug) {
     ) {
       return;
     }
-    clearPendingMod(pending);
+    if (!clearPendingMod(pending)) return;
     context = { action: "install-mod", slug: pending, mod: install };
     pushContext();
     const result = await placeModFiles(pending, install, null);
@@ -5082,7 +5059,6 @@ function markInstalled(
     dir,
     editionSlug: editionSlug || DEFAULT_EDITION_SLUG,
   });
-  stopInstallerPoll();
   const state = loadState();
   const game = ensureGameInstallRecord(state[slug]);
   const ed = editionSlug || game.editionSlug || DEFAULT_EDITION_SLUG;
@@ -5157,7 +5133,7 @@ function markPendingInstall(slug, version, editionExtra = {}) {
   syncGameInstallSummary(game);
   state[slug] = game;
   saveState(state);
-  setPendingInstaller(slug, version);
+  setPendingInstaller(slug, version, editionExtra.started);
   if (!alreadyPending && win && !win.isDestroyed()) {
     win.webContents.send("install-scan", {
       slug,
@@ -5190,7 +5166,7 @@ function setPendingScanning(slug, scanning, message) {
 
 function dismissPendingInstall(slug, editionSlug = null) {
   stopExeScan(slug);
-  stopInstallerPoll();
+  abortInstallerPoll(slug);
   const state = loadState();
   const game = ensureGameInstallRecord(state[slug]);
   const ed = editionSlug || game.editionSlug || DEFAULT_EDITION_SLUG;
@@ -5206,6 +5182,8 @@ function dismissPendingInstall(slug, editionSlug = null) {
   }
   saveState(state);
   clearPendingInstaller(slug);
+  const settings = loadSettings();
+  if (settings.pendingModBaseSlug === slug) clearPendingMod(settings.pendingModSlug);
   if (win && !win.isDestroyed()) {
     win.webContents.send("install-scan", { slug, phase: "dismissed" });
   }
@@ -5371,7 +5349,6 @@ async function startExeScan(slug, entry, version) {
            */
           if (!isAllowedExecutablePath(full)) continue;
           if (exeScanJob === job) exeScanJob = null;
-          stopInstallerPoll();
           markInstalledFromExe(slug, entry, full, version || "scanned");
           return;
         }
@@ -5393,7 +5370,6 @@ async function startExeScan(slug, entry, version) {
   const known = findKnownExecutable(entry);
   if (known) {
     if (exeScanJob === job) exeScanJob = null;
-    stopInstallerPoll();
     markInstalledFromExe(slug, entry, known, version || "located");
     return;
   }
@@ -5402,12 +5378,12 @@ async function startExeScan(slug, entry, version) {
   });
 }
 
-function setPendingInstaller(slug, version) {
+function setPendingInstaller(slug, version, started = Date.now()) {
   const settings = loadSettings();
   settings.pendingInstaller = {
     slug,
     version: version || null,
-    startedAt: new Date().toISOString(),
+    startedAt: new Date(started).toISOString(),
   };
   saveSettings(settings);
 }
@@ -5424,6 +5400,7 @@ function getPendingInstaller() {
   const settings = loadSettings();
   const pending = settings.pendingInstaller;
   if (!pending?.slug) return null;
+  if (pending.version === "external" && browserPlayUrl(catalogEntry(pending.slug))) return null;
   return pending;
 }
 
@@ -5667,13 +5644,21 @@ function assertEditionBase(edition, slug) {
 }
 
 async function installGame(slug, targetDir, editionSlug, selectedAddons, opts) {
+  // Older library actions and deep links can still ask to install a web game.
+  if (!editionSlug || editionSlug === DEFAULT_EDITION_SLUG) {
+    const playUrl = browserPlayUrl(catalogEntry(slug));
+    if (playUrl) {
+      browserGames.start(slug);
+      return { status: "external" };
+    }
+  }
   // The standalone package is Windows-only. Use the catalog's default
   // no-ROM edition for unqualified desktop installs on Mac and Linux.
   if (slug === "mrboom" && !editionSlug && ["linux", "darwin"].includes(process.platform)) {
     const editions = catalogEntry(slug)?.editions;
     if (Array.isArray(editions) && editions.some(ed => ed.slug === "retroarch" && ed.isDefault)) editionSlug = "retroarch";
   }
-  if (["crimson-skies","mechwarrior-3","mechwarrior-2-mercenaries"].includes(slug) && (!editionSlug || ["official","base","default"].includes(editionSlug))) {
+  if (["crimson-skies","mechwarrior-3","mechwarrior-2-mercenaries","freelancer"].includes(slug) && (!editionSlug || ["official","base","default"].includes(editionSlug))) {
     throw new Error("Original PC disc required. Install from the disc, then choose Add to Library to locate your copy.");
   }
   const key = installJobKey(slug, editionSlug);
@@ -5947,9 +5932,7 @@ function cancelInstallQueueItem(slug, editionSlug) {
       const state = loadState();
       const record = state[slug];
       if (record && typeof record === "object" && record.pending) {
-        delete record.pending;
-        delete record.scanning;
-        saveState(state);
+        dismissPendingInstall(slug, normEdition);
       }
     } catch (err) {
       console.warn("cancel cleanup for a missing queue item failed:", err?.message || err);
@@ -5969,6 +5952,7 @@ function cancelInstallQueueItem(slug, editionSlug) {
     console.warn("abort failed:", err);
   }
   abortInstallerPoll(task.slug);
+  if (loadState()[task.slug]?.pending) dismissPendingInstall(task.slug, task.editionSlug);
 
   if (activeInstallTask === task) {
     activeInstallTask = null;
@@ -6058,9 +6042,17 @@ async function openInstallerPath(installerPath, gameSlug, opts = {}) {
     return;
   }
 
-  if (isUnknownHorizonsSlug(gameSlug) && (process.platform === "win32" ||
-      (process.platform === "darwin" && /\.exe$/i.test(installerPath)))) {
+  // Only automate the reviewed per-user Inno setup. The project launcher
+  // still owns store verification. Future releases keep their wizard until reviewed.
+  const rebellion = process.platform === "win32" && gameSlug === "star-wars-empire-at-war-gold-pack" &&
+    opts.editionSlug === "rebellion-2" && opts.url === "https://github.com/adasgames/rebellion2-installers/releases/download/v0.4.5/Rebellion2-Windows-Setup.exe";
+  if (rebellion) {
+    await verifyChecksumSha256(installerPath, "83c5ea95b5cf681032491a3c6a61da78d1fb176a584503a08072bfd547d6b251");
+  }
+  if (rebellion || (isUnknownHorizonsSlug(gameSlug) && (process.platform === "win32" ||
+      (process.platform === "darwin" && /\.exe$/i.test(installerPath))))) {
     const flags = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"];
+    if (rebellion) flags.push("/CURRENTUSER", "/NOCLOSEAPPLICATIONS", "/NORESTARTAPPLICATIONS", "/NOICONS");
     const runner = process.platform === "darwin"
       ? buildRunnerLaunchSpec(installerPath, flags, {gameSlug, fixes: opts.fixes})
       : null;
@@ -6077,7 +6069,7 @@ async function openInstallerPath(installerPath, gameSlug, opts = {}) {
       child.on("error", reject);
       child.on("exit", (code, signal) => {
         if (code === 0) resolve();
-        else reject(new Error(`Unknown Horizons setup stopped (${signal || code}).`));
+        else reject(new Error(`${rebellion ? "Rebellion 2" : "Unknown Horizons"} setup stopped (${signal || code}).`));
       });
     });
     return;
@@ -6176,6 +6168,12 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
   if (editionGate.needsBase(editionMeta)) {
     if (!editionSlug) editionMeta = null;
     else assertEditionBase(editionMeta, slug);
+  }
+
+  // An implicit default can resolve to the managed core after the initial
+  // edition check. Never apply the edition's legacy Windows overlay here.
+  if (slug === "mrboom" && editionMeta?.editionSlug === "retroarch") {
+    return installSharedMrBoom("retroarch");
   }
 
   // An edition can go directly to a store without a PlayBound download.
@@ -6318,6 +6316,9 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
     return {status:"installer-opened", editionSlug:route.editionSlug};
   }
   if (entry.kind === "external") {
+    const cartridge = (!editionMeta || editionMeta.virtual) &&
+      require("./services/arcadeContent").cartridgeInstallFilter(entry);
+    if (cartridge) return pickArcadeFile(slug, entry, cartridge, true);
     sendProgress({ phase: "external-handoff", slug, title: entry.title || slug,
       message: `Opening the store for ${entry.title || slug}… PlayBound will watch for the completed install.` });
     await openExternalInstallHandoff(selectDownloadUrl(entry), slug);
@@ -6775,7 +6776,7 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
       phase: "installer-ready",
       addon: `Waiting for the ${entry.title || slug} installer to finish…`,
     });
-    await openInstallerPath(downloadPath, slug, { installDir: gameDir, fixes: fixesForEntry(entry) });
+    await openInstallerPath(downloadPath, slug, { installDir: gameDir, fixes: fixesForEntry(entry), editionSlug: editionExtra.editionSlug, url: entry.url });
     const known = findKnownExecutable(entry);
     if (!known && slug === "firestorm") {
       startInstallerPoll(slug, { ...entry, ...editionExtra }, dl.version);
@@ -8109,6 +8110,24 @@ async function findInStoreInventory(entry, { uninstallRows } = {}) {
   return null;
 }
 
+async function pickArcadeFile(slug, entry, filter, cartridgeOnly) {
+  if (cartridgeOnly) stopExeScan(slug);
+  const result = await dialog.showOpenDialog(win, {
+    title: `Locate ${entry.title} - ${filter.name}`,
+    filters: cartridgeOnly ? [filter] : [{ name: "Game files", extensions: [...filter.extensions, "exe"] }, filter],
+    properties: ["openFile"],
+  });
+  const file = result.filePaths[0];
+  if (result.canceled || !file) return { status: "cancelled" };
+  if (!cartridgeOnly && /\.exe$/i.test(file)) return markInstalledFromExe(slug, entry, file, "located");
+  require("./services/arcadeContent").validateSelection(slug, file);
+  rememberLocatedRoot(file);
+  markInstalled(slug, { version: "located", exe: file, dir: path.dirname(file), importedExisting: true,
+    editionSlug: DEFAULT_EDITION_SLUG });
+  void syncAllInstalledGames({ force: true });
+  return { status: "installed", exe: file, version: "located", editionSlug: DEFAULT_EDITION_SLUG };
+}
+
 /**
  * Add to Library on this PC: scan for the game, then ask for its folder.
  *
@@ -8167,22 +8186,7 @@ async function locateGameExecutable(slug, opts = {}) {
   // otherwise choose an unrelated utility in the same directory.
   const arcade = require("./services/arcadeContent");
   const filter = process.platform === "win32" && arcade.locateFilter(slug);
-  if (filter) {
-    const result = await dialog.showOpenDialog(win, {
-      title: `Locate ${entry.title} - ${filter.name}`,
-      filters: [{ name: "Game files", extensions: [...filter.extensions, "exe"] }, filter],
-      properties: ["openFile"],
-    });
-    const file = result.filePaths[0];
-    if (result.canceled || !file) return { status: "cancelled" };
-    if (/\.exe$/i.test(file)) return markInstalledFromExe(slug, entry, file, "located");
-    arcade.validateSelection(slug, file);
-    rememberLocatedRoot(file);
-    markInstalled(slug, { version: "located", exe: file, dir: path.dirname(file), importedExisting: true,
-      editionSlug: DEFAULT_EDITION_SLUG });
-    void syncAllInstalledGames({ force: true });
-    return { status: "installed", exe: file, version: "located", editionSlug: DEFAULT_EDITION_SLUG };
-  }
+  if (filter) return pickArcadeFile(slug, entry, filter, false);
 
   const folder = await dialog.showOpenDialog(win, {
     title: `Select the ${entry.title} game folder`,
@@ -8846,12 +8850,19 @@ async function installModInner(slug, baseDirOverride) {
   if (!targetDir || (!baseReady && !userDataMod && !baseDirOverride)) {
     const settings = loadSettings();
     settings.pendingModSlug = slug;
+    settings.pendingModBaseSlug = install.baseGameSlug;
     saveSettings(settings);
-    await ensureCatalogEntry(install.baseGameSlug);
-    sendProgress({ phase: "installing-base" });
-    const baseResult = await installGame(install.baseGameSlug);
-    if (baseResult.status === "installed") {
+    let baseResult;
+    try {
+      await ensureCatalogEntry(install.baseGameSlug);
+      sendProgress({ phase: "installing-base" });
+      baseResult = await installGame(install.baseGameSlug);
+    } catch (error) {
       clearPendingMod(slug);
+      throw error;
+    }
+    if (baseResult.status === "installed") {
+      if (!clearPendingMod(slug)) return { status: "waiting-base", baseGameSlug: install.baseGameSlug };
       return placeModFiles(slug, install, null);
     }
     if (baseResult.status === "installer-opened") {
@@ -8868,6 +8879,8 @@ async function installModInner(slug, baseDirOverride) {
     if (baseResult.status === "external") {
       return { status: "waiting-base", baseGameSlug: install.baseGameSlug, external: true };
     }
+    clearPendingMod(slug);
+    if (baseResult.status === "cancelled") return baseResult;
     throw new Error("Couldn't install the base game first.");
   }
 
@@ -9542,6 +9555,10 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
       : [];
   // Strip any unresolved template tokens from static launchArgs
   args = args.filter((a) => !/\{host\}|\{port\}/i.test(String(a)));
+  if (opts?.resumeFile != null) {
+    if(join || opts.partyId || opts.modLaunch) throw Error("Open local saves outside a multiplayer session.");
+    args.push(...await saveOperations.resumeArgs(slug, edSlug, info.exe, opts.resumeFile));
+  }
   if (slug === "arma-cold-war-assault-remastered") {
     args = require("./services/armaCwr").launchArgs(args, info.dir, edSlug, cwrModSlugs);
   }
@@ -9596,20 +9613,15 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
    * address — which is why it is answered before the host check below.
    */
   const arbiterArgs = join?.arbiter ? arbiterLaunchArgs(slug) : null;
-  if (arbiterArgs) {
+  if (opts?.campaignSeat) {
+    args = await require("./services/campaignAssets").campaignArgs(slug,edSlug,resolvedJoin,opts.campaignSeat,info.exe,app.getPath("userData"));
+  } else if (arbiterArgs) {
     args = args.filter((a) => !/^--connect(?:=|$)/i.test(String(a)));
     args.push(...applyConnectTemplates(arbiterArgs, join, edSlug));
   } else if (resolvedJoin?.host && Array.isArray(connectArgs) && connectArgs.length > 0) {
     args = args.filter((a) => !/^--connect(?:=|$)/i.test(String(a)));
     if(/^([a-f0-9]{32})$/.test(opts?.missionSeat||""))args.push("+setu","pbseat",opts.missionSeat);
     args.push(...applyConnectTemplates(connectArgs, resolvedJoin, edSlug));
-    if (slug === "freedoom" && resolvedJoin.password) {
-      // A campaign names its own IWAD, and its room only lets the crew in.
-      const at = args.indexOf("-iwad");
-      if (at >= 0) args.splice(at, 2);
-      args.unshift("-iwad", (info.dir && findNamedPortableExe(info.dir, resolvedJoin.iwad)) || resolvedJoin.iwad);
-      args.push("+cl_password", resolvedJoin.password);
-    }
   } else {
     args.push(...staticLaunchArgs(connectArgs));
   }
@@ -12098,7 +12110,7 @@ async function finishGameUninstall(slug, state, extra = {}) {
 
 async function uninstallGame(slug, editionSlug = null) {
   stopExeScan(slug);
-  stopInstallerPoll();
+  abortInstallerPoll(slug);
   clearLaunchTracking(slug);
   const current = loadState();
   if (!current[slug]) return { status: "not-installed" };
@@ -12351,6 +12363,8 @@ function listInstalledGames() {
     const pending = Boolean(game.pending) && !ready;
     if (!ready && !pending && editions.length === 0) continue;
     const entry = catalogEntry(slug);
+    if (pending && !editions.length && game.version === "external" && browserPlayUrl(entry) &&
+        (!game.editionSlug || game.editionSlug === DEFAULT_EDITION_SLUG)) continue;
     const isCustom = Boolean(raw.custom || slug.startsWith("custom-"));
     const displayTitle =
       raw.title ||
@@ -12619,8 +12633,50 @@ ipcMain.handle("locate-exe", (_event, slug, opts) =>
     skipScan: Boolean(opts?.skipScan),
   })
 );
-ipcMain.handle("scan-library-candidates", (_event, folder) => listLibraryScanCandidates(folder === true));
-ipcMain.handle("manage-library-import", (_event, action, slugs) => {
+const localLibrary = require("./services/localLibrary").createLocalLibrary({
+  app, scope: () => {
+    const settings = loadSettings();
+    if (!settings.launcherToken) return null;
+    return settings.localLibraryUser ? "account:" + settings.localLibraryUser : "session:" + settings.launcherToken;
+  },
+  model: () => connectedStores.storeModel(),
+  ignoredIds: () => loadSettings().ignoredLibraryCandidates || [],
+  checkInstalls: urls => storeHandoffs.find(urls, true),
+});
+ipcMain.handle("local-library", event => {
+  requireTrustedIpc(event);
+  const {games} = localLibrary.list();
+  return {games:games.map(({store,id,title,cached,playniteId,epicArtifact}) => ({store,id,title,cached,playniteId,epicArtifact}))};
+});
+function importProducts(row) {
+  const products = [];
+  const id = row.steamId || row.steamImportId;
+  if (id) products.push("custom-steam-" + id);
+  if (row.store && row.storeId) products.push("custom-" + row.store.toLowerCase() + "-" + row.storeId);
+  if (row.storeItemId) products.push("custom-epic-" + row.storeItemId);
+  return products;
+}
+ipcMain.handle("scan-library-candidates", (event, folder, requestId) => {
+  requireTrustedIpc(event);
+  const report = Number.isSafeInteger(requestId) ? (stage, checked, total) => {
+    if (!event.sender.isDestroyed()) event.sender.send("library-scan-progress", requestId, {stage,checked,total});
+  } : undefined;
+  const installs = listLibraryScanCandidates(folder === true, report).then(result => {
+    for (const row of result.games) {
+      row.products = importProducts(reviewedLibraryCandidates.get(row.slug) || {});
+      if (!row.slug.startsWith("custom-")) {
+        const entry = catalogEntry(row.slug);
+        const steam = entry && (steamAppIdFor(entry) || steamAppIdForEntry(entry));
+        if (steam) row.products.push("custom-steam-" + steam);
+      }
+    }
+    return result;
+  });
+  return localLibrary.scan(installs, folder === true, new Set(loadSettings().ignoredLibraryCandidates || []), !!report);
+});
+ipcMain.handle("manage-library-import", (event, action, slugs) => {
+  requireTrustedIpc(event);
+  if (action === "stop-sync") return localLibrary.stopSync();
   const settings = loadSettings();
   if (action === "remove" && Array.isArray(slugs) && slugs.length === 1) {
     const slug = slugs[0];
@@ -12635,13 +12691,14 @@ ipcMain.handle("manage-library-import", (_event, action, slugs) => {
     return;
   }
   if (action === "ignore" && Array.isArray(slugs)) {
-    const reviewed = slugs.filter(slug => reviewedLibraryCandidates.has(slug));
+    const reviewed = slugs.filter(slug => reviewedLibraryCandidates.has(slug) || localLibrary.offered(slug));
     settings.ignoredLibraryCandidates = [...new Set([...(settings.ignoredLibraryCandidates || []), ...reviewed])];
   } else if (action === "forget") settings.libraryScanRoots = [];
   else if (action === "reset") settings.ignoredLibraryCandidates = [];
   else if (action === "undo") {
     const state = loadState();
-    let restored = 0;
+    let restored = localLibrary.undo(settings.lastLocalImport);
+    delete settings.lastLocalImport;
     for (const record of settings.lastLibraryImport || []) {
       if (!state[record.slug] || importRecordDigest(state[record.slug]) !== record.after) continue;
       if (record.before) state[record.slug] = record.before;
@@ -12669,11 +12726,29 @@ ipcMain.handle("steam-library-art", (event, id) => {
   }
   return steamArtReads.get(id);
 });
-ipcMain.handle("add-scanned-games", (event, slugs, requestId) => {
+ipcMain.handle("add-scanned-games", async (event, slugs, requestId, scan, auto) => {
   requireTrustedIpc(event);
-  return addScannedLibraryGames(slugs, (checked, total) => {
+  if (!Array.isArray(slugs) || !localLibrary.current(scan)) throw Error("Your library changed. Scan again.");
+  const result = await addScannedLibraryGames(slugs, (checked, total) => {
     if (!event.sender.isDestroyed()) event.sender.send("library-import-progress", requestId, checked, total);
   });
+  const installed = new Set(result.added.map(row => row.slug));
+  try {
+    const local = localLibrary.save(scan, slugs, installed, auto === true);
+    if (local.batch) {
+      const settings = loadSettings();
+      if (!installed.size) delete settings.lastLibraryImport;
+      settings.lastLocalImport = local.batch;
+      saveSettings(settings);
+    }
+    result.added.push(...local.added);
+    result.localCount = local.added.length;
+    result.syncing = localLibrary.list().syncing;
+  } catch (error) {
+    if (!installed.size) throw error;
+    result.warning = "Installed games were added. Couldn’t save the other games. Please scan again.";
+  }
+  return result;
 });
 ipcMain.handle("add-custom-game", (_event, customTitle) =>
   addCustomGameExecutable(customTitle || null)
@@ -12914,6 +12989,11 @@ const storeHandoffs=require("./services/storeHandoffs").createHandoffs({
 ipcMain.handle("open-store-copy",async(event,url)=>{
   requireTrustedIpc(event);
   if(typeof url!=="string"||url.length>512)throw Error("Choose a store game.");
+  if (!loadSettings().launcherToken) {
+    const { ownedStoreActions } = await connectedStores.storeModel();
+    if (!localLibrary.list().games.some(g => ownedStoreActions(g).some(([, link]) => link === url))) return false;
+    return safeOpenExternal(url, {skipUtm:true});
+  }
   return storeHandoffs.start(url);
 });
 ipcMain.handle("add-store-copy",async(event,url)=>{
@@ -12996,6 +13076,28 @@ ipcMain.handle("owned-store-library", async (event, body) => {
     result.installedProducts=await connectedStores.matchInstalls(result.libraries,storeHandoffs);
     if (loadSettings().launcherToken !== token) throw new Error("Your account changed. Reopen Connected accounts.");
   }
+  return result;
+});
+const storeSignIn = require("./services/storeSignIn").createStoreSignIn({BrowserWindow,session,getWindow:()=>win});
+ipcMain.handle("import-owned-store",async(event,store,signInRequested)=>{
+  requireTrustedIpc(event);
+  const token=loadSettings().launcherToken;
+  if(!token)throw Error("Sign in to PlayBound to import your games.");
+  const checkAccount=()=>{
+    if(loadSettings().launcherToken!==token)throw Error("Your account changed. Import your games again.");
+  };
+  const {createOwnedImport,activeSteamId64}=require("./services/ownedImport");
+  const importOwnedStore=createOwnedImport({
+    request:(...args)=>{checkAccount();return launcherJson(...args);},
+    signIn:storeSignIn,
+    steamId:activeSteamId64,
+    galaxy:achievements=>connectedStores.galaxy(app,achievements),
+    amazon:()=>connectedStores.amazon(app),
+    epicCatalog:connectedStores.epicCatalog,
+    parseLibrary:connectedStores.parseLibrary,
+  });
+  const result=await importOwnedStore(store,signInRequested===true);
+  checkAccount();
   return result;
 });
 ipcMain.handle("get-cloud-library", async () => {
@@ -13260,6 +13362,8 @@ for (const [channel, method] of Object.entries({
       : saveOperations[method](slug, edition);
   });
 }
+handleSaveOperation("set-enabled", (_event, slug, edition, enabled) =>
+  saveOperations.setEnabled(slug, edition || DEFAULT_EDITION_SLUG, enabled));
 handleSaveOperation("choose-world", async (_event, slug, edition, action) => {
   return saveOperations.choose(slug, edition || DEFAULT_EDITION_SLUG, action);
 });
@@ -14075,25 +14179,11 @@ ipcMain.handle("clear-launcher-token", async () => {
   return { connected: false, canUseAdminChannel: false };
 });
 /*
- * Where each account CTA lands, keyed by intent rather than URL.
- *
- * The renderer asks for an intent and main builds the address, so a
- * compromised renderer cannot aim this BrowserWindow — which has access to
- * the session cookie the handoff reads — at an arbitrary origin.
- *
- * "sign-up" exists because the friends screen pitches parties to people who
- * have no account: sending them to the sign-in page was the wrong door. It
- * carries the launcher through to the handoff so the app still links up once
- * the account exists.
+ * The renderer names what it wants and signInWindow.js picks the address, so a
+ * compromised renderer cannot aim that window at an arbitrary origin.
  */
-const AUTH_INTENT_PATHS = {
-  "sign-in": "/launcher/auth?from=app",
-  "sign-up": "/signup?from=party&launcher=1",
-};
-
 ipcMain.handle("sign-in", (_event, intent) => {
-  const path = AUTH_INTENT_PATHS[intent] || AUTH_INTENT_PATHS["sign-in"];
-  openAuthWindow(`${getApiBase()}${path}`);
+  void signInWindow.open(intent === "sign-up" ? "sign-up" : "sign-in");
   return true;
 });
 ipcMain.handle("sync-library-now", async (_event, opts) =>
@@ -14366,19 +14456,19 @@ ipcMain.handle("campaign-mission",async (_event,input)=>{
   if(input.action==="highlights" && /^[a-f0-9]{24}$/.test(input.id) && Number.isInteger(input.index)
     && input.index>=0 && input.index<5 && ["status","watch","remove"].includes(input.operation))
     return launcherJson("/api/campaigns/highlights",{method:"POST",body:{id:input.id,index:input.index,action:input.operation}});
-  if(input.action==="preview" && typeof input.key==="string" && /^[a-z0-9-]{1,64}$/.test(input.key))
-    return launcherJson("/api/campaigns?preview="+input.key);
-  if(!["create","ready","join","progress","invite","next","plan","room","go","finish"].includes(input.action) ||
+  if (input.action === "preview") {
+    const {previewCards} = await import("./renderer/library-owned/campaignSamples.mjs")
+      .catch(() => import("../platform/public/library-owned/campaignSamples.mjs"));
+    if (!previewCards.some(card => card.key === input.key)) throw Error("Invalid mission");
+    return launcherJson("/api/campaigns?preview="+encodeURIComponent(input.key));
+  }
+  if(!["create","ready","join","progress","invite","next","plan","room","go"].includes(input.action) ||
     (input.action!=="create"&&!/^[0-9a-f]{24}$/.test(input.id)))throw Error("Invalid mission");
   const data=await launcherJson("/api/campaigns",{method:"POST",body:input});
   if(data?.error)throw Error(data.error);
   if(input.action!=="join")return data;
   const installs=ensureGameInstallRecord(loadState()[data?.connect?.gameSlug]);
   const plan=require("./services/campaignJoin").campaignJoin(data?.connect,installs.editions,playableExePath);
-  if(plan.addons?.length){
-    const {installAddons,addonsDir}=require("./services/wesnothAddons");
-    await installAddons(plan.addons,{dir:addonsDir({home:app.getPath("home"),documents:app.getPath("documents")}),download:downloadTo});
-  }
   await playGame(plan.gameSlug,plan.join,plan.edition,plan.options);
   return {ok:true};
 });
@@ -14770,36 +14860,31 @@ ipcMain.handle("get-java-status", async () => {
     return { error: err.message, managed: { installed: false }, systemAvailable: false, usable: false };
   }
 });
-/**
- * First-run setup (renderer/firstRunSetup.js): explains NetBird and ViGEmBus
- * once, after PlayBound is installed, instead of a message box inside Setup.
- * Shown until the player continues past it, and only while something on the
- * list is missing. `force` reopens it from Settings.
- */
-ipcMain.handle("get-first-run-setup", async (_event, opts) => {
+// First run is about the library on every OS. Probe optional drivers only
+// when requested, so a slow provider cannot hold up the welcome screen.
+ipcMain.handle("get-first-run-setup", (_event, opts) => {
   const os = process.platform === "win32" ? "windows" : process.platform === "darwin" ? "macos" : "linux";
   const settings = loadSettings();
   const force = Boolean(opts && opts.force);
   if (!force && settings.firstRunSetupDone) return { show: false };
-  const components = firstRunComponents(os);
-  if (!components.length) return { show: false };
-  for (const c of components) {
-    try {
-      if (c.id === "netbird") c.installed = Boolean(virtualLan.findCli());
-      else if (c.id === "vigem") c.installed = Boolean((await probeProvider())?.ok);
-    } catch {
-      c.installed = false;
-    }
-  }
-  const missing = components.some((c) => !c.installed);
-  if (!missing && !force) {
-    saveSettings({ ...loadSettings(), firstRunSetupDone: true });
-    return { show: false };
-  }
-  return { show: true, os, components };
+  return { show: true, os, components:firstRunComponents(os), gamesDir:settings.gamesDir || DEFAULT_GAMES_DIR };
 });
-ipcMain.handle("complete-first-run-setup", (_event, outcome) => {
-  saveSettings({ ...loadSettings(), firstRunSetupDone: true });
+ipcMain.handle("complete-first-run-setup", (event, outcome, exclusions) => {
+  requireTrustedIpc(event);
+  const settings=loadSettings();
+  // Do not silently add an unchecked install on the next startup. Explicit
+  // scans still offer it, including when the player reruns quick setup.
+  if (outcome !== "skipped" && Array.isArray(exclusions)) {
+    const excluded=new Set(settings.setupExcludedInstalls || []);
+    const declined=new Set(exclusions);
+    for (const slug of reviewedLibraryCandidates.keys()) {
+      if (!catalogEntry(slug)) continue;
+      if (declined.has(slug)) excluded.add(slug);
+      else excluded.delete(slug);
+    }
+    settings.setupExcludedInstalls=[...excluded];
+  }
+  saveSettings({ ...settings, firstRunSetupDone: true });
   void telemetry.track("first_run_setup_completed", { outcome: String(outcome || "").slice(0, 20) });
   return true;
 });
@@ -15288,6 +15373,7 @@ ipcMain.handle("save-settings", (_event, patch) => {
   }
   if (typeof patch.remotePlayHost === "boolean") settings.remotePlayHost=patch.remotePlayHost;
   if (typeof patch.autoUpdates === "boolean") settings.autoUpdates = patch.autoUpdates;
+  if (typeof patch.discordProfile === "boolean") settings.discordProfile = patch.discordProfile;
   if (patch.apiBase != null) {
     if (isAllowedApiBase(patch.apiBase)) {
       settings.apiBase = String(patch.apiBase).replace(/\/$/, "");
@@ -15311,6 +15397,7 @@ ipcMain.handle("save-settings", (_event, patch) => {
   }
   saveSettings(settings);
   if (deviceChange) void registerRemotePlayDevice();
+  if (typeof patch.discordProfile === "boolean") void updateDiscordProfile(discordGame.slug);
   if (Array.isArray(patch.matchableImports)) scheduleQuietLibrarySyncRetry();
   applyUpdaterChannel();
   return {
@@ -15458,10 +15545,10 @@ ipcMain.handle("get-editions", async (_event, gameSlug) => {
   }
 });
 
-ipcMain.handle("get-game-guides", async (_event, slug) => {
+ipcMain.handle("get-game-guides", async (_event, slug, edition) => {
   try {
     const res = await apiFetch(
-      `${getApiBase()}/api/launcher/games/${encodeURIComponent(slug)}/guides`,
+      `${getApiBase()}/api/launcher/games/${encodeURIComponent(slug)}/guides${edition ? "?edition="+encodeURIComponent(edition) : ""}`,
       { headers: launcherApiHeaders() }
     );
     if (!res.ok) return { guides: [] };
@@ -15484,10 +15571,25 @@ ipcMain.handle("get-mod-guides", async (_event, slug) => {
   }
 });
 
-ipcMain.handle("get-game-releases", async (_event, slug) => {
+// Fixed game detail routes only. Keep account credentials in the main process.
+ipcMain.handle("game-circle", async (_event, slug, edition, action, value) => {
+  const key = /^[a-z0-9_-]{1,150}$/i;
+  if (typeof slug !== "string" || !key.test(slug) || (edition && (typeof edition !== "string" || !key.test(edition)))) return null;
+  const query = new URLSearchParams({ game: slug, ...(edition ? {edition} : {}) });
+  const path = "/api/games/" + slug + "/circle?" + query;
+  try {
+    if (action === "parties") return await launcherJson("/api/parties/open?limit=6&" + query);
+    if (action === "hosting") return await launcherJson(path + "&hosting=1");
+    if (action === "prefs") return await launcherJson(path,{method:"PATCH",body:value});
+    if (action === "invite" && /^[a-f0-9]{24}$/i.test(value)) return await launcherJson("/api/play-invites",{method:"POST",body:{recipientId:value, gameSlug:slug, editionSlug:edition, partyRequest:true}});
+    return await launcherJson(path + "&client=launcher");
+  } catch (error) { return {error:error.message}; }
+});
+
+ipcMain.handle("get-game-releases", async (_event, slug, edition) => {
   try {
     const res = await apiFetch(
-      `${getApiBase()}/api/launcher/games/${encodeURIComponent(slug)}/releases`,
+      `${getApiBase()}/api/launcher/games/${encodeURIComponent(slug)}/releases${edition ? "?edition="+encodeURIComponent(edition) : ""}`,
       { headers: launcherApiHeaders() }
     );
     if (!res.ok) return { releases: [], githubRepo: null };
@@ -15497,10 +15599,10 @@ ipcMain.handle("get-game-releases", async (_event, slug) => {
   }
 });
 
-ipcMain.handle("get-game-reviews", async (_event, slug) => {
+ipcMain.handle("get-game-reviews", async (_event, slug, edition) => {
   try {
     const res = await apiFetch(
-      `${getApiBase()}/api/launcher/games/${encodeURIComponent(slug)}/reviews`,
+      `${getApiBase()}/api/launcher/games/${encodeURIComponent(slug)}/reviews${edition ? "?edition="+encodeURIComponent(edition) : ""}`,
       { headers: launcherApiHeaders() }
     );
     if (!res.ok) return { reviews: [] };
@@ -15525,10 +15627,10 @@ ipcMain.handle("get-game-ratings", async (_event, slug, editionSlug) => {
   }
 });
 
-ipcMain.handle("get-game-discussions", async (_event, slug) => {
+ipcMain.handle("get-game-discussions", async (_event, slug, edition) => {
   try {
     const res = await apiFetch(
-      `${getApiBase()}/api/launcher/games/${encodeURIComponent(slug)}/discussions`,
+      `${getApiBase()}/api/launcher/games/${encodeURIComponent(slug)}/discussions${edition ? "?edition="+encodeURIComponent(edition) : ""}`,
       { headers: launcherApiHeaders() }
     );
     if (!res.ok) return { topics: [], boardUrl: null };
@@ -15640,6 +15742,24 @@ ipcMain.handle("get-parties", async (_event, opts = {}) => {
  * rebuild can take 30-40 seconds, far past the default 8 second deadline. It
  * goes through the same stored-answer path as the other list endpoints.
  */
+ipcMain.handle("room-watch", async (_event, slug, method = "GET") => {
+  if (typeof slug !== "string" || !/^[a-z0-9-]{1,120}$/.test(slug) || !["GET","PUT","DELETE"].includes(method)) return null;
+  try {
+    return await launcherJson("/api/v1/me/watches/" + slug, { method });
+  } catch {
+    return null;
+  }
+});
+
+ipcMain.handle("get-room-directory", async (_event, cursor = "") => {
+  if (typeof cursor !== "string" || cursor.length > 64) return null;
+  try {
+    return await launcherJson("/api/v1/discovery/rooms?client=launcher&cursor=" + encodeURIComponent(cursor));
+  } catch {
+    return null;
+  }
+});
+
 ipcMain.handle("get-multiplayer-activity", async (_event, opts = {}) => {
   if (opts?.slug) {
     try {
@@ -16279,8 +16399,16 @@ ipcMain.handle("get-discord-status", async () => {
   }
 });
 
+ipcMain.handle("set-discord-pings", async (_event, on) => {
+  try {
+    return await launcherJson("/api/account/discord", { method: "PATCH", body: { pings: on === true } });
+  } catch (err) {
+    return { error: err.message };
+  }
+});
+
 ipcMain.handle("link-discord", () => {
-  openAuthWindow(`${getApiBase()}/api/auth/discord/start?from=launcher`);
+  void signInWindow.open("discord");
   return { ok: true };
 });
 
@@ -16479,6 +16607,17 @@ ipcMain.handle("sync-hardware-profile", async () => syncHardwareProfile({ quiet:
 const HARDWARE_COMPAT_TTL_MS = 30 * 60 * 1000;
 const hardwareCompatCache = new Map();
 
+ipcMain.handle("get-catalog-ratings", async (_event, mode) => {
+  if (mode !== "games" && mode !== "editions") return null;
+  await hardwareSyncPending;
+  if (!loadSettings().launcherToken) return { hasProfile: false };
+  const params = new URLSearchParams({ mode, deviceId: getRemoteDeviceId() });
+  const response = await apiFetch(`${getApiBase()}/api/hardware/catalog?${params}`, {
+    headers: launcherApiHeaders(),
+  });
+  return response.ok ? response.json() : null;
+});
+
 ipcMain.handle("get-hardware-compatibility", async (_event, gameSlug, opts = {}) => {
   try {
     await hardwareSyncPending;
@@ -16542,6 +16681,7 @@ ipcMain.handle("set-appear-offline", async (_event, appearOffline) => {
       body: JSON.stringify({ appearOffline: Boolean(appearOffline) }),
     });
     if (!res.ok) throw new Error("Failed to update visibility");
+    void updateDiscordProfile(discordGame.slug);
     return await res.json();
   } catch (err) {
     return { error: err.message };
@@ -16568,7 +16708,9 @@ ipcMain.handle("set-presence-visibility", async (_event, patch = {}) => {
       if (patch[key] !== undefined) body[key] = Boolean(patch[key]);
     }
     if (Object.keys(body).length === 0) return { error: "No fields to update" };
-    return await launcherJson("/api/presence/visibility", { method: "PATCH", body });
+    const saved = await launcherJson("/api/presence/visibility", { method: "PATCH", body });
+    void updateDiscordProfile(discordGame.slug);
+    return saved;
   } catch (err) {
     return { error: err.message };
   }
@@ -16685,10 +16827,46 @@ function schedulePresenceRetry() {
   }, 15_000);
 }
 
+/*
+ * The game on the player's Discord profile. It follows the same switches as
+ * their PlayBound activity, and shows nothing until those are known.
+ */
+const discordProfile = createDiscordProfile();
+const discordGame = { slug: null, startedAt: 0 };
+let discordClientId = null;
+let discordUpdate = 0;
+async function updateDiscordProfile(slug) {
+  const update = ++discordUpdate;
+  if (slug !== discordGame.slug) Object.assign(discordGame, { slug: slug || null, startedAt: Date.now() });
+  const settings = loadSettings();
+  const entry = slug ? catalogEntry(slug) : null;
+  const base = { siteUrl: getApiBase(), startedAt: discordGame.startedAt, party: null };
+  if (!settings.launcherToken || settings.discordProfile === false || !activityFor(entry, base) || !isDiscordInstalled()) {
+    return discordProfile.show(null);
+  }
+  try {
+    const [visibility, account, mine] = await Promise.all([
+      launcherJson("/api/presence/visibility"),
+      discordClientId ? null : launcherJson("/api/account/discord"),
+      launcherJson("/api/parties?discoverable=0").catch(() => null),
+    ]);
+    if (update !== discordUpdate) return false;
+    discordClientId = discordClientId || account?.clientId || null;
+    if (visibility.appearOffline || visibility.hideActivityFromFriends) return discordProfile.show(null);
+    const party = mine?.myParties?.find((row) => row.gameSlug === slug);
+    return discordProfile.show(activityFor(entry, {
+      ...base, party: party ? { id: party.id, size: party.members.length, max: party.maxSize } : null,
+    }), discordClientId);
+  } catch {
+    return update === discordUpdate && discordProfile.show(null);
+  }
+}
+
 async function beatLauncherPresence() {
   const settings = loadSettings();
   if (!settings.launcherToken) return;
-  const playingSlug = (await presenceGame(activeLaunches)) || storePresence.current();
+  const playingSlug = (await presenceGame(activeLaunches)) || storePresence.current() || browserGames.playing();
+  void updateDiscordProfile(playingSlug);
   const installingSlug = activeInstallTask?.slug || null;
   const body = {
     status: playingSlug ? "playing" : installingSlug ? "installing" : "online",
@@ -16711,6 +16889,8 @@ function startLauncherPresenceLoop(immediate = true) {
 }
 
 function stopLauncherPresenceLoop() {
+  discordUpdate++;
+  discordProfile.clear();
   presenceGeneration++;
   presenceChain = Promise.resolve();
   if (presenceTimer) {
@@ -16737,11 +16917,13 @@ ipcMain.handle("get-playing-game", () => playingGameSlug());
 
 ipcMain.handle("presence-heartbeat", async (_event, payload = {}) => {
   try {
-    const playingSlug = (await presenceGame(activeLaunches)) || storePresence.current();
+    const playingSlug = (await presenceGame(activeLaunches)) || storePresence.current() || browserGames.playing();
+    void updateDiscordProfile(playingSlug);
     const reported = payload.gameId && (catalogEntry(payload.gameId)?.gogPresenceId || clientTargets(payload.gameId, catalogEntry(payload.gameId)?.gameplayClients)) && payload.status === "playing"
       ? { ...payload, gameId: playingSlug, status: playingSlug ? "playing" : "online" } : payload;
     const body = {
       ...presenceFields(reported, playingSlug),
+      ...(browserGames.playing() && !payload.gameId ? {status:"playing", gameId:playingSlug} : {}),
       page: payload.page || "/launcher",
     };
     await postLauncherPresence(body);
@@ -16922,6 +17104,7 @@ ipcMain.handle("get-game-detail", async (_event, slug) => {
         ? entry.platforms
         : [],
     browserPlayable: Boolean(rich?.browserPlayable ?? entry.browserPlayable),
+    browserPlayUrl: browserPlayUrl(entry),
     steamDeck: Boolean(rich?.steamDeck ?? entry.steamDeck),
     coverImage: resolveMediaUrl(rich?.coverImage || entry.coverImage) || null,
     approxSize: rich?.approxSize || entry.approxSize || "",
@@ -16944,7 +17127,8 @@ ipcMain.handle("get-game-detail", async (_event, slug) => {
     installedEditions: editionsInstalled,
     isInstallerKind:
       entry.kind === "github-installer" || entry.kind === "direct-installer",
-    pendingInstaller: Boolean(info?.pending) || getPendingInstaller()?.slug === slug,
+    pendingInstaller: Boolean(info?.pending && !(info.version === "external" && browserPlayUrl(entry) &&
+      (!info.editionSlug || info.editionSlug === DEFAULT_EDITION_SLUG))) || getPendingInstaller()?.slug === slug,
     scanning: Boolean(info?.pending && info?.scanning),
   };
 });
@@ -17011,7 +17195,7 @@ function setupAutoUpdater() {
     },
     busy: () => Boolean(isAppQuitting || !win || win.isDestroyed() || !win.isVisible() ||
       activeInstallTask || installQueue.length || modQueueJobs.size || activeLaunches.size ||
-      storePresence.current() || experience.playing() || friendsPopoutOpen() || authWin || autoUpdateRunning),
+      storePresence.current() || experience.playing() || friendsPopoutOpen() || signInWindow.isOpen() || autoUpdateRunning),
     mayInstall: version => loadSettings().automaticRestartAttempt !== version,
     install(version, automatic) {
       if (automatic) saveSettings({...loadSettings(),automaticRestartAttempt:version});
@@ -17400,8 +17584,15 @@ function showOverlay(tab) {
   const notify = () => win.webContents.send("overlay-opened", tab);
   if (win.webContents.isLoading()) win.webContents.once("did-finish-load", notify);
   else notify();
-  win.showInactive();
-  win.focus();
+  // In Friend View this window replaces the launcher. Restore it as the
+  // active window even if Windows minimized it during a size transition.
+  if (tab === "friends") {
+    if (win.isMinimized()) win.restore();
+    win.show();
+  } else {
+    win.showInactive();
+    win.focus();
+  }
   return { ok: true, visible: true };
 }
 
@@ -18197,10 +18388,41 @@ app.on("web-contents-created", (_event, contents) => {
 const webPages = require("./services/webPages").createWebPages({
   session, dialog, getSite: getApiBase, getToken: () => loadSettings().launcherToken, getWindow: () => win,
   openBrowser: (url) => safeOpenExternal(url, { skipUtm: true, browser: true }),
-  signIn: () => openAuthWindow(),
+  signIn: (after) => void signInWindow.open("sign-in", after),
   deepLink: (url) => handleDeepLink(parseDeepLink(url)),
 });
 setOpenInside(webPages.open);
+const browserGames = require("./services/browserGames").createBrowserGames({
+  WebContentsView:require("electron").WebContentsView, session,
+  getWindow:() => win, entry:catalogEntry, settings:loadSettings, external:safeOpenExternal,
+  quitting:() => isAppQuitting,
+  presence:() => void beatLauncherPresence(),
+  started(slug) {
+    experience.start(slug, DEFAULT_EDITION_SLUG, false, null, true);
+    void telemetry.editionLaunched(editionInfoFor(slug, { editionSlug:DEFAULT_EDITION_SLUG }));
+  },
+  ended(slug, elapsed) {
+    experience.end(slug, elapsed);
+    void telemetry.editionExited(editionInfoFor(slug, { editionSlug:DEFAULT_EDITION_SLUG }));
+  },
+});
+ipcMain.handle("browser-game", (event, action, value) => {
+  requireTrustedIpc(event);
+  if (event.sender !== win?.webContents || event.senderFrame !== win.webContents.mainFrame) {
+    throw Error("Only the launcher can control a browser game.");
+  }
+  if (action === "start" && typeof value === "string") return browserGames.start(value);
+  return browserGames.action(value, action);
+});
+const signInWindow = require("./services/signInWindow").createSignInWindow({
+  BrowserWindow, webPages, getSite: getApiBase, getWindow: () => win,
+  openBrowser: (url) => safeOpenExternal(url, { skipUtm: true, browser: true }),
+  // A preview never registers the stable app's links, but its own window may still use one.
+  handoff: (url) => extractLinkHandoff(url) || (require("./services/preview").preview &&
+    createDeepLinks("playbound").extractLinkHandoff(url)),
+  connect: connectWithHandoff,
+  notify: (message) => notifyAccount({ connected: Boolean(loadSettings().launcherToken), message }),
+});
 
 function createWindow() {
   const { width: workWidth, height: workHeight } = screen.getPrimaryDisplay().workAreaSize;
@@ -18290,6 +18512,10 @@ function createWindow() {
     ensureTray();
   });
   win.on("close", (e) => {
+    if (browserGames.interceptClose()) {
+      e.preventDefault();
+      return;
+    }
     /*
      * Closing the main window must not tear down a friends pop-out. Hide to
      * tray instead of destroying when the pop-out is open so presence + the
@@ -18307,15 +18533,6 @@ function createWindow() {
   });
   win.on("focus", () => {
     void syncLibraryNow({ quiet: true });
-    const pending = getPendingInstaller();
-    if (pending?.slug) {
-      const entry = catalogEntry(pending.slug);
-      if (entry) {
-        invalidateUninstallCache(entry);
-        const known = findKnownExecutable(entry);
-        if (known) markInstalledFromExe(pending.slug, entry, known, pending.version || "located");
-      }
-    }
   });
   win.webContents.once("did-finish-load", () => {
     resumePendingInstallerPoll();
@@ -18620,7 +18837,11 @@ if (gotLock) {
     setInterval(()=>void storeHandoffs.check().catch(()=>{}),60000).unref();
     setInterval(()=>void storeController.poll().catch(()=>{}),30000).unref();
     const syncStores = () => {
-      if (!isAppQuitting && !experience.deferDuringPlay(syncStores)) void storeController.sync().catch(()=>{});
+      if (isAppQuitting || experience.deferDuringPlay(syncStores)) return;
+      void storeController.sync().catch(()=>{});
+      void localLibrary.refresh().then(changed => {
+        if (changed && win && !win.isDestroyed()) win.webContents.send("store-library-changed");
+      }).catch(()=>{});
     };
     setTimeout(syncStores,45000).unref();
     setInterval(syncStores,60*60_000).unref();
@@ -18649,9 +18870,13 @@ if (gotLock) {
     prefetchCatalogLiveStats();
     // Scan once after a fast refresh. Offline and slow connections still
     // detect local installs, then rescan only if the catalog actually changed.
+    // On a normal first launch the reviewed import includes the same paths.
+    // Do not run the automatic pass underneath it or race the user's choices.
+    const reviewingLibrary = !loadSettings().firstRunSetupDone && !context &&
+      !process.argv.includes("--playbound-local-host") && (!process.env.PLAYBOUND_SMOKE_ROOT || process.env.PLAYBOUND_SMOKE_SETUP_OS);
     let scannedCatalog;
     const scanOnOpen = () => {
-      if (scannedCatalog === catalog || isAppQuitting || experience.deferDuringPlay(scanOnOpen)) return;
+      if (reviewingLibrary || scannedCatalog === catalog || isAppQuitting || experience.deferDuringPlay(scanOnOpen)) return;
       scannedCatalog = catalog;
       void scanKnownInstalls(() => {
         if (!experience.deferDuringPlay(scanOnOpen)) return false;
@@ -18723,9 +18948,19 @@ if (gotLock) {
     globalShortcut.unregisterAll();
   });
 
+  require("electron").autoUpdater?.on("before-quit-for-update", () => {
+    isAppQuitting = true;
+    const slug = installerPollSlug;
+    if (slug) {
+      stopExeScan(slug);
+      abortInstallerPoll(slug);
+      clearPendingInstaller(slug);
+    }
+  });
   app.on("before-quit", () => {
     gamepadBridge.deactivatePlayBoundControls();
     isAppQuitting = true;
+    browserGames.close();
     stopLauncherPresenceLoop();
     stopRemotePlayLoop();
     // Close any play session still open. Fire-and-forget: quitting must not
@@ -18741,9 +18976,8 @@ if (gotLock) {
       clearInterval(librarySyncTimer);
       librarySyncTimer = null;
     }
-    if (authWin && !authWin.isDestroyed()) {
-      authWin.destroy();
-      authWin = null;
+    if (signInWindow.isOpen()) {
+      signInWindow.destroy();
     }
     if (friendsWin && !friendsWin.isDestroyed()) {
       friendsWin.destroy();

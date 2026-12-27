@@ -55,16 +55,6 @@ export type PageMetaResult =
   | { ok: true; meta: PageMeta; via: "direct" | "jina" }
   | { ok: false; reason: "blocked" | "failed"; status?: number; message: string };
 
-/** Thrown when a site WAF/bot checkpoint blocks scraping after all fallbacks. */
-class PageFetchBlockedError extends Error {
-  readonly status?: number;
-  constructor(message: string, status?: number) {
-    super(message);
-    this.name = "PageFetchBlockedError";
-    this.status = status;
-  }
-}
-
 /** Hostnames that must never be reachable through an admin-supplied URL. */
 const BLOCKED_HOSTS = new Set([
   "localhost",
@@ -346,7 +336,7 @@ function collectVideosFromText(text: string): string[] {
   return out;
 }
 
-function parseJinaMarkdown(text: string, _sourceUrl: string): PageMeta | null {
+function parseJinaMarkdown(text: string): PageMeta | null {
   const titleMatch = text.match(/^Title:\s*(.+)$/im);
   const title = (titleMatch?.[1] || "").trim().slice(0, 120);
   if (!title || /security checkpoint|just a moment|access denied/i.test(title)) return null;
@@ -422,7 +412,7 @@ async function fetchViaJina(url: URL): Promise<PageMeta | null> {
     });
     if (!res.ok) return null;
     const text = await res.text();
-    return parseJinaMarkdown(text, url.toString());
+    return parseJinaMarkdown(text);
   } catch {
     return null;
   }

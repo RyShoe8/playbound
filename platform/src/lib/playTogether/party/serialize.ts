@@ -205,7 +205,7 @@ function serializeParty(
     selfHostReady:
       hostMode === "self" && doc.status === "playing" && Boolean(doc.selfHostReady),
     eventId: doc.eventId ? String(doc.eventId) : null,
-    ...(doc.campaign ? { campaign: { id: (doc.campaign as { id?: string | null }).id || null, ...((doc.campaign as { key?: string }).key ? { key: (doc.campaign as { key?: string }).key } : {}) } } : {}),
+    ...(doc.campaign ? { campaign: { id: (doc.campaign as { id?: string | null }).id || null } } : {}),
     discord: {
       voiceChannelId: (discord.voiceChannelId as string) || null,
       textChannelId: (discord.textChannelId as string) || null,
@@ -223,7 +223,8 @@ function serializeParty(
     lan: lanPayloadFromDoc(
       String(doc.gameSlug || ""),
       hostMode,
-      (doc.lan as Parameters<typeof lanPayloadFromDoc>[2]) || null
+      (doc.lan as Parameters<typeof lanPayloadFromDoc>[2]) || null,
+      (doc.editionSlug as string) || null
     ),
     couch: couchPayloadFromDoc(
       String(doc.gameSlug || ""),

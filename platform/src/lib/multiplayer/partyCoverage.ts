@@ -5,6 +5,7 @@ export const partyLabels = {
   network: "Network mode",
   couch: "Couch only",
   together: "Launch together",
+  mobile: "Mobile only",
   conflict: "Setup conflict",
   missing: "Missing route",
   disabled: "Disabled",

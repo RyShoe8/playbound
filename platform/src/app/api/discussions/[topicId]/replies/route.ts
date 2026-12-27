@@ -13,7 +13,7 @@ import { replyGameSlugKey, revalidateDiscussionTopicPaths } from "@/lib/discussi
 
 const createSchema = z.object({
   body: z.string().min(5).max(10000),
-  quotedReplyId: z.string().optional().nullable(),
+  quotedReplyId: z.string().regex(/^[a-f0-9]{24}$/i).optional().nullable(),
 });
 
 export async function GET(
@@ -85,6 +85,8 @@ export async function POST(
         quotedReplyId = quoted._id;
         replyToUserId = quoted.authorId;
         replyToUsername = quoted.authorUsername;
+      } else {
+        return NextResponse.json({error:"This reply is no longer available."}, {status:409});
       }
     }
 

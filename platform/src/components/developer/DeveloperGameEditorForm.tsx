@@ -6,19 +6,17 @@ import { CoverImage } from "@/components/CoverImage";
 import { useRouter } from "next/navigation";
 import {
   Save,
-  ExternalLink,
   ShieldCheck,
   Image as ImageIcon,
   Layers,
   HardDrive,
   Download,
-  Share2,
   CheckCircle2,
   AlertCircle,
   Plus,
   Trash2,
 } from "@/components/icons";
-import { GENRES, PLATFORMS, FEATURES, LAUNCH_METHODS, LAUNCHER_KINDS } from "@/lib/gamePayload";
+import { PLATFORMS, LAUNCH_METHODS } from "@/lib/gamePayload";
 import type { DeveloperGamePayload } from "@/lib/developerGamePayload";
 
 type InitialGame = DeveloperGamePayload & {
@@ -86,24 +84,6 @@ export function DeveloperGameEditorForm({ game }: { game: InitialGame }) {
       platforms: prev.platforms.includes(plat)
         ? prev.platforms.filter((p) => p !== plat)
         : [...prev.platforms, plat],
-    }));
-  };
-
-  const toggleGenre = (genre: (typeof GENRES)[number]) => {
-    setForm((prev) => ({
-      ...prev,
-      genres: prev.genres.includes(genre)
-        ? prev.genres.filter((g) => g !== genre)
-        : [...prev.genres, genre],
-    }));
-  };
-
-  const toggleFeature = (feature: string) => {
-    setForm((prev) => ({
-      ...prev,
-      features: prev.features.includes(feature)
-        ? prev.features.filter((f) => f !== feature)
-        : [...prev.features, feature],
     }));
   };
 

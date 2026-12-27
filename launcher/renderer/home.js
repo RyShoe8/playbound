@@ -3,7 +3,7 @@ import { enabled } from "./preview.js";
 import { navIconSvg } from "./navIcons.js";
 import { mountPlayTogether } from "./playTogether.js";
 import { createFreeOfferCard, createGameCard, createModCard } from './cards.js';
-import { api, CACHE_TTL, cacheInvoke, cacheInvalidate, escapeHtml, filterCatalogGames, hasEditionDetail, isMacOS, markViewReady, state, views } from './shared.js';
+import { api, CACHE_TTL, cacheInvoke, cacheInvalidate, escapeHtml, filterCatalogGames, isEditionDesktopCompatible, isModDesktopCompatible, hasEditionDetail, isMacOS, markViewReady, state, views } from './shared.js';
 import { diversifyOffers, homepageSelections } from './siteLayout.js';
 
 const section = (id, title, view) => `<section><div class="section-header"><h2>${title}</h2><button class="site-text-link" data-home-view="${view}">See all →</button></div><div class="game-grid" id="${id}-grid"></div></section>`;
@@ -61,7 +61,7 @@ function ensureHomeShell() {
     <div class="site-home-layout"><div class="site-main-stack">
     <section id="home-feature" class="site-home-feature" aria-label="Latest released game">Loading your next game…</section>
     <div id="pb-recent" aria-label="Recently played" hidden></div>
-    ${section('home-popular', 'Most Popular · Last 14 Days', 'games')}
+    ${section('home-popular', 'Most Popular', 'games')}
     <section><div class="section-header"><h2>Up next</h2><button class="site-text-link" data-home-view="events">Full schedule →</button></div><div id="home-next-night" class="site-panel site-pad"></div></section>
     ${section('home-free', 'Free games this week', 'deals')}
     ${section('home-newest', 'Newest Games', 'games')}
@@ -92,7 +92,7 @@ function ensureHomeShell() {
     layout.before(lead,actions,find("#pb-recent"));
     find(".site-page-heading .site-eyebrow").remove();
     find(".site-page-heading .view-sub").textContent="Pick up where you left off or find someone to play with.";
-    find("#home-popular-grid").closest("section").querySelector("h2").textContent="Most popular · 14 days";
+    find("#home-popular-grid").closest("section").querySelector("h2").textContent="Most Popular";
     find("#home-next-night").closest("section").querySelector("h2").textContent="Up next";
     feed.append(find(".site-home-rail"));
   }
@@ -227,7 +227,7 @@ async function loadHome(updatedCatalog) {
     initialSelection = selected;
     paintFeature(selected.released[0]);
     paint('home-newest', selected.newest.map(game => createGameCard(game)));
-    document.getElementById('home-popular-grid').innerHTML = '<p class="view-sub">Loading this week’s most popular games…</p>';
+    document.getElementById('home-popular-grid').innerHTML = '<p class="view-sub">Loading the most popular games…</p>';
   }).catch(() => {});
   const stillHere = () => current === generation && views.home.querySelector('.site-home-layout');
   // Each section paints the moment its own data arrives. They used to wait on one
@@ -266,9 +266,10 @@ async function loadHome(updatedCatalog) {
           window.setTimeout(() => { if (stillHere()) void loadHome(); }, 4000);
         }
       } else feedRetried = false;
-      const selected = homepageSelections(catalog, feed);
+      const selected = homepageSelections(catalog, feed, state.compatibilityFilter === "compatible"
+        ? { edition: isEditionDesktopCompatible, mod: isModDesktopCompatible } : undefined);
       if (selected.released[0] !== initialSelection?.released[0]) paintFeature(selected.released[0]);
-      document.querySelector('#home-popular-grid').previousElementSibling.querySelector('h2').textContent = 'Most Popular · Last 14 Days';
+      document.querySelector('#home-popular-grid').previousElementSibling.querySelector('h2').textContent = 'Most Popular';
       const failed = !feed;
       paint('home-popular', feed ? (Array.isArray(feed.popularEditions)
         ? selected.popularEditions.map(homeEditionCard)

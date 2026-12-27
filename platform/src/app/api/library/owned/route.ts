@@ -32,8 +32,12 @@ const game = z.object({
   playniteId: z.string().uuid().optional(),
   epicArtifact: z.string().regex(/^[\w-][\w.-]{0,127}:[\w-][\w.-]{0,127}:[\w-][\w.-]{0,127}$/).optional(),
 }).strict();
+// Lists read from a signed-in account carry a hash of its ID, so two accounts never overwrite each other.
+const ACCOUNT_SOURCES = ["galaxy", "steam-account", "gog-account"] as const;
+// These stores don't say whose list it is, so a new import replaces the last one from that store.
+const STORE_SOURCES = ["epic-account", "ea-account", "battlenet-account", "amazon-account", "humble-account", "itch-account", "playstation-account"] as const;
 const file = z.object({
-  source: z.enum(["playnite", "galaxy", "legendary", "epic-reviewed", "heroic-gog", "heroic-epic", "heroic-amazon", "file"]),
+  source: z.enum(["playnite", "legendary", "epic-reviewed", "heroic-gog", "heroic-epic", "heroic-amazon", "file", ...ACCOUNT_SOURCES, ...STORE_SOURCES]),
   accountRef:z.string().regex(/^[a-f0-9]{64}$/).optional(),
   auto:z.literal(true).optional(),
   progress:z.array(platformGame).min(1).max(10000).optional(),
@@ -96,9 +100,9 @@ export async function POST(req: Request) {
   const parsed=file.safeParse(input);
   if(!parsed.success)return failure("Invalid library file. Each game needs a store, ID and title.",400);
   const {source:label,accountRef,auto,sync}=parsed.data;
-  if(accountRef && label!=="galaxy")return failure("Invalid account reference.",400);
+  if(accountRef && !ACCOUNT_SOURCES.some(known=>known===label))return failure("Invalid account reference.",400);
   const token=req.headers.get("authorization");
-  if((auto||sync)&&(!token?.startsWith("Bearer ")||!accountRef))return failure("Connect from your launcher.",403);
+  if((auto||sync)&&(!token?.startsWith("Bearer ")||!accountRef||label!=="galaxy"))return failure("Connect from your launcher.",403);
   const syncDevice=token?createHash("sha256").update(token).digest("hex"):undefined;
   const source=accountRef?accountSource(label,accountRef):label;
   let games=parsed.data.games;

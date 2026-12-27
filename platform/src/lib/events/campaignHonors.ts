@@ -1,4 +1,4 @@
-import { libraryCampaign } from "./campaignLibrary";
+import {routeFor} from "./campaignRoutes";
 import type { Campaign } from "./campaign";
 import type { AchievementTier } from "../gameActivity/stats";
 import type { AchievementIconName } from "../gameActivity/achievementIcons";
@@ -8,29 +8,22 @@ type Badge = {
   value: number; goal: number; unlocked: boolean;
 };
 
-/** The same four badges in every openly licensed campaign, from recorded missions only. */
-function libraryHonors(c: Campaign, viewer?: string | null): Badge[] {
-  const done = c.chapters.slice(0, c.next).filter(ch => ch.evidence?.source === c.source && ch.evidence.attempt === ch.attempts.at(-1) &&
-    ch.evidence.players.some(p => p.id === viewer && !p.bot));
-  const won = done.filter(ch => ch.evidence!.winner).length;
-  const total = c.chapters.length;
-  const badge = (id: string, name: string, description: string, glyph: AchievementIconName, tier: AchievementTier, count: number, goal: number): Badge => ({
-    id: c.template.key + ":" + id, name, description, glyph, tier, value: Math.min(goal, count), goal, unlocked: count >= goal,
-  });
-  return [
-    badge("first", "First page", "Finish your first mission.", "rocket", "bronze", done.length, 1),
-    ...(total > 3 ? [badge("half", "Past the middle", "Finish half of the missions.", "medal", "silver", done.length, Math.ceil(total / 2))] : []),
-    ...(total > 1 ? [badge("finish", "The whole story", "Play every mission in one campaign.", "star", "gold", done.length, total)] : []),
-    badge("sweep", "Not one step back", "Win every mission in one campaign.", "crown", "platinum", won, total),
-  ];
+export function crewHonors(key:string,wins=0):Badge[]{
+  const route=routeFor(key);
+  if(!route)return [];
+  return route.story.chapters.map((chapter,i)=>({
+    id:key+":stage-"+(i+1),name:chapter.name,description:"Clear "+chapter.name+" with your crew in "+route.story.title+".",
+    glyph:(["rocket","medal","trophy"] as const)[i],tier:(["bronze","silver","gold"] as const)[i],
+    value:Math.min(wins,i+1),goal:i+1,unlocked:wins>i,
+  }));
 }
 
 export function campaignHonors(c: Campaign, viewer?: string | null): Badge[] {
-  if (libraryCampaign(c.template.key)) return libraryHonors(c, viewer);
   const et = c.template.key === "dead-letter";
-  if (!et && c.template.key !== "northline-duel") return [];
+  const route=routeFor(c.template.key);
+  if (!route && !et && c.template.key !== "northline-duel") return [];
   const me = viewer ? c.players.find(p => !p.bot && p.id === viewer) : undefined;
-  const source = et ? "etlegacy-objective-v1" : "openra-server-replay-v1";
+  const source = route?route.key+"-v1":et ? "etlegacy-objective-v1" : "openra-server-replay-v1";
   const seen = new Set<string>();
   const results: ("win"|"loss"|"draw")[] = [];
   const roles = new Set<string>();
@@ -44,6 +37,8 @@ export function campaignHonors(c: Campaign, viewer?: string | null): Badge[] {
           match.mapId !== chapter.mapId || match.attempt !== chapter.attempts.at(-1) ||
           !match.matchId || seen.has(match.matchId) ||
           !match.players.some(p => p.id === me.id && !p.bot && p.team === me.team)) continue;
+      if(route && (index!==results.length || route.maps[index]!==match.mapId || !match.objective?.met ||
+          route.slug!==c.gameSlug||route.build!==c.build||route.edition!==c.editionSlug||match.players.length!==route.seats))break;
       seen.add(match.matchId);
       const won = match.winner === me.team;
       results.push(won ? "win" : match.winner ? "loss" : "draw");
@@ -51,6 +46,7 @@ export function campaignHonors(c: Campaign, viewer?: string | null): Badge[] {
     }
   }
   const wins = results.filter(result => result === "win").length;
+  if(route)return crewHonors(route.key,wins);
   const recovered = results.some((result, i) => result === "win" && results[i-1] === "loss");
   const badge = (id:string, name:string, description:string, glyph:AchievementIconName,
     tier:AchievementTier, count:number, goal:number): Badge => ({

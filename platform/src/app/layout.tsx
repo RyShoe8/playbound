@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Script from "next/script";
 import { GeistSans as geistSans } from "geist/font/sans";
 import { GeistMono as geistMono } from "geist/font/mono";
 import "./globals.css";
@@ -86,10 +85,6 @@ export const metadata: Metadata = {
   },
 };
 
-/** Cookie-Script CMP — public ID, same class as GA measurement ID. */
-const COOKIE_SCRIPT_SRC =
-  "https://cdn.cookie-script.com/s/cd597c788ebcfd74bbccb96157b11d6b.js";
-
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -147,11 +142,6 @@ export default async function RootLayout({
         />
         {/* Notes when the server-rendered home greeting starts, before React runs. */}
         <script dangerouslySetInnerHTML={{ __html: WELCOME_START_SCRIPT }} />
-        {/* CMP before telemetry scripts so consent can gate tags.
-            beforeInteractive is only allowed in the root layout. */}
-        {IS_PRODUCTION && process.env.PLAYBOUND_LOCAL_PREVIEW!=="1" ? (
-          <Script src={COOKIE_SCRIPT_SRC} strategy="beforeInteractive" charSet="UTF-8" />
-        ) : null}
         {/* React streams completed Suspense sections outside the shell. Without
             scripts its placement callbacks never run. Reveal only these response
             segments, never arbitrary hidden controls, dialogs or templates. */}

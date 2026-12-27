@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {uniqueServers,serverInfo} from "../../../public/library-owned/serverTools.mjs";
 import {estimateLatencyMs} from "@/lib/servers/latencyEstimate";
-import { Check, Lock, RefreshCw, Users } from "@/components/icons";
+import { Lock, RefreshCw, Users } from "@/components/icons";
 import { activityTotals } from "@/lib/servers/populationSummary";
 import type { GameServer } from "@/lib/servers/types";
 import { usePartyStore } from "@/stores/partyStore";
@@ -180,7 +180,6 @@ export function PartyPublicServerPicker({
   selectedHost,
   selectedPort,
   gate = null,
-  onReadyUp,
 }: {
   partyId: string;
   gameSlug: string;
@@ -189,8 +188,6 @@ export function PartyPublicServerPicker({
   selectedHost?: string | null;
   selectedPort?: number | null;
   gate?: PartyPublicServerGate | null;
-  /** Offered inline on the ready gate, so the next step is one click away. */
-  onReadyUp?: () => void;
 }) {
   const canPick = gate === null;
   /*

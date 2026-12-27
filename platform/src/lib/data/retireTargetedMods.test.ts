@@ -27,7 +27,7 @@ describe("retire-targeted-mods", () => {
 
   it("deletes ONLY the targeted mods and leaves other mods and games completely untouched", async () => {
     // 1. Seed a sample parent game
-    const game = await CatalogGame.create({
+    await CatalogGame.create({
       title: "Test Game",
       slug: "test-game",
       tagline: "A test game",

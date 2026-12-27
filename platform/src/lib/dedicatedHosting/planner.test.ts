@@ -110,21 +110,8 @@ it("says which hosting options can run a game", () => {
   for (const option of ["arena", "forge", "orbit"]) expect(optionSupport(offer, unknown, option)).toBe("");
 });
 it("ships identical planner code and layout in Electron", () => {
-  for (const file of [
-    "planner.js",
-    "plannerView.js",
-    "machinePanel.js",
-    "hostingPlan.js",
-    "hostingFlow.js",
-    "installText.js",
-    "park.js",
-    "rentalCredential.js",
-    "panelShowcase.js",
-    "serversPage.js",
-    "hosting-planner.css",
-    "hosting-flow.css",
-    "servers-page.css",
-  ]) {
+  const sharedFiles: string[] = JSON.parse(readFileSync("../.github/scripts/hosting-shared.json", "utf8"));
+  for (const file of sharedFiles) {
     const css = file.endsWith(".css");
     expect(
       readFileSync(

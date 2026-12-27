@@ -103,6 +103,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
       item(item(chart,"figcaption",part.title+" map"),"span");
       const route=item(chart,"nav",null,"pb-route");
       route.dataset.route=story.template.key;
+      if (data.card.collection) route.dataset.collection=data.card.collection;
       route.setAttribute("aria-label","Select a "+part.one+" on the map");
       map.stops.forEach(({name,x,y},i)=>{
         const pin=item(route,"button");
@@ -244,7 +245,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
         if(next.briefing)item(panel,"p",next.briefing);
       }
       if(!preview&&!data.sampleCampaign&&window.playbound.campaigns)
-        (story.next && story.teams.some(t=>t.mine) ? nextMission : watchMission)(item(panel,"div",null,"pb-mission-actions"),data.event.id,data.event.gameSlug,story.next,refresh);
+        (story.next && story.teams.some(t=>t.mine) ? nextMission : watchMission)(item(panel,"div",null,"pb-mission-actions"),data.event.id,data.event.gameSlug,story.next,refresh,story.template.key);
     }
     if(preview)exampleStats(panel);
     if(story.ending){
@@ -366,24 +367,43 @@ export function showCampaign(host, data, changed, openGame, refresh) {
 
 export async function showMissionDesk(host,open,enhance,viewGame,username){
   if(!host)return;
-  const {previewCards:missions, missionMap, recapSample, campaignFacts, campaignPart, campaignProgress, countParts, savedCampaignLabel, campaignGroups, planWithGroup} = await campaignUI();
+  const {previewCards:missions, campaignGames, matchesCampaign, missionMap, recapSample, campaignFacts, campaignPart, campaignProgress, countParts, savedCampaignLabel, planWithGroup} = await campaignUI();
   if (!host.isConnected) return;
-  const groups=campaignGroups(missions);
-  const card=m=>`<article data-operation="${m.key}">
-      <small>${m.game}</small><h3>${m.title}</h3><strong>${countParts(m.slug,m.chapters)} · ${m.label}</strong><p>${m.story}</p>
-      ${m.previewOnly ? "<small>Preview only · Signups closed</small>" : ""}
-      ${m.slug==="openra" ? '<p class="pb-auto-recaps"><strong>Automatic mission recaps</strong> In eligible duels, both players can opt in. Watch the highlights on your profile for 30 days.</p>' : ''}
-      <div><button type="button" hidden data-slug="${m.slug}" data-key="${m.key}">Create ${m.title}</button>
-      <button type="button" data-game="${m.slug}">View game</button>
-      <button type="button" data-preview="${m.key}">View campaign</button></div></article>`;
   host.className="pb-campaign-desk pb-campaign-catalog";
   host.innerHTML=`<div class="pb-mission-intro"><div><p class="site-eyebrow">Campaigns</p><h2>One crew. One campaign.</h2>
     <p>${campaignProgress()}</p></div>
     </div>
     <div class="pb-mission-saved"></div>
-    <div class="pb-mission-list">${groups.own.map(card).join("")}</div>
-    ${groups.games.map(group=>`<details class="pb-campaign-more"><summary><strong>${group.game}</strong> <span>${group.cards.length} campaigns made by its community</span></summary><div class="pb-mission-list">${group.cards.map(card).join("")}</div></details>`).join("")}
+    <div class="pb-campaign-search">
+      <select aria-label="Filter by game"><option value="">All games</option></select>
+      <input type="search" aria-label="Search campaigns" placeholder="Find a campaign">
+      <span aria-live="polite"></span>
+    </div>
+    <div class="pb-mission-list">${missions.map(m=>`<article data-operation="${m.key}">
+      <small>${m.game}</small><h3>${m.title}</h3><strong>${countParts(m.slug,m.chapters)} · ${m.label}</strong><p>${m.story}</p>
+      ${m.previewOnly ? "<small data-closed>Preview only · Signups closed</small>" : ""}
+      ${m.slug==="openra" ? '<p class="pb-auto-recaps"><strong>Automatic mission recaps</strong> In eligible duels, both players can opt in. Watch the highlights on your profile for 30 days.</p>' : ''}
+      <div>${m.previewOnly ? "" : `<button type="button" hidden data-slug="${m.slug}">Create ${m.title}</button>`}
+      <button type="button" data-game="${m.slug}">View game</button>
+      <button type="button" data-preview="${m.key}">View campaign</button></div></article>`).join("")}</div>
     <p role="status">Checking campaign availability…</p>`;
+  const filters=host.querySelector(".pb-campaign-search");
+  const picker=filters.querySelector("select");
+  const search=filters.querySelector("input");
+  for (const game of campaignGames) picker.add(new Option(game,game));
+  const cards=Array.from(host.querySelectorAll("[data-operation]"));
+  function filterCards(){
+    let shown=0;
+    cards.forEach((node,i)=>{
+      const card=missions[i];
+      if (card.collection) node.dataset.collection=card.collection;
+      node.hidden=!matchesCampaign(card,picker.value,search.value);
+      if (!node.hidden) shown++;
+    });
+    filters.querySelector("span").textContent=shown+" of "+missions.length;
+  }
+  picker.onchange=search.oninput=filterCards;
+  filterCards();
   for(const button of host.querySelectorAll("[data-game]"))button.onclick=()=>viewGame(button.dataset.game);
   for(const button of host.querySelectorAll("[data-preview]"))button.onclick=async()=>{
     const card=missions.find(m=>m.key===button.dataset.preview);
@@ -400,6 +420,15 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
       region.innerHTML='<button class="btn-secondary" type="button">← Campaigns</button><span>Campaign preview</span><article class="pb-campaign"></article>';
       const close=region.querySelector("button");
       close.onclick=()=>{region.remove();button.focus()};
+      const start=button.closest("[data-operation]").querySelector("[data-slug]");
+      if(card.collection && start && !start.hidden){
+        const play=document.createElement("button");
+        play.className="btn-primary";
+        play.type="button";
+        play.textContent=start.textContent;
+        play.onclick=()=>{close.click();start.click()};
+        region.querySelector("article").before(play);
+      }
       region.onkeydown=e=>{if(e.key==="Escape"){e.stopPropagation();close.click()}};
       host.append(region);
       showCampaign(region.querySelector("article"),{
@@ -443,22 +472,30 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
     btn.onclick=()=>open(row.id);
     host.querySelector(".pb-mission-saved").append(btn);
   }
-  if(!data?.enabled || !data.keys?.startable?.length){
+  if(!data?.enabled || !Array.isArray(data.startable) || (!data.startable.length&&!data.routes?.length)){
     notice.textContent="Campaign rooms are currently unavailable. Explore the games while you wait.";
     return;
   }
   notice.textContent="Lead a party in the matching game to start a campaign.";
+  for(const card of missions.filter(m=>m.collection && data.routes?.includes(m.key))){
+    const row=host.querySelector('[data-operation="'+card.key+'"]');
+    const create=document.createElement("button");
+    create.type="button"; create.hidden=true; create.dataset.slug=card.slug;
+    create.textContent="Start with your party";
+    row.querySelector("[data-closed]")?.remove();
+    row.querySelector("[data-preview]").before(create);
+  }
   const startButtons=host.querySelectorAll("[data-slug]");
   for(const btn of startButtons){
-    const card=missions.find(m=>m.key===btn.dataset.key);
-    if(!data.keys.startable.includes(btn.dataset.key)||card?.previewOnly)continue;
+    const card=missions.find(m=>m.key===btn.closest("[data-operation]")?.dataset.operation);
+    if(!card || (card.collection ? !data.routes?.includes(card.key) : card.previewOnly||!data.startable.includes(card.slug)))continue;
     btn.hidden=false;
     btn.onclick=async()=>{
       const plan=await planWithGroup(card);
       if(!plan || !btn.isConnected)return;
       startButtons.forEach(b=>b.disabled=true);
       try{
-        const row=await window.playbound.campaigns({action:"create",game:btn.dataset.slug,...(card.library?{campaign:card.key}:{}),...plan,...(btn.dataset.slug==="valorant"?{region:region.value}:{})});
+        const row=await window.playbound.campaigns({action:"create",game:card.slug,...(card.collection?{route:card.key}:{}),...plan,...(btn.dataset.slug==="valorant"?{region:region.value}:{})});
         if(row?.id)open(row.id);
         else throw Error(row?.error||"Create a party for this game first.");
       }catch(err){notice.textContent=err.message;}
@@ -552,8 +589,8 @@ function evenings(skip){
   return times;
 }
 /** After a mission: pick a time, wait for people in the party room, or keep going. */
-async function nextMission(host,id,slug,index,refresh){
-  const play=()=>{host.replaceChildren();host.classList.remove("pb-next");watchMission(host,id,slug,index,refresh)};
+async function nextMission(host,id,slug,index,refresh,key){
+  const play=()=>{host.replaceChildren();host.classList.remove("pb-next");watchMission(host,id,slug,index,refresh,key)};
   const info=await window.playbound.campaigns({action:"next",id}).catch(()=>null);
   if(!host.isConnected)return;
   if(!info?.open)return play();
@@ -577,7 +614,7 @@ async function nextMission(host,id,slug,index,refresh){
     choice(info.room?.here?"You’re in the party room":info.room?"Join the party room":"Play now with others",
       info.room&&!info.room.here&&info.room.people.length?info.room.people.join(" and ")+(info.room.people.length===1?" is":" are")+" waiting.":"Wait in a party room while people join.",
       async()=>{await window.playbound.campaigns({action:"room",id});if(host.isConnected)play();});
-    choice("Keep going",info.mode==="solo"?"Play "+info.title+" on your own.":info.mode==="coop"?"Ready up. Start with whoever is here.":"Ready up. It starts when your opponent is ready too.",()=>{
+    choice("Keep going",info.fullCrew?"Everyone must ready up before the mission starts.":info.mode==="solo"?"Play "+info.title+" on your own.":info.mode==="coop"?"Ready up. Start with whoever is here.":"Ready up. It starts when your opponent is ready too.",()=>{
       void window.playbound.campaigns({action:"go",id}).catch(()=>{});
       play();
     });
@@ -625,7 +662,7 @@ async function nextMission(host,id,slug,index,refresh){
   start();
 }
 
-function watchMission(host,id,slug,index,refresh){
+function watchMission(host,id,slug,index,refresh,key){
   host.innerHTML='<label hidden>OpenRA profile number<input type="text" inputmode="numeric" maxlength="10"></label><button hidden type="button" class="btn-primary">Ready up</button><small role="status"></small>';
   const button=host.querySelector("button"),label=host.querySelector("label"),profile=host.querySelector("input"),notice=host.querySelector("small");
   const factory=document.createElement("input");
@@ -633,15 +670,20 @@ function watchMission(host,id,slug,index,refresh){
   factory.hidden=true;factory.maxLength=32;host.prepend(factory);
   const code=document.createElement("strong");host.prepend(code);
   let needed;
-  void campaignUI().then(({campaignWait})=>{needed=campaignWait(slug)}).catch(()=>{});
+  void campaignUI().then(({campaignWait,crewSetup})=>{
+    needed=campaignWait(slug);
+    const setup=crewSetup(key,index);
+    if(setup){
+      const instructions=document.createElement("p");
+      instructions.textContent=setup.text;
+      host.prepend(instructions);
+    }
+  }).catch(()=>{});
   const consent=document.createElement("label"), highlights=document.createElement("input");
   highlights.type="checkbox";consent.className="pb-recap-consent";consent.hidden=true;
   consent.append(highlights,"Make an automatic recap. If you both agree, it appears privately in My profile for 30 days. Includes names and gameplay, no voice or chat. Public sharing needs separate approval.");host.insertBefore(consent,button);
   const go=document.createElement("button"), invite=document.createElement("button");
   go.type=invite.type="button";go.hidden=invite.hidden=true;invite.textContent="Copy invite link";button.after(go,invite);
-  const how=document.createElement("p"), won=document.createElement("button"), stop=document.createElement("button");
-  won.type=stop.type="button";won.className="btn-primary";won.textContent="We won";how.hidden=won.hidden=stop.hidden=true;
-  notice.before(how,won,stop);
   let live=false, timer, pending=false, autoJoin=false, finished=false, people;
   async function poll(action="progress"){
     if(!host.isConnected||pending)return;
@@ -666,19 +708,19 @@ function watchMission(host,id,slug,index,refresh){
       }
       if(action==="join"){notice.textContent="Starting your game…";return;}
       live=!!result.available&&!result.online;
-      code.textContent=result.seatCode?"In Mindustry enter /pb "+result.seatCode+" to claim your seat.":"";
+      code.textContent=result.seatCode?
+        (result.roomAddress?"In Mindustry, use Join Game → Add Server with "+result.roomAddress+". ":"")+
+        "Enter /pb "+result.seatCode+" in chat to claim your seat.":"";
       factory.hidden=!result.needsName||live||result.scheduled;
       label.hidden=!result.needsProfile||live||result.scheduled;
       finished=!!result.complete;
       button.hidden=(result.online&&result.available)||result.scheduled||result.starting||finished||!!result.ready&&!live;
-      go.hidden=!result.ready||!result.waiting?.length;
+      go.hidden=!!result.fullCrew||!result.ready||!result.waiting?.length;
       go.textContent=result.arrived?.length>1?"Start with the "+result.arrived.length+" ready":"Start without them";
       invite.hidden=!result.canInvite;
       if(result.sittingOut)button.hidden=true;
-      how.textContent=result.ask?"Did your crew win "+result.ask+"?":result.how||"";how.hidden=!how.textContent;
-      won.hidden=!result.ask;stop.hidden=!result.canStop;stop.textContent=result.ask?"Not yet":"Stop for now";
       button.textContent=live?"Join":result.online?"Ready up":"Ready up & launch";
-      notice.textContent=result.message||(result.needs?"This campaign needs "+result.needs+" players. Invite someone to start.":result.sittingOut?"Your group is playing this one. You’re in the next one.":result.starting?"Starting the server…":result.scheduled?"":result.arrived?.length?result.arrived.join(", ")+" ready":(needed?.hint||""));
+      notice.textContent=result.message||(result.sittingOut?"Your group is playing this one. You’re in the next one.":result.starting?"Starting the server…":result.scheduled?"":result.arrived?.length?result.arrived.join(", ")+" ready":(needed?.hint||""));
       if(action==="ready"||action==="go")autoJoin=true;
       if(result.complete||result.scheduled||(!live&&!result.ready))autoJoin=false;
       if(live&&autoJoin&&!document.hidden){
@@ -695,12 +737,6 @@ function watchMission(host,id,slug,index,refresh){
   }
   button.onclick=()=>void poll(live?"join":"ready");
   go.onclick=()=>void poll("go");
-  const finish=async won=>{
-    try{await window.playbound.campaigns({id,action:"finish",won});void poll();}
-    catch(e){notice.textContent=String(e.message||"Try again.");}
-  };
-  won.onclick=()=>void finish(true);
-  stop.onclick=()=>void finish(false);
   invite.onclick=async()=>{
     try{
       const {path}=await window.playbound.campaigns({id,action:"invite"});

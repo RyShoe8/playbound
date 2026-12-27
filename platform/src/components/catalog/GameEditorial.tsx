@@ -12,7 +12,7 @@ type Props = {
 };
 
 export function GameEditorial({ game, edition, weeklyLink, children }: Props) {
-  const highlight = game.thatOneThing?.trim();
+  const highlight = edition ? undefined : game.thatOneThing?.trim();
   // The review evaluates the game. An edition can have its own recommendation.
   const bar = edition ? undefined : game.qualityBar;
   const verdict = bar?.verdict?.trim();

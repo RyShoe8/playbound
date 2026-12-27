@@ -1,5 +1,4 @@
-import { machineGames, machineId } from "./hostGames";
-import { machineSetup } from "../selfHosted/machineReadiness";
+import { machinePackage, optionSupport } from "./planner.js";
 import { countGames } from "../catalogCounts";
 import type { PlannerData } from "./plannerData";
 
@@ -71,9 +70,8 @@ export function auditHosting(
       if (!seen.has(slug)) note(slug, "Missing " + label);
   }
   const machines = data.games.map((g) => {
-    const recipe = machineId(g.edition ? g.slug + ":" + g.edition : g.slug);
-    const setup = Object.hasOwn(machineGames, recipe)
-      ? machineSetup(machineGames[recipe as keyof typeof machineGames]) : undefined;
+    const ubuntu = machinePackage(g, { os: "ubuntu" }, true);
+    const windows = machinePackage(g, { os: "windows" }, true);
     const arena = [
       ...new Set(
         data.plans
@@ -94,14 +92,22 @@ export function auditHosting(
           : g.title + " · " + g.name
         : g.title,
       arena,
-      ubuntu: setup?.ubuntu === "Installer",
-      ubuntuPrepared: setup?.ubuntu === "Prepared host" || setup?.ubuntu === "Owner files",
-      windowsTrial: setup?.windows === "Trial" || setup?.windows === "Owner files",
-      windows: setup?.windows === "Installer",
+      ubuntu: Boolean(ubuntu && !ubuntu.files),
+      ubuntuPrepared: Boolean(ubuntu?.files),
+      windowsTrial: Boolean(windows?.files),
+      windows: Boolean(windows && !windows.files),
     };
   });
+  const gamesFor = (product: "forge" | "orbit") =>
+    countGames(data.games.filter(game => !!optionSupport(data, game, product)));
   return {
     machines,
+    products: {
+      arena: countGames(machines.filter(game => game.arena.length > 0)),
+      forge: gamesFor("forge"),
+      orbit: gamesFor("orbit"),
+    },
+    enrollment: data.software,
     games: countGames([...expected]),
     profiles: profiles.size,
     measured,

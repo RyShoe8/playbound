@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { CampaignRoom } from "@/components/events/NextMission";
 import { PlayerPicture } from "@/components/ui/PlayerPicture";
 import { inPreview } from "@/lib/preview";
@@ -20,7 +21,7 @@ import { usePartyStore } from "@/stores/partyStore";
 import { computePartyActions } from "@/lib/playTogether/partyActions";
 import { PartyActionIconView, partyButtonClass, partyNoteClass } from "./partyActionStyle";
 import type { PartyPayload } from "@/lib/playTogether/types";
-import { filterGamesForParty, fitsPartySize, partyGameOptionLabel } from "@/lib/playTogether/partyPlatforms";
+import { filterGamesForParty, fitsPartySize } from "@/lib/playTogether/partyPlatforms";
 import {
   PARTY_NAME_MAX,
   PARTY_VISIBILITIES,
@@ -148,6 +149,7 @@ export function PartyView({
   const isLeader = party.leaderId === userId;
   const me = party.members.find((m) => m.userId === userId);
   const isReady = me?.ready ?? false;
+  const readyCount = party.members.filter(member => member.ready).length;
   const hasGame = Boolean(party.gameSlug);
   /*
    * Online multiplayer for local-co-op: the game runs on the leader's PC and
@@ -463,10 +465,10 @@ export function PartyView({
       {party.importedSlug && party.status !== "ended" && <a className="inline-flex rounded-lg bg-primary px-3 py-2 font-bold text-primary-foreground" href={`playbound://play/${encodeURIComponent(party.importedSlug)}`}>Launch my installed copy</a>}
       {party.campaign && party.status !== "ended" && <CampaignRoom party={party} userId={userId} isLeader={isLeader} />}
       <div className="pb-ready">
-        {catalogGame?.coverImage&&<img alt={(party.gameTitle || "Party game") + " cover art"} src={catalogGame.coverImage}/>}
+        {catalogGame?.coverImage&&<Image width={44} height={62} unoptimized alt={(party.gameTitle || "Party game") + " cover art"} src={catalogGame.coverImage}/>}
         <div><small>Party lobby</small><strong>{party.gameTitle||"Choose a game"}</strong></div>
-        <div className="ml-auto"><strong>{party.members.filter(m=>m.ready).length} of {party.members.length} ready</strong>
-        <progress aria-label="Players ready" value={party.members.filter(m=>m.ready).length} max={party.members.length||1}/></div>
+        <div className="ml-auto"><strong>{readyCount} of {party.members.length} ready</strong>
+        <progress aria-label="Players ready" value={readyCount} max={party.members.length||1}/></div>
       </div>
       <div className="party-lobby-header bg-muted border-b border-border">
         {/* Identity and the two party-wide settings */}
@@ -812,9 +814,6 @@ export function PartyView({
               selectedHost={party.publicServer?.host || party.hosted?.host}
               selectedPort={party.publicServer?.port || party.hosted?.port}
               gate={publicServerGate}
-              onReadyUp={
-                publicServerGate === "ready" ? () => void setReady(party.id, true) : undefined
-              }
             />
           </div>
         ) : null}

@@ -2,8 +2,19 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { staysInside, siteAction, accountHeaders, PAGE_CSS } = require("./webPages");
+const { staysInside, browserPlayUrl, siteAction, accountHeaders, PAGE_CSS } = require("./webPages");
 const SITE = "https://playbound.club";
+
+test("instant play requires a browser game, not a store, hybrid, installer or paid package", () => {
+  const game = {kind:"external", url:"https://example.org/play", browserPlayable:true, launchMethods:["browser"]};
+  assert.equal(browserPlayUrl(game), game.url);
+  assert.equal(browserPlayUrl({...game, partyLaunchable:false}), game.url);
+  for (const change of [
+    {browserPlayable:false, launchMethods:[]}, {launchMethods:["install", "browser"]}, {kind:"direct-zip"},
+    {multiPassExclusive:true}, {accessTier:"VALUE"}, {url:"steam://install/42"}, {url:"https://store.example/game.exe"},
+    {url:"http://example.org/"}, {url:"https://name:password@example.org/"}, {url:null},
+  ]) assert.equal(browserPlayUrl({...game,...change}), null);
+});
 
 test("web pages stay in the launcher, other apps and downloads do not", () => {
   for (const url of [SITE + "/multi-pass", "https://checkout.stripe.com/c/pay/1", "https://billing.stripe.com/p/1", "https://store.steampowered.com/app/1", "http://localhost:3000/x"])

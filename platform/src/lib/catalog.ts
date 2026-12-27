@@ -50,6 +50,8 @@ type LeanGame = Record<string, unknown>;
 // Client app IDs only. Never infer an install ID from a population counter:
 // a mobile title can reference its desktop sibling there.
 const externalSteamClients = new Map([
+  ["star-wars-jedi-knight-jedi-academy", "6020"],
+  ["star-wars-galactic-battlegrounds-saga", "356500"],
   ["ballisticng", "473770"],
   ["barotrauma", "602960"],
   ["factorio", "427520"],
@@ -116,6 +118,10 @@ const windowsStoreHandoffs = new Map([
 ]);
 
 const desktopHints = new Map<string, string[]>([
+  ["star-wars-jedi-knight-jedi-academy", ["GameData\\jamp.exe", "GameData\\jasp.exe"]],
+  ["swat-4-gold-edition", ["Content\\System\\Swat4.exe", "ContentExpansion\\System\\Swat4X.exe"]],
+  ["supreme-commander-gold-edition", ["bin\\SupremeCommander.exe", "bin\\ForgedAlliance.exe"]],
+  ["s-t-a-l-k-e-r-call-of-pripyat", ["Stalker-COP.exe", "C:\\GOG Games\\S.T.A.L.K.E.R. Call of Pripyat\\Stalker-COP.exe"]],
   // Steam launch configuration and Windows retail manifests.
   ["arcane-merchant", ["Arcane Merchant.exe"]],
   ["smith-and-winston", ["SmithAndWinston.exe"]],
@@ -130,8 +136,10 @@ const desktopHints = new Map<string, string[]>([
   // https://github.com/dginovker/bfme-linux-fix/blob/main/README.md
   ["bfme-arena", ["%APPDATA%\\BFME Competetive Arena\\BfmeFoundationProject_OnlineArena.exe", "BfmeFoundationProject_OnlineArena.exe"]],
   ["hearthstone", ["%PROGRAMFILES(X86)%\\Hearthstone\\Hearthstone.exe", "%PROGRAMFILES%\\Hearthstone\\Hearthstone.exe", "Hearthstone.exe"]],
-  ["league-of-legends", ["/Applications/League of Legends.app"]],
+  ["league-of-legends", ["/Applications/League of Legends.app", "C:\\Riot Games\\League of Legends\\LeagueClient.exe"]],
+  ["star-wars-empire-at-war-gold-pack", ["GameData\\sweaw.exe", "Empire at War\\GameData\\sweaw.exe"]],
   // https://sites.google.com/view/marbleblastglc/system-requirements (Gold, both builds)
+  ["return-to-castle-wolfenstein", ["WolfMP.exe", "WolfSP.exe"]],
   ["marble-blast", ["MarbleBlast.exe", "MarbleBlastGold.exe"]],
   ["diablo-hellfire", ["Diablo.exe"]],
   ["disciples-2-gold", ["Disciple.exe", "Discipl2.exe"]],
@@ -148,6 +156,26 @@ function attachLauncherInstall(game: Game, doc?: LeanGame): Game {
 
 function resolveLauncherInstall(game: Game, doc?: LeanGame): Game {
   const fromDoc = doc?.launcherInstall as LauncherInstall | null | undefined;
+  // These imports point at web games. Only repair their original empty
+  // desktop setup, leaving later install instructions or packages intact.
+  const webGame = game.slug === "far-worlds" && game.website === "https://farworlds.com/play"
+    ? game.website
+    : game.slug === "vidrip-party" && game.website === "https://vidrip.party/get/?s=playbound"
+      ? "https://vidrip.party/?s=playbound" : null;
+  if (webGame && !fromDoc && !game.installSteps?.length && game.launchMethods.length === 1 &&
+      game.launchMethods[0] === "install" && game.platforms.length === 1 && game.platforms[0] === "Windows") {
+    return { ...game, website: webGame, browserPlayable: true, launchMethods: ["browser"],
+      platforms: ["Web"], launcherInstall: undefined };
+  }
+  // The first itch upload is a press kit. Pin the actual playable Windows
+  // ZIP and never substitute another upload if the developer removes it.
+  if (game.slug === "green-and-grey" && fromDoc?.enabled && fromDoc.kind === "external" &&
+      fromDoc.url === "https://prayer90.itch.io/green-and-grey" && !fromDoc.uploadId &&
+      !fromDoc.repo && !fromDoc.steamAppId && !fromDoc.exeHint && !fromDoc.knownExePaths?.length &&
+      !fromDoc.urlMac && !fromDoc.urlLinux && game.platforms.length === 1 && game.platforms[0] === "Windows") {
+    return { ...game, launcherInstall: { ...fromDoc, kind: "itch-zip", uploadId: "11726350",
+      exeHint: "greenandgrey_0.392.exe", knownExePaths: ["greenandgrey_0.392.exe"] } };
+  }
   // The project link was imported with generic installer steps for all three
   // desktops. Upstream only distributes Windows and Linux x64 engine archives.
   // Leave custom packages, manual detection, disabled installs and forks alone.

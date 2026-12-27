@@ -129,7 +129,7 @@ export function GameHardwareCompatibility({
   if (loading) {
     return (
       <section className="rounded-xl border border-border bg-card p-4">
-        <h3 className="font-semibold">Will this run on your PC?</h3>
+        <h3 className="font-semibold">Will This Game Run</h3>
         <p className="mt-2 text-sm text-muted-foreground">Checking…</p>
       </section>
     );
@@ -138,7 +138,7 @@ export function GameHardwareCompatibility({
   if (!hasProfile || !result) {
     return (
       <section className="rounded-xl border border-border bg-card p-4">
-        <h3 className="font-semibold">Will this run on your PC?</h3>
+        <h3 className="font-semibold">Will This Game Run</h3>
         <p className="mt-2 text-sm text-muted-foreground">
           {syncing
             ? "Waiting for hardware sync…"
@@ -161,13 +161,33 @@ export function GameHardwareCompatibility({
 }
 
 export function HardwareComparison({result}: {result: CompatibilityResult}) {
-  const {label, bars, notes, device} = checkDisplay(result);
-  const color = VERDICT_COLOR[result.verdict];
+  const {label, bars, notes, device, rating} = checkDisplay(result);
+  const color = rating.level ? VERDICT_COLOR[result.verdict] : "text-muted-foreground";
   return (
     <section className="min-w-0 rounded-xl border border-border bg-card p-4 [overflow-wrap:anywhere] sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-bold">Will this run on your PC?</h3>
-        <strong className={`text-sm ${color}`}>{label}</strong>
+        <h3 className="font-bold">Will This Game Run</h3>
+        <span className="text-xs font-semibold text-muted-foreground">{label}</span>
+      </div>
+      <div className="mt-3 rounded-xl bg-secondary/60 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <strong className={`text-xl font-black tracking-tight ${color}`}>{rating.name}</strong>
+          {rating.level > 0 && <span className={`font-mono text-sm font-bold ${color}`}>{rating.level} / {rating.scale.length}</span>}
+        </div>
+        {rating.level > 0 && <div className={`my-2.5 flex -skew-x-12 gap-1 ${color}`} aria-hidden="true">
+          {rating.scale.map((r,i)=><span key={r.name} className={`h-2 flex-1 rounded-[2px] ${i<rating.level?"bg-current":"bg-foreground/10"}`}/>)}
+        </div>}
+        <p className="mt-2 text-sm">{rating.line}</p>
+        <details className="mt-2 text-sm">
+          <summary className="cursor-pointer font-semibold text-muted-foreground hover:text-foreground">How we rate your PC</summary>
+          <ol className="mt-2 divide-y divide-border">
+            {rating.scale.map((step,i)=><li key={step.name} aria-current={i+1===rating.level?"step":undefined}
+              className={`flex flex-wrap gap-x-3 py-2 ${i+1===rating.level?color:"text-muted-foreground"}`}>
+              <strong className="min-w-44">{i+1} · {step.name}</strong><span className="flex-[1_1_14rem]">{step.meaning}</span>
+            </li>)}
+          </ol>
+          <p className="text-xs text-muted-foreground">Estimated from hardware requirements. Game settings, drivers and mods can change performance.</p>
+        </details>
       </div>
       {device.length > 0 && <p className="mt-1 text-sm text-muted-foreground">{device.join(" · ")}</p>}
       {notes.map(note => <p key={note} className="mt-2 text-sm">{note}</p>)}
@@ -179,7 +199,7 @@ export function HardwareComparison({result}: {result: CompatibilityResult}) {
           </div>
           <div aria-hidden="true" className="relative my-2 h-2 overflow-hidden rounded-full bg-foreground/10">
             <div className={`h-full rounded-full ${bar.state === "short" ? "bg-orange-500" : bar.state === "minimum" ? "bg-amber-500" : "bg-play"}`} style={{width: bar.percent + "%"}} />
-            {bar.mark != null && bar.mark < 100 && <span className="absolute inset-y-0 w-0.5 bg-foreground" style={{left: bar.mark + "%"}}/>}
+            {[...new Set([bar.mark,bar.targetMark])].map(m=>m!=null&&m<100?<span key={m} className="absolute inset-y-0 w-0.5 bg-foreground" style={{left:m+"%"}}/>:null)}
           </div>
           <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground">
             {bar.min && <span>Minimum {bar.min}</span>}

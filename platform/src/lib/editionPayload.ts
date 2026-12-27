@@ -157,6 +157,7 @@ const installConfigSchema = z
         unwrapSingleRoot: z.boolean().optional(),
         needsDosBox: z.boolean().optional(),
         requiresBaseDir: z.boolean().optional(),
+        verifiesOwnership: z.boolean().optional(),
         baseExeHint: z.string().trim().max(200).optional(),
         baseRootDirs: z.array(z.string().trim().regex(/^[A-Za-z0-9._-]+$/)).min(1).max(8).optional(),
         extraOverlays: z.array(z.object({

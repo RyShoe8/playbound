@@ -36,10 +36,6 @@ function catalogSlugFromUrl(url: string): string | null {
   }
 }
 
-function titlesMatch(a: string, b: string): boolean {
-  return a.trim().toLowerCase() === b.trim().toLowerCase();
-}
-
 function isEmbedVideo(url: string): boolean {
   return Boolean(youtubeId(url) || vimeoId(url) || /\.m3u8(\?|$)/i.test(url) || /\/hls/i.test(url));
 }

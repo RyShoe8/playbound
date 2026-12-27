@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { preferredPartyEditionSlug } from "./partyEdition";
 
+it.each([
+  ["battlefield-1943", "reborn"],
+  ["rollercoaster-tycoon", "openrct2"],
+  ["final-fantasy-xi", "horizon"],
+])("launches the network client instead of the store-only default for %s", (game, slug) => {
+  expect(preferredPartyEditionSlug([{ slug: "official", isDefault: true }, { slug }], "official", game)).toBe(slug);
+});
+
 const freedoom = [
   { slug: "gzdoom", isDefault: false, features: ["Singleplayer", "Deathmatch"] },
   { slug: "zandronum", isDefault: true, features: ["Singleplayer", "Multiplayer"] },

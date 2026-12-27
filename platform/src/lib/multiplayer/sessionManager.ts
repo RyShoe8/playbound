@@ -172,27 +172,46 @@ export async function getMultiplayerSessionById(
   return doc ? publicSession(doc as Record<string, unknown>) : null;
 }
 
-export async function joinMultiplayerSession(joinCode: string): Promise<{
+export type JoinBuild = { gameVersion?: string; modVersion?: string; packageHash?: string };
+
+// Empty bodies are valid on older launchers. Only literal version strings can
+// enter the atomic admission predicate, never an untrusted query object.
+export function readJoinBuild(input: unknown): JoinBuild | null {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const build: JoinBuild = {};
+  for (const key of ["gameVersion", "modVersion", "packageHash"] as const) {
+    const value = (input as Record<string, unknown>)[key];
+    if (value == null || value === "") continue;
+    if (typeof value !== "string" || value.length > 256) return null;
+    build[key] = value;
+  }
+  return build;
+}
+
+export async function joinMultiplayerSession(joinCode: string, gameSlug: string, build: JoinBuild): Promise<{
   session: MultiplayerSession;
   clientToken: string;
   stunServers: string[];
   turnServers?: { urls: string; username: string; credential: string }[];
 } | null> {
   await dbConnect();
+  const constraints = readJoinBuild(build);
+  if (!constraints) return null;
   const clientToken = crypto.randomBytes(32).toString("base64url");
   const now = new Date();
   const doc = await MultiplayerSessionModel.findOneAndUpdate(
     {
       joinCode: joinCode.trim().toUpperCase(),
       ...activeFilter(now),
+      gameSlug: gameSlug.toLowerCase(),
+      ...constraints,
       $expr: { $lt: ["$playerCount", "$maxPlayers"] },
     },
     {
       $inc: { playerCount: 1 },
       $push: { clientTokenHashes: tokenHash(clientToken) },
-      $set: { lastHeartbeat: now },
     },
-    { new: true }
+    { returnDocument: "after" }
   ).lean();
   if (!doc) return null;
   const session = publicSession(doc as Record<string, unknown>);
@@ -239,7 +258,7 @@ export async function postSessionSignal(
       timestamp: now,
       expiresAt: new Date(now + MESSAGE_TTL_MS),
     }),
-    MultiplayerSessionModel.updateOne(
+    message.senderRole === "host" && MultiplayerSessionModel.updateOne(
       { sessionId, ...activeFilter(new Date(now)) },
       { $set: { lastHeartbeat: new Date(now) } }
     ),

@@ -1,5 +1,6 @@
+import { coopStories } from "../../../public/library-owned/coopStories.mjs";
+import { coopPreview } from "./coopPreview";
 import { exampleStats } from "./campaignExampleStats";
-import { libraryCampaign } from "./campaignLibrary";
 import { hasOperation } from "./campaignOperations";
 import { planFromTemplate } from "./campaign";
 import { planValorant } from "./campaignValorantPlan";
@@ -20,19 +21,20 @@ function previewOperation(gameSlug:string,key:string,players:{id:string;name:str
   },{...id,async readFinal(){throw Error("Preview only");}});
 }
 
-const crewFor = (size: number) => [["one","Ace"], ["two","Skye"], ["three","Kit"], ["four","Echo"]].slice(0, Math.max(2, size)).map(([id,name]) => ({id,name}));
-
 // Use the real roster builder, maps and briefing renderer. No rooms, schedules
 // or evidence are persisted, and no fictional results are passed to the reader.
 export function previewCampaign(key: string) {
   const card = missions.find(m => m.key === key);
   if (!card) return null;
+  // Several routes share a game with a live template. Resolve by key first.
+  const route = coopStories.find(story => story.key === key);
+  if (route) return coopPreview(route, card);
   const players = [{id:"one",name:"Ace"}, {id:"two",name:"Skye"}];
   const start = new Date("2026-01-01T00:00:00Z");
   const campaign = hasOperation(card.slug) ? previewOperation(card.slug,key,players,start)
     : card.slug === "valorant"
     ? planValorant("preview", "one", [...players, ...["Kit","Echo","Ray","Scout","Jax","Mo","Sage","Fox"].map(name=>({id:name,name}))], start, 1)
-    : scheduleMissions(card.slug, "preview", "one", libraryCampaign(key) ? crewFor(libraryCampaign(key)!.min) : players, start, 1, key);
+    : scheduleMissions(card.slug, "preview", "one", players, start);
   const template = campaignTemplate(card.slug, campaign.editionSlug, campaign.template);
   const chapters = campaign.chapters.map((chapter, next) => ({
     name: chapter.name,

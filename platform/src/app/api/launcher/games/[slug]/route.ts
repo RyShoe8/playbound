@@ -1,3 +1,5 @@
+import { catalogParty } from "@/lib/multiplayer/catalogParty";
+import { launcherBrowserFields } from "@/lib/servers/browserGames";
 import { completionTimes } from "@/lib/completionTimes";
 import { physicalCopiesByPlatform } from "@/lib/commerce/physicalCopies";
 import { modSourceNotice } from "@/lib/modSourceReview";
@@ -5,7 +7,7 @@ import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 import { getGame } from "@/lib/catalog";
 import { deriveInstallSteps } from "@/lib/enrich";
-import { absoluteMediaUrl, sizeLabelFromMB, hasServerBrowser, supportsMultiplayer } from "@/lib/launcherInstall";
+import { absoluteMediaUrl, sizeLabelFromMB, supportsMultiplayer } from "@/lib/launcherInstall";
 import { listMods } from "@/lib/mods";
 import { listDevelopers } from "@/lib/developers";
 import { gameServerCapacity, requiresEditionCapacity } from "@/lib/gameHost/serverCapacity";
@@ -46,6 +48,7 @@ export async function GET(
     const baseCover = absoluteMediaUrl(game.coverImage, origin);
     const mods = gameMods.map((m) => ({
       slug: m.slug,
+      editionSlug: m.editionSlug || null,
       title: m.title,
       tagline: m.tagline,
       coverImage: absoluteMediaUrl(m.coverImage, origin),
@@ -140,9 +143,9 @@ export async function GET(
         soundtrack: game.soundtrack ?? null,
         qualityBar: game.qualityBar || null,
         verdictHighlight: game.verdictHighlight || null,
-        multiplayer: together || game.slug === "unturned" || hasServerBrowser(game),
-        hasServerBrowser: together || game.slug === "unturned" || hasServerBrowser(game),
+        ...launcherBrowserFields(game.slug),
         isMultiplayer: together || supportsMultiplayer(game),
+        partyLaunchable: catalogParty(game,capacityEditions).launchable,
         website: game.website || null,
         githubRepo: game.githubRepo || null,
         platforms: Array.isArray(game.platforms) ? game.platforms : [],

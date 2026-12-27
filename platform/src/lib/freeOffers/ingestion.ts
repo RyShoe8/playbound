@@ -27,14 +27,6 @@ import { ensureCommerceStores } from "@/lib/commerce/ensureStores";
 
 // ── Helpers ──────────────────────────────────────────────────────────────
 
-function slugify(title: string): string {
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "")
-    .slice(0, 80);
-}
-
 async function isProviderActive(store: StoreSlug): Promise<boolean> {
   const doc = await StoreProviderModel.findOne({ slug: store }).lean();
   if (!doc) return true;

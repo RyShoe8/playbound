@@ -49,23 +49,24 @@ export function RatingBadges({ ratings, href }: { ratings: Ratings; href: string
   return (
     <Link
       href={href}
-      className="inline-flex flex-wrap items-center gap-3 rounded-lg border border-white/15 bg-black/40 px-2.5 py-1.5 text-white transition hover:bg-black/55"
+      className="desk-ratings-link inline-flex flex-wrap items-center gap-3 rounded-lg border border-white/15 bg-black/40 px-2.5 py-1.5 text-white transition hover:bg-black/55"
     >
       <span className="inline-flex items-center gap-2">
         <ScoreTile size="sm" value={editorial.score == null ? null : String(editorial.score)} tone={editorial.verdict?.tone ?? null} />
         <span className="text-xs leading-tight">
-          <span className="block font-semibold">Editorial Rating</span>
+          <span className="block font-semibold">Editorial</span>
           <span className="block text-white/70">
             {editorial.score == null ? "No reviews yet" : `${editorial.scoredCount} ${editorial.scoredCount === 1 ? "review" : "reviews"}`}
           </span>
         </span>
       </span>
       <span className="inline-flex items-center gap-2">
-        <ScoreTile size="sm" value={community.score == null ? null : community.score.toFixed(1)} tone={community.verdict?.tone ?? null} className="rounded-full" />
+        {community.score == null ? <span aria-hidden className="inline-grid place-items-center bg-white/10 text-amber-300 rounded-lg size-8">★</span> :
+          <ScoreTile size="sm" value={community.score.toFixed(1)} tone={community.verdict?.tone ?? null} className="rounded-full" />}
         <span className="text-xs leading-tight">
-          <span className="block font-semibold">Community Rating</span>
+          <span className="block font-semibold">Community</span>
           <span className="block text-white/70">
-            {community.count} {community.count === 1 ? "rating" : "ratings"}
+            {community.count ? community.count + (community.count === 1 ? " rating" : " ratings") : "Rate this game"}
           </span>
         </span>
       </span>

@@ -10,6 +10,7 @@ import {
   GoogleSignInButton,
   authErrorMessage,
 } from "@/components/GoogleSignInButton";
+import { EmailCodeForm } from "@/components/EmailCodeForm";
 import { RecaptchaNotice } from "@/components/RecaptchaNotice";
 import { RecaptchaBlockedNote } from "@/components/RecaptchaBlockedNote";
 import { getRecaptchaToken, recaptchaConfigured } from "@/lib/recaptchaClient";
@@ -36,6 +37,12 @@ function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [captchaBlocked, setCaptchaBlocked] = useState(false);
+  // The launcher shows this page in its own window, where Google won't run.
+  // NextAuth turns the address into a full one when it sends someone back here.
+  const inLauncher = /^(https?:\/\/[^/]+)?(\/launcher\/auth\b|\/api\/auth\/discord\/start\?from=launcher$)/.test(callbackUrl);
+  // Accounts made with Google have no password, so they get a code by email instead.
+  const [useCode, setUseCode] = useState(params.get("google") === "browser");
+  const codeForm = inLauncher && useCode;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -73,10 +80,26 @@ function LoginForm() {
         </p>
       )}
 
-      <GoogleSignInButton callbackUrl={callbackUrl} label="Sign in with Google" />
-      <AuthDivider />
+      {params.get("google") === "browser" && (
+        <p className="mb-4 rounded-lg border border-border bg-secondary/40 px-3 py-2 text-xs text-muted-foreground" role="status">
+          Google only signs you in from a browser, so we opened yours. To stay here, get a code by email instead.
+        </p>
+      )}
 
-      <form onSubmit={submit} className="space-y-3">
+      {!inLauncher && (
+        <>
+          <GoogleSignInButton callbackUrl={callbackUrl} label="Sign in with Google" />
+          <AuthDivider />
+        </>
+      )}
+
+      {codeForm && (
+        <>
+          <EmailCodeForm callbackUrl={callbackUrl} />
+        </>
+      )}
+
+      {!codeForm && <form onSubmit={submit} className="space-y-3">
         <div>
           <label className="text-xs font-semibold text-muted-foreground">Email</label>
           <input
@@ -111,13 +134,27 @@ function LoginForm() {
         >
           {busy ? "Signing in…" : "Sign In"}
         </button>
-      </form>
+      </form>}
+
+      {inLauncher && (
+        <>
+          <button
+            type="button"
+            onClick={() => { setUseCode(!useCode); setError(""); }}
+            className="mt-4 text-center text-xs text-muted-foreground hover:underline"
+          >
+            {useCode ? "Use my password instead" : "Signed up with Google? Get a code by email"}
+          </button>
+          <AuthDivider />
+          <GoogleSignInButton callbackUrl={callbackUrl} label="Google (opens your browser)" />
+        </>
+      )}
 
       <RecaptchaNotice className="mt-4 text-center" />
 
       <p className="mt-5 text-center text-sm text-muted-foreground">
         New to PlayBound?{" "}
-        <Link href="/signup" className="font-semibold text-primary hover:underline">
+        <Link href={inLauncher ? "/signup?launcher=1" : "/signup"} className="font-semibold text-primary hover:underline">
           Create an account
         </Link>
       </p>

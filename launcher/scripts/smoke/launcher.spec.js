@@ -114,7 +114,7 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       expect(await page.locator('#sidebar').evaluate(element => Math.round(element.getBoundingClientRect().width))).toBe(206);
       await page.screenshot(picture(testInfo.outputPath('home-layout.png')));
       await expect(page.locator('.card-title-text').filter({ hasText: 'Smoke Fixture Game' }).first()).toBeVisible();
-      await expect(page.getByRole('heading',{name:'Most Popular · Last 14 Days',exact:true})).toBeVisible();
+      await expect(page.getByRole('heading',{name:'Most Popular',exact:true})).toBeVisible();
       await require('./openFriends')(page);
       await expect(page.locator('#friends-content-area')).toBeVisible();
       await expect(page.getByRole('button', { name: '+ Add friends', exact: true })).toBeVisible();
@@ -131,6 +131,18 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       await expect(page.locator('#mp-hub-stat-grid')).toBeVisible();
       expect(await page.locator('.mp-hub-container').evaluate(element => element.getBoundingClientRect().width > element.parentElement.clientWidth - 80)).toBe(true);
       await page.screenshot(picture(testInfo.outputPath('multiplayer-layout.png')));
+      // Replacing the filtered picker must keep the selection, count and removal actions in sync.
+      await page.locator('#mp-btn-ltp').click();
+      const drawer = page.locator('#mp-ltp-drawer');
+      await drawer.locator('[data-slug="fixture-one"]').click();
+      await drawer.locator('#mp-ltp-search-input').fill('Two');
+      await drawer.locator('[data-slug="fixture-two"]').click();
+      await expect(drawer.locator('.mp-ltp-selected-label')).toHaveText('Selected (2):');
+      await drawer.getByRole('button', { name: 'Remove Fixture One' }).click();
+      await expect(drawer.locator('.mp-ltp-selected-label')).toHaveText('Selected (1):');
+      await drawer.locator('#mp-ltp-picker-grid [data-slug="fixture-two"]').click();
+      await expect(drawer.locator('.mp-ltp-empty-hint')).toBeVisible();
+      await drawer.locator('#mp-close-ltp-drawer').click();
       // Same items and order as the website's NewSiteShell, without Administration.
       await expect(page.locator('.site-workspace > .nav-btn')).toHaveText(['Multi Pass','My Servers','Devices','Developer Tools']);
       await expect(page.locator('#site-feedback')).toHaveText('Feedback');
@@ -200,6 +212,7 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       expect(fs.existsSync(path.join(gameDir, 'SmokeFixture.exe'))).toBe(true);
       expect(record()).toBeTruthy();
       // The real uninstall: the folder and the library record must both be gone.
+      await page.locator('.desk-manage summary').click();
       await page.locator('#act-uninstall').click();
       // Uninstall asks in PlayBound's own prompt, not a native dialog.
       const prompt = page.locator('.pb-prompt-overlay');

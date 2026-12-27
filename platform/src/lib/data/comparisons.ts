@@ -23,8 +23,7 @@ export interface Comparison {
   /** Catalog slug, OR an external commercial game (see bExternal). */
   bSlug: string;
   /**
-   * Set when bSlug is a commercial game that is not (and never will be) in the
-   * catalog — e.g. Minecraft, Factorio. Lets the page render without a lookup.
+   * Official fallback when a commercial game has no published catalog listing.
    */
   bExternal?: { name: string; note: string; website: string };
   title: string;
@@ -94,7 +93,7 @@ export const comparisons: Comparison[] = [
     bSlug: "minecraft",
     bExternal: {
       name: "Minecraft",
-      note: "Commercial, published by Mojang. Not in the PlayBound catalog — it is not free.",
+      note: "Minecraft is a paid game from Mojang. Check the official site for current editions and prices.",
       website: "https://www.minecraft.net",
     },
     title: "Luanti vs Minecraft",

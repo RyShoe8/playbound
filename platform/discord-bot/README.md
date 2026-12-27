@@ -1,6 +1,6 @@
 # PlayBound Discord bot
 
-Long-lived worker for party voice, event rooms, new-game posts, dedicated server support and slash commands. Games and editions have no rooms of their own.
+Long-lived worker for party voice, event rooms, live party cards, opt-in direct messages, new-game posts, dedicated server support and slash commands. Games and editions have no rooms of their own.
 
 ## Deploy (Render)
 
@@ -42,7 +42,7 @@ voice room cannot be created. That fallback is explicitly labelled as a
 fallback; it is not a substitute for the dedicated party room.
 
 Invite the bot with scopes `bot` **and** `applications.commands`, plus permissions:
-Manage Channels, Manage Messages, Manage Webhooks, Create Instant Invite, Send Messages, Embed Links, Move Members.
+Manage Channels, Manage Messages, Manage Roles, Manage Webhooks, Create Instant Invite, Send Messages, Embed Links, Move Members, Create Events, Manage Events.
 
 In the Discord Developer Portal, enable **Message Content Intent** (privileged). Party and event chat in PlayBound reads channel messages.
 
@@ -71,9 +71,9 @@ The hosting page and My Servers support panel link through
 the existing `DISCORD_BOT_WEBHOOK_URL` and `BOT_WEBHOOK_SECRET` on Vercel and
 the bot's Manage Channels/Create Instant Invite permissions.
 
-## New catalog game in #general
+## New catalog game in #new-games
 
-When a game is **created already published** or **first published** on production (`VERCEL_ENV=production`), the Next app POSTs `/announce-game` to this worker. The bot posts **one embed** in the server’s `#general`: hero image, `thatOneThing`, and the title linked to the game page — no extra content links.
+When a game is **created already published** or **first published** on production (`VERCEL_ENV=production`), the Next app POSTs `/announce-game` to this worker. The bot posts **one embed** in the server’s `#new-games` (or `#general` if that room does not exist): hero image, `thatOneThing`, and the title linked to the game page — no extra content links.
 
 New publications are queued in the game document before delivery. The site retries pending announcements every 15 minutes; the bot records delivery against that exact publication so a timed-out HTTP response cannot produce a second post. For an older publication that missed its post, use **Send missed Discord announcement** in that game's admin editor. Already delivered queued publications are not reposted.
 
@@ -81,8 +81,33 @@ Optional env: `DISCORD_GENERAL_CHANNEL_ID` to pin the exact channel.
 
 The post includes title, description, game page URL, and a screenshot (or cover) embed image.
 
-## Event Planner & Pop-Up Game Nights
+## Rooms
 
-- **Event Rooms category**: Temporary voice and text rooms created for Game Nights and tournaments live under the `Event Rooms` category.
-- **#events channel**: When event rooms are provisioned or scheduled announcements are sent (`POST /events/announce`), the bot posts event cards directly into the server's `#events` channel.
+`setup-server.js` makes `#find-players`, `#new-games`, `#help` and the Lounge once. Without
+arguments it only reports, including any permission the bot lacks; `apply` does it. The bot
+never recreates them, so a room someone deletes stays deleted.
+
+## Live cards and calendar
+
+Every minute the bot asks the site (`GET /api/discord/sync`) what to show and changes only the
+difference: one card per open public party in `#find-players`, one card with the number of people
+looking to party, and one Discord scheduled event per public tournament or campaign. The site
+sends no names. If the site does not answer, Discord is left as it is.
+
+## Direct messages
+
+Off until someone turns on **Message me on Discord** in their profile. The bot forwards the
+notification types listed in `pings.js`, each at most once.
+
+## /play
+
+Registered globally for servers and for personal installs, so it works in any server, group
+chat or direct message. It posts a button to `/play/<code>` on the site; the first person
+opens the party and the rest join it. The link to add it to an account is
+`https://discord.com/oauth2/authorize?client_id=CLIENT_ID&integration_type=1&scope=applications.commands`.
+
+## Events
+
+- **Event Rooms category**: temporary voice and text rooms for campaigns and tournaments.
+- **#events channel**: event cards from `POST /events/announce` and when an event's rooms open.
 - Optional env: `DISCORD_EVENTS_CHANNEL_ID` to pin the exact events channel.

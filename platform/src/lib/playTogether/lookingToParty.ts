@@ -4,9 +4,8 @@ import Presence from "@/lib/models/Presence";
 import LibraryEntry from "@/lib/models/LibraryEntry";
 import User from "@/lib/models/User";
 import { listGames } from "@/lib/catalog";
-import PlayAvailability from "@/lib/models/PlayAvailability";
+import { publicAvailability } from "@/lib/friends/publicAvailability";
 import { scheduledLookingEnd } from "@/lib/friends/availability";
-import { serializeAvailability } from "@/lib/friends/availabilityService";
 
 /**
  * "Looking to party" — people who have raised their hand for a game right now.
@@ -34,23 +33,13 @@ export type LookingToPartyEntry = {
 async function visibleLookingPresences() {
   await dbConnect();
   const now = Date.now();
-  const [manual, scheduled] = await Promise.all([Presence.find({
-    lookingForPlayersUntil: { $gt: new Date(now) },
-  })
-    .select(
-      "userId lookingForPlayersUntil lookingForPlayersGameId lookingForPlayersGameIds currentGameId"
-    )
-    .lean(), PlayAvailability.find({ publishLooking: true, $or: [{ "window.endsAt": { $gt: new Date(now) } }, { "weekly.0": { $exists: true } }] }).lean()]);
-  const presences = [...manual];
-  const seen = new Set(manual.map(p => String(p.userId)));
-  for (const record of scheduled) {
-    if (seen.has(String(record.userId))) continue;
-    const availability = serializeAvailability(record, now);
+  const available = await publicAvailability(undefined, now, true);
+  const presences = [...available].flatMap(([userId, {availability, preferences}]) => {
     const end = scheduledLookingEnd(availability, now);
-    if (end === null) continue;
-    presences.push({ userId: record.userId, lookingForPlayersUntil: new Date(end), lookingForPlayersGameIds: [], lookingForPlayersGameId: null, currentGameId: null });
-    seen.add(String(record.userId));
-  }
+    if (!end) return [];
+    const picks = preferences.mode === "games" ? [...new Set(preferences.games)] : [];
+    return [{ userId, lookingForPlayersUntil:new Date(end), lookingForPlayersGameIds:picks }];
+  });
 
   if (presences.length === 0) return { presences: [], users: [] };
 
@@ -90,13 +79,7 @@ export async function getLookingToPartyCounts(): Promise<{
   const byGame: Record<string, number> = {};
 
   for (const p of presences) {
-    const wanted: string[] =
-      Array.isArray(p.lookingForPlayersGameIds) && p.lookingForPlayersGameIds.length > 0
-        ? (p.lookingForPlayersGameIds as string[])
-        : p.lookingForPlayersGameId
-        ? [String(p.lookingForPlayersGameId)]
-        : [];
-    for (const slug of new Set(wanted)) {
+    for (const slug of p.lookingForPlayersGameIds) {
       if (slug) byGame[slug] = (byGame[slug] || 0) + 1;
     }
   }
@@ -120,13 +103,15 @@ export async function listLookingToParty(limit = 100): Promise<LookingToPartyEnt
   const capped = presences.slice(0, limit);
   const userIds = capped.map((p) => String(p.userId));
 
-  const [library, games] = await Promise.all([
+  const [library, games, current] = await Promise.all([
     LibraryEntry.find({ userId: { $in: userIds }, installed: true })
       .select("userId gameSlug")
       .lean(),
-    listGames({ includeTesting: true }),
+    listGames(),
+    Presence.find({userId:{$in:userIds}}).select("userId currentGameId").lean(),
   ]);
 
+  const currentGames = new Map(current.map(row => [String(row.userId),String(row.currentGameId || "")]));
   const titleBySlug = new Map(games.map((g) => [g.slug, g.title]));
   const named = (slug: string) => ({ slug, title: titleBySlug.get(slug) || slug });
 
@@ -145,21 +130,14 @@ export async function listLookingToParty(limit = 100): Promise<LookingToPartyEnt
       const user = userById.get(id);
       if (!user) return null;
 
-      // Older presence rows only ever set the singular field.
-      const wanted: string[] =
-        Array.isArray(p.lookingForPlayersGameIds) && p.lookingForPlayersGameIds.length > 0
-          ? (p.lookingForPlayersGameIds as string[])
-          : p.lookingForPlayersGameId
-          ? [String(p.lookingForPlayersGameId)]
-          : [];
-
+      const currentSlug = currentGames.get(id);
       return {
         id,
         username: String(user.username || "player"),
         image: avatarUrl(user.image, id),
-        wantsToPlay: wanted.map((slug) => named(String(slug))),
-        installedGames: (installedByUser.get(id) || []).map(named),
-        currentGame: p.currentGameId ? named(String(p.currentGameId)) : null,
+        wantsToPlay: p.lookingForPlayersGameIds.filter(slug=>titleBySlug.has(slug)).map(named),
+        installedGames: (installedByUser.get(id) || []).filter(slug=>titleBySlug.has(slug)).map(named),
+        currentGame: currentSlug && titleBySlug.has(currentSlug) ? named(currentSlug) : null,
         expiresAt: p.lookingForPlayersUntil
           ? new Date(p.lookingForPlayersUntil).toISOString()
           : null,

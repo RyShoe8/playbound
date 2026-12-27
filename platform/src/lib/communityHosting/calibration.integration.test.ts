@@ -2,12 +2,13 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import mongoose from "mongoose";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 vi.mock("@/lib/db", () => ({ default: async () => mongoose }));
-vi.mock("@/lib/gameHost/client", () => ({ fetchGameHostMetrics: vi.fn(), listManagedHostRooms: vi.fn() }));
-vi.mock("./playerQuery", () => ({ managedQueryKind: vi.fn(), queryManagedOccupancy: vi.fn() }));
+vi.mock("@/lib/gameHost/client", () => ({ fetchGameHostMetrics: vi.fn(), listManagedHostRooms: vi.fn(), queryManagedHostOccupancy: vi.fn() }));
+import { fetchGameHostMetrics, listManagedHostRooms, queryManagedHostOccupancy } from "@/lib/gameHost/client";
+import CommunityServer from "@/lib/models/CommunityServer";
 import CommunityServerProfile from "@/lib/models/CommunityServerProfile";
 import ServerResourceSample from "@/lib/models/ServerResourceSample";
 import ServerResourceCalibration from "@/lib/models/ServerResourceCalibration";
-import { resetResourceCalibration } from "./calibration";
+import { resetResourceCalibration, sampleRunningResourceUsage } from "./calibration";
 import { recordResourceSample } from "./samples";
 let mongo: MongoMemoryReplSet;
 beforeAll(async () => {
@@ -35,6 +36,27 @@ function sameUtcDayStart(): number {
 }
 
 describe("scoped resource calibration reset", () => {
+  it("uses the edition's query and excludes unknown player counts from live calibration", async () => {
+    const gameSlug = "battlefield-1943", editionSlug = "reborn", key = gameSlug + ":" + editionSlug;
+    const recipeSlug = "battlefield-1943-reborn";
+    await CommunityServerProfile.create({ key, gameSlug, editionSlug, recipeSlug });
+    const server = await CommunityServer.create({
+      slug: "test-reborn", name: "Reborn", regionKey: "test", profileKey: key, gameSlug, editionSlug,
+    });
+    const now = Date.now(), collectedAt = new Date(now).toISOString();
+    vi.mocked(fetchGameHostMetrics).mockResolvedValue({ ok: true, metrics: { collectedAt, cpu: { cores: 8 } } });
+    vi.mocked(listManagedHostRooms).mockResolvedValue({ ok: true, jobs: {}, rooms: [{
+      roomId: "test", partyId: "test", gameSlug: recipeSlug, communityServerId: String(server._id),
+      host: "127.0.0.1", port: 18300, processStartedAt: now - 600000,
+      resources: { available: true, rssBytes: 50000000, cpuCores: 0.2, sampleIntervalMs: 5000, scope: "process-group", collectedAt },
+    }] });
+    vi.mocked(queryManagedHostOccupancy).mockResolvedValueOnce(null).mockResolvedValueOnce({ players: 2, maxPlayers: 24 });
+    expect((await sampleRunningResourceUsage()).recorded).toBe(0);
+    expect((await sampleRunningResourceUsage()).recorded).toBe(1);
+    expect(queryManagedHostOccupancy).toHaveBeenCalledWith(String(server._id));
+    expect(await ServerResourceSample.findOne({}).lean()).toMatchObject({ profileKey: key, players: 2, phase: "occupied" });
+  });
+
   it("rolls back the estimates and archive if raw-sample removal fails", async () => {
     await oldProfile();
     const remove = vi.spyOn(ServerResourceSample, "deleteMany").mockImplementationOnce(() => { throw new Error("Deletion unavailable"); });

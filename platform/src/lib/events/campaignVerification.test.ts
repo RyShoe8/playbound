@@ -1,3 +1,4 @@
+import {manifest} from "./campaignMissions";
 import { describe, expect, it } from "vitest";
 import { evidenceKey, hostedCampaign, campaignCheck, verifyCampaign } from "./campaignVerification";
 
@@ -30,4 +31,12 @@ describe("campaign verification", () => {
     expect(verifyCampaign({ ...plan, teams: ["one"] }, route, reports).status).toBe("blocked");
     expect(verifyCampaign({ ...plan, maps: [] }, route, reports).status).toBe("blocked");
   });
+});
+
+it("counts accepted stories separately, even on the same dedicated install",()=>{
+  const slug="battle-for-wesnoth", plan=manifest(slug,"coop-wings-of-victory");
+  const hosts=[{slug,edition:null,version:plan.build,ready:true,verified:true}];
+  const reports={[evidenceKey(plan)]:"2026-11-01T00:00:00Z"};
+  expect(campaignCheck(slug,hosts,false,reports)?.detail).toContain("1 of 28");
+  expect(campaignCheck(slug,hosts,false,reports)?.status).not.toBe("live");
 });

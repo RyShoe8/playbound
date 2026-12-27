@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { Puzzle } from "@/components/icons";
+import { CatalogHeading } from "@/components/CatalogHeading";
 import { listGames } from "@/lib/catalog";
 import { listMods, toModCard } from "@/lib/mods";
 import { viewerCanSeeTesting } from "@/lib/requestIncludesTesting";
@@ -91,19 +90,8 @@ export default async function ModsIndexPage() {
         )}
       />
 
-      {/* Header matches the games index: title, one line of context, then
-          straight into the filter toolbar. */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-2 text-3xl font-extrabold tracking-tight">
-            <Puzzle className="size-6 text-primary" /> Mods
-          </h1>
-        </div>
-        <Link href="/submit-mod" className="text-sm font-bold text-primary">Submit a mod</Link>
-      </div>
-
       {liveMods.length === 0 ? (
-        <p className="mt-10 text-muted-foreground">No mods published yet.</p>
+        <><CatalogHeading mode="mods" count={0} /><p className="mt-10 text-muted-foreground">No mods published yet.</p></>
       ) : (
         <>
           <ModsFilters mods={liveMods} gamesBySlug={gamesBySlug} />

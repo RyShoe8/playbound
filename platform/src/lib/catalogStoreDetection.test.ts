@@ -10,6 +10,26 @@ const read = (slug: string, overrides = {}) =>
   toGame({ slug, title: slug, launcherInstall: { ...recipe, ...overrides } }).launcherInstall;
 
 describe("store detection on external catalog records", () => {
+  it("uses the playable Green and Grey ZIP rather than the first upload (press kit)", () => {
+    const url = "https://prayer90.itch.io/green-and-grey";
+    const game = { slug: "green-and-grey", title: "Green and Grey", platforms: ["Windows"], launchMethods: ["install"] };
+    const li = { ...recipe, url };
+    expect(toGame({ ...game, launcherInstall: li }).launcherInstall).toMatchObject({
+      kind: "itch-zip", uploadId: "11726350", exeHint: "greenandgrey_0.392.exe",
+    });
+    for (const changes of [{ url: "https://example.org" }, { uploadId: "123" }, { exeHint: "custom.exe" }]) {
+      expect(toGame({ ...game, launcherInstall: { ...li, ...changes } }).launcherInstall?.kind).toBe("external");
+    }
+  });
+  it.each([
+    ["far-worlds", "https://farworlds.com/play", "https://farworlds.com/play"],
+    ["vidrip-party", "https://vidrip.party/get/?s=playbound", "https://vidrip.party/?s=playbound"],
+  ])("opens the playable %s web client only for the empty imported record", (slug, website, destination) => {
+    const game = { slug, title: slug, website, platforms: ["Windows"], launchMethods: ["install"], browserPlayable: false };
+    expect(toGame(game)).toMatchObject({ website: destination, launchMethods: ["browser"], browserPlayable: true });
+    expect(toGame({ ...game, launcherInstall: recipe }).browserPlayable).toBe(false);
+    expect(toGame({ ...game, website: "https://example.org" }).browserPlayable).toBe(false);
+  });
   it("routes only the known Unknown Horizons installer through Wine and retains stored fixes", () => {
     const url = "https://github.com/unknown-horizons/unknown-horizons/releases/download/2019.1/Unknown-Horizons-2019.1.214-Setup-VC15-x86.exe";
     const settings = {kind:"direct-installer",url,fixes:{ configs:[{writer:"unknown-horizons-display"}] }};

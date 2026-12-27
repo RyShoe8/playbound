@@ -1,4 +1,3 @@
-import { libraryCampaign, libraryStats } from "./campaignLibrary";
 import type { Campaign } from "./campaign";
 import stages from "../../../game-host/campaignCoop.json";
 
@@ -30,8 +29,6 @@ function contest(teams:string[],players:[string,number][],fields:string[],result
 }
 
 export function exampleStats(c:Campaign):ExampleStats {
-  const library=libraryCampaign(c.template.key);
-  if(library)return libraryStats(library,c.players);
   const game=c.gameSlug;
   if(game==="wolfenstein-enemy-territory"){
     // Baker defends Oasis. The two squads trade roles each mission.

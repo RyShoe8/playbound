@@ -34,7 +34,9 @@ function cpuPercent(before,after){
 function preferences(value = {}) {
   return {...require("./transferPolicy").limits(value),quiet:value.quiet !== false, curtain:value.curtain !== false,
     tv:value.tv === true, returnTV:value.returnTV !== false, hold:value.hold === true,
-    pad:value.pad !== false, pulse:value.pulse !== false};
+    pad:value.pad !== false, swapPad:value.swapPad === true, pulse:value.pulse !== false,
+    gameMenuButton:value.gameMenuButton === 8 ? 8 : 9,
+    gameMenuHold:[500,1000,1500].includes(value.gameMenuHold) ? value.gameMenuHold : 700};
 }
 function profile(value = {}) {
   return {quiet:["normal","quiet"].includes(value.quiet) ? value.quiet : "default",
@@ -110,9 +112,9 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
         resolve(!error && out.trim()==="ready");
       }));
   }
-  function start(slug,edition,store=false,storePath=null) {
+  function start(slug,edition,store=false,storePath=null,browser=false) {
     if(sessions.has(slug)) return;
-    const session={slug,edition,start:Date.now(),store};
+    const session={slug,edition,start:Date.now(),store,browser};
     sessions.set(slug,session);
     const settings=loadSettings();
     if(sessions.size===1){
@@ -120,6 +122,7 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
       transfer.setPlaying(true,pulseEnabled);
       send({type:"pulse-activity",playing:true});
     }
+    if(browser)return;
     const id=slug+":"+(edition||"official");
     snapshots.set(slug,{...profile(settings.gameExperience?.[id]),options:settings.launchOptions?.[id]||{},
       graphics:settings.graphicsEnhancements?.[id]});
@@ -129,7 +132,7 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
       if(sessions.get(slug)===session)send({slug,phase:visible?"visible":"running"});
     });
   }
-  function end(slug) {
+  function end(slug, activeMs) {
     const session=sessions.get(slug);
     if(!session) return;
     sessions.delete(slug);storePaths.delete(slug);
@@ -139,12 +142,16 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
       send({type:"pulse-activity",playing:false});
     }
     const snapshot=snapshots.get(slug);snapshots.delete(slug);
-    const duration=Math.max(0,Date.now()-session.start);
+    const duration=Math.max(0,session.browser ? activeMs : Date.now()-session.start);
     if(duration>=30000)try {
       const s=loadSettings(), k=key(slug,session.edition);
       const old=s.localPlayHistory?.[k];
       s.localPlayHistory={...s.localPlayHistory,[k]:{last:Date.now(),plays:(old?.plays||0)+1,ms:(old?.ms||0)+duration}};
-      s.workingExperience={...s.workingExperience,[k]:snapshot};
+      if(session.browser){
+        const recent=s.recentlyPlayed?.[slug];
+        s.recentlyPlayed={...s.recentlyPlayed,[slug]:{...recent,lastPlayed:new Date().toISOString(),
+          launchCount:Number(recent?.launchCount||0)+1}};
+      } else s.workingExperience={...s.workingExperience,[k]:snapshot};
       saveSettings(s);
     } catch { /* A history write must never block exit or save sync. */ }
     send({slug,phase:"ended"});

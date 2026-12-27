@@ -9,6 +9,9 @@ import { catalogIntegrations } from "@/lib/integrations/overlay";
  * say "online" (OpenTyrian plays through the virtual LAN and was missing it).
  */
 export const PARTY_ADAPTER_SLUGS: ReadonlySet<string> = new Set<string>([
+  "rollercoaster-tycoon",
+  "far-cry",
+  "return-to-castle-wolfenstein",
   "reticulating-splines",
   "arma-cold-war-assault-remastered",
   "f-e-a-r-platinum",
@@ -91,7 +94,6 @@ export const PARTY_ADAPTER_SLUGS: ReadonlySet<string> = new Set<string>([
   "freelancer",
   "star-wars-galactic-battlegrounds-saga",
   "bombsquad",
-  "populous-the-beginning",
   "wolfenstein",
   "space-station-14",
   "veloren",
@@ -107,9 +109,7 @@ export const PARTY_ADAPTER_SLUGS: ReadonlySet<string> = new Set<string>([
   "counter-strike-2",
   "openhv",
   "re-volt-rvgl",
-  "chris-sawyers-locomotion",
   "renegade-x",
-  "gemrb",
   "exult",
   "hurry-curry",
   "sonic-robo-blast-2-kart",
@@ -127,6 +127,11 @@ import { LOCAL_COUCH_GAMES, ONLINE_COUCH_GAMES } from "./couchGames";
 export const COUCH_PARTY_SLUGS: ReadonlySet<string> = new Set([...LOCAL_COUCH_GAMES, ...ONLINE_COUCH_GAMES]);
 
 export const guidedPartySlugs: ReadonlySet<string> = new Set([
+  // Mobile only: friends invite each other in the game.
+  "call-of-duty-mobile",
+  "wild-rift",
+  "mechwarrior-2-mercenaries",
+  "dune-2000",
   "bfme-arena",
   "offroad-recomp",
   "arcane-merchant",
@@ -148,6 +153,7 @@ export const guidedPartySlugs: ReadonlySet<string> = new Set([
   "ark-survival-ascended",
   "ark-survival-evolved",
   "arma-3",
+  "dark-age-of-camelot",
   "dayz",
   "defilade",
   "descent",

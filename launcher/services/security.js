@@ -45,8 +45,6 @@ const DOWNLOAD_DOMAINS = [
   "scummvm.org",
   "itch.io",
   "zandronum.com",
-  // Wesnoth's own add-on downloads, for its community campaigns.
-  "files.wesnoth.org",
   "archive.org",
   "codeberg.org",
   "myabandonware.com",

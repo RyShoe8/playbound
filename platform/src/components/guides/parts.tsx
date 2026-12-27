@@ -13,21 +13,23 @@ export function Shot({ name, alt = "" }: { name: string; alt?: string }) {
 }
 
 export function GuidePage({
+  className = "",
   look,
   nav,
   children,
 }: {
+  className?: string;
   look: "versus" | "couch" | "diablo";
   nav: [id: string, label: string][];
   children: ReactNode;
 }) {
   return (
-    <article className={`guide ${look} ${guideFonts}`}>
-      <nav className="jump" aria-label="On this page">
+    <article className={`guide ${look} ${className} ${guideFonts}`}>
+      {nav.length > 0 && <nav className="jump" aria-label="On this page">
         {nav.map(([id, label]) => (
           <a key={id} href={`#${id}`}>{label}</a>
         ))}
-      </nav>
+      </nav>}
       {children}
     </article>
   );

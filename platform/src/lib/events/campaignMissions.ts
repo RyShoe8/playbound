@@ -36,11 +36,9 @@ export function applyMissionSchedule(campaign: Pick<Campaign, "chapters">, sched
 }
 
 export function manifest(game:string,key?:string) {
-  const library=key?coopPlan(game,key):null;
-  if(library?.library)return library;
   if(game===etBuild.gameSlug)return {...etBuild,maps:etMaps,template:{key:"dead-letter",version:1},teams:["Fox","Baker"],size:6};
   if(game===openRaBuild.gameSlug)return {...openRaBuild,maps:duelMaps,template:{key:"northline-duel",version:1},teams:["North","South"],size:2};
-  const coop=coopPlan(game);
+  const coop=coopPlan(game,key);
   if(coop)return coop;
   throw Error("Unsupported campaign");
 }
@@ -49,7 +47,7 @@ export function scheduleMissions(game:string,eventId:string,organizerId:string,p
   const plan=manifest(game,key);
   const coop=coopPlan(game,key);
   // One player can take a co-op campaign. Two sides always need two people.
-  if(people.length<(coop?1:2) || people.length>plan.size || people.some(p=>p.id.startsWith("bot-")) ||
+  if((key && (plan.template.key!==key || people.length!==plan.size)) || people.length<(coop?1:2) || people.length>plan.size || people.some(p=>p.id.startsWith("bot-")) ||
     !people.some(p=>p.id===organizerId) || ![1,7].includes(days))throw Error("Invalid campaign party or schedule");
   const players=Array.from({length:coop?people.length:plan.size},(_,i)=>({
     ...(people[i]??{id:"bot-"+i,name:callSigns[i],bot:true}),team:plan.teams[i%plan.teams.length]

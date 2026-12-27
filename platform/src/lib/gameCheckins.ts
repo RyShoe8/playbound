@@ -4,6 +4,12 @@
 // global population feed. Private playtests use the same expiring, voluntary
 // sessions as the public page with the existing admin-only access check.
 const manualSessions = [
+  // Community editions and shared runtimes cannot identify an individual
+  // game reliably. Only count explicit check-ins on its own catalog page.
+  "resident-evil", "stalker-anomaly", "crossed-swords",
+  "kizuna-encounter-super-tag-battle", "mutation-nation", "ninja-commando",
+  "mechwarrior-2-mercenaries", "hindstrike-homebrew-retroarch",
+  "medieval-lands",
   "mechwarrior-3",
   "bfme-arena",
   "gartic-phone-the-telephone-game",
@@ -21,6 +27,8 @@ const manualSessions = [
   "road-rash-30th-anniversary-edition",
   "feudlock",
   "no-plates",
+  "far-worlds",
+  "vidrip-party",
 ];
 
 const supported = new Set([
@@ -41,6 +49,7 @@ const supported = new Set([
 // These clients have usable acquisition routes but no reliable process or
 // server count. Admins can check in during an internal catalog play session.
 const internalSessions = new Set([
+  "battle-drones",
   ...manualSessions,
   "frontline-zero", "pokemon-redstone", "eden-daoc-net-fight-for-your-realm",
   "mechwarrior-living-legends", "populous-reincarnated",

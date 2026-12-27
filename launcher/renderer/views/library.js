@@ -1,4 +1,6 @@
 import { uiIcon } from "../uiIcons.js";
+import { bindBrowserPlay } from "../browserGame.js";
+import { discovery, reviewScan, imported } from "../libraryDiscovery.js";
 import {partyAllowed,watchPartyAccess,bindExclusiveAccess} from "../passAccess.mjs";
 import { partyStore } from "../partyStore.js";
 import { bindCoverFallback, resetCoverLoader } from "../libraryArt.js";
@@ -95,7 +97,26 @@ function showLibrarySection(container, showOwned) {
   group.value=showOwned && !wasOwned ? "uninstalled" : prior;
   group._syncCustomSelect?.();
   container.querySelector(".pb-add-menu").open = false;
-  if (!showOwned) toggleOwnedImportPanel(false);
+  if (showOwned) closeLibraryScan();
+  else toggleOwnedImportPanel(false);
+}
+
+const isConnected = () => Boolean(state.accountState?.connected);
+
+function closeLibraryScan() {
+  ++scanGeneration;
+  const panel = document.getElementById("library-add-panel");
+  panel?.classList.add("hidden");
+  panel?.removeAttribute("aria-busy");
+  panel?.replaceChildren();
+}
+
+async function showConnectedAccounts() {
+  closeLibraryScan();
+  if (!views.library.classList.contains("library-show-owned")) {
+    await api.navigateTo("library", { section: "owned", force: true });
+  }
+  if (state.currentView === "library") await toggleOwnedImportPanel(true);
 }
 
 /** Import, sync and remove store libraries; the games themselves are grid cards. */
@@ -118,10 +139,16 @@ async function toggleOwnedImportPanel(forceOpen) {
     panel.replaceChildren(css, host, close);
     await view.mountOwned(host, body => window.playbound.ownedStoreLibrary(body), url => window.playbound.openExternal(url),
       () => window.playbound.localStoreLibraries(), {
+        connected: isConnected,
         importOnly: true,
         reload: () => cacheInvoke("ownedStore", CACHE_TTL.cloudLibrary, () => window.playbound.ownedStoreLibrary()),
         onChange: () => { void renderLibraryList(); },
       });
+    if (!isConnected()) document.addEventListener("pass-access", function changed() {
+      if (panel.contains(host) && !isConnected()) return;
+      document.removeEventListener("pass-access", changed);
+      if (panel.contains(host)) void toggleOwnedImportPanel(true);
+    });
   } catch { panel.textContent = "Could not load store imports. Close and try again."; }
 }
 
@@ -138,7 +165,7 @@ function ensureLibraryShell() {
       <details class="pb-add-menu">
         <summary>${uiIcon("plus")}Add games${uiIcon("chevronDown")}</summary>
         <div>
-          <button type="button" data-add="scan">${uiIcon("search")}Find installed games</button>
+          <button type="button" data-add="scan">${uiIcon("search")}Import your games</button>
           <button type="button" data-add="import">${uiIcon("installed")}Connected accounts</button>
           <button type="button" data-add="folder">${uiIcon("folderSearch")}Scan a folder</button>
           <button type="button" data-add="manual">${uiIcon("pencil")}Add manually</button>
@@ -147,8 +174,8 @@ function ensureLibraryShell() {
     </div>
     <div id="pb-ownership" hidden>
       <span role="status"></span>
-      <button type="button" data-refresh>Refresh</button>
-      <button type="button" data-import>Connected accounts</button>
+      <button type="button" class="btn-secondary btn-sm" data-refresh>Refresh</button>
+      <button type="button" class="btn-secondary btn-sm" data-import>Connected accounts</button>
     </div>
     <section hidden id="library-owned" class="pb-owned library-add-panel"></section>
     <div id="library-add-panel" class="library-add-panel hidden"></div>
@@ -222,12 +249,11 @@ function ensureLibraryShell() {
     menu.open = false;
     trigger.focus();
     if (mode === "manual") return addManual();
-    const owned = mode === "import";
-    if (owned !== container.classList.contains("library-show-owned")) {
-      await api.navigateTo("library", { section: owned ? "owned" : "installed", force: true });
+    if (mode === "import") return showConnectedAccounts();
+    if (container.classList.contains("library-show-owned")) {
+      await api.navigateTo("library", { section: "installed", force: true });
     }
-    if (owned) await toggleOwnedImportPanel(true);
-    else await toggleLibraryAddPanel(true, mode === "folder");
+    await toggleLibraryAddPanel(true, mode === "folder");
   });
 
   document.getElementById("btn-sync-lib-settings")?.addEventListener("click", () => {
@@ -377,7 +403,7 @@ function paintLibraryList(list, snapshot) {
     count.textContent = "";
     const summary=document.querySelector("#pb-ownership span");
     summary.textContent=snapshot.storeWarning || (ownedStore.length ?
-      "Games from your connected stores. Find local copies in Installed." :
+      "Games from your local and connected libraries. Find installed games in Installed." :
       "Import Steam, GOG, Epic and other libraries to see games you haven’t installed.");
   }
   const hasAnyGames = hasLocalGames || hasMods || otherDeviceSlugs.length > 0 || ownedStore.length > 0;
@@ -385,7 +411,7 @@ function paintLibraryList(list, snapshot) {
   if (!hasAnyGames && !showingOwned) {
     document.querySelector("#xp-shelf")?.remove();
     list.innerHTML = `
-      <div style="text-align: center; padding: 40px 0;">
+      <div class="library-empty" style="text-align: center; padding: 40px 0;">
         <p class="view-sub">No games yet. Browse the catalog or add one you already installed.</p>
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">
           <button class="btn-primary" id="btn-go-games" type="button">Browse Games</button>
@@ -483,13 +509,14 @@ function paintLibraryList(list, snapshot) {
     if(!row){
       const match=catalogBySlug.get(game.catalogSlug)||catalogByTitle.get(game.title.trim().toLowerCase());
       const storeGame={slug:game.slug,title:game.title,coverImage:game.coverUrl||match?.coverImage||game.covers?.[0]||null,covers:game.covers,genres:match?.genres||[],art:["#1e1b4b","#6366f1"]};
-      addRow(game.title,false,()=>buildLibraryGameBlock(storeGame,[],modTitles,{store:{...game,store:row.stores.join(" · "),actions:row.actions}}),game.slug,"",storeGame.genres);
+      addRow(game.title,false,()=>buildLibraryGameBlock(storeGame,[],modTitles,{store:{...game,store:row.stores.join(" · ") + (row.cached ? " · Check access in store" : ""),actions:row.actions}}),game.slug,"",storeGame.genres);
       row=rows.at(-1);row.sources=[];row.actions=[];
       bySlug.set(slug,row);
     }
     bySlug.set(game.slug,row);
     row.sources.push(game.slug);
     if(game.detected){row.detected=true;localGames.add(row.slug);}
+    row.cached = !row.local && (row.cached ?? true) && !!game.cached;
     row.stores ||= [];
     if(!row.stores.includes(game.store))row.stores.push(game.store);
     if(!row.actions && !row.local){
@@ -542,7 +569,7 @@ function paintLibraryList(list, snapshot) {
     const cat=catalogBySlug.get(row.slug), game=localBySlug.get(row.slug)||cat;
     if(group==="friends")return playingFriends.has(row.slug);
     if(group==="uninstalled")return !localGames.has(row.slug);
-    if(group==="ready")return row.local&&game&&!game.pending&&(game.exe||game.installedEditions?.some(e=>e.exe));
+    if(group==="ready")return cat?.instantPlay || row.local&&game&&!game.pending&&(game.exe||game.installedEditions?.some(e=>e.exe));
     if(group==="server")return game?.hasServerBrowser||cat?.hasServerBrowser;
     if(group==="editions")return namedEdition(game?.editionSlug) ||
       game?.installedEditions?.some(e=>namedEdition(e.editionSlug)) ||
@@ -623,6 +650,8 @@ function shelfSettings(){
   void shelf.refresh();
 }
 api.changeShelfOwner=()=>{
+  discovery.clear();
+  closeLibraryScan();
   ++libraryRevision;
   resetCoverLoader();
   warmShelf=null;shelf?.stop();shelf=null;marks={};activeSlug="";librarySnapshot=null;
@@ -700,9 +729,9 @@ function paintShelf(list,rows){
       : editionCount ? editionCount + (editionCount===1 ? " edition" : " editions") : "";
     if (list.closest(".library-show-owned")) {
       const storeKey=/^custom-([^-]+)-/.exec(row.slug)?.[1];
-      const storeName=({steam:"Steam",gog:"GOG",epic:"Epic",xbox:"Xbox",flatpak:"Flatpak",ea:"EA",ubisoft:"Ubisoft",amazon:"Amazon"})[storeKey];
+      const storeName=({steam:"Steam",gog:"GOG",epic:"Epic",xbox:"Xbox",flatpak:"Flatpak",ea:"EA",ubisoft:"Ubisoft",amazon:"Amazon",battlenet:"Battle.net",humble:"Humble",itchio:"itch.io",playstation:"PlayStation"})[storeKey];
       const sources = row.stores?.join(" · ") || storeName || (storeKey ? "Imported" : "PlayBound");
-      status.textContent=[sources,row.local || row.detected ? "Installed" : "",status.textContent].filter(Boolean).join(" · ");
+      status.textContent=[sources,row.local || row.detected ? "Installed" : row.cached ? "Check access in store" : "",status.textContent].filter(Boolean).join(" · ");
       status.title=status.textContent;
     }
     face.append(thumb,title,status);
@@ -803,16 +832,22 @@ async function enrichLibraryList(list, local, revision) {
 async function loadOwnedStoreGames(){
   const {view}=await loadOwnedModule();
   try{
-    const cloud=await cacheInvoke("ownedStore",CACHE_TTL.cloudLibrary,()=>window.playbound.ownedStoreLibrary?.() || null);
+    const [local, cloud] = await Promise.all([
+      window.playbound.localLibrary?.().catch(() => null),
+      cacheInvoke("ownedStore", CACHE_TTL.cloudLibrary, () => window.playbound.ownedStoreLibrary?.() || null).catch(() => null),
+    ]);
+    const online = view.uniqueStoreGames(cloud?.libraries || []);
+    const known = new Set(online.flatMap(view.storeProductIds));
+    const offline = (local?.games || []).filter(game => !view.storeProductIds(game).some(alias => known.has(alias)));
     const detected=new Set(cloud?.installedProducts||[]);
-    const ownedStore=view.uniqueStoreGames(cloud?.libraries||[]).map(game=>({
+    const ownedStore=view.uniqueStoreGames([{games:offline},{games:online}]).map(game=>({
       ...game,slug:view.storeSlug(game),products:view.storeProductIds(game),covers:view.coverSources(game),actions:view.storeActions(game).map(([name,url])=>{
         const found=detected.has(view.storeSlug(game))&&!url.startsWith("playnite:");
         return [found?"Add installed copy":name,url,found];
       }),
       detected:detected.has(view.storeSlug(game))
     }));
-    return {ownedStore,storeWarning:cloud?.warning||""};
+    return {ownedStore,storeWarning:cloud?.warning || (!cloud && isConnected() ? "Showing local games. Couldn’t refresh connected stores." : "")};
   }catch{
     return {ownedStore:[],storeWarning:state.accountState?.connected?"Couldn’t load your connected stores. Refresh to try again.":"Sign in to see your imported libraries."};
   }
@@ -920,71 +955,104 @@ async function renderLibraryView(options = {}, returning = false) {
   });
 }
 
-async function toggleLibraryAddPanel(forceOpen = false, folder = false) {
+async function toggleLibraryAddPanel(forceOpen = false, folder = false, refresh = false) {
   const panel = document.getElementById("library-add-panel");
   if (!panel) return;
+  if (!forceOpen && !panel.classList.contains("hidden")) return closeLibraryScan();
+  if (panel.getAttribute("aria-busy") === "true" && !panel.classList.contains("hidden") && !folder) return;
   const generation = ++scanGeneration;
-  const willOpen = forceOpen || panel.classList.contains("hidden");
-  if (!willOpen) {
-    panel.classList.add("hidden");
-    panel.replaceChildren();
-    return;
-  }
-
+  const device = isMacOS() ? "Mac" : "PC";
   panel.classList.remove("hidden");
-  panel.innerHTML = `<p class="view-sub">Scanning this ${isMacOS() ? "Mac" : "PC"} for installed games…</p><button type="button" class="btn-secondary btn-sm">Close</button>`;
-  panel.querySelector("button").onclick = () => toggleLibraryAddPanel(false);
-
-  const [installed, scanned, settings] = await Promise.all([
-    window.playbound.getInstalled(),
-    window.playbound.scanLibraryCandidates
-      ? window.playbound.scanLibraryCandidates(folder).catch(error => ({ error: error.message || "Scan failed" }))
-      : Promise.resolve([]),
-    window.playbound.getSettings(),
-  ]);
-  if (generation !== scanGeneration) return;
-  const ready = new Set(
-    (installed || []).filter((g) => g.exe && !g.pending).map((g) => g.slug)
-  );
-  const candidates = (Array.isArray(scanned) ? scanned : scanned?.games || []).filter((g) => g?.slug && !ready.has(g.slug));
-
+  panel.setAttribute("aria-busy", "true");
   panel.innerHTML = `
     <div class="library-add-header">
-      <strong style="font-size:14px">Add game</strong>
+      <strong>Import your games</strong>
       <button type="button" class="btn-secondary btn-sm" id="library-add-close">Close</button>
     </div>
-    <div id="library-scan-block" style="margin: 12px 0; padding: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 8px;">
-      <strong style="display:block;font-size:13px;color:var(--text,#fff)">Found on this ${isMacOS() ? "Mac" : "PC"}</strong>
-      <p class="view-sub" style="margin:4px 0 8px;font-size:11px;">Steam, Epic, GOG and EA app / Origin installs can be added. Confirmed games are selected; check any additional files you recognize.</p>
-      ${scanned?.error ? `<p role="alert">${escapeHtml(scanned.error)}</p>` : ""}
-      ${scanned?.truncated ? "<p>Folder scan limit reached. Choose a narrower folder to see more games.</p>" : ""}
-      ${candidates.length > 100 ? '<input type="search" id="scan-filter" placeholder="Find a detected game" aria-label="Find a detected game">' : ""}
-      <div id="library-scan-list" style="max-height:42vh;overflow:auto"></div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
-        <button type="button" class="btn-primary btn-sm" id="btn-add-scanned" aria-live="polite" ${candidates.length ? "" : "disabled"}>Add selected</button>
-        <button type="button" class="btn-secondary btn-sm" id="library-folder">Add a scan folder</button>
-        ${scanned?.rootCount ? '<button type="button" class="btn-secondary btn-sm" id="library-forget">Forget scan folders</button>' : ""}
-        ${candidates.length ? '<button type="button" class="btn-secondary btn-sm" id="library-ignore">Hide unchecked</button>' : ""}
-        ${settings.ignoredLibraryCount ? '<button type="button" class="btn-secondary btn-sm" id="library-reset">Restore hidden</button>' : ""}
+    <div class="library-scan-progress" role="status">
+      <progress aria-label="Scanning game libraries"></progress>
+      <div><strong>Checking games on this ${device}…</strong>
+      <p class="view-sub">Looking for installed games and saved store libraries. No sign-in needed.</p></div>
+    </div>`;
+  panel.querySelector("#library-add-close").onclick = closeLibraryScan;
+
+  let installed, scanned, settings;
+  try {
+    [installed, scanned, settings] = await Promise.all([
+      window.playbound.getInstalled(), discovery.read(folder, refresh), window.playbound.getSettings(),
+    ]);
+  } catch {
+    scanned = { error: "Couldn’t read your library. Try scanning again." };
+    settings = {};
+  }
+  if (generation !== scanGeneration || !panel.isConnected) return;
+  panel.removeAttribute("aria-busy");
+  const {candidates, hasGames} = reviewScan(scanned, installed, librarySnapshot?.ownedStore);
+  const total = candidates.length;
+  const needsReview = candidates.filter(g => g.review).length;
+  const uninstalled = candidates.filter(g => g.uninstalled && !g.review).length;
+  const here = total - needsReview - uninstalled;
+  const sources = new Set(candidates.map(g => g.autoSource));
+  const updates = [sources.has("steam-local") && "Steam", sources.has("galaxy") && "GOG Galaxy"].filter(Boolean).join(" and ");
+  const suggested = needsReview && needsReview === total;
+  const heading = scanned?.error ? "Scan incomplete" : suggested
+    ? "Only possible matches left" : total
+    ? `Found ${total} game${total === 1 ? "" : "s"}`
+    : scanned?.truncated ? "No new games in the folders checked"
+    : hasGames ? "Your library is up to date" : "No games found";
+  const description = total
+    ? [here && `${here} installed`, uninstalled && `${uninstalled} not installed`, needsReview && `${needsReview} to review`].filter(Boolean).join(" · ")
+    : hasGames ? "No new games found." : "Choose a game folder or add a game manually.";
+  panel.querySelector(".library-scan-progress").remove();
+  panel.insertAdjacentHTML("beforeend", `
+    <div id="library-scan-block">
+      <div class="library-add-header">
+        <div role="status">
+          <strong>${heading}</strong>
+          ${scanned?.error ? `<p role="alert">${escapeHtml(scanned.error)}</p>` : `<p class="view-sub">${description}</p>`}
+          ${scanned?.truncated ? "<p>Folder scan limit reached. Choose a narrower folder to see more games.</p>" : ""}
+        </div>
+        ${total ? '<button type="button" class="btn-primary btn-sm" id="btn-add-scanned" aria-live="polite">Add selected</button>' : ""}
+      </div>
+      ${uninstalled ? '<p class="view-sub">Uninstalled games go to Owned. Nothing will download.</p>' : ""}
+      ${candidates.some(g => g.cached && !g.review) ? '<p class="view-sub">Steam may include shared games. Access is checked when you install.</p>' : ""}
+      ${updates && !scanned.syncing ? `<label class="filter-check library-auto"><input id="library-auto" type="checkbox" checked> Keep ${updates} up to date on this device</label>` : ""}
+      ${total ? `<details class="library-scan-review">
+        <summary>Review games (${total})</summary>
+        ${needsReview ? '<p class="view-sub">Possible matches start unchecked. Select only games you recognize.</p>' : ""}
+        ${total > 100 ? '<input type="search" id="scan-filter" placeholder="Find a detected game" aria-label="Find a detected game">' : ""}
+        <div id="library-scan-list"></div>
+        <button type="button" class="btn-secondary btn-sm" id="library-ignore">Hide unchecked</button>
+      </details>` : ""}
+      <div class="library-scan-actions">
+        <button type="button" class="btn-secondary btn-sm" id="library-rescan">Scan again</button>
         ${settings.canUndoLibraryImport ? '<button type="button" class="btn-secondary btn-sm" id="library-undo">Undo last import</button>' : ""}
       </div>
     </div>
+    <div class="library-add-header library-scan-accounts">
+      <span class="view-sub">Missing a store library?</span>
+      <button type="button" class="btn-secondary btn-sm" id="library-connect">Connected accounts</button>
+    </div>
+    <details class="library-scan-options"><summary>More options</summary>
+    <div class="library-scan-actions">
+      <button type="button" class="btn-secondary btn-sm" id="library-folder">Scan a folder</button>
+      <button type="button" class="btn-secondary btn-sm" id="btn-add-custom-exe">Add manually</button>
+      ${scanned?.syncing ? '<button type="button" class="btn-secondary btn-sm" id="library-stop-sync">Stop local library updates</button>' : ""}
+      ${scanned?.rootCount ? '<button type="button" class="btn-secondary btn-sm" id="library-forget">Forget scan folders</button>' : ""}
+      ${settings.ignoredLibraryCount ? '<button type="button" class="btn-secondary btn-sm" id="library-reset">Restore hidden</button>' : ""}
+    </div></details>
     <details id="import-sharing"><summary>Choose imported games for Play Together</summary>
       <p class="view-sub">Select multiplayer games you want to play with others. Players who select the same store version can find you during your shared play windows.</p>
       <input type="search" id="import-sharing-search" placeholder="Search imported games" aria-label="Search imported games for Play Together" />
       <div id="import-sharing-options"></div>
     </details>
-    <div class="library-add-manual">
-      <div>
-        <strong style="display: block; font-size: 13px; color: var(--text, #fff);">Or locate a ${executableNoun()} manually</strong>
-        <span class="view-sub" style="font-size: 11px; margin: 0;">Browse for any installed game, including Steam, Epic, or a custom folder.</span>
-      </div>
-      <button type="button" class="btn-secondary btn-sm" id="btn-add-custom-exe">Add a missing game</button>
-    </div>
-  `;
+  `);
+  panel.querySelector("#library-rescan").onclick = () => toggleLibraryAddPanel(true, false, true);
+  panel.querySelector("#library-connect").onclick = showConnectedAccounts;
 
   const sharing = panel.querySelector("#import-sharing");
   const shareable = (installed || []).filter(game => /^custom-(steam|gog|epic|flatpak|xbox)-/.test(game.slug));
+  sharing.hidden = !shareable.length;
   const sharedSlugs = new Set(settings.matchableImports || []);
   const shareSearch = sharing.querySelector("input");
   function showSharingChoices() {
@@ -1012,17 +1080,20 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false) {
   function refreshSelection() {
     const button = panel.querySelector("#btn-add-scanned");
     if (!button) return;
-    button.disabled = adding || !selected.size;
+    button.disabled = adding;
+    panel.querySelector("#library-ignore").disabled = adding || selected.size === total;
+    panel.querySelectorAll(".library-scan-pick, .library-scan-actions button, #library-connect, #library-auto, #library-add-close").forEach(el => { el.disabled = adding; });
     if (adding) { button.textContent = importStatus; return; }
-    button.textContent = selected.size === candidates.length && selected.size ? `Add all ${selected.size} games` : `Add selected (${selected.size})`;
+    button.textContent = !selected.size ? "Choose games" : selected.size === 1 ? "Add 1 game" : selected.size === total ? `Add all ${total} games` : `Add ${selected.size} games`;
   }
   function paintScan() {
     const query = panel.querySelector("#scan-filter")?.value.toLowerCase() || "";
-    const matches = candidates.filter(game => game.title.toLowerCase().includes(query));
+    const matches = candidates.filter(game => (game.title + " " + (game.provider || "")).toLowerCase().includes(query))
+      .sort((a,b) => Number(!!b.review) - Number(!!a.review));
     const offset = scanPage * 100;
     scanList.innerHTML = matches.slice(offset, offset + 100).map(game =>
       `<label class="filter-check"><input type="checkbox" class="library-scan-pick" value="${escapeHtml(game.slug)}" ${selected.has(game.slug) ? "checked" : ""} />
-      <span>${escapeHtml(game.title)}${game.provider ? " · " + escapeHtml(game.provider) : ""}${game.reviewPath ? `<small style="display:block;overflow-wrap:anywhere">${escapeHtml(game.reviewPath)}</small>` : ""}</span></label>`
+      <span>${escapeHtml(game.title)}${game.provider ? " · " + escapeHtml(game.provider) : ""}${game.review ? " · Possible match" : game.uninstalled ? game.cached ? " · From history" : " · Not installed" : " · Installed"}${game.reviewPath ? `<small style="display:block;overflow-wrap:anywhere">${escapeHtml(game.reviewPath)}</small>` : ""}</span></label>`
     ).join("") || '<p class="view-sub">No matching games. Try another folder or add a missing game below.</p>';
     if (matches.length > 100) {
       const nav = document.createElement("nav");
@@ -1038,24 +1109,27 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false) {
     }
     refreshSelection();
   }
-  scanList.onchange = event => {
+  if (scanList) scanList.onchange = event => {
     const box = event.target;
     if (box.checked) selected.add(box.value);
     else selected.delete(box.value);
     refreshSelection();
   };
   panel.querySelector("#scan-filter")?.addEventListener("input", () => { scanPage = 0; paintScan(); });
-  paintScan();
+  if (scanList) paintScan();
   panel.querySelector("#library-folder")?.addEventListener("click", () => toggleLibraryAddPanel(true, true));
-  for (const action of ["undo", "reset", "ignore", "forget"]) {
+  for (const action of ["undo", "reset", "ignore", "forget", "stop-sync"]) {
     panel.querySelector("#library-" + action)?.addEventListener("click", async () => {
       const hidden = candidates.filter(game => !selected.has(game.slug)).map(game => game.slug);
       const result = await window.playbound.manageLibraryImport(action, hidden);
+      discovery.clear();
+      if (generation !== scanGeneration) return;
       if (action === "undo") {
         cacheInvalidate("installed");
+        cacheInvalidate("ownedStore");
         await toggleLibraryAddPanel(false);
         await api.renderLibraryView();
-        setStatus(`Removed or restored ${result} library entries. Your game files are still on disk.`);
+        setStatus(result ? "Last import undone. Your game files are still on disk." : "No unchanged entries to undo.");
       } else await toggleLibraryAddPanel(true);
     });
   }
@@ -1063,7 +1137,7 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false) {
     if (adding) return;
     const slugs = [...selected];
     if (!slugs.length) {
-      setStatus("Select at least one game to add.");
+      panel.querySelector(".library-scan-review").open = true;
       return;
     }
     try {
@@ -1071,30 +1145,31 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false) {
       importStatus = `Checking 0 of ${slugs.length}…`;
       refreshSelection();
       setStatus(`Adding ${slugs.length} game${slugs.length === 1 ? "" : "s"}…`);
+      const auto = panel.querySelector("#library-auto")?.checked ?? scanned?.syncing;
       const res = await window.playbound.addScannedGames(slugs, (checked, total) => {
         if (generation !== scanGeneration || !panel.querySelector("#btn-add-scanned")) return;
         importStatus = checked === total ? "Saving library…" : `Checking ${checked} of ${total}…`;
         refreshSelection();
-      });
+      }, scanned?.localScan, auto);
       cacheInvalidate("installed");
+      cacheInvalidate("ownedStore");
+      imported(scanned, res);
       const added = res?.added?.length || 0;
-      setStatus(`Added ${added} of ${slugs.length} selected game${slugs.length === 1 ? "" : "s"} to your library.${added < slugs.length ? " Some installs could no longer be found; scan again or browse to locate them." : ""}`);
-      // A successful import emits install-detected, which refreshes the view.
-      if (generation === scanGeneration) toggleLibraryAddPanel(false);
+      setStatus(res?.warning || `Added ${added} of ${slugs.length} selected game${slugs.length === 1 ? "" : "s"}.${res?.localCount ? " Find games you haven’t installed in Owned." : ""}${added < slugs.length ? " Scan again to check missing games." : ""}`);
+      if (generation === scanGeneration) {
+        closeLibraryScan();
+        if (res?.localCount && added === res.localCount) await api.navigateTo("library", { section:"owned", force:true });
+        else if (res?.localCount) await api.renderLibraryView();
+      }
     } catch (err) {
       adding = false;
       if (generation === scanGeneration) refreshSelection();
+      discovery.clear();
       setStatus(err.message || String(err), true);
     }
   });
 
-  document.getElementById("btn-add-custom-exe")?.addEventListener("click",addManual);
-  document.getElementById("library-add-close")?.addEventListener("click", () => {
-    ++scanGeneration;
-    panel.classList.add("hidden");
-    panel.replaceChildren();
-  });
-
+  document.getElementById("btn-add-custom-exe")?.addEventListener("click", addManual);
 }
 
 async function addManual(){
@@ -1106,7 +1181,7 @@ async function addManual(){
         return;
       }
       setStatus(`${res?.title || "Game"} added to library.`);
-      toggleLibraryAddPanel(false);
+      closeLibraryScan();
       api.renderLibraryView();
     } catch (err) {
       setStatus(err.message || String(err), true);
@@ -1375,7 +1450,8 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
   const soleEdition = installedEditions.length === 1 ? installedEditions[0] : null;
   const editionLabel = soleEdition && namedEdition(soleEdition.editionSlug)
     ? soleEdition.editionName : "";
-  const subtitle = opts.store
+  const instant = opts.catalogEntry?.instantPlay && !game.exe && !installedEditions.length;
+  const subtitle = instant ? "Play in PlayBound · No install needed" : opts.store
     ? [game.genres?.[0], opts.store.store].filter(Boolean).join(" · ")
     : opts.orphan
     ? "Installed mods only"
@@ -1468,7 +1544,17 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
     head.appendChild(actions);
     return block;
   }
-  if (game.pending && !(game.exe || (game.installedEditions || []).some((e) => e.exe))) {
+  function addBrowserPlay(container, ed) {
+    const play = document.createElement("button");
+    play.type = "button";
+    play.className = "btn-success btn-sm btn-lib-play";
+    play.textContent = "Play Now";
+    bindBrowserPlay(play, game.slug);
+    container.append(play);
+    const party = buildStartPartyButton(game, opts, ed);
+    if (party) container.append(party);
+  }
+  if (game.pending && !instant && !(game.exe || (game.installedEditions || []).some((e) => e.exe))) {
     actions.innerHTML = `
       <button class="btn-primary btn-sm btn-lib-locate" type="button">${selectExecutableLabel()}</button>
       <button class="btn-secondary btn-sm btn-lib-dismiss" type="button">Dismiss</button>
@@ -1803,6 +1889,8 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
           }
           rowMenuItems.push(uninstallAction(game,ed));
           rowActions.appendChild(buildOverflowMenu(rowMenuItems));
+        } else if (instant && ed.slug === "official") {
+          addBrowserPlay(rowActions, ed);
         } else {
           const installBtn = document.createElement("button");
           installBtn.type = "button";
@@ -1900,6 +1988,8 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
         if (adminItem) menuItems.push(adminItem);
         menuItems.push(uninstallAction(game,ed));
         group.appendChild(buildOverflowMenu(menuItems));
+      } else if (instant && ed.slug === "official") {
+        addBrowserPlay(group, ed);
       } else {
         const install = document.createElement("button");
         install.type = "button";
@@ -2015,7 +2105,7 @@ function describeSaveReason(reason) {
  * session on the other device — so that case offers both directions and says
  * what each will do.
  */
-async function renderCloudRow(panel, game, editionSlug, refresh, world) {
+async function renderCloudRow(panel, game, editionSlug, refresh, world, requestedSnapshot) {
   const row = panel.querySelector(".saves-cloud");
   if (!row) return;
 
@@ -2034,7 +2124,7 @@ async function renderCloudRow(panel, game, editionSlug, refresh, world) {
   }
   if (!status.signedIn) {
     row.dataset.state = "signed-out";
-    row.textContent = "Sign in to PlayBound to sync these saves to your other devices.";
+    row.textContent = "Sign in to sync your saves across devices. Free accounts include 100 MB.";
     return;
   }
   if (status.error) {
@@ -2043,8 +2133,35 @@ async function renderCloudRow(panel, game, editionSlug, refresh, world) {
     return;
   }
 
+  const title = document.createElement("div");
+  title.className = "pb-sync";
+  panel.querySelector(".pb-sync")?.remove();
+  row.before(title);
+  const max = Number(status.maxBytes), used = Number(status.usedBytes);
+  title.innerHTML = '<label><input type="checkbox" role="switch" '+(status.enabled !== false ? 'checked' : '')+'> Cloud saves</label>'+
+    (max>0 && Number.isFinite(used) ? '<span>'+formatSaveBytes(used)+' of '+formatSaveBytes(max)+' used across your account</span><progress aria-label="Cloud storage" max="'+max+'" value="'+used+'"></progress>':'');
+  const toggle=title.querySelector('input');
+  toggle.onchange=async()=>{
+    toggle.disabled=true;
+    try {
+      await window.playbound.savesSetEnabled(game.slug,editionSlug,toggle.checked);
+      await refresh();
+    }catch(err){toggle.checked=!toggle.checked;setStatus(err.message,true)}
+    finally{toggle.disabled=false}
+  };
+  if (status.enabled===false) {
+    row.textContent="Automatic uploads are off. Existing cloud saves and local backups are kept.";
+    return;
+  }
+  if(max>0 && used>=max){
+    const warning=document.createElement("span");
+    warning.textContent="Storage full. Larger backups stay on this PC.";
+    title.append(warning);
+  }
   const action = status.decision?.action || "noop";
-  const reason = status.decision?.reason || "";
+  const reason = status.remote
+    ? "Latest cloud backup · "+formatSaveWhen(status.remote.uploadedAt)+" · "+formatSaveBytes(status.remote.bytes)
+    : "No cloud backup yet. Save in the game and exit to sync supported files.";
 
   const buttons =
     action === "conflict"
@@ -2054,7 +2171,7 @@ async function renderCloudRow(panel, game, editionSlug, refresh, world) {
         ? `<button class="btn-secondary btn-sm btn-cloud-up" type="button">Upload</button>`
         : action === "download"
           ? `<button class="btn-secondary btn-sm btn-cloud-down" type="button">Download</button>`
-          : `<button class="btn-secondary btn-sm btn-cloud-up" type="button">Upload anyway</button>`;
+          : world?.manual ? '<button class="btn-secondary btn-sm btn-cloud-up" type="button">Upload</button>' : "";
 
   const extraDownload = world && status.remote && !["download","conflict"].includes(action)
     ? '<button class="btn-secondary btn-sm btn-cloud-down" type="button">Save cloud copy</button>' : "";
@@ -2062,7 +2179,9 @@ async function renderCloudRow(panel, game, editionSlug, refresh, world) {
   row.innerHTML = `
     <div class="saves-cloud-main">
       <span class="saves-cloud-title">${
-        action === "conflict" ? "Saves differ between devices" : "Cloud saves"
+        action === "conflict" ? "Saves differ between devices" :
+          action === "upload" ? "This PC has new saves" :
+          action === "download" ? "Cloud backup available" : status.remote ? "Up to date" : "Ready to sync"
       }</span>
       <span class="saves-cloud-sub">${escapeHtml(reason)}</span>
     </div>
@@ -2082,6 +2201,8 @@ async function renderCloudRow(panel, game, editionSlug, refresh, world) {
         setStatus(res.message || "Saves are too large to sync.", true);
       } else if (res?.status === "no-saves") {
         setStatus("No save files found to upload yet.", true);
+      } else if(res?.status==="conflict"){
+        setStatus("The cloud copy changed. Review your saves before uploading.",true);
       } else {
         setStatus("Saves uploaded.");
       }
@@ -2091,20 +2212,21 @@ async function renderCloudRow(panel, game, editionSlug, refresh, world) {
     }
   });
 
-  row.querySelector(".btn-cloud-down")?.addEventListener("click", async (e) => {
-    e.stopPropagation();
+  if(!world && status.remote)row.querySelector(".library-action-group")?.insertAdjacentHTML("beforeend",'<button class="btn-primary btn-sm btn-cloud-down" data-play>Restore &amp; play</button>');
+  async function requestRestore(button) {
+    if (!panel.isConnected || !row.isConnected || !status.remote) return;
     if (
       !(await brandedConfirm({
         title: world ? "Save a separate copy of slot " + world.slot + "?" : `Replace this PC's ${game.title} saves with the cloud copy?`,
         body: world && ["resident-evil-containment","marble-blast","wings-of-dawn","norco-act-one"].includes(game.slug) ? world.notice : world?.folder ? "Choose a location for the recovered folder. Keep your original and use the same game version and mods." : world && ["castlevania-revamped", "unfortunate-spacemen"].includes(game.slug) ? (game.slug === "castlevania-revamped" ? "Export a copy for the original PC only. Your current save stays in place." : "Export a separate copy for the current Steam account. Close the game and keep your original before replacing it.") : world && game.slug === "shock-troopers" ? "Export UserDefault.xml into a new folder. It includes preferences. Keep your original file before restoring it with the game and Galaxy closed." : world && game.slug === "grand-theft-auto-v-legacy" ? "Export SGTA50000 in a new folder. Copy it to an unused manual slot in the original profile with GTA and Rockstar closed." : world ? "Choose a folder for a new file. Open it in the game and link it if you want to continue from this copy." : "Your current saves will be backed up first, so you can undo this.",
-        confirmLabel: world ? "Choose folder" : "Use cloud saves", eyebrow: "Cloud saves", icon: "download",
+        confirmLabel: world ? "Choose folder" : button.hasAttribute("data-play") ? "Restore & play" : "Use cloud saves", eyebrow: "Cloud saves", icon: "download",
       }))
     ) {
       return;
     }
     try {
       setStatus(`Downloading ${game.title} saves…`);
-      const res = await window.playbound.savesDownload(game.slug, editionSlug, null);
+      const res = await window.playbound.savesDownload(game.slug, editionSlug, status.remote?.snapshotId || null);
       setStatus(
         res?.copyName ? "Saved " + res.copyName + ". Your linked file is unchanged."
           : res?.status === "cancelled" ? "No copy saved."
@@ -2112,11 +2234,21 @@ async function renderCloudRow(panel, game, editionSlug, refresh, world) {
           ? "No cloud saves stored for this game yet."
           : "Cloud saves restored. Your previous saves are still in the list."
       );
-      refresh();
+      const current = await refresh();
+      if (!world && res?.status==="restored" && button.hasAttribute("data-play")) await playRestored(game,editionSlug,current);
     } catch (err) {
       setStatus(err.message || String(err), true);
     }
-  });
+  }
+  row.querySelectorAll(".btn-cloud-down").forEach(button=>button.addEventListener("click", e=>{
+    e.stopPropagation();
+    void requestRestore(button);
+  }));
+  if(requestedSnapshot && !world) {
+    const play = row.querySelector(".btn-cloud-down[data-play]");
+    if (play && status.remote?.snapshotId===requestedSnapshot) await requestRestore(play);
+    else setStatus("The requested save is no longer current. Choose a backup in PlayBound.",true);
+  }
 }
 
 /**
@@ -2126,7 +2258,26 @@ async function renderCloudRow(panel, game, editionSlug, refresh, world) {
  * this deliberately explains what will happen before it happens, and says
  * plainly that the current saves are kept.
  */
-async function toggleSavesPanel(block, game, editionSlug) {
+async function playRestored(game,editionSlug,data) {
+  const choices=data?.playable||[];
+  if(choices.length>1) {
+    setStatus("Backup restored. Pick a save to play.");
+    return;
+  }
+  return playFromSaves(game,editionSlug,choices[0]?.id);
+}
+
+async function playFromSaves(game,editionSlug,resumeFile) {
+  return maybeOfferPhoneControllerThenPlay(game,async opts=>{
+    const result=await window.playbound.play(game.slug,null,editionSlug,resumeFile?{...opts,resumeFile}:opts);
+    startGameSession(game.slug,game.title,result?.editionSlug||editionSlug);
+    maybeShowLaunchGuidance(result,{title:game.title,slug:game.slug});
+    setStatus(resumeFile?"Opening your save…":"Backup restored. Choose your save in the game.");
+    return result;
+  },game.slug);
+}
+
+export async function toggleSavesPanel(block, game, editionSlug, requestedSnapshot = null) {
   const existing = block.querySelector(".library-saves-panel");
   if (existing) {
     existing.remove();
@@ -2181,9 +2332,10 @@ async function toggleSavesPanel(block, game, editionSlug) {
                 .join(" · ")
             )}</span>
           </div>
-          <button class="btn-secondary btn-sm btn-saves-restore" type="button" data-id="${escapeHtml(
+          <div class="library-action-group"><button class="btn-secondary btn-sm btn-saves-restore" type="button" data-id="${escapeHtml(
             s.id
           )}">Restore</button>
+          ${world?"":'<button class="btn-primary btn-sm btn-saves-restore" data-play data-id="'+escapeHtml(s.id)+'">Restore &amp; play</button>'}</div>
         </div>`
           )
           .join("")
@@ -2215,7 +2367,34 @@ async function toggleSavesPanel(block, game, editionSlug) {
       <div class="saves-cloud" data-state="loading">Checking cloud saves…</div>
       ${data.restoreNotice ? `<div class="saves-sub">${escapeHtml(data.restoreNotice)}</div>` : ""}
       ${data.saveDirUnknown ? `<div class="saves-sub">Windows didn't report where your Saved Games folder is, so backups and restores are paused. Restart PlayBound and try again.</div>` : ""}
-      <div class="saves-list">${rows}</div>`;
+      <div class="pb-resume"></div>
+      <details class="pb-history"><summary>Local backups (${snapshots.length})</summary><div class="saves-list">${rows}</div></details>`;
+    const resume = panel.querySelector(".pb-resume");
+    if(data.playable?.length) {
+      const header=document.createElement("strong");
+      header.textContent="Continue from a save";
+      resume.appendChild(header);
+    }
+    const more=document.createElement("details");
+    more.className="pb-history";
+    if(data.playable?.length>3) {
+      const summary=document.createElement("summary");
+      summary.textContent="More saves ("+(data.playable.length-3)+")";
+      more.append(summary);
+    }
+    for (const [i,file] of (data.playable || []).entries()) {
+      const button=document.createElement("button");
+      button.className="btn-secondary";
+      button.type="button";
+      button.innerHTML='<span><strong>'+escapeHtml(file.name)+'</strong><small>'+escapeHtml(formatSaveWhen(file.updated))+'</small></span><b>Play</b>';
+      button.onclick=async e=>{
+        e.stopPropagation(); button.disabled=true;
+        try{await playFromSaves(game,editionSlug,file.id)}catch(err){setStatus(err.message,true)}
+        finally{button.disabled=false}
+      };
+      (i<3?resume:more).appendChild(button);
+    }
+    if(data.playable?.length>3)resume.append(more);
 
     if (world) {
       if (!snapshots.length) panel.querySelector(".saves-list").textContent = "No local backups for this slot yet.";
@@ -2232,7 +2411,13 @@ async function toggleSavesPanel(block, game, editionSlug) {
         finally { panel.inert = false; }
       }));
     }
-    void renderCloudRow(panel, game, editionSlug, () => render(snapshots), world);
+    const hint = requestedSnapshot;
+    requestedSnapshot = null;
+    void renderCloudRow(panel, game, editionSlug, async () => {
+      data=await window.playbound.savesList(game.slug,editionSlug);
+      render(data.snapshots||[]);
+      return data;
+    }, world, hint);
 
     panel.querySelector(".btn-saves-now")?.addEventListener("click", async (e) => {
       e.stopPropagation();
@@ -2286,8 +2471,9 @@ async function toggleSavesPanel(block, game, editionSlug) {
               ? `Restored ${res.files} file${res.files === 1 ? "" : "s"}. Your previous saves are still in the list.`
               : `Restored ${res?.files ?? 0} file(s).`
           );
-          const fresh = await window.playbound.savesList(game.slug, editionSlug);
-          render(fresh.snapshots || []);
+          data = await window.playbound.savesList(game.slug, editionSlug);
+          render(data.snapshots || []);
+          if(!world && btn.hasAttribute("data-play") && res?.status==="restored")await playRestored(game,editionSlug,data);
         } catch (err) {
           setStatus(err.message || String(err), true);
         }

@@ -335,6 +335,47 @@ it("keeps provider-managed progress distinct from launcher backups and unreviewe
   }
 });
 
+it("flags the Cosmic Platformer test row for deletion without passing its placeholder installer", () => {
+  const website = "https://example.com/cosmic-platformer";
+  const placeholder = game({ slug: "cosmic-platformer", website, status: "watchlist", githubRepo: "example/cosmic-platformer",
+    launcherInstall: { enabled: true, kind: "external", url: website } });
+  const report = computeGameIntegrations({ game: placeholder, editions: [], modCount: 0 }, none);
+  expect(report.systems.install).toMatchObject({ status: "failed", detail: expect.stringContaining("Review for deletion") });
+});
+
+it("documents Sport Animals gameplay without advertising a native or automatic controller layout", () => {
+  const original = game({ slug: "sport-animals", controls: {
+    schemes: [], unlistedControllerSource: "https://store.steampowered.com/app/3950190/",
+  } });
+  const guided = withInputGuide(original);
+  const controls = computeGameIntegrations({ game: guided, editions: [], modCount: 0 }, none).systems.controls;
+  expect(controls.status).toBe("live");
+  expect(controls.detail).toContain("manual remapping");
+  expect(guided.hasControllerSupport).toBeUndefined();
+  expect(guided.controls?.schemes.map(s => s.scheme)).toEqual(["keyboard"]);
+  expect(guided.controls?.schemes[0].bindings.map(b => b.input)).toEqual([
+    "W / A / S / D", "Mouse", "Left mouse button", "Left Shift", "Space", "E", "Tab", "Esc", "R",
+  ]);
+  expect(guided.controls?.manualLayout).toContainEqual({ input: "LT", action: "Dash (Left Shift)" });
+  expect(withInputGuide(guided)).toBe(guided);
+});
+
+it("counts Gangsters through its matching GOG task and keeps its mouse layout manual", () => {
+  const original = game({
+    slug: "gangsters-organized-crime",
+    launcherInstall: { enabled: true, kind: "external", url: "https://www.gog.com/en/game/gangsters_organized_crime", knownExePaths: ["Gangster.exe"] },
+    controls: { schemes: [{ scheme: "keyboard", supported: true, bindings: [{ action: "Select", input: "Click" }] }],
+      unlistedControllerSource: "https://www.gog.com/en/game/gangsters_organized_crime" },
+  });
+  const guided = withInputGuide(original);
+  const report = computeGameIntegrations({ game: guided, editions: [], modCount: 0 }, none).systems;
+  expect(report.playerCounter).toMatchObject({ status: "live", source: "Presence / GOG play task" });
+  expect(report.controls.status).toBe("live");
+  expect(guided.controls?.manualLayout?.map(b => b.input)).toEqual(["Right stick", "RT", "LT"]);
+  expect(guided.hasControllerSupport).not.toBe(true);
+  expect(guided.controls?.schemes).toEqual(original.controls?.schemes);
+});
+
 it("restricts the PlayBound-only count to trackable multiplayer installs", () => {
   const g = game({ features: ["Multiplayer"] });
   const counter = (over: Partial<Game>) => computeGameIntegrations({
@@ -446,7 +487,19 @@ describe("catalog check-ins", () => {
   });
 });
 
-it.each(["arma-3", "dune-2000", "empire-total-war", "might-and-magic-7-for-blood-and-honor", "project-reality-bf2",
+it("keeps Arma 3's partial gamepad setup alongside keyboard controls", () => {
+  const base = game({ slug: "arma-3", hasControllerSupport: true });
+  const guided = withInputGuide(base);
+  expect(guided.hasControllerSupport).toBe(true);
+  expect(guided.controls?.schemes.find(s => s.scheme === "keyboard")?.bindings.length).toBeGreaterThan(3);
+  expect(guided.controls?.schemes.find(s => s.scheme === "controller")).toMatchObject({
+    supported: true, layout: "Suggested layout", notes: expect.stringContaining("Partial controller support"),
+  });
+  expect(computeGameIntegrations({ game: guided, editions: [], modCount: 0 }, none).systems.controls.status).toBe("live");
+  expect(withInputGuide({ ...base, hasControllerSupport: false }).hasControllerSupport).toBe(false);
+});
+
+it.each(["dune-2000", "empire-total-war", "might-and-magic-7-for-blood-and-honor", "project-reality-bf2",
   "graalonline", "steel-and-rubble-line-of-contact", "total-annihilation-commander-pack"])("%s pairs its desktop defaults with a manual layout", slug => {
   const guided = withInputGuide(game({ slug }));
   const keyboard = guided.controls?.schemes.find(s => s.scheme === "keyboard");

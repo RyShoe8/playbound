@@ -4,11 +4,32 @@ export function isBaseRelease(e: Edition) {
   return e.virtual || e.type === "official" || ["official", "base", "__base__"].includes(e.slug);
 }
 
+// The license is still required for access. Only the local installation is optional.
+export function hasIndependentInstaller(e: Edition) {
+  const recipe = e.installConfig?.playbound_installer;
+  return e.installMethod === "playbound_installer" && recipe?.kind === "direct-installer" &&
+    recipe.verifiesOwnership === true && !recipe.requiresBaseDir;
+}
+
 export function editionNeedsBase(e: Edition) {
   const recipe = e.installConfig?.playbound_installer;
   if (e.virtual || e.slug === "official") return false;
   if (recipe?.requiresBaseDir || recipe?.kind?.startsWith("locate-then-")) return true;
+  if (hasIndependentInstaller(e)) return false;
   return !isBaseRelease(e) && e.installMethod !== "browser" && !e.isStandalone;
+}
+
+/**
+ * Where a standalone edition's own installer puts it, so the launcher's library
+ * scan can recognize a copy it did not install. An edition built on the base
+ * game is left out: its files cannot be told apart from the base install.
+ */
+export function editionDetection(e: Edition) {
+  const recipe = e.installConfig?.playbound_installer;
+  if ((!e.isStandalone && !hasIndependentInstaller(e)) || !/^(?:direct|github)-installer$/.test(recipe?.kind ?? "")) return {};
+  const knownExePaths = recipe?.knownExePaths ?? [], registryTitles = recipe?.registryTitles ?? [];
+  if (!knownExePaths.length) return {};
+  return { detect: { knownExePaths, registryTitles, ...(recipe?.exeHint ? { exeHint: recipe.exeHint } : {}) } };
 }
 
 export function baseReleaseSlugs(editions: Edition[]) {

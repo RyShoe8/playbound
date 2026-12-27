@@ -29,19 +29,90 @@ test("Red Alert honors the installed edition without accepting unrelated titles 
   assert.throws(()=>campaignJoin({...ra,host:"bad host"},editions,exe));
   assert.throws(()=>campaignJoin(ra,{ra2:editions.ra2},exe));
 });
-test("community campaigns join with what their own game needs",()=>{
-  const wes={...endpoint,gameSlug:"battle-for-wesnoth",editionSlug:"official",campaign:"wesnoth-scifi",name:"Ada-1",addons:["scifi"]};
-  assert.deepEqual(campaignJoin(wes,{official:{exe:"wesnoth"}},exe),{gameSlug:"battle-for-wesnoth",join:{...endpoint,name:"Ada-1"},edition:"official",options:{},addons:["scifi"]});
-  for(const bad of [{name:"--help me"},{addons:["../evil"]},{addons:"scifi"},{campaign:undefined}])
-    assert.throws(()=>campaignJoin({...wes,...bad},{official:{exe:"wesnoth"}},exe));
-  const doom={...endpoint,gameSlug:"freedoom",editionSlug:"official",campaign:"freedoom-phase-2",password:"0123456789ab"};
-  assert.deepEqual(campaignJoin(doom,{zandronum:{exe:"zandronum"}},exe).join,{...endpoint,password:doom.password,iwad:"freedoom2.wad"});
-  assert.throws(()=>campaignJoin(doom,{official:{exe:"other"}},exe),/Zandronum/);
-  assert.throws(()=>campaignJoin({...doom,password:"+quit"},{zandronum:{exe:"zandronum"}},exe));
+
+test("campaign seats select the right edition, reject mixed routes and keep the ticket private",async t=>{
+  const fs=require("node:fs"), path=require("node:path");
+  const {campaignArgs}=require("./campaignAssets");
+  const dir=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"pb-seat-"));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const ticket="a".repeat(12);
+  for(const [route,gameSlug,editionSlug] of [["coop-first-freedoom","freedoom","zandronum"],
+    ["coop-second-freedoom","freedoom","zandronum"],["coop-erekir","mindustry","official"],
+    ["coop-wings-of-victory","battle-for-wesnoth","official"]]){
+    const input={...endpoint,gameSlug,editionSlug,route,stage:1,ticket};
+    const installs={[editionSlug]:{exe:"test.exe"}};
+    assert.throws(()=>campaignJoin({...input,stage:3},installs,exe));
+    assert.throws(()=>campaignJoin({...input,ticket:"wrong"},installs,exe));
+    assert.throws(()=>campaignJoin({...input,route:"coop-unknown"},installs,exe));
+    const plan=campaignJoin(input,installs,exe);
+    assert.deepEqual(plan.join,endpoint);
+    if(gameSlug==="freedoom"){
+      assert.throws(()=>campaignJoin(input,{official:{exe:"doom.exe"}},exe));
+      const args=await campaignArgs(gameSlug,editionSlug,endpoint,plan.options.campaignSeat,"zandronum.exe",dir);
+      assert.equal(args[1],route==="coop-first-freedoom"?"freedoom1.wad":"freedoom2.wad");
+      assert.equal(fs.readFileSync(args[3],"ascii").slice(0,2),"PK");
+      assert.equal(args[5],"PB"+ticket);
+    }
+  }
 });
-test("Wesnoth connects with the option it accepts and signs in by name",()=>{
-  const {getPlayerNameLaunchArgs,wesnothName}=require("./gamePlayerName");
-  assert.equal(wesnothName("Zoë the 2nd!"),"Zoe-the-2nd");
-  assert.deepEqual(getPlayerNameLaunchArgs("battle-for-wesnoth","Zoë",["--server","a:1"]),["--username","Zoe"]);
-  assert.deepEqual(getPlayerNameLaunchArgs("battle-for-wesnoth","Zoë",[]),[]);
+
+test("every crew mission hands off the assigned room and matching tracker",async t=>{
+  const fs=require("node:fs"),path=require("node:path");
+  const {campaignArgs}=require("./campaignAssets");
+  const {crewSetup}=await import("../../platform/public/library-owned/campaignSamples.mjs");
+  const {coopStories}=await import("../../platform/public/library-owned/coopStories.mjs");
+  const {applyConnectTemplates,clientConnectArgs}=require("./connectArgs");
+  const routes=require("../../platform/game-host/campaignRoutes.json");
+  const tmp=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"pb-crew-"));
+  t.after(()=>fs.rmSync(tmp,{recursive:true,force:true}));
+  const ticket="1234abcdef12",address=endpoint.host+":"+endpoint.port;
+  const tracker=path.join(tmp,"data","add-ons","PlayBoundCrewV1","_main.cfg");
+  const wesnoth=async(file,[flag])=>{
+    assert.equal(file,"wesnoth.exe");
+    assert.ok(["--simple-version","--userdata-path"].includes(flag));
+    return {stdout:(flag==="--simple-version"?"1.18.7":tmp)+"\r\n"};
+  };
+  assert.equal(crewSetup("series-mindustry"),undefined);
+  for(const story of coopStories){
+    const route=story.key,gameSlug=story.slug;
+    const editionSlug=gameSlug==="freedoom"?"zandronum":"official";
+    const file=gameSlug==="freedoom"?"zandronum.exe":gameSlug==="mindustry"?"Mindustry.jar":"wesnoth.exe";
+    const installs={[editionSlug]:{exe:file}};
+    for(const stage of routes[route].maps.keys()){
+      const info=crewSetup(route,stage);
+      const plan=campaignJoin({...endpoint,gameSlug,editionSlug,route,stage,ticket},installs,exe);
+      assert.deepEqual(plan.join,endpoint);
+      if(gameSlug==="mindustry"){
+        assert.match(info.text,/\/pb/);
+        assert.deepEqual(plan.options,{});
+        assert.deepEqual(applyConnectTemplates(clientConnectArgs(gameSlug,editionSlug),plan.join,editionSlug),[address]);
+        continue;
+      }
+      const args=await campaignArgs(gameSlug,plan.edition,plan.join,plan.options.campaignSeat,file,tmp,wesnoth);
+      if(gameSlug==="freedoom"){
+        assert.deepEqual(args,["-iwad",story.requires[1],"-file",path.join(tmp,"campaigns","v1","pbcrew.pk3"),"+name","PB"+ticket,"+connect",address]);
+        assert.ok(info.text.includes(story.requires[1]));
+      }else{
+        assert.deepEqual(args,["--username","PB"+ticket,"--server",address]);
+        assert.match(info.text,/PlayBound tracking/);
+        for(const addon of story.requires.slice(1))assert.ok(info.text.includes(addon));
+        if(stage)assert.ok(info.text.includes("load the save for "+story.chapters[stage].name));
+        assert.equal(info.download,undefined);
+        assert.ok(info.text.includes("Wesnoth 1.18.x"));
+        assert.equal(story.requires[0],"The Battle for Wesnoth 1.18.x");
+        assert.match(fs.readFileSync(tracker,"utf8"),/id=PlayBoundCrewV1/);
+      }
+    }
+  }
+  const seat={route:"coop-world-conquest",stage:0,ticket};
+  const launch=run=>campaignArgs("battle-for-wesnoth","official",endpoint,seat,"wesnoth.exe",tmp,run);
+  for(const version of ["1.18.0","1.18.5","1.18.12"]){
+    await launch(async(file,args)=>args[0]==="--simple-version"?{stdout:version}:wesnoth(file,args));
+  }
+  for(const version of ["1.16.7","1.19.0","1.180.1","1.18.","1.18.7-dev",""]){
+    await assert.rejects(launch(async()=>({stdout:version})),/requires Wesnoth 1.18.x/);
+  }
+  fs.writeFileSync(tracker,"existing player file");
+  await assert.rejects(launch(wesnoth),/existing campaign file differs/);
+  assert.equal(fs.readFileSync(tracker,"utf8"),"existing player file");
 });

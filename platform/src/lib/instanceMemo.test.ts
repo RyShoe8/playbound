@@ -13,6 +13,11 @@ it("does not duplicate an unfinished read after its TTL expires", async () => {
   expect(await instanceMemo("slow-test", 0, async () => "fresh")).toBe("fresh");
 });
 
+it("does not revive an expired value when the next caller has a longer TTL", async () => {
+  await instanceMemo("policy-change", 0, async () => "old");
+  expect(await instanceMemo("policy-change", 60_000, async () => "new")).toBe("new");
+});
+
 it("retries a failed read rather than retaining its rejection", async () => {
   await expect(instanceMemo("failure-test", 10000, async () => { throw new Error("offline"); })).rejects.toThrow("offline");
   expect(await instanceMemo("failure-test", 10000, async () => "ok")).toBe("ok");

@@ -5,6 +5,8 @@ interface DiscordProfile {
   globalName?: string | null;
   avatar?: string | null;
   linkedAt: string;
+  pings: boolean;
+  pingsBlocked: boolean;
 }
 
 interface DiscordState {
@@ -14,6 +16,8 @@ interface DiscordState {
   error: string | null;
   refresh: () => Promise<void>;
   unlink: () => Promise<void>;
+  /** Returns what went wrong, or null. */
+  setPings: (on: boolean) => Promise<{ error: string; joinServer?: boolean } | null>;
 }
 
 export const useDiscordStore = create<DiscordState>((set) => ({
@@ -37,6 +41,8 @@ export const useDiscordStore = create<DiscordState>((set) => ({
             globalName: data.globalName,
             avatar: data.avatar,
             linkedAt: data.linkedAt,
+            pings: Boolean(data.pings),
+            pingsBlocked: Boolean(data.pingsBlocked),
           },
           loading: false,
         });
@@ -46,6 +52,23 @@ export const useDiscordStore = create<DiscordState>((set) => ({
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "An error occurred";
       set({ error: message, loading: false });
+    }
+  },
+  setPings: async (on) => {
+    try {
+      const res = await fetch("/api/account/discord", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ pings: on }),
+      });
+      const data = await res.json();
+      if (!res.ok) return { error: data.error || "Couldn’t save that. Try again.", joinServer: data.joinServer };
+      set(({ discordProfile }) => ({
+        discordProfile: discordProfile && { ...discordProfile, pings: on, pingsBlocked: false },
+      }));
+      return null;
+    } catch {
+      return { error: "Couldn’t save that. Try again." };
     }
   },
   unlink: async () => {

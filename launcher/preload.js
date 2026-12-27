@@ -29,17 +29,28 @@ contextBridge.exposeInMainWorld("playbound", {
   installMod: (slug, baseDir) => ipcRenderer.invoke("install-mod", slug, baseDir || null),
   locateExe: (slug, opts) => ipcRenderer.invoke("locate-exe", slug, opts || {}),
   getLibraryElevation: () => ipcRenderer.invoke("get-library-elevation"),
-  scanLibraryCandidates: (folder) => ipcRenderer.invoke("scan-library-candidates", folder === true),
+  localLibrary: () => ipcRenderer.invoke("local-library"),
+  scanLibraryCandidates: async (folder, onProgress) => {
+    if (!onProgress) return ipcRenderer.invoke("scan-library-candidates", folder === true);
+    const requestId = ++importRequest;
+    const listener = (_event, id, progress) => { if (id === requestId) onProgress(progress); };
+    ipcRenderer.on("library-scan-progress", listener);
+    try {
+      return await ipcRenderer.invoke("scan-library-candidates", folder === true, requestId);
+    } finally {
+      ipcRenderer.removeListener("library-scan-progress", listener);
+    }
+  },
   manageLibraryImport: (action, slugs) => ipcRenderer.invoke("manage-library-import", action, slugs),
   steamLibraryArt: id => ipcRenderer.invoke("steam-library-art", id),
-  addScannedGames: async (slugs, onProgress) => {
+  addScannedGames: async (slugs, onProgress, scan, auto) => {
     const requestId = ++importRequest;
     const listener = (_event, id, checked, total) => {
       if (id === requestId) onProgress?.(checked, total);
     };
     ipcRenderer.on("library-import-progress", listener);
     try {
-      return await ipcRenderer.invoke("add-scanned-games", slugs || [], requestId);
+      return await ipcRenderer.invoke("add-scanned-games", slugs || [], requestId, scan, auto === true);
     } finally {
       ipcRenderer.removeListener("library-import-progress", listener);
     }
@@ -84,6 +95,7 @@ contextBridge.exposeInMainWorld("playbound", {
   disableStoreDevice: () => ipcRenderer.invoke("store-disable"),
   enableStoreDevice: () => ipcRenderer.invoke("store-enable"),
   onStoreLibraryChanged: callback => ipcRenderer.on("store-library-changed",()=>callback()),
+  importOwnedStore: (store, signIn = false) => ipcRenderer.invoke("import-owned-store", store, signIn === true),
   localStoreLibraries: () => ipcRenderer.invoke("local-store-libraries"),
   libraryShelf: (body) => ipcRenderer.invoke("library-shelf",body),
   addStoreCopy: url => ipcRenderer.invoke("add-store-copy",url),
@@ -104,6 +116,7 @@ contextBridge.exposeInMainWorld("playbound", {
     ipcRenderer.invoke("saves-restore", slug, editionSlug || null, snapshotId),
   savesOpenFolder: (slug, editionSlug) =>
     ipcRenderer.invoke("saves-open-folder", slug, editionSlug || null),
+  savesSetEnabled: (slug,edition,enabled) => ipcRenderer.invoke("saves-set-enabled",slug,edition||null,enabled),
   savesSyncStatus: (slug, editionSlug) =>
     ipcRenderer.invoke("saves-sync-status", slug, editionSlug || null),
   savesUpload: (slug, editionSlug) => ipcRenderer.invoke("saves-upload", slug, editionSlug || null),
@@ -159,6 +172,7 @@ contextBridge.exposeInMainWorld("playbound", {
   /** Reads the hourly cache unless { force: true } — see main.js. */
   getHardwareProfile: (opts) => ipcRenderer.invoke("get-hardware-profile", opts || {}),
   syncHardwareProfile: () => ipcRenderer.invoke("sync-hardware-profile"),
+  getCatalogRatings: (mode) => ipcRenderer.invoke("get-catalog-ratings", mode),
   getHardwareCompatibility: (gameSlug, opts) =>
     ipcRenderer.invoke("get-hardware-compatibility", gameSlug, opts || {}),
   getGameControls: (slug) => ipcRenderer.invoke("get-game-controls", slug),
@@ -174,7 +188,7 @@ contextBridge.exposeInMainWorld("playbound", {
   installVigem: (opts) => ipcRenderer.invoke("install-vigem", opts && opts.confirmed ? { confirmed: true } : null),
   /** First-run setup screen: optional programs explained, with official links. */
   getFirstRunSetup: (opts) => ipcRenderer.invoke("get-first-run-setup", { force: Boolean(opts && opts.force) }),
-  completeFirstRunSetup: (outcome) => ipcRenderer.invoke("complete-first-run-setup", String(outcome || "")),
+  completeFirstRunSetup: (outcome, exclusions) => ipcRenderer.invoke("complete-first-run-setup", String(outcome || ""), exclusions),
   /** PlayBound-styled install/setup prompts asked by the main process. */
   onBrandedPrompt: (cb) => ipcRenderer.on("branded-prompt", (_event, spec) => cb(spec)),
   replyBrandedPrompt: (requestId, result) => ipcRenderer.invoke("branded-prompt-reply", requestId, {
@@ -255,6 +269,7 @@ contextBridge.exposeInMainWorld("playbound", {
   setLfg: (enabled, gameSlug) => ipcRenderer.invoke("set-lfg", enabled, gameSlug || null),
   getDiscordStatus: () => ipcRenderer.invoke("get-discord-status"),
   linkDiscord: () => ipcRenderer.invoke("link-discord"),
+  setDiscordPings: (on) => ipcRenderer.invoke("set-discord-pings", on === true),
   // Catalog / servers / mods
   getCatalog: (opts) => ipcRenderer.invoke("get-catalog", opts || {}),
   getHomeFeed: () => ipcRenderer.invoke("get-home-feed"),
@@ -269,6 +284,8 @@ contextBridge.exposeInMainWorld("playbound", {
   getServers: (slug) => ipcRenderer.invoke("get-servers", slug),
   getCommunityServers: () => ipcRenderer.invoke("get-community-servers"),
   getServerIndex: () => ipcRenderer.invoke("get-server-index"),
+  roomWatch: (slug, method) => ipcRenderer.invoke("room-watch", slug, method),
+  getRoomDirectory: (cursor) => ipcRenderer.invoke("get-room-directory", cursor),
   getMultiplayerActivity: (opts) => ipcRenderer.invoke("get-multiplayer-activity", opts || {}),
   getPartySync: (opts) => ipcRenderer.invoke("get-party-sync", opts || {}),
 
@@ -334,6 +351,7 @@ contextBridge.exposeInMainWorld("playbound", {
   setLaunchOption: (slug, editionSlug, id, on) => ipcRenderer.invoke("set-launch-option", slug, editionSlug, id, on),
   saveSettings: (patch) => ipcRenderer.invoke("save-settings", patch),
   getRecentlyPlayed: () => ipcRenderer.invoke("get-recently-played"),
+  gameCircle: (slug, edition, action, value) => ipcRenderer.invoke("game-circle", slug, edition, action, value),
   getGameDetail: (slug) => ipcRenderer.invoke("get-game-detail", slug),
   getModDetail: (slug) => ipcRenderer.invoke("get-mod-detail", slug),
   getGearDetail: (slug) => ipcRenderer.invoke("get-gear-detail", slug),
@@ -342,12 +360,12 @@ contextBridge.exposeInMainWorld("playbound", {
   getGameActivity: (slug) => ipcRenderer.invoke("get-game-activity", slug),
   getLiveStats: (opts) => ipcRenderer.invoke("get-live-stats", opts || {}),
   getEditions: (gameSlug) => ipcRenderer.invoke("get-editions", gameSlug || null),
-  getGameGuides: (slug) => ipcRenderer.invoke("get-game-guides", slug),
+  getGameGuides: (slug, edition) => ipcRenderer.invoke("get-game-guides", slug, edition),
   getModGuides: (slug) => ipcRenderer.invoke("get-mod-guides", slug),
-  getGameReleases: (slug) => ipcRenderer.invoke("get-game-releases", slug),
-  getGameReviews: (slug) => ipcRenderer.invoke("get-game-reviews", slug),
+  getGameReleases: (slug, edition) => ipcRenderer.invoke("get-game-releases", slug, edition),
+  getGameReviews: (slug, edition) => ipcRenderer.invoke("get-game-reviews", slug, edition),
   getGameRatings: (slug, editionSlug) => ipcRenderer.invoke("get-game-ratings", slug, editionSlug || null),
-  getGameDiscussions: (slug) => ipcRenderer.invoke("get-game-discussions", slug),
+  getGameDiscussions: (slug, edition) => ipcRenderer.invoke("get-game-discussions", slug, edition),
   getAppVersion: () => ipcRenderer.invoke("get-app-version"),
   checkForUpdates: () => ipcRenderer.invoke("check-for-updates"),
   installUpdate: () => ipcRenderer.invoke("install-update"),
@@ -427,6 +445,8 @@ contextBridge.exposeInMainWorld("playbound", {
   onTransfer: cb => ipcRenderer.on("pc-transfer", (_event, id) => cb(id)),
   respondTransfer: (id, action) => ipcRenderer.invoke("pc-transfer-response", id, action),
   onWebPage: (cb) => ipcRenderer.on("web-page", (_event, message) => cb(message)),
+  browserGame: (action, value) => ipcRenderer.invoke("browser-game", action, value),
+  onBrowserGame: cb => ipcRenderer.on("browser-game-state", (_event, state) => cb(state)),
   onNavigate: (cb) => ipcRenderer.on("navigate", (_event, data) => cb(data || {})),
   onOpenNotification: (cb) => {
     const listener = (_event, data) => cb(data || {});

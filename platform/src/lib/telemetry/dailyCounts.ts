@@ -72,7 +72,7 @@ export async function refreshTelemetryDaySummaries(now = new Date()) {
  * Recent/missing days remain live. Fractional-offset timezone and rolling-window
  * boundaries read their partial hours raw, preserving exact [from,to) semantics.
  */
-export async function telemetryWindowCounts(windows: CountWindow[], includeBots: boolean, now = new Date()) {
+export async function telemetryWindowCounts(windows: CountWindow[], includeBots: boolean, now = new Date(), events?: string[]) {
   await dbConnect();
   const result = new Map(windows.map(w => [w.key, new Map<string, number>()]));
   const valid = windows.filter(w => w.from < w.to);
@@ -89,7 +89,9 @@ export async function telemetryWindowCounts(windows: CountWindow[], includeBots:
   }).lean<DaySummary[]>();
   const byDay = new Map(docs.map(doc => [doc._id.getTime(), doc]));
   const raw: Range[] = [];
+  const selected = events && new Set(events);
   const add = (instant: number, event: string, count: number) => {
+    if (selected && !selected.has(event)) return;
     for (const w of valid) {
       if (instant >= w.from.getTime() && instant < w.to.getTime()) {
         const events = result.get(w.key)!;
@@ -120,6 +122,7 @@ export async function telemetryWindowCounts(windows: CountWindow[], includeBots:
   if (ranges.length) {
     const rows = await TelemetryEvent.aggregate<{ _id: { bucket: number; event: string }; count: number }>([
       { $match: {
+        ...(events ? { event: { $in: events } } : {}),
         ...(includeBots ? {} : { isBot: { $ne: true } }),
         $or: ranges.map(r => ({ createdAt: { $gte: new Date(r.from), $lt: new Date(r.to) } })),
       } },

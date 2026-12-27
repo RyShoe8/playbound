@@ -1,5 +1,6 @@
+import { Directory } from "@/components/guides/Directory";
+import { guideCovers } from "@/components/guides/catalog";
 import { catalogMembers } from "@/lib/catalogCounts";
-import { Layers } from "@/components/icons";
 import { listCollections } from "@/lib/collections";
 import { listGames } from "@/lib/catalog";
 import { CollectionDirectory } from "@/components/access/CollectionDirectory";
@@ -27,22 +28,23 @@ export default async function CollectionsIndexPage() {
    * is identical for anyone who has not changed the setting.
    */
   const [games, rawCollections] = await Promise.all([listGames(), listCollections()]);
-  const collections = rawCollections.map(c => ({
-    ...c, gameSlugs: catalogMembers(games, c.gameSlugs).map(game => game.slug),
-  })).filter(c => c.gameSlugs.length);
-  const referenced = new Set(collections.flatMap((c) => c.gameSlugs));
-  const titleBySlug: Record<string, string> = {};
-  for (const game of games) {
-    if (referenced.has(game.slug)) titleBySlug[game.slug] = game.title;
-  }
-
+  const collections = rawCollections
+    .map((c) => ({
+      ...c,
+      gameSlugs: catalogMembers(games, c.gameSlugs).map((game) => game.slug),
+    }))
+    .filter((c) => c.gameSlugs.length);
+  const covers = guideCovers(
+    games,
+    collections.flatMap((c) => c.gameSlugs),
+  );
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+    <>
       <JsonLd
         data={graph(
           {
             "@type": "CollectionPage",
-            name: "Curated Collections of Free Games",
+            name: "Curated Game Collections",
             url: absoluteUrl("/collections"),
             publisher: { "@id": ORGANIZATION_ID },
           },
@@ -59,30 +61,13 @@ export default async function CollectionsIndexPage() {
           breadcrumbSchema([
             { name: "Home", path: "/" },
             { name: "Collections", path: "/collections" },
-          ])
+          ]),
         )}
       />
 
-      <div className="flex items-center gap-2 text-sm font-semibold text-primary">
-        <Layers className="size-4" /> Curated
-      </div>
-      <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
-        Collections
-      </h1>
-      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-        Hand-picked groupings from the PlayBound catalog. Short lists, because a list
-        of ninety games answers nothing.
-      </p>
-
-      <CollectionDirectory
-        collections={collections.map((c) => ({
-          slug: c.slug,
-          title: c.title,
-          description: c.description,
-          gameSlugs: c.gameSlugs,
-        }))}
-        titleBySlug={titleBySlug}
-      />
-    </div>
+      <Directory group="collections">
+        <CollectionDirectory collections={collections} covers={covers} />
+      </Directory>
+    </>
   );
 }

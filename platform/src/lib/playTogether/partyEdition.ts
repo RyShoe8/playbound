@@ -1,4 +1,5 @@
 import { editionSupportsPartyPlay } from "@/lib/multiplayer/support";
+import { editionPartyClients } from "@/lib/multiplayer/partyClients";
 
 export type PartyEditionOption = {
   slug: string;
@@ -11,6 +12,11 @@ export type PartyEditionOption = {
 };
 
 const REQUIRED_PARTY_EDITIONS: Readonly<Record<string, string>> = {
+  "syndicate-wars": "official",
+  "battlefield-1943": "reborn",
+  "rollercoaster-tycoon": "openrct2",
+  "final-fantasy-xi": "horizon",
+  ...editionPartyClients,
   "stalker-anomaly": "xrrazom-slim",
   freedoom: "zandronum",
   rimworld: "rimworld-together",
@@ -20,13 +26,18 @@ const REQUIRED_PARTY_EDITIONS: Readonly<Record<string, string>> = {
   // OpenMW is the SP remaster default; parties need TES3MP.
   morrowind: "tes3mp",
   "resident-evil": "shattered",
-  // The Remaster is single-player; the fan-made Co-op Edition is the networked build.
-  "star-wars-dark-forces-remaster": "co-op-edition",
 };
 
 /** Editions whose network protocol is the only one supported by a party adapter. */
 export function requiredPartyEditionSlug(gameSlug?: string | null): string | null {
   return gameSlug ? REQUIRED_PARTY_EDITIONS[gameSlug] ?? null : null;
+}
+
+/** Keep the party creation form and server on the same network client. */
+export function partyLaunchEdition(gameSlug?: string | null, requested?: string | null) {
+  const required = requiredPartyEditionSlug(gameSlug);
+  if (gameSlug === "stalker-anomaly" || gameSlug === "populous-the-beginning" || required === "official") return required;
+  return requested || required;
 }
 
 /**
@@ -39,6 +50,7 @@ export function preferredPartyEditionSlug(
   gameSlug?: string | null
 ): string | null {
   const requiredSlug = requiredPartyEditionSlug(gameSlug);
+  if (requiredSlug === "official") return requiredSlug;
   if (requiredSlug && editions.some((edition) => edition.slug === requiredSlug)) {
     return requiredSlug;
   }

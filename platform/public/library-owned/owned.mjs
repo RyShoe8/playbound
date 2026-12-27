@@ -2,12 +2,14 @@ export { rankGames } from "./gameSearch.mjs";
 import { steamArt } from "./steamArt.mjs";
 export { steamArt };
 export { installedGameOwner } from "./gameIdentity.mjs";
+// GOG Galaxy's own names for the stores a player connected to it.
+const GALAXY_STORES={epic:"Epic",xboxone:"Xbox",uplay:"Ubisoft",origin:"EA",battlenet:"Battle.net",amazon:"Amazon",humble:"Humble",itch:"itch.io",psn:"PlayStation",rockstar:"Rockstar"};
 export function parseLibraryFile(text, filename) {
   const value = JSON.parse(text.replace(/^\uFEFF/, ""));
   if (["playnite", "file", "galaxy", "legendary", "epic-reviewed"].includes(value?.source) && Array.isArray(value.games)) {
     return { source: value.source, ...(value.source==="galaxy" && value.accountRef ? {accountRef:value.accountRef} : {}), games: value.games.map(({store,id,title,playniteId,coverUrl,epicArtifact}) => ({
       ...(epicArtifact ? {epicArtifact} : {}),
-      store, id: String(id ?? ""), title, ...(coverUrl ? {coverUrl} : {}), ...(playniteId ? {playniteId} : {}),
+      store: value.source==="galaxy" ? GALAXY_STORES[store] || store : store, id: String(id ?? ""), title, ...(coverUrl ? {coverUrl} : {}), ...(playniteId ? {playniteId} : {}),
     })) };
   }
   const store = /gog/i.test(filename) ? "GOG" : /nile|amazon/i.test(filename) ? "Amazon" : /legendary|epic/i.test(filename) ? "Epic" : "";
@@ -36,6 +38,87 @@ export function coverSources(game) {
   const exact = microsoft ? base + "custom-xbox-" + game.id.toUpperCase() : store && /^[1-9]\d{0,15}$/.test(game.id) ? base + "custom-" + store + "-" + game.id : "";
   if (store === "steam" && exact) return steamArt(storeSlug(game), game.coverUrl, origin);
   return [...new Set([game.coverUrl, exact, base + "custom-title-lookup?title=" + encodeURIComponent(game.title)].filter(Boolean))];
+}
+
+// Only an explicitly labelled sign-in action may open a store window.
+const STORE_ROWS = [
+  ["steam", "Steam", "Use the Steam account running on this PC to sync public games and playtime."],
+  ["gog", "GOG", "Read the library already synced by GOG Galaxy on this PC."],
+  ["amazon", "Amazon Games", "Read games and Prime claims from the Amazon Games app on this PC."],
+  ["epic", "Epic Games"], ["ea", "EA"], ["battlenet", "Battle.net"],
+  ["humble", "Humble Bundle"], ["itch", "itch.io"], ["playstation", "PlayStation"],
+];
+
+export function mountStoreImports(root, {connected=()=>true, onImported=()=>{}}={}) {
+  const desktop = window.playbound;
+  root.classList.add("pb-store-imports");
+  root.replaceChildren();
+  function make(host, tag, text = "") {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    host.append(el);
+    return el;
+  }
+  make(root, "strong", "Add a store library");
+  if (!connected()) {
+    make(root, "p", "Sign in to PlayBound to sync owned games across devices. Installed games can be added without signing in.");
+    const button = make(root, "button", "Sign in to PlayBound");
+    button.type = "button";
+    button.onclick = () => void desktop.signIn();
+    return;
+  }
+  const row = make(root, "div");
+  const picker = make(row, "select");
+  picker.setAttribute("aria-label", "Store library");
+  for (const [id, name] of STORE_ROWS) make(picker, "option", name).value = id;
+  const action = make(row, "button");
+  action.type = "button";
+  const description = make(root, "p");
+  const status = make(root, "p");
+  status.setAttribute("role", "status");
+  const other = make(root, "details");
+  const summary = make(other, "summary");
+  make(other, "p", "For a private library or a different account, you can sign in once in a separate PlayBound window. Your password isn’t saved by PlayBound.");
+  const login = make(other, "button");
+  login.type = "button";
+  function render() {
+    const [store, name, local] = STORE_ROWS[picker.selectedIndex];
+    status.textContent = "";
+    description.textContent = local || "Sign in to " + name + " in a PlayBound window to include games you haven’t installed.";
+    action.textContent = local ? "Import games from " + name : "Sign in to " + name;
+    action.onclick = () => run(store, name, !local);
+    other.hidden = !["steam", "gog"].includes(store);
+    other.open = false;
+    summary.textContent = "Other " + name + " import options";
+    login.textContent = "Sign in to " + name;
+    login.onclick = () => run(store, name, true);
+  }
+  async function run(store, name, interactive) {
+    if (action.disabled) return;
+    picker.disabled = action.disabled = login.disabled = true;
+    status.textContent = interactive ? "Waiting for " + name + " sign-in…" : "Checking " + name + "…";
+    try {
+      const result = await desktop.importOwnedStore(store, interactive);
+      if (result.status === "canceled") {
+        status.textContent = "Import canceled. Nothing changed.";
+      } else if (result.status === "private") {
+        status.textContent = "Steam returned no visible games. If your game list isn’t public, you can still add installed games with Import your games. Your saved library hasn’t changed.";
+      } else if (result.status === "unavailable") {
+        status.textContent = "No local " + name + " library was available. You can still use Import your games for installed titles.";
+      } else if (result.status === "imported") {
+        status.textContent = result.count.toLocaleString() + (result.count === 1 ? " game" : " games") + " imported from " + name +
+          (result.account ? " (account ending " + result.account + ")" : "") + ". Find " + (result.count === 1 ? "it" : "them") + " in Owned.";
+        other.open = false;
+        await onImported(store);
+      }
+    } catch (error) {
+      status.textContent = String(error?.message || error).replace(/^Error invoking remote method '[^']*': (?:\w*Error: )?/, "") || "Couldn’t import your games. Try again.";
+    } finally {
+      picker.disabled = action.disabled = login.disabled = false;
+    }
+  }
+  picker.onchange = render;
+  render();
 }
 
 // The same panel is mounted by Profile, Owned and the achievements tab.
@@ -94,6 +177,14 @@ export async function mountOwned(root, request, openLink, localLibraries, option
     tools.append(devices,files);
     area.insertBefore(status,connect);
   }
+  // In the launcher, one click replaces pasting a profile link.
+  const oneClick=!!desktop?.importOwnedStore;
+  if(oneClick){
+    area.querySelector("details:not([data-steam])").append(steam);
+    steam.open=false;
+    steam.querySelector("summary").textContent="Add a public Steam profile by link";
+    local.querySelector("strong").textContent="Playnite, Heroic and other libraries";
+  }
   let busy=false;
   function add(host,tag,text) {
     const el=document.createElement(tag);el.textContent=text;host.append(el);return el;
@@ -108,7 +199,7 @@ export async function mountOwned(root, request, openLink, localLibraries, option
   function button(host,text,fn){
     const el=add(host,"button",text);el.type="button";el.onclick=()=>work(fn);return el;
   }
-  const names={"steam-profile":"Steam",steam:"Steam",galaxy:"GOG Galaxy",playnite:"Playnite","heroic-gog":"GOG · Heroic","heroic-epic":"Epic · Heroic","heroic-amazon":"Amazon · Heroic",file:"File",legendary:"Epic · Legendary","epic-reviewed":"Epic · Confirmed by you"};
+  const names={"steam-profile":"Steam","steam-account":"Steam",steam:"Steam","gog-account":"GOG","epic-account":"Epic","ea-account":"EA","battlenet-account":"Battle.net","amazon-account":"Amazon","humble-account":"Humble","itch-account":"itch.io","playstation-account":"PlayStation",galaxy:"GOG Galaxy",playnite:"Playnite","heroic-gog":"GOG · Heroic","heroic-epic":"Epic · Heroic","heroic-amazon":"Amazon · Heroic",file:"File",legendary:"Epic · Legendary","epic-reviewed":"Epic · Confirmed by you"};
   function libraryRow(list,item,name,{accounts},_main,expanded){
     const box=add(list,"article","");
     const identity=item.steamId || item.hint;
@@ -150,8 +241,8 @@ export async function mountOwned(root, request, openLink, localLibraries, option
       connect.open=!accounts.length;
       connect.querySelector("summary").textContent=accounts.length?"Connect another account":"Connect an account";
     }
-    steam.open=web || !main;
-    steam.querySelector("summary").hidden=web || !main;
+    if(!oneClick)steam.open=web || !main;
+    steam.querySelector("summary").hidden=web || (!oneClick && !main);
     const layout=options.profileLayout;
     if(layout&&!main)layout.account(list,null,"Steam").body.append(steam);
     for(const item of accounts){
@@ -223,7 +314,7 @@ export async function mountOwned(root, request, openLink, localLibraries, option
     });
   };
   local.querySelector("p").textContent=localLibraries
-    ?"Update Galaxy, Heroic or Playnite first. Choose which libraries to share with your PlayBound account."
+    ?"Choose which libraries to share with PlayBound. For Xbox, Ubisoft and Rockstar, use a linked GOG Galaxy library or a Playnite export."
     :web?"Use the PlayBound launcher to sync games from your computer, or import a file under Devices and file imports.":"Open Connected accounts in the PlayBound launcher to sync from your computer. You can also import a file below.";
   if(localLibraries){
     const choices=add(local,"div","");
@@ -284,6 +375,11 @@ export async function mountOwned(root, request, openLink, localLibraries, option
       return found?"Select a library to import.":"No libraries found. Refresh your store or import a file below.";
     };
     button(local,"Sync libraries on this device",async()=>preview(await localLibraries()));
+    if(oneClick){
+      const stores=document.createElement("div");
+      list.after(stores);
+      mountStoreImports(stores,{connected:options.connected,onImported:refresh});
+    }
     if(desktop?.legendaryLibrary)button(local,"Read Epic with Legendary",async()=>preview([await desktop.legendaryLibrary()]));
   }
   const devicePath="/api/library/store-devices";

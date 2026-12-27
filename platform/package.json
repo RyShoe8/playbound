@@ -74,6 +74,7 @@
     "@vercel/blob": "^2.6.1",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
+    "echarts": "^6.1.0",
     "geist": "1.10.0",
     "hls.js": "^1.6.16",
     "mongoose": "^9.7.3",

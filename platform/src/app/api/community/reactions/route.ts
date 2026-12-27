@@ -11,7 +11,8 @@ import { loadPosterGate } from "@/lib/discussion/permissions";
 
 const schema = z.object({
   targetType: z.enum(["topic", "reply"]),
-  targetId: z.string().min(1),
+  targetId: z.string().regex(/^[0-9a-f]{24}$/i),
+  value: z.union([z.literal(0),z.literal(-1),z.literal(1)]).default(1),
   reaction: z.literal("helpful").default("helpful"),
 });
 
@@ -29,40 +30,24 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: gate.error }, { status: gate.status });
     }
 
-    if (raw.targetType === "topic") {
-      const topic = await DiscussionTopic.findById(raw.targetId).lean();
-      if (!topic || topic.status === "removed") {
-        return NextResponse.json({ error: "Not found" }, { status: 404 });
-      }
-    } else {
-      const reply = await DiscussionReply.findById(raw.targetId).lean();
-      if (!reply || reply.status === "removed") {
-        return NextResponse.json({ error: "Not found" }, { status: 404 });
-      }
-    }
+    const reply = raw.targetType === "reply"
+      ? await DiscussionReply.findOne({_id:raw.targetId,status:{$ne:"removed"}}).select("authorId topicId").lean() : null;
+    if (raw.targetType === "reply" && !reply)
+      return NextResponse.json({error:"Reply no longer available"},{status:404});
+    const topic = await DiscussionTopic.findOne({_id:reply?.topicId ?? raw.targetId,status:{$ne:"removed"}}).select("authorId").lean();
+    if (!topic) return NextResponse.json({error:"Discussion no longer available"},{status:404});
+    if (raw.value && String((reply??topic).authorId)===session.user.id)
+      return NextResponse.json({error:"You can’t vote on your own post."},{status:403});
 
-    try {
-      await DiscussionReaction.create({
-        userId: session.user.id,
-        targetType: raw.targetType,
-        targetId: raw.targetId,
-        reaction: "helpful",
-      });
-    } catch {
-      return NextResponse.json({ error: "Already reacted" }, { status: 409 });
-    }
-
-    if (raw.targetType === "reply") {
-      const reply = await DiscussionReply.findById(raw.targetId).lean();
-      if (reply) {
-        await User.updateOne(
-          { _id: reply.authorId },
-          { $inc: { "community.helpfulCount": 1 } }
-        );
-      }
-    }
-
-    return NextResponse.json({ success: true }, { status: 201 });
+    // One indexed row per voter and target. Older helpful reactions count as +1.
+    const key={userId:session.user.id,targetType:raw.targetType,targetId:raw.targetId,reaction:"helpful"};
+    const previous=raw.value===0
+      ? await DiscussionReaction.findOneAndDelete(key).lean()
+      : await DiscussionReaction.findOneAndUpdate(key,{$set:{value:raw.value}},{upsert:true,returnDocument:"before"}).lean();
+    const old=previous ? previous.value??1 : 0;
+    const delta=Number(raw.value===1)-Number(old===1);
+    if (reply && delta) await User.updateOne({_id:reply.authorId},{$inc:{"community.helpfulCount":delta}});
+    return NextResponse.json({success:true,value:raw.value});
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json({ error: error.issues[0].message }, { status: 400 });

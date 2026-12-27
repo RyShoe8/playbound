@@ -6,7 +6,7 @@ import { games } from "@/lib/data/games";
 import { developersBySlug } from "@/lib/data/developers";
 import { launcherInstallBySlug } from "@/lib/data/launcherInstall";
 import { ensureDerivedGameFields } from "@/lib/enrich";
-import { normalizeStatus, statusToPublished } from "@/lib/catalogStatus";
+import { statusToPublished } from "@/lib/catalogStatus";
 import { requireAdminSession } from "@/lib/requireAdmin";
 
 /**

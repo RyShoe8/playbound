@@ -354,7 +354,7 @@ export function mountPlayTogether(host, { onManageServer, onSnapshot, isShowing 
   });
 
   const refreshIfIdle = () => {
-    if (!host.isConnected || !isShowing()) return;
+    if (!host.isConnected || !isShowing() || document.body.classList.contains("pb-browser-playing")) return;
     s.now = Date.now();
     void load();
     if (!s.busy && !host.contains(document.activeElement)) paint();

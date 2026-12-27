@@ -26,7 +26,7 @@ vi.mock("@/lib/catalog", async original => ({ ...(await original<object>()), get
 vi.mock("./discordEventProvision", () => ({ cleanupEventDiscordVoice: vi.fn(async () => false), provisionEventDiscordVoiceWithRetry: vi.fn(async () => false) }));
 vi.mock("./campaignAvailability.server", () => ({
   siteRoomsEnabled: () => true, startableGames: async () => ["mindustry", "openra"],
-  openCampaigns: async () => ({ startable: ["mindustry", "openra"], solo: ["mindustry"], keys: { startable: ["series-mindustry", "northline"], solo: ["series-mindustry"] } }), guestSoloGames: async () => ({ games: ["mindustry"], keys: ["series-mindustry"] }),
+  openCampaigns: async () => ({ startable: ["mindustry", "openra"], solo: ["mindustry"] }), guestSoloGames: async () => ["mindustry"],
 }));
 
 let database: MongoMemoryServer;
@@ -110,7 +110,9 @@ it("suggests times from saved weekly play times only", async () => {
   const weekly = [1, 3, 5, 6].map(day => ({ day, startMinute: 1140, endMinute: 1320 }));
   await PlayAvailability.create({ userId: ana, timezone: "America/Chicago", weekly });
   await PlayAvailability.create({ userId: ben, timezone: "America/Chicago", weekly: weekly.map(slot => ({ ...slot, startMinute: 1155 })) });
-  const { times, hasUsualTimes } = await as(ana, { action: "next", id });
+  // Noon in Chicago: during a saved slot, today's suggestion would start later than the others.
+  vi.useFakeTimers({ toFake: ["Date"], now: Date.parse("2027-01-04T18:00:00Z") });
+  const { times, hasUsualTimes } = await as(ana, { action: "next", id }).finally(() => vi.useRealTimers());
   expect(hasUsualTimes).toBe(true);
   expect(times).toHaveLength(3);
   for (const time of times) expect(new Date(time).toLocaleTimeString("en-US", { timeZone: "America/Chicago", hour: "2-digit", minute: "2-digit" })).toBe("07:30 PM");

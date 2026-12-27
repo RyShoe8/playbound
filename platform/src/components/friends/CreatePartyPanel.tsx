@@ -14,10 +14,10 @@ import { getPartyHostableGame } from "@/lib/gameHost/catalog";
 import { defaultHostMode, hostModeOptions, canUsePublicServer, type PartyHostMode } from "@/lib/multiplayer/hostModes";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 import { Checkbox } from "@/components/ui/Checkbox";
-import { requiredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
+import { partyLaunchEdition } from "@/lib/playTogether/partyEdition";
 
 const VISIBILITY_OPTIONS: { value: Exclude<PartyVisibility, "event">; hint: string }[] = [
-  { value: "public", hint: "Anyone signed in can join. Listed on Events." },
+  { value: "public", hint: "Anyone signed in can join. Listed on Events, and in the PlayBound Discord without names." },
   { value: "friends", hint: "Only your friends can join." },
   { value: "password", hint: "Anyone with the password can join. Not listed publicly." },
   { value: "invite_only", hint: "People you invite can join." },
@@ -52,7 +52,7 @@ export function CreatePartyPanel({
   const [password, setPassword] = useState("");
   const [wantVoice, setWantVoice] = useState(true);
   const [selectedFriends, setSelectedFriends] = useState<Set<string>>(() => new Set(initialFriends));
-  const partyEditionSlug = gameSlug === "stalker-anomaly" ? requiredPartyEditionSlug(gameSlug) : editionSlug || requiredPartyEditionSlug(gameSlug);
+  const partyEditionSlug = partyLaunchEdition(gameSlug, editionSlug);
 
   /*
    * Only offered when the game genuinely supports more than one; a picker with

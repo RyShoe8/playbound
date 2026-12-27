@@ -30,7 +30,7 @@ function usualTime(iso: string) {
 
 /** Pick one of three times, or type another. */
 export function PickTime({ target, title, suggested, hasUsualTimes, others, onPlanned }: {
-  target: { id: string } | { game: string; campaign?: string }; title: string; suggested: string[]; hasUsualTimes: boolean; others: string[];
+  target: { id: string } | { game: string }; title: string; suggested: string[]; hasUsualTimes: boolean; others: string[];
   onPlanned: (startsAt: string) => void;
 }) {
   const [now] = useState(() => new Date());
@@ -105,7 +105,7 @@ export function NextMission({ id, gameSlug, next, member, onAdvance }: { id: str
         <strong>{room ? room.here ? "Back to the party room" : "Join the party room" : "Play now with others"}</strong>
         <span>{room && !room.here && room.people.length ? room.people.join(" and ") + (room.people.length === 1 ? " is" : " are") + " waiting." : "Wait in a party room while people join."}</span></button>
       <button type="button" onClick={keepGoing}><strong>Keep going</strong>
-        <span>{info.mode === "solo" ? `Play ${title} on your own.` : info.mode === "coop" ? `Ready up. Start with whoever is here.` : "Ready up. It starts when your opponent is ready too."}</span></button>
+        <span>{info.fullCrew ? "Everyone must ready up before the mission starts." : info.mode === "solo" ? `Play ${title} on your own.` : info.mode === "coop" ? `Ready up. Start with whoever is here.` : "Ready up. It starts when your opponent is ready too."}</span></button>
       {planned && info.canInvite && <InvitePlayers id={id} part={one} />}
     </>}
     <small role="status">{error}</small>
@@ -113,7 +113,7 @@ export function NextMission({ id, gameSlug, next, member, onAdvance }: { id: str
 }
 
 const WAIT_MS = 15 * 60_000;
-type RoomParty = { id: string; campaign?: { id: string | null; key?: string }; gameSlug: string; createdAt: string; members: { userId: string; username: string }[] };
+type RoomParty = { id: string; campaign?: { id: string | null }; gameSlug: string; createdAt: string; members: { userId: string; username: string }[] };
 
 /** The campaign inside its party room: who it waits for, and the mission itself once people are here. */
 export function CampaignRoom({ party, userId, isLeader }: { party: RoomParty; userId: string; isLeader: boolean }) {
@@ -143,7 +143,7 @@ export function CampaignRoom({ party, userId, isLeader }: { party: RoomParty; us
   async function start() {
     setBusy(true);
     setError("");
-    try { await campaignRequest({ action: "create", game: party.gameSlug, ...(party.campaign?.key ? { campaign: party.campaign.key } : {}) }); }
+    try { await campaignRequest({ action: "create", game: party.gameSlug }); }
     catch (failure) { setError((failure as Error).message); }
     setBusy(false);
   }
@@ -154,7 +154,7 @@ export function CampaignRoom({ party, userId, isLeader }: { party: RoomParty; us
     {alone && !waited && <small>We hold your place for 15 minutes, even with your phone locked.</small>}
     {alone && waited && !planned && <>
       <p>Nobody has joined yet. Pick a time so you can both be here{versus ? "." : `, or play ${title} on your own.`}</p>
-      <PickTime target={id ? { id } : { game: party.gameSlug, ...(party.campaign?.key ? { campaign: party.campaign.key } : {}) }} title={title} suggested={info?.times ?? []} hasUsualTimes={info?.hasUsualTimes ?? false} others={info?.others ?? []} onPlanned={setPlanned} />
+      <PickTime target={id ? { id } : { game: party.gameSlug }} title={title} suggested={info?.times ?? []} hasUsualTimes={info?.hasUsualTimes ?? false} others={info?.others ?? []} onPlanned={setPlanned} />
     </>}
     {planned && <p className="pb-next-planned">{title} is planned for <strong><LocalTime value={planned} mode="event" /></strong>. You can leave this room.</p>}
     {!id && !alone && (isLeader ? <button type="button" className="new-button primary" disabled={busy} onClick={() => void start()}>{busy ? "Starting…" : "Start the campaign"}</button>

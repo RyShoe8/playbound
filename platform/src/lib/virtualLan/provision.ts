@@ -17,7 +17,7 @@ import {
   type NetBirdParty,
 } from "./client";
 import { getMultiplayerAdapter, getVirtualLanConfig, isVirtualLanGame } from "@/lib/multiplayer/adapters";
-import { defaultHostMode } from "@/lib/multiplayer/hostModes";
+import { resolvedHostMode } from "@/lib/multiplayer/hostModes";
 import {
   partyEventProps,
   trackPartyEvent,
@@ -40,6 +40,7 @@ export type PartyLanFields = Partial<NetBirdParty> & {
 type PartyLike = Document & {
   _id: { toString(): string };
   gameSlug: string;
+  editionSlug?: string | null;
   /** Leader's OS, so these server-side events can be attributed. */
   leaderOs?: string | null;
   maxSize?: number;
@@ -74,8 +75,7 @@ export function partyLanNeedsProvision(lan?: PartyLanFields | null): boolean {
  * self-hosted room on any other game had no reachable path to the host.
  */
 function partyNeedsOverlay(party: PartyLike, slug: string): boolean {
-  const mode = String(party.hostMode || defaultHostMode(slug) || "");
-  return mode === "self";
+  return resolvedHostMode(slug, party.hostMode, null, party.editionSlug) === "self";
 }
 
 function ensureLan(party: PartyLike): PartyLanFields {
@@ -231,9 +231,10 @@ export async function releasePartyLan(party: PartyLike): Promise<void> {
 export function lanPayloadFromDoc(
   gameSlug: string,
   hostMode: string | null,
-  lan?: PartyLanFields | null
+  lan?: PartyLanFields | null,
+  editionSlug?: string | null
 ) {
-  const resolvedMode = hostMode || defaultHostMode(gameSlug);
+  const resolvedMode = resolvedHostMode(gameSlug, hostMode, null, editionSlug);
   const needsOverlay = resolvedMode === "self";
   // Host-mode validation already established that this game's client can host.
   // Even an "official" multiplayer adapter still needs an overlay when the
@@ -275,7 +276,9 @@ export function lanPayloadFromDoc(
     // The launcher writes the overlay adapter's name here so the player can
     // take the "use saved adapter" path instead of hunting a dropdown.
     adapterFile: config.adapterFile || null,
-    steps: config.inGameSteps || [],
+    steps: gameSlug === "arma-3" && editionSlug === "cold-war-rearmed-iii"
+      ? ["Load the host's Cold War Rearmed III preset, required items and Missions pack before joining.", ...(config.inGameSteps || [])]
+      : config.inGameSteps || [],
     error: lan?.error || null,
   };
 }

@@ -4,7 +4,8 @@ import CommunityServer from "@/lib/models/CommunityServer";
 import ServerResourceCalibration from "@/lib/models/ServerResourceCalibration";
 import ServerResourceSample from "@/lib/models/ServerResourceSample";
 import { fetchGameHostMetrics, listManagedHostRooms } from "@/lib/gameHost/client";
-import { managedQueryKind, queryManagedOccupancy } from "./playerQuery";
+import { expectedRegistryMod, managedQueryKind, queryManagedOccupancy } from "./playerQuery";
+import { profileRecipeSlug } from "./profileRecipe";
 import { recordResourceSample } from "./samples";
 
 export async function resetResourceCalibration(actorId: string, requestId: string) {
@@ -58,11 +59,13 @@ export async function sampleRunningResourceUsage() {
     const profile = server && byKey.get(server.profileKey);
     const resources = room.resources;
     if (!server || !profile || !resources?.available || resources.cpuCores == null || !resources.rssBytes) continue;
-    const queryKind = managedQueryKind(server.gameSlug, profile);
+    const recipeSlug = profileRecipeSlug(profile);
+    if (room.gameSlug !== recipeSlug) continue;
+    const queryKind = managedQueryKind(recipeSlug, profile);
     if (!queryKind) continue;
     const occupancy = await queryManagedOccupancy({
       queryKind, host: room.host, port: room.port,
-      communityServerId: String(server._id), expectedMod: server.mod || undefined,
+      communityServerId: String(server._id), expectedMod: expectedRegistryMod(server.gameSlug, server.editionSlug) ?? (server.mod || undefined),
     });
     const observedAt = new Date(resources.collectedAt || now);
     if (await recordResourceSample({

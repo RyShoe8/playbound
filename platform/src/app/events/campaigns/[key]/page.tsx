@@ -5,7 +5,7 @@ import { previewCampaign } from "@/lib/events/campaignPreview";
 import { CampaignPreview } from "@/components/events/CampaignPreview";
 
 // Everyone plays on the same side in these.
-const coop = new Set(["mindustry", "factorio", "no-more-room-in-hell"]);
+const coop = new Set(["battle-for-wesnoth", "freedoom", "mindustry", "factorio", "no-more-room-in-hell"]);
 
 export function generateStaticParams() {
   return missions.map(({key}) => ({key}));
@@ -15,7 +15,7 @@ export async function generateMetadata({params}: {params:Promise<{key:string}>})
   const card = missions.find(m => m.key === key);
   if (!card) return { title: "Campaign" };
   return pageMetadata({
-    title: `${card.title} · ${card.game} ${card.library || coop.has(card.slug) ? "co-op campaign" : "campaign"}`,
+    title: `${card.title} · ${card.game} ${coop.has(card.slug) ? "co-op campaign" : "campaign"}`,
     description: card.story,
     path: `/events/campaigns/${key}`,
   });

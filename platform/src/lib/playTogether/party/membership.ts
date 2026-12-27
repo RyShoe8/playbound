@@ -18,7 +18,7 @@ import { cleanupPartyDiscordVoice, type PartyVoiceFollowup } from "@/lib/playTog
 import { releasePartyHost } from "@/lib/gameHost/provision";
 import { releasePartyLan } from "@/lib/virtualLan/provision";
 import { canJoinMachineServer, defaultHostMode, isValidHostMode, type PartyHostMode } from "@/lib/multiplayer/hostModes";
-import { requiredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
+import { partyLaunchEdition } from "@/lib/playTogether/partyEdition";
 import { capacitySource, getPartySlotContext } from "@/lib/entitlements/pool";
 import { subscriptionsHeldBy } from "@/lib/entitlements/subscriber";
 import { baseSeats, canSeatAnother, joinNeedsBoost, partySizeLimit } from "@/lib/entitlements/slots";
@@ -27,6 +27,7 @@ import { allocatePartySlots, releasePartySlots } from "@/lib/dedicatedHosting/en
 import { canJoinParty, canLeaveParty, canRemoveMember, nextLeader, derivePartyStatus } from "@/lib/playTogether/partyRules";
 import { preloadPartyGame } from "./connect";
 import { SKIP_VOICE, acceptedFriendIds, ensureLeaderMembership, findActiveLeaderParty, isMongoDuplicateKey, leaveOtherActiveParties, releaseActiveMembership, releasePartyMemberships, reserveActiveMembership, toRuleParty } from "./people";
+import { notifyLeaderOfArrival } from "@/lib/discord/pings.server";
 import { hashPartyPassword, partyPayloadForDoc } from "./serialize";
 
 /** How long a campaign room keeps the place of someone whose device went quiet. */
@@ -48,7 +49,7 @@ export async function createParty(opts: {
   maxSize?: number;
   eventId?: string | null;
   /** Only the campaign service opens a room for a campaign. */
-  campaign?: { id: string | null; key?: string };
+  campaign?: { id: string | null };
   /** Only the tournament endpoint supplies a checked match and roster. */
   tournamentMatchId?: string;
   password?: string | null;
@@ -69,6 +70,8 @@ export async function createParty(opts: {
    * one of its admins. Zero or absent: free community hosting.
    */
   subscriptionSlots?: number | null;
+  /** Opened from /play in another Discord server: never listed in ours. */
+  unlistedOnDiscord?: boolean;
 }): Promise<
   | ({ party: PartyPayload; status: 201 | 200; existing?: boolean } & PartyVoiceFollowup)
   | { error: string; status: 400 | 404 }
@@ -81,8 +84,7 @@ export async function createParty(opts: {
   }
   const game = gameSlug ? await getGame(gameSlug, { includeTesting: true }) : null;
   if (gameSlug && !game) return { error: "Game not found", status: 404 };
-  const required = requiredPartyEditionSlug(gameSlug);
-  const partyEditionSlug = gameSlug === "stalker-anomaly" || required === "official" ? required : opts.editionSlug || required;
+  const partyEditionSlug = partyLaunchEdition(gameSlug, opts.editionSlug);
 
   if (opts.machineServer && (opts.hostMode !== "public" || !canJoinMachineServer(gameSlug, partyEditionSlug))) {
     return { error: "This game cannot join by address.", status: 400 };
@@ -132,7 +134,7 @@ export async function createParty(opts: {
     if (organizerId !== opts.userId && !opts.tournamentMatchId) {
       return { error: "Only the event organizer can create its party", status: 400 };
     }
-    if (event.campaign) opts = { ...opts, campaign: { id: event.campaign.id || null, ...(event.campaign.key ? { key: event.campaign.key } : {}) } };
+    if (event.campaign) opts = { ...opts, campaign: { id: event.campaign.id || null } };
   } else if (opts.eventId) {
     return { error: "eventId is only valid for event parties", status: 400 };
   }
@@ -226,6 +228,7 @@ export async function createParty(opts: {
       passwordSalt,
       passwordHash,
       voiceEnabled: wantVoice,
+      ...(opts.unlistedOnDiscord ? { unlistedOnDiscord: true } : {}),
       maxSize: Math.min(Math.max(opts.maxSize || PARTY_MAX_SIZE, 2), gameSlug === "stalker-anomaly" ? 5 : PARTY_STRUCTURAL_MAX),
       /*
        * Validated against the game rather than trusted: a mode the game does
@@ -316,7 +319,9 @@ export async function createParty(opts: {
 export async function joinParty(
   partyId: string,
   userId: string,
-  password?: string
+  password?: string,
+  /** The link they followed, for counting. */
+  via?: "discord"
 ): Promise<
   | ({ party: PartyPayload; status: 200 } & PartyVoiceFollowup)
   | { error: string; status: 400 | 403 | 404 }
@@ -542,7 +547,9 @@ export async function joinParty(
     partyId: party.id,
     gameSlug: party.gameSlug || null,
     userId,
+    ...(via ? { via } : {}),
   });
+  await notifyLeaderOfArrival(rp.leaderId, userId, party);
   return {
     party,
     status: 200,

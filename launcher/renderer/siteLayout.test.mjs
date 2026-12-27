@@ -10,6 +10,14 @@ test('weekly editions retain separate ranks and links for the same parent game',
   assert.ok(result.popularEditions.every(item=>item.game.slug==='a'));
 });
 
+test('most popular shows up to 24 games in rank order after unavailable ones drop out', () => {
+  const games = Array.from({length:40}, (_, i) => ({slug:'g'+i}));
+  const popularEditions = [{gameSlug:'missing',edition:null}, ...games.map(game => ({gameSlug:game.slug,edition:null}))];
+  const result = homepageSelections(games, {popularEditions});
+  assert.equal(result.popularEditions.length, 24);
+  assert.equal(result.popularEditions[0].game.slug, 'g0');
+});
+
 test('weekly ranking follows server selections while keeping native catalog entries', () => {
   const games = [{slug:'a', installType:'zip'}, {slug:'b', installType:'exe'}];
   const result = homepageSelections(games, {released:['b'],popular:['b','missing','a']});
@@ -47,4 +55,17 @@ test('fresh publication dates drive both sections with a stale or offline home f
     assert.equal(result.released[0].slug, 'wendyquest');
     assert.deepEqual(result.newest.map(g=>g.slug), ['wendyquest','reticulating-splines','poolsim']);
   }
+});
+
+test("device filtering happens before trimming recent mods and editions", () => {
+  const games = [{slug:"game"}];
+  const items = Array.from({length:20}, (_,i)=>({slug:String(i), platforms:[i<12?"Linux":"Windows"]}));
+  const windows = row => row.platforms.includes("Windows");
+  const selection = homepageSelections(games, {
+    mods:items.map(item=>({...item,baseGameSlug:"game"})),
+    editions:items.map(edition=>({gameSlug:"game",edition})),
+  },{edition:windows,mod:windows});
+  assert.equal(selection.editions.length,8);
+  assert.equal(selection.mods[0].slug,"12");
+  assert.equal(selection.editions[0].edition.slug,"12");
 });

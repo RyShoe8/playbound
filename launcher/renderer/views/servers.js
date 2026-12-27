@@ -1,3 +1,4 @@
+import { partyStore } from "../partyStore.js";
 import { uiIcon } from "../uiIcons.js";
 import { createFreeOfferCard, createGameCard } from "../cards.js";
 import { maybeShowLaunchGuidance } from "../guidanceModal.js";
@@ -90,6 +91,7 @@ export function buildServersBrowserHtml(hintText = "Pick a game to see who&apos;
         </div>
       </div>
       <p class="view-sub" id="servers-note" style="margin-top: 8px"></p>
+      <div id="room-watch"></div>
       <p class="servers-stats" id="servers-stats"></p>
       <div id="servers-table-wrap" role="region" aria-label="Server list" tabindex="0"></div>
     </div>
@@ -294,7 +296,35 @@ export async function loadServersBrowser() {
   await refreshServersPickersAndList();
 }
 
+function updateRoomWatch(slug) {
+  const host = document.getElementById("room-watch");
+  if (!host) return;
+  host.replaceChildren();
+  if (!state.serversState.roomOffers || !window.playbound.roomWatch || !slug || slug==="community") return;
+  const button = document.createElement("button");
+  button.hidden = true;
+  button.className = "btn-secondary btn-sm";
+  host.append(button);
+  async function update(method) {
+    button.disabled = true;
+    const result = await window.playbound.roomWatch(slug,method).catch(()=>null);
+    if (!button.isConnected) return;
+    button.disabled = false;
+    if (typeof result?.watching!=="boolean") {
+      if (method!=="GET") setStatus("Could not update this alert. Try again.");
+      return;
+    }
+    button.textContent = result.watching ? "Stop alerts for this game" : "Alert me about rooms in this game";
+    button.title = "Private. One notification per day across games.";
+    button.setAttribute("aria-pressed",String(result.watching));
+    button.onclick = () => update(result.watching ? "DELETE" : "PUT");
+    button.hidden = false;
+  }
+  void update("GET");
+}
+
 async function fetchAndShowServers(baseSlug, mod) {
+  updateRoomWatch(baseSlug);
   const wrap = document.getElementById("servers-table-wrap");
   if (!wrap) return;
 
@@ -342,7 +372,7 @@ async function fetchAndShowServers(baseSlug, mod) {
       baseSlug === "openra"
         ? "Joining a listed server never needs port forwarding. Hosting from your PC does — PlayBound turns on OpenRA’s UPnP so most home routers open UDP 1234 automatically."
         : "";
-    noteEl.textContent = [noteEl.dataset.baseNote, noteExtra, errNote, natNote].filter(Boolean).join(" ").trim();
+    noteEl.textContent = [noteEl.dataset.baseNote, servers.some(row => row.id?.startsWith("mohaa:")) ? "Directory provided by 333networks." : "", noteExtra, errNote, natNote].filter(Boolean).join(" ").trim();
   }
 
   paintServersTable();
@@ -491,7 +521,7 @@ function paintServersTable() {
       ping === undefined ? "…" : ping == null ? "—" : `${ping} ms`;
     const slug = s.gameSlug || _serversCache.slug;
     const isInstalled = Boolean(state._installedGameSlugs?.has(slug));
-    const actionLabel = isInstalled ? "Join" : "Install";
+    const actionLabel = (partyStore.current?.id || state.serversState.partyId) ? "Open party" : isInstalled ? "Join" : "Install";
     const actionClass = isInstalled ? "btn-primary" : "btn-secondary";
     const gameBadge = s.gameTitle ? `<span style="display: inline-block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; background: rgba(56, 189, 248, 0.15); color: var(--accent-light); padding: 2px 6px; border-radius: 4px; margin-right: 6px;">${escapeHtml(s.gameTitle)}</span>` : "";
     // Bots sit directly under the player count, not in the name column.
@@ -515,7 +545,7 @@ function paintServersTable() {
       <td>${escapeHtml(formatServerLocation(s))}</td>
       <td class="ping-cell" data-ping-id="${escapeHtml(id)}">${pingLabel}</td>
       <td>
-        <button class="${actionClass} btn-sm btn-join" data-slug="${escapeHtml(slug)}" data-host="${escapeHtml(s.host)}" data-port="${Number(s.port) || 0}" data-mod="${escapeHtml(s.mod || "")}" data-installed="${isInstalled ? "1" : "0"}">${escapeHtml(actionLabel)}</button>
+        <button class="${actionClass} btn-sm btn-join" data-slug="${escapeHtml(slug)}" data-host="${escapeHtml(s.host)}" data-port="${Number(s.port) || 0}" data-edition="${escapeHtml(s.editionSlug || "")}" data-mod="${escapeHtml(s.mod || "")}" data-installed="${isInstalled ? "1" : "0"}">${escapeHtml(actionLabel)}</button>
       </td>
     `;
     tbody.appendChild(tr);
@@ -547,6 +577,8 @@ function paintServersTable() {
 
   wrap.querySelectorAll(".btn-join").forEach((btn) => {
     btn.addEventListener("click", async () => {
+      const partyId = partyStore.current?.id || state.serversState.partyId;
+      if (partyId) return api.navigateTo?.("friends", { partyId });
       const slug = btn.dataset.slug;
       const host = btn.dataset.host;
       const port = Number(btn.dataset.port);
@@ -584,7 +616,8 @@ function paintServersTable() {
       setStatus(`Joining ${host}:${port}…`);
       try {
         await maybeOfferPhoneControllerThenPlay({ slug, gameSlug: slug }, async (launchOpts) => {
-          const res = await window.playbound.play(slug, { host, port, mod }, null, launchOpts);
+          if (partyStore.current?.id) return api.navigateTo?.("friends", { partyId:partyStore.current.id });
+          const res = await window.playbound.play(slug, { host, port, mod }, btn.dataset.edition || null, launchOpts);
           startGameSession(slug, slug, res?.editionSlug || null);
           maybeShowLaunchGuidance(res, {
             title: slug,

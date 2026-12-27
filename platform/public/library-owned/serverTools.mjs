@@ -3,13 +3,14 @@ export function address(row) {
   return (host.includes(":")?"["+host+"]":host)+":"+Number(row.port);
 }
 
-// A provider ID or display name can cover several rooms. A join endpoint
-// identifies one room within a game, even when two directories report it.
+// Some masters multiplex matches over a single lobby. Their native IDs
+// distinguish matches sharing an endpoint. Other feeds may reuse IDs.
 export function uniqueServers(rows) {
   const seen=new Map();
   for(const row of rows) {
     const network=row.host && Number(row.port)>0 && row.gameType!=="steam-concurrent";
-    const key=network?(row.gameSlug||"")+"|"+address(row):Symbol();
+    const match=/^(?:wesnoth|hw):/.test(row.id || "");
+    const key=network?JSON.stringify([row.gameSlug, row.editionSlug, address(row), match ? row.id : null]):Symbol();
     const old=seen.get(key);
     if(!old) {seen.set(key,row); continue;}
     const prefer=row.sourceType==="playbound_hosted" || (old.sourceType!=="playbound_hosted" && row.players!=null && old.players==null);

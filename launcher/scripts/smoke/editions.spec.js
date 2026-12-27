@@ -18,11 +18,13 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await expect(page.locator('#view-editions .edition-base-title')).toHaveText('Smoke Fixture Game');
   await expect(page.locator('#view-editions .card-price')).toHaveText('');
   await expect(page.locator('#view-editions .card-sale-corner')).toHaveCount(0);
-  await expect(page.locator('#games-count')).toHaveText('1 edition');
+  await expect(page.locator('#games-count')).toHaveText('1');
   await page.locator('#view-editions .card-title-text').click();
   await expect(page.locator('#view-edition-detail')).toHaveClass(/active/);
-  const editionTimes = page.locator('#view-edition-detail .detail-overview-sidebar > .game-completion:first-child');
+  const editionTimes = page.locator('#view-edition-detail .detail-overview-sidebar > .game-completion');
   await expect(editionTimes).toBeVisible();
+  await expect(page.locator('#view-edition-detail .play-desk .desk-meta')).toBeVisible();
+  if (process.env.PLAYBOUND_DESK_CAPTURE) await page.screenshot({path:path.join(os.tmpdir(),'pb-electron-edition.png')});
   await expect(editionTimes).toContainText('45 min');
   await expect(editionTimes).not.toContainText('23 h');
   await expect(page.locator('#view-edition-detail .edition-prerequisite').first()).toContainText('Smoke Fixture Game is required');
@@ -35,13 +37,16 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await page.locator('#view-games .card-title-text').click();
   // Overview shows the media and summary; other tabs keep the actions beside the title.
   const gamePage = page.locator('#view-game-detail');
-  const gameTimes = gamePage.locator('.detail-overview-sidebar > .game-completion:first-child');
+  const gameTimes = gamePage.locator('.detail-overview-sidebar > .game-completion');
   await expect(gameTimes).toBeVisible();
   await expect(gameTimes).toContainText('23 h');
   await expect(gameTimes).toContainText('333 player reports');
-  await expect(gamePage.locator('.detail-hero #detail-actions')).toBeVisible();
-  await gamePage.locator('.game-tab-more').click();
+  await expect(gamePage.locator('.detail-overview-sidebar > .detail-hero-inner #detail-actions')).toBeVisible();
+  await expect(gamePage.locator('.play-desk .game-heading .desk-meta')).toBeVisible();
+  await expect(gamePage.locator('.play-desk [data-tab="overview"]')).toHaveCSS('border-bottom-color','rgb(98, 214, 255)');
+  if (process.env.PLAYBOUND_DESK_CAPTURE) await page.screenshot({path:path.join(os.tmpdir(),'pb-electron-game.png')});
   for (const [tab,body] of [['guides','Full guide <text>'],['discussion','Full topic text']]) {
+    if(tab==='discussion') await gamePage.locator('.game-tab-more').click();
     await page.locator('#view-game-detail [data-tab="'+tab+'"]:visible').first().click();
     await expect(gamePage.locator('.detail-hero')).toBeHidden();
     await expect(gamePage.locator('.game-heading #detail-actions')).toBeVisible();
@@ -51,7 +56,7 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
     await expect(panel.locator('.community-body')).toHaveText(body);
   }
   await gamePage.locator('[data-tab="overview"]').click();
-  await expect(gamePage.locator('.detail-hero #detail-actions')).toBeVisible();
+  await expect(gamePage.locator('.detail-overview-sidebar > .detail-hero-inner #detail-actions')).toBeVisible();
   await expect(page.locator('[id$="-open-site"],[id^="btn-open-"][id$="web"],[data-home-web],#sidebar-link-playbound')).toHaveCount(0);
  } finally {if(app)await app.close(); fs.rmSync(root,{recursive:true,force:true,maxRetries:5,retryDelay:200});}
 });

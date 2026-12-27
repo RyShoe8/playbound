@@ -24,6 +24,7 @@ export const NOTIFICATION_TYPES = [
   "party_launched",
   "party_leader_changed",
   // Looking to Party Matching
+  "room_suggestion",
   "ltp_match_found",
   "ltp_party_ready",
 ] as const;
@@ -38,6 +39,8 @@ const NotificationSchema = new Schema(
     href: { type: String, maxlength: 500, default: "/friends" },
     dedupeKey: { type: String, default: null },
     readAt: { type: Date, default: null },
+    /** Set by the Discord bot when it forwards this as a direct message. */
+    discordPingedAt: { type: Date, default: undefined },
     meta: {
       type: Schema.Types.Mixed,
       default: {},

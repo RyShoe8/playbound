@@ -5,19 +5,20 @@ function stripInternal(properties?: Record<string, unknown>): {
   payloadProps: Record<string, unknown>;
   sessionId: string;
   anonymousId: string;
-  userId?: string | null;
   timestamp: string;
 } {
   const p = { ...(properties || {}) };
   const sessionId = String(p.sessionId || "");
   const anonymousId = String(p.anonymousId || "");
-  const userId =
-    p.userId === null || p.userId === undefined ? null : String(p.userId);
   const timestamp =
     typeof p.timestamp === "string" ? p.timestamp : new Date().toISOString();
 
-  // Keep useful context on the wire; identity fields also top-level for schema.
-  return { payloadProps: p, sessionId, anonymousId, userId, timestamp };
+  // Ingest resolves the account from authentication. Avoid a second copy of
+  // envelope fields and browser display metadata that no Mongo report reads.
+  for (const key of ["sessionId", "anonymousId", "userId", "timestamp", "screen", "viewport", "timezone", "language"]) {
+    delete p[key];
+  }
+  return { payloadProps: p, sessionId, anonymousId, timestamp };
 }
 
 async function postEvent(
@@ -27,7 +28,7 @@ async function postEvent(
   if (typeof window === "undefined") return;
   if (isTelemetryExcludedPath(window.location.pathname)) return;
 
-  const { payloadProps, sessionId, anonymousId, userId, timestamp } =
+  const { payloadProps, sessionId, anonymousId, timestamp } =
     stripInternal(properties);
 
   if (!sessionId || !anonymousId) return;
@@ -38,7 +39,6 @@ async function postEvent(
     timestamp,
     sessionId,
     anonymousId,
-    userId,
   };
 
   try {
@@ -71,9 +71,8 @@ export function createMongoProvider(): TelemetryProvider {
       return postEvent("page_view", { ...properties, path: name || properties?.path });
     },
 
-    identify(userId, traits) {
-      return postEvent("identify", { ...traits, identifiedUserId: userId });
-    },
+    // Authenticated events already carry the server-resolved user ID.
+    identify() {},
 
     error(name, properties) {
       return postEvent("error", { ...properties, errorName: name });

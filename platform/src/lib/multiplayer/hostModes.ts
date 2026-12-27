@@ -33,6 +33,7 @@ import { hasServerBrowser } from "@/lib/servers/browserGames";
 import { supportsPulseSelection } from "@/lib/servers/pulseCoverage";
 import {
   getMultiplayerAdapter,
+  usesEditionLobby,
   MULTIPLAYER_ADAPTERS,
   type PartyHostMode,
   type SelfHostConfig,
@@ -261,10 +262,13 @@ export function canUsePublicServer(gameSlug: string): boolean {
  * the alternative.
  */
 export function hostModesFor(gameSlug: string, editionSlug?: string | null): PartyHostMode[] {
+  if (usesEditionLobby(gameSlug, editionSlug)) return [];
+  if (gameSlug === "syndicate-wars" && editionSlug && !["official", "base"].includes(editionSlug)) return [];
   if(gameSlug==="star-wars-jedi-knight-ii" && editionSlug && !["base","official","jk2mv"].includes(editionSlug))return [];
   // Original speaks Quake II's 1997 protocol. The parent adapter describes
   // Enhanced's own online rooms, which this client cannot join.
   if (gameSlug === "battlefield-1943") return editionSlug === "reborn" ? ["dedicated"] : [];
+  if (gameSlug === "rollercoaster-tycoon" && editionSlug !== "openrct2") return [];
   if (gameSlug === "quake-ii-enhanced" && editionSlug === "original") return ["dedicated"];
   if (gameSlug === "stalker-anomaly") return editionSlug === "xrrazom-slim" ? ["self"] : [];
   if (gameSlug === "star-wars-dark-forces-remaster") return editionSlug === "co-op-edition" ? ["self"] : [];
@@ -318,6 +322,8 @@ export function resolvedHostMode(
   hosted?: { roomId?: string | null } | null,
   editionSlug?: string | null
 ): PartyHostMode | null {
+  // Older parties can carry over the original client's LAN selection.
+  if (usesEditionLobby(gameSlug, editionSlug)) return hosted?.roomId ? "dedicated" : null;
   if (
     hostMode === "public" ||
     hostMode === "self" ||

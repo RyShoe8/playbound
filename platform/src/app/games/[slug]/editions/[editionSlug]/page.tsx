@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { SendToPC } from "@/components/launch/SendToPC";
 import { multiPassPublic } from "@/lib/multiPass/visibility";
 import {mayPlay} from "@/lib/multiPass/access";
@@ -22,7 +23,7 @@ import { GameSoundtrack } from "@/components/GameSoundtrack";
 import Link from "next/link";
 import { ShareButtons } from "@/components/ShareButtons";
 import { SITE_URL } from "@/lib/site";
-import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import {
   BookOpen,
   ChevronDown,
@@ -30,26 +31,28 @@ import {
   Languages,
   MessagesSquare,
   Newspaper,
-  Play,
   ScrollText,
   Server,
   Wrench,
 } from "@/components/icons";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
-import dbConnect from "@/lib/db";
 import Review from "@/lib/models/Review";
 import GuidePost from "@/lib/models/GuidePost";
 import DiscussionTopic from "@/lib/models/DiscussionTopic";
 import LibraryEntry from "@/lib/models/LibraryEntry";
-import LibraryModEntry from "@/lib/models/LibraryModEntry";
+import { launcherUninstallUrl } from "@/lib/launcher";
 import { PlayCta } from "@/components/GameCard";
 import { ReviewList, type ReviewItem } from "@/components/reviews/ReviewList";
 import { EditorialReviewList, RatingBadges, RatingsSummary } from "@/components/reviews/Ratings";
 import { getRatings } from "@/lib/ratingsData";
 import { ContentForm } from "@/components/ContentForm";
+import { boardTopics, type BoardQuery } from "@/lib/discussion/board";
+import { safeQuery } from "@/lib/catalogPageQuery";
 import { DiscussionBoard } from "@/components/discussion/DiscussionBoard";
 import { GameHeading } from "@/components/catalog/GameHeading";
+import { CatalogModsShelf } from "@/components/catalog/CatalogModsShelf";
+import { GameCircle } from "@/components/catalog/GameCircle";
 import { CatalogNav } from "@/components/catalog/CatalogNav";
 import { visibleCategories } from "@/lib/discussion/categories";
 import { editionScopedUgcFilter } from "@/lib/ugcTarget";
@@ -77,7 +80,7 @@ import { GetGameCta } from "@/components/GameCommerce";
 import { bestPurchase } from "@/lib/access/offers";
 import { gameRequiresPurchase } from "@/lib/access/resolver";
 import { getStoreAffiliateMap } from "@/lib/commerce/affiliates";
-import { editionInstalledFrom, baseInstalledFrom, baseReleaseSlugs, editionNeedsBase } from "@/lib/editionInstalled";
+import { editionInstalledFrom, baseInstalledFrom, baseReleaseSlugs, editionNeedsBase, hasIndependentInstaller } from "@/lib/editionInstalled";
 import {
   EditionInstallButton,
   EditionInstallSteps,
@@ -90,12 +93,10 @@ import {
 import { EditionCard } from "@/components/editions/EditionCard";
 import { getEditionLiveStats, type EntityLiveStats } from "@/lib/liveActivity";
 import { ActivityStatsCard } from "@/components/ActivityStatsCard";
-import { ModCard } from "@/components/ModCard";
-import { LauncherInstallButton } from "@/components/LauncherInstallButton";
-import { launcherPlayModUrl } from "@/lib/launcher";
 import { modsForEdition } from "@/lib/mods";
 import { heroMediaItems } from "@/lib/mediaEmbed";
 import { GameHeroMedia } from "@/components/GameHeroMedia";
+import { GameSaves } from "@/components/catalog/GameSaves";
 import { SystemRequirements } from "@/components/catalog/SystemRequirements";
 import { editionOptions } from "@/lib/publicFacts/readiness";
 
@@ -125,17 +126,6 @@ type Tab = Exclude<NavKey, "servers">;
 /** Servers deep-link with edition gameType filter when the browser supports it. */
 function serversHref(gameSlug: string, editionSlug: string) {
   return `/multiplayer?game=${encodeURIComponent(gameSlug)}&edition=${encodeURIComponent(editionSlug)}`;
-}
-
-/** A failed UGC read must not take the whole edition page down with it. */
-async function safeQuery<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
-  try {
-    await dbConnect();
-    return await fn();
-  } catch (err) {
-    console.error("Edition page query failed:", err);
-    return fallback;
-  }
 }
 
 export async function generateMetadata({ params, searchParams }: {
@@ -189,7 +179,11 @@ export async function generateMetadata({ params, searchParams }: {
   });
 }
 
-export default async function EditionPage({
+export default function EditionPage(props:Parameters<typeof EditionContent>[0]) {
+  return <Suspense fallback={<div role="status" className="game-panel">Loading edition…</div>}><EditionContent {...props}/></Suspense>;
+}
+
+async function EditionContent({
   params,
   searchParams,
 }: {
@@ -265,6 +259,7 @@ export default async function EditionPage({
               userId: session.user.id,
               gameSlug: game.slug,
               installed: true,
+              platform: { $in: ["desktop", null] },
             })
               .select("editionSlug installedEditions")
               .lean<{ editionSlug?: string | null; installedEditions?: string[] }>();
@@ -309,9 +304,12 @@ export default async function EditionPage({
   const storeAffiliates = baseGameBuy ? await getStoreAffiliateMap() : undefined;
 
   const siblings = allEditions.filter((e) => e.id !== edition.id);
+  // A standalone remake can verify a different game as proof of ownership.
+  // Its parent’s trailer and screenshots can show an entirely different game.
+  const ownMediaOnly = hasIndependentInstaller(edition);
   const screenshots = edition.branding.screenshots?.length
     ? edition.branding.screenshots
-    : (game.screenshots ?? []);
+    : ownMediaOnly ? [] : (game.screenshots ?? []);
   /*
    * Same fallback shape as screenshots above: the edition's own media when it
    * has any, the parent game's otherwise. An edition that adds a trailer should
@@ -319,7 +317,7 @@ export default async function EditionPage({
    */
   const videos = edition.branding.videos?.length
     ? edition.branding.videos.filter(Boolean)
-    : (game.videos ?? []).filter(Boolean);
+    : ownMediaOnly ? [] : (game.videos ?? []).filter(Boolean);
   const heroImage = edition.branding.heroImage;
   const heroMedia = heroMediaItems(videos, screenshots);
 
@@ -337,7 +335,7 @@ export default async function EditionPage({
     <>
       {game.multiPassExclusive && (multiPassPublic ? <Link href="/multi-pass" className="inline-flex items-center gap-2 font-bold"><MultiPassMark/> Included with Multi Pass</Link> : <span className="font-bold">PlayBound Exclusive</span>)}
       {game.multiPassExclusive && !await mayPlay(session?.user?.id??null,game.slug) ? null : missingBase ? (<>{showcase && prerequisite}{baseGameBuy && <GetGameCta game={game} offer={baseGameBuy} size="lg" affiliates={storeAffiliates} asBaseGame />}</>) : isInstalled ? (
-        <PlayCta game={game} installed editionSlug={edition.slug} size="lg" />
+        <><PlayCta game={game} installed editionSlug={edition.slug} size="lg" /><a className="game-tool" href={launcherUninstallUrl(game.slug,edition.slug)}>Uninstall</a></>
       ) : (
         <>
           <EditionInstallButton action={action} telemetryProps={telemetryProps} size="lg" />
@@ -393,7 +391,7 @@ export default async function EditionPage({
   const summary = (
     <div className="game-summary">
       <p className="game-kicker">
-        {[edition.developerName, edition.releaseYear ?? game.releaseYear].filter(Boolean).join(" / ")}
+        <Link href={"/games/"+game.slug}>{game.title} edition</Link>
       </p>
       {edition.shortDescription && <p className="game-lead">{edition.shortDescription}</p>}
       {edition.serverName && <p className="text-sm font-semibold">Server: {edition.serverName}</p>}
@@ -408,21 +406,16 @@ export default async function EditionPage({
       </div>
       {/* On Overview the full list sits right under this card. */}
       {tab !== "overview" && <GameEnhancementChips game={game} edition={edition} href={`${pageBase}#playbound-enhancements`} />}
+      {isInstalled && !missingBase && <div className="desk-installed phone-hide"><strong>Installed</strong>
+        <span id="desk-playtime" data-edition={edition.slug} /></div>}
       <div className="game-actions">
         {actions}
-        <ShareButtons
-          url={`${SITE_URL}/games/${game.slug}/editions/${edition.slug}`}
-          title={`${edition.name} · ${game.title}`}
-          text={edition.shortDescription || game.tagline}
-          kind="edition"
-          slug={`${game.slug}/${edition.slug}`}
-        />
       </div>
     </div>
   );
 
   return (
-    <div className="new-game-page game-studio">
+    <div className="new-game-page game-studio play-desk">
       <TelemetryOnce event="edition_view" properties={telemetryProps} />
       <JsonLd
         data={graph(
@@ -463,19 +456,28 @@ export default async function EditionPage({
 
       {/* ── Heading and tabs ───────────────────────────────────── */}
       <GameHeading
+        artwork={screenshots.find(Boolean) || heroImage || game.coverImage}
+        meta={<><span>Edition</span>{edition.developerName && <span>{edition.developerName}</span>}<Link href={"/games/"+game.slug}>{game.title}</Link></>}
         title={edition.name}
         crumbs={[{ label: "Games", href: "/discover" }, { label: game.title, href: `/games/${game.slug}` }]}
       >
         {!showcase && actions}
-        <Link href={`/games/${game.slug}`} className="game-tool">Go to {game.title}</Link>
+        <ShareButtons
+          url={`${SITE_URL}/games/${game.slug}/editions/${edition.slug}`}
+          title={`${edition.name} · ${game.title}`}
+          text={edition.shortDescription || game.tagline}
+          kind="edition"
+          slug={`${game.slug}/${edition.slug}`}
+        />
       </GameHeading>
       {/* ── Sticky tab nav ───────────────────────────────────────── */}
       <CatalogNav surface="Edition" active={tab}
-        items={EDITION_NAV_ORDER.map(t => {
+        items={EDITION_NAV_ORDER.filter(t=> t!=="servers" || editionSupportsPartyPlay(edition)).map(t => {
           const count = t === "discussion" ? discussionCount : t === "reviews" ? reviewCount : null;
           return {
             key: t,
-            href: t === "servers" ? serversHref(game.slug, edition.slug)
+            label: t === "servers" ? "Play Online" : t,
+            href: t === "servers" ? pageBase+"#lobby"
               : t === "overview" ? pageBase : `${pageBase}?tab=${t}`,
             count: count ? <span className="ml-auto text-xs text-muted-foreground">{count}</span> : null,
           };
@@ -484,6 +486,7 @@ export default async function EditionPage({
       <div className="game-content">
         {tab === "overview" && (
           <OverviewTab
+            userId={session?.user?.id}
             game={game}
             edition={edition}
             liveStats={liveStats}
@@ -491,6 +494,7 @@ export default async function EditionPage({
             siblings={siblings}
             media={media}
             summary={summary}
+            includeTesting={includeTesting}
           />
         )}
 
@@ -505,6 +509,7 @@ export default async function EditionPage({
 
         {tab === "mods" && (
           <ModsTab
+            userId={session?.user?.id}
             game={game}
             edition={edition}
             includeTesting={includeTesting}
@@ -590,14 +595,17 @@ export default async function EditionPage({
 /* ────────────────────────── Tabs ────────────────────────── */
 
 function OverviewTab({
+  userId,
   game,
   edition,
   liveStats,
   communityLinks,
   siblings,
   media,
-  summary,
+  summary, includeTesting,
 }: {
+  includeTesting:boolean;
+  userId?: string;
   game: Game;
   edition: Edition;
   liveStats: EntityLiveStats | null;
@@ -620,11 +628,12 @@ function OverviewTab({
       <div className="game-main">
         {media}
         <div className="game-story min-w-0">
+          <GameEnhancementsSection game={game} edition={edition} />
           <GameEditorial game={game} edition={edition} />
           <OverviewDescription
             title={edition.name}
             text={edition.longDescription || edition.description}
-            summaries={[edition.shortDescription, edition.whyWePickedIt, game.thatOneThing]}
+            summaries={[edition.shortDescription, edition.whyWePickedIt]}
           />
 
           {edition.features.length > 0 && (
@@ -658,6 +667,7 @@ function OverviewTab({
 
           {panels && <EditionDecision game={game} edition={edition} siblings={siblings} />}
           <SystemRequirements game={game} edition={edition} showDetails={panels} />
+        <GameSaves game={game} edition={edition} />
           {!panels && edition.languages.length > 0 && (
             <section>
               <SectionHeader title="Supported Languages" />
@@ -674,7 +684,7 @@ function OverviewTab({
 
           {communityLinks.length > 0 && (
             <section>
-              <SectionHeader title="Community & Links" />
+              <SectionHeader title="Project links" />
               <div className="mt-3 flex flex-wrap gap-2.5">
                 {communityLinks.map(({ href, label, icon: Icon }) => (
                   <Link
@@ -750,8 +760,9 @@ function OverviewTab({
       </div>
       <div className="game-side">
         {summary}
+        <GameCircle key={game.slug+":"+edition.slug} slug={game.slug} edition={edition.slug} name={edition.name} online={editionSupportsPartyPlay(edition)} party={editionSupportsPartyPlay(edition)} directory={process.env.PLAYBOUND_ROOMS_READ==="1"&&process.env.PLAYBOUND_ROOMS_WEB==="1"} />
         <CompletionTimes gameSlug={game.slug} editionSlug={edition.slug} />
-        <GameEnhancementsSection game={game} edition={edition} />
+
         <aside className="game-aside min-w-0">
           {liveStats && <ActivityStatsCard
             playingNow={liveStats.playingNow || undefined}
@@ -858,6 +869,7 @@ function OverviewTab({
 
         </aside>
       </div>
+      <div className="game-depth min-w-0"><ModsTab game={game} userId={userId} edition={edition} includeTesting={includeTesting} compact /><div id="game-picks" /></div>
     </div>
   );
 }
@@ -878,13 +890,16 @@ function InstallTab({
       <SectionHeader title="Installation & Setup" />
       <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
         <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
-          Install Method — {INSTALL_METHOD_LABELS[edition.installMethod]}
+          {action.kind === "launcher" ? "Install with PlayBound" : INSTALL_METHOD_LABELS[edition.installMethod]}
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           {prerequisite ?? <EditionInstallButton action={action} telemetryProps={telemetryProps} size="lg" />}
         </div>
 
+        {action.kind==="launcher"&&<p className="mt-4">Choose Install to open this edition in the launcher. Approve any required components, wait for the install to finish, then select Play on this edition.</p>}
+        {action.kind!=="instructions" && edition.installConfig.manual?.steps?.length ? <details className="pb-notes"><summary>Manual installation</summary><EditionInstallSteps steps={edition.installConfig.manual.steps}/></details>:null}
+        {resolveSecondaryActions(edition).filter(item=>item.method==="official_download").map(item=><div key={item.method} className="mt-3"><EditionInstallButton action={item} telemetryProps={telemetryProps} variant="secondary"/></div>)}
         {action.steps?.length ? (
           <div className="mt-6">
             <p className="mb-3 text-xs font-bold tracking-wide text-muted-foreground uppercase">
@@ -906,6 +921,8 @@ function InstallTab({
 }
 
 async function ModsTab({
+  compact,
+  userId,
   game,
   edition,
   includeTesting,
@@ -913,30 +930,13 @@ async function ModsTab({
   game: Game;
   edition: Edition;
   includeTesting: boolean;
+  userId?: string;
+  compact?: boolean;
 }) {
   const mods = await modsForEdition(game.slug, edition.slug, { includeTesting });
 
-  let installedModSlugs = new Set<string>();
-  try {
-    const session = await getServerSession(authOptions);
-    if (session?.user?.id) {
-      await dbConnect();
-      const rows = await LibraryModEntry.find({
-        userId: session.user.id,
-        installed: true,
-        baseGameSlug: game.slug,
-      })
-        .select("modSlug")
-        .lean();
-      installedModSlugs = new Set(rows.map((r) => String(r.modSlug)));
-    }
-  } catch (err) {
-    // Let Next's own control-flow errors through — see unstable_rethrow.
-    unstable_rethrow(err);
-    console.error("Edition mods tab library load failed:", err);
-  }
-
   if (mods.length === 0) {
+    if (compact) return null;
     return (
       <div>
         <EmptyHint icon={Wrench}>No edition-specific mods yet</EmptyHint>
@@ -952,57 +952,7 @@ async function ModsTab({
           Mods tagged specifically for this edition.
         </p>
       </div>
-      <div className="phone-card-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {mods.map((mod) => {
-          const isExternal = mod.downloadKind === "external";
-          const showPlay = installedModSlugs.has(mod.slug) && !isExternal;
-          return (
-            <ModCard
-              key={mod.slug}
-              mod={mod}
-              baseGame={{
-                slug: game.slug,
-                title: game.title,
-                coverImage: game.coverImage,
-              }}
-              meta={[
-                isExternal
-                  ? "Opens in your browser via the launcher"
-                  : `Installs to ${mod.installRelativePath || "(game root)"}`,
-                mod.sizeMB ? `~${mod.sizeMB} MB` : null,
-                showPlay ? "Installed" : null,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-              actions={
-                <>
-                  {showPlay ? (
-                    <a
-                      href={launcherPlayModUrl(mod.slug)}
-                      className="inline-flex items-center gap-1 rounded-full bg-play px-3 py-1.5 text-xs font-bold text-play-foreground hover:brightness-110"
-                    >
-                      <Play className="size-3" /> Play {game.title}
-                    </a>
-                  ) : (
-                    <LauncherInstallButton
-                      slug={mod.slug}
-                      kind="install-mod"
-                      label={isExternal ? "Open with launcher" : "Install mod"}
-                      className="border-transparent bg-play px-3 py-1.5 text-xs text-play-foreground"
-                    />
-                  )}
-                  <Link
-                    href={`/mods/${mod.slug}`}
-                    className="rounded-full border border-border bg-secondary px-3 py-1.5 text-xs font-bold"
-                  >
-                    Details
-                  </Link>
-                </>
-              }
-            />
-          );
-        })}
-      </div>
+      <CatalogModsShelf game={game} mods={mods} userId={userId} />
     </div>
   );
 }
@@ -1042,7 +992,7 @@ function NewsTab({ edition }: { edition: Edition }) {
                   rel="noopener noreferrer"
                   className="mt-2 inline-block text-xs font-semibold text-primary hover:underline"
                 >
-                  Full notes →
+                  Full notes
                 </Link>
               )}
             </div>
@@ -1072,56 +1022,13 @@ async function DiscussionTabSection({
   game: Game;
   edition: Edition;
   isSignedIn: boolean;
-  query: { category?: string; sort?: string; filter?: string; q?: string };
+  query: BoardQuery;
 }) {
   const categories = visibleCategories(game);
-  const filter = query.filter ?? "all";
-  const sort = query.sort ?? "activity";
-  const category = query.category;
-  const q = query.q?.trim() ?? "";
-
-  const mongoQuery: Record<string, unknown> = {
+  const { topics, pinned } = await boardTopics({
     gameSlug: game.slug,
     ...editionScopedUgcFilter(edition.slug),
-    status: { $ne: "removed" },
-  };
-  if (category && category !== "all") mongoQuery.category = category;
-  if (filter === "unanswered") {
-    mongoQuery.replyCount = 0;
-    mongoQuery.isSolved = false;
-  } else if (filter === "solved") {
-    mongoQuery.isSolved = true;
-  } else if (filter === "pinned") {
-    mongoQuery.isPinned = true;
-  }
-  if (q) mongoQuery.$text = { $search: q };
-
-  let sortSpec: Record<string, 1 | -1> = { isPinned: -1, lastReplyAt: -1, createdAt: -1 };
-  if (sort === "newest") sortSpec = { isPinned: -1, createdAt: -1 };
-  else if (sort === "replies") sortSpec = { isPinned: -1, replyCount: -1, lastReplyAt: -1 };
-
-  const all = await safeQuery(
-    () => DiscussionTopic.find(mongoQuery).sort(sortSpec).limit(40).lean(),
-    []
-  );
-  const pinned = all.filter((t) => t.isPinned);
-  const topics = all.filter((t) => !t.isPinned || filter === "pinned");
-
-  const mapTopic = (t: (typeof all)[number]) => ({
-    _id: String(t._id),
-    slug: t.slug,
-    title: t.title,
-    category: t.category,
-    replyCount: t.replyCount,
-    viewCount: t.viewCount,
-    isPinned: Boolean(t.isPinned),
-    isSolved: Boolean(t.isSolved),
-    status: t.status,
-    lastReplyAt: t.lastReplyAt,
-    createdAt: t.createdAt,
-    authorUsername: t.authorUsername,
-    lastReplyUsername: t.lastReplyUsername,
-  });
+  }, query);
 
   return (
     <DiscussionBoard
@@ -1130,8 +1037,8 @@ async function DiscussionTabSection({
       gameTitle={edition.name}
       isSignedIn={isSignedIn}
       categories={categories}
-      topics={topics.map(mapTopic)}
-      pinned={filter === "pinned" ? [] : pinned.map(mapTopic)}
+      topics={topics}
+      pinned={pinned}
       communityLinks={game.communityLinks}
       query={query}
     />

@@ -17,6 +17,18 @@ def read(name, default):
     return json.loads(path.read_text()) if path.exists() else default
 
 
+def read_roster(reader):
+    # leases.py writes {} while disarming and replacing the port map.
+    # Only retry that marker. A missing file or a stale lease is still a fault.
+    roster = reader('roster', None)
+    for _ in range(10):
+        if roster != {}:
+            break
+        time.sleep(.1)
+        roster = reader('roster', None)
+    return roster or {}
+
+
 def queue(now):
     data = read('protection', {})
     history = read('history', [])
@@ -28,7 +40,7 @@ def queue(now):
             yield {'at':row['at'], 'code':row['code']}
     if not data.get('valid') or now-data.get('at',0)>30:
         yield {'at':now-now%1800,'code':'MONITOR_FAILED'}
-    if now-read('roster',{}).get('at',0)>125:
+    if now-read_roster(read).get('at',0)>125:
         yield {'at':now-now%1800,'code':'NETWORK_OFFLINE'}
     if (data.get('node') or {}).get('pressure'):
         yield {'at':now-now%1800,'code':'NODE_PRESSURE'}

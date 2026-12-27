@@ -1,10 +1,12 @@
 import { hasHostedOccupancy } from "@/lib/communityHosting/occupancySources";
+import { directoryEditions } from "./directoryEditions";
 import { activityTotals, editionPopulation } from "./populationSummary";
 import { catalogIntegrationEntries, catalogIntegrations } from "@/lib/integrations/overlay";
 import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
 import { fetchSrb2Servers, fetchSrb2PlayerCount, fetchSrb2KartServers, fetchSrb2KartPlayerCount } from "./providers/srb2";
 import { getServerLobbyAuth } from "@/lib/catalog";
 import dbConnect from "@/lib/db";
+import { loadSnapshot, type SnapshotRow, type Totals } from "./snapshot";
 import { instanceMemo } from "@/lib/instanceMemo";
 import ServerListSnapshot from "@/lib/models/ServerListSnapshot";
 import { listJoinableCommunityServers } from "@/lib/communityHosting/discovery";
@@ -141,6 +143,30 @@ const providers: Record<string, ServerProvider> = {
     },
   },
   // Steam concurrent players only. A valid zero is different from an unreleased app.
+  "crusader-no-remorse": {
+    slug: "crusader-no-remorse",
+    fetchServers: () => fetchSteamConcurrentPlayers(3066890, { label: "Crusader: No Remorse" }),
+  },
+  "far-cry": {
+    slug: "far-cry",
+    fetchServers: () => fetchSteamConcurrentPlayers(13520, { label: "Far Cry" }),
+  },
+  "freespace-2": {
+    slug: "freespace-2",
+    fetchServers: () => fetchSteamConcurrentPlayers(273620, { label: "FreeSpace 2" }),
+  },
+  "hotline-miami": {
+    slug: "hotline-miami",
+    fetchServers: () => fetchSteamConcurrentPlayers(219150, { label: "Hotline Miami" }),
+  },
+  "iron-commando": {
+    slug: "iron-commando",
+    fetchServers: () => fetchSteamConcurrentPlayers(418640, { label: "Iron Commando" }),
+  },
+  "return-to-castle-wolfenstein": {
+    slug: "return-to-castle-wolfenstein",
+    fetchServers: () => fetchSteamConcurrentPlayers(9010, { label: "Return to Castle Wolfenstein" }),
+  },
   "arcane-merchant": {
     slug: "arcane-merchant",
     fetchServers: () => fetchSteamConcurrentPlayers(4086760, { label: "Arcane Merchant" }),
@@ -624,20 +650,9 @@ export function serverProviderSlugs(): string[] {
 function mergeHosted(hosted: readonly GameServer[], servers: readonly GameServer[]): GameServer[] {
   const ownedAddresses = new Set(hosted.map((s) => `${s.host}:${s.port}`));
   // A registered PlayBound room may also appear on the game's public master.
-  return [...hosted, ...servers.filter((s) => !ownedAddresses.has(`${s.host}:${s.port}`))];
+  return [...hosted, ...servers.filter((s) => /^(?:wesnoth|hw):/.test(s.id) || !ownedAddresses.has(`${s.host}:${s.port}`))];
 }
 
-type Totals = { players: number; servers: number };
-type SnapshotRow = {
-  slug: string;
-  servers: GameServer[];
-  playerCount: Totals | null;
-  totals?: Totals | null;
-  editionPlayers?: Record<string,number>;
-  error: string | null;
-  fetchedAt: Date;
-  okAt: Date | null;
-};
 type SummaryRow = Omit<SnapshotRow, "servers">;
 
 /*
@@ -652,16 +667,6 @@ async function loadSummaries(): Promise<Map<string, SummaryRow>> {
     return new Map(rows.map((r) => [r.slug, r]));
   });
 }
-
-/** One provider's full snapshot, held per instance for 30 seconds. */
-async function loadSnapshot(slug: string): Promise<SnapshotRow | null> {
-  return instanceMemo(`server-list-snapshot:${slug}`, 30_000, async () => {
-    await dbConnect();
-    return ServerListSnapshot.findOne({ slug }).lean<SnapshotRow>();
-  });
-}
-
-
 
 /**
  * Fetch one provider live and store the result. Only the cron calls this: a
@@ -725,7 +730,7 @@ export async function listServersForGame(
   const updatedAt = new Date(snap.okAt || snap.fetchedAt).toISOString();
   return {
     supported: true,
-    servers: mergeHosted(hosted, snap.servers || []),
+    servers: mergeHosted(hosted, directoryEditions(slug, snap.servers || [])),
     updatedAt,
     ...(snap.error ? { error: snap.error } : {}),
   };
@@ -765,7 +770,7 @@ export async function listServersForGameLive(
   try {
     const servers = await fetchSourceOnce(slug, provider);
     failedSources.delete(slug);
-    return { supported: true, servers: mergeHosted(hosted, servers), updatedAt: new Date().toISOString() };
+    return { supported: true, servers: mergeHosted(hosted, directoryEditions(slug, servers)), updatedAt: new Date().toISOString() };
   } catch (err) {
     const message = reportSourceFailure(slug, err);
     failedSources.set(slug, { until: Date.now() + FAILED_SOURCE_RETRY_MS, message });

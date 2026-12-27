@@ -54,7 +54,7 @@ async function renderOverlay(context, serverSettings, extraPlaybound = {}) {
   };
   const {navIconSvg}=await import("./navIcons.js");
   const {uiIcon}=await import("./uiIcons.js");
-  runInNewContext(source.replace('import { navIconSvg } from "./navIcons.js";', '').replace('import { uiIcon } from "./uiIcons.js";', ''), { navIconSvg, uiIcon, document, window: { playbound }, console, setInterval: () => 0, setTimeout });
+  runInNewContext(source.replace('import { mountControlCenter } from "./experience.js";', '').replace('import { navIconSvg } from "./navIcons.js";', '').replace('import { uiIcon } from "./uiIcons.js";', ''), { navIconSvg, uiIcon, document, window: { playbound }, console, setInterval: () => 0, setTimeout });
   for (let i = 0; i < 5; i++) await new Promise((resolve) => setImmediate(resolve));
   return { root, tabs, subject, clickTab: (tab) => buttons.get(tab)?.() };
 }
@@ -69,7 +69,8 @@ test("The Game tab opens directly for a solo game and keeps its tuning panel vis
       bindings: [{ input: "LEFT_UP", action: "Move forward" }],
     },
   });
-  assert.doesNotMatch(overlay.tabs.innerHTML, /data-tab="controls"/);
+  assert.doesNotMatch(overlay.tabs.innerHTML, /data-tab="controls"|aria-haspopup="dialog"/);
+  assert.match(overlay.tabs.innerHTML, /data-tab="center".*Control Center/);
   assert.deepEqual([...overlay.tabs.innerHTML.matchAll(/data-nav-icon="(\w+)"/g)].map(m=>m[1]),["friends","games","library","settings"]);
   assert.match(overlay.tabs.innerHTML, /tab active[^>]*data-tab="game"/);
   assert.match(overlay.root.innerHTML, /Look sensitivity/);

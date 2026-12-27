@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { fetchRimworldBrowser, listManagedHostRooms, requestManagedHostRoom, s3ArchiveStatusOnHost } from "./client";
+import { stopManagedHostRoom, fetchRimworldBrowser, listManagedHostRooms, requestManagedHostRoom, s3ArchiveStatusOnHost } from "./client";
 
 it("surfaces failed archive jobs from older agents so the UI stops polling and permits retry", async () => {
   vi.stubEnv("GAME_HOST_URL", "http://agent.test");
@@ -49,4 +49,17 @@ it("keeps a managed start pending when the agent connection drops mid-response",
   expect(await requestManagedHostRoom(opts)).toEqual({ status: "failed", error: "fetch failed" });
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new DOMException("The operation was aborted due to timeout", "TimeoutError")));
   expect(await requestManagedHostRoom(opts)).toMatchObject({ status: "failed" });
+});
+
+it("allows the private worker to save before the web stop request expires", async () => {
+  vi.stubEnv("GAME_HOST_URL", "http://agent.test");
+  vi.stubEnv("GAME_HOST_SECRET", "test-only");
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ ok: true })));
+  const timeout = vi.spyOn(AbortSignal, "timeout");
+  try {
+    expect(await stopManagedHostRoom("room")).toEqual({ ok: true });
+    expect(timeout).toHaveBeenCalledWith(60_000);
+  } finally {
+    timeout.mockRestore();
+  }
 });

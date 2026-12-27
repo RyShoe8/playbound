@@ -1,5 +1,7 @@
 import { api, refreshMultiPass, setStatus, state, views } from "./shared.js";
 import { uiIcon } from "./uiIcons.js";
+import { quietTrailers } from "./hlsVideo.js";
+import { wireBrowserGames } from "./browserGame.js";
 
 // Must match services/webPages.js, which refuses any other partition.
 const PARTITION = "persist:playbound-web";
@@ -86,18 +88,27 @@ export function openWebPage(url) {
   button("browser").onclick = () => void window.playbound.openExternal(page.getURL() || url, { skipUtm: true, browser: true });
   button("close").onclick = () => dialog.close();
   // The page is thrown away on close, which also ends any sound it was playing.
-  dialog.addEventListener("close", () => { dialog.remove(); panel = null; void refreshMultiPass(); });
+  dialog.addEventListener("close", () => {
+    dialog.remove();
+    panel = null;
+    quietTrailers(false, dialog);
+    void refreshMultiPass();
+  });
   panel = { dialog, page };
   dialog.showModal();
+  quietTrailers(true, dialog);
 }
 
 export function wireWebPages() {
+  wireBrowserGames();
   window.playbound.onWebPage?.((message) => {
     if (message.type === "open") {
       if (!isPass(message.url)) return openWebPage(message.url);
       panel?.dialog.close();
       return void api.navigateTo("multiPass");
     }
+    // The page needs an account first. It opens again after signing in.
+    if (message.type === "close") return void panel?.dialog.close();
     if (message.type === "servers") {
       panel?.dialog.close();
       setStatus("Checking your plan. A new payment can take a minute to show.");

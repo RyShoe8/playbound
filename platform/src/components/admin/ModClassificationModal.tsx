@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { X } from "@/components/icons";
-import type { ModClassificationFlat, ModClassificationNode } from "@/lib/modClassifications";
+import type { ModClassificationFlat } from "@/lib/modClassifications";
 
 interface Props {
   open: boolean;

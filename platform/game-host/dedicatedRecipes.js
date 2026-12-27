@@ -28,7 +28,8 @@ import { palBinary, preparePalworld, savePalworld, waitForPalworld } from "./pal
  */
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { prepareZomboidStaging, firstZomboidConsoleInput } from "./projectZomboidStaging.js";
+import { requirePrivateWorkshop, prepareZomboidStaging, firstZomboidConsoleInput, zomboidStartupProbe } from "./projectZomboidStaging.js";
+import { prepareEnshrouded, waitForEnshrouded } from "./enshroudedStaging.js";
 import { setTimeout as sleep } from "node:timers/promises";
 import { prepareBedrock, bedrockConsoleCount } from "./bedrockRuntime.js";
 import {minecraftRules} from "./minecraftRules.js";
@@ -240,7 +241,10 @@ export function createDedicatedRecipes(deps) {
           // startRoom checks for a binary before prepareSpawn builds the room, then
           // resolves again; the shared engine stands in until the wrapper exists.
           ? firstExisting([path.join(serverDir("sof-servers", ctx), "runtime", "run-server.sh"), path.join(GAMES_ROOT, "soldier-of-fortune-platinum-edition", "win107f", "SoF.exe")])
-          : firstExisting([path.join(serverDir("openmerc-servers", ctx), "runtime", "openMerc-ded")]),
+          : ctx.editionSlug === "openmerc" ? firstExisting([
+              path.join(serverDir("openmerc-servers", ctx), "runtime", "openMerc-ded"),
+              path.join(GAMES_ROOT, "soldier-of-fortune-platinum-edition", "openMerc-ded"),
+            ]) : null,
       cwd: (_port, ctx) => path.join(serverDir(isSofBase(ctx) ? "sof-servers" : "openmerc-servers", ctx), "runtime"),
       spawnEnv: (port, ctx) => isSofBase(ctx)
         ? { HOME: serverDir("sof-servers", ctx), WINEPREFIX: path.join(serverDir("sof-servers", ctx), "wineprefix"), WINEDEBUG: "-all" }
@@ -262,6 +266,9 @@ export function createDedicatedRecipes(deps) {
           if (!fs.existsSync(to) && fs.existsSync(from)) fs.cpSync(from, to, { recursive: true, force: false });
         }
         // The engine writes to <exe dir>/openmerc/user. Keep that per server.
+        if (!fs.lstatSync(path.join(runtime, "openMerc-ded")).isFile()) {
+          throw new Error("openMERC requires a private executable in the room directory");
+        }
         fs.mkdirSync(path.join(runtime, "openmerc", "user"), { recursive: true, mode: 0o700 });
         const data = path.join(runtime, "base");
         if (!fs.existsSync(data)) fs.symlinkSync(path.join(source, "base"), data, "dir");
@@ -316,6 +323,14 @@ export function createDedicatedRecipes(deps) {
       ],
     },
     "aneurism-iv": {
+      startupTestBlocker: (_partyId, rooms) => {
+        for (const room of rooms) {
+          if (room.gameSlug === "aneurism-iv" && !room.customerOwned) {
+            return "The community ANEURISM account is in use";
+          }
+        }
+        return null;
+      },
       // These are namespace slots, never client-connect ports.
       portStart: 27700, portEnd: 27715, protocol: "udp",
       binaries: gameBin("aneurism-iv", ["aniv_server.x86_64"]),
@@ -854,11 +869,37 @@ export function createDedicatedRecipes(deps) {
         },
       },
     } : {}),
+    ...(process.env.PLAYBOUND_ENSHROUDED_STAGING === "1" ? {
+      enshrouded: {
+        portStart: 33637, portEnd: 33652, protocol: "udp",
+        binaries: ["/usr/bin/xvfb-run"],
+        resolveBinary: candidates => [
+          "/usr/lib/wine/wine64", fileURLToPath(new URL("./enshrouded-console.exe", import.meta.url)),
+          path.join(GAMES_ROOT, "enshrouded", "enshrouded_server.exe"),
+        ].every(file => fs.statSync(file, { throwIfNoEntry: false })?.isFile()) ? firstExisting(candidates) : null,
+        cwd: (_port, ctx) => serverDir("enshrouded-servers", ctx),
+        stdin: keepStdinOpen, shutdownCommand: "stop\n", shutdownGraceMs: 30000,
+        startupReadyTimeoutMs: 160000, waitReady: waitForEnshrouded,
+        readinessRequirement: "answer an Enshrouded Steam query",
+        prepareSpawn: (port, ctx) => {
+          requirePrivateOrOutboundStaging("Enshrouded");
+          if (!ctx.managed || !ctx.customerOwned) throw Error("Enshrouded requires a private managed room");
+          prepareEnshrouded(path.join(GAMES_ROOT, "enshrouded"), serverDir("enshrouded-servers", ctx),
+            port, serverName(ctx, "PlayBound"), managedPlayerLimit(ctx));
+        },
+        spawnEnv: (_port, ctx) => {
+          const home = serverDir("enshrouded-servers", ctx);
+          return { HOME: home, WINEPREFIX: path.join(home, ".wine"), WINEDEBUG: "-all", WINEDLLOVERRIDES: "mscoree,mshtml=" };
+        },
+        args: () => ["-a", "/usr/lib/wine/wine64", fileURLToPath(new URL("./enshrouded-console.exe", import.meta.url))],
+      },
+    } : {}),
     ...(process.env.PLAYBOUND_ZOMBOID_STAGING === "1" ? {
       "project-zomboid": {
         portStart: 32801, portEnd: 32820, portStride: 2, portSpan: 2, protocol: "udp",
         binaries: gameBin("project-zomboid", ["jre64/bin/java"]),
         cwd: () => path.join(GAMES_ROOT, "project-zomboid"),
+        startupProbe: zomboidStartupProbe,
         startupReadyTimeoutMs: 180_000,
         shutdownCommand: "quit\n", shutdownGraceMs: 30_000,
         stdin: (_port, ctx) => firstZomboidConsoleInput(serverDir("zomboid-servers", ctx)),
@@ -870,8 +911,12 @@ export function createDedicatedRecipes(deps) {
           const steam = process.env.PLAYBOUND_ZOMBOID_STEAM_STAGING === "1";
           if (steam) requirePrivateOrOutboundStaging("Project Zomboid");
           else requirePrivateStaging("Project Zomboid");
+          if (ctx.settings?.skillRecoveryJournal) {
+            if (!ctx.customerOwned || !ctx.managed) throw Error("Workshop needs an isolated managed room");
+            requirePrivateWorkshop(path.join(GAMES_ROOT, "project-zomboid"));
+          }
           return prepareZomboidStaging(serverDir("zomboid-servers", ctx), path.join(GAMES_ROOT, "project-zomboid"),
-            port, managedPlayerLimit(ctx), serverName(ctx, "PlayBound"), steam);
+            port, managedPlayerLimit(ctx), serverName(ctx, "PlayBound"), steam, ctx.settings?.skillRecoveryJournal);
         },
       },
     } : {}),
@@ -1015,6 +1060,18 @@ export function createDedicatedRecipes(deps) {
       binaries: gameBin("dont-starve-together", ["bin64/dontstarve_dedicated_server_nullrenderer_x64"]),
       cwd: () => path.join(GAMES_ROOT, "dont-starve-together", "bin64"),
       startupReadyTimeoutMs: 180_000,
+      startupTestBlocker: (partyId) => {
+        const dir = serverDir("dont-starve-together-servers", {partyId});
+        const token = path.join(dir, "PlayBound", "Cluster_1", "cluster_token.txt");
+        try {
+          const file = fs.lstatSync(token, {throwIfNoEntry: false});
+          if (file?.isFile() && file.size > 0 && file.size <= 65536 &&
+              fs.readFileSync(token, "utf8").trim()) return null;
+        } catch {
+          // An unreadable test credential is a prerequisite failure, not a failed launch.
+        }
+        return "Add a private Klei cluster token to the test room and retry";
+      },
       spawnEnv: (port,ctx)=>ctx?.identityProfile==="dont-starve-together-unix-v1"?{}:isolatedHomeEnv("dont-starve-together-servers")(port,ctx),
       prepareSpawn: async (port, ctx) => {
         const root = path.join(serverDir("dont-starve-together-servers", ctx), "PlayBound", "Cluster_1");

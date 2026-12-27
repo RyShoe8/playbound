@@ -375,6 +375,17 @@ class RuntimeBoundaries(unittest.TestCase):
                     self.assertGreater(client,command.index('/server'))
                 if helper=='source':self.assertIn('/fixture/data/private-cfg',command)
 
+    def test_no_game_binds_the_folder_with_every_game_volume(self):
+        value={'name':'Fixture','maxPlayers':8,'map':'PEI','perspective':'Both','pve':False,'cheats':False}
+        for game in ('teeworlds','unturned'):
+            with self.subTest(game=game):
+                module.select_game(game)
+                port={'teeworlds':8303,'unturned':27075}[game]
+                command=module.command(Path('/fixture/data'),7,port,2048,None,None if game=='teeworlds' else value,asset_directory=9)
+                targets=[command[index+2] for index,part in enumerate(command) if part in ('--bind','--ro-bind')]
+                self.assertIn('/usr/games',targets)
+                self.assertFalse({'/usr','/usr/local','/usr/local/libexec'} & set(targets))
+
     def test_unturned_gets_writable_copies_of_its_map_files(self):
         module.select_game('unturned')
         value={'name':'Fixture','maxPlayers':8,'map':'PEI','perspective':'Both','pve':False,'cheats':False}

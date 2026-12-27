@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -22,6 +22,7 @@ declare global {
   }
 }
 
+const COOKIE_SCRIPT_SRC = "https://cdn.cookie-script.com/s/cd597c788ebcfd74bbccb96157b11d6b.js";
 const trackAhrefsPage = createAhrefsPageViewTracker();
 
 function AhrefsPageViewTracker({ enabled }: { enabled: boolean }) {
@@ -187,6 +188,10 @@ export function TelemetryProvider({
   /** Load GA4 + Ahrefs (production only). */
   gaEnabled: boolean;
 }) {
+  // A slow consent CDN must not block hydration, the account session or filters.
+  // Keep the CMP ahead of analytics. If it fails, never load external tags.
+  const [cmp, setCmp] = useState<"pending" | "loaded" | "failed">("pending");
+  const external = gaEnabled && cmp === "loaded";
   useEffect(() => {
     ensureProviders();
   }, []);
@@ -200,16 +205,20 @@ export function TelemetryProvider({
         reason. All three render nothing, so the fallback is null and the
         static shell is unaffected.
       */}
-      <Suspense fallback={null}>
-        <TelemetryScripts enabled={gaEnabled} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <PageViewTracker />
-        <AhrefsPageViewTracker enabled={gaEnabled} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <IdentifyFromSession />
-      </Suspense>
+      {gaEnabled && <Script src={COOKIE_SCRIPT_SRC} strategy="afterInteractive" charSet="UTF-8"
+        onReady={() => setCmp("loaded")} onError={() => setCmp("failed")} />}
+      {(!gaEnabled || cmp !== "pending") && <>
+        <Suspense fallback={null}>
+          <TelemetryScripts enabled={external} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <PageViewTracker />
+          <AhrefsPageViewTracker enabled={external} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <IdentifyFromSession />
+        </Suspense>
+      </>}
       {children}
     </>
   );

@@ -28,6 +28,7 @@ export function VerificationBadge({
   > = {
     official: { tone: "play", icon: ShieldCheck },
     playbound_verified: { tone: "brand", icon: BadgeCheck },
+    install_verified: { tone: "outline", icon: BadgeCheck },
     community_verified: { tone: "outline", icon: Users },
     deprecated: { tone: "warn", icon: CircleAlert },
   };

@@ -200,8 +200,8 @@ test("cloud download forwards generic root guard to restore after extraction", a
 
 test("Steam storage namespaces fit the server and separate accounts, apps and editions", () => {
   const route = fs.readFileSync(path.resolve(__dirname,
-    "../../platform/src/app/api/launcher/saves/[slug]/[edition]/route.ts"), "utf8");
-  const regex = route.match(/const SLUG_RE = (\/[^\n]+\/[a-z]*);/);
+    "../../platform/src/lib/saves/allowance.ts"), "utf8");
+  const regex = route.match(/const validScope = .*?=> (\/[^\n]+\/[a-z]*)\.test/);
   assert.ok(regex, "server validation contract must remain reviewable");
   const serverPattern = new RegExp(regex[1].slice(1, regex[1].lastIndexOf("/")), regex[1].slice(regex[1].lastIndexOf("/") + 1));
   const scopes = new Set();

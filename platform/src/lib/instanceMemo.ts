@@ -14,7 +14,8 @@
  * promise is stored, so concurrent callers share one read, and a rejected read
  * is forgotten so the next caller retries.
  */
-const entries = new Map<string, { at: number; pending: boolean; value: Promise<unknown> }>();
+const entries = new Map<string, { at: number; expires: number; pending: boolean; value: Promise<unknown> }>();
+let nextSweep = 0;
 
 /*
  * Monotonic milliseconds. Not Date.now(): with Cache Components a prerender may
@@ -28,12 +29,20 @@ function nowMs(): number {
 
 export function instanceMemo<T>(key: string, ttlMs: number, read: () => Promise<T>): Promise<T> {
   const now = nowMs();
+  // A busy process can otherwise retain every provider's full server list
+  // indefinitely, even after the last request for that game. No idle timers.
+  if (now >= nextSweep) {
+    nextSweep = now + 30_000;
+    for (const [name, entry] of entries) {
+      if (!entry.pending && entry.expires <= now) entries.delete(name);
+    }
+  }
   const hit = entries.get(key);
   // A slow read must not expire while still running: otherwise each TTL
   // starts another full catalog read during the very outage causing the delay.
-  if (hit && (hit.pending || now - hit.at < ttlMs)) return hit.value as Promise<T>;
+  if (hit && (hit.pending || (now < hit.expires && now - hit.at < ttlMs))) return hit.value as Promise<T>;
   const value = Promise.resolve().then(read);
-  const entry = { at: now, pending: true, value };
+  const entry = { at: now, expires: now + ttlMs, pending: true, value };
   entries.set(key, entry);
   void value.then(() => {
     entry.pending = false;

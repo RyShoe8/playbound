@@ -50,7 +50,13 @@ function onPreviewStart({ target }) {
   if (target.matches?.(previews)) suspendPreview(target);
 }
 
-export function quietTrailers(quiet) {
+// A full-window web game and background play can overlap. Closing either
+// one should only resume trailers after the other has finished too.
+const quietReasons = new Set();
+export function quietTrailers(quiet, reason = "background") {
+  if (quiet) quietReasons.add(reason);
+  else quietReasons.delete(reason);
+  if (!quiet && quietReasons.size) return;
   // A page finishing its render in the background can start a new trailer.
   for (const event of ["play", "load"]) {
     if (quiet) document.addEventListener(event, onPreviewStart, true);

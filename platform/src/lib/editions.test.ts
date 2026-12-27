@@ -7,10 +7,24 @@ import {
   listStoredPublicEditionChips,
   mergeStoredAndSeedEditions,
   parseSeedEditionId,
+  toEdition,
 } from "./editions";
+import { editionToDraft } from "./editionDraft";
 import type { Game } from "@/lib/data/types";
 import { games as seedGames } from "@/lib/data/games";
 import type { Edition } from "@/lib/editionTypes";
+
+describe("edition verification in the admin editor", () => {
+  const row = { gameSlug: "test-game", slug: "co-op", verificationLevel: "community_verified" };
+  it("preserves an unchecked verification box when reopening an edition", () => {
+    expect(editionToDraft(toEdition({ ...row, verified: false })).verified).toBe(false);
+  });
+
+  it("retains the legacy fallback and keeps deprecated editions unverified", () => {
+    expect(toEdition(row).verified).toBe(true);
+    expect(toEdition({ ...row, verified: true, verificationLevel: "deprecated" }).verified).toBe(false);
+  });
+});
 
 describe("admin edition badges", () => {
   const bucket = (gameSlug: string, ...slugs: string[]) => ({

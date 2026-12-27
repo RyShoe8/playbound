@@ -250,7 +250,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
     gameSlug: game.slug, title: game.title, installed: false, saved: true, ownedElsewhere: true, imported: true,
   }));
 
-  const allMods = await listMods({ includeAliases: true });
+  const allMods = await listMods({ includeAliases: true, includeEditionRecords: true });
   const modBySlug = new Map(allMods.map((m) => [m.slug, m]));
   const modsByBase: Record<string, { slug: string; title: string }[]> = {};
   for (const entry of modEntries) {

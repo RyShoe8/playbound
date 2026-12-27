@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { archiveDriver, drivers, locateFilter, validateSelection } = require("./arcadeContent");
+const { archiveDriver, drivers, locateFilter, cartridgeInstallFilter, validateSelection } = require("./arcadeContent");
 const saves = require("./saveLocations");
 const { coreForExtension } = require("./ManagedRetroArch");
 
@@ -26,6 +26,17 @@ test("Global Match never borrows the arcade save", () => {
   assert.equal(locateFilter(slug), null);
   assert.equal(saves.supportsCloudSaves(slug, {platform:"win32", executable:"kof97.zip", fixes:null}), false);
 });
+test("local install opens a Windows cartridge picker without replacing a store or an edition", () => {
+  const entry = {slug:"hindstrike-homebrew-retroarch", kind:"external"};
+  assert.deepEqual(cartridgeInstallFilter(entry, "win32").extensions, ["sfc", "smc"]);
+  for (const platform of ["linux", "darwin"]) assert.equal(cartridgeInstallFilter(entry, platform), null);
+  for (const change of [{url:"https://example.org"}, {steamAppId:"42"}, {enabled:false},
+    {browserPlayable:true}, {slug:"soccer-brawl"}, {kind:"direct-zip"}, {slug:"other"}]) {
+    assert.equal(cartridgeInstallFilter({...entry,...change}, "win32"), null);
+  }
+  assert.throws(() => validateSelection(entry.slug, "Hind Strike.exe"));
+});
+
 test("Hind Strike uses SNES content only", () => {
   const slug = "hindstrike-homebrew-retroarch";
   for (const ext of locateFilter(slug).extensions) {

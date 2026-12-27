@@ -1,3 +1,4 @@
+import { launcherBrowserFields } from "@/lib/servers/browserGames";
 import {privateRecipe} from "@/lib/multiPass/recipe";
 import {isAlternateEdition} from "@/lib/editionTypes";
 import { NextResponse } from "next/server";
@@ -11,8 +12,8 @@ import {
   toLauncherCatalogEntry,
   sizeLabelFromMB,
   absoluteMediaUrl,
-  hasServerBrowser,
 } from "@/lib/launcherInstall";
+import { editionDetection } from "@/lib/editionInstalled";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 import { gameAccessTiers, tierFor } from "@/lib/access/tiers";
 import { accessFieldsForLauncher } from "@/lib/launcherCommerce";
@@ -57,10 +58,11 @@ export async function GET(req: Request) {
           // Synthesized editions have no page of their own; the launcher
           // links their names to the game page instead.
           virtual: Boolean(e.virtual),
-          platforms: Array.isArray(e.platforms) ? e.platforms : [],
+          platforms: e.platforms?.length ? e.platforms : g.platforms ?? [],
           features: Array.isArray(e.features) ? e.features : [],
           tags: Array.isArray(e.tags) ? e.tags : [],
           hasControllerSupport: supportsController(e) || (e.hasControllerSupport !== false && supportsController(g)),
+          ...editionDetection(e),
         }));
 
         // PC-installable games: full launcher recipe
@@ -95,11 +97,10 @@ export async function GET(req: Request) {
                  * nothing.
                  */
                 hostLaunch: getMultiplayerAdapter(g.slug)?.host ?? null,
-                ...(g.slug === "unturned" ? { multiplayer: true, hasServerBrowser: true } : {}),
                 couchParty: canUseCouch(g.slug),
+                hasControllerSupport: supportsController(g),
                 isMultiplayer: party.multiplayer,
                 partyLaunchable: party.launchable,
-                ...(g.slug === "rimworld" && party.launchable ? { multiplayer: true, hasServerBrowser: true } : {}),
                 status: g.status || "published",
                 testing: g.status === "testing" || g.status === "ready",
                 maxPlayers: g.slug === "stalker-anomaly" ? 5 : typeof g.maxPlayers === "number" ? g.maxPlayers : null,
@@ -132,8 +133,8 @@ export async function GET(req: Request) {
           tags: Array.isArray(g.tags) ? g.tags : [],
           launchMethods: Array.isArray(g.launchMethods) ? g.launchMethods : [],
           features: Array.isArray(g.features) ? g.features : [],
-          multiplayer: g.slug === "unturned" || hasServerBrowser(g),
-          hasServerBrowser: g.slug === "unturned" || hasServerBrowser(g),
+          hasControllerSupport: supportsController(g),
+          ...launcherBrowserFields(g.slug),
           isMultiplayer: party.multiplayer,
           partyLaunchable: party.launchable,
           status: g.status || "published",

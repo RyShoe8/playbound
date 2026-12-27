@@ -8,6 +8,7 @@ import DiscussionReply from "@/lib/models/DiscussionReply";
 import { getMod } from "@/lib/mods";
 import { viewerCanSeeTesting } from "@/lib/requestIncludesTesting";
 import { pageMetadata, privateMetadata } from "@/lib/seo";
+import {threadData} from "@/lib/discussion/participants";
 import { TopicThread } from "@/components/discussion/TopicThread";
 import { canAcceptSolution } from "@/lib/discussion/permissions";
 
@@ -111,6 +112,7 @@ export default async function ModDiscussionTopicPage({
   return (
     <div className="px-4 py-8 sm:px-6 lg:px-8">
       <TopicThread
+        community={await threadData(topicView,replyViews,session?.user?.id)}
         gameTitle={mod.title}
         topic={topicView}
         replies={replyViews}

@@ -76,6 +76,24 @@ function renderDeepLinkView(ctx) {
   const container = views.deepLink;
   const entry = ctx.entry;
   const title = entry?.title || ctx.mod?.title || ctx.slug || "Action";
+  if (ctx.action === "saves") {
+    container.innerHTML = '<h1 class="view-title">Saves · '+escapeHtml(title)+'</h1><div class="settings-group"></div>';
+    const body = container.querySelector(".settings-group");
+    const close=document.createElement("button");
+    close.className="btn-secondary";
+    close.textContent="Back to library";
+    close.onclick=async()=>{await window.playbound.clearContext();api.navigateTo("library")};
+    container.append(close);
+    if (!entry || !ctx.installed) {
+      body.textContent = "Install or locate this game in PlayBound first.";
+      return;
+    }
+    const snapshot = ctx.snapshotId;
+    ctx.snapshotId = null;
+    import("./library.js").then(lib=>lib.toggleSavesPanel(body, entry, ctx.editionSlug || "official",snapshot))
+      .catch(()=>{body.textContent="Could not open save history."});
+    return;
+  }
   const blurb =
     entry?.blurb ||
     (ctx.action === "join" && ctx.join?.host

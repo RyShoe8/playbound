@@ -206,6 +206,8 @@ async function checkConfigSyncUncached(
    * edition already on their disk.
    */
   const installedByUser = new Map<string, Set<string>>();
+  const requiredEdition = requiredPartyEditionSlug(String(doc.gameSlug || ""));
+  const requiresBase = requiredEdition === "official";
   const primaryByUser = new Map<string, string>();
   const rowByUser = new Map<string, (typeof libraryEntries)[number]>();
   for (const entry of libraryEntries) {
@@ -213,6 +215,12 @@ async function checkConfigSyncUncached(
     rowByUser.set(uid, entry);
     if (!installedByUser.has(uid)) installedByUser.set(uid, new Set());
     const editions = editionsFromRow(entry);
+    // editionsFromRow adds a synthetic base key to every installed title.
+    // For an original-only party, keep it only for an unlabelled install
+    // or an explicit base game alongside another edition.
+    if (requiresBase && editions.size > 1 && !entry.installedEditions?.includes(BASE_EDITION_KEY)) {
+      editions.delete(BASE_EDITION_KEY);
+    }
     for (const slug of editions) installedByUser.get(uid)!.add(slug);
     if (editions.size > 0) primaryByUser.set(uid, primaryEditionFromRow(entry));
   }
@@ -247,7 +255,6 @@ async function checkConfigSyncUncached(
     && isBaseEditionSlug(typeof doc.editionSlug === "string" ? doc.editionSlug : null)
     && !(doc.modSlugs as string[] | undefined)?.length
     && supportsLauncherParty({ ...gameForEditions, launcherInstall: null }));
-  const requiredEdition = requiredPartyEditionSlug(String(doc.gameSlug || ""));
   const multiplayerSlugs =
     gameEditions.length > 1
       ? requiredEdition && gameEditions.some((edition) => edition.slug === requiredEdition)
@@ -256,7 +263,9 @@ async function checkConfigSyncUncached(
             gameEditions.filter((e) => e.features?.includes("Multiplayer")).map((e) => e.slug)
           )
       : null;
-  const qualifies = (slug: string) => !multiplayerSlugs || multiplayerSlugs.has(slug);
+  // A party explicitly pinned to the original game cannot use a port's
+  // network protocol, even when the port is the only listed edition.
+  const qualifies = (slug: string) => requiresBase ? isBaseEditionSlug(slug) || slug === "base" : !multiplayerSlugs || multiplayerSlugs.has(slug);
 
   /*
    * The host's actual install is the reference, not the party's declared
@@ -302,7 +311,7 @@ async function checkConfigSyncUncached(
         BASE_EDITION_KEY
       : null;
 
-  const editionSlug = useHostConfig
+  const editionSlug = useHostConfig && !requiresBase
     ? isBaseEditionSlug(hostEdition)
       ? null
       : hostEdition
@@ -337,7 +346,10 @@ async function checkConfigSyncUncached(
    * the party explicitly selected its mod set. Advisory: never part of
    * allInSync, see versionPreflight.ts.
    */
-  const hostRow = hostId && hostEditionsAll && libraryHasRequiredEdition(hostEditionsAll, editionSlug)
+  const matchesEdition = (installed: Set<string>) => requiresBase
+    ? [...installed].some(qualifies)
+    : libraryHasRequiredEdition(installed, editionSlug);
+  const hostRow = hostId && hostEditionsAll && matchesEdition(hostEditionsAll)
     ? rowByUser.get(hostId) : undefined;
   const hostEditionVersion = hostRow ? editionVersionFromRow(hostRow, editionSlug) : null;
   const hostModVersions = (hostId && modVersionsByUser.get(hostId)) || new Map<string, string>();
@@ -364,7 +376,7 @@ async function checkConfigSyncUncached(
       userId: uid,
       username: nameById.get(uid) || "Player",
       hasGame,
-      hasEdition: Boolean(browserSession || (hasGame && (inThisGame || libraryHasRequiredEdition(editions, editionSlug)))),
+      hasEdition: Boolean(browserSession || (hasGame && ((inThisGame && !requiresBase) || matchesEdition(editions)))),
       // Only meaningful once they have the game; otherwise the game is the ask.
       missingMods: hasGame ? modSlugs.filter((slug) => !theirMods.has(slug)) : modSlugs,
       isHost,

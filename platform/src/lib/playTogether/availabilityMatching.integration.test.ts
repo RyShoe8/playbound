@@ -168,3 +168,35 @@ it("offers a shared imported game only after both players select it on the same 
   expect((await Party.findOne().lean())?.importedSlug).toBe(slug);
   expect((await matchAvailablePlayers()).notificationsSent).toBe(0);
 });
+
+it("offers one public listing across a watch and Free Now without creating a social party", async () => {
+  vi.stubEnv("PLAYBOUND_ROOM_OFFERS","1");
+  const {default:Snapshot}=await import("@/lib/models/ServerListSnapshot");
+  try {
+    await Snapshot.create({slug:"openra",okAt:new Date(),fetchedAt:new Date(),servers:[
+      {id:"fixture",name:"Fixture",host:"server.example",port:1234,players:2,maxPlayers:4}
+    ]});
+    await PlayAvailability.updateMany({},{$set:{roomWatches:["openra"]}});
+    await PlayAvailability.updateOne({userId:ids[0]},{$set:{publishLooking:false}});
+    await Presence.collection.insertOne({userId:new mongoose.Types.ObjectId(ids[1]),status:"playing",lastHeartbeat:new Date()});
+    expect((await matchAvailablePlayers()).notificationsSent).toBe(1);
+    expect((await matchAvailablePlayers()).notificationsSent).toBe(0);
+    const notice=await Notification.findOne().lean();
+    expect(String(notice?.userId)).toBe(ids[0]);
+    expect(notice?.href).toBe("/multiplayer?section=servers&game=openra");
+    expect(await Party.countDocuments()).toBe(0);
+    expect((await PlayAvailability.findOne({userId:ids[0]}).lean())?.publishLooking).toBe(false);
+  } finally {
+    await Snapshot.deleteMany({});
+    vi.unstubAllEnvs();
+  }
+});
+
+it("does not revert to creating public parties while the suggestion worker is paused",async()=>{
+  vi.stubEnv("PLAYBOUND_ROOM_OFFERS","0");
+  try {
+    await matchAvailablePlayers();
+    expect(await Party.countDocuments()).toBe(0);
+    expect(await Notification.countDocuments()).toBe(0);
+  } finally { vi.unstubAllEnvs(); }
+});

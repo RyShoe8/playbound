@@ -212,7 +212,8 @@ echo "==> copy agent"
 # it — and the agent then dies at startup importing a module that was never
 # copied. platform/src/lib/gameHost/chain.test.ts checks the two agree.
 cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/forgeControl.js" "$AGENT_SRC/forgeRuntime.js" "$AGENT_SRC/forgeGames.json" "$AGENT_SRC/stagingGames.json" "$AGENT_SRC/agentRoutes.js" "$AGENT_SRC/firestormRooms.js" "$AGENT_SRC/roomNetwork.js" "$AGENT_SRC/masterHedgewars.js" "$AGENT_SRC/recipes.js" "$AGENT_SRC/ensureGame.js" \
-  "$AGENT_SRC/campaignRooms.js" "$AGENT_SRC/campaignCoop.js" "$AGENT_SRC/campaignCoop.json" "$AGENT_SRC/campaignLibrary.js" "$AGENT_SRC/campaignLibrary.json" "$AGENT_SRC/campaignSquads.json" "$AGENT_SRC/campaign-et.lua" \
+  "$AGENT_SRC/campaignRouteRooms.js" "$AGENT_SRC/campaignRoutes.json" "$AGENT_SRC/campaignSector.js" "$AGENT_SRC/campaignTracker.json" \
+  "$AGENT_SRC/campaignRooms.js" "$AGENT_SRC/campaignCoop.js" "$AGENT_SRC/campaignCoop.json" "$AGENT_SRC/campaignSquads.json" "$AGENT_SRC/campaign-et.lua" \
   "$AGENT_SRC/deusExHx.js" \
   "$AGENT_SRC/hxRuntimeFiles.js" \
   "$AGENT_SRC/crystallizedNexusUpdates.js" \
@@ -223,7 +224,7 @@ cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/forgeControl.js" "$AGENT_SRC/forgeRuntim
   "$AGENT_SRC/goldenEyeRuntime.js" \
   "$AGENT_SRC/sofRuntime.js" \
   "$AGENT_SRC/firestormRuntime.js" \
-  "$AGENT_SRC/mwllRuntime.js" "$AGENT_SRC/mwllRoom.py" \
+  "$AGENT_SRC/idleRooms.js" "$AGENT_SRC/mwllRuntime.js" "$AGENT_SRC/mwllRoom.py" \
   "$AGENT_SRC/hxUpdates.js" \
   "$AGENT_SRC/hxArchive.py" \
   "$AGENT_SRC/etLegacyInstall.js" "$AGENT_SRC/metrics.js" "$AGENT_SRC/spawnTests.js" \
@@ -239,7 +240,7 @@ cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/forgeControl.js" "$AGENT_SRC/forgeRuntim
   "$AGENT_SRC/openFortressUpdates.js" "$AGENT_SRC/openFortressPackage.py" "$AGENT_SRC/openFortressRuntime.js" "$AGENT_SRC/trackmaniaRuntime.js" "$AGENT_SRC/combinedArmsUpdates.js" "$AGENT_SRC/spaceStation14Runtime.js" \
   "$AGENT_SRC/pairedRuntimeUpdates.js" "$AGENT_SRC/pairedRuntimeArchive.py" "$AGENT_SRC/pairedRuntimeProfiles.json" "$AGENT_SRC/pairedRuntimeEnroll.js" \
   "$AGENT_SRC/reviewedComponentUpdates.js" "$AGENT_SRC/reviewedComponentProfiles.json" "$AGENT_SRC/reviewedComponentArchive.py" \
-  "$AGENT_SRC/aneurismUpdateCompatibility.js" "$AGENT_SRC/projectZomboidStaging.js" "$AGENT_SRC/minecraftJavaQuery.js" "$AGENT_SRC/bedrockRuntime.js" "$AGENT_SRC/nativeConsoleQuery.js" "$AGENT_SRC/arkEvolvedStaging.js" "$AGENT_SRC/palworldStaging.js" "$AGENT_SRC/valheimReadiness.js" "$AGENT_SRC/satisfactoryReadiness.js" \
+  "$AGENT_SRC/aneurismUpdateCompatibility.js" "$AGENT_SRC/projectZomboidStaging.js" "$AGENT_SRC/enshroudedStaging.js" "$AGENT_SRC/minecraftJavaQuery.js" "$AGENT_SRC/bedrockRuntime.js" "$AGENT_SRC/nativeConsoleQuery.js" "$AGENT_SRC/arkEvolvedStaging.js" "$AGENT_SRC/palworldStaging.js" "$AGENT_SRC/valheimReadiness.js" "$AGENT_SRC/satisfactoryReadiness.js" \
   "$AGENT_SRC/battlefield1943.js" "$AGENT_SRC/dedicatedRecipes.js" "$AGENT_SRC/arma3.js" "$AGENT_SRC/ut99.js" "$AGENT_SRC/openSpades.js" "$AGENT_SRC/jediOutcast.js" "$AGENT_SRC/worldRooms.js" "$AGENT_SRC/roomRules.js" "$AGENT_SRC/roomRules.json" "$AGENT_SRC/communityBots.json" "$AGENT_SRC/minecraftRules.js" "$AGENT_SRC/managedRooms.js" "$AGENT_SRC/sourceRooms.js" "$AGENT_SRC/sourceRooms.json" "$AGENT_SRC/armaCwr.js" "$AGENT_SRC/armaCwrQuery.js" "$AGENT_SRC/barotraumaRuntime.js" "$AGENT_SRC/rimworldControl.js" "$AGENT_SRC/rimworldDifficulty.json" "$AGENT_SRC/anivControl.js" \
   "$AGENT_SRC/package.json" "$AGENT_DIR/"
 install -d "$AGENT_DIR/tools" "$AGENT_DIR/tes3mp"

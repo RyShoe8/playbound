@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { canOptimizeImage } from "@/lib/imageHosts";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { TrailerFrame } from "@/components/TrailerFrame";
 import { Volume2, VolumeX } from "@/components/icons";
@@ -15,6 +16,7 @@ const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
  */
 export function GuideMedia({
   images,
+  catalog = false,
   alt,
   video,
   youtube,
@@ -26,6 +28,8 @@ export function GuideMedia({
   style,
 }: {
   images: string[];
+  /** Catalog images are URLs. Curated shots use local guide image names. */
+  catalog?: boolean;
   alt: string;
   video?: GuideClip;
   youtube?: string;
@@ -119,7 +123,9 @@ export function GuideMedia({
         i === 0 || near || i === shown ? (
           <Image
             key={name}
-            src={`/guides/img/${name}.webp`}
+            src={catalog ? name : `/guides/img/${name}.webp`}
+            unoptimized={catalog && !canOptimizeImage(name)}
+            onError={catalog ? event => { event.currentTarget.style.visibility = "hidden"; } : undefined}
             alt={i === 0 ? alt : ""}
             fill
             sizes={sizes}

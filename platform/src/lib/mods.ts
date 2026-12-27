@@ -9,7 +9,9 @@ import type { ModHardwareRequirements } from "@/lib/hardware/types";
 import { mods as seedMods } from "@/lib/data/mods";
 import ModClassification from "@/lib/models/ModClassification";
 import { getDescendantClassificationIds } from "@/lib/modClassifications";
-import { modBaseGameSlugsForCatalogGame } from "@/lib/catalogGameAliases";
+import { canonicalCatalogGameSlug, modBaseGameSlugsForCatalogGame } from "@/lib/catalogGameAliases";
+import { listStoredPublicEditionChips } from "@/lib/editions";
+import { matchingEdition } from "@/lib/modEditions";
 import { canonicalModIn } from "@/lib/modCanonical";
 import { modSourceUnavailable, type ModSourceReview } from "@/lib/modSourceReview";
 
@@ -234,6 +236,8 @@ const CARD_PROJECTION = CARD_EXCLUDED_FIELDS.map((f) => `-${f}`).join(" ");
 export type ListModsOptions = {
   /** Retain old identities when resolving a user's existing installed library. */
   includeAliases?: boolean;
+  /** Only for resolving previously installed items in a personal library. */
+  includeEditionRecords?: boolean;
   baseGameSlug?: string;
   /** null = base-wide only; string = that edition; omit = any edition. */
   editionSlug?: string | null;
@@ -276,11 +280,12 @@ export async function listMods(opts?: ListModsOptions): Promise<CatalogModPublic
     includeTesting: Boolean(opts?.includeTesting),
     view: opts?.view ?? "full",
     includeAliases: Boolean(opts?.includeAliases),
+    includeEditionRecords: Boolean(opts?.includeEditionRecords),
   });
 
-  return unstable_cache(() => listModsUncached(opts), ["mods-list-source-review", key], {
+  return unstable_cache(() => listModsUncached(opts), ["mods-list-scoped-editions-v2", key], {
     revalidate: 300,
-    tags: ["mods"],
+    tags: ["mods", "editions"],
   })();
 }
 
@@ -324,6 +329,8 @@ function seedToModPublic(seed: (typeof seedMods)[number]): CatalogModPublic {
 async function listModsUncached(opts?: ListModsOptions): Promise<CatalogModPublic[]> {
   let dbMods: CatalogModPublic[] = [];
   const existingDbSlugs = new Set<string>();
+  // Seed records have neither an edition nor classification IDs.
+  const allowSeeds = !opts?.editionSlug && !opts?.classification;
   try {
     await dbConnect();
 
@@ -337,19 +344,7 @@ async function listModsUncached(opts?: ListModsOptions): Promise<CatalogModPubli
         ? { baseGameSlug: allowedBaseSlugs[0] }
         : { baseGameSlug: { $in: allowedBaseSlugs } }
       : {};
-    const existingDbDocs = await CatalogMod.find(slugScopeFilter, { slug: 1 }).lean();
-    for (const d of existingDbDocs) {
-      if (d.slug) existingDbSlugs.add(String(d.slug));
-    }
-
-    const parts: Record<string, unknown>[] = [];
-    if (allowedBaseSlugs) {
-      parts.push(
-        allowedBaseSlugs.length === 1
-          ? { baseGameSlug: allowedBaseSlugs[0] }
-          : { baseGameSlug: { $in: allowedBaseSlugs } }
-      );
-    }
+    const parts: Record<string, unknown>[] = allowedBaseSlugs ? [slugScopeFilter] : [];
     if (opts && "editionSlug" in opts) {
       // null matches both explicit null and missing field (legacy docs).
       parts.push({ editionSlug: opts.editionSlug ?? null });
@@ -365,9 +360,21 @@ async function listModsUncached(opts?: ListModsOptions): Promise<CatalogModPubli
       parts.length === 0 ? {} : parts.length === 1 ? parts[0]! : { $and: parts };
     const query = CatalogMod.find(filter).sort({ title: 1 });
     if (opts?.view === "card") query.select(CARD_PROJECTION);
-    const docs = await query.lean();
+    // Preserve the hidden slugs even when the visible query fails.
+    const [existingDbDocs, visible] = await Promise.allSettled([
+      allowSeeds ? CatalogMod.find(slugScopeFilter, { slug: 1 }).lean() : [],
+      query.lean(),
+    ]);
+    if (existingDbDocs.status === "rejected") throw existingDbDocs.reason;
+    for (const d of existingDbDocs.value) {
+      if (d.slug) existingDbSlugs.add(String(d.slug));
+    }
+    if (visible.status === "rejected") throw visible.reason;
+    const docs = visible.value;
 
-    const classifications = await ModClassification.find({ isActive: true }, { _id: 1, name: 1 }).lean();
+    const classifications = docs.some(doc => doc.classificationIds?.length)
+      ? await ModClassification.find({ isActive: true }, { _id: 1, name: 1 }).lean()
+      : [];
     const classMap = new Map<string, string>();
     for (const c of classifications) {
       classMap.set(String(c._id), c.name);
@@ -392,7 +399,7 @@ async function listModsUncached(opts?: ListModsOptions): Promise<CatalogModPubli
     ? new Set(modBaseGameSlugsForCatalogGame(opts.baseGameSlug))
     : null;
 
-  const matchingSeeds = seedMods
+  const matchingSeeds = (allowSeeds ? seedMods : [])
     .filter((s) => {
       if (storedSlugs.has(s.slug)) return false;
       if (!opts?.includeUnpublished && !s.published) return false;
@@ -404,7 +411,11 @@ async function listModsUncached(opts?: ListModsOptions): Promise<CatalogModPubli
   dbMods = [...dbMods, ...matchingSeeds];
 
   const bySlug = new Map(dbMods.map((mod) => [mod.slug, mod]));
+  const editions = opts?.includeUnpublished || opts?.includeEditionRecords
+    ? undefined
+    : await listStoredPublicEditionChips([...new Set(dbMods.map(m => canonicalCatalogGameSlug(m.baseGameSlug)))]);
   return dbMods
+    .filter((mod) => !editions || !matchingEdition(mod, editions))
     .filter((mod) => opts?.includeUnpublished || opts?.includeAliases || !modSourceUnavailable(mod))
     .filter((mod) => opts?.includeUnpublished || opts?.includeAliases || canonicalModIn(mod, bySlug).slug === mod.slug)
     .sort((a, b) => a.title.localeCompare(b.title));

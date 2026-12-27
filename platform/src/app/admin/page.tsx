@@ -7,21 +7,19 @@ import User from "@/lib/models/User";
 import NewsletterSubscriber from "@/lib/models/NewsletterSubscriber";
 import GameSubmission from "@/lib/models/GameSubmission";
 import BugReport from "@/lib/models/BugReport";
-import TelemetryEvent from "@/lib/models/TelemetryEvent";
+import { cookies } from "next/headers";
+import { ADMIN_TZ_COOKIE, normalizeTimeZone } from "@/lib/admin/zonedTime";
+import { loadActiveMembers } from "@/lib/admin/analyticsSummary";
 import CatalogMod from "@/lib/models/CatalogMod";
 import CatalogGame from "@/lib/models/CatalogGame";
 import Party from "@/lib/models/Party";
 import { normalizeStatus } from "@/lib/catalogStatus";
 import type { Game } from "@/lib/data/types";
 import { GameArt } from "@/components/GameArt";
-import { PeriodStatTile, SectionHeader } from "@/components/ui/bits";
+import { PeriodStatTile, SectionHeader, StatTile } from "@/components/ui/bits";
 import { unstable_cache } from "next/cache";
 import {
-  addPeriodCounts,
-  emptyPeriodCounts,
-  periodDistinctUsers,
-  periodDocumentCounts,
-  periodTelemetryCounts,
+  emptyPeriodCounts, periodDocumentCounts,
 } from "@/lib/admin/analyticsPeriods";
 import { getAdminLauncherDownloadUrl } from "@/lib/launcherDownload";
 
@@ -34,16 +32,7 @@ async function computeDashboardKpis() {
       totalUsers,
       verifiedUsers,
       newUsers,
-      activeUsers,
-      launcherInstalls,
-      launcherInstallsTotal,
-      gameDownloads,
-      gameDownloadsTotal,
-      launcherLinks,
-      launcherLinksTotal,
       bugReports,
-      errorEvents,
-      gamesPlayed,
       newsletterNew,
       newsletterActive,
       submissions,
@@ -56,23 +45,7 @@ async function computeDashboardKpis() {
       User.countDocuments(),
       User.countDocuments({ emailVerified: true }),
       periodDocumentCounts(User),
-      periodDistinctUsers((filter) => TelemetryEvent.distinct("userId", filter)),
-      // Count confirmed first contacts, not arbitrary events from a client.
-      periodDistinctUsers(
-        (filter) => TelemetryEvent.distinct("anonymousId", filter),
-        { field: "anonymousId", match: { event: "launcher_install" } }
-      ),
-      TelemetryEvent.distinct("anonymousId", {
-        event: "launcher_install",
-        anonymousId: { $nin: [null, ""] },
-      }).then((ids: unknown[]) => ids.length),
-      periodTelemetryCounts(TelemetryEvent, "game_download_clicked"),
-      TelemetryEvent.countDocuments({ event: "game_download_clicked" }),
-      periodTelemetryCounts(TelemetryEvent, "launcher_connected"),
-      TelemetryEvent.countDocuments({ event: "launcher_connected" }),
       periodDocumentCounts(BugReport),
-      periodTelemetryCounts(TelemetryEvent, "error"),
-      periodTelemetryCounts(TelemetryEvent, ["game_started", "edition_launched"]),
       periodDocumentCounts(NewsletterSubscriber, { subscribed: true }),
       NewsletterSubscriber.countDocuments({ subscribed: true }),
       periodDocumentCounts(GameSubmission),
@@ -87,17 +60,7 @@ async function computeDashboardKpis() {
       totalUsers,
       verifiedUsers,
       newUsers,
-      activeUsers,
-      launcherInstalls,
-      launcherInstallsTotal,
-      gameDownloads,
-      gameDownloadsTotal,
-      launcherLinks,
-      launcherLinksTotal,
-      bugs: addPeriodCounts(bugReports, errorEvents),
       bugReports,
-      errorEvents,
-      gamesPlayed,
       newsletterNew,
       newsletterActive,
       submissions,
@@ -114,17 +77,7 @@ async function computeDashboardKpis() {
       totalUsers: 0,
       verifiedUsers: 0,
       newUsers: empty,
-      activeUsers: empty,
-      launcherInstalls: empty,
-      launcherInstallsTotal: 0,
-      gameDownloads: empty,
-      gameDownloadsTotal: 0,
-      launcherLinks: empty,
-      launcherLinksTotal: 0,
-      bugs: empty,
       bugReports: empty,
-      errorEvents: empty,
-      gamesPlayed: empty,
       newsletterNew: empty,
       newsletterActive: 0,
       submissions: empty,
@@ -138,7 +91,7 @@ async function computeDashboardKpis() {
 }
 
 function loadDashboardKpis() {
-  return unstable_cache(computeDashboardKpis, ["admin-dashboard-kpis-v4"], {
+  return unstable_cache(computeDashboardKpis, ["admin-dashboard-kpis-v5"], {
     revalidate: 60,
     tags: ["admin-kpis"],
   })();
@@ -169,7 +122,11 @@ export default async function AdminPage() {
   // Never prerendered — see the layout. Each segment prerenders
   // independently, so the layout's opt-out does not cover this page.
   await connection();
-  const [kpis, catalog] = await Promise.all([
+  const zone = (await cookies()).get(ADMIN_TZ_COOKIE)?.value;
+  const tz = normalizeTimeZone(zone ? decodeURIComponent(zone) : null);
+  const end = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const [activity, kpis, catalog] = await Promise.all([
+    loadActiveMembers(tz, end).catch(() => null),
     loadDashboardKpis(),
     loadDashboardCatalog(),
   ]);
@@ -184,7 +141,7 @@ export default async function AdminPage() {
             <Shield className="size-7 text-primary" /> Administration
           </h1>
           <p className="mt-1 text-muted-foreground">
-            Live product KPIs (today / 7d / 30d vs previous period) and the editable game catalog.
+            Platform activity, work queues and the game catalog.
           </p>
         </div>
         <a
@@ -206,29 +163,12 @@ export default async function AdminPage() {
             href="/admin/users"
             periods={kpis.newUsers}
           />
-          <PeriodStatTile
-            label="Active PlayBounders"
-            hint="Identified users with any telemetry"
-            periods={kpis.activeUsers}
-          />
-          <PeriodStatTile
-            label="Launcher Installs"
-            primary={String(kpis.launcherInstallsTotal)}
-            hint={`Confirmed first contacts · ${kpis.launcherLinksTotal} linked to an account`}
-            periods={kpis.launcherInstalls}
-          />
-          <PeriodStatTile
-            label="Game Downloads"
-            primary={String(kpis.gameDownloadsTotal)}
-            hint="Manual game-file clicks · completion not verified"
-            href="/admin/analytics?event=game_download_clicked"
-            periods={kpis.gameDownloads}
-          />
-          <PeriodStatTile
-            label="Games Played"
-            hint="Browser game starts + launcher edition launches"
-            href="/admin/analytics/gameplay"
-            periods={kpis.gamesPlayed}
+          <StatTile
+            label="Active members · 28 days"
+            value={activity ? activity.current.toLocaleString("en-US") : "—"}
+            trend={activity ? { value: activity.previous.toLocaleString("en-US"), label: "prior" } : undefined}
+            hint={activity ? "Complete days · View analytics →" : "Analytics temporarily unavailable"}
+            href="/admin/analytics"
           />
           <PeriodStatTile
             label="Parties"
@@ -238,10 +178,10 @@ export default async function AdminPage() {
             periods={kpis.parties}
           />
           <PeriodStatTile
-            label="Bugs"
-            hint={`${kpis.bugReports.month} reports + ${kpis.errorEvents.month} errors (30d) · ${kpis.openBugs} open`}
+            label="Bug reports"
+            hint={`${kpis.openBugs} open`}
             href="/admin/bugs"
-            periods={kpis.bugs}
+            periods={kpis.bugReports}
           />
           <PeriodStatTile
             label="Newsletter Subs"

@@ -17,6 +17,7 @@
  */
 import type { InstallPlatform, PlatformInstallEntry, IntegrationStatus } from "./types";
 import { INSTALL_PLATFORM_LABELS } from "./types";
+import { gogPresenceProduct } from "../gogPresence";
 
 type Recipe = {
   enabled?: boolean;
@@ -51,6 +52,7 @@ export type InstallCheckGame = {
 };
 
 export type InstallCheckEdition = {
+  visibility?: string;
   slug?: string;
   name: string;
   isDefault?: boolean;
@@ -228,7 +230,8 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
 
     if (browserOnly) return { platform, status: "live", detail: "Browser play; no desktop installation required", source: "browserPlayable / launchMethods" };
     if (platform === "windows" && game.slug === "hindstrike-homebrew-retroarch" &&
-        game.launcherInstall?.enabled !== false && (!game.launcherInstall || game.launcherInstall.kind === "external")) {
+        game.launcherInstall?.enabled !== false && !game.launcherInstall?.url && !game.launcherInstall?.steamAppId &&
+        (!game.launcherInstall || game.launcherInstall.kind === "external")) {
       // arcadeContent.locateFilter accepts the player's cartridge. This
       // configures detection only and must not count as a one-click download.
       return { platform, status: "live", locateOnly: true, source: "arcadeContent.locateFilter",
@@ -239,6 +242,15 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
     // Keep explicit disabled recipes disabled, just as the endpoint does.
     const effectiveRecipe = game.launcherInstall ?? (hasDestination(game.website)
       ? { enabled: true, kind: "external", url: game.website } : null);
+    // The launcher reads the matching GOG primary task from store inventory.
+    // A generic DOSBox.exe hint could select a different game.
+    if (platform === "windows" && game.slug && !game.launcherInstall?.steamAppId &&
+        gogPresenceProduct(game.slug, game.launcherInstall)) {
+      candidates.push({
+        status: "live", source: "launcherInstall",
+        detail: "Install through GOG. PlayBound checks the product ID and primary launch task, with Locate as a fallback.",
+      });
+    }
     const baseball = platform === "windows" && game.slug === "baseball-9" && effectiveRecipe?.enabled &&
       effectiveRecipe.kind === "external" && /^https:\/\/play\.google\.com\/(?:pc-store\/games|store\/apps)\/details\?id=us\.kr\.baseballnine$/.test(effectiveRecipe.url || "");
     const localBuild = effectiveRecipe?.enabled && effectiveRecipe.kind==="external" && !effectiveRecipe.steamAppId &&
@@ -255,9 +267,12 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
       : desktopRecipeVerdict(effectiveRecipe, platform);
     if (fromGame) candidates.push({ ...fromGame, source: game.launcherInstall ? "launcherInstall" : "website install fallback" });
     for (const edition of editionsFor(platform)) {
+      if (edition.visibility === "hidden") continue;
       // installGameInner handles this exact edition before resolving any
       // standalone download. It needs only the runtime and the libretro core.
-      if (game.slug === "mrboom" && edition.slug === "retroarch" && !edition.virtual && edition.status === "active") {
+      if (game.slug === "mrboom" && edition.slug === "retroarch" && !edition.virtual && edition.status === "active" &&
+          (!edition.visibility || edition.visibility === "public") &&
+          edition.installConfig?.playbound_installer?.enabled !== false) {
         candidates.push({
           status: "live",
           detail: "RetroArch edition with the Mr. Boom core (x86-64). No game file required.",

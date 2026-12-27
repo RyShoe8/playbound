@@ -5,6 +5,7 @@ from pathlib import Path
 from collections import defaultdict
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from leases import ROOT, PROFILES, RATES, MARK, TTL, load, write, limit_groups, BOOT, policy_lock
+from dispatch import read_roster
 
 NFT = '/usr/sbin/nft'
 GATE = Path(__file__).with_name('allow-adaptive')
@@ -218,6 +219,13 @@ def run():
         monitor_rooms(db, loaded)
 
 
+def snapshot(size):
+    counts=read_counts() if size else {}
+    if len(counts)!=size*6:
+        raise RuntimeError('Counter set incomplete')
+    return counts
+
+
 def monitor_rooms(db, loaded):
     warned=None
     events=[e for e in load('events',[]) if time.time()-e['at']<90*86400]
@@ -229,10 +237,10 @@ def monitor_rooms(db, loaded):
     last=time.monotonic()
     bucket=None
     while True:
+        roster=read_roster(load)
         tick=time.monotonic()
         elapsed=tick-last
         now=int(time.time())
-        roster=load('roster',{})
         valid=roster.get('boot')==BOOT and 0<=now-roster.get('at',0)<TTL-25
         rows=sorted([r for r in roster.get('rooms',[]) if valid and r['state']=='open'],key=lambda r:r['key'])
         warning=None
@@ -255,18 +263,19 @@ def monitor_rooms(db, loaded):
         warned=warning
         enabled=GATE.is_file() and valid
         modes=load('modes',{})
-        topology=(enabled,[(r['key'],r['game'],r['ports'],r.get('instance')) for r in rows])
+        topology=(enabled,[(r['key'],r['game'],tuple(r['ports']),r.get('instance'),r.get('edition')) for r in rows])
         changed=topology!=seq
+        # Finish the previous interval before replacing its counters. Even if
+        # rooms change every tick, unaffected rooms still get real samples.
+        old_indices={identity:i for i,identity in enumerate(seq[1])} if seq else {}
+        current_counts=snapshot(len(old_indices))
         if changed:
             with policy_lock():
                 nft('-f','-',data=rules(rows,enabled))
                 write('armed',[])
-            seq=topology
-            states={r['key']:states[r['key']] for r in rows if r['key'] in states and
-                    states[r['key']]['instance']==r.get('instance')}
-        cur=read_counts() if rows else {}
-        if len(cur)!=len(rows)*6:
-            raise RuntimeError('Counter set incomplete')
+            states={identity[0]:states[identity[0]] for identity in topology[1]
+                    if identity in old_indices and identity[0] in states}
+        next_baseline=snapshot(len(rows)) if changed else current_counts
         current=node_stats()
         net,total,idle,memory,ct=current
         cpu=round(100*(1-(idle-old_node[2])/max(1,total-old_node[1])),1)
@@ -282,13 +291,16 @@ def monitor_rooms(db, loaded):
                 db.execute('DELETE FROM samples WHERE period=? AND t<?',(step,now-age))
             cache.clear()
             bucket=now//60
-        if not changed and 3<=elapsed<=10:
+        if seq is not None and 3<=elapsed<=10:
             active=set()
             metrics={}
             for i,r in enumerate(rows):
+                prior=old_indices.get(topology[1][i])
+                if prior is None:
+                    continue
                 k=r['key']
                 s=states.setdefault(k,dict(instance=r.get('instance'),start=now))
-                m=rates(i,previous,cur,elapsed)
+                m=rates(prior,previous,current_counts,elapsed)
                 players=r.get('players')
                 population='unknown' if players is None else 'empty' if not players else 'small' if players<=8 else 'busy'
                 phase='startup' if now-s['start']<180 else population
@@ -306,7 +318,7 @@ def monitor_rooms(db, loaded):
                     s.update(hits=0,stress=0,profile=profile)
                 level,reasons=decide(m,base,s,pressure)
                 ready=base[1] and phase not in ('startup','unknown')
-                on=permitted(mode,ready,level,enabled,supported) and (mode=='elevate' or s['hits']>=3)
+                on=not changed and permitted(mode,ready,level,enabled,supported) and (mode=='elevate' or s['hits']>=3)
                 if on: active.add(i)
                 if level!=previous_level or on!=s.get('active',False):
                     new.append(dict(at=now,key=k,game=r['game'],kind=r['kind'],level=level,
@@ -315,7 +327,7 @@ def monitor_rooms(db, loaded):
                 record(db,now,k,profile,m,level=='normal' and not reasons and not on)
                 metrics[k]=dict(**m,level=level,reasons=reasons,mode=mode,active=on,
                                 supported=supported,hours=base[0],ready=ready,phase=phase,players=players)
-            if enabled:
+            if enabled and not changed:
                 with policy_lock():
                     if roster!=load('roster',{}) or not GATE.is_file() or modes!=load('modes',{}):
                         active.clear()
@@ -339,7 +351,8 @@ def monitor_rooms(db, loaded):
             db.commit()
             if not changed:
                 states.clear()
-        previous,last,old_node=cur,tick,current
+        seq=topology
+        previous,last,old_node=next_baseline,tick,current
         time.sleep(max(.1,5-(time.monotonic()-tick)))
 
 

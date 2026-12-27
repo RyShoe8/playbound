@@ -4,6 +4,7 @@
  * shell focus/recreate it.
  */
 
+import {wireController} from "./controllerNavigation.js";
 const POLL_MS = 3000;
 
 function escapeHtml(s) {
@@ -197,7 +198,14 @@ async function paint() {
         <button type="button" class="friends-popout-open-main" id="btn-popout-open-main">Open PlayBound</button>`;
     }
 
+    const before = root.contains(document.activeElement) ? document.activeElement : null;
     root.innerHTML = html;
+    if (before) {
+      const match = Array.from(root.querySelectorAll("button")).find(node =>
+        node.dataset.action===before.dataset.action && node.dataset.id===before.dataset.id &&
+        node.dataset.slug===before.dataset.slug && node.id===before.id);
+      match?.focus({preventScroll:true});
+    }
     document.getElementById("btn-popout-open-main")?.addEventListener("click", () => void openMain());
     wireActions(root);
   } catch (err) {
@@ -238,4 +246,8 @@ function wireActions(root) {
 }
 
 void paint();
+void window.playbound.experience("status").then(({prefs}) => {
+  wireController({enabled:()=>prefs.pad, swap:()=>prefs.swapPad, center:()=>openMain(),
+    back:()=>window.close(), keyboard:()=>{}});
+});
 setInterval(() => void paint(), POLL_MS);

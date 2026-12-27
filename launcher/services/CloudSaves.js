@@ -181,17 +181,29 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
     );
   }
 
-  async function listRemote(gameSlug, editionSlug, { owner = null, assertCurrent = null, beforeAssert = null } = {}) {
+  async function remoteInfo(gameSlug, editionSlug, { owner = null, assertCurrent = null, beforeAssert = null } = {}) {
     await checkSaveOwnership(null, owner, assertCurrent, beforeAssert);
     const res = await authedFetch(endpoint(gameSlug, storageEditionFor(editionSlug, owner)), { method: "GET" });
-    if (res.status === 404) return [];
+    if (res.status === 404) return {snapshots:[]};
     if (res.status === 503) throw cloudError("Cloud saves aren't switched on yet.", 503);
     if (res.status === 401) throw cloudError("Sign in to PlayBound to use cloud saves.", 401);
     if (!res.ok) throw cloudError(`Couldn't read cloud saves (${res.status})`, res.status);
     const data = await res.json();
     if (!Array.isArray(data?.snapshots)) throw Object.assign(new Error("Invalid cloud save list response"), { code: "INVALID_RESPONSE" });
     await checkSaveOwnership(null, owner, assertCurrent, beforeAssert);
-    return data.snapshots;
+    return data;
+  }
+  async function listRemote(...args) {
+    return (await remoteInfo(...args)).snapshots;
+  }
+  async function setEnabled(slug, edition, enabled, {owner=null,assertCurrent=null,beforeAssert=null}={}) {
+    if (typeof enabled !== "boolean") throw Error("Invalid cloud save setting");
+    await checkSaveOwnership(null,owner,assertCurrent,beforeAssert);
+    const res = await authedFetch(endpoint(slug,storageEditionFor(edition,owner)),{
+      method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({enabled})
+    });
+    if (!res.ok) throw cloudError("Could not change cloud saves. Check your connection.",res.status);
+    return res.json();
   }
 
   /**
@@ -233,7 +245,7 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
       }
       if (!res.ok) throw cloudError(`Couldn't start upload (${res.status})`, res.status);
 
-      const { uploadUrl } = await res.json();
+      const { uploadUrl, confirm } = await res.json();
       await checkSaveOwnership(filter, owner, assertCurrent, beforeAssert);
       const put = await fetch(uploadUrl, {
         method: "PUT",
@@ -243,6 +255,12 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
       if (!put.ok) throw cloudError(`Upload rejected by storage (${put.status})`, put.status);
 
       await checkSaveOwnership(filter, owner, assertCurrent, beforeAssert);
+      if(confirm){
+        const ack=await authedFetch(endpoint(gameSlug, storageEditionFor(editionSlug,owner)),{
+          method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({snapshotId:snap.id,confirm:true})
+        });
+        if(!ack.ok)throw cloudError("Could not verify the cloud copy. Local backup retained.",ack.status);
+      }
       log(`uploaded ${gameSlug} save ${snap.id} (${size} bytes)`);
       return { status: "uploaded", snapshotId: snap.id, files: snap.files, bytes: size };
     } finally {
@@ -313,7 +331,7 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
     }
   }
 
-  return { listRemote, upload, download, decideSync, newestMtime,
+  return { remoteInfo, setEnabled, listRemote, upload, download, decideSync, newestMtime,
     withSaveData: adapter => createCloudSaves({ apiBase, authedFetch, saveData: adapter, zipDir, unzip, tempDir, fsp, path, log }) };
 }
 

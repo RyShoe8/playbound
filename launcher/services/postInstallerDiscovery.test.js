@@ -92,6 +92,7 @@ function pollHarness() {
       discover: () => new Promise(resolve => { resolveSearch = resolve; }),
     },
     installerPollGeneration: 0, installerPollSlug: null, installerPollOnComplete: null,
+    abortInstallerPoll() { context.stopInstallerPoll(); },
     stopInstallerPoll() { context.installerPollGeneration++; context.installerPollSlug = null; context.installerPollOnComplete = null; },
     stopExeScan() {}, markPendingInstall() {}, isDarkModSlug: () => false,
     findKnownPathOnly: () => null, findExeInSlugGamesDir: () => null,

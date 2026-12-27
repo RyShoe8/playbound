@@ -8,7 +8,7 @@ export async function campaignReportDates(){
     {$project:{results:"$campaign.chapters.evidence",template:"$campaign.template",party:"$runner.party",accepted:"$series.verifiedAttempts"}},
     {$unwind:"$results"},
     {$match:{$or:[
-      {party:{$type:"string",$ne:""},"results.gameSlug":{$in:["openra","wolfenstein-enemy-territory","factorio","mindustry"]}},
+      {party:{$type:"string",$ne:""},"results.gameSlug":{$in:["openra","wolfenstein-enemy-territory","factorio","mindustry","freedoom","battle-for-wesnoth"]}},
       {party:{$type:"string",$ne:""},"results.gameSlug":"valorant","results.source":"series-valorant-v1","results.observedBuild":{$type:"string",$ne:""}},
       {"results.gameSlug":"league-of-legends",$expr:{$in:["$results.attempt",{$ifNull:["$accepted",[]]}]}}
     ]}},

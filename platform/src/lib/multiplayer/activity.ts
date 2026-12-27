@@ -1,3 +1,4 @@
+import { hasServerBrowser } from "@/lib/servers/browserGames";
 import { unstable_cache, revalidateTag } from "next/cache";
 import dbConnect from "@/lib/db";
 import Party from "@/lib/models/Party";
@@ -205,7 +206,7 @@ async function computeMultiplayerActivitySnapshot(): Promise<MultiplayerActivity
       serverPlayerCount: srvPlayers,
       platformPlayerCount: stats.platformPlayers || 0,
       isMmo,
-      supportsDirectJoin: game.slug === "rimworld" ? game.editions.some(e => e.slug === "rimworld-together") : game.slug !== "firestorm" && game.launchMethods.includes("server"),
+      supportsDirectJoin: hasServerBrowser(game.slug),
       supportsParty: game.party.launchable,
       score,
       updatedAt: new Date().toISOString(),

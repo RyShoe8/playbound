@@ -91,12 +91,12 @@ function mountHub(container, requested) {
   const description = container.querySelector(".view-sub");
   const menu = document.createElement("nav");
   menu.className="pb-hub-tabs";
-  menu.setAttribute("aria-label","Hub sections");
+  menu.setAttribute("aria-label","Settings sections");
   const live=document.createElement("button");
   live.type="button";
   live.className="btn-secondary pb-live-controls";
   live.dataset.controlCenter="";
-  live.innerHTML=navIconSvg("settings")+"Live controls <kbd>F9</kbd>";
+  live.innerHTML=navIconSvg("settings")+"Control Center <kbd>F9</kbd>";
   live.title="Playing now, downloads and quick changes";
   const picture=pictureButton();
   heading.before(picture);
@@ -141,9 +141,24 @@ function mountHub(container, requested) {
 
 
 /** Help › Discord: connect the account used for party voice, or join the server. */
-function mountDiscord(card) {
+function mountDiscord(card, settings) {
   const link = card.querySelector("#set-btn-discord-link");
   const status = card.querySelector("#set-discord-status");
+  const pingsRow = card.querySelector("#set-discord-pings-row");
+  const pings = card.querySelector("#set-discord-pings");
+  const pingsStatus = card.querySelector("#set-discord-pings-status");
+  const profile = card.querySelector("#set-discord-profile");
+  profile.checked = settings.discordProfile !== false;
+  profile.onchange = () => void window.playbound.saveSettings({ discordProfile: profile.checked });
+  pings.onchange = async () => {
+    const on = pings.checked;
+    pings.disabled = true;
+    pingsStatus.textContent = on ? "Sending you a first message…" : "";
+    const saved = await window.playbound.setDiscordPings(on);
+    pings.disabled = false;
+    if (saved?.error) pings.checked = !on;
+    pingsStatus.textContent = saved?.error || (on ? "Check Discord for a message from PlayBound." : "");
+  };
   card.querySelector("#set-btn-discord-join").onclick = () => window.playbound.openDiscordInvite(DISCORD_INVITE);
   async function fill() {
     if (!state.accountState.connected) {
@@ -153,6 +168,9 @@ function mountDiscord(card) {
     }
     const discord = await window.playbound.getDiscordStatus();
     if (!card.isConnected) return;
+    pingsRow.style.display = discord?.linked ? "flex" : "none";
+    pings.checked = Boolean(discord?.pings);
+    if (discord?.pingsBlocked) pingsStatus.textContent = "Discord stopped letting us message you. Join our server, then turn this off and on again.";
     if (discord?.linked) {
       status.textContent = `Connected as ${discord.globalName || discord.username || "your Discord account"}.`;
       link.lastChild.textContent = "Switch account";
@@ -220,12 +238,14 @@ async function renderSettingsView(requested) {
 
   container.innerHTML = `
     <h1 class="view-title">Settings</h1>
-    <p class="view-sub">Set your launch, controller and update preferences. Press F9 for live controls.</p>
-    <div class="settings-group" data-preference="play" id="set-gameplay"><h2 class="settings-label">Gameplay &amp; launch</h2></div>
+    <p class="view-sub">Set your launch, controller and update preferences. Press F9 for Control Center.</p>
+    <div class="settings-group" data-preference="play" id="set-gameplay"><h2 class="settings-label">Gameplay &amp; launch</h2>
+      <button type="button" class="btn-secondary btn-sm" id="set-run-setup">Run quick setup again</button>
+    </div>
 
     <div class="settings-group" data-preference="account">
       <label class="settings-label">Account</label>
-      <p class="settings-hint">Sign in opens your browser so an existing playbound.club or Google session can connect without signing in again. Installs then sync automatically.</p>
+      <p class="settings-hint">Sign in here with your password or a code we email you. Your installs then sync automatically.</p>
       <div style="display: flex; gap: 10px; align-items: center;">
         <span class="dot ${state.accountState.connected ? "online" : ""}"></span>
         <span style="font-size: 13px; font-weight: 600;">${
@@ -238,9 +258,9 @@ async function renderSettingsView(requested) {
         <button class="btn-primary btn-sm" id="set-btn-signin">${state.accountState.connected ? "Switch account" : "Sign in"}</button>
         ${
           state.accountState.connected
-            ? '<button class="btn-secondary btn-sm" id="set-btn-picture">Change profile picture ↗</button><button class="btn-danger btn-sm" id="set-btn-signout">Sign out</button>'
+            ? '<button class="btn-secondary btn-sm" id="set-btn-picture">Change profile picture</button><button class="btn-danger btn-sm" id="set-btn-signout">Sign out</button>'
             : `<button type="button" class="btn-secondary btn-sm" id="set-btn-forgot">Forgot password</button>
-        <p class="settings-hint" style="flex-basis: 100%; margin: 4px 0 0;">Google accounts have no PlayBound password — use Sign in (browser) instead of Forgot password.</p>`
+        <p class="settings-hint" style="flex-basis: 100%; margin: 4px 0 0;">Made your account with Google? Sign in with an emailed code. No password needed.</p>`
         }
       </div>
     </div>
@@ -325,6 +345,16 @@ async function renderSettingsView(requested) {
         <button type="button" class="btn-primary btn-sm" id="set-btn-discord-link">${navIconSvg("discord")}Connect Discord</button>
         <button type="button" class="btn-secondary btn-sm" id="set-btn-discord-join">Join our server</button>
       </div>
+      <label style="display: none; align-items: center; gap: 8px; margin-top: 12px; cursor: pointer;" id="set-discord-pings-row">
+        <input type="checkbox" id="set-discord-pings" />
+        <span style="font-size: 13px; color: var(--text);">Message me on Discord when a teammate or opponent arrives, someone invites you to play, or your event is about to start</span>
+      </label>
+      <p class="settings-hint" id="set-discord-pings-status" role="status"></p>
+      <label style="display: flex; align-items: center; gap: 8px; margin-top: 12px; cursor: pointer;">
+        <input type="checkbox" id="set-discord-profile" />
+        <span style="font-size: 13px; color: var(--text);">Show the game I'm playing on my Discord profile</span>
+      </label>
+      <p class="settings-hint">Needs the Discord app open on this computer. Appear offline and Hide what I'm playing also hide it there.</p>
     </div>
 
     <div class="settings-group" data-preference="help">
@@ -341,10 +371,7 @@ async function renderSettingsView(requested) {
   `;
 
   document.getElementById("set-btn-signin").addEventListener("click", () => window.playbound.signIn());
-  document.getElementById("set-btn-picture")?.addEventListener("click", () => {
-    const base = (state.accountState.apiBase || settings.apiBase || "https://playbound.club").replace(/\/$/, "");
-    window.playbound.openExternal(`${base}/profile?edit=1`);
-  });
+  document.getElementById("set-btn-picture")?.addEventListener("click", () => void choosePicture());
   document.getElementById("set-btn-forgot")?.addEventListener("click", () => {
     const base = (state.accountState.apiBase || settings.apiBase || "https://playbound.club").replace(/\/$/, "");
     window.playbound.openExternal(`${base}/forgot-password`);
@@ -353,6 +380,10 @@ async function renderSettingsView(requested) {
     await window.playbound.clearLauncherToken();
     api.renderSettingsView();
   });
+  document.getElementById("set-run-setup").onclick = async () => {
+    const { maybeShowFirstRunSetup } = await import("../firstRunSetup.js");
+    await maybeShowFirstRunSetup({force:true});
+  };
   document.getElementById("set-btn-dir").addEventListener("click", async () => {
     const picked = await window.playbound.chooseDirectory(settings.gamesDir);
     if (picked) {
@@ -504,7 +535,7 @@ async function renderSettingsView(requested) {
   }
 
   mountBundledSoftware(container.querySelector("#set-software"));
-  mountDiscord(container.querySelector("#set-discord"));
+  mountDiscord(container.querySelector("#set-discord"), settings);
 
   document.getElementById("set-btn-check-update")?.addEventListener("click", async () => {
     const checkBtn = document.getElementById("set-btn-check-update");

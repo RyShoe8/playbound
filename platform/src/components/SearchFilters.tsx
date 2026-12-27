@@ -282,7 +282,7 @@ export function SearchFilters({
             placeholder="Search all of PlayBound"
             autoComplete="off"
             spellCheck={false}
-            className="h-10 w-full rounded-xl border border-input bg-secondary/80 pr-9 pl-10 text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground transition-colors focus:border-ring focus:bg-secondary focus:ring-2 focus:ring-ring/40"
+            className="h-10 w-full rounded-xl border border-input bg-secondary/80 pr-9 pl-10 text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground transition-colors focus:border-ring focus:bg-secondary focus:ring-2 focus:ring-ring/40 [&::-webkit-search-cancel-button]:appearance-none"
           />
           {searchInput && (
             <button

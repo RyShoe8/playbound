@@ -8,7 +8,6 @@ import {
   expirationLabel,
   dateRangeLabel,
   storeDisplayName,
-  storeColor,
 } from "@/lib/freeOffers/labels";
 import { cn } from "@/lib/utils";
 

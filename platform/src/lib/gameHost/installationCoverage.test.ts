@@ -50,15 +50,23 @@ it("covers every offered base recipe and fails closed when an agent lacks a hand
 
 it("classifies all current agent recipes without mistaking inherited object keys for games", () => {
   const recipeSource = source("../../../game-host/recipes.js") + source("../../../game-host/dedicatedRecipes.js");
-  const slugs = [...recipeSource.matchAll(/^\s{2,4}(?:"([a-z0-9-]+)"|([a-z0-9]+)): \{/gm)].map((match) => match[1] || match[2]);
+  const slugs = [...recipeSource.matchAll(/^\s{2,6}(?:"([a-z0-9-]+)"|([a-z0-9]+)): \{/gm)].map((match) => match[1] || match[2]);
   // Only actual recipe declarations have a port range; other configuration
   // maps in these files are deliberately excluded from the inventory.
   const recipeSlugs = slugs.filter((slug) => new RegExp(`(?:"${slug}"|${slug}): \\{\\s*(?://[^\\n]*\\n\\s*)*portStart:`).test(recipeSource));
   const rows = buildInstallationCoverage({ targets: INSTALLATION_UPDATE_KEYS.map((key) => ({ key, name: key, installed: true, rollbackAvailable: false })), jobs: [], gameSlugs: [...recipeSlugs, "constructor"] });
   for (const slug of recipeSlugs) {
-    const normalized = slug === "0-ad" ? "0ad" : slug === "open-fortress" ? "team-fortress-2:open-fortress" : slug;
-    expect(rows.find((row) => row.id === normalized), slug).toBeDefined();
-    expect(rows.find((row) => row.id === normalized)?.category, slug).not.toBe("review");
+    const normalized = slug === "minecraft-java" ? "minecraft:java" : slug === "minecraft-bedrock" ? "minecraft:bedrock"
+      : slug === "0-ad" ? "0ad" : slug === "open-fortress" ? "team-fortress-2:open-fortress" : slug;
+    const matches = rows.filter((row) => row.id === normalized);
+    expect(matches, slug).toHaveLength(1);
+    // Staging recipes appear in the inventory without granting update or rollback actions.
+    if (normalized === "enshrouded" || normalized === "minecraft:bedrock") {
+      expect(matches[0].category, slug).toBe("review");
+      expect(matches[0].installationKey, slug).toBeUndefined();
+    } else {
+      expect(matches[0].category, slug).not.toBe("review");
+    }
   }
   expect(rows.find((row) => row.id === "constructor")).toMatchObject({ name: "Constructor", category: "review" });
 });
@@ -97,7 +105,8 @@ it("keeps separate edition updates pending instead of inheriting base-depot supp
 
 it("shows pending server editions without exposing install or rollback actions", () => {
   const rows = buildInstallationCoverage({ targets: [], jobs: [] });
-  for (const id of ["minecraft:java", "minecraft:bedrock", "grand-theft-auto-v:fivem", "enshrouded", "ark-survival-ascended"]) {
+  for (const id of ["minecraft:java", "minecraft:bedrock", "grand-theft-auto-v:fivem", "enshrouded", "ark-survival-ascended",
+    "star-wars-dark-forces-remaster:co-op-edition", "arma-3:cold-war-rearmed-iii"]) {
     const matches = rows.filter((row) => row.id === id);
     expect(matches).toHaveLength(1);
     expect(matches[0].category).toBe("review");

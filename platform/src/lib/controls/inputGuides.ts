@@ -146,6 +146,57 @@ function desktopGuide(label: string, sourceUrl: string, notes: string,
 
 export const inputGuides: Readonly<Record<string, Guide>> = {
   ...pcPadGuides,
+  // Steam build 26778537, sharedassets0.assets, Default Input > Player.
+  // The separate Unity sample actions are not the game's bindings.
+  "sport-animals": desktopGuide(
+    "Sport Animals · Windows default controls (Steam build 26778537)",
+    "https://store.steampowered.com/app/3950190/Sport_Animals/",
+    "Try a dash, jump and throw in practice before joining a lobby. For an optional Steam Input layout, map the left stick to WASD and the right stick to the mouse.",
+    [
+      ["W / A / S / D", "Move forward, left, back or right", "Left stick"],
+      ["Mouse", "Look around and aim", "Right stick"],
+      ["Left mouse button", "Throw the ball", "RT"],
+      ["Left Shift", "Dash", "LT"],
+      ["Space", "Jump", "A"],
+      ["E", "Emote", "Y"],
+      ["Tab", "Scoreboard", "View"],
+      ["Esc", "Pause", "Menu"],
+      ["R", "Reset", "D-pad down"],
+    ],
+  ),
+  "gangsters-organized-crime": desktopGuide(
+    "Gangsters instruction manual · Using the mouse",
+    "https://www.scribd.com/document/211002430/Gangsters-Instuction-Manual",
+    "For the original PC game, set the right stick to mouse movement. Hold RT while you draw a box around city blocks. Hold LT instead to pan across town. Click the question mark, then a control, for help. OpenGangsters has its own menus.",
+    [
+      ["Move mouse", "Point at a block or menu item", "Right stick"],
+      ["Left mouse button", "Select, or hold and drag to mark an area", "RT"],
+      ["Right mouse button", "Hold and move the pointer to scroll the map", "LT"],
+    ],
+  ),
+  feudlock: {
+    mode: "keyboard",
+    notes: "Press the period key to find an idle villager. Tap H to return to your Town Center.",
+    sourceUrl: "https://feudlock.com/",
+    bindings: [],
+    keyboard: {
+      label: "FeudLock in-game controls",
+      notes: "Select a villager first to open the building options.",
+      keys: [
+        { input: "Left click or drag", action: "Select units" },
+        { input: "Double click", action: "Select units of the same type" },
+        { input: "Right click", action: "Move, gather, build or attack" },
+        { input: "Q / E", action: "Build with a villager" },
+        { input: "WASD", action: "Move the camera" },
+        { input: "H", action: "Jump to your Town Center" },
+        { input: ".", action: "Find the next idle villager" },
+        { input: "F", action: "Attack move" },
+        { input: "J", action: "Jump to the last attack" },
+        { input: "G", action: "Mark a location" },
+        { input: "Enter", action: "Chat" },
+      ],
+    },
+  },
   "pirates-online-classic": desktopGuide("Pirates Online Classic controls", "https://piratesclassic.online/help",
     "Stop auto-run with a movement key before boarding. Keep chat and sign-in on the keyboard.", [
       ["WASD", "Move and turn", "Left stick"], ["Mouse", "Look around", "Right stick"],
@@ -165,12 +216,15 @@ export const inputGuides: Readonly<Record<string, Guide>> = {
       ["Right click", "Hold for orders or inspect dropped gear", "LT"], ["Ctrl", "Hold for squad selection", "LB"],
       ["Shift", "Hold for inventory shortcut", "RB"], ["I", "Open inventory while holding Shift", "Y"],
     ]),
-  "arma-3": desktopGuide("Bohemia infantry field manual", "https://community.bistudio.com/wiki/Arma_3%3A_Field_Manual_-_Infantry_Controls",
-    "Infantry only. Keep free look on a shoulder so you can check the tree line without turning your rifle. Leave squad orders on the keyboard.", [
-      ["WASD", "Move", "Left stick"], ["Mouse", "Look", "Right stick"], ["Left Shift", "Sprint", "Left stick click"],
-      ["Q", "Lean left", "LB"], ["E", "Lean right", "RB"], ["Left Alt", "Hold for free look", "LT"],
-      ["Z", "Go prone", "B"], ["Left click", "Fire", "RT"], ["R", "Reload", "X"],
-    ]),
+  "arma-3": {
+    ...desktopGuide("Bohemia infantry field manual", "https://community.bistudio.com/wiki/Arma_3%3A_Field_Manual_-_Infantry_Controls",
+      "Partial controller support. Set up infantry controls in the game. Keep a keyboard handy for squad orders and menus. Available bindings vary by platform.", [
+        ["WASD", "Move", "Left stick"], ["Mouse", "Look", "Right stick"], ["Left Shift", "Sprint", "Left stick click"],
+        ["Q", "Lean left", "LB"], ["E", "Lean right", "RB"], ["Left Alt", "Hold for free look", "LT"],
+        ["Z", "Go prone", "B"], ["Left click", "Fire", "RT"], ["R", "Reload", "X"],
+      ]),
+    mode: "setup",
+  },
   "project-reality-bf2": desktopGuide("Project Reality default controls", "https://www.realitymod.org/manual/en/set-up.html",
     "Keep local voice separate from squad radio. Test both in Mumble before leaving the spawn screen. Vehicle controls vary.", [
       ["WASD", "Move", "Left stick"], ["Mouse", "Look", "Right stick"], ["Left click", "Fire", "RT"],
@@ -1167,7 +1221,11 @@ export const inputGuides: Readonly<Record<string, Guide>> = {
 };
 
 export function withInputGuide(game: Game): Game {
-  const guide = Object.hasOwn(inputGuides, game.slug) ? inputGuides[game.slug] : undefined;
+  // The browser port was renamed. Never apply its layout to a PC release.
+  const key = game.slug === "no-one-lives-forever" && game.browserPlayable &&
+    /^https:\/\/playnolf\.com(?:\/|$)/i.test(game.website || "")
+    ? "no-one-lives-forever-browser" : game.slug;
+  const guide = Object.hasOwn(inputGuides, key) ? inputGuides[key] : undefined;
   if (!guide || game.controls?.guideMode) return game;
   const reference = guide.keyboard;
   if (!game.controls?.schemes?.length && !Object.hasOwn(pcPadGuides, game.slug) && !reference) return game;

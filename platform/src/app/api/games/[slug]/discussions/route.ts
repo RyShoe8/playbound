@@ -181,7 +181,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
         topic: {
           id: String(topic._id),
           slug: topic.slug,
-          href: `/games/${slug}/discussion/${topic.slug}`,
+          href: `/games/${slug}/discussion/${topic.slug}${editionSlug?"?edition="+encodeURIComponent(editionSlug):""}`,
         },
       },
       { status: 201 }

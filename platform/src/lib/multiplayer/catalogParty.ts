@@ -6,7 +6,7 @@ import { catalogIntegrations } from "@/lib/integrations/overlay";
 import type { CatalogIntegrations } from "@/lib/integrations/catalogConfig";
 import { supportsLauncherParty, supportsMultiplayer } from "./support";
 import { hostModesFor } from "./hostModes";
-import { isPartyAdapterSlug } from "./partyAdapterSlugs";
+import { guidedPartySlugs, isPartyAdapterSlug } from "./partyAdapterSlugs";
 import type { PartyCheck } from "./partyCoverage";
 
 type CatalogGame = Game & { integrations?: CatalogIntegrations | null };
@@ -46,6 +46,14 @@ export function catalogParty(game: CatalogGame, editions: Edition[] = []): Party
   if (!multiplayer) return configured
     ? decision("conflict", "Party configuration exists but the game has no eligible multiplayer signal. Check tags and active public editions.")
     : decision("solo", "No multiplayer support declared.");
+
+  // In-game friend instructions alone do not configure a desktop party.
+  // Still report an explicit party enrollment or a network mode as a conflict.
+  if (!game.browserPlayable && game.platforms?.length &&
+      game.platforms.every(p => /^(android|ios)$/i.test(p.trim())) &&
+      guidedPartySlugs.has(slug) && !modes.length && !cfg?.party && !cfg?.multiplayer) {
+    return decision("mobile", "Mobile only. Invite friends in the game. Desktop party launch does not apply.");
+  }
 
   const missingRecipe = isPcInstallCandidate(game) && (!recipe?.enabled || !recipe.kind);
   if (missingRecipe || !supportsLauncherParty(input)) {

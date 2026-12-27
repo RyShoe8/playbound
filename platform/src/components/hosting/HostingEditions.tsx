@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { hostGames } from "@/lib/dedicatedHosting/hostGames";
+import { hostGames, machineGames, machineId } from "@/lib/dedicatedHosting/hostGames";
+import { machinePackage } from "@/lib/dedicatedHosting/planner.js";
 import type { PlannerData, Workload } from "@/lib/dedicatedHosting/plannerData";
 import {
   getServerSettingProfile,
@@ -9,7 +10,7 @@ import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
 import { hasWorldBackups } from "@/lib/dedicatedHosting/worldBackups";
 
 const guides: Record<keyof typeof hostGames, string> = {
-  "battlefield-1943:reborn": "Play the four Pacific maps on a Reborn server. Use Direct Connect with the address shown in PlayBound. Forge and Orbit require your own Xbox 360 game package on the Ubuntu host.",
+  "battlefield-1943:reborn": "Play the four Pacific maps on a Reborn server. Import your Xbox 360 game package on your Forge host. Use Direct Connect with the address shown in PlayBound.",
   "space-station-14":
     "Sign in with a Space Station 14 account, then connect directly to the private station. The first startup prepares the database. Stop the server to back up player preferences and server records. Each shift starts a new round.",
   "rimworld:rimworld-together":
@@ -142,10 +143,14 @@ function MachineGuide({
   item: Workload;
   software?: PlannerData["software"];
 }) {
-  const key = item.edition ? item.slug + ":" + item.edition : item.slug;
-  if (!Object.hasOwn(hostGames, key)) return null;
-  const slug = key as keyof typeof hostGames;
-  const game = hostGames[slug];
+  const key = machineId(item.edition ? item.slug + ":" + item.edition : item.slug);
+  if (!Object.hasOwn(machineGames, key)) return null;
+  const slug = key as keyof typeof machineGames;
+  const game = machineGames[slug];
+  const ubuntu = machinePackage(item, { os: "ubuntu" }, true);
+  const windows = machinePackage(item, { os: "windows" }, true);
+  const orbit = Boolean(software?.orbit && ubuntu && !ubuntu.files);
+  const guide = Object.hasOwn(guides, slug) ? guides[slug as keyof typeof guides] : null;
   const rooms = "rooms" in game ? game.rooms : 10;
   const protocol =
     "tcp" in game && game.tcp
@@ -156,26 +161,30 @@ function MachineGuide({
   return (
     <details className="rounded-lg border border-border p-3">
       <summary className="cursor-pointer font-semibold">
-        {software?.forge && software.orbit
+        {software?.forge && orbit
           ? "Forge & Orbit"
           : software?.forge
             ? "Forge"
-            : software?.orbit
+            : orbit
               ? "Orbit"
-              : "Forge & Orbit · Private testing"}
+              : ubuntu?.files ? "Forge · Private testing" : "Forge & Orbit · Private testing"}
       </summary>
       <div className="mt-3 space-y-3">
-        <p>{guides[slug]}</p>
+        {guide && <p>{guide}</p>}
+        {ubuntu?.files && "ubuntuImport" in game && <p>{game.ubuntuImport}</p>}
         <p>
           Ubuntu 24.04 · {rooms === 1 ? "One server" : `Up to ${rooms} servers`} ·{" "}
           {protocol}{" "}
           {game.port}
           {rooms === 1 ? "" : "–" + (game.port + rooms - 1)}
         </p>
-        {"windows" in game && game.windows && (
+        {windows?.files && "ownerFolder" in game && (
+          <p>Windows · Import your {game.ownerFolder} files on Forge and run the local check before starting a room.</p>
+        )}
+        {windows && !windows.files && (
           <p>
-            Windows · One server · {protocol} {game.port} on Orbit,{" "}
-            {slug === "openarena" ? 27969 : game.port} on Forge
+            Windows · One server · {protocol}{" "}
+            {slug === "openarena" ? 27969 : "windowsPort" in game ? game.windowsPort : game.port} on Forge
           </p>
         )}
         <p>
@@ -189,8 +198,7 @@ function MachineGuide({
         <p>
           In My Servers, choose {game.title}, check status and start the game.
           Select Start a party to share the address. Friends need network
-          access. On Orbit with Ubuntu, review their requests under Game access
-          for friends.
+          access.{orbit && " On Orbit, review their requests under Game access for friends."}
         </p>
         <Link href="/hosting/servers" className="text-primary underline">
           Open My Servers

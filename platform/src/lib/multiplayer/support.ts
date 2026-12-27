@@ -54,6 +54,11 @@ import { dedicatedIntegration } from "../gameHost/catalog";
 import { enrolledRentalKeys } from "../gameHost/stagingGames";
 import { guidedPartySlugs, isCouchPartySlug, isPartyAdapterSlug } from "./partyAdapterSlugs";
 import { catalogIntegrations } from "../integrations/overlay";
+import type { EditionInstallConfig } from "../editionTypes";
+import { desktopRecipeVerdict } from "../integrations/installPlatforms";
+import { editionPartyClients } from "./partyClients";
+import { gogPresenceProduct, usesGogDosBox } from "../gogPresence";
+import type { LaunchFixes } from "../launchFixes";
 
 type MultiplayerInput = {
   partyLaunchable?: boolean;
@@ -74,7 +79,7 @@ type MultiplayerInput = {
  */
 export function isEditionDrivenPartyGame(slug?: string | null): boolean {
   return slug === "stalker-anomaly" || slug === "rimworld" || slug === "daggerfall" || slug === "resident-evil"
-    || slug === "star-wars-dark-forces-remaster";
+    || Boolean(slug && Object.hasOwn(editionPartyClients, slug));
 }
 
 // A dedicated game can be picked by a party even if its catalog tags are
@@ -98,14 +103,14 @@ export function supportsOnlineMultiplayer(game: MultiplayerInput | null | undefi
   // Couch-mode games are local co-op on paper but play online through the party, so they get a party too.
   if (isCouchPartySlug(game.slug)) return true;
   const values = [...(game.features ?? []), ...(game.tags ?? [])];
-  if (values.some((value) => /^(multiplayer|online multiplayer|online co-op|dedicated servers|matchmaking|mmo|mmorpg|pvp|cross-play|crossplay|lan support|lan)$/i.test(value.trim())) || hasServerBrowser(game)) return true;
+  if (values.some((value) => /^(multiplayer|online multiplayer|online co-op|dedicated servers|matchmaking|mmo|mmorpg|pvp|cross-play|crossplay|lan support|lan)$/i.test(value.trim())) || hasServerLaunchMethod(game)) return true;
   const hasCoop = values.some((value) => /^(co-op|coop|cooperative)$/i.test(value.trim()));
   const localOnly = values.some((value) => /^(couch co-op|split-screen co-op|local co-op|local multiplayer|hotseat)$/i.test(value.trim()));
   return hasCoop && !localOnly;
 }
 
-/** A game with a server list is multiplayer whatever its features say. */
-export function hasServerBrowser(game: { launchMethods?: string[] } | null | undefined): boolean {
+/** Legacy metadata describes how to launch, not whether a directory exists. */
+export function hasServerLaunchMethod(game: { launchMethods?: string[] } | null | undefined): boolean {
   return Boolean(game?.launchMethods?.includes("server"));
 }
 
@@ -123,7 +128,7 @@ export function supportsMultiplayer(game: MultiplayerInput | null | undefined): 
     return Boolean((game as { isMultiplayer?: boolean }).isMultiplayer);
   }
   if (typeof game.multiplayer === "boolean") return game.multiplayer;
-  if (hasServerBrowser(game)) return true;
+  if (hasServerLaunchMethod(game)) return true;
   const labels = [...(game.features ?? []), ...(game.tags ?? [])];
   const haystack = labels.join(" | ");
   if (MULTIPLAYER_PATTERNS.some((pattern) => pattern.test(haystack))) return true;
@@ -143,7 +148,7 @@ const UNPARTYABLE_KINDS = new Set(["external"]);
 
 type LauncherPartyInput = MultiplayerInput & {
   integrations?: { party?: { enabled?: boolean } } | null;
-  launcherInstall?: { enabled?: boolean; kind?: string; url?: string | null; knownExePaths?: string[] } | null;
+  launcherInstall?: { enabled?: boolean; kind?: string; url?: string | null; knownExePaths?: string[]; steamAppId?: string | null; fixes?: LaunchFixes | null } | null;
   browserPlayable?: boolean;
   website?: string;
 };
@@ -170,10 +175,41 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
   }
   if (!install?.enabled || !install.kind) return false;
   if (install.kind === "external") {
+    // The original DOS release uses the installed GOG task and manual IPX.
+    // A different store link or a revoked DOSBox recipe cannot launch it.
+    if (game.slug === "syndicate-wars") {
+      return usesGogDosBox(gogPresenceProduct(game.slug, install), install.fixes);
+    }
+    // PopRe hosts the lobby. Require both the locatable game and a public
+    // Matchmaker handoff rather than treating the base game as a host.
+    if (game.slug === "populous-the-beginning") {
+      const matchmaker = editionPartyClients[game.slug];
+      return install.url === "https://www.gog.com/en/game/populous_the_beginning" &&
+        !!install.knownExePaths?.some(path => /(?:^|[\\/])(?:d3d)?poptb\.exe$/i.test(path)) &&
+        !!game.editions?.some(ed => ed.slug === matchmaker &&
+          ed.status === "active" && ed.visibility === "public" && editionSupportsPartyPlay(ed) &&
+          ed.installMethod === "external_installer" &&
+          ed.installConfig?.external_installer?.url === "https://www.popre.net/downloads.php");
+    }
+    // An external parent can be an ownership prerequisite. The edition
+    // supplies the actual desktop client, e.g. Reborn or OpenRCT2.
+    if (!isEditionDrivenPartyGame(game.slug) && game.editions?.some(ed => partyInstaller(ed) &&
+      (game.slug === "rollercoaster-tycoon" ? ed.slug === "openrct2" :
+        game.slug === "battlefield-1943" ? ed.slug === "reborn" :
+        game.slug === "final-fantasy-xi" ? ed.slug === "horizon" :
+        editionSupportsPartyPlay(ed)))) return true;
     // Steam store URLs use the same install/detection path as steam:// links.
     // Parse the host, rather than accepting a Steam URL embedded in another URL.
     try {
       const url = new URL(install.url || "");
+      if (url.username || url.password) return false;
+      if (url.protocol === "https:" && game.slug !== "f-e-a-r-platinum" && !isEditionDrivenPartyGame(game.slug)) {
+        // The launcher can locate an installed Steam game by app ID even
+        // when its store page is elsewhere. Other clients need a real path.
+        if (/^[1-9]\d*$/.test(install.steamAppId || "")) return true;
+        if (game.slug && (isPartyAdapterSlug(game.slug) || ["star-wars-battlefront-ii-classic-2005", "league-of-legends", "valorant"].includes(game.slug)) &&
+            install.knownExePaths?.some(file => /[\\/][^\\/]+\.(exe|app)$/i.test(file))) return true;
+      }
       if (url.protocol === "https:" && url.hostname === "store.steampowered.com"
         && /^\/app\/\d+(?:\/|$)/.test(url.pathname)) return true;
     } catch { /* Not a store URL. */ }
@@ -195,7 +231,9 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
     // edition's installed client (or the manually located Dogma Rising copy).
     if (game.slug === "dragons-dogma-online" && game.editions?.some(editionSupportsPartyPlay)) return true;
     if (game.slug === "stalker-anomaly") return Boolean(game.editions?.some(e => e.slug === "xrrazom-slim" && editionSupportsPartyPlay(e)));
-    if (game.slug === "star-wars-dark-forces-remaster") return Boolean(game.editions?.some(e => e.slug === "co-op-edition" && editionSupportsPartyPlay(e)));
+    const client = game.slug && editionPartyClients[game.slug];
+    if (client) return Boolean(game.editions?.some(e => e.slug === client && editionSupportsPartyPlay(e)
+      && (client !== "opengangsters" || partyInstaller(e))));
     if (game.slug === "resident-evil" && game.editions?.some(editionSupportsPartyPlay)) return true;
     // GOG is the acquisition step; after the player installs Platinum and
     // locates FEAR.exe, PlayBound starts FEARMP.exe for a LAN party.
@@ -205,6 +243,11 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
       install.knownExePaths?.some((file) => /(?:^|[\\/])fear\.exe$/i.test(file))
     ) return true;
     if (install.url?.startsWith("steam://")) return true;
+    // The Galaxy shortcut only opens the store. Require the matching
+    // Battlegrounds game binary before offering this DirectPlay path.
+    if (game.slug === "star-wars-galactic-battlegrounds-saga" &&
+        /^goggalaxy:\/\/openGameView\/1421404646$/i.test(install.url || "") &&
+        install.knownExePaths?.some(file => /(?:^|[\\/])battlegrounds(?:_x1)?\.exe$/i.test(file))) return true;
     // GOG Galaxy is only the acquisition step for these ROMs. Once owned,
     // PlayBound locates the ZIP and runs RetroArch netplay for the party.
     return Boolean(
@@ -216,6 +259,10 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
 }
 
 export type EditionMultiplayerInput = {
+  status?: string;
+  visibility?: string;
+  installMethod?: string;
+  installConfig?: EditionInstallConfig;
   slug?: string;
   features?: string[];
   tags?: string[];
@@ -224,6 +271,16 @@ export type EditionMultiplayerInput = {
   shortDescription?: string;
   description?: string;
 };
+
+function partyInstaller(ed: EditionMultiplayerInput) {
+  if (ed.status !== "active" || ed.visibility !== "public" || ed.installMethod !== "playbound_installer") return false;
+  const li = ed.installConfig?.playbound_installer;
+  if (!li?.kind || desktopRecipeVerdict(li, "windows")?.status !== "live") return false;
+  const repo = /^[\w.-]+\/[\w.-]+$/.test(li.repo || "");
+  if (/^github-(zip|installer|jar|release)$/.test(li.kind)) return repo;
+  if (/^locate-then-(zip|nsis)$/.test(li.kind)) return repo || /^https:\/\//i.test(li.url || "");
+  return /^(direct-(zip|7z|installer|exe)|itch-zip)$/.test(li.kind);
+}
 
 /**
  * True when an edition is suitable for multiplayer party play.

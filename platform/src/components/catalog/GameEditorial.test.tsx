@@ -40,7 +40,7 @@ it("shows standalone notes and skips missing or repeated copy", () => {
 it("uses the edition recommendation without attributing the base review to it", () => {
   const html = renderToStaticMarkup(<GameEditorial game={game} edition={{ whyWePickedIt: "New maps." }} />);
   expect(html).toContain("New maps.");
-  expect(html).toContain(game.thatOneThing);
+  expect(html).not.toContain(game.thatOneThing);
   expect(html).not.toMatch(/Our Verdict|Great local play/);
 });
 

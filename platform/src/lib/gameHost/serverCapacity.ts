@@ -1,4 +1,5 @@
-import { editionRecipeSlug, knownRecipePlayerLimit } from "./playerLimits";
+import { editionRecipes, editionRecipeSlug, knownRecipePlayerLimit } from "./playerLimits";
+import { trialSampleKey } from "./stagingGames";
 
 // Numeric game limits are simultaneous player slots on the supported build.
 // A configured/default lobby size or the number of network clients (which can
@@ -137,6 +138,20 @@ const editionEngines = new Map([
   ["rimworld:rimworld-together", "rimworld-together"],
   ["minecraft:bedrock", "minecraft-bedrock"], ["minecraft:java", "minecraft-java"],
 ]);
+// A recipe-only probe tests one concrete runtime. Shared engines (OpenRA,
+// Soldier of Fortune, etc.) don't establish evidence for their optional mods.
+const startupProfiles = new Map<string, string>([
+  ...[...editionRecipes, ...editionEngines].map(([key, recipe]) => [recipe, key] as const),
+  ["deus-ex-goty-edition", "deus-ex-goty-edition:playbound-hx-coop"],
+  ["re-volt-rvgl", "re-volt-rvgl:rvgl-online"],
+  ["morrowind", "morrowind:tes3mp"],
+  ["freedoom", "freedoom:zandronum"],
+]);
+
+export function startupProfileKey(recipe: string) {
+  return startupProfiles.get(recipe) ?? trialSampleKey(recipe);
+}
+
 const compatible: Record<string, string[]> = {
   "deus-ex-goty-edition": ["hx-coop", "playbound-hx-coop"],
   "re-volt-rvgl": ["rvgl-online"],

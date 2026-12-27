@@ -38,7 +38,8 @@ const newMod = {
 const example = { id: "example-insert", mode: "insert-only", operations: [newGame, newEdition, newMod] };
 const pending = JSON.parse(readFileSync("scripts/catalog-wave.pending.json", "utf8"));
 // Exercise the current batch before shipping, and keep testing after the Action clears it.
-const wave = parseAdditions(pending.mode === "insert-only" ? pending : example);
+const singleEdition = pending.mode === "insert-only" && pending.operations[0]?.existingParentTitle;
+const wave = parseAdditions(pending.mode === "insert-only" && !singleEdition ? pending : example);
 // Games that a mod in the batch joins must already be in the catalog.
 const present = [...new Set(["curated", ...wave.operations.flatMap(op => op.kind === "mod" ? [op.insert.baseGameSlug] : [])])];
 let mongo: MongoMemoryReplSet;
@@ -75,6 +76,9 @@ describe("insert-only waves", () => {
       { ...newMod, insert: { ...newMod.insert, archiveSha256: null } },
       { ...newEdition, insert: { ...newEdition.insert, installConfig: { playbound_installer: {
         kind: "github-installer", repo: "someone/else", assetPattern: "Setup" } } } },
+      // A server's setup has to come from the server's own site.
+      { ...newEdition, insert: { ...newEdition.insert, links: { website: "https://example.org/" }, installConfig: { playbound_installer: {
+        kind: "direct-installer", url: "https://elsewhere.test/setup.exe", knownExePaths: ["Launcher.exe"] } } } },
       { kind: "game", key: "curated", expected: {}, set: { title: "Changed" } }]) {
       await expect(parsePendingWave({ ...example, operations: [newGame, op] })).rejects.toThrow();
     }
@@ -175,5 +179,39 @@ describe("insert-only waves", () => {
     const changed = await contents();
     await expect(insertAdditions(await prepareAdditions(partial))).rejects.toThrow("Edition identity conflict");
     expect(await contents()).toEqual(changed);
+  });
+  it("binds one new edition to an exact published parent without changing the game or siblings", async () => {
+    const op = singleEdition ? pending.operations[0] : { ...newEdition, key: "live-parent/engine", existingParentTitle: "Live Parent" };
+    const input = singleEdition ? pending : { ...example, operations: [op] };
+    const [gameSlug, slug] = op.key.split("/");
+    const batch = () => prepareAdditions(parseAdditions(input));
+    expect(() => parseAdditions({ ...input, operations: [op, newGame] })).toThrow();
+    expect(() => parseAdditions({ ...input, operations: [{ ...op, release: "install_verified",
+      insert: { ...op.insert, name: "Changed after review" } }] })).toThrow();
+    await expect(insertAdditions(await batch())).rejects.toThrow("published parent");
+    const { insertedId } = await CatalogGame.collection.insertOne({
+      slug: gameSlug, title: op.existingParentTitle, published: false, status: "draft", custom: { keep: true },
+    });
+    await expect(insertAdditions(await batch())).rejects.toThrow("published parent");
+    await CatalogGame.collection.updateOne({ _id: insertedId }, { $set: { status: "published", published: true } });
+    await Edition.collection.insertOne({ gameSlug, slug: "older", name: "Another edition", visibility: "public" });
+    const snapshot = async () => mongoose.mongo.BSON.serialize({
+      parent: await CatalogGame.collection.findOne({ _id: insertedId }),
+      sibling: await Edition.collection.findOne({ gameSlug, slug: "older" }),
+    });
+    const before = await snapshot();
+    expect(await insertAdditions(await batch())).toMatchObject({
+      insertedGames: [], insertedMods: [], insertedEditions: [op.key], existingGames: [gameSlug],
+    });
+    const added = await Edition.findOne({ gameSlug, slug }).lean();
+    expect(String(added?.gameId)).toBe(String(insertedId));
+    expect(added).toMatchObject({ visibility: "hidden",
+      status: "coming_soon", isDefault: false, verified: false,
+      verificationLevel: "untested", platforms: op.insert.platforms,
+      installConfig: op.insert.installConfig });
+    expect(await snapshot()).toEqual(before);
+    const after = await contents();
+    expect(await insertAdditions(await batch())).toMatchObject({ insertedEditions: [], existingEditions: [op.key] });
+    expect(await contents()).toEqual(after);
   });
 });

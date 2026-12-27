@@ -48,10 +48,12 @@ export async function GameInstallContent({ game }: { game: Game }) {
         </p>
       </div>
 
+      {oneClick&&<section className="game-panel"><h3 className="font-bold">Install with PlayBound</h3><p>Choose Install and open the launcher. If you own a store copy, finish signing in or locate it when prompted. Choose your drive, approve the required components and wait for Play to appear.</p></section>}
       <DeviceAwareInstallCta game={game} oneClick={oneClick} />
 
       <section>
-        <h3 className="text-xl font-bold">Installation steps</h3>
+        <h3 className="text-xl font-bold">{oneClick && game.installSteps?.length ? "Setup instructions" : "Installation steps"}</h3>
+        {oneClick && game.website && <details className="pb-notes"><summary>Install manually</summary><p>Get {game.title} from <a className="text-primary underline" href={websiteHref}>the official site</a> or your store library. Follow the platform instructions there. If you want to use PlayBound afterward, choose Add to Library and locate the installed game.</p></details>}
         <ol className="mt-4 space-y-4">
           {steps.map((step, i) => (
             <li

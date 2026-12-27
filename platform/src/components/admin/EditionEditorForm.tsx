@@ -1,7 +1,7 @@
 "use client";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
 import { Plus, X, Lightbulb } from "@/components/icons";
@@ -21,7 +21,7 @@ import {
   type EditionPatchNote,
   type InstallMethod,
 } from "@/lib/editionTypes";
-import { FEATURES, TAGS } from "@/lib/gamePayload";
+import { FEATURES, PLATFORMS, TAGS } from "@/lib/gamePayload";
 import { ChipPicker } from "@/components/admin/ChipToggle";
 import { type EditionDraft } from "@/lib/editionDraft";
 import { classifyMediaUrl } from "@/lib/mediaEmbed";
@@ -139,7 +139,6 @@ export function EditionEditorForm({
   const [warning, setWarning] = useState("");
   const [mediaNote, setMediaNote] = useState("");
   const [videoUrlDraft, setVideoUrlDraft] = useState("");
-  const [uploadKind, setUploadKind] = useState<"cover" | "shot">("shot");
   const [evidence, setEvidence] = useState<string[]>([]);
   const [sourceMaterial, setSourceMaterial] = useState<string | null>(null);
 
@@ -1041,6 +1040,13 @@ export function EditionEditorForm({
           same interaction as the game editor now.
         */}
         <div className="space-y-5">
+          <ChipPicker
+            label="Platforms"
+            hint="Leave empty to use the base game’s platforms."
+            options={PLATFORMS}
+            selected={form.platforms}
+            onChange={(platforms) => patch("platforms", platforms)}
+          />
           <ChipPicker
             label="Features"
             hint="What this edition supports. Drawn from the same list games use."

@@ -3,7 +3,8 @@ import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import TelemetryEvent from "@/lib/models/TelemetryEvent";
 import { daysAgo, periodDocumentCounts } from "./analyticsPeriods";
-import { computeAnalyticsSummary } from "./analyticsSummary";
+import User from "@/lib/models/User";
+import { computeEngagement, computeDiagnostics, loadActiveMembers } from "./analyticsSummary";
 import { refreshTelemetryDaySummaries } from "@/lib/telemetry/dailyCounts";
 
 vi.mock("@/lib/db", () => ({ default: async () => undefined }));
@@ -32,31 +33,6 @@ afterAll(async () => {
   await mongo?.stop();
 });
 
-it("keeps human counts and distinct identities correct in current and previous windows", async () => {
-  const summary = await computeAnalyticsSummary(false);
-  expect(summary).toMatchObject({
-    eventsToday: 3, events7d: 3, events30d: 4,
-    events7dPrev: 1, events30dPrev: 1,
-    uniqueSessions7d: 2, identifiedUsers7d: 1,
-    uniqueSessions7dPrev: 1, identifiedUsers7dPrev: 1,
-  });
-  expect(summary.topEvents).toEqual([
-    { _id: "page_view", count: 2 }, { _id: "login", count: 1 },
-  ]);
-  expect(summary.dailyVolume.reduce((sum, row) => sum + row.count, 0)).toBe(4);
-});
-
-it("includes bots consistently across cards, previous periods and charts when requested", async () => {
-  const summary = await computeAnalyticsSummary(true);
-  expect(summary).toMatchObject({
-    eventsToday: 4, events7d: 4, events30d: 6,
-    events7dPrev: 2, events30dPrev: 2,
-    uniqueSessions7d: 3, identifiedUsers7d: 2,
-    uniqueSessions7dPrev: 2, identifiedUsers7dPrev: 2,
-  });
-  expect(summary.dailyVolume.reduce((sum, row) => sum + row.count, 0)).toBe(6);
-});
-
 it("keeps simple period filters and property-filtered reports identical after summary bootstrap", async () => {
   const filters = [
     {}, { event: "page_view" }, { event: { $in: ["page_view", "login"] }, isBot: { $ne: true } },
@@ -67,11 +43,73 @@ it("keeps simple period filters and property-filtered reports identical after su
     aggregate: TelemetryEvent.aggregate.bind(TelemetryEvent),
     countDocuments: TelemetryEvent.countDocuments.bind(TelemetryEvent),
   };
-  const before = await computeAnalyticsSummary(false);
+
   await refreshTelemetryDaySummaries();
-  expect(await computeAnalyticsSummary(false)).toEqual(before);
+
   for (const filter of filters) {
     expect(await periodDocumentCounts(TelemetryEvent, filter, "UTC"))
       .toEqual(await periodDocumentCounts(rawModel, filter, "UTC"));
   }
+});
+
+it("deduplicates accounts, keeps inactive visitors out and splits first and returning launcher players", async () => {
+  const old = new mongoose.Types.ObjectId(), newcomer = new mongoose.Types.ObjectId();
+  const end = "2026-03-14";
+  const at = (date: string) => new Date(date + "T20:00:00Z");
+  const launch = (id: unknown, date: string) => ({
+    userId: String(id), event: "edition_launched", createdAt: at(date), properties: { gameSlug: "openra" },
+  });
+  await User.collection.insertMany([
+    { _id: old, username: "older", email: "old@example.test", createdAt: at("2025-08-12") },
+    { _id: newcomer, username: "new", email: "new@example.test", createdAt: at("2026-03-02") },
+  ]);
+  await TelemetryEvent.collection.insertMany([
+    launch(old, "2025-08-12"), launch(old, "2026-03-08"), launch(old, "2026-03-08"),
+    launch(newcomer, "2026-03-03"), launch(newcomer, "2026-03-10"),
+    launch("week2", "2026-02-28"), launch("week2", "2026-03-08"),
+    { ...launch("bot", "2026-03-10"), isBot: true },
+    { ...launch("guest", "2026-03-11"), userId: null },
+    { ...launch("post", "2026-03-09"), event: "party_created" },
+    { ...launch("post", "2026-03-09"), event: "party_joined" },
+    { ...launch("passive", "2026-03-10"), event: "page_view" },
+    { ...launch("redirect", "2026-03-10"), event: "game_installed" },
+    { ...launch(old, "2026-03-09"), event: "game_ended", properties: { durationMs: 3600000, gameSlug: "openra" } },
+    { ...launch(old, "2026-03-09"), event: "game_ended", properties: { durationMs: 3600000, incomplete: true } },
+    { ...launch("too late", "2026-03-14"), createdAt: new Date("2026-03-14T04:00:00Z") },
+    { ...launch("late night", "2026-03-08"), event: "discussion_reply", createdAt: new Date("2026-03-08T04:59:00Z") },
+  ]);
+  const report = await computeEngagement(7, "America/New_York", end);
+  expect(await loadActiveMembers("America/New_York", end)).toEqual({current: 5, previous: 0});
+  expect(report.overview.map(m => m.totals[1])).toEqual([5, 0, 3, 1]);
+  expect(report.overview[0].daily.slice(-7)).toEqual([1, 2, 1, 1, 0, 0, 0]);
+  expect(report.breakdown.find(b => b.label.includes("party"))?.value).toBe(1);
+  expect(report.journey.map(m => m.totals[1])).toEqual([0, 5, 100, 100]);
+  expect(report.journey[2].daily.filter(x => x != null)).toEqual([100]);
+  expect(report.games[0]).toMatchObject({ slug: "openra", launches: 5, hours: 1 });
+  expect(JSON.stringify(report)).not.toContain(String(newcomer));
+});
+
+it("keeps diagnostics separate and honors bot flags, source, surface and installation identity", async () => {
+  const createdAt = new Date("2025-12-29T00:00Z");
+  await TelemetryEvent.collection.insertMany([
+    { event: "launcher_install", anonymousId: "device", createdAt },
+    { event: "launcher_install", anonymousId: "device", createdAt },
+    { event: "edition_launched", createdAt, userId: "one" },
+    { event: "edition_launched", createdAt, userId: "one" },
+    { event: "edition_launched", createdAt, userId: null },
+    { event: "discussion_reply", createdAt }, { event: "discussion_reply", createdAt },
+    { event: "guide_viewed", createdAt }, { event: "guide_viewed", createdAt, isBot: true },
+    { event: "launch_failed", properties: { source: "launcher" }, createdAt },
+    { event: "launch_failed", properties: { source: "website" }, createdAt },
+    { event: "official_download_clicked", properties: { surface: "mobile_cta" }, createdAt },
+    { event: "official_download_clicked", properties: { surface: "unrelated" }, createdAt },
+  ]);
+  const report = await computeDiagnostics(90, "UTC", "2026-01-01");
+  expect(report.metrics.slice(0, 3).map(m => m.totals[1])).toEqual([1, 1, 1]);
+  expect(report.metrics[0].daily).toHaveLength(180);
+  const values = new Map(report.breakdown.map(r => [r.label, r.value]));
+  expect(values.get("New launcher installations")).toBe(1);
+  expect(values.get("Signed-in share of launches")).toBeCloseTo(200 / 3);
+  expect(values.get("Launch failure rate")).toBe(25);
+  expect(values.get("Posts and replies")).toBe(2);
 });

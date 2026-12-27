@@ -11,23 +11,23 @@ import { inPreview } from "@/lib/preview";
 
 const choices = {
   friends:[["roster","My friends",Users],["schedule","Find a time",CalendarDays],["requests","Requests",UserRound],["privacy","Privacy",ShieldCheck]],
-  play:[["parties","Open parties",Gamepad2],["servers","Public servers",Globe2],["friends","Friends",Users],["schedule","Scheduled",CalendarDays]],
+  play:[["rooms","Rooms",Users],["parties","Open parties",Gamepad2],["servers","Public servers",Globe2],["friends","Friends",Users],["schedule","Scheduled",CalendarDays]],
   hub:[["gaming","My profile",Gamepad2],["profile","Account",UserRound],["links","Connections",LockKeyhole],["activity","Activity",Trophy],["devices","Devices",Monitor]],
 } as const;
 type Area=keyof typeof choices;
 
 /** A view change keeps call, chat, form inputs and the current search intact.
  * Update the URL so the browser's Back action also restores the selected view. */
-export function useWorkspaceSection(area: Area, initial?:string) {
+export function useWorkspaceSection(area: Area, initial?:string, rooms=false) {
   const params=useSearchParams();
   const active=params.get("section") || initial;
-  return choices[area].find(([id])=>id===active)?.[0] || choices[area][0][0];
+  return choices[area].find(([id])=>id===active && (rooms || id!=="rooms"))?.[0] || (area==="play" ? "parties" : choices[area][0][0]);
 }
-export function WorkspaceSections({area,active,requests=0}:{area: Area;active:string;requests?:number}) {
+export function WorkspaceSections({area,active,requests=0,rooms=false}:{area: Area;rooms?:boolean;active:string;requests?:number}) {
   const router = useRouter();
   const path = usePathname();
   return <nav className="pb-section-nav" aria-label={{play:"Play together",friends:"Friends",hub:"Hub"}[area]}>
-    {choices[area].map(([id,title,Icon])=>
+    {choices[area].filter(([id])=>rooms || id!=="rooms").map(([id,title,Icon])=>
       <button type="button" key={id} aria-pressed={active===id} onClick={()=>{
         if(active===id)return;
         if(area==="play" && id==="friends"){router.push("/friends");return;}

@@ -55,11 +55,14 @@ class LivingLegends(unittest.TestCase):
 
     def test_logs_move_out_of_the_kept_prefix(self):
         documents = self.root.parent / "home/wine/drive_c/users/host/Documents"
+        public = self.root.parent / "home/wine/drive_c/users/Public/Documents"
+        public.mkdir(parents=True)
         (documents / "My Games/old").mkdir(parents=True)
         for _ in range(2):
             ROOM["private_logs"](self.root.parent / "home", self.work)
             self.assertEqual((documents / "My Games").readlink(), self.work / "games")
             (self.work / "games").rmdir()
+        self.assertEqual(list(public.iterdir()), [])
 
     def test_package_takes_server_files_only(self):
         rows = [f"/Bin64/a b.dll:{MD5}:5", f"/Bin32/a.dll:{MD5}:5", f"/Mods/MWLL/MWLLLauncher.exe:{MD5}:5"]

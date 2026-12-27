@@ -16,9 +16,12 @@ const base = {
 describe("GOG catalog routes", () => {
   it.each([
     ["simcity-2000", "simcity_2000_special_edition", "1207658969", true],
+    ["syndicate-wars", "syndicate_wars", "1207659193", true],
+    ["strike-commander", "strike_commander", "1207659195", true],
     ["x-com-ufo-defense", "xcom_ufo_defense", "1445250340", true],
     ["ninja-masters-haoh-ninpo-cho", "ninja_mastershaoh_ninpo_cho", "1400947825", false],
     ["shock-troopers", "shock_troopers", "1633815479", false],
+    ["gangsters-organized-crime", "gangsters_organized_crime", "1207659108", false],
   ] as const)("selects the primary task only for the matching product %s", (slug, page, product, dos) => {
     const url = "https://www.gog.com/en/game/" + page;
     const read = (fixes?: { gogDosBox?: boolean } | null, destination = url) => toLauncherCatalogEntry({

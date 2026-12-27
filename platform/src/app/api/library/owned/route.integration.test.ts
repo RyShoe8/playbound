@@ -89,6 +89,16 @@ it("refreshes a direct Steam import without leaking IDs or overwriting other pro
   expect(remote).toHaveBeenCalledTimes(2);
 });
 
+it("keeps one list per store that a player signs in to",async()=>{
+  const stores=["epic","ea","battlenet","amazon","humble","itch","playstation"];
+  const list=(store:string,title:string)=>({source:store+"-account",games:[{title,id:"1",store}]});
+  for(const store of stores)expect((await POST(request("first",list(store,"Old")))).status,store).toBe(200);
+  expect((await POST(request("first",list("epic","New")))).status).toBe(200);
+  expect((await POST(request("first",{...list("epic","New"),accountRef:"e".repeat(64)}))).status).toBe(400);
+  const {accounts}=await (await GET(request("first"))).json();
+  const mine=accounts.filter((a:{source:string})=>stores.includes(a.source.replace("-account","")));
+  expect(mine).toHaveLength(stores.length);
+});
 it("isolates device library grants, revokes stale writes and never accepts the same upload twice",async()=>{
   const userId=String(accounts[0]);
   const {changeConnection}=await import("@/lib/library/ownedSources");

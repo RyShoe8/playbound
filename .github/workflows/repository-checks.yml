@@ -13,7 +13,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      platform: ${{ steps.route.outputs.platform }}
+      launcher: ${{ steps.route.outputs.launcher }}
+      host: ${{ steps.route.outputs.host }}
+      paths: ${{ steps.route.outputs.paths }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/scripts/
+            /launcher/package.json
+      - run: node --test .github/scripts/repository-checks.test.cjs
+      - id: route
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node .github/scripts/repository-checks.cjs
+
   platform:
+    needs: changes
+    if: needs.changes.outputs.platform == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -30,6 +53,8 @@ jobs:
       - run: npm test
 
   launcher:
+    needs: changes
+    if: needs.changes.outputs.launcher == 'true'
     runs-on: windows-latest
     defaults:
       run:
@@ -43,15 +68,15 @@ jobs:
           cache-dependency-path: launcher/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npm test
-      - run: npm run test:smoke
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: launcher-smoke-failure
-          path: launcher/test-results/
+      - name: Run related launcher tests
+        working-directory: .
+        env:
+          CHANGED_FILES: ${{ needs.changes.outputs.paths }}
+        run: node .github/scripts/related-launcher-tests.cjs
 
   game-host:
+    needs: changes
+    if: needs.changes.outputs.host == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:

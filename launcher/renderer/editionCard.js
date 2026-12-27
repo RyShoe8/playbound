@@ -9,7 +9,7 @@ const TYPES = {
   remaster: "Remaster", launcher: "Launcher", enhanced: "Enhanced",
 };
 const VERIFIED = {
-  official: "Official", playbound_verified: "PlayBound Verified",
+  official: "Official", install_verified: "Install Verified", playbound_verified: "PlayBound Verified",
   community_verified: "Community Verified", deprecated: "Deprecated",
 };
 

@@ -17,7 +17,7 @@ export const PENDING_DEDICATED_GAMES = [
   {
     gameSlug: "mechwarrior-living-legends",
     title: "MechWarrior Living Legends",
-    requirement: "Release 0.20.2 passed startup, map, port and player query checks in private staging. Install it on the PlayBound host, check that a player can join, and add the isolated runtime that rentals need.",
+    requirement: "Release 0.20.2 passed a private test with a temporary user, read-only game files, player counts and clean shutdown. Verify a matching client can join and validate isolation between customer rooms before rentals.",
   },
   {
     gameSlug: "project-reality-bf2",
@@ -63,15 +63,24 @@ export const PENDING_DEDICATED_GAMES = [
 
 // A working parent server or a staging-only process does not qualify an edition.
 export const pendingEditions: ReadonlyMap<string, string> = new Map([
+  ["star-wars-dark-forces-remaster:co-op-edition", "Windows party hosts can run the dedicated co-op executable with their own Dark Forces data. Verify an isolated server, mission start, player counts and hosting permission before offering managed rentals."],
   ["grand-theft-auto-v:fivem", "Requires FXServer, a private Cfx.re server registration key, and confirmation of commercial hosting rights before offering rentals."],
-  ["minecraft:java", "Java answered the player count check in private staging. Verify the TCP port on a managed room and approve hosting before rentals."],
-  ["minecraft:bedrock", "Bedrock needs outbound access to Minecraft services. Recheck online startup, TCP signaling and UDP play in a private room before hosting approval."],
+  ["minecraft:java", "Java 26.4.1 passed private startup, player count, world upgrade, restore and rollback checks. Customer hosting still needs approval."],
+  ["minecraft:bedrock", "Bedrock passed private signaling, console player count, world restore and agent restart checks. Customer hosting still needs approval."],
   ["arma-3:cold-war-rearmed-iii", "Validate a private room with the Cold War Rearmed III mod and its missions. The base server check only covers unmodded Arma 3."],
 ]);
 
+// Existing agent and legacy identifiers for pending catalog editions.
+export const pendingRuntimeEditions: Readonly<Record<string, string>> = {
+  "grand-theft-auto-v-legacy:fivem": "grand-theft-auto-v:fivem",
+  "minecraft-java": "minecraft:java",
+  "minecraft-bedrock": "minecraft:bedrock",
+};
+
 // A catalog tag on the parent describes the edition, not a separate base server.
 export function isPendingEditionOnlyGame(slug: string) {
-  return slug === "minecraft" || slug === "grand-theft-auto-v" || slug === "grand-theft-auto-v-legacy";
+  return slug === "minecraft" || slug === "grand-theft-auto-v" || slug === "grand-theft-auto-v-legacy" ||
+    slug === "star-wars-dark-forces-remaster";
 }
 
 const requirements = new Map<string, string>(PENDING_DEDICATED_GAMES.map(game => [game.gameSlug, game.requirement]));

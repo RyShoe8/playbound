@@ -1,0 +1,16 @@
+[
+  "hostGames.js",
+  "planner.js",
+  "plannerView.js",
+  "machinePanel.js",
+  "hostingPlan.js",
+  "hostingFlow.js",
+  "installText.js",
+  "park.js",
+  "rentalCredential.js",
+  "panelShowcase.js",
+  "serversPage.js",
+  "hosting-planner.css",
+  "hosting-flow.css",
+  "servers-page.css"
+]

@@ -7,11 +7,9 @@ import {
   DownloadCloud,
   HardDrive,
   Cloud,
-  CheckCircle2,
   AlertTriangle,
   XCircle,
   Shield,
-  ShieldAlert,
   ArrowUpRight,
   Trash2,
   RefreshCw,
@@ -19,8 +17,6 @@ import {
   Eye,
   Search,
   Activity,
-  Layers,
-  Database,
   Info,
   Flame,
   Archive,
@@ -142,17 +138,6 @@ interface AlertItem {
   message: string;
 }
 
-interface SettingsData {
-  r2MonthlyBudgetGB: number;
-  r2WarningThreshold: number;
-  r2MinFreeBudgetGB: number;
-  r2MinRetentionHours: number;
-  autoPromotion: boolean;
-  autoEviction: boolean;
-  maxR2ArtifactSizeGB: number;
-  vpsStorageLimitGB: number;
-}
-
 interface ArtifactDetail {
   artifact: {
     artifactId: string;
@@ -209,7 +194,6 @@ export function DownloadMirrorsManager() {
   const [projections, setProjections] = useState<ProjectionData | null>(null);
   const [costEstimates, setCostEstimates] = useState<CostEstimates | null>(null);
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
-  const [settings, setSettings] = useState<SettingsData | null>(null);
 
   const [cacheItems, setCacheItems] = useState<CacheItem[]>([]);
   const [sources, setSources] = useState<SourceItem[]>([]);
@@ -268,7 +252,6 @@ export function DownloadMirrorsManager() {
         setCostEstimates(ovData.costEstimates);
         setAlerts(ovData.alerts || []);
         if (ovData.settings) {
-          setSettings(ovData.settings);
           setBudgetInput(String(ovData.settings.r2MonthlyBudgetGB));
           setWarningThreshold(String(ovData.settings.r2WarningThreshold));
           setMinRetentionHours(String(ovData.settings.r2MinRetentionHours));

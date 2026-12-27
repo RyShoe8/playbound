@@ -19,11 +19,7 @@ export default async function EditionsPage() {
     <JsonLd data={graph(breadcrumbSchema([
       { name: "Home", path: "/" }, { name: "Editions", path: "/editions" },
     ]))} />
-    <div className="flex items-start justify-between gap-4"><div>
-      <h1 className="text-3xl font-extrabold tracking-tight">Editions</h1>
-      <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">Browse alternate builds, remasters, and community editions from across the catalog.</p>
-    </div></div>
-    <Suspense fallback={<DiscoverLoading />}><DiscoverFilters games={editions} noun="edition" /></Suspense>
+    <Suspense fallback={<DiscoverLoading />}><DiscoverFilters intro={<p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">Browse alternate builds, remasters, and community editions from across the catalog.</p>} games={editions} noun="edition" /></Suspense>
     <CatalogDirectory title="All editions by name" entries={editions.map(e => ({ title: e.title, href: "/games/" + e.slug }))} />
   </div>;
 }
