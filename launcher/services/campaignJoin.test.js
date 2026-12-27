@@ -24,7 +24,7 @@ test("mission recognizes both installs of the ET Legacy client",()=>{
 });
 test("a duel uses the official install and presents the seat each server can read",()=>{
   const ticket="d".repeat(32);
-  for(const gameSlug of ["openarena","xonotic","unvanquished","warzone-2100"]){
+  for(const gameSlug of ["openarena","xonotic","unvanquished","warzone-2100","luanti"]){
     const input={...endpoint,gameSlug,editionSlug:"official",ticket};
     const plan=campaignJoin(input,{official:{exe:"game.exe"}},exe);
     assert.deepEqual(plan,{gameSlug,join:endpoint,edition:"official",options:{missionSeat:ticket}});
@@ -36,6 +36,9 @@ test("a duel uses the official install and presents the seat each server can rea
   assert.deepEqual(seatArgs("wolfenstein-enemy-territory",ticket),["+setu","pbseat",ticket]);
   assert.deepEqual(seatArgs("xonotic",ticket),["+alias","cl_hook_gamestart_all","say_team PB-"+ticket]);
   assert.deepEqual(seatArgs("xonotic","x; quit"),[]);
+  // game-host/campaignDuels.test.js expects this same name from luantiSeat.
+  assert.deepEqual(seatArgs("luanti",ticket),["--name","pb-c2dfc4cf30257f99","--password",ticket]);
+  assert.deepEqual(seatArgs("luanti","x --go"),[]);
   assert.deepEqual(seatArgs("openarena"),[]);
 });
 test("OpenHV joins with the base game and no ticket",()=>{

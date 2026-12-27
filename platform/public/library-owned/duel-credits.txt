@@ -45,4 +45,13 @@ recaps/duel-warzone-2100.jpg and .mp4
   Changes: cropped, cut together and scaled.
   https://wz2100.net
 
+duel-luanti.webp, duel-luanti-route.svg,
+recaps/duel-luanti.jpg and .mp4
+  Made from Luanti (Minetest) 5.6.1 and Minetest Game: footage of matches
+  between bots, and maps drawn from three generated worlds.
+  Minetest Game textures and models are licensed under CC BY-SA 3.0, with
+  some parts under CC BY-SA 4.0 or CC0. Luanti is GNU LGPL 2.1 or later.
+  Changes: cropped, cut together and scaled.
+  https://www.luanti.org
+
 These files are available under the same licenses as the games they come from.

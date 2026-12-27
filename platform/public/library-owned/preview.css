@@ -262,6 +262,7 @@ html[data-pb~="catalog"] #search-games-grid .game-card {
 .pb-campaign .pb-briefing[data-mural="duel-openhv"]{background-image:url("./duel-openhv.webp")}
 .pb-campaign .pb-briefing[data-mural="duel-unvanquished"]{background-image:url("./duel-unvanquished.webp")}
 .pb-campaign .pb-briefing[data-mural="duel-warzone-2100"]{background-image:url("./duel-warzone-2100.webp")}
+.pb-campaign .pb-briefing[data-mural="duel-luanti"]{background-image:url("./duel-luanti.webp")}
 .pb-campaign .pb-briefing:is([data-mural="mindustry"],[data-mural="factorio"],[data-mural="valorant"],[data-mural^="duel-"]){
   background-size:auto 300%;background-position:65% 0%;overflow-wrap:anywhere
 }
@@ -551,6 +552,7 @@ html[data-pb] :is(.pb-shelf,#pb-refine) :focus-visible {outline:2px solid #77dff
 .pb-route[data-route="duel-openhv"] {background-image:url("./duel-openhv-route.svg")}
 .pb-route[data-route="duel-unvanquished"] {background-image:url("./duel-unvanquished-route.svg")}
 .pb-route[data-route="duel-warzone-2100"] {background-image:url("./duel-warzone-2100-route.svg")}
+.pb-route[data-route="duel-luanti"] {background-image:url("./duel-luanti-route.svg")}
 .pb-campaign .pb-mission-media .pb-route button {
   padding:0;margin:0;position:absolute;translate:-50% -50%;width:44px;height:44px;
   display:grid;place-items:center;background:transparent;border:0;cursor:pointer;

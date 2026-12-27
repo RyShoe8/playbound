@@ -1,14 +1,19 @@
 "use strict";
 
+const {createHash}=require("node:crypto");
+
 // A campaign must never silently fall through to a different mod. In particular
 // the ET: Legacy installer is also used for the base "official" library entry.
-const duels={openarena:"OpenArena",xonotic:"Xonotic",unvanquished:"Unvanquished","warzone-2100":"Warzone 2100"};
+const duels={openarena:"OpenArena",xonotic:"Xonotic",unvanquished:"Unvanquished","warzone-2100":"Warzone 2100",luanti:"Luanti"};
 
 // The server matches this private ticket to a score. OpenArena and Unvanquished
 // read it from the player's own info. Xonotic hears it as each game starts.
-// Warzone 2100 turns it into the player's key in warzoneSeat.js.
+// Warzone 2100 turns it into the player's key in warzoneSeat.js. Luanti signs in
+// with it, under a name that luantiSeat makes the same way on the game host.
 function seatArgs(gameSlug,ticket){
   if(!/^[a-f0-9]{32}$/.test(ticket||""))return [];
+  if(gameSlug==="luanti")
+    return ["--name","pb-"+createHash("sha256").update("playbound-luanti-seat:"+ticket).digest("hex").slice(0,16),"--password",ticket];
   return gameSlug==="xonotic"?["+alias","cl_hook_gamestart_all","say_team PB-"+ticket]:["+setu","pbseat",ticket];
 }
 

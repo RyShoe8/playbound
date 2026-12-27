@@ -215,6 +215,48 @@ export const duelStories = [
     honors: ["First claim", "Second opinion", "Majority owner", "Sole permit holder"],
     sample: [[0, "18:35", [[21, 14], [14, 21]]], [1, "24:10", [[17, 26], [26, 17]]], [0, "31:20", [[34, 25], [25, 34]]]],
   },
+  {
+    key: "duel-luanti",
+    slug: "luanti",
+    game: "Luanti",
+    title: "Naming Rights",
+    label: "Gathering race · 1v1",
+    story: "Two villages are paying for one bridge, and each wants its own name on it. The builder has a fair idea: three deliveries. Whoever wins the most picks the name.",
+    summary: "One bridge. Two villages. The sign is still blank.",
+    setup: "PlayBound opens a private world and gives each of you a depot, tools and a bag. The race starts five seconds after you’re both in.",
+    credit: "Real gameplay · Bot match · Luanti and Minetest Game art is CC BY-SA",
+    sender: "The bridge builder",
+    role: "Luanti · 1v1",
+    goal: "Bring the full order back to your own depot first.",
+    rule: "If time runs out, the bigger pile wins. The clock stops whenever one of you is away.",
+    contact: "The other village sent",
+    log: "Delivery book",
+    caption: "The country · Seen from above",
+    pins: [[17, 86], [50, 86], [83, 86]],
+    chapters: [
+      {
+        name: "Greenwood", title: "Logs for the deck",
+        story: "The two villages have faced each other across the same river for three hundred years, mostly to complain about it. Now there’s money for a bridge. There are also two signwriters, both already paid.\n\nThe builder won’t choose. She wants 80 logs for the deck, and she’s put a depot for each village on the edge of Greenwood. Whoever fills theirs first gets one vote on the name.\n\nThe trees come right up to the platforms. The easy ones won’t last, and everybody can see which ones those are.",
+        steps: ["Take the closest trees first, then work outward in one direction.", "Carry logs in your bag and walk onto your platform. They count as soon as you’re there.", "Climb for the high logs, or leave them. A fresh trunk is often quicker."],
+        tip: "Forty ladders came with the kit. Two against a tall trunk will get you the top half.",
+      },
+      {
+        name: "Dry Ridge", title: "Coal for the forge",
+        story: "The deck is down. It needs bolts, the bolts need a forge, and the forge needs 40 lumps of coal. One village offered peat. The builder looked at the peat for some time and then said coal.\n\nDry Ridge has coal so close to the top that you can see it from the path, as black specks in the gray stone. That’s enough to start with. The rest is underneath, where neither village has been since the incident with the lantern.\n\nThe mayor asks for updates. The mayor should be told it’s going well.",
+        steps: ["Look for gray stone with black specks on the slopes. Clear those before you dig.", "Then dig down in steps, never straight down, so you can walk out again.", "Drop a torch every few blocks. It gets very dark, and you’ll want the way home."],
+        tip: "Coal sits in clumps. When you find one lump, dig out everything around it before you move on.",
+      },
+      {
+        name: "Cold Shaft", title: "Copper for the sign",
+        story: "The bridge is finished, and it’s a good one. All that’s missing is the nameplate. It’ll be copper, it’ll take 24 lumps, and both signwriters are standing next to it with their sleeves rolled up.\n\nCopper lies deep. The way to it starts in the snow at Cold Shaft and goes down about eighty blocks, past the coal, past the point where people stop singing. You each have two steel picks, because the first one won’t survive.\n\nWhoever brings the copper home gets the vote. The builder has promised to spell it right.",
+        steps: ["Dig a staircase straight for the deep stone. Don’t stop for coal this time.", "Below about eighty blocks, look for orange specks. Tunnel sideways until you find some.", "Leave time for the climb. Copper only counts once it’s on your platform."],
+        tip: "If you fall, your bag stays where you fell. Mark that spot with a torch on the way down.",
+      },
+    ],
+    ending: ["The sign is up. It has your village’s name on it, in copper, and the other side of the river has to look at the back.", "The bridge has their name on it. Yours is on the small print, and there’s talk of a second bridge."],
+    honors: ["First delivery", "Second vote", "Name on the bridge", "Both sides of the river"],
+    sample: [[1, "9:42", [[0, 1], [1, 0]]], [0, "14:05", [[1, 0], [0, 1]]], [0, "26:30", [[0, 0], [0, 0]]]],
+  },
 ];
 
 const bySlug = new Map(duelStories.map(duel => [duel.slug, duel]));

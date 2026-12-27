@@ -24,6 +24,7 @@ export const duelBuilds={
   xonotic(dir){verifyXonoticInstallation(dir);return {buildId:duels.xonotic.build};},
   unvanquished:verifyUnvanquishedInstallation,
   "warzone-2100":dir=>verifyPairedInstallation(dir,"warzone-2100"),
+  luanti(dir){verifyNativePackageInstallation(dir,"luanti");return {buildId:duels.luanti.build};},
 };
 
 /** Unvanquished rooms have no control password of their own. A duel needs one to read its seats. */
@@ -39,6 +40,9 @@ export function warzoneSeatKey(code){
   const key=createPrivateKey({key:Buffer.concat([Buffer.from("302e020100300506032b657004220420","hex"),seed]),format:"der",type:"pkcs8"});
   return createPublicKey(key).export({format:"der",type:"spki"}).subarray(-32).toString("base64");
 }
+
+/** The sign-in each Luanti seat uses. launcher/services/campaignJoin.js makes the same name from its ticket. */
+export const luantiSeat=code=>({name:"pb-"+createHash("sha256").update("playbound-luanti-seat:"+code).digest("hex").slice(0,16),password:code});
 
 /** Games this agent can run a duel for. An older agent reports none. */
 export const openDuels=()=>Object.keys(duels);
@@ -100,10 +104,40 @@ function writeWarzone(spec){
       spectatorHost:true,openSpectatorSlots:0,blindMode:"none"},
   }),{mode:0o600});
 }
+// Every match is one order in one known world. The two depots stand on level ground 28 blocks apart.
+const kit=["default:sword_stone","default:shovel_steel","default:torch 30","default:ladder_wood 40","farming:bread 12"];
+const luantiJobs={
+  greenwood:{title:"Logs for the deck",items:["default:tree"],goal:80,minutes:20,seed:46,depots:[[-14,13,0],[14,14,0]],kit:["default:axe_steel",...kit]},
+  dryridge:{title:"Coal for the forge",items:["default:coal_lump"],goal:40,minutes:25,seed:35,depots:[[5,10,-18],[33,9,-18]],kit:["default:pick_steel",...kit]},
+  coldshaft:{title:"Copper for the sign",items:["default:copper_lump"],goal:24,minutes:35,seed:55,depots:[[-14,12,0],[14,12,0]],kit:["default:pick_steel","default:pick_steel",...kit]},
+};
+function luantiArgs(spec,args){
+  const rest=[...args],moved={"--world":"world","--config":"server.conf","--logfile":"server.log"};
+  for(const name of Object.keys(moved)){
+    const at=rest.indexOf(name);
+    if(at<0||rest.lastIndexOf(name)!==at)throw Error("Duel recipe changed");
+    rest[at+1]=path.join(folder(spec),moved[name]);
+  }
+  return rest;
+}
+function writeLuanti(spec){
+  const dir=folder(spec),world=path.join(dir,"world"),mod=path.join(world,"worldmods","playbound_race");
+  const {seed,depots,...job}=luantiJobs[spec.map];
+  fs.mkdirSync(mod,{recursive:true,mode:0o700});
+  const write=(file,text)=>fs.writeFileSync(file,text,{mode:0o600});
+  write(path.join(world,"world.mt"),"gameid = minetest\nbackend = sqlite3\nauth_backend = sqlite3\nplayer_backend = sqlite3\nmod_storage_backend = sqlite3\n");
+  write(path.join(dir,"server.conf"),["server_announce = false","server_name = PlayBound campaign","max_users = 2","mg_name = v7","fixed_map_seed = "+seed,
+    "disallow_empty_password = true","enable_pvp = true","enable_damage = true","creative_mode = false","give_initial_stuff = false","time_speed = 20",
+    "enable_tnt = false","enable_fire = false","enable_rollback_recording = false","secure.enable_security = true","secure.trusted_mods =","secure.http_mods =","enable_client_modding = false",""].join("\n"));
+  write(path.join(world,"pb-duel.json"),JSON.stringify({...job,seats:spec.seats.map(luantiSeat),depots:depots.map(([x,y,z])=>({x,y,z}))}));
+  write(path.join(mod,"mod.conf"),"name = playbound_race\ndepends = default, farming\n");
+  write(path.join(mod,"init.lua"),fs.readFileSync(new URL("./campaign-luanti.lua",import.meta.url),"utf8"));
+}
 /** Keep the transport, paths and control password. Replace the party preset. */
 export function duelArgs(spec,args){
   checkDuel(spec);
   if(spec.gameSlug==="warzone-2100")return warzoneArgs(spec,args);
+  if(spec.gameSlug==="luanti")return luantiArgs(spec,args);
   const mission=settings[spec.gameSlug](spec.map);
   if(spec.gameSlug==="unvanquished")return daemonArgs(mission,args);
   const names=new Set();
@@ -328,6 +362,20 @@ export function duelObserver(spec,{look,kick,order,save}){
     match.deaths=players.map(p=>whole(p.droidsLost));
     finish(new Map(players.map((p,seat)=>[seat,whole(p.score)])),end.gameTime/1000,winner);
   }
+  // Our own server mod prints these. Players can't write to this output.
+  function luanti(line){
+    const text=/^PB-DUEL (\{.*\})$/.exec(line)?.[1];
+    if(!text)return;
+    let event;
+    try{event=JSON.parse(text);}catch{return;}
+    if(event.event==="start")return start();
+    if(event.event!=="final"||!match||![0,1].includes(event.winner))return;
+    const pair=list=>Array.isArray(list)&&list.length===2&&list.every(n=>Number.isSafeInteger(n)&&n>=0);
+    if(![event.score,event.kills,event.deaths].every(pair)||!(event.seconds>0))return;
+    match.kills=event.kills;
+    match.deaths=event.deaths;
+    finish(new Map(event.score.map((n,seat)=>[seat,n])),event.seconds,event.winner);
+  }
   return buf=>{
     const lines=(pending+String(buf)).split(/\r?\n/);
     pending=lines.pop();
@@ -337,7 +385,7 @@ export function duelObserver(spec,{look,kick,order,save}){
       if(done)return;
       // OpenArena can prefix its game log with the match clock.
       const line=arena?raw.replace(/^\s*\d+:\d\d /,""):raw;
-      (arena?openarena:daemon?unvanquished:warzone?warzone2100:xonotic)(line);
+      (spec.gameSlug==="luanti"?luanti:arena?openarena:daemon?unvanquished:warzone?warzone2100:xonotic)(line);
     }
   };
 }
@@ -361,13 +409,14 @@ export function prepareDuel(spec,args,games){
   if(!fs.existsSync(marker))fs.writeFileSync(marker,identity(spec),{mode:0o600,flag:"wx"});
   verify(dir,spec);
   if(spec.gameSlug==="warzone-2100")writeWarzone(spec);
+  if(spec.gameSlug==="luanti")writeLuanti(spec);
   return duelArgs(spec,args);
 }
 /** Listens to the room's own output. A restarted server is followed too. */
 export function observeDuel(spec,room,child,rcon){
   if(!spec||!duelGame(spec.gameSlug))return;
-  // Xonotic prints on stdout. The others print everything on stderr.
-  const stream=spec.gameSlug==="xonotic"?child.stdout:child.stderr;
+  // Xonotic and our Luanti mod print on stdout. The others print everything on stderr.
+  const stream=["xonotic","luanti"].includes(spec.gameSlug)?child.stdout:child.stderr;
   if(!stream)return;
   const dir=folder(spec);
   const send=text=>rcon(room,text).catch(()=>"");

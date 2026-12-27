@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {EventEmitter} from "node:events";
-import {checkDuel,duelArgs,duelGame,duelObserver,observeDuel,openDuels,warzoneSeatKey} from "./campaignDuels.js";
+import {checkDuel,duelArgs,duelGame,duelObserver,luantiSeat,observeDuel,openDuels,warzoneSeatKey} from "./campaignDuels.js";
 import {checkMission} from "./campaignRooms.js";
 import {recipes} from "./recipes.js";
 
@@ -34,7 +34,7 @@ test("only a reviewed game, build, map and pair of tickets can open a duel",()=>
 });
 
 test("a duel keeps the room's own port and password and replaces the party preset",()=>{
-  for(const slug of logged.filter(slug=>slug!=="warzone-2100")){
+  for(const slug of logged.filter(slug=>!["warzone-2100","luanti"].includes(slug))){
     const args=duelArgs(spec(slug),recipes[slug].args(27999,{name:"Room",settings:{},rconPassword:"secret"}));
     assert.ok(args.includes("27999"));
     assert.ok(args.includes("secret"));
@@ -212,8 +212,42 @@ test("Warzone leaves dropped players, timeouts, cheats and other maps undecided"
   }
 });
 
+test("a Luanti duel keeps the port and moves the world, settings and log into its own folder",()=>{
+  const mission=spec("luanti");
+  const before=recipes.luanti.args(30001,{name:"Room",settings:{},partyId:"e".repeat(24),dir:"/games"});
+  const args=duelArgs(mission,before);
+  assert.equal(args.length,before.length);
+  assert.equal(args[args.indexOf("--port")+1],"30001");
+  for(const flag of ["--world","--config","--logfile"]){
+    const at=args.indexOf(flag)+1;
+    assert.match(args[at],new RegExp(mission.attempt));
+    assert.notEqual(args[at],before[at]);
+  }
+  assert.throws(()=>duelArgs(mission,before.filter(a=>a!=="--config")),/recipe changed/);
+  // launcher/services/campaignJoin.test.js expects this same name.
+  assert.deepEqual(luantiSeat("d".repeat(32)),{name:"pb-c2dfc4cf30257f99",password:"d".repeat(32)});
+});
+
+const raceEnd=(over={})=>"PB-DUEL "+JSON.stringify({event:"final",winner:1,score:[51,80],kills:[0,1],deaths:[1,0],seconds:205.4,...over});
+test("Luanti saves the winner its own mod names",()=>{
+  const room=follow(spec("luanti"));
+  room.read(["loading","PB-DUEL {\"event\":\"start\"}",raceEnd(),raceEnd({winner:0})]);
+  assert.equal(room.saved.length,1);
+  assert.equal(room.saved[0].winner,1);
+  assert.deepEqual(room.saved[0].players.map(p=>p.score),[51,80]);
+});
+test("Luanti ignores a result without a start, a broken one and one that isn't its own line",()=>{
+  const start="PB-DUEL {\"event\":\"start\"}";
+  for(const lines of [[raceEnd()],[start,"<Ace> "+raceEnd()],[start,"PB-DUEL {broken}"],[start,raceEnd({winner:2})],[start,raceEnd({winner:null})],
+    [start,raceEnd({score:[80]})],[start,raceEnd({score:[-1,80]})],[start,raceEnd({seconds:0})],[start,raceEnd({event:"other"})]]){
+    const room=follow(spec("luanti"));
+    room.read(lines);
+    assert.equal(room.saved.length,0);
+  }
+});
+
 test("the observer listens where each server prints",()=>{
-  for(const [slug,stream] of [["openarena","stderr"],["xonotic","stdout"],["unvanquished","stderr"],["warzone-2100","stderr"]]){
+  for(const [slug,stream] of [["openarena","stderr"],["xonotic","stdout"],["unvanquished","stderr"],["warzone-2100","stderr"],["luanti","stdout"]]){
     const child={stdout:new EventEmitter(),stderr:new EventEmitter()};
     observeDuel(spec(slug),{},child,async()=>"");
     assert.equal(child[stream].listenerCount("data"),1);

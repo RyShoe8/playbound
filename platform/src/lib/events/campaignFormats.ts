@@ -21,7 +21,7 @@ const definitions = {
   factorio: ["world","Factorio","Launch window"],
   mindustry: ["cooperative","Mindustry","Keep the core alive"],
   minecraft: ["world","Paper","Shared frontier"],
-  luanti: ["world","Luanti","A new settlement"],
+  luanti: ["teams","Luanti","Three deliveries"],
   "battle-for-wesnoth": ["strategy","Wesnoth","Across the border"],
 } as const;
 
