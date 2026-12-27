@@ -7,7 +7,7 @@ import { PATCH } from "@/app/api/admin/events/campaigns/route";
 import { campaignHost, fetchGameHostHealth } from "@/lib/gameHost/client";
 import Party from "@/lib/models/Party";
 import User from "@/lib/models/User";
-import { campaignAvailability, startableGames } from "./campaignAvailability.server";
+import { campaignAvailability, managedCampaigns, startableGames } from "./campaignAvailability.server";
 import { coopPlan } from "./campaignCoop";
 import { etBuild } from "./campaignMissions";
 import { openRaBuild } from "./openraReplay";
@@ -44,6 +44,9 @@ beforeEach(async () => {
   vi.stubEnv("PLAYBOUND_CAMPAIGN_ROOMS", "1");
   vi.mocked(fetchGameHostHealth).mockResolvedValue({configured: true, health: health()});
   await mongoose.connection.db!.collection("campaign_settings").deleteMany({});
+  // Each test opens what it needs, starting from these two.
+  await mongoose.connection.db!.collection<{_id:string;active:boolean}>("campaign_settings").insertMany(
+    managedCampaigns.map(({key}) => ({_id: key, active: key === "dead-letter" || key === "northline"})));
   await mongoose.connection.db!.collection("event_campaigns").deleteMany({});
 });
 afterAll(async () => {
@@ -72,6 +75,16 @@ it("checks room switches, startup tests and the exact build independently", asyn
   expect(await startableGames()).toEqual([]);
   vi.stubEnv("PLAYBOUND_CAMPAIGN_ROOMS", "0");
   expect((await POST(request({}))).status).toBe(404);
+});
+
+it("offers every campaign until an admin turns one off", async () => {
+  await mongoose.connection.db!.collection("campaign_settings").deleteMany({});
+  expect((await campaignAvailability()).every(row => row.active)).toBe(true);
+  expect(await startableGames()).toEqual([et, "openra", "mindustry", "factorio"]);
+  await change("series-factorio", false);
+  expect(await startableGames()).toEqual([et, "openra", "mindustry"]);
+  // The game server decides which routes it can run.
+  expect((await campaignAvailability()).find(row => row.key === "coop-erekir")?.issue).toMatch(/game host/);
 });
 
 it("gates each co-op campaign independently on its switch, build and startup check", async () => {

@@ -10,7 +10,6 @@ import { riotSetupIssue } from "./valorant.server";
 
 export const managedCampaigns = previewCards.filter(m=>!m.previewOnly || routeFor(m.key));
 type Setting = { _id: string; active: boolean; updatedBy: string; updatedAt: Date };
-const initial = new Set(["dead-letter", "northline"]);
 const soloGames = new Set(["mindustry"]);
 
 async function settings() {
@@ -52,7 +51,8 @@ export async function campaignAvailability() {
     site ? fetchGameHostHealth() : null,
   ]);
   return managedCampaigns.map(({ key, slug, title, game }) => {
-    const active = overrides.find(row => row._id === key)?.active ?? initial.has(key);
+    // Campaigns are on until an admin turns one off. The checks above still decide what can start.
+    const active = overrides.find(row => row._id === key)?.active ?? true;
     const issue = site ? roomIssue(slug, host?.configured ? host.health : undefined,key) : "Rooms are off on the site";
     const solo = !routeFor(key) && soloGames.has(slug) && !!host?.configured && host.health.campaignSolo === true;
     return { key, slug, title, game, active, issue, solo };

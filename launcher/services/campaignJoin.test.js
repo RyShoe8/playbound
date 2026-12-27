@@ -116,3 +116,15 @@ test("every crew mission hands off the assigned room and matching tracker",async
   await assert.rejects(launch(wesnoth),/existing campaign file differs/);
   assert.equal(fs.readFileSync(tracker,"utf8"),"existing player file");
 });
+test("a Wesnoth campaign brings every add-on its preview lists",async()=>{
+  const {coopStories}=await import("../../platform/public/library-owned/coopStories.mjs");
+  const routes=require("../../platform/game-host/campaignRoutes.json");
+  for(const story of coopStories.filter(s=>s.slug==="battle-for-wesnoth"))
+    assert.deepEqual(routes[story.key].addons??[],story.requires.slice(1),story.key);
+});
+test("Wesnoth connects with the option it accepts and signs in by name",()=>{
+  const {getPlayerNameLaunchArgs}=require("./gamePlayerName");
+  assert.deepEqual(getPlayerNameLaunchArgs("battle-for-wesnoth","Zoë the 2nd!",["--server","a:1"]),["--username","Zoe-the-2nd"]);
+  assert.deepEqual(getPlayerNameLaunchArgs("battle-for-wesnoth","Zoë",["--username","PB1","--server","a:1"]),[]);
+  assert.deepEqual(getPlayerNameLaunchArgs("battle-for-wesnoth","Zoë",[]),[]);
+});

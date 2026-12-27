@@ -25,7 +25,7 @@ function installFile(dir,name,bytes){
     throw Error("An existing campaign file differs. Check "+file+" before joining.");
   return file;
 }
-async function campaignArgs(slug,edition,join,seat,exe,cache,run=exec){
+async function campaignArgs(slug,edition,join,seat,exe,cache,run=exec,download){
   const {host,port}=join||{};
   if(typeof host!=="string"||!/^[a-zA-Z0-9][-.a-zA-Z0-9]*$/.test(host)||!Number.isInteger(port)||port<1||port>65535)
     throw Error("Invalid campaign address.");
@@ -50,6 +50,8 @@ async function campaignArgs(slug,edition,join,seat,exe,cache,run=exec){
     if(!path.isAbsolute(user)||!fs.statSync(user).isDirectory())throw Error("Open Wesnoth once to set up your add-ons folder.");
     installFile(path.join(user,"data","add-ons","PlayBoundCrewV1"),"_main.cfg",
       Buffer.from(asset("campaignTracker.cfg").replace(/\r\n/g,"\n")));
+    const {addons}=JSON.parse(asset("campaignRoutes.json"))[seat.route];
+    if(addons&&download)await require("./wesnothAddons").installAddons(addons,{dir:path.join(user,"data","add-ons"),download});
     return ["--username",name,"--server",address];
   }
   throw Error("Unsupported campaign connection.");
