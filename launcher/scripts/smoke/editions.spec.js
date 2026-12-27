@@ -9,6 +9,13 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   const args=[path.join(__dirname,'entry.js')]; if(process.platform==='linux' && process.env.CI) args.push('--no-sandbox');
   app=await _electron.launch({args,env}); const page=await app.firstWindow();
   await expect(page.getByRole('heading', { name: 'Welcome back, Smoke User' })).toBeVisible();
+  // Detail pages must not inset the launcher window or move the navigation.
+  const shellBounds = () => page.evaluate(() => ['#app', '#sidebar', '#content'].map(selector => {
+    const el = document.querySelector(selector);
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return { x, y, width, height, border: getComputedStyle(el).borderWidth };
+  }));
+  const homeBounds = await shellBounds();
   await expect(page.locator("#nav-editions")).toBeVisible();
   await page.locator('#sidebar [data-view="games"]').click();
   await expect(page.locator('#nav-editions')).toBeVisible();
@@ -24,6 +31,7 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   const editionTimes = page.locator('#view-edition-detail .detail-overview-sidebar > .game-completion');
   await expect(editionTimes).toBeVisible();
   await expect(page.locator('#view-edition-detail .play-desk .desk-meta')).toBeVisible();
+  expect(await shellBounds()).toEqual(homeBounds);
   if (process.env.PLAYBOUND_DESK_CAPTURE) await page.screenshot({path:path.join(os.tmpdir(),'pb-electron-edition.png')});
   await expect(editionTimes).toContainText('45 min');
   await expect(editionTimes).not.toContainText('23 h');
@@ -43,6 +51,7 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await expect(gameTimes).toContainText('333 player reports');
   await expect(gamePage.locator('.detail-overview-sidebar > .detail-hero-inner #detail-actions')).toBeVisible();
   await expect(gamePage.locator('.play-desk .game-heading .desk-meta')).toBeVisible();
+  expect(await shellBounds()).toEqual(homeBounds);
   await expect(gamePage.locator('.play-desk [data-tab="overview"]')).toHaveCSS('border-bottom-color','rgb(98, 214, 255)');
   if (process.env.PLAYBOUND_DESK_CAPTURE) await page.screenshot({path:path.join(os.tmpdir(),'pb-electron-game.png')});
   await expect(gamePage.locator('[data-tab="achievements"] svg')).toBeHidden();
