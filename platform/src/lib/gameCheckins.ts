@@ -27,6 +27,8 @@ const manualSessions = [
   "road-rash-30th-anniversary-edition",
   "feudlock",
   "no-plates",
+  "far-worlds",
+  "vidrip-party",
 ];
 
 const supported = new Set([
