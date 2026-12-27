@@ -391,6 +391,10 @@ if(process.env.PLAYBOUND_SMOKE_SHELF==="1"){
      installed:i<100, exe:"fixture.exe", dir:root, features:["Online Multiplayer","Controller"],
      genres:["Strategy","Genre "+(i%24)], tags:["Test "+i],
    });
+   if(process.env.PLAYBOUND_SMOKE_CATALOG) {
+     Object.assign(games.find(g=>g.slug==="catalog-20"),{publishedAt:"2026-12-20T00:00:00.000Z",releaseYear:1999});
+     Object.assign(games.find(g=>g.slug==="catalog-21"),{createdAt:"2026-12-01T00:00:00.000Z",releaseYear:2025});
+   }
  }
  handlers["get-installed"]=()=>games.slice(0,100);
  handlers["get-catalog"]=()=>games;

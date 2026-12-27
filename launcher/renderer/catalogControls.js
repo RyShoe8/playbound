@@ -17,9 +17,11 @@ export function attachPerformanceFilter(container, mode, apply) {
   select.className = "input-text games-filter-select";
   for (const [value, text] of controls.performanceOptions) select.add(new Option(text, value));
   const status = document.createElement("span");
+  status.className = "catalog-performance-status";
   status.setAttribute("role", "status");
-  group.append(label, select, status);
-  container.append(group);
+  group.append(label, select);
+  // Outside the group, so a message never pushes the picker off its row.
+  container.append(group, status);
   enhanceSelect(select);
   group.querySelector(".premium-select-btn")?.setAttribute("aria-label", controls.performanceLabel);
 

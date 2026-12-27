@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-test("catalog controls keep counts, filter state and existing cards in sync", async () => {
+test("catalog controls line up and keep counts, sorting and filters in sync", async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-catalog-"));
   const env = {
     ...process.env, PLAYBOUND_SMOKE_ROOT: root, PLAYBOUND_REDESIGN: "1", PLAYBOUND_PREVIEW: "",
@@ -31,6 +31,21 @@ test("catalog controls keep counts, filter state and existing cards in sync", as
     await nav("games");
     await count(255);
     await expect(view.locator(".pb-browse-links")).toHaveCount(0);
+    // Grid is the only layout, and every control in a row shares one centre line.
+    await expect(view.locator("[data-layout]")).toHaveCount(0);
+    const middle = selector => view.locator(selector).evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return Math.round(box.top + box.height / 2);
+    });
+    const width = await app.evaluate(({ BrowserWindow }) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      win.setContentSize(1440, 800);
+      return win.getContentSize()[0];
+    });
+    if (width >= 1440) {
+      await expect.poll(async () => await middle(".catalog-performance .premium-select-btn") - await middle('[data-filter="genres"]')).toBe(0);
+    }
+    expect(Math.abs(await middle(".catalog-performance .games-filter-label") - await middle(".catalog-performance .premium-select-btn"))).toBeLessThanOrEqual(1);
     const performance = view.locator(".catalog-performance select");
     const rating = value => performance.selectOption(value, { force: true });
     await rating("Absolute Overkill");
@@ -41,6 +56,14 @@ test("catalog controls keep counts, filter state and existing cards in sync", as
     await count(1);
     await view.locator("[data-reset]").click();
     await count(255);
+    const first = title => expect(view.locator(".card-title-text").first()).toHaveText(title);
+    await open("sort");
+    await choose("newest");
+    await first("Catalog game 20");
+    await open("sort");
+    await choose("year");
+    await first("Catalog game 21");
+    await expect(view.locator('[data-filter="sort"]')).toHaveText(/Sort by: Release year/);
     await open("genres");
     await view.locator(".catalog-find").fill("Strat");
     await choose("Strategy");
@@ -57,10 +80,6 @@ test("catalog controls keep counts, filter state and existing cards in sync", as
     await expect(view.locator(".card-title-text").first()).toHaveText("Catalog game 159");
     await view.locator("[data-quick=active]").click();
     await count(11);
-    await view.locator(".game-card").first().evaluate(el => { window.originalCard = el; });
-    await view.locator("[data-layout=list]").click();
-    await view.locator("[data-layout=grid]").click();
-    expect(await view.locator(".game-card").first().evaluate(el => el === window.originalCard)).toBe(true);
 
     await nav("editions");
     await count(1);
