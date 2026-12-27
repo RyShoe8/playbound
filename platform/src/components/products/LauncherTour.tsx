@@ -83,7 +83,7 @@ export function Enhancements({ features, games }: {
           const tags = features.filter(f => f.slugs.includes(g.slug)).map(f => f.title);
           return <li key={g.slug}>
           <Link href={`/games/${g.slug}${tags.length ? "#playbound-enhancements" : ""}`} prefetch={false}>
-            {g.cover && <span className={css.thumb}><CoverImage src={g.cover} alt="" sizes="54px"/></span>}
+            {g.cover && <span className={css.thumb}><CoverImage src={g.cover} alt={g.title + " cover art"} sizes="54px"/></span>}
             <span>{g.title}<small>{tags.join(" · ") || "Launcher installation"}</small></span>
           </Link>
           {g.install && <a aria-label={"Install "+g.title} href={g.install}>Install</a>}
