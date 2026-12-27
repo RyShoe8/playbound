@@ -266,29 +266,34 @@ export function SearchFilters({
   const resultLabel =
     resultCount == null
       ? "Find games, editions, developers, and collections across PlayBound."
-      : `${resultCount} result${resultCount === 1 ? "" : "s"}${q ? ` for “${q}”` : ""}`;
+      : resultCount === 0 && q
+        ? `Search results for “${q}”`
+        : `${resultCount} catalog result${resultCount === 1 ? "" : "s"}${q ? ` for “${q}”` : ""}`;
 
   return (
     <div className="space-y-3 rounded-2xl border border-border bg-card/60 p-3.5 backdrop-blur-md sm:p-5">
       {/* Search Input and Top Row */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <form onSubmit={handleSearchSubmit} className="relative flex-1 min-w-0">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <form onSubmit={handleSearchSubmit} role="search" className="pb-results-search relative min-w-0 sm:flex-1">
+          <button type="submit" aria-label="Search" className="absolute inset-y-0 left-0 grid w-11 place-items-center text-muted-foreground hover:text-foreground"><Search className="size-4" /></button>
           <input
             type="search"
+            enterKeyHint="search"
+            autoCapitalize="none"
+            maxLength={100}
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             aria-label="Search all of PlayBound"
             placeholder="Search all of PlayBound"
             autoComplete="off"
             spellCheck={false}
-            className="h-10 w-full rounded-xl border border-input bg-secondary/80 pr-9 pl-10 text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground transition-colors focus:border-ring focus:bg-secondary focus:ring-2 focus:ring-ring/40 [&::-webkit-search-cancel-button]:appearance-none"
+            className="h-11 w-full rounded-xl border border-input bg-secondary/80 px-11 text-base md:text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground transition-colors focus:border-ring focus:bg-secondary focus:ring-2 focus:ring-ring/40 [&::-webkit-search-cancel-button]:appearance-none"
           />
           {searchInput && (
             <button
               type="button"
               onClick={handleClearSearch}
-              className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-1 text-muted-foreground transition-colors hover:text-foreground"
+              className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
               aria-label="Clear search text"
             >
               <X className="size-4" />

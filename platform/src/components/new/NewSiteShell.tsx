@@ -33,7 +33,7 @@ export function NewSiteShell() {
  const scope=searchParams.get("view");
  const section=searchParams.get("section");
  const owned=scope==="owned";
- const {data:session}=useSession();
+ const {data:session,status}=useSession();
  const name=accountName(session?.user);
  const avatar=<AccountAvatar user={session?.user}/>;
  const gamesOpen = pathname === "/discover" || pathname === "/editions" || pathname.startsWith("/games/");
@@ -56,7 +56,7 @@ export function NewSiteShell() {
  <p className="new-nav-label">Your workspace</p><nav aria-label="Workspace">{workspaceLinks}</nav>
  <button className="new-discord" onClick={()=>openDiscordInvite(SITE_DISCORD_INVITE)}><NavIcon name="discord" size={20}/>Join Discord ↗</button>
  <nav aria-label="Support" className="new-support">{feedback}</nav>
- <div className="new-account">{session?.user?<><Link href="/profile" className="new-account-profile"><span className="new-avatar">{avatar}</span><span>{name}<MultiPassBadge name={session.user.username}/><small>My Profile</small></span></Link><details><summary aria-label="Account menu">•••</summary><div><Link href="/profile?section=profile">Account Settings</Link><SignOutButton label="Sign Out"/></div></details></>:<><Link href="/signup" className="new-button primary new-signup">Create a free account</Link><Link href="/login?callbackUrl=/">Sign in to PlayBound →</Link></>}</div>
+ <div className="new-account">{status==="loading"?null:session?.user?<><Link href="/profile" className="new-account-profile"><span className="new-avatar">{avatar}</span><span>{name}<MultiPassBadge name={session.user.username}/><small>My Profile</small></span></Link><details><summary aria-label="Account menu">•••</summary><div><Link href="/profile?section=profile">Account Settings</Link><SignOutButton label="Sign Out"/></div></details></>:<><Link href="/signup" className="new-button primary new-signup">Create a free account</Link><Link href="/login?callbackUrl=/">Sign in to PlayBound →</Link></>}</div>
  </aside>
  {/* On phones the list preferences appear only above the lists they change. */}
  <header className="new-topbar" data-lists={/^\/(discover|editions|mods|search)$/.test(pathname) || undefined}>
@@ -66,7 +66,7 @@ export function NewSiteShell() {
  <NewWordmark />
  <nav aria-label="Mobile navigation">{mainLinks}{workspaceLinks}{feedback}</nav>
  <button type="button" onClick={()=>openDiscordInvite(SITE_DISCORD_INVITE)}><NavIcon name="discord" size={20}/>Join Discord ↗</button>
- {session?.user?<><Link href="/profile">My Profile</Link><Link href="/profile?section=profile">Account Settings</Link><SignOutButton label="Sign Out"/></>:<><Link href="/login?callbackUrl=/">Sign In</Link><Link href="/signup">Create a Free Account</Link></>}
+ {status==="loading"?null:session?.user?<><Link href="/profile">My Profile</Link><Link href="/profile?section=profile">Account Settings</Link><SignOutButton label="Sign Out"/></>:<><Link href="/login?callbackUrl=/">Sign In</Link><Link href="/signup">Create a Free Account</Link></>}
  </div>
  </details>
  <button type="button" aria-label="Go back" className="pb-global-back" title="Back" onClick={() => {
@@ -74,6 +74,6 @@ export function NewSiteShell() {
    else router.push(pathname === "/" ? "/discover" : "/");
  }}><ArrowLeft size={19} aria-hidden/></button>
  {/* /search has its own box that keeps the filters; two boxes, one empty, was confusing. */}
- {pathname!=="/search"&&<SiteSearch key={"search:"+pathname} placeholder={preview?"Search…":"Search all of PlayBound"}/>}<CatalogScope/><div className="pb-top-actions">{session?.user?<><NotificationBell/><Link href="/profile" className="new-avatar pb-top-profile" aria-label="Your profile">{avatar}</Link></>:<><Link href="/login?callbackUrl=/" className="pb-top-signin">Sign in</Link><Link href="/signup" className="new-button primary new-signup">Sign up</Link></>}</div></header>
+ {pathname!=="/search"&&<SiteSearch accountId={session?.user?.id} key={"search:"+pathname} placeholder={preview?"Search…":"Search all of PlayBound"}/>}<CatalogScope/><div className="pb-top-actions" aria-busy={status==="loading"}>{status==="loading"?null:session?.user?<><NotificationBell/><Link href="/profile" className="new-avatar pb-top-profile" aria-label="Your profile">{avatar}</Link></>:<><Link href="/login?callbackUrl=/" className="pb-top-signin">Sign in</Link><Link href="/signup" className="new-button primary new-signup">Sign up</Link></>}</div></header>
  </div>;
 }
