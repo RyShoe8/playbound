@@ -198,6 +198,7 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
   "valheim": ["Valheim","Open Start Game, select your character, and choose Join Game.","Add the server by its address and port, or enter the join code from a crossplay host. Use the world password when prompted."],
   "villagers-and-heroes": ["Villagers And Heroes","Choose characters on the same server.","Meet in the same zone and invite the other players to a group."],
   "warfork": ["Warfork","Choose a server and share its name and game type.","Open the in-game browser and join that server."],
+  "mechwarrior-2-mercenaries": ["MechWarrior 2: Mercenaries","Use the same release of the game on every PC.","Open MercNet and choose a network game. One player hosts and the others join."],
   "warframe-mobile": ["Warframe Mobile","Check that cross-platform play is enabled when mixing devices.","Invite the other Tenno to your squad before selecting a mission."],
   "widelands": ["Widelands","Use the same version and matching add-ons. One player hosts a game in the Internet lobby.","Share the room name and join it from the lobby. Pick starting positions before launching."],
   // https://www.playtyr.com/patch-notes/tyr-patch-notes-2026-02-28
@@ -2397,6 +2398,7 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "wild-rift": {
     gameSlug: "wild-rift",
+    client: { inGameJoinPrompt: true, inGameSteps: ["Add each other as friends on the same regional server.", "Invite everyone to your party before starting the queue."] },
     title: "League of Legends: Wild Rift",
     tier: "tier3_official",
     adapterType: "official",
@@ -2839,6 +2841,7 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "call-of-duty-mobile": {
     gameSlug: "call-of-duty-mobile",
+    client: { inGameJoinPrompt: true, inGameSteps: ["Add each other as friends in the game first.", "Invite everyone to your lobby before choosing a mode."] },
     title: "Call of Duty: Mobile",
     tier: "tier3_official",
     adapterType: "official",

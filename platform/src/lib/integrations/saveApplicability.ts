@@ -83,6 +83,10 @@ const accountProgress = new Set([
   "warframe",
   // https://www.marvelrivals.com/announcements/20250924/40955_1261246.html
   "marvel-rivals",
+  // Characters live on the realm servers. https://www.darkageofcamelot.com/
+  "dark-age-of-camelot",
+  // Online-only MMO. https://store.steampowered.com/app/3779750/Medieval_Lands/
+  "medieval-lands",
 ]);
 const sessionOnly = new Set([
   // https://github.com/TeamForbiddenLLC/warfork-qfusion/blob/HEAD/source/game/g_gametypes.cpp#L105-L116
@@ -112,8 +116,6 @@ const sessionOnly = new Set([
 // bypass a missing file rule. Reviewed against the catalog builds only.
 const saveReviewNotes = new Map<string, string>([
   // https://steamdb.info/app/2448570/ufs/ and https://www.pcgamingwiki.com/wiki/Total_Annihilation
-  ["road-rash-30th-anniversary-edition", "Steam 2448570 lists *.RRS in the game folder. Check the GOG build separately. Save and reload a career in a clean profile before enabling backup."],
-  ["total-annihilation-commander-pack", "Check SAVEGAME under the installed base game with a campaign save and a clean restore. Keep Open Annihilation and TA Reborn data separate."],
   ["hand-to-hand-wizardry", "VFS VGX3 uses in-session respawn checkpoints. Verify persistence on the Epic build before syncing. Never back up Unity settings as game progress."],
   ["1942", "RetroDNA saves high scores on disk. Identify a score-only file or delta for the installed Amiga version. Never upload the original disk image."],
   ["defilade", "Check the installed build and Frontline resume file after quitting to the menu. Do not assume all modes save mid-match."],
@@ -122,16 +124,11 @@ const saveReviewNotes = new Map<string, string>([
   ["shooting-game-kari", "Check ShootingGameKari.exe for persistent score and unlock files. Keep the Steam release separate from the older game with the same name."],
   ["monday-night-combat", "HostileGame/Config holds settings. Verify Blitz unlocks and the current Steam profile before including any progress files."],
   ["drift-legends-2", "Verify the Steam 3664010 garage and career writer. Do not reuse the first game or mobile profile paths."],
-  ["alpha-mission-ii", "Verify progress files for GOG 1630900859. The alpham2.zip arcade set uses separate FinalBurn Neo memory."],
   ["garou-mark-of-the-wolves", "Check the current Code Mystics build under %LOCALAPPDATA%/garou. Keep older DotEmu files and the garou.zip arcade save separate."],
   ["hindstrike-homebrew-retroarch", "The Windows launcher handles a matching .srm for a linked Snes9x cartridge when present. Verify whether this build writes battery saves. Emulator states are excluded."],
-  ["king-of-the-monsters-2-the-next-thing", "Verify progress files for GOG 1867335796. The kotm2.zip arcade set uses separate FinalBurn Neo memory."],
-  ["last-resort", "Verify progress files for GOG 2012333384. The lresort.zip arcade set uses separate FinalBurn Neo memory."],
   ["samurai-shodown-iv-amakusas-revenge", "Verify progress files for GOG 1494927564. The samsho4.zip arcade set uses separate FinalBurn Neo memory."],
-  ["sengoku-2", "Verify progress files for GOG 1574833832. The sengoku2.zip arcade set uses separate FinalBurn Neo memory."],
   ["the-king-of-fighters-97-global-match", "Verify the native Global Match progress files for GOG 1622647555. The original kof97.zip arcade game cannot supply this release's saves."],
   ["the-last-blade-2", "Verify progress files for GOG 1956006479. The lastbld2.zip arcade set uses separate FinalBurn Neo memory."],
-  ["top-hunter-roddy-and-cathy", "Verify progress files for GOG 1635944408. The tophuntr.zip arcade set uses separate FinalBurn Neo memory."],
   ["castlevania-revamped", "Original saves are locked to the device. Verify the separate Performance Edition and its portable format before enabling transfers."],
   ["norco-act-one", "The demo and full game share a Windows save directory. Verify which slots belong to Act One before restoring either game."],
   ["gemrb", "Read the selected game's SavePath and SaveDir from its GemRB configuration. Keep every game and campaign separate."],

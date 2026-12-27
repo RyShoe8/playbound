@@ -207,7 +207,7 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
         // The launcher can locate an installed Steam game by app ID even
         // when its store page is elsewhere. Other clients need a real path.
         if (/^[1-9]\d*$/.test(install.steamAppId || "")) return true;
-        if (game.slug && (isPartyAdapterSlug(game.slug) || ["star-wars-battlefront-ii-classic-2005", "league-of-legends"].includes(game.slug)) &&
+        if (game.slug && (isPartyAdapterSlug(game.slug) || ["star-wars-battlefront-ii-classic-2005", "league-of-legends", "valorant"].includes(game.slug)) &&
             install.knownExePaths?.some(file => /[\\/][^\\/]+\.(exe|app)$/i.test(file))) return true;
       }
       if (url.protocol === "https:" && url.hostname === "store.steampowered.com"

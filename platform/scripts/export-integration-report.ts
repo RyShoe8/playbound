@@ -26,7 +26,7 @@ async function main() {
       "slug title status published createdAt platforms features tags genres maxPlayers releaseYear steamAppId website " +
       "launchMethods browserPlayable hasControllerSupport coverImage screenshots videos hardwareRequirements " +
       "launcherInstall controls integrations soundtrack communityLinks qualityBar verdictHighlight lastVerified " +
-      "thatOneThing whyWePickedIt bestFor notFor comparableTo tagline description sizeMB developerSlug",
+      "thatOneThing whyWePickedIt bestFor notFor comparableTo tagline description longDescription sizeMB developerSlug",
     )
     .sort({ slug: 1 })
     .lean();
