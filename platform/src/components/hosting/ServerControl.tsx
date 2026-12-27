@@ -30,6 +30,7 @@ type Server = {
   gameTitle: string;
   editionSlug: string | null;
   slots: number;
+  roomLimit?: number | null;
   online: boolean;
   runtimeState: string;
   players: number | null;
@@ -411,7 +412,7 @@ function Overview({ server, control, loadedAt }: { server: Server; control: Cont
 
       <section className="space-y-1 rounded-xl border border-border bg-card p-4 text-sm">
         <p><span className="text-muted-foreground">Visibility:</span> {server.visibility === "public" ? "Public — listed in Multiplayer" : server.visibility === "unlisted" ? "Unlisted — join by link or invite" : "Hidden — not password protected"}</p>
-        <p><span className="text-muted-foreground">Size:</span> {server.slots} slots</p>
+        <p><span className="text-muted-foreground">Size:</span> {server.slots} slots{server.roomLimit ? ` · Room limit ${server.roomLimit}` : ""}</p>
         {server.description ? <p><span className="text-muted-foreground">Description:</span> {server.description}</p> : null}
         {control.capabilities.liveApply ? (
           <p className="text-xs text-muted-foreground">This game takes most changes live, without disconnecting anyone.</p>

@@ -16,6 +16,7 @@ export function customerServerView(s: Record<string, unknown>) {
     profileKey: String(s.profileKey),
     stopWhenEmpty: Boolean(s.stopWhenEmpty),
     slots: Number(s.allocatedSlots) || 0,
+    roomLimit: Number(s.privateWorkerMaxSlots) || null,
     online: s.desiredState === "running",
     runtimeState: String(s.runtimeState || "stopped"),
     health: String(s.health || "unknown"),

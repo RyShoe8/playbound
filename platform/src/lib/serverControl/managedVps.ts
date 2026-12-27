@@ -49,15 +49,26 @@ type ManagedRef = {
  * agent generates and keeps the rcon password for managed rooms exactly as for
  * party rooms, so the platform never holds it.
  */
+function customerIdentityProfile(recipe: string) {
+  switch (recipe) {
+    case "re-volt-rvgl": return "re-volt-rvgl-unix-v1";
+    case "arma-cold-war-assault-remastered": return "arma-cold-war-assault-remastered-unix-v1";
+    case "factorio": return "factorio-unix-v1";
+    case "counter-strike-2": return "counter-strike-2-unix-v1";
+    default: return undefined;
+  }
+}
+
 export function createManagedVpsAdapter(ref: ManagedRef): ServerControlAdapter {
   const settingsSlug = serverSettingSlug(ref.gameSlug, ref.editionSlug);
   const profile = getServerSettingProfile(settingsSlug);
   const live = Boolean(profile?.controlChannel);
+  const privateFactorio = ref.customerOwned === true && ref.recipeSlug === "factorio";
   const capabilities: ServerControlCapabilities = {
     settings: Boolean(profile),
     restart: true,
     players: live,
-    console: live,
+    console: live || privateFactorio,
     liveApply: live && profile?.controlChannel !== "console-rimworld",
   };
 
@@ -104,8 +115,7 @@ export function createManagedVpsAdapter(ref: ManagedRef): ServerControlAdapter {
     try { resourceLimits = ref.customerOwned ? await ref.resourceLimits?.() : undefined; }
     catch (error) { return down("failed", error instanceof Error ? error.message : "Invalid resource allocation"); }
     if (ref.customerOwned && ref.recipeSlug === "arma-3") return down("failed", "Arma 3 requires a subscription start with a private room identity.");
-    const identityProfile = ref.customerOwned && ref.recipeSlug === "arma-cold-war-assault-remastered"
-      ? "arma-cold-war-assault-remastered-unix-v1" as const : undefined;
+    const identityProfile = ref.customerOwned ? customerIdentityProfile(ref.recipeSlug) : undefined;
     const result = await requestManagedHostRoom({ communityServerId: ref.id, gameSlug: ref.recipeSlug, editionSlug: ref.editionSlug, mod: ref.mod, name: ref.name, settings: ref.settings, customerOwned: ref.customerOwned === true, ...(identityProfile ? { identityProfile } : {}), ...(resourceLimits ? { resourceLimits } : {}), ...(!ref.customerOwned ? ref.communityIsolation : {}) });
     if (result.status === "failed") return down("failed", result.error || "Start failed");
     return state();
@@ -118,7 +128,7 @@ export function createManagedVpsAdapter(ref: ManagedRef): ServerControlAdapter {
   }
 
   async function roomId(operation: string): Promise<string> {
-    if (!live) throw new ServerControlUnsupported("vps-agent", operation);
+    if (!live && !(privateFactorio && operation === "run console commands")) throw new ServerControlUnsupported("vps-agent", operation);
     const found = await findRoom();
     if (!found.ok) throw new Error(found.error);
     if (!found.room?.roomId) throw new Error("The server isn't running.");

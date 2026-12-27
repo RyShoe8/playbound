@@ -17,7 +17,7 @@ import sys
 import time
 
 ROOT = Path('/var/lib/playbound-customer-runtime')
-PROFILE = 'rimworld-together-unix-v1'
+FACTORIO_COMMANDS = {'factorio-players': '/players online', 'factorio-save': '/server-save'}
 
 
 def trusted(name, filename):
@@ -58,18 +58,19 @@ def validate_status(doc, now):
 
 
 def identity(action, server_id, pid, process_identity):
-    if action not in ('status', 'command') or not re.fullmatch(r'[a-f0-9]{24}', server_id) or not re.fullmatch(r'[1-9][0-9]{0,9}', pid) or int(pid) <= 1 or not re.fullmatch(r'[a-f0-9-]{36}:[0-9]+', process_identity):
+    if action not in ('status', 'command', *FACTORIO_COMMANDS) or not re.fullmatch(r'[a-f0-9]{24}', server_id) or not re.fullmatch(r'[1-9][0-9]{0,9}', pid) or int(pid) <= 1 or not re.fullmatch(r'[a-f0-9-]{36}:[0-9]+', process_identity):
         raise ValueError('Invalid console identity')
     identities = trusted('rim_identities', 'playbound-customer-identities')
     identities.verify_caller()
     runtime = trusted('rim_runtime', 'playbound-customer-runtime')
     resources = trusted('rim_resources', 'playbound-customer-resources')
-    if runtime.journal_game(server_id) != 'rimworld-together':
+    game = 'factorio' if action in FACTORIO_COMMANDS else 'rimworld-together'
+    if runtime.journal_game(server_id) != game:
         raise ValueError('Wrong console game')
-    runtime.select_game('rimworld-together')
+    runtime.select_game(game)
     result = runtime.runtime_status(resources, server_id, int(pid), process_identity)
-    if result.get('running') is not True or result.get('profile') != PROFILE:
-        raise ValueError('RimWorld runtime is not healthy')
+    if result.get('running') is not True or result.get('profile') != game + '-unix-v1':
+        raise ValueError('Customer runtime is not healthy')
     uid = result['uid']
     if type(uid) is not int or not 40000 <= uid <= 40255:
         raise ValueError('Invalid console UID')
@@ -109,7 +110,12 @@ def main(args):
     body = sys.stdin.buffer.read(1025)
     if len(body) > 1024:
         raise ValueError('Console command too large')
-    command = validate_command(json.loads(body))
+    if action in FACTORIO_COMMANDS:
+        if body:
+            raise ValueError('Fixed Factorio actions accept no input')
+        command = FACTORIO_COMMANDS[action]
+    else:
+        command = validate_command(json.loads(body))
     descriptor, _ = open_owned(data / 'playbound-console.fifo', uid, os.O_WRONLY, stat.S_ISFIFO)
     try:
         os.write(descriptor, (command + '\n').encode('utf-8'))

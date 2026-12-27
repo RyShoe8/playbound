@@ -1,6 +1,6 @@
 import { serverEditionIndex } from "../gameHost/serverEditions";
 import { requiresRentalToken, sealToken } from "./rentalToken";
-import { privateRuntimeFor } from "./privateRuntimes";
+import { privateRuntimeFor, workerRuntimeFor } from "./privateRuntimes";
 import { MIN_RENTAL_PLAYERS, rentalPlayerLimit } from "@/lib/gameHost/playerLimits";
 /**
  * A customer's saved PlayBound Dedicated servers.
@@ -20,7 +20,7 @@ import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
 import DedicatedSubscription from "@/lib/models/DedicatedSubscription";
 import CatalogGame from "@/lib/models/CatalogGame";
 import Edition from "@/lib/models/Edition";
-import { listManagedHostRooms, requestManagedHostRoom, stopManagedHostRoom } from "@/lib/gameHost/client";
+import { availablePrivateWorkers, claimPrivateHostRoom, listManagedHostRooms, requestManagedHostRoom, stopManagedHostRoom } from "@/lib/gameHost/client";
 import { allocateSlots, releaseSlots, RUNNABLE_STATUSES } from "./entitlement";
 import { authorizeServer, recordActivity } from "./access";
 import { applyLiveState } from "./liveControl";
@@ -97,10 +97,14 @@ export async function offeredGames(tier: HostingTier, regionKey: string, purchas
   const editionNames = serverEditionIndex(editions);
   const gameNames = new Map(catalog.map(g => [g.slug, g.title]));
   const gameCaps = new Map(catalog.map((row) => [row.slug, row.maxPlayers]));
+  const capacity = games.some(g => workerRuntimeFor(g.profileKey)) ? await availablePrivateWorkers() : [];
   return games.map((g) => {
     const [gameSlug, edition] = g.profileKey.split(":");
     const profile = byKey.get(g.profileKey);
     const slug = profile?.gameSlug || gameSlug;
+    const privateGame = workerRuntimeFor(g.profileKey);
+    const limit = privateGame ? Math.max(0, ...capacity.filter(w => w.game === privateGame && w.region === regionKey)
+      .map(w => w.maxSlots)) : Infinity;
     return {
       profileKey: g.profileKey,
       gameSlug: slug,
@@ -108,7 +112,7 @@ export async function offeredGames(tier: HostingTier, regionKey: string, purchas
       editionTitle: editionNames.get(`${slug}:${profile?.editionSlug ?? edition}`)?.name || (edition === "base" ? null : edition?.replace(/-/g, " ")),
       editionSlug: profile?.editionSlug ?? (edition === "base" ? null : edition),
       capEnforced: slotCapEnforced(profileRecipeSlug({ gameSlug: slug, editionSlug: profile?.editionSlug ?? (edition === "base" ? null : edition), recipeSlug: profile?.recipeSlug })),
-      sizes: allowedSlotSizes(tier, g, purchasedSlots, gameCaps.get(slug)),
+      sizes: allowedSlotSizes(tier, g, purchasedSlots, gameCaps.get(slug)).filter(slots => slots <= limit),
     };
   }).filter((g) => g.sizes.length).sort((a, b) => a.gameTitle.localeCompare(b.gameTitle, undefined, { sensitivity: "base" }) || (a.editionTitle || "").localeCompare(b.editionTitle || ""));
 }
@@ -151,12 +155,21 @@ export async function createServer(
   }
   const profile = await CommunityServerProfile.findOne({ key: game.profileKey }).lean();
   const [, edition] = game.profileKey.split(":");
-  const _id = new Types.ObjectId();
-  const sealedToken = sealToken(gameSlug,String(_id),input.token);
+  let _id = new Types.ObjectId();
+  let sealedToken = sealToken(gameSlug,String(_id),input.token);
   if (requiresRentalToken(gameSlug) && !sealedToken) return fail(gameSlug === "valheim" ? "Use 8–32 letters, numbers, underscores or hyphens for your world password." : "Enter a valid private token for this game.");
   const needsPark = game.profileKey === "rollercoaster-tycoon:openrct2";
   if (needsPark && !validPark(input.park)) return fail("Choose a park or scenario up to 3 MiB.");
+  // Validate the entire request before consuming a one-use worker. The token is bound to the final ID.
+  const workerGame = workerRuntimeFor(game.profileKey);
+  const assignment = workerGame ? await claimPrivateHostRoom(workerGame, sub.regionKey, slots) : null;
+  if (workerGame && !assignment) return fail("No prepared worker is available for this game and region.", 409);
+  if (assignment) {
+    _id = new Types.ObjectId(assignment.id);
+    if (sealedToken) sealedToken = sealToken(gameSlug, String(_id), input.token);
+  }
   const server = await CommunityServer.create({
+    ...(assignment ? { privateWorkerMaxSlots: assignment.maxSlots } : {}),
     ...(needsPark ? { startingPark: input.park } : {}),
     _id, ...(sealedToken ? {sealedToken} : {}),
     // Permanent identity: never derived from the editable name.
@@ -228,6 +241,7 @@ export async function updateServer(
   if (input.slots !== undefined) {
     const slots = Number(input.slots);
     if (slots !== server.allocatedSlots) {
+      if (server.privateWorkerMaxSlots && slots > server.privateWorkerMaxSlots) return fail(`This room supports up to ${server.privateWorkerMaxSlots} players.`);
       if (server.slotsHeld || server.desiredState === "running") return fail("Stop the server before changing its size.", 409);
       const sub = await DedicatedSubscription.findById(server.dedicatedSubscriptionId).lean();
       const tier = await getTier(sub?.tier || "basic");
@@ -329,7 +343,7 @@ async function applyLiveStateNow(server: { _id: unknown; gameSlug: string; bans?
 export async function launchRoom(server: {
   visibility?: string;
   _id: unknown; gameSlug: string; editionSlug?: string | null; mod?: string | null; name: string;
-  privateRuntime?: string | null; profileKey: string; allocatedSlots: number; dedicatedSubscriptionId?: unknown; settings?: Record<string, unknown> | null;
+  privateRuntime?: string | null; privateWorkerMaxSlots?: number | null; profileKey: string; allocatedSlots: number; dedicatedSubscriptionId?: unknown; settings?: Record<string, unknown> | null;
 }) {
   if (isPendingDedicatedProfile(server.profileKey)) {
     return { status: "failed" as const, error: "This game is planned for Dedicated Basic but is not ready to host yet." };
@@ -406,6 +420,7 @@ export async function launchRoom(server: {
     name: server.name,
     settings,
     customerOwned: true,
+    ...(server.privateWorkerMaxSlots ? { privateWorker: true } : {}),
     // ANEURISM uses the Steam namespace supervisor with its own UID per room.
     ...(privateGame && expectedRuntime && expectedRuntime !== "aneurism-iv" ? { identityProfile: `${expectedRuntime}-unix-v1` as const } : {}),
     ...(recipeSlug === "arma-3" || recipeSlug === "tf2-classified" || recipeSlug === "alien-swarm-reactive-drop" || recipeSlug === "ddnet" || recipeSlug === "openrct2" ? {identityProfile: `${recipeSlug}-unix-v1` as const} : {}),

@@ -24,6 +24,10 @@ import { hasWorldFileBrowser } from "./worldBackups";
 import { customerRuntimeAllocation } from "./runtimeAllocation";
 
 
+function customerConsoleChannel(server: { gameSlug: string; editionSlug?: string | null }) {
+  return server.gameSlug === "factorio" ? "console-factorio" : getServerSettingProfile(server.gameSlug, server.editionSlug)?.controlChannel;
+}
+
 /** Keys PlayBound owns on a customer server: the game's slot setting. */
 function lockedKeys(server: { gameSlug: string; editionSlug?: string | null }): Set<string> {
   const profile = getServerSettingProfile(server.gameSlug, server.editionSlug);
@@ -37,7 +41,7 @@ function stripLocked(server: { gameSlug: string; editionSlug?: string | null }, 
 
 async function adapterFor(server: {
   _id: unknown; gameSlug: string; profileKey: string; editionSlug?: string | null; mod?: string | null;
-  name: string; allocatedSlots: number; privateRuntime?: string | null; dedicatedSubscriptionId?: unknown; settings?: Record<string, unknown> | null;
+  name: string; allocatedSlots: number; privateRuntime?: string | null; privateWorkerMaxSlots?: number | null; dedicatedSubscriptionId?: unknown; settings?: Record<string, unknown> | null;
 }) {
   const profile = await CommunityServerProfile.findOne({ key: server.profileKey }).select({ recipeSlug: 1 }).lean();
   const recipeSlug = profileRecipeSlug({ gameSlug: server.gameSlug, editionSlug: server.editionSlug, recipeSlug: profile?.recipeSlug });
@@ -56,10 +60,10 @@ async function adapterFor(server: {
       if(blocked)throw Error(blocked);
     },
     // Restarts must use the same sealed credentials and private identity as initial starts.
-    startRental: server.privateRuntime ? async settings => {
+    startRental: server.privateRuntime || server.privateWorkerMaxSlots ? async settings => {
       const { launchRoom } = await import("./servers");
       return launchRoom({ _id: server._id, gameSlug: server.gameSlug, profileKey: server.profileKey,
-        editionSlug: server.editionSlug, mod: server.mod, name: server.name, privateRuntime: server.privateRuntime,
+        editionSlug: server.editionSlug, mod: server.mod, name: server.name, privateRuntime: server.privateRuntime, privateWorkerMaxSlots: server.privateWorkerMaxSlots,
         allocatedSlots: server.allocatedSlots, dedicatedSubscriptionId: server.dedicatedSubscriptionId, settings });
     } : undefined,
     resourceLimits: () => customerRuntimeAllocation(server, recipeSlug),
@@ -87,7 +91,7 @@ export async function getControl(userId: string, serverId: string) {
     permissions: [...ROLE_PERMISSIONS[role]],
     capabilities: adapter.capabilities,
     rulePresets: gameRulePresets(view.gameSlug),
-    commands: adapter.capabilities.console ? serverCommandChoices(getServerSettingProfile(server.gameSlug, server.editionSlug)?.controlChannel, getServerSettingProfile(server.gameSlug, server.editionSlug)?.slug) : [],
+    commands: adapter.capabilities.console ? serverCommandChoices(customerConsoleChannel(server), getServerSettingProfile(server.gameSlug, server.editionSlug)?.slug) : [],
     files: adapter.files && ROLE_PERMISSIONS[role].includes("server:read_files"),
     /** A Maps tab: the game declares its maps and can change them over its live channel. */
     maps: Boolean(getServerSettingProfile(server.gameSlug, server.editionSlug)?.maps && adapter.capabilities.liveApply) ||
@@ -158,7 +162,7 @@ export async function kickPlayer(userId: string, serverId: string, playerId: str
 export async function runConsole(userId: string, serverId: string, command: string, presetId?: string, argument?: string) {
   const auth = await authorizeServer(userId, serverId, "server:console");
   if ("error" in auth) return auth;
-  const channel = getServerSettingProfile(auth.server.gameSlug, auth.server.editionSlug)?.controlChannel;
+  const channel = customerConsoleChannel(auth.server);
   if (presetId) {
     try { command = resolveServerCommand(channel, presetId, argument, getServerSettingProfile(auth.server.gameSlug, auth.server.editionSlug)?.slug); }
     catch (error) { return { error: error instanceof Error ? error.message : "Invalid command", status: 400 } satisfies Fail; }

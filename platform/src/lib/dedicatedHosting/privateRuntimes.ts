@@ -38,3 +38,13 @@ export type PrivateGame = (typeof privateRuntimes)[keyof typeof privateRuntimes]
 export function privateRuntimeFor(key: string): PrivateGame | undefined {
   return Object.hasOwn(privateRuntimes, key) ? privateRuntimes[key as keyof typeof privateRuntimes] : undefined;
 }
+
+// Dedicated one-room workers are an operator opt-in per runtime. Existing rentals
+// and games outside this list keep the normal private runtime and slot policy.
+const workerGames = new Set(["rust","valheim","7-days-to-die","ark-survival-evolved",
+  "satisfactory","palworld","enshrouded","project-zomboid","minecraft-java","minecraft-bedrock"]);
+export function workerRuntimeFor(key: string, configured = process.env.PLAYBOUND_PRIVATE_WORKER_GAMES) {
+  if (!configured) return null;
+  const runtime = key === "minecraft:java" ? "minecraft-java" : key === "minecraft:bedrock" ? "minecraft-bedrock" : privateRuntimeFor(key);
+  return runtime && workerGames.has(runtime) && configured.split(",").some(v => v.trim() === runtime) ? runtime : null;
+}

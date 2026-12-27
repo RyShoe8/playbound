@@ -85,8 +85,13 @@ const { injectPlayboundAdmin, listTes3mpAccounts, claimTes3mpAdmin, requestTes3m
 );
 
 import { fixedRecipe } from "./forgeControl.js";
+import { factorioOccupancy, sendFactorioCommand } from "./factorioConsole.js";
+import { privateRoomScope } from "./privateRoomScope.js";
+import { loadPrivateFleet } from "./privateFleet.js";
 const forgeMode = ["--forge-local", "--forge-qualify"].includes(process.argv[2]);
 if (forgeMode) process.env.GAME_HOST_STATE_DIR = "/var/lib/playbound-forge/state";
+const roomScope = forgeMode ? null : privateRoomScope(process.env);
+const privateFleet = forgeMode ? null : loadPrivateFleet(process.env);
 const SECRET = forgeMode ? crypto.randomBytes(32).toString("hex") : process.env.GAME_HOST_SECRET || "";
 const PUBLIC_IP = process.env.GAME_HOST_PUBLIC_IP || "";
 const PORT = Number(process.env.GAME_HOST_PORT || 8741);
@@ -1733,6 +1738,10 @@ function publicRoom(room) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || "/", `http://127.0.0.1:${PORT}`);
 
+  if (roomScope && !roomScope.route(req.method, url.pathname, byManaged.get(roomScope.id))) {
+    json(res, 403, { error: "Unavailable in a private room" });
+    return;
+  }
   if (req.method === "GET" && url.pathname === "/health") {
     const { versions: gameVersions, cachedAt: gameVersionsCachedAt } = getCachedGameVersions();
     json(res, 200, {
@@ -1771,6 +1780,24 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
+    if (req.method === "GET" && url.pathname === "/managed/capacity") {
+      json(res, 200, { workers: privateFleet ? await privateFleet.capacity() : [] });
+      return;
+    }
+    if (req.method === "POST" && url.pathname === "/managed/enroll") {
+      const body = await readBody(req);
+      const id = privateFleet ? await privateFleet.claim(body) : null;
+      json(res, id ? 201 : 409, id ? { id, maxSlots: privateFleet.slotLimit(id) } : { error: "No prepared private room is available for this game and region." });
+      return;
+    }
+    const assigned = privateFleet && url.pathname.match(/^\/managed\/([a-f0-9]{24})(?:\/|$)/i);
+    if (assigned && privateFleet.has(assigned[1].toLowerCase())) {
+      const body = req.method === "POST" ? await readBody(req) : undefined;
+      const result = await privateFleet.route(assigned[1].toLowerCase(), req.method, url.pathname, body);
+      res.setHeader("Cache-Control", "no-store");
+      json(res, result.status, result.data);
+      return;
+    }
     if (url.pathname === "/network" && ["GET","POST"].includes(req.method)) {
       try {
         const input=req.method==="GET"?{action:"status"}:await readBody(req);
@@ -1855,7 +1882,7 @@ const server = http.createServer(async (req, res) => {
           managedJobs.set(room.communityServerId, { status: "running", gameSlug: room.gameSlug, at: Date.now() });
         }
       }
-      json(res, 200, {
+      const inventory = {
         rooms: [...rooms.values()].filter((r) => r.communityServerId).map((r) => ({
           ...publicRoom(r), resources: roomMetrics(r),
         })),
@@ -1863,7 +1890,9 @@ const server = http.createServer(async (req, res) => {
           const install = job.status === "pending" ? installProgress.view(id) : null;
           return [id, install ? { ...job, install } : job];
         })),
-      });
+      };
+      const assignment = roomScope && { id:roomScope.id, game:roomScope.game, ready:Boolean(resolveRecipe(roomScope.game)?.binary) };
+      json(res, 200, privateFleet ? await privateFleet.list(inventory.rooms, inventory.jobs) : { ...inventory, ...(assignment ? {assignment} : {}) });
       return;
     }
 
@@ -1897,7 +1926,8 @@ const server = http.createServer(async (req, res) => {
       const room = roomId ? rooms.get(roomId) : null;
       if (!room) { json(res, 404, { error: "Managed room not found" }); return; }
       // Each game's own local query; null means unknown, never empty.
-      const occupancy = await queryRoomOccupancy(room);
+      const occupancy = room.gameSlug === "factorio" && room.identityProfile === "factorio-unix-v1"
+        ? await factorioOccupancy(room, MANAGED_LOG_DIR) : await queryRoomOccupancy(room);
       if(Number.isInteger(occupancy?.players))room.population={at:Date.now(),count:occupancy.players};
       // Fall back to the configured slot limit when the query protocol does
       // not report a cap (e.g. TCP-counting games like Hedgewars, or TES3MP
@@ -1910,6 +1940,20 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "POST" && url.pathname === "/managed") {
       const body = await readBody(req, req.headers["x-playbound-park"] === "1" ? 4259840 : 64000);
+      const assignedId = String(body.communityServerId || "").trim().toLowerCase();
+      if (privateFleet?.has(assignedId)) {
+        const result = await privateFleet.route(assignedId, req.method, url.pathname, body);
+        json(res, result.status, result.data);
+        return;
+      }
+      if (body.privateWorker && !roomScope) {
+        json(res, 503, { error: "Assigned worker unavailable" });
+        return;
+      }
+      if (roomScope && !roomScope.start(body)) {
+        json(res, 403, { error: "Private room assignment mismatch" });
+        return;
+      }
       const communityServerId = String(body.communityServerId || "").trim();
       const gameSlug = String(body.gameSlug || "").trim();
       if (!/^[a-zA-Z0-9_-]{6,80}$/.test(communityServerId) || !recipes[gameSlug]) {
@@ -1976,6 +2020,10 @@ const server = http.createServer(async (req, res) => {
       const serverId = filesMatch[1].toLowerCase();
       const body = await readBody(req, 4 * 1024 ** 2 + 4096);
       const gameSlug = String(body.gameSlug || "");
+      if (roomScope && gameSlug !== roomScope.game) {
+        json(res, 403, { error: "Private world assignment mismatch" });
+        return;
+      }
       if (!isWorldBackupGame(gameSlug)) { json(res, 400, { error: "No isolated saved-data folder is available for this game" }); return; }
       try {
         const result = await startCoordinator.withPartyLock(`managed:${serverId}`, () => {
@@ -2273,7 +2321,8 @@ const server = http.createServer(async (req, res) => {
         json(res, 404, { error: "No such room" });
         return;
       }
-      if (room.gameSlug !== "rimworld-together" && (!room.rcon || !room.rconPassword)) {
+      const factorioConsole = room.gameSlug === "factorio" && room.identityProfile === "factorio-unix-v1";
+      if (!factorioConsole && room.gameSlug !== "rimworld-together" && (!room.rcon || !room.rconPassword)) {
         json(res, 409, { error: `${room.gameSlug} rooms do not take live commands` });
         return;
       }
@@ -2286,7 +2335,7 @@ const server = http.createServer(async (req, res) => {
       try {
         room.lastActivityAt = Date.now();
         if (room.gameSlug === "rimworld-together" && !isSameProcess(room.pid, room.processIdentity)) throw new Error("RimWorld runtime is no longer running");
-        const response = room.gameSlug === "rimworld-together" ? await sendRimworldCommand(room, command, { logFile: room.communityServerId ? path.join(MANAGED_LOG_DIR, `${room.communityServerId}.log`) : null }) : await sendRoomRcon(room, command);
+        const response = factorioConsole ? await sendFactorioCommand(room, command, MANAGED_LOG_DIR) : room.gameSlug === "rimworld-together" ? await sendRimworldCommand(room, command, { logFile: room.communityServerId ? path.join(MANAGED_LOG_DIR, `${room.communityServerId}.log`) : null }) : await sendRoomRcon(room, command);
         if (isRconAuthFailure(response)) {
           // A wrong password answers with an ordinary print, so a caller
           // checking only for a thrown error would record this as success.
@@ -2491,7 +2540,7 @@ const retainLogs = async () => {
   retainingLogs = true;
   try {
     const result = await retainManagedLogs(MANAGED_LOG_DIR, process.env.HOME || "/var/lib/playbound-host");
-    await retainAnivLogs();
+    if (!roomScope) await retainAnivLogs();
     if (result.failed) console.warn("Managed log retention could not access one or more private log files");
   } catch { console.warn("Managed log retention unavailable"); }
   finally { retainingLogs = false; }
@@ -2515,8 +2564,15 @@ process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
 
 let forgeServer, forgeLaunchAllowed;
-Promise.resolve().then(() => stopOrphanedPartyRooms()).then(() => recoverManagedRooms()).then(() => {
-  roomNetwork.recover();
+async function prepareAgentState() {
+  if (privateFleet && (managedRegistry.read().some(r => privateFleet.has(r.communityServerId)) ||
+      [...managedJobs.keys()].some(id => privateFleet.has(id)))) throw new Error("Duplicate private room assignment");
+  if (!roomScope) return stopOrphanedPartyRooms();
+  roomScope.checkState(partyRegistry.read(), managedRegistry.read(), managedJobs);
+}
+
+Promise.resolve().then(prepareAgentState).then(() => recoverManagedRooms()).then(() => {
+  if (!roomScope) roomNetwork.recover();
   if (forgeMode) {
     return import("./forgeRuntime.js").then(async ({ launchForge }) => {
       forgeServer = await launchForge({
@@ -2556,14 +2612,24 @@ Promise.resolve().then(() => stopOrphanedPartyRooms()).then(() => recoverManaged
   const checkUpdates = () => {
     if (!shuttingDown) void installationUpdates.tick().catch(() => console.error("Installation update coordinator needs inspection"));
   };
-  checkUpdates();
-  setInterval(checkUpdates, 15_000).unref();
+  if (!roomScope) {
+    checkUpdates();
+    setInterval(checkUpdates, 15_000).unref();
+  }
   const checkDailyReleases = () => {
     if (!shuttingDown) void dailyInstallationUpdates.tick().catch(() => console.error("Daily installation update state needs inspection"));
     if (!shuttingDown) void installationFailureReporter.tick().catch(() => console.error("Installation failure telemetry delivery will retry"));
   };
-  checkDailyReleases();
-  setInterval(checkDailyReleases, 60_000).unref();
+  if (!roomScope) {
+    checkDailyReleases();
+    setInterval(checkDailyReleases, 60_000).unref();
+  }
+  if (roomScope && process.env.PLAYBOUND_PRIVATE_SOCKET === "1") {
+    // The service manager owns the parent directory and its group membership.
+    const socket = "/run/playbound-private/" + roomScope.id + "/agent.sock";
+    server.listen(socket, () => fs.chmodSync(socket, 0o660));
+    return;
+  }
   server.listen(PORT, BIND_ADDRESS, () => {
     console.log(`PlayBound game-host listening on :${PORT} ip=${PUBLIC_IP || "unset"}`);
     console.log("installed:", listInstalled());

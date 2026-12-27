@@ -4,6 +4,7 @@ import type { PrivateGame } from "../dedicatedHosting/privateRuntimes";
  * Soft-fails when GAME_HOST_URL / GAME_HOST_SECRET are unset.
  */
 
+
 const TIMEOUT_MS = 12_000;
 /** Room create may auto-download a dedicated binary (e.g. etlded) on first use. */
 const CREATE_ROOM_TIMEOUT_MS = 5 * 60 * 1000;
@@ -181,6 +182,34 @@ export async function sendRvglLobbyControl(roomId: string, input: unknown): Prom
   }
 }
 
+/** Private capacity belongs to paid hosting, never the public /health list. */
+export async function availablePrivateWorkers(): Promise<Array<{game:string; region:string; maxSlots:number}>> {
+  try {
+    const res = await hostFetch("/managed/capacity", {method:"GET"}, 8000);
+    if (!res?.ok) return [];
+    const { workers } = await res.json();
+    return Array.isArray(workers) ? workers.filter(w => typeof w?.game === "string" &&
+      typeof w.region === "string" && Number.isInteger(w.maxSlots) && w.maxSlots >= 2) : [];
+  } catch { return []; }
+}
+
+/** Claim a fresh, pre-isolated worker before a paid server is saved. No retry
+ * after a lost response: the operator must reconcile its one-use marker. */
+export async function claimPrivateHostRoom(gameSlug: string, regionKey: string, slots: number): Promise<{id: string; maxSlots: number} | null> {
+  try {
+    const res = await hostFetch("/managed/enroll", {
+      method: "POST", body: JSON.stringify({ gameSlug, regionKey, slots }),
+    });
+    if (!res || res.status !== 201) return null;
+    const data: unknown = await res.json();
+    if (!data || typeof data !== "object" || !("id" in data) || typeof data.id !== "string" || !/^[a-f0-9]{24}$/.test(data.id)) return null;
+    // Older agents only guarantee the requested allocation.
+    const maxSlots = "maxSlots" in data ? data.maxSlots : slots;
+    if (typeof maxSlots !== "number" || !Number.isInteger(maxSlots) || maxSlots < slots || maxSlots > 64) return null;
+    return { id: data.id, maxSlots };
+  } catch { return null; }
+}
+
 export async function listManagedHostRooms(): Promise<
   | { ok: true; rooms: GameHostRoom[]; jobs: Record<string, ManagedHostStatus> }
   | { ok: false; error: string }
@@ -226,6 +255,7 @@ export async function requestManagedHostRoom(opts: {
   name: string;
   settings?: Record<string, string | number | boolean>;
   customerOwned?: boolean;
+  privateWorker?: boolean;
   resourceLimits?: CustomerResourceLimits;
   /** Internal only. Never accept this from the customer settings form. */
   identityProfile?: `${PrivateGame}-unix-v1` | "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-3-unix-v1" | "arma-cold-war-assault-remastered-unix-v1" | "star-wars-jedi-knight-ii-unix-v1" | "openspades-unix-v1" | "unreal-tournament-unix-v1" | "fistful-of-frags-unix-v1" | "ddnet-unix-v1" | "openrct2-unix-v1" | "tf2-classified-unix-v1" | "alien-swarm-reactive-drop-unix-v1" | "no-more-room-in-hell-unix-v1";
@@ -709,7 +739,7 @@ export async function sendRoomCommand(
     const res = await hostFetch(`/rooms/${encodeURIComponent(roomId)}/rcon`, {
       method: "POST",
       body: JSON.stringify({ command }),
-    });
+    }, command === "/server-save" ? 40_000 : command === "/players online" ? 13_000 : TIMEOUT_MS);
     if (!res) return { ok: false, error: "Game host is not configured" };
     const data = (await res.json().catch(() => ({}))) as { response?: string; error?: string };
     if (!res.ok) return { ok: false, error: data.error || `Game host returned ${res.status}` };

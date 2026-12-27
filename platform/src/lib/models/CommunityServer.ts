@@ -53,6 +53,7 @@ const CommunityServerSchema = new Schema({
   stopWhenEmpty: {type:Boolean,default:false},
   emptySince: {type:Date,default:null},
   allocatedSlots: { type: Number, default: 0, min: 0 },
+  privateWorkerMaxSlots: { type: Number, min: 2, max: 64, immutable: true },
   /** True while `allocatedSlots` is charged against the subscription. */
   slotsHeld: { type: Boolean, default: false },
   visibility: { type: String, enum: ["public", "unlisted", "private"], default: "public" },
