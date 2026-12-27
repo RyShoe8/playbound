@@ -6,6 +6,7 @@
   "tf2-classified": {"first": 28470, "last": 28479, "stride": 1, "public": ["udp"], "limits": {"udp": "source"}},
   "arma-3": {"first":2402,"last":2425,"stride":6,"public":["udp","udp+1","udp+2","udp+3","udp+4"],"limits":{"udp":"initial","udp+1":"query","udp+2":"initial","udp+3":"initial","udp+4":"initial"}},
   "alien-swarm-reactive-drop": {"first": 28480, "last": 28489, "stride": 1, "public": ["udp"], "limits": {"udp": "source"}},
+  "monster-hunter-frontier": {"first":28611,"last":28622,"stride":3,"public":["tcp","tcp+1","tcp+2"],"limits":{"tcp":"connect","tcp+1":"connect","tcp+2":"connect"}},
   "renegade-x": {"first":28500,"last":28508,"stride":3,"public":["udp"],"limits":{"udp":"initial"}},
   "firestorm": {"first":28520,"last":28549,"stride":3,"public":["udp"],"limits":{"udp":"initial"}},
   "mechwarrior-living-legends": {"first":28560,"last":28569,"stride":1,"public":["udp"],"limits":{"udp":"initial"}},

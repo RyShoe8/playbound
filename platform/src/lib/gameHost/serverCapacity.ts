@@ -36,6 +36,7 @@ const capacities: Record<string, Capacity> = {
   "counter-strike-source": { managed: 64 },
   dayz: byServer,
   "swat-4-gold-edition": { varies: "mode" },
+  "monster-hunter-frontier": { varies: "server", managed: null }, // Private rentals enforce an eight-player cap.
   "mechwarrior-living-legends": { players: 32, managed: null },
   ddnet: { players: 128 },
   "deus-ex-goty-edition": { managed: 8 },

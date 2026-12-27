@@ -17,6 +17,7 @@ import { withFirestormParties } from "./firestormRuntime.js";
 import { MWLL_DEFAULT_SETTINGS, mwllRecipe } from "./mwllRuntime.js";
 import { tournamentRecipe } from "./ut99.js";
 import { openSpadesRecipe } from "./openSpades.js";
+import { frontierRecipe } from "./frontier.js";
 import { outcastRecipe } from "./jediOutcast.js";
 import { ruleProfiles } from "./roomRules.js";
 import { sourceRecipes } from "./sourceRooms.js";
@@ -215,6 +216,7 @@ const RECIPE_DEFAULT_SETTINGS = {
   valheim: { maxPlayers: 10 },
   "tf2-classified": { map: "ctf_2fort", maxPlayers: 8, mp_timelimit: 0 },
   "alien-swarm-reactive-drop": { map: "lobby", maxPlayers: 8, mp_timelimit: 0 },
+  "monster-hunter-frontier": {maxPlayers:8},
   "renegade-x": {maxPlayers:8, map:"CNC-Canyon"},
   firestorm: {maxPlayers:16, map:"CQ-Rift"},
   "mechwarrior-living-legends": MWLL_DEFAULT_SETTINGS,
@@ -256,6 +258,7 @@ const RECIPE_SETTING_TYPES = {
   valheim: { maxPlayers: "number" },
   "tf2-classified": { map: "string", maxPlayers: "number", mp_timelimit: "number" },
   "alien-swarm-reactive-drop": { map: "string", maxPlayers: "number", mp_timelimit: "number" },
+  "monster-hunter-frontier": {maxPlayers:"number"},
   "renegade-x": {maxPlayers:"number",map:"string"},
   firestorm: {maxPlayers:"number",map:"string"},
   "mechwarrior-living-legends": typesOf(MWLL_DEFAULT_SETTINGS),
@@ -2117,6 +2120,7 @@ recipes["counterstrike2"] = recipes["counter-strike-2"];
 recipes["csgo"] = recipes["counter-strike-2"];
 
 // Only the UID helper can start these rooms. Staging overrides retain loopback-only recipes.
+recipes["monster-hunter-frontier"] = frontierRecipe;
 const privateRecipes = managedRecipes(GAMES_ROOT);
 for (const slug of ["valheim", "rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded"]) if (recipes[slug]) delete privateRecipes[slug];
 Object.assign(recipes, privateRecipes);

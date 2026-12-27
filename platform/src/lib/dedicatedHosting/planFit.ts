@@ -4,6 +4,7 @@ import type {HostingTierKey} from "./tier";
 // Treat startup-only readings as provisional. Keep unknown legacy profiles accessible.
 const minimum:Record<string,HostingTierKey>={
   "unfortunate-spacemen:base":"pro",
+  "monster-hunter-frontier:base":"extreme",
   "renegade-x:base":"extreme",
   "firestorm:base":"extreme",
   "arma-3:base":"extreme",

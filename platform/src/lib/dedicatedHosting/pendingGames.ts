@@ -1,9 +1,10 @@
+import { frontierEnabled } from "@/lib/dedicatedHosting/frontierEnabled";
 import { enrolledRentalKeys, trialByProfile } from "../gameHost/stagingGames";
 import { catalogIntegrations } from "@/lib/integrations/overlay";
 
 /** Games we intend to add to Dedicated Basic but cannot currently provision.
  * These are informational listings, never tier profiles or server choices. */
-export const PENDING_DEDICATED_GAMES = [
+const planned = [
   {
     gameSlug: "dayz",
     title: "DayZ",
@@ -32,7 +33,7 @@ export const PENDING_DEDICATED_GAMES = [
   {
     gameSlug: "monster-hunter-frontier",
     title: "Monster Hunter Frontier",
-    requirement: "Erupe 9.4.1 passed offline content isolation, account and save recovery checks. Confirm commercial quest rights, connect private networking and member credentials, and verify a compatible client.",
+    requirement: "Erupe ZZ passed isolated startup, port reassignment, character restore and offline roster checks. Verify paid quest-file rights, the production network path and a compatible client before enabling rentals.",
   },
   {
     gameSlug: "s-t-a-l-k-e-r-call-of-pripyat",
@@ -83,6 +84,8 @@ export function isPendingEditionOnlyGame(slug: string) {
     slug === "star-wars-dark-forces-remaster";
 }
 
+export const PENDING_DEDICATED_GAMES = planned.filter(g => g.gameSlug !== "monster-hunter-frontier" || !frontierEnabled());
+
 const requirements = new Map<string, string>(PENDING_DEDICATED_GAMES.map(game => [game.gameSlug, game.requirement]));
 
 export function pendingGameRequirement(slug: string) {
@@ -95,6 +98,7 @@ export function isPendingDedicatedGame(gameSlug: string): boolean {
 
 export function isPendingDedicatedProfile(profileKey: string): boolean {
   if (pendingEditions.has(profileKey) || isPendingEditionOnlyGame(profileKey.split(":", 1)[0])) return true;
+  if (profileKey.startsWith("monster-hunter-frontier:")) return profileKey !== "monster-hunter-frontier:base" || isPendingDedicatedGame("monster-hunter-frontier");
   if (profileKey.startsWith("renegade-x:")) return profileKey !== "renegade-x:base";
   if (profileKey.startsWith("firestorm:")) return profileKey !== "firestorm:base";
   if (profileKey.startsWith("arma-3:")) return profileKey !== "arma-3:base";

@@ -1,3 +1,4 @@
+import { frontierEnabled } from "@/lib/dedicatedHosting/frontierEnabled";
 /** Catalog multiplayer titles that do not offer a PlayBound-hostable dedicated server.
  * The CMS's broad Dedicated Servers tag is not sufficient evidence of a
  * deployable server recipe. Keep these out of VPS testing and hosting pickers
@@ -43,6 +44,7 @@ function normalizeTitle(title: string): string {
 }
 
 export function isNonDedicatedCatalogGame(slug: string, title?: string): boolean {
+  if (slug === "monster-hunter-frontier" && frontierEnabled()) return false;
   // The CMS can name the Homecoming release separately from the base title.
   // Neither variant has a PlayBound-hostable dedicated-server recipe.
   const cityOfHeroesSlug = /^(city-of-heroes|city-of-heros)(-|$)/.test(slug);

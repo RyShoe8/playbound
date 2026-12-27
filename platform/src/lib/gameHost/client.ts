@@ -283,6 +283,17 @@ export function managedStartInterrupted(error: unknown): boolean {
     /other side closed|socket hang up/i.test(typeof cause?.message === "string" ? cause.message : "");
 }
 
+export async function getHunterLogin(id:string,member:string,runtimeId:string) {
+  const config=hostConfig();
+  if (!config || !/^https:\/\//.test(config.base) || ![id,member].every(v=>/^[a-f0-9]{24}$/.test(v))) return null;
+  const response=await hostFetch("/managed/"+id+"/hunter", {
+    method:"POST",body:JSON.stringify({member,runtimeId}),cache:"no-store",redirect:"error",
+  });
+  if (!response?.ok) return null;
+  const {username,password}=await response.json();
+  return /^pb[a-f0-9]{12}$/.test(username) && /^[a-zA-Z0-9_-]{20}$/.test(password) ? {username,password} : null;
+}
+
 export async function stopManagedHostRoom(communityServerId: string): Promise<{ ok: boolean; error?: string }> {
   try {
     const res = await hostFetch(`/managed/${encodeURIComponent(communityServerId)}`, { method: "DELETE" }, 60_000);

@@ -1,0 +1,24 @@
+[Unit]
+Description=PlayBound Frontier isolated room
+Requires=docker.service
+After=docker.service
+
+[Service]
+EnvironmentFile=/etc/playbound-frontier.env
+ExecStart=/usr/bin/python3 -I /opt/playbound-frontier/frontier_supervisor.py
+StandardInput=socket
+StandardOutput=journal
+StandardError=journal
+StateDirectory=playbound-frontier
+StateDirectoryMode=0700
+UMask=0077
+LimitCORE=0
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/run/playbound-frontier
+MemoryMax=256M
+TasksMax=32
+KillMode=mixed
+TimeoutStopSec=240

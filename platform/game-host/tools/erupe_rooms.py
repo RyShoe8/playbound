@@ -144,6 +144,26 @@ def revoke(conn, room, member):
         return True
 
 
+def reconcile_members(conn, room, members):
+    """Apply an authoritative roster while the room is stopped. Never delete characters."""
+    if not isinstance(members, (list, tuple, set, frozenset)):
+        raise ValueError("Complete member roster required")
+    allowed = [identity(member) for member in members]
+    with conn, conn.cursor() as cur:
+        verify_room(conn, room)
+        cur.execute("LOCK TABLE playbound_members IN ACCESS EXCLUSIVE MODE")
+        cur.execute("SELECT count(*) FROM users u LEFT JOIN playbound_members p ON p.user_id=u.id WHERE p.member IS NULL")
+        if cur.fetchone()[0]:
+            raise ValueError("Unknown game account in room")
+        cur.execute("""SELECT u.id, u.psn_id FROM users u JOIN playbound_members p ON p.user_id=u.id
+                       WHERE NOT (p.member = ANY(%s::text[])) FOR UPDATE""", (allowed,))
+        removed = cur.fetchall()
+        for uid, psn in removed:
+            cur.execute("DELETE FROM sign_sessions WHERE user_id=%s OR psn_id=%s", (uid, psn))
+            cur.execute("UPDATE users SET password='', psn_id=NULL, wiiu_key=NULL, discord_token=NULL WHERE id=%s", (uid,))
+        return len(removed)
+
+
 def enroll(conn, room, member, authorize):
     """Return the new login once. Never change credentials on a duplicate request."""
     identity(member)

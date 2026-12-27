@@ -1,3 +1,4 @@
+import { frontierEnabled } from "@/lib/dedicatedHosting/frontierEnabled";
 import { MIN_RENTAL_PLAYERS, rentalPlayerLimit } from "@/lib/gameHost/playerLimits";
 /**
  * PlayBound Dedicated tier configuration: load (with 1.0 defaults), validate
@@ -105,6 +106,7 @@ export function withEnrolledRooms(tier: HostingTier): HostingTier {
   if (eligibleRX) additions.push("renegade-x:base");
   if (eligibleFirestorm) additions.push("firestorm:base");
   const games=tier.games
+    .filter(g => !g.profileKey.startsWith("monster-hunter-frontier:") || (eligibleArma && g.profileKey === "monster-hunter-frontier:base" && frontierEnabled()))
     .filter(g => !g.profileKey.startsWith("renegade-x:") || (eligibleRX && g.profileKey === "renegade-x:base"))
     .filter(g => !g.profileKey.startsWith("firestorm:") || (eligibleFirestorm && g.profileKey === "firestorm:base"))
     .filter(g => canRunSpacemen || g.profileKey !== "unfortunate-spacemen:base").filter(g => !g.profileKey.startsWith("arma-3:") || (eligibleArma && g.profileKey === "arma-3:base"));

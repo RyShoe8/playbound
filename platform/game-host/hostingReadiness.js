@@ -52,6 +52,11 @@ const RESTORE_ACCEPTED = Object.freeze({
 // Private masters do not have anonymous installation update handlers.
 export const MANUAL_IDENTITY_MASTERS=Object.freeze(["renegade-x","firestorm","unfortunate-spacemen","arma-3","alien-swarm-reactive-drop","tf2-classified","ddnet","openrct2","ark-survival-ascended","enshrouded","arma-cold-war-assault-remastered","star-wars-jedi-knight-ii","openspades","unreal-tournament","sonic-robo-blast-2-kart"]);
 export function hostingReadiness(key) {
+  if (key === "monster-hunter-frontier") return {
+    isolation:"operator_rollout", identityProfile:null, executableContentEnabled:false,
+    reason:"Private Erupe and database containers. Requires a verified client and operator enrollment.",
+    contentReason:"Only pinned quest data is supported."
+  };
   if (["rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded"].includes(key)) return {
     identityProfile:key+"-unix-v1", isolation:"operator_rollout",
     reason:"Requires a pinned Rogly package, dedicated memory and a private Unix identity. Customer gameplay has not been live-tested.",

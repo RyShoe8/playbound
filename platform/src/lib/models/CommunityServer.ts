@@ -47,6 +47,7 @@ const CommunityServerSchema = new Schema({
   startingPark: { type: String, select: false, maxlength: 4194309 },
   privateRuntime: { type: String, enum: Object.values(privateRuntimes), immutable: true },
   ownerType: { type: String, enum: ["community", "user"], default: "community", index: true },
+  frontierHunters: { type: [{ type: Schema.Types.ObjectId, ref: "User" }], default: undefined, select: false },
   ownerId: { type: Schema.Types.ObjectId, ref: "User", default: null, index: true },
   dedicatedSubscriptionId: { type: Schema.Types.ObjectId, ref: "DedicatedSubscription", default: null, index: true },
   /** Slots this server uses while online; the entitlement counts it only while allocated. */

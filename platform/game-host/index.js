@@ -109,6 +109,7 @@ if (!SECRET) {
 }
 
 /** @type {Map<string, Room>} */
+import { hunterLogin } from "./frontier.js";
 import { createNetwork } from "./roomNetwork.js";
 const rooms = new Map();
 const roomNetwork = createNetwork(rooms);
@@ -1003,6 +1004,8 @@ async function startRoom(opts) {
 let pendingWorldMiB = 0;
 async function startRoomUnlocked({ mission, gameSlug, partyId, communityServerId, name, editionSlug, mod, settings, leaderUsername, saveKey, customerOwned, resourceLimits, identityProfile, sealedToken, startingPark, testSpawn = false }) {
   if (shuttingDown) return { error: "Agent is shutting down" };
+  if (gameSlug === "monster-hunter-frontier" && (!roomNetwork.enabled || !customerOwned || !communityServerId || partyId || identityProfile || testSpawn))
+    return {error:"Frontier requires a network-managed rental"};
   if (identityProfile && gameSlug==="freedoom" && editionSlug!=="zandronum") return {error:"This isolated profile supports only the Zandronum edition"};
   if (identityProfile !== undefined && (!supportsCustomerIdentity(gameSlug) || identityProfile !== `${gameSlug}-unix-v1` || !customerOwned || !communityServerId)) return { error: "Unsupported customer identity handoff" };
   if (gameSlug === "aneurism-iv" && customerOwned &&
@@ -1893,6 +1896,21 @@ const server = http.createServer(async (req, res) => {
       };
       const assignment = roomScope && { id:roomScope.id, game:roomScope.game, ready:Boolean(resolveRecipe(roomScope.game)?.binary) };
       json(res, 200, privateFleet ? await privateFleet.list(inventory.rooms, inventory.jobs) : { ...inventory, ...(assignment ? {assignment} : {}) });
+      return;
+    }
+
+    const hunter = url.pathname.match(/^\/managed\/([a-f0-9]{24})\/hunter$/);
+    if (req.method === "POST" && hunter) {
+      res.setHeader("Cache-Control","private, no-store");
+      const current = () => rooms.get(byManaged.get(hunter[1]));
+      try {
+        const {member,runtimeId} = await readBody(req, 256);
+        const room = current();
+        if (!room || !runtimeId || room.roomId !== runtimeId) throw Error("Room changed");
+        const credentials = await hunterLogin(room,member);
+        if (current() !== room) throw Error("Room changed");
+        json(res,200,credentials);
+      } catch { json(res,409,{error:"Hunter login unavailable"}); }
       return;
     }
 

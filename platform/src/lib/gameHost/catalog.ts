@@ -349,6 +349,7 @@ export const HOSTABLE_SLUG_ALIASES: Record<string, string> = {
  * Slugs are the catalog slugs — confirm them in /admin before enabling a game.
  */
 export const DEDICATED_ONLY_GAMES: Record<string, HostableGame> = {
+  "monster-hunter-frontier": { slug: "monster-hunter-frontier", title: "Monster Hunter Frontier", defaultPort: 28611, portEnd: 28622, protocol: "tcp" },
   "renegade-x": { slug: "renegade-x", title: "Renegade X", defaultPort: 28500, portEnd: 28508, protocol: "udp" },
   firestorm: { slug: "firestorm", title: "Firestorm", defaultPort: 28520, portEnd: 28549, protocol: "udp" },
   "arma-3": { slug: "arma-3", title: "Arma 3", defaultPort: 2402, portEnd: 2425, protocol: "udp" },

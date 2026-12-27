@@ -1,3 +1,4 @@
+import { frontierEnabled } from "./frontierEnabled";
 import { serverEditionIndex } from "../gameHost/serverEditions";
 import { requiresRentalToken, sealToken } from "./rentalToken";
 import { privateRuntimeFor, workerRuntimeFor } from "./privateRuntimes";
@@ -367,6 +368,12 @@ export async function launchRoom(server: {
        server.mod || (server.editionSlug && !["base", "official"].includes(server.editionSlug)))) {
     return { status: "failed" as const, error: "Only the base Arma 3 server is supported." };
   }
+  if ([recipeSlug,server.gameSlug,server.profileKey.split(":")[0]].includes("monster-hunter-frontier") &&
+      (recipeSlug !== "monster-hunter-frontier" || server.gameSlug !== recipeSlug ||
+       server.profileKey !== "monster-hunter-frontier:base" || server.mod || server.editionSlug ||
+       server.allocatedSlots > 8 || !frontierEnabled())) {
+    return {status:"failed" as const,error:"Frontier requires a secure host connection and a base room with up to eight hunters."};
+  }
   const privateGame = server.privateRuntime;
   const expectedRuntime = privateRuntimeFor(server.profileKey);
   if ((server.gameSlug === "renegade-x" || recipeSlug === "renegade-x" || expectedRuntime === "renegade-x") &&
@@ -418,7 +425,7 @@ export async function launchRoom(server: {
     editionSlug: server.editionSlug || null,
     mod: server.mod || null,
     name: server.name,
-    settings,
+    settings: recipeSlug === "monster-hunter-frontier" ? {maxPlayers:server.allocatedSlots} : settings,
     customerOwned: true,
     ...(server.privateWorkerMaxSlots ? { privateWorker: true } : {}),
     // ANEURISM uses the Steam namespace supervisor with its own UID per room.

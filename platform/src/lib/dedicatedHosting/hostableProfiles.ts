@@ -37,7 +37,7 @@ export function readyGameHostSlugs(
 }
 
 /** Totem Arts servers accept only the matching stock client. */
-const BASE_ONLY = new Set(["renegade-x", "firestorm"]);
+const BASE_ONLY = new Set(["renegade-x", "firestorm", "monster-hunter-frontier"]);
 const REQUIRE_EDITION_RECIPE = new Set([
   "deus-ex-goty-edition", "soldier-of-fortune-platinum-edition", "battlefield-1943",
   "quake-ii-enhanced", "star-wars-jedi-knight-ii",

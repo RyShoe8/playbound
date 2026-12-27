@@ -11,6 +11,7 @@ const GAPS: Record<string, Gap> = {
   "star-wars-jedi-knight-ii": { category:"private-runtime", reason:"Manual updates. Verify the JK2MV dedicated release with all four licensed Outcast packs and both client protocols before replacing the shared master." },
   "battlefield-1943-reborn": { category: "private-runtime", reason: "Review the Reborn Linux package and matching client version before upgrading. Keep licensed Xbox files private on each host." },
   "quake-ii-original": { category: "private-runtime", reason: "Manual updates: the original Quake II client protocol and licensed GOG PAK assets must remain paired with the reviewed Yamagi server. Replace the server only after a matching client join test and a rollback copy." },
+  "monster-hunter-frontier": { category: "private-runtime", reason: "Pin Erupe, schema and quest data together and verify database recovery before promotion." },
   "renegade-x": { category: "private-runtime", reason: "Verify the Totem Arts manifest, Wine Mono and DirectX dependencies before promoting a new read-only server package." },
   firestorm: { category: "private-runtime", reason: "Pin and stage a new Totem Arts server release together with Wine Mono, and match it to the current client version, before promoting it." },
   "mechwarrior-living-legends": { category: "private-runtime", reason: "Pin and stage each new release from the game's own file list. Players must run the same version as the server." },

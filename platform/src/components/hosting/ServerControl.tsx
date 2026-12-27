@@ -1,4 +1,5 @@
 "use client";
+import { FrontierHunters } from "./FrontierHunters";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import {companions,mountWorld,describeRuleChange} from "../../../public/library-owned/worldTools.mjs";
 import {demoRequest} from "./demoSession";
@@ -269,6 +270,7 @@ function ServerWorkspace({ serverId }: { serverId: string }) {
       </div>
 
       {!serverId.startsWith("demo-")&&<RoomProtection key={serverId} base={base} owner={control.role==="owner"}/>}
+      {server.gameSlug === "monster-hunter-frontier" && control.role === "owner" && <FrontierHunters key={serverId} id={serverId} owner stopped={server.runtimeState==="stopped"}/>}
       {control.role === "owner" && serverTokenName(server.gameSlug) && (
         <details className="rounded-xl border border-border p-3">
           <summary className="cursor-pointer text-sm font-medium">Replace {serverTokenName(server.gameSlug)}</summary>
