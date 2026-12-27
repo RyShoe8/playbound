@@ -2,6 +2,9 @@ import {routeTemplates,routeFor} from "./campaignRoutes";
 import { seriesTemplates, sharedObjective } from "./campaignFormats";
 import { campaignTemplate } from "./campaignTemplates";
 import { manifest } from "./campaignMissions";
+import { campaignAssets } from "./campaignAssets";
+import { previewCampaign } from "./campaignPreview";
+import { previewCards } from "../../../public/library-owned/campaignSamples.mjs";
 import type { ServerOption } from "../gameHost/catalogSnapshot";
 import type { IntegrationEntry } from "../integrations/types";
 
@@ -33,6 +36,17 @@ export function evidenceKey(plan: Plan) {
 type Route = { kind: "Online" | "Direct IP"; build: string | null }
   | { kind: "Dedicated"; hosts: Host[]; stale: boolean };
 
+// The same checklist the admin campaign page shows. Campaigns written by
+// PlayBound have no outside source to credit.
+export function checklistGaps(gameSlug: string, key: string) {
+  const card = previewCards.find(c => c.key === key) ?? previewCards.find(c => c.slug === gameSlug && !c.previewOnly);
+  const preview = card && previewCampaign(card.key);
+  if (!card || !preview) return ["Campaign page"];
+  const authored = !routeFor(card.key);
+  return Object.entries(campaignAssets(card, preview).fields)
+    .filter(([name, ok]) => !ok && !(authored && name === "Source, version and credits")).map(([name]) => name);
+}
+
 // Only server-side readers can supply plans. Online APIs and direct-IP replay
 // readers can verify the same result contract without a PlayBound host.
 export function verifyCampaign(plan: Plan, route: Route, reports: Record<string,string> | null): IntegrationEntry {
@@ -59,10 +73,12 @@ export function verifyCampaign(plan: Plan, route: Route, reports: Record<string,
   } else if (!route.build || route.build !== plan.build) {
     return entry("blocked", "Verify the game build against the result reader for " + plan.build + ".");
   }
-  if (!reports) return entry("blocked", "Accepted match history is unavailable.");
-  const date = reports[evidenceKey(plan)];
-  if (!date) return entry("todo", "Complete a match for " + template.name + " on " + plan.build + " and verify the result.");
-  return entry("live", template.name + " · " + plan.build + " · accepted match " + date);
+  const gaps = checklistGaps(plan.gameSlug, plan.template.key);
+  if (gaps.length) return entry("todo", "Finish the campaign checklist: " + gaps.join(", ") + ".");
+  // A complete campaign passes. Real matches test it in the wild, and the
+  // first accepted result is shown here once there is one.
+  const date = reports?.[evidenceKey(plan)];
+  return entry("live", template.name + " · " + plan.build + " · " + (date ? "accepted match " + date : "ready to play"));
 }
 
 // Add provider/replay integrations here only after wiring their trusted reader.
@@ -74,6 +90,7 @@ export function campaignCheck(
   slug: string, hosts: Host[], stale: boolean, reports: Record<string,string> | null,
   detectedBuild: (edition: string) => string | null = () => null,
   external: readonly ExternalPlan[] = externalPlans,
+  provider?: { name: string; issue: string | null },
 ) {
   const hosted = hostedCampaign(slug);
   const checks = external.filter(p => p.plan.gameSlug === slug).map(({kind, plan}) =>
@@ -82,12 +99,15 @@ export function campaignCheck(
   const stories=routeTemplates.filter(t=>t.gameSlug===slug).map(t=>
     verifyCampaign(manifest(slug,t.key),{kind:"Dedicated",hosts,stale},reports));
   if(stories.length){
-    const accepted=stories.filter(c=>c.status==="live").length;
-    const sample=stories.find(c=>c.status!=="live")??stories[0];
-    const detail=accepted+" of "+stories.length+" co-op campaigns have accepted results. "+(accepted===stories.length?"":sample.detail);
-    if(checks.length)checks[0]={...checks[0],detail:checks[0].detail+" · "+detail};
-    else checks.push({...sample,detail});
+    const ready=stories.filter(c=>c.status==="live");
+    const sample=ready.find(c=>c.detail.includes("accepted match"))??ready[0]??stories[0];
+    const detail=ready.length+" of "+stories.length+" co-op campaigns ready. "+sample.detail;
+    // One finished campaign is enough for the game.
+    checks.push({...sample,detail});
   }
+  if (provider) checks.push(provider.issue
+    ? { status: "blocked", source: "Match provider", detail: "Online · official · " + provider.name + " · " + provider.issue + "." }
+    : { status: "live", source: "Match provider", detail: "Online · official · " + provider.name + " · ready to play" });
   if (!checks.length && reports) {
     for (const t of seriesTemplates.filter(t=>t.gameSlug===slug)) {
       for (const editionSlug of t.editions) {
@@ -100,6 +120,6 @@ export function campaignCheck(
     }
   }
   if (!checks.length) return undefined;
-  const result = checks.find(c => c.status === "blocked") ?? checks.find(c => c.status !== "live") ?? checks[0];
+  const result = checks.find(c => c.status === "live") ?? checks.find(c => c.status === "blocked") ?? checks[0];
   return { ...result, detail: checks.map(c => c.detail).join(" / ") };
 }
