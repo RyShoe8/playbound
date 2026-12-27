@@ -114,7 +114,7 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       expect(await page.locator('#sidebar').evaluate(element => Math.round(element.getBoundingClientRect().width))).toBe(206);
       await page.screenshot(picture(testInfo.outputPath('home-layout.png')));
       await expect(page.locator('.card-title-text').filter({ hasText: 'Smoke Fixture Game' }).first()).toBeVisible();
-      await expect(page.getByRole('heading',{name:'Most Popular · Last 14 Days',exact:true})).toBeVisible();
+      await expect(page.getByRole('heading',{name:'Most Popular',exact:true})).toBeVisible();
       await require('./openFriends')(page);
       await expect(page.locator('#friends-content-area')).toBeVisible();
       await expect(page.getByRole('button', { name: '+ Add friends', exact: true })).toBeVisible();

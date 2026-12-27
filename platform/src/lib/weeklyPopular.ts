@@ -7,27 +7,36 @@ import { GAMEPLAY_ID, PLAY_END_MATCH } from "@/lib/admin/gameplayEvents";
 
 type Ranking = { gameSlug: string; editionSlug: string | null };
 
+async function playtimeRanks(days?: number): Promise<Ranking[]> {
+  const rows = await TelemetryEvent.aggregate<{
+    _id: Ranking; totalMs: number;
+  }>([
+    { $match: { ...PLAY_END_MATCH, isBot: { $ne: true },
+      ...(days ? { createdAt: { $gte: new Date(Date.now() - days * 86400000) } } : {}),
+      "properties.durationMs": { $type: "number", $gt: 0 },
+      "properties.gameSlug": { $type: "string", $ne: "" } } },
+    { $group: { _id: GAMEPLAY_ID, totalMs: { $sum: "$properties.durationMs" } } },
+    { $sort: { totalMs: -1, "_id.gameSlug": 1, "_id.editionSlug": 1 } },
+  ]);
+  return rows.map(row => row._id);
+}
+
 // Only the ordering goes in the data cache. Resolve against the page's current
 // published roster so a stale ranking cannot bring a removed title back.
+// Games played in the last 14 days come first. All-time playtime fills the rest,
+// because a quiet fortnight left only a few games once the filters applied.
 export const weeklyRanks = unstable_cache(async () => {
   try {
     await dbConnect();
-    const rows = await TelemetryEvent.aggregate<{
-      _id: Ranking; totalMs: number;
-    }>([
-      { $match: { ...PLAY_END_MATCH, isBot: { $ne: true },
-        createdAt: { $gte: new Date(Date.now() - 14 * 86400000) },
-        "properties.durationMs": { $type: "number", $gt: 0 },
-        "properties.gameSlug": { $type: "string", $ne: "" } } },
-      { $group: { _id: GAMEPLAY_ID, totalMs: { $sum: "$properties.durationMs" } } },
-      { $sort: { totalMs: -1, "_id.gameSlug": 1, "_id.editionSlug": 1 } },
-    ]);
-    return rows.map(row => row._id);
+    const [recent, allTime] = await Promise.all([playtimeRanks(14), playtimeRanks()]);
+    const key = (rank: Ranking) => rank.gameSlug + "/" + (rank.editionSlug ?? "");
+    const seen = new Set(recent.map(key));
+    return [...recent, ...allTime.filter(rank => !seen.has(key(rank)))];
   } catch (error) {
     console.error("[weekly-popular] telemetry unavailable", error);
     return [];
   }
-}, ["popular-ids-14-days-v4"], { revalidate: 900, tags: ["catalog", "live-activity"] });
+}, ["popular-ids-14-days-then-all-time-v1"], { revalidate: 900, tags: ["catalog", "live-activity"] });
 
 // More than Home shows, so the shelf stays full after each player's access and
 // device filters remove some.
