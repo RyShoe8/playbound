@@ -115,7 +115,7 @@ export const previewCards = [...missions, {
   collection: route.slug,
   requirements: route.requires.join(" · "),
   joinSteps: route.slug==="battle-for-wesnoth"?
-    (route.key==="coop-world-conquest"?"Choose World Conquest for four players. ":"Install the named campaign and dependencies from Wesnoth’s Add-ons menu. ")+
+    (route.key==="coop-world-conquest"?"Choose World Conquest for four players. ":"PlayBound installs the campaign and everything it needs. ")+
     "The leader creates or loads the campaign with PlayBound tracking enabled. Each player takes a human side. Save at each transition.":
     route.slug==="freedoom"?"Use the Zandronum edition. Stay together through the exit and the next map loading.":
     "Join from PlayBound and enter /pb followed by your own seat code in chat. Both engineers must be connected.",
@@ -172,7 +172,7 @@ export function crewSetup(key, stage = 0) {
   if (route.slug !== "battle-for-wesnoth") return {text: ready + " " + card.requirements + ". " + card.joinSteps};
 
   const packages = route.requires.slice(1).join(", ");
-  const install = packages ? " Install " + packages + " from Add-ons. Use campaign version " + route.version + "." : "";
+  const install = packages ? " PlayBound installs " + packages + " for you." : "";
   const start = stage === 0 ? "create " + route.title : "load the save for " + route.chapters[stage].name;
   return {
     text: ready + " Use Wesnoth 1.18.x." + install + " The leader must " + start +

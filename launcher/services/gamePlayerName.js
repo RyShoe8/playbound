@@ -26,6 +26,11 @@ function sanitizePlayerName(name, maxLen = MAX_NAME_LEN) {
   return cleaned.slice(0, maxLen) || "Player";
 }
 
+/** Wesnoth allows letters, digits, - and _, up to 20. */
+function wesnothName(name) {
+  return String(name || "").normalize("NFKD").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 20) || "Player";
+}
+
 /** Generate a default server name from a player/PlayBound username. */
 function defaultServerName(playerName) {
   const safe = sanitizePlayerName(playerName);
@@ -611,6 +616,11 @@ function getPlayerNameLaunchArgs(slug, playerName, existingArgs = []) {
     return [];
   }
 
+  // Wesnoth signs in to the server it joins with this name.
+  if (s === "battle-for-wesnoth") {
+    return /--server\b/.test(argsStr) && !/--username\b/.test(argsStr) ? ["--username", wesnothName(playerName)] : [];
+  }
+
   // Freeciv
   if (s === "freeciv") {
     if (!/--name\b/i.test(argsStr)) {
@@ -761,6 +771,7 @@ function getServerNameLaunchArgs(slug, serverName, existingArgs = []) {
 module.exports = {
   defaultServerName,
   sanitizePlayerName,
+  wesnothName,
   sanitizeServerName,
   updateIniSetting,
   readIniSetting,

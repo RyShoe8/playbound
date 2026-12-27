@@ -36,8 +36,10 @@ function installed(slug) {
   }catch{return false;}
 }
 export function verifiedRoutes(){
-  const allowed=new Set((process.env.PLAYBOUND_VERIFIED_CAMPAIGNS||"").split(",").map(s=>s.trim()));
-  return Object.keys(routes).filter(key=>allowed.has(key)&&installed(routes[key].slug));
+  // Every route is open unless the host names the ones it allows.
+  const listed=process.env.PLAYBOUND_VERIFIED_CAMPAIGNS;
+  const allowed=listed===undefined?null:new Set(listed.split(",").map(s=>s.trim()));
+  return Object.keys(routes).filter(key=>(!allowed||allowed.has(key))&&installed(routes[key].slug));
 }
 export function checkRoute(spec){
   const {route,stage,gameSlug,map,attempt,seats,build}=spec;
