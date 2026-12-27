@@ -6,6 +6,6 @@ import { listGames } from "@/lib/catalog";
 export async function GET(req: Request) {
   const q = (new URL(req.url).searchParams.get("q") || "").trim().toLowerCase().slice(0, 100);
   const games = q.length < 2 ? [] : rankGames(await listGames({ includeTesting: false }), q).slice(0, 6)
-    .map(({ slug, title, genres }) => ({ slug, title, genre: genres[0] || "" }));
+    .map(({ slug, title, genres }) => ({ slug, title, genre: genres?.[0] || "" }));
   return NextResponse.json({ games }, { headers: { "Cache-Control": "public, max-age=60, s-maxage=600" } });
 }

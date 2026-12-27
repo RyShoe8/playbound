@@ -7,12 +7,13 @@ import {uniqueOwnedStoreGames,ownedStoreSlug,storeProductIds} from "@/lib/ownedS
 import LibraryEntry from "@/lib/models/LibraryEntry";
 import ImportedDeviceLibrary from "@/lib/models/ImportedDeviceLibrary";
 import Link from "next/link";
-export async function InstalledMatches({query,games}:{query:string;games:{slug:string;title:string}[]}){
+import type {ReactNode} from "react";
+export async function InstalledMatches({query,games,fallback=null}:{query:string;games:{slug:string;title:string}[];fallback?:ReactNode}){
  const userId=(await getServerSession(authOptions))?.user?.id;
- if(!userId)return null;
+ if(!userId)return fallback;
  const norm=(s:string)=>s.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]/gu,"");
  const key=norm(query);
- if(!key)return null;
+ if(!key)return fallback;
  const matches=new Map<string,{slug:string;title:string}>();
  const pending=new Map<string,{slug:string;title:string}>();
  try{
@@ -27,14 +28,21 @@ export async function InstalledMatches({query,games}:{query:string;games:{slug:s
      if(!game.title||!game.slug)continue;
      if(!matches.has(norm(game.title)))matches.set(norm(game.title),game);
    }
-   const products=new Set([...installed,...devices.flatMap(d=>d.games.map(g=>g.slug))]);
+   // An installed ID alone is not a visible result. A synced store title can
+   // still match when the installed row has no title of its own.
+   const products=new Set([...matches.values()].map(game=>game.slug));
    for(const game of uniqueOwnedStoreGames(stores.libraries)){
      const id=ownedStoreSlug(game),slug=game.catalogSlug||id;
-     if(!storeProductIds(game).some(product=>products.has(product))&&!products.has(slug))pending.set(slug,{slug,title:game.title});
+     if(matches.has(norm(game.title)))continue;
+     if(storeProductIds(game).some(product=>products.has(product))||products.has(slug))continue;
+     if(installed.has(slug)||installed.has(id)){
+       if(rankGames([game],query,{titlesOnly:true}).length)matches.set(norm(game.title),{slug,title:game.title});
+     }else pending.set(slug,{slug,title:game.title});
    }
- }catch{return null;}
+ }catch{return fallback;}
  const owned=rankGames([...pending.values()],query,{titlesOnly:true}).slice(0,12);
-   return <>{owned.length>0&&<section><h2 className="text-lg font-bold mb-3">In your store libraries</h2>
+ if(!owned.length&&!matches.size)return fallback;
+ return <>{owned.length>0&&<section><h2 className="text-lg font-bold mb-3">In your store libraries</h2>
      <div className="flex flex-wrap gap-2">{owned.map(game=>
        <Link key={game.slug} className="new-button" href={"/library?view=owned&game="+encodeURIComponent(game.slug)}>{game.title} →</Link>)}</div>
    </section>}

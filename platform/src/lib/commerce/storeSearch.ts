@@ -41,12 +41,12 @@ function rank(gameTitle: string, hits: StoreSearchHit[]): StoreSearchHit[] {
     .map((row) => row.hit);
 }
 
-async function searchSteam(title: string): Promise<StoreSearchHit[]> {
+export async function searchSteam(title: string, options?: { signal: AbortSignal; revalidate: number }): Promise<StoreSearchHit[]> {
   const url = new URL("https://store.steampowered.com/api/storesearch/");
   url.searchParams.set("term", title);
   url.searchParams.set("l", "english");
   url.searchParams.set("cc", "US");
-  const res = await fetch(url, { headers: { "user-agent": UA }, next: { revalidate: 0 } });
+  const res = await fetch(url, { headers: { "user-agent": UA }, next: { revalidate: options?.revalidate ?? 0 }, signal: options?.signal });
   if (!res.ok) return [];
   const json = (await res.json()) as {
     items?: Array<{ id?: number; name?: string; price?: { final?: number; initial?: number } }>;

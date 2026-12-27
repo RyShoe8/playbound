@@ -22,7 +22,7 @@ const items: { href: string; label: string; icon?: NavIconName }[] = [
 
 export function MobileNav() {
   const pathname = usePathname().replace(/^\/new(?=\/|$)/, "") || "/";
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const preview = inPreview("navigation");
   const isActive = (href: string) => preview ? phoneDestination(pathname) === href : (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const gamesOpen = pathname === "/discover" || pathname === "/editions" || pathname.startsWith("/games/");
@@ -66,7 +66,9 @@ export function MobileNav() {
         isAdmin ? "grid-cols-6" : "grid-cols-5"
       )}
     >
-      {navItems.map(({ href, label, icon }) => (
+      {navItems.map(({ href, label, icon }) => preview && !icon && status === "loading" ? (
+        <div key="account-loading" aria-hidden="true" />
+      ) : (
         <div key={href} className="min-w-0">
         <Link
           key={href}

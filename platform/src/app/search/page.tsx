@@ -1,5 +1,7 @@
 import { countGames } from "@/lib/catalogCounts";
 import {MoreMatches} from "@/components/MoreMatches";
+import { StoreMatches } from "@/components/StoreMatches";
+import { rankGames } from "../../../public/library-owned/gameSearch.mjs";
 import {InstalledMatches} from "@/components/InstalledMatches";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -39,6 +41,7 @@ export default async function SearchPage({
     sort?: string;
     sortDir?: string;
     price?: string;
+    store?: string;
   }>;
 }) {
   // Per-request by nature: live data, the signed-in viewer, or both.
@@ -112,6 +115,9 @@ export default async function SearchPage({
     filterGamesByMode([hit.game], ctx.mode, ctx.tiers).length > 0
   );
 
+  const checkStore = hasSearch && !hasFilters && ctx.mode === "ALL" &&
+    q.length >= 3 && /[\p{L}\p{N}]/u.test(q) && !editionResults.length &&
+    !rankGames(games, q, { titlesOnly: true }).length;
   const total =
     countGames(games) + developerResults.length + collectionResults.length + editionResults.length;
 
@@ -121,13 +127,17 @@ export default async function SearchPage({
         <SearchFilters query={q} resultCount={hasAny ? total : null} discoveryMode={ctx.mode} />
       </Suspense>
 
-      {hasSearch&&!hasFilters&&<Suspense fallback={null}><InstalledMatches query={q} games={games}/></Suspense>}
+      {hasSearch && !hasFilters && (
+        <Suspense key={JSON.stringify([q, params.store])} fallback={checkStore ? <p role="status" className="text-sm text-muted-foreground">Looking for matching games…</p> : null}>
+          <InstalledMatches query={q} games={games} fallback={checkStore ? <StoreMatches query={q} requested={params.store === "steam"} /> : null} />
+        </Suspense>
+      )}
       {hasSearch&&!hasFilters&&<Suspense fallback={null}><MoreMatches query={q}/></Suspense>}
       {!hasAny && (
         <EmptyHint icon={Search}>Try searching for &ldquo;RTS&rdquo;, &ldquo;space&rdquo;, a game title, or use the filters above.</EmptyHint>
       )}
 
-      {hasAny && total === 0 && (
+      {hasAny && total === 0 && !checkStore && (
         <EmptyHint icon={SlidersHorizontal}>
           No catalog matches. {ctx.mode === "FREE" ? "Only free games are shown. " : ctx.mode === "PAID" ? "Only paid games are shown. " : ""}
           {hasFilters ? "Try removing a filter or " : "Try a shorter title or "}browse{" "}
