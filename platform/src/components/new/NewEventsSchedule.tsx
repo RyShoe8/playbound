@@ -8,11 +8,13 @@ import { useSearchParams } from "next/navigation";
 import { CalendarDays, Plus } from "@/components/icons";
 import type { SerializedEvent } from "@/lib/events/serialize";
 import { EventLocalWhen } from "@/components/LocalTime";
+import type { CampaignCatalog } from "@/lib/events/campaignShelf.server";
 import { eventTypeLabel } from "@/lib/events/types";
 
-export function NewEventsSchedule({ events, titles }: {
+export function NewEventsSchedule({ events, titles, catalog }: {
   events: SerializedEvent[];
   titles: Record<string, string>;
+  catalog?: CampaignCatalog;
 }) {
   const requested = useSearchParams().get("filter");
   const filter = requested === "tournament" || requested === "campaign" ? requested : "all";
@@ -21,8 +23,8 @@ export function NewEventsSchedule({ events, titles }: {
   function setFilter(value: string) {
     if (value === filter) return;
     const url = new URL(window.location.href);
-    if (value === "all") url.searchParams.delete("filter");
-    else url.searchParams.set("filter", value);
+    // The campaign filters mean nothing on the other tabs.
+    url.search = value === "all" ? "" : "?filter=" + value;
     window.history.pushState(null, "", url);
   }
   const preview=inPreview("party");
@@ -33,7 +35,7 @@ export function NewEventsSchedule({ events, titles }: {
       <div><p className="new-eyebrow">Competition</p>
         <h1>{tournaments ? "Tournaments" : campaigns ? "Campaigns" : "Events"}</h1>
         <p>{tournaments ? "Enter a tournament or host one for your community." : campaigns
-          ? "Choose a campaign to see its missions, races or matches."
+          ? "Stories you finish together, one mission at a time. Games you already have come first."
           : "Want to settle a rivalry tonight? Enter a tournament. For a longer run, bring your team back for each campaign mission and see how the story ends."}</p>
       </div>
       {tournaments && visible.length>0 && <a className="new-button" href="#tournament-schedule">View schedule ↓</a>}
@@ -45,7 +47,7 @@ export function NewEventsSchedule({ events, titles }: {
           <button key={value} type="button" data-event-filter={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>
         )}
       </div>
-      {tournaments ? <TournamentDesk/> : <CampaignDesk showControls={preview} />}
+      {tournaments ? <TournamentDesk/> : <CampaignDesk key={filter} showControls={preview} compact={!campaigns} catalog={catalog} />}
       {tournaments && <h2 id="tournament-schedule" className="pb-tourney-schedule">Tournament schedule</h2>}
       {(!campaigns || visible.length > 0) && <div className="new-panel new-event-schedule" aria-live="polite">
         {visible.length ? visible.map(event => <Link className="new-event-row" href={`/events/${event.id}`} key={event.id}>

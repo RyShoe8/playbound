@@ -330,33 +330,142 @@ html[data-pb] :is(.pb-shelf,#pb-refine) :focus-visible {outline:2px solid #77dff
 /* Campaign cards share the mission art used in the briefing room. */
 .site-events-layout.pb-event-index {display:block}
 .pb-event-index [hidden],.pb-campaign-catalog [hidden] {display:none!important}
-.pb-event-index .pb-campaign-catalog {display:grid;gap:16px;margin:18px 0 24px}
-.pb-campaign-catalog .pb-mission-intro {display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap}
-.pb-mission-intro h2,.pb-mission-list h3 {margin:3px 0;font-size:clamp(22px,2vw,32px);line-height:1.12;letter-spacing:-.035em;font-weight:800}
-.pb-campaign-catalog p {font-size:14px;line-height:1.5;color:#b2c5d9;margin:0}
-.pb-campaign-catalog label {font-size:13px;min-width:180px}
-.pb-mission-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr));gap:16px}
-.pb-mission-list:has(>article:nth-child(4):last-child) {grid-template-columns:repeat(auto-fit,minmax(min(100%,max(335px,40%)),1fr))}
-.pb-campaign-catalog .pb-mission-intro>div {flex:1 1 420px;max-width:75ch}
-.pb-event-index:has([data-event-filter="campaign"][aria-pressed="true"]) .pb-mission-intro :is(h2,.site-eyebrow,.new-eyebrow) {display:none}
-.pb-campaign-catalog .pb-mission-intro>div>p:last-child {color:#d0dfee}
-.pb-mission-list article {--tone:#82e1ff;display:flex;flex-direction:column;align-items:start;justify-content:end;isolation:isolate;position:relative;overflow:hidden;padding:clamp(16px,2vw,28px);padding-top:104px;border:1px solid #ffffff26;border-radius:18px;background:#0f1c28 center 1%/auto 515% no-repeat;color:#f7fbff}
-.pb-mission-list article:before {content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,#07121dfc 5%,#07121ddd 59%,#07121d12 100%),linear-gradient(90deg,#07121d88,transparent)}
-.pb-mission-list [data-operation="dead-letter"] {background-image:url("./dead-letter.webp");--tone:#ffd493}
-.pb-mission-list [data-operation="northline"] {background-image:url("./northline.webp");--tone:#82e1ff}
-.pb-mission-list [data-operation^="series-"] {background-position:65% top;background-size:auto 300%}
-.pb-mission-list [data-operation="series-mindustry"] {background-image:url("./mindustry.svg");--tone:#6fe3cb}
-.pb-mission-list [data-operation="series-factorio"] {background-image:url("./factorio.svg");--tone:#ffc877}
-.pb-mission-list [data-operation="series-valorant"] {background-image:url("./valorant.svg");--tone:#ff94a3}
-.pb-mission-list small {color:var(--tone);font-weight:800;font-size:12px;letter-spacing:.065em;text-transform:uppercase}
-.pb-mission-list strong {font-size:14px;line-height:1.5}
-.pb-mission-list article p {max-width:46ch;margin:8px 0 18px;color:#d0dfee}
-.pb-mission-list article>div,.pb-mission-saved {display:flex;gap:9px;flex-wrap:wrap}
-.pb-mission-saved:empty{display:none}
-.pb-campaign-desk .pb-mission-list [hidden],.pb-campaign-desk .pb-mission-intro [hidden] {display:none!important}
-.pb-campaign-desk .pb-mission-list :is(button,a) {display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:44px;border-radius:10px;font-size:14px;padding:9px 15px;background:#182738;border:1px solid #ffffff33;color:#eff9ff;cursor:pointer;text-decoration:none;font-weight:700}
-.pb-campaign-desk .pb-mission-list button:not([data-game]) {background:var(--tone);color:#071425}
-.pb-mission-list :is(button,a):hover {filter:brightness(1.14)}
+.pb-event-index .pb-campaign-catalog {display:grid;gap:clamp(22px,2.4vw,34px);margin:18px 0 24px;container:camps / inline-size}
+.pb-campaign-catalog :is(h2,h3,p,ol) {margin:0}
+.pb-campaign-catalog p {font-size:14px;line-height:1.5;color:#b2c5d9}
+.pb-campaign-catalog :is(button,a,input,select):focus-visible {outline:2px solid #72cbff;outline-offset:2px}
+
+/* Each scene sits in a stack of panels. Show the first one, or a frame of the video. */
+.pb-camp-art {position:relative;display:block;overflow:hidden;background:#0f1c28}
+.pb-camp-art :is(img,video,.pb-camp-mural) {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
+.pb-camp-art video {opacity:0;transition:opacity .25s}
+.pb-camp-art video[data-playing] {opacity:1}
+.pb-camp-mural {background:center 1%/auto 515% no-repeat}
+.pb-camp-mural[data-art="dead-letter"] {background-image:url("./dead-letter.webp");background-position-x:35%}
+.pb-camp-mural[data-art="northline"] {background-image:url("./northline.webp");background-position-x:75%}
+.pb-camp-mural[data-art^="series-"] {background-position:78% 1%;background-size:auto 306%}
+.pb-camp-mural[data-art="series-mindustry"] {background-image:url("./mindustry.svg")}
+.pb-camp-mural[data-art="series-factorio"] {background-image:url("./factorio.svg")}
+.pb-camp-mural[data-art="series-valorant"] {background-image:url("./valorant.svg")}
+/* These frames open with a title card. Keep its map and crop the words away. */
+.pb-camp-art img[data-art^="series-"] {transform:scale(2.4);transform-origin:98% 42%}
+
+.pb-camp-badge {display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;line-height:1.4;font-weight:750;background:#0b1722e6;color:#dcebf8;border:1px solid #ffffff2e}
+.pb-camp-badge[data-access="library"] {background:#6fe3b4;color:#06241a;border-color:transparent}
+.pb-camp-badge[data-access="paid"] {background:#ffd08a;color:#2d1c02;border-color:transparent}
+.pb-campaign-catalog .pb-camp-game {color:#82d8ff;font-size:12px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;text-decoration:none}
+.pb-camp-actions {display:flex;flex-wrap:wrap;gap:8px}
+.pb-campaign-catalog .pb-camp-actions :is(button,a) {display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:44px;margin:0;padding:8px 15px;border-radius:10px;border:1px solid #ffffff33;background:#182a3b;color:#eff9ff;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+.pb-campaign-catalog .pb-camp-actions :is(.pb-camp-go,.primary),.pb-campaign-catalog .pb-camp-actions .pb-camp-open:first-child {background:#53c3ff;border-color:transparent;color:#071826}
+/* No filter here: it would shrink the link that covers the whole card. */
+.pb-campaign-catalog .pb-camp-actions :is(button,a):hover {border-color:#9fe0ff;text-decoration:underline}
+
+.pb-camp-spotlight {position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 262px;gap:24px;align-items:end;min-height:430px;padding:clamp(18px,2.6vw,34px);border-radius:20px;overflow:hidden;border:1px solid #ffffff26;color:#f7fbff}
+.pb-camp-spotlight>.pb-camp-art {position:absolute;inset:0;z-index:-1;animation:pb-camp-in .45s ease-out}
+.pb-camp-spotlight>.pb-camp-art:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#06111bf2 8%,#06111bb3 46%,#06111b40 75%),linear-gradient(0deg,#06111bd9,transparent 60%)}
+.pb-camp-spotlight .pb-camp-mural {background-size:cover;background-position-y:0}
+.pb-camp-spotlight .pb-camp-mural[data-art="dead-letter"],.pb-camp-spotlight .pb-camp-mural[data-art="northline"] {background-size:auto 505%;background-position-y:.6%}
+.pb-camp-spotlight .pb-camp-mural[data-art^="series-"] {background-size:auto 302%;background-position-y:0}
+@keyframes pb-camp-in {from{opacity:.2;transform:scale(1.03)}}
+.pb-camp-lead {display:grid;justify-items:start;gap:9px;min-width:0;max-width:620px}
+.pb-camp-lead h2 {font-size:clamp(32px,5cqi,58px);line-height:1.02;letter-spacing:-.04em;font-weight:850;text-wrap:balance}
+.pb-camp-lead>strong {font-size:15px}
+.pb-campaign-catalog .pb-camp-lead>p:not(.pb-camp-game) {font-size:16px;color:#dce8f3;max-width:56ch}
+.pb-camp-lead ol {display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:6px 0;counter-reset:mission;font-size:13px;font-weight:650;color:#dce8f3}
+.pb-camp-lead li {display:flex;align-items:center;counter-increment:mission}
+.pb-camp-lead li:before {content:counter(mission);display:grid;place-items:center;width:22px;height:22px;margin-right:7px;border-radius:50%;background:#ffd28c;color:#271a05;font-size:12px;font-weight:850}
+.pb-camp-lead li:not(:last-child):after {content:"";width:20px;margin:0 9px;border-top:2px dashed #ffffff6b}
+.pb-camp-lead .pb-camp-actions {margin-top:6px}
+.pb-camp-picks {display:grid;gap:8px}
+.pb-campaign-catalog .pb-camp-picks button {display:grid;grid-template-columns:76px minmax(0,1fr);gap:11px;align-items:center;width:100%;margin:0;padding:6px;border:1px solid #ffffff24;border-radius:12px;background:#0a1621c9;color:#f1f8ff;text-align:left}
+.pb-campaign-catalog .pb-camp-picks button[aria-pressed="true"] {border-color:#53c3ff;background:#133149e6}
+.pb-campaign-catalog .pb-camp-picks button>span:last-child {font-size:14px;line-height:1.25;font-weight:750;color:inherit}
+.pb-camp-picks .pb-camp-art {height:46px;border-radius:8px}
+.pb-campaign-catalog .pb-camp-picks .pb-camp-mural {display:block}
+.pb-camp-picks small {display:block;margin-top:2px;font-size:12px;font-weight:500;color:#b4c9dc}
+
+.pb-camp-saved {display:grid;gap:10px;min-width:0}
+.pb-camp-saved h2,.pb-camp-section h2 {font-size:clamp(20px,2.2cqi,26px);line-height:1.2;letter-spacing:-.025em;font-weight:800;color:#f4f9ff}
+.pb-camp-saved>div,.pb-camp-games {display:flex;gap:10px;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
+.pb-campaign-catalog .pb-camp-saved>div>:is(a,button) {flex:0 0 min(270px,82cqi);display:grid;gap:8px;padding:14px 16px;border-radius:14px;border:1px solid #32587599;background:linear-gradient(120deg,#17364d,#12222f);color:#f4f9ff;text-decoration:none}
+.pb-campaign-catalog .pb-camp-saved>div>*>span:last-child {font-size:13px;color:#8edcff}
+.pb-campaign-catalog .pb-camp-saved .pb-camp-track {display:flex;gap:4px}
+.pb-camp-track i {flex:1;height:5px;border-radius:5px;background:#ffffff2b}
+.pb-camp-track i[data-done] {background:#6fe3b4}
+
+.pb-camp-filters {display:grid;gap:14px;min-width:0;padding:14px;border-radius:16px;border:1px solid #2c4056;background:#111c28}
+.pb-campaign-catalog .pb-camp-games button {flex:0 0 auto;display:flex;align-items:center;gap:9px;margin:0;padding:6px 13px 6px 7px;min-height:52px;border-radius:12px;border:1px solid #2f445a;background:#172738;color:#e8f3fd;font-size:14px;white-space:nowrap}
+.pb-campaign-catalog .pb-camp-games button:first-child {padding-left:14px}
+.pb-campaign-catalog .pb-camp-cover {position:relative;display:block;width:38px;height:38px;flex:none;border-radius:8px;overflow:hidden;background:#22384d}
+.pb-camp-cover img {width:100%;height:100%;object-fit:cover}
+.pb-camp-games small,.pb-camp-choice small {font-size:12px;font-weight:600;opacity:.75;font-variant-numeric:tabular-nums}
+.pb-camp-row {display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.pb-campaign-catalog .pb-camp-row input {flex:1 1 210px;min-width:0;max-width:330px;min-height:44px;margin:0;padding:9px 14px;box-sizing:border-box;border-radius:10px;border:1px solid #3a526a;background:#0c1620;color:#f4f9ff;font:inherit;font-size:16px}
+.pb-camp-choice {display:flex;align-items:center;gap:4px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.pb-camp-choice>span {flex:none;font-size:13px;color:#a8bdd1;margin-right:5px}
+.pb-campaign-catalog :is(.pb-camp-choice,.pb-camp-row)>button {flex:none;display:inline-flex;align-items:center;gap:6px;width:auto;margin:0;min-height:40px;min-width:40px;justify-content:center;padding:7px 12px;border-radius:9px;border:1px solid transparent;background:#1a2b3c;color:#dcebf8;font-size:14px;font-weight:650;white-space:nowrap}
+.pb-campaign-catalog .pb-camp-filters button[aria-pressed="true"] {background:#53c3ff;border-color:transparent;color:#071826}
+.pb-campaign-catalog .pb-camp-filters button:disabled {opacity:.38;cursor:default}
+.pb-camp-row>p {margin-left:auto!important;font-variant-numeric:tabular-nums}
+.pb-campaign-catalog :is(.pb-camp-row>p,.pb-camp-empty)>button {display:inline;width:auto;min-height:40px;margin:0 0 0 8px;padding:4px 10px;border:0;background:none;color:#8edcff;font-size:14px;font-weight:700;text-decoration:underline}
+.pb-camp-empty {padding:22px;border:1px dashed #3a526a;border-radius:14px;text-align:center}
+
+/* The launcher repaints these in place. */
+.pb-campaign-catalog>[data-part="sections"] {display:grid;gap:clamp(22px,2.4vw,34px);min-width:0}
+.pb-campaign-catalog button.pb-camp-game {width:auto;min-height:0;margin:0;padding:0;border:0;background:none}
+.pb-camp-section {display:grid;gap:14px;min-width:0}
+.pb-camp-section>header h2 span {font-size:.72em;font-weight:650;color:#93abc1;margin-left:4px}
+.pb-camp-section>header p {margin-top:3px}
+.pb-camp-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.pb-camp-card {position:relative;display:flex;flex-direction:column;min-width:0;border-radius:16px;overflow:hidden;border:1px solid #293d51;background:#121f2c;color:#f7fbff;transition:transform .18s,border-color .18s,box-shadow .18s}
+.pb-camp-card:hover,.pb-camp-card:focus-within {border-color:#53c3ff;box-shadow:0 12px 30px #0007}
+.pb-camp-card>.pb-camp-art {aspect-ratio:16/9;flex:none}
+.pb-camp-card .pb-camp-badge {position:absolute;z-index:1;left:10px;top:10px}
+.pb-camp-card .pb-camp-badge[data-closed] {left:auto;right:10px}
+.pb-camp-body {flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 16px 16px;min-width:0}
+.pb-camp-body h3 {font-size:19px;line-height:1.2;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
+.pb-camp-body>strong {font-size:13px;line-height:1.45;font-weight:650;color:#c9d9e8}
+.pb-camp-body>p {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pb-camp-body>.pb-camp-actions {margin-top:auto;padding-top:8px}
+/* The whole card opens the campaign. Its other controls stay on top. */
+.pb-camp-card .pb-camp-open:after {content:"";position:absolute;inset:0;border-radius:16px}
+.pb-camp-card :is(.pb-camp-game,.pb-camp-actions>:not(.pb-camp-open),.pb-camp-riot) {position:relative;z-index:2}
+.pb-camp-riot {display:grid;gap:6px;font-size:13px}
+.pb-campaign-catalog .pb-camp-more {justify-self:center;display:inline-flex;align-items:center;width:auto;min-height:46px;margin:0;padding:10px 24px;border-radius:99px;border:1px solid #3d6482;background:#17324a;color:#e3f4ff;font-size:15px;font-weight:700;text-decoration:none}
+.pb-camp-note {max-width:80ch}
+/* One or two campaigns would leave a row mostly empty, so give them wide cards. */
+@container camps (min-width:781px) {
+  .pb-camp-grid[data-few] {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pb-camp-grid[data-few] .pb-camp-card {display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr)}
+  .pb-camp-grid[data-few] .pb-camp-art {aspect-ratio:auto;min-height:230px}
+}
+@container camps (min-width:781px) and (max-width:1080px) {.pb-camp-grid:not([data-few]) {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container camps (max-width:900px) {
+  .pb-camp-spotlight {grid-template-columns:minmax(0,1fr)}
+  .pb-camp-picks {display:flex;overflow-x:auto;scrollbar-width:none;min-width:0}
+  .pb-campaign-catalog .pb-camp-picks button {flex:0 0 212px}
+}
+@container camps (max-width:780px) {.pb-camp-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container camps (max-width:560px) {
+  .pb-camp-spotlight {min-height:0;padding:150px 16px 16px;gap:16px}
+  .pb-camp-spotlight>.pb-camp-art {bottom:auto;height:250px}
+  .pb-camp-spotlight {background:#06111b}
+  .pb-camp-spotlight>.pb-camp-art:after {background:linear-gradient(0deg,#06111b,#06111b66 55%,transparent)}
+  .pb-camp-grid {grid-template-columns:minmax(0,1fr);gap:12px}
+  .pb-camp-card {display:grid;grid-template-columns:112px minmax(0,1fr)}
+  .pb-camp-card>.pb-camp-art {aspect-ratio:auto;height:100%}
+  .pb-camp-card .pb-camp-badge {left:6px;top:6px;padding:2px 7px;font-size:11px}
+  .pb-camp-card .pb-camp-badge[data-closed] {left:6px;right:auto;top:auto;bottom:6px}
+  .pb-camp-lead li:not(:last-child):after {width:8px;margin:0 6px}
+  .pb-camp-body {padding:12px;gap:4px}
+  .pb-camp-body h3 {font-size:17px}
+  .pb-camp-body>p {-webkit-line-clamp:2;font-size:13px}
+  .pb-camp-body>.pb-camp-actions>.pb-camp-open:only-child {position:static;min-height:0;padding:0;border:0;background:none;color:#8edcff}
+  .pb-camp-filters {padding:12px}
+  .pb-campaign-catalog .pb-camp-row input {flex-basis:100%;max-width:none}
+  .pb-camp-row>p {margin-left:0!important}
+}
+@media (prefers-reduced-motion:reduce) {.pb-camp-spotlight>.pb-camp-art {animation:none}.pb-camp-card {transition:none}}
 
 .pb-kit {display:grid;gap:16px;min-width:0}
 .pb-kit-panel {padding:clamp(16px,2vw,26px);background:linear-gradient(125deg,#172535,#101a26);border:1px solid #2c4056;border-radius:16px;color:#edf7ff;min-width:0;overflow-wrap:anywhere}
@@ -545,8 +654,6 @@ html[data-pb] :is(.pb-shelf,#pb-refine) :focus-visible {outline:2px solid #77dff
 .pb-group-plan footer{justify-content:flex-end}
 .pb-group-plan button[type=submit]{background:#65deff;color:#081725}
 
-.pb-mission-list article p.pb-auto-recaps{background:#08172ad9;color:#d9eafa;padding:12px 14px;border-radius:10px;border-left:3px solid #58d4ff;font-size:14px;line-height:1.45}
-.pb-auto-recaps strong{display:block;color:#80e4ff;margin-bottom:3px}
 .pb-campaign-invite{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;border:1px solid var(--border,#354151);border-radius:12px}
 .pb-campaign-invite p{flex:1 0 100%;margin:0;font-size:14px;line-height:1.5}
 /* After a mission: when to play the next one, and the campaign inside its party room. */

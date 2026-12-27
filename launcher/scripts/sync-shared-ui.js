@@ -7,6 +7,7 @@ const path = require("node:path");
 // the same files before Playwright and packaging so a prior build can't win.
 const files = [
   "catalogControls.mjs", "friendDirectory.mjs", "friendDirectory.css", "campaignSamples.mjs",
+  "campaignBrowse.mjs",
   "coopStories.mjs", "freedoom-COPYING.txt",
   "coop-freedoom.svg", "coop-mindustry.svg", "coop-battle-for-wesnoth.svg",
   "coop-freedoom-route.svg", "coop-mindustry-route.svg", "coop-battle-for-wesnoth-route.svg",

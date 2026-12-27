@@ -10,6 +10,8 @@ export const missions = [
   {
     "slug": "wolfenstein-enemy-territory",
     "key": "dead-letter",
+    "players": [2, 6],
+    "versus": true,
     "title": "Dead Letter",
     "game": "Wolfenstein: Enemy Territory",
     "label": "ET: Legacy · 2–6 players",
@@ -22,6 +24,8 @@ export const missions = [
   {
     "slug": "openra",
     "key": "northline",
+    "players": [2, 2],
+    "versus": true,
     "title": "Northline",
     "game": "OpenRA",
     "label": "Red Alert · 1v1",
@@ -34,6 +38,7 @@ export const missions = [
   {
     "slug": "mindustry",
     "key": "series-mindustry",
+    "players": [1, 6],
     "title": "Keep the core alive",
     "game": "Mindustry",
     "label": "Co-op · 1–6 players",
@@ -45,6 +50,7 @@ export const missions = [
   {
     "slug": "factorio",
     "key": "series-factorio",
+    "players": [2, 6],
     "title": "Launch window",
     "game": "Factorio",
     "label": "Co-op · 2–6 players",
@@ -56,6 +62,8 @@ export const missions = [
   {
     "slug": "valorant",
     "key": "series-valorant",
+    "players": [10, 10],
+    "versus": true,
     "title": "After the buy round",
     "game": "VALORANT",
     "label": "5v5 · Custom games",
@@ -70,6 +78,7 @@ export const missions = [
 export const previewCards = [...missions, {
   "slug": "project-reality-bf2",
   "key": "series-project-reality-bf2",
+  "versus": true,
   "title": "Last Convoy",
   "game": "Project Reality: BF2",
   "label": "Conquest · Two factions",
@@ -81,6 +90,8 @@ export const previewCards = [...missions, {
 }, {
   "slug": "dune-2000",
   "key": "series-dune-2000",
+  "players": [2, 2],
+  "versus": true,
   "title": "The Second Claim",
   "game": "Dune 2000",
   "label": "Strategy · 1v1",
@@ -92,6 +103,7 @@ export const previewCards = [...missions, {
 }, {
   "slug": "no-more-room-in-hell",
   "key": "series-no-more-room-in-hell",
+  "players": [2, 8],
   "title": "Emergency Frequency",
   "game": "No More Room in Hell",
   "label": "Co-op · 2–8 players",
@@ -106,6 +118,7 @@ export const previewCards = [...missions, {
   title: route.title,
   game: coopGames[route.slug][0],
   label: "Co-op · " + route.seats + " players",
+  players: [route.seats, route.seats],
   story: route.story,
   setup: coopGames[route.slug][1],
   chapters: route.chapters.length,
@@ -224,6 +237,12 @@ const maps = {
     pins: { Ascent:[29,24], Bind:[13,61], Haven:[84,59] },
   },
 };
+
+/** Mission names in play order, for screens that never load the briefings. */
+export function missionNames(card) {
+  if (card.collection) return coopStories.find(route => route.key === card.key).chapters.map(chapter => chapter.name);
+  return Object.keys(maps[card.key]?.pins ?? {});
+}
 
 export function missionMap(card, chapters) {
   if (card.collection) {

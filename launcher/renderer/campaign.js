@@ -5,6 +5,11 @@ function campaignUI() {
     .catch(() => import("../../platform/public/library-owned/campaignSamples.mjs"));
 }
 
+function campaignBrowse() {
+  return import("./library-owned/campaignBrowse.mjs")
+    .catch(() => import("../../platform/public/library-owned/campaignBrowse.mjs"));
+}
+
 export function showCampaign(host, data, changed, openGame, refresh) {
   let story = data.campaign;
   const preview=data.preview;
@@ -365,143 +370,234 @@ export function showCampaign(host, data, changed, openGame, refresh) {
   }).catch(()=>{});
 }
 
-export async function showMissionDesk(host,open,enhance,viewGame,username){
+/**
+ * `library` answers what this player has: {installed, owned, paid, covers, visible}.
+ * It can arrive late or not at all, and the list is still complete without it.
+ * With data-compact on the host, only the spotlight shows.
+ */
+export async function showMissionDesk(host,open,enhance,viewGame,username,library,seeAll){
   if(!host)return;
-  const {previewCards:missions, campaignGames, matchesCampaign, missionMap, recapSample, campaignFacts, campaignPart, campaignProgress, countParts, savedCampaignLabel, planWithGroup} = await campaignUI();
+  const [ui,browse]=await Promise.all([campaignUI(),campaignBrowse()]);
+  const {previewCards, missionMap, missionNames, recapSample, campaignFacts, campaignPart, campaignProgress, countParts, savedCampaignLabel, planWithGroup} = ui;
   if (!host.isConnected) return;
+  const site="https://playbound.club";
+  const esc=value=>String(value??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+  let filters={...browse.noFilters}, shelf, rooms, covers={}, cards=previewCards, picked="", region="na";
+  const opened=new Set();
   host.className="pb-campaign-desk pb-campaign-catalog";
-  host.innerHTML=`<div class="pb-mission-intro"><div><p class="site-eyebrow">Campaigns</p><h2>One crew. One campaign.</h2>
-    <p>${campaignProgress()}</p></div>
+  host.innerHTML=`<div data-part="saved" hidden></div><div data-part="spotlight"></div>
+    <div class="pb-camp-filters" role="search" aria-label="Filter campaigns">
+      <div class="pb-camp-games" role="group" aria-label="Game"></div>
+      <div class="pb-camp-row">
+        <input type="search" aria-label="Search campaigns" placeholder="Find a campaign">
+        <div class="pb-camp-choice" role="group" aria-label="Show"></div>
+        <div class="pb-camp-choice" role="group" aria-label="Players"></div>
+        <div class="pb-camp-choice" role="group" aria-label="Style"></div>
+        <button type="button" class="pb-camp-ready" hidden>Open to start now</button>
+        <p aria-live="polite"><span></span><button type="button" hidden>Clear filters</button></p>
+      </div>
     </div>
-    <div class="pb-mission-saved"></div>
-    <div class="pb-campaign-search">
-      <select aria-label="Filter by game"><option value="">All games</option></select>
-      <input type="search" aria-label="Search campaigns" placeholder="Find a campaign">
-      <span aria-live="polite"></span>
-    </div>
-    <div class="pb-mission-list">${missions.map(m=>`<article data-operation="${m.key}">
-      <small>${m.game}</small><h3>${m.title}</h3><strong>${countParts(m.slug,m.chapters)} · ${m.label}</strong><p>${m.story}</p>
-      ${m.previewOnly ? "<small data-closed>Preview only · Signups closed</small>" : ""}
-      ${m.slug==="openra" ? '<p class="pb-auto-recaps"><strong>Automatic mission recaps</strong> In eligible duels, both players can opt in. Watch the highlights on your profile for 30 days.</p>' : ''}
-      <div>${m.previewOnly ? "" : `<button type="button" hidden data-slug="${m.slug}">Create ${m.title}</button>`}
-      <button type="button" data-game="${m.slug}">View game</button>
-      <button type="button" data-preview="${m.key}">View campaign</button></div></article>`).join("")}</div>
+    <div data-part="sections"></div>
+    <p class="pb-camp-note">${campaignProgress()}</p>
     <p role="status">Checking campaign availability…</p>`;
-  const filters=host.querySelector(".pb-campaign-search");
-  const picker=filters.querySelector("select");
-  const search=filters.querySelector("input");
-  for (const game of campaignGames) picker.add(new Option(game,game));
-  const cards=Array.from(host.querySelectorAll("[data-operation]"));
-  function filterCards(){
-    let shown=0;
-    cards.forEach((node,i)=>{
-      const card=missions[i];
-      if (card.collection) node.dataset.collection=card.collection;
-      node.hidden=!matchesCampaign(card,picker.value,search.value);
-      if (!node.hidden) shown++;
-    });
-    filters.querySelector("span").textContent=shown+" of "+missions.length;
+  const part=name=>host.querySelector('[data-part="'+name+'"]');
+  const search=host.querySelector("input");
+  const notice=host.querySelector("[role=status]");
+  const art=card=>{
+    const picture=browse.campaignPicture(card);
+    return picture?`<img src="${site+picture}" alt="" loading="lazy" decoding="async" data-art="${card.key}">`:`<span class="pb-camp-mural" data-art="${card.key}"></span>`;
+  };
+  const badge=card=>`<span class="pb-camp-badge" data-access="${browse.campaignAccess(card,shelf)}">${browse.accessBadge(card,shelf)}</span>`;
+  const start=(card,spot)=>browse.campaignReady(card,rooms)&&rooms.enabled&&(card.collection||rooms.startable?.includes(card.slug))
+    ?`<button type="button" class="pb-camp-go" ${spot?"data-spotlight-start":"data-slug"}="${spot?card.key:card.slug}">Start with your party</button>`:"";
+  const tile=card=>`<article class="pb-camp-card" data-operation="${card.key}" data-clip="${browse.campaignClip(card)}"${card.collection?` data-collection="${card.collection}"`:""}>
+    <div class="pb-camp-art">${art(card)}${badge(card)}${browse.campaignClosed(card,rooms)?'<span class="pb-camp-badge" data-closed>Preview only</span>':""}</div>
+    <div class="pb-camp-body">
+      <button type="button" class="pb-camp-game" data-game="${card.slug}">${esc(card.game)}</button>
+      <h3>${esc(card.title)}</h3><strong>${countParts(card.slug,card.chapters)} · ${esc(card.label)}</strong><p>${esc(card.story)}</p>
+      ${card.slug==="valorant"&&rooms?.valorant?`<div class="pb-camp-riot"><button type="button" data-riot>Link Riot account</button><select aria-label="VALORANT region">${["na","eu","ap","kr","br","latam"].map(name=>`<option value="${name}"${name===region?" selected":""}>${name.toUpperCase()}</option>`).join("")}</select></div>`:""}
+      <div class="pb-camp-actions">${start(card)}<button type="button" class="pb-camp-open" data-preview="${card.key}">View campaign</button></div>
+    </div></article>`;
+  const count=change=>browse.countWith(change,filters,shelf,rooms,cards);
+  const choices=(group,name,rows,counted)=>{
+    group.innerHTML=`<span aria-hidden="true">${group.getAttribute("aria-label")}</span>`+rows.map(([value,text])=>{
+      const total=count({[name]:value}), on=filters[name]===value;
+      return `<button type="button" data-filter="${name}" data-value="${value}" aria-pressed="${on}"${!total&&!on?" disabled":""}>${text}${counted?`<small>${total}</small>`:""}</button>`;
+    }).join("");
+  };
+  function paintFilters(){
+    const [show,players,style]=host.querySelectorAll(".pb-camp-choice");
+    choices(show,"access",browse.accessChoices.filter(([access])=>{
+      const total=browse.countWith({access},browse.noFilters,shelf,rooms,cards);
+      return !access||(total>0&&total<cards.length);
+    }),true);
+    choices(players,"players",browse.partySizes);
+    choices(style,"style",browse.playStyles);
+    host.querySelector(".pb-camp-games").innerHTML=[{slug:"",game:""},...browse.campaignGameList(shelf,cards)].map(({slug,game})=>{
+      const total=count({game}), on=filters.game===game;
+      const cover=/^https:\/\//i.test(covers[slug]||"")?`<span class="pb-camp-cover"><img src="${esc(covers[slug])}" alt="" loading="lazy"></span>`:"";
+      return `<button type="button" data-filter="game" data-value="${esc(game)}" aria-pressed="${on}"${!total&&!on?" disabled":""}>${cover}<strong>${esc(game||"All games")}</strong><small>${total}</small></button>`;
+    }).join("");
+    const ready=host.querySelector(".pb-camp-ready");
+    ready.hidden=!cards.some(card=>browse.campaignReady(card,rooms));
+    ready.setAttribute("aria-pressed",String(filters.ready));
   }
-  picker.onchange=search.oninput=filterCards;
-  filterCards();
-  for(const button of host.querySelectorAll("[data-game]"))button.onclick=()=>viewGame(button.dataset.game);
-  for(const button of host.querySelectorAll("[data-preview]"))button.onclick=async()=>{
-    const card=missions.find(m=>m.key===button.dataset.preview);
-    const buttons=host.querySelectorAll("[data-preview]");
-    buttons.forEach(b=>b.disabled=true);
-    button.textContent="Loading…";
-    let region;
+  function paintList(){
+    const compact="compact" in host.dataset;
+    host.querySelector(".pb-camp-filters").hidden=compact;
+    host.querySelector(".pb-camp-note").hidden=compact;
+    const active=!compact&&browse.filtersActive(filters);
+    const found=compact?cards:browse.filterCampaigns(filters,shelf,rooms,cards);
+    const [total,clear]=host.querySelector(".pb-camp-row>p").children;
+    total.textContent=found.length+(found.length===1?" campaign":" campaigns");
+    clear.hidden=!active;
+    part("saved").hidden=active||!rooms?.items?.length;
+    const picks=browse.spotlightCampaigns(shelf,rooms,cards);
+    const lead=picks.find(card=>card.key===picked)||picks[0];
+    part("spotlight").hidden=active||!lead;
+    if(lead){
+      const names=campaignPart(lead.slug);
+      part("spotlight").innerHTML=`<div class="pb-camp-spotlight" data-spotlight="${lead.key}"><div class="pb-camp-art">${art(lead)}</div>
+        <div class="pb-camp-lead">${badge(lead)}<p class="pb-camp-game">${esc(lead.game)}</p><h2>${esc(lead.title)}</h2>
+          <strong>${countParts(lead.slug,lead.chapters)} · ${esc(lead.label)}</strong><p>${esc(lead.story)}</p>
+          <ol aria-label="${names.title} list for ${esc(lead.title)}">${missionNames(lead).map(name=>`<li>${esc(name)}</li>`).join("")}</ol>
+          <div class="pb-camp-actions">${start(lead,true)}<button type="button" class="pb-camp-open" data-spotlight-open="${lead.key}">See the ${names.many}</button></div></div>
+        ${picks.length>1?`<div class="pb-camp-picks" role="group" aria-label="More campaigns to look at">${picks.map(card=>`<button type="button" data-pick="${card.key}" aria-pressed="${card===lead}"><span class="pb-camp-art">${art(card)}</span><span>${esc(card.title)}<small>${esc(card.game)}</small></span></button>`).join("")}</div>`:""}</div>`;
+    }
+    if(compact){
+      part("sections").innerHTML=`<button type="button" class="pb-camp-more" data-see-all>See all ${cards.length} campaigns</button>`;
+    }else part("sections").innerHTML=browse.campaignSections(found,shelf,rooms).map(({key,title,hint,cards:rows})=>{
+      const all=active||opened.has(key)||rows.length<=browse.sectionPreview+1;
+      return `<section class="pb-camp-section" data-access="${key}" aria-label="${title}"><header><h2>${title} <span>${rows.length}</span></h2><p>${hint}</p></header>
+        <div class="pb-camp-grid"${rows.length<3?" data-few":""}>${(all?rows:rows.slice(0,browse.sectionPreview)).map(tile).join("")}</div>
+        ${all?"":`<button type="button" class="pb-camp-more" data-more="${key}">Show all ${rows.length}</button>`}</section>`;
+    }).join("")||'<p class="pb-camp-empty">No campaigns match all of that. <button type="button" data-clear>Clear filters</button></p>';
+    const select=part("sections").querySelector("select");
+    if(select){select.onchange=()=>{region=select.value};enhance?.(select);}
+  }
+  function paint(){paintFilters();paintList();}
+  function change(next){filters={...filters,...next};search.value=filters.search;paint();}
+  // Redrawing replaces the button that was pressed, so hand focus to its successor.
+  const refocus=selector=>host.querySelector(selector)?.focus({preventScroll:true});
+  const cardFor=key=>previewCards.find(card=>card.key===key);
+  search.oninput=()=>{filters={...filters,search:search.value};paint()};
+  let pending=false;
+  async function begin(card){
+    if(pending)return;
+    const plan=await planWithGroup(card);
+    if(!plan||!host.isConnected)return;
+    pending=true;
+    const buttons=()=>host.querySelectorAll("[data-slug],[data-spotlight-start]");
+    buttons().forEach(b=>{b.disabled=true});
     try{
-      const preview=await window.playbound.campaigns({action:"preview",key:card.key});
-      if(!button.isConnected)return;
-      if(preview?.card?.key!==card.key||!preview.chapters?.length)throw Error("Unavailable");
-      region=document.createElement("section");
-      region.className="pb-launcher-scenario";
-      region.innerHTML='<button class="btn-secondary" type="button">← Campaigns</button><span>Campaign preview</span><article class="pb-campaign"></article>';
-      const close=region.querySelector("button");
-      close.onclick=()=>{region.remove();button.focus()};
-      const start=button.closest("[data-operation]").querySelector("[data-slug]");
-      if(card.collection && start && !start.hidden){
+      const row=await window.playbound.campaigns({action:"create",game:card.slug,...(card.collection?{route:card.key}:{}),...plan,...(card.slug==="valorant"?{region}:{})});
+      if(row?.id)open(row.id);
+      else throw Error(row?.error||"Create a party for this game first.");
+    }catch(err){notice.textContent=err.message;notice.scrollIntoView({block:"nearest"});}
+    finally{pending=false;buttons().forEach(b=>{b.disabled=false});}
+  }
+  let loading=false;
+  async function preview(card,selector){
+    if(loading)return;
+    loading=true;
+    const button=host.querySelector(selector);
+    const label=button.textContent;
+    button.textContent="Loading…";
+    let view;
+    try{
+      const data=await window.playbound.campaigns({action:"preview",key:card.key});
+      if(!host.isConnected)return;
+      if(data?.card?.key!==card.key||!data.chapters?.length)throw Error("Unavailable");
+      view=document.createElement("section");
+      view.className="pb-launcher-scenario";
+      view.innerHTML='<button class="btn-secondary" type="button">← Campaigns</button><span>Campaign preview</span><article class="pb-campaign"></article>';
+      const close=view.querySelector("button");
+      close.onclick=()=>{view.remove();refocus(selector);host.querySelector(selector)?.scrollIntoView({block:"nearest"});};
+      if(card.collection&&start(card)){
         const play=document.createElement("button");
         play.className="btn-primary";
         play.type="button";
-        play.textContent=start.textContent;
-        play.onclick=()=>{close.click();start.click()};
-        region.querySelector("article").before(play);
+        play.textContent="Start with your party";
+        play.onclick=()=>{close.click();void begin(card)};
+        view.querySelector("article").before(play);
       }
-      region.onkeydown=e=>{if(e.key==="Escape"){e.stopPropagation();close.click()}};
-      host.append(region);
-      showCampaign(region.querySelector("article"),{
-        preview:true,username,card,stats:preview.stats,facts:campaignFacts(card),part:campaignPart(card.slug),map:missionMap(card,preview.chapters),sample:recapSample(card),
+      view.onkeydown=e=>{if(e.key==="Escape"){e.stopPropagation();close.click()}};
+      host.append(view);
+      showCampaign(view.querySelector("article"),{
+        preview:true,username,card,stats:data.stats,facts:campaignFacts(card),part:campaignPart(card.slug),map:missionMap(card,data.chapters),sample:recapSample(card),
         game:{title:card.game},event:{gameSlug:card.slug,description:card.story},
-        campaign:{name:card.title,next:0,chapters:preview.chapters,achievements:preview.achievements,
-          template:{section:card.label,theme:preview.theme,key:card.key}},
+        campaign:{name:card.title,next:0,chapters:data.chapters,achievements:data.achievements,
+          template:{section:card.label,theme:data.theme,key:card.key}},
       },null,()=>viewGame(card.slug));
       close.focus();
-      region.scrollIntoView({block:"start"});
+      view.scrollIntoView({block:"start"});
     }catch{
-      region?.remove();
-      host.querySelector("[role=status]").textContent="Couldn’t load the campaign preview. Try again.";
+      view?.remove();
+      notice.textContent="Couldn’t load the campaign preview. Try again.";
+      notice.scrollIntoView({block:"nearest"});
     }finally{
-      buttons.forEach(b=>b.disabled=false);
-      button.textContent="View campaign";
+      loading=false;
+      if(button.isConnected)button.textContent=label;
     }
+  }
+  host.onclick=event=>{
+    const button=event.target.closest("button");
+    if(!button||button.closest(".pb-launcher-scenario"))return;
+    const {filter,value,pick,more,game,preview:key,spotlightOpen,spotlightStart}=button.dataset;
+    if(filter){
+      change({[filter]:filter==="game"&&filters.game===value?"":value});
+      refocus(`[data-filter="${filter}"][data-value="${CSS.escape(filters[filter])}"]`);
+    }
+    else if(button.matches(".pb-camp-ready")){change({ready:!filters.ready});}
+    else if(button.matches(".pb-camp-row>p button,[data-clear]")){change(browse.noFilters);search.focus();}
+    else if(pick){picked=pick;paintList();refocus('[data-pick="'+pick+'"]');}
+    else if(more){
+      opened.add(more);paintList();
+      host.querySelectorAll('[data-access="'+more+'"] [data-preview]')[browse.sectionPreview]?.focus({preventScroll:true});
+    }
+    else if(game)viewGame(game);
+    else if(key)void preview(cardFor(key),'[data-preview="'+key+'"]');
+    else if(spotlightOpen)void preview(cardFor(spotlightOpen),'[data-spotlight-open="'+spotlightOpen+'"]');
+    else if(spotlightStart)void begin(cardFor(spotlightStart));
+    else if(button.dataset.slug)void begin(cardFor(button.closest("[data-operation]").dataset.operation));
+    else if("seeAll" in button.dataset)seeAll?.();
+    else if("riot" in button.dataset)window.playbound.openExternal("https://playbound.club/events/riot");
   };
-  const data=await window.playbound.campaigns?.().catch(()=>null);
+  // Offline, the card keeps its color instead of a broken picture.
+  host.addEventListener("error",event=>{if(event.target.matches?.(".pb-camp-art img,.pb-camp-cover img"))event.target.hidden=true},true);
+  paint();
+  browse.hoverClips(host,site);
+  host.addEventListener("campaigncompact",paintList);
+
+  const [data,own]=await Promise.all([
+    Promise.resolve(window.playbound.campaigns?.()).catch(()=>null),
+    Promise.resolve(library?.(previewCards)).catch(()=>null),
+  ]);
   if(!host.isConnected)return;
-  const notice=host.querySelector("[role=status]");
-  const valorant=host.querySelector('[data-operation="series-valorant"]');
-  const region=document.createElement("select");
-  if(!data?.valorant){
-    const status=document.createElement("small");
-    status.textContent="Preview only · Live signups closed";
-    valorant.append(status);
+  rooms=data||undefined;
+  if(own){
+    shelf=own;covers=own.covers;
+    cards=previewCards.filter(card=>own.visible.includes(card.slug));
   }
-  else{
-    const link=document.createElement("button");
-    link.textContent="Link Riot account";
-    link.onclick=()=>window.playbound.openExternal("https://playbound.club/events/riot");
-    region.setAttribute("aria-label","VALORANT region");
-    for(const name of ["na","eu","ap","kr","br","latam"])region.add(new Option(name.toUpperCase(),name));
-    valorant.append(link,region);
-    enhance?.(region);
+  paint();
+  const items=[...(data?.items||[])].sort((a,b)=>Number(a.next>=a.total)-Number(b.next>=b.total));
+  if(items.length){
+    const saved=part("saved");
+    saved.className="pb-camp-saved";
+    saved.innerHTML='<h2>Pick up where you left off</h2><div></div>';
+    for(const row of items){
+      const button=document.createElement("button");
+      button.type="button";
+      button.setAttribute("aria-label",savedCampaignLabel(row));
+      button.innerHTML=`<strong>${esc(row.name)}</strong><span class="pb-camp-track" aria-hidden="true">${Array.from({length:Number(row.total)||0},(_,i)=>`<i${i<row.next?" data-done":""}></i>`).join("")}</span>
+        <span>${row.next>=row.total?"Finished · View results":`Continue to ${campaignPart(row.game).title} ${row.next+1} of ${row.total}`}</span>`;
+      button.onclick=()=>open(row.id);
+      saved.lastElementChild.append(button);
+    }
   }
-  for(const row of data?.items||[]){
-    const btn=document.createElement("button");
-    btn.textContent=savedCampaignLabel(row)+" →";
-    btn.onclick=()=>open(row.id);
-    host.querySelector(".pb-mission-saved").append(btn);
-  }
-  if(!data?.enabled || !Array.isArray(data.startable) || (!data.startable.length&&!data.routes?.length)){
-    notice.textContent="Campaign rooms are currently unavailable. Explore the games while you wait.";
-    return;
-  }
-  notice.textContent="Lead a party in the matching game to start a campaign.";
-  for(const card of missions.filter(m=>m.collection && data.routes?.includes(m.key))){
-    const row=host.querySelector('[data-operation="'+card.key+'"]');
-    const create=document.createElement("button");
-    create.type="button"; create.hidden=true; create.dataset.slug=card.slug;
-    create.textContent="Start with your party";
-    row.querySelector("[data-closed]")?.remove();
-    row.querySelector("[data-preview]").before(create);
-  }
-  const startButtons=host.querySelectorAll("[data-slug]");
-  for(const btn of startButtons){
-    const card=missions.find(m=>m.key===btn.closest("[data-operation]")?.dataset.operation);
-    if(!card || (card.collection ? !data.routes?.includes(card.key) : card.previewOnly||!data.startable.includes(card.slug)))continue;
-    btn.hidden=false;
-    btn.onclick=async()=>{
-      const plan=await planWithGroup(card);
-      if(!plan || !btn.isConnected)return;
-      startButtons.forEach(b=>b.disabled=true);
-      try{
-        const row=await window.playbound.campaigns({action:"create",game:card.slug,...(card.collection?{route:card.key}:{}),...plan,...(btn.dataset.slug==="valorant"?{region:region.value}:{})});
-        if(row?.id)open(row.id);
-        else throw Error(row?.error||"Create a party for this game first.");
-      }catch(err){notice.textContent=err.message;}
-      finally{startButtons.forEach(b=>b.disabled=false);}
-    };
-  }
+  notice.textContent=data?.enabled&&(data.startable?.length||data.routes?.length)
+    ?"Lead a party in the matching game to start a campaign."
+    :"Campaign rooms are currently unavailable. Explore the games while you wait.";
 }
 
 function watchHighlights(row,id,index){

@@ -16,12 +16,15 @@ it.each(["all", "campaign", "tournament", "unknown"])("filters the entire schedu
   const html = renderToStaticMarkup(<NewEventsSchedule events={events} titles={{}}/>);
   expect(html.includes("Fixture tournament")).toBe(filter !== "campaign");
   expect(html.includes("Fixture campaign")).toBe(filter !== "tournament");
-  expect(html.includes("View campaign")).toBe(filter !== "tournament");
+  expect(html.includes("View campaign")).toBe(filter === "campaign");
+  expect(html.includes("See the missions")).toBe(filter !== "tournament");
   expect(html).not.toMatch(/data-sample|Watch sample recap|<video/);
   expect(html.includes("Tournament guide")).toBe(filter === "tournament");
   expect(html.includes("#tournament-schedule")).toBe(filter === "tournament");
   expect(html).not.toContain("Fixture party");
   expect(html).not.toContain("across five maps");
+  expect(html.includes("Search campaigns")).toBe(filter === "campaign");
+  expect(html.includes("See all 40 campaigns")).toBe(filter !== "campaign" && filter !== "tournament");
 });
 
 it("distinguishes an empty bracket list from available campaign previews", () => {
@@ -36,4 +39,14 @@ it("distinguishes an empty bracket list from available campaign previews", () =>
   expect(empty()).toContain("3 missions");
   expect(empty()).toContain("5 missions");
   expect(empty()).toContain("saves your progress automatically after each finished mission");
+});
+
+it("opens a shared link with its filters applied", () => {
+  query.set("filter", "campaign");
+  query.set("game", "Freedoom");
+  const html = renderToStaticMarkup(<NewEventsSchedule events={[]} titles={{}}/>);
+  query.delete("game");
+  expect(html.match(/data-operation="/g)).toHaveLength(2);
+  expect(html).toContain("Clear filters");
+  expect(html).not.toContain("data-spotlight");
 });
