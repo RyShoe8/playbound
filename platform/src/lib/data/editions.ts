@@ -1906,7 +1906,7 @@ One last suggestion. If you recruit an AI companion, agree on who’s giving the
       },
     },
     features: ["Singleplayer", "Demo Recording", "Speedrunning", "Vanilla Physics"],
-    tags: ["DSDA", "Speedrunning", "Vanilla"],
+    tags: ["Vanilla"],
     aliases: ["Freedoom DSDA"],
     verificationLevel: "playbound_verified",
   },
@@ -4175,7 +4175,7 @@ One last suggestion. If you recruit an AI companion, agree on who’s giving the
         "Download PirateDoom v1.8b fixed for current GZDoom. Load with Freedoom Phase 2 or Doom II. Original v1.8 mutes many sounds on GZDoom 1.9 and newer.",
     },
     features: ["Singleplayer", "Co-Op", "Deathmatch", "Total Conversion"],
-    tags: ["GZDoom", "Freedoom", "Humour"],
+    tags: ["GZDoom", "Freedoom"],
     aliases: ["Pirate Doom", "PirateDoom"],
     verificationLevel: "community_verified",
     faq: [
