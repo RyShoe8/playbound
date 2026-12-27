@@ -1787,6 +1787,8 @@ export const recipes = {
       ...(botFillCount("unvanquished", ctx) !== null
         ? ["-set", "g_bot_defaultFill", String(Math.floor(botFillCount("unvanquished", ctx) / 2))]
         : []),
+      // Only campaign rooms get a password. Their seats are checked through it.
+      ...(ctx.rconPassword ? ["-set", "rcon.server.password", ctx.rconPassword] : []),
       "+map",
       settingToken("unvanquished", ctx, "map", "plat23"),
     ],

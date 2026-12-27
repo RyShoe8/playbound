@@ -131,6 +131,48 @@ export const duelStories = [
     honors: ["First review", "Better figures", "Regional director", "Total acquisition"],
     sample: [[0, "11:48", []], [1, "16:20", []], [0, "21:05", []]],
   },
+  {
+    key: "duel-unvanquished",
+    slug: "unvanquished",
+    game: "Unvanquished",
+    title: "Pest Control",
+    label: "Humans vs aliens · 1v1",
+    story: "The council got two complaints about the same three sites. One says aliens. The other, in slime, says people. Clear out the other side at each one.",
+    summary: "Two complaints. Three sites. One of you is the pest.",
+    setup: "One of you plays the humans and one plays the aliens. The map starts over once you’ve both picked a side, so nobody gets a head start.",
+    credit: "Real gameplay · Bot match · Unvanquished art is CC BY-SA",
+    sender: "Environmental health",
+    role: "Unvanquished · 1v1",
+    goal: "Destroy every enemy spawn, then finish off whoever’s left.",
+    rule: "The last side standing wins, or make the other side admit defeat. If 30 minutes run out, play it again.",
+    contact: "The other complaint is from",
+    log: "Case notes",
+    caption: "The sites · Floor plans",
+    pins: [[17, 86], [50, 86], [83, 86]],
+    chapters: [
+      {
+        name: "Platform 23", title: "First notice",
+        story: "Environmental health covers a wide area, and Platform 23 is the far end of it. Ships used to stop here for fuel. Now there’s a reactor humming in one base, something breathing in the other, and a form that only has room for one pest.\n\nThe site is a mirror image. The open platform is the short way across, with nothing to stand behind. The tunnel loops round below it and comes out near both back doors. Each base starts with a couple of defenses, which won’t hold against someone who keeps coming back.\n\nPick a side and clear the other one out. The council will send whoever’s left a leaflet.",
+        steps: ["Choose humans or aliens. The map starts over once you’ve both picked, and your side is kept.", "Protect your reactor or overmind. The rest of your base needs it.", "Go for the enemy spawns, telenodes or eggs. With none left, their next death is the last."],
+        tip: "Put a new spawn somewhere your rival hasn’t looked. It’s hard to clear a site you can’t find.",
+      },
+      {
+        name: "Forlorn", title: "Heating complaint",
+        story: "The second site is Forlorn, a mineral plant on a planet where the snow comes indoors. The people have settled in the data center, because it’s dry. The aliens have settled in the heating systems, because they’re not stupid.\n\nThe courtyard sits in the middle and everyone ends up crossing it. The corridors around the edge take longer, but they’re good for arriving unannounced. There’s room out here for a second base, if you can build it before anyone objects.\n\nThe council has asked for photographs. It has since asked for fewer photographs.",
+        steps: ["Build more mining early. Drills and leeches raise the budget for everything else you build.", "Scout the courtyard before you cross it. The longer way round is safer.", "Kills and buildings earn momentum. It unlocks your better weapons and bigger aliens."],
+        tip: "Aliens heal near their own buildings. Humans have a medistation. Go home before you have to respawn there.",
+      },
+      {
+        name: "Vega Industries", title: "Final inspection",
+        story: "The last site is Research Outpost 13. Vega Industries says it was closed for refurbishment, and that the previous twelve were too. It has a hydroculture room, an observatory and a very long list of people who used to work there.\n\nThis is the biggest of the three. The humans start in the vehicle bay and the aliens start in the mixer hall, with a whole building in between. A fight in the wrong corridor is a fight a long way from help.\n\nWhoever clears this one gets the certificate. It goes on the wall. Please wait until the wall is clean.",
+        steps: ["Take the rooms between the two bases. A forward spawn saves you the walk.", "Save for something heavy before you attack the main base.", "Hit a spawn and leave. Repairs cost your rival time they can’t spend attacking."],
+        tip: "Listen before you open a door. Both sides are louder than they think.",
+      },
+    ],
+    ending: ["The council has closed the case and sent your certificate. It’s laminated, which they say is practical.", "The council has decided that you were the pest. There’s an appeals process, and it starts with three more site visits."],
+    honors: ["Call logged", "Return visit", "Certified clear", "Clean sweep"],
+    sample: [[0, "14:12", [[9, 6], [6, 9]]], [1, "19:40", [[7, 12], [12, 7]]], [0, "24:05", [[15, 11], [11, 15]]]],
+  },
 ];
 
 const bySlug = new Map(duelStories.map(duel => [duel.slug, duel]));

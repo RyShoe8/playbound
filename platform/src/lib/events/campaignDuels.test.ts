@@ -38,11 +38,11 @@ describe.each(duelSlugs.filter(slug=>!usesProfiles(slug)))("%s duels",slug=>{
   });
   it("refuses a report from another match, map, build or player",async()=>{
     const campaign=scheduleMissions(slug,"event","one",people,new Date(start));
-    const mission=order(slug,0),good=report(slug,0);
+    const mission=order(slug,0),good=report(slug,0),plan=duelPlan(slug)!;
     const read=(raw:unknown,now=start+600000)=>ticketDuelReader(campaign,mission,raw,start,now).readFinal(mission.attempt);
     await expect(read(good)).resolves.toMatchObject({winner:"North"});
-    for(const change of [{attempt:"f".repeat(32)},{map:"other"},{build:"other"},{seats:[seats[1],seats[0]]},{winner:1},{winner:null},{extra:1},
-      {players:[good.players[0],good.players[0]]}])
+    for(const change of [{attempt:"f".repeat(32)},{map:"other"},{build:"other"},{seats:[seats[1],seats[0]]},...(plan.bySide?[]:[{winner:1}]),{winner:null},{extra:1},
+      ...(plan.bySide?[]:[{players:[good.players[0],good.players[0]]}]),{winner:2}])
       await expect(read({...good,...change})).rejects.toThrow();
     await expect(read(good,start+60000)).rejects.toThrow();
   });
@@ -55,6 +55,12 @@ describe.each(duelSlugs)("%s campaign",slug=>{
     expect(campaignCheck(slug,[{...host,version:"other"}],false,null)?.status).toBe("blocked");
     expect(hostedCampaign(slug,"some-mod")).toBeNull();
   });
+});
+it("lets the last side standing win with the lower score only where sides decide",async()=>{
+  expect(duelSlugs.filter(slug=>duelPlan(slug)!.bySide)).toEqual(["unvanquished"]);
+  const campaign=scheduleMissions("unvanquished","event","one",people,new Date(start)),mission=order("unvanquished",0);
+  const read=ticketDuelReader(campaign,mission,{...report("unvanquished",0),winner:1},start,start+600000);
+  await expect(read.readFinal(mission.attempt)).resolves.toMatchObject({winner:"South"});
 });
 it("needs two people",()=>{
   expect(()=>scheduleMissions("openarena","event","one",people.slice(0,1),new Date(start))).toThrow();

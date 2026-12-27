@@ -2,10 +2,10 @@
 
 // A campaign must never silently fall through to a different mod. In particular
 // the ET: Legacy installer is also used for the base "official" library entry.
-const duels={openarena:"OpenArena",xonotic:"Xonotic"};
+const duels={openarena:"OpenArena",xonotic:"Xonotic",unvanquished:"Unvanquished"};
 
-// The server matches this private ticket to a score. OpenArena reads it from
-// the player's own info. Xonotic hears it as each game starts.
+// The server matches this private ticket to a score. OpenArena and Unvanquished
+// read it from the player's own info. Xonotic hears it as each game starts.
 function seatArgs(gameSlug,ticket){
   if(!/^[a-f0-9]{32}$/.test(ticket||""))return [];
   return gameSlug==="xonotic"?["+alias","cl_hook_gamestart_all","say_team PB-"+ticket]:["+setu","pbseat",ticket];

@@ -24,7 +24,7 @@ test("mission recognizes both installs of the ET Legacy client",()=>{
 });
 test("a duel uses the official install and presents the seat each server can read",()=>{
   const ticket="d".repeat(32);
-  for(const gameSlug of ["openarena","xonotic"]){
+  for(const gameSlug of ["openarena","xonotic","unvanquished"]){
     const input={...endpoint,gameSlug,editionSlug:"official",ticket};
     const plan=campaignJoin(input,{official:{exe:"game.exe"}},exe);
     assert.deepEqual(plan,{gameSlug,join:endpoint,edition:"official",options:{missionSeat:ticket}});
@@ -32,6 +32,7 @@ test("a duel uses the official install and presents the seat each server can rea
     assert.throws(()=>campaignJoin({...input,ticket:'x" +quit'},{official:{exe:"game.exe"}},exe));
   }
   assert.deepEqual(seatArgs("openarena",ticket),["+setu","pbseat",ticket]);
+  assert.deepEqual(seatArgs("unvanquished",ticket),["+setu","pbseat",ticket]);
   assert.deepEqual(seatArgs("wolfenstein-enemy-territory",ticket),["+setu","pbseat",ticket]);
   assert.deepEqual(seatArgs("xonotic",ticket),["+alias","cl_hook_gamestart_all","say_team PB-"+ticket]);
   assert.deepEqual(seatArgs("xonotic","x; quit"),[]);

@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {verifyNativePackageInstallation} from "./nativePackageUpdates.js";
 import {verifyXonoticInstallation} from "./xonoticUpdates.js";
+import {verifyUnvanquishedInstallation} from "./unvanquishedUpdates.js";
 
 const duels=JSON.parse(fs.readFileSync(new URL("./campaignDuels.json",import.meta.url),"utf8"));
 const root=path.join(process.env.HOME||"/var/lib/playbound-host","campaigns");
@@ -19,7 +20,11 @@ export const replayDuel=slug=>known(slug)&&duels[slug].mod?duels[slug]:undefined
 export const duelBuilds={
   openarena(dir){verifyNativePackageInstallation(dir,"openarena");return {buildId:duels.openarena.build};},
   xonotic(dir){verifyXonoticInstallation(dir);return {buildId:duels.xonotic.build};},
+  unvanquished:verifyUnvanquishedInstallation,
 };
+
+/** Unvanquished rooms have no control password of their own. A duel needs one to read its seats. */
+export const duelControl=mission=>mission?.gameSlug==="unvanquished"?"quake3":null;
 
 /** Games this agent can run a duel for. An older agent reports none. */
 export const openDuels=()=>Object.keys(duels);
@@ -41,11 +46,34 @@ const settings={
     "+set","leadlimit_override","0","+set","timelimit_overtimes","0","+set","timelimit_suddendeath","5",
     "+set","sv_maxidle_playertospectator","0","+set","g_warmup","2","+set","g_warmup_limit","60","+set","sv_spectate","0","+set","sv_vote_call","0","+set","minplayers","0","+set","bot_number","0",
     "+set","sv_eventlog","1","+set","sv_eventlog_console","1","+set","sv_eventlog_files","0","+set","g_maplist",map,"+map",map],
+  // One player a side. The log must keep repeated lines, and the only vote left is admitting defeat.
+  unvanquished:map=>["-set","sv_maxclients","4","-set","server.private","1","-set","timelimit","30","-set","g_teamForceBalance","1",
+    "-set","g_bot_defaultFill","0","-set","g_doWarmup","0","-set","logs.suppression.enabled","0","-set","rcon.server.secure","0",
+    "-set","g_disabledVoteCalls","kick, spectate, mute, unmute, denybuild, allowbuild, extend, draw, map_restart, map, layout, nextmap, poll, kickbots, fillbots, fillbots_humans, fillbots_aliens",
+    "+map",map],
 };
+/** The Daemon engine reads every "-option" before the first "+command". */
+function daemonArgs(mission,args){
+  const split=list=>{
+    const options=[],commands=[];
+    for(let i=0;i<list.length;){
+      const size=list[i]==="-set"?3:2;
+      if(!/^[-+]/.test(list[i])||i+size>list.length)throw Error("Duel recipe changed");
+      (list[i][0]==="-"?options:commands).push(list.slice(i,i+size));
+      i+=size;
+    }
+    return {options,commands};
+  };
+  const room=split(args),duel=split(mission);
+  const names=new Set(duel.options.map(o=>o[1])),actions=new Set(duel.commands.map(c=>c[0]));
+  return [...room.options.filter(o=>o[0]!=="-set"||!names.has(o[1])),...duel.options,
+    ...room.commands.filter(c=>!actions.has(c[0])),...duel.commands].flat();
+}
 /** Keep the transport, paths and control password. Replace the party preset. */
 export function duelArgs(spec,args){
   checkDuel(spec);
   const mission=settings[spec.gameSlug](spec.map);
+  if(spec.gameSlug==="unvanquished")return daemonArgs(mission,args);
   const names=new Set();
   for(let i=0;i<mission.length;i++){
     if(mission[i]==="+set"){names.add(mission[i+1]);i+=2;}
@@ -67,18 +95,21 @@ export function duelArgs(spec,args){
 
 /**
  * Follows one server log. `look` asks the server who holds a slot, `kick`
- * removes a player without a seat, `save` receives one finished match.
+ * removes a player without a seat, `order` runs one server command and `save`
+ * receives one finished match.
  */
-export function duelObserver(spec,{look,kick,save}){
+export function duelObserver(spec,{look,kick,order,save}){
   checkDuel(spec);
-  const arena=spec.gameSlug==="openarena";
+  const arena=spec.gameSlug==="openarena",daemon=spec.gameSlug==="unvanquished";
   const seated=new Map();
-  let match=null,pending="",done=false,final=null;
+  const sides=new Map();
+  let match=null,pending="",done=false,final=null,asked=null,placing=null;
+  const present=new Set();
   function claim(slot,code){
     const seat=spec.seats.indexOf(code);
     const holder=[...seated].find(([,s])=>s===seat)?.[0];
     if(seat<0||(holder!==undefined&&holder!==slot)){
-      if(arena)kick(slot);
+      if(arena||(daemon&&!seated.has(slot)))kick(slot);
       return;
     }
     if(!seated.has(slot))seated.set(slot,seat);
@@ -90,11 +121,11 @@ export function duelObserver(spec,{look,kick,save}){
     if(b!==undefined)match.deaths[b]++;
     if(a!==undefined&&a!==b)match.kills[a]++;
   }
-  function finish(scores,seconds){
+  function finish(scores,seconds,winner=scores.get(0)===scores.get(1)?undefined:scores.get(0)>scores.get(1)?0:1){
     // A missing seat, an extra player or a tie leaves the match open.
-    if(!match||scores.size!==2||![0,1].every(s=>scores.has(s))||scores.get(0)===scores.get(1))return;
+    if(!match||scores.size!==2||![0,1].every(s=>scores.has(s))||winner===undefined)return;
     done=true;
-    save({attempt:spec.attempt,map:spec.map,seats:spec.seats,winner:scores.get(0)>scores.get(1)?0:1,
+    save({attempt:spec.attempt,map:spec.map,seats:spec.seats,winner,
       seconds:Math.max(1,Math.ceil(seconds??(Date.now()-match.began)/1000)),
       players:[0,1].map(s=>({score:scores.get(s),kills:match.kills[s],deaths:match.deaths[s]}))});
   }
@@ -117,6 +148,86 @@ export function duelObserver(spec,{look,kick,save}){
       if(seat===undefined||final.scores.has(seat))final.bad=true;
       else final.scores.set(seat,Number(score[1]));
       if(!final.bad)finish(final.scores);
+    }
+  }
+  // Both seats, one on each side.
+  const facing=()=>{
+    const teams=[0,1].map(seat=>sides.get([...seated].find(([,s])=>s===seat)?.[0]));
+    return Boolean(teams[0]&&teams[1]&&teams[0]!==teams[1]);
+  };
+  // The first player in could build for minutes before a rival arrives. Once
+  // both have picked a side the map starts over and each goes back to theirs.
+  function sided(){
+    if(!facing())return;
+    if(placing instanceof Map){
+      placing="playing";
+      start();
+    }else if(placing===null){
+      placing=new Map([...sides].filter(([slot])=>seated.has(slot)));
+      order("map_restart");
+    }
+  }
+  function unvanquished(line){
+    const event=/^(ClientBegin|ClientDisconnect): (\d+)\b/.exec(line);
+    if(event){
+      const slot=event[2];
+      if(event[1]==="ClientDisconnect"){
+        present.delete(slot);
+        seated.delete(slot);
+        sides.delete(slot);
+      }else{
+        present.add(slot);
+        look(slot,()=>seated.has(slot)||!present.has(slot));
+        if(placing instanceof Map&&placing.has(slot))order("forceteam "+slot+" "+placing.get(slot)+"s");
+      }
+      return;
+    }
+    if(line.startsWith("InitGame: ")){
+      match=final=null;
+      sides.clear();
+      // A stalemate or a map restart after play began means everyone chooses again.
+      if(placing==="playing")placing=null;
+      return;
+    }
+    // The answer to "dumpuser" goes to the log, not to whoever asked.
+    const dump=/^dumpuser (\d+)$/.exec(line);
+    if(dump){asked={slot:dump[1],open:false};return;}
+    if(asked){
+      const {slot,open}=asked;
+      const seat=open&&/^pbseat\s+([a-f0-9]{32})$/.exec(line);
+      if(seat){
+        asked=null;
+        claim(slot,seat[1]);
+        return sided();
+      }
+      if(!open&&line==="userinfo--------"){asked.open=true;return;}
+      if(open&&/^\S+\s*\S* {2,}|^\S{20}/.test(line))return;
+      // The whole list went by without a ticket.
+      asked=null;
+      if(open&&present.has(slot))claim(slot,undefined);
+    }
+    const move=/^ChangeTeam: (\d+) (\w+): /.exec(line);
+    if(move){
+      if(["alien","human"].includes(move[2]))sides.set(move[1],move[2]);
+      else sides.delete(move[1]);
+      return sided();
+    }
+    const death=/^Die: (\d+) (\d+) MOD_/.exec(line);
+    if(death)return frag(death[1],death[2]);
+    const exit=/^Exit: (Alien|Human)s win\.$/.exec(line);
+    if(exit){
+      final=match&&facing()?{side:exit[1].toLowerCase(),scores:new Map(),bad:false}:null;
+      return;
+    }
+    const score=final&&/^score: (-?\d+)\s+ping: \d+\s+client: (\d+) /.exec(line);
+    if(score){
+      const holder=seated.get(score[2]);
+      if(holder===undefined||final.scores.has(holder))final.bad=true;
+      else{
+        final.scores.set(holder,Number(score[1]));
+        if(sides.get(score[2])===final.side)final.winner=holder;
+      }
+      if(!final.bad&&final.winner!==undefined)finish(final.scores,undefined,final.winner);
     }
   }
   function xonotic(line){
@@ -164,7 +275,7 @@ export function duelObserver(spec,{look,kick,save}){
       if(done)return;
       // OpenArena can prefix its game log with the match clock.
       const line=arena?raw.replace(/^\s*\d+:\d\d /,""):raw;
-      (arena?openarena:xonotic)(line);
+      (arena?openarena:daemon?unvanquished:xonotic)(line);
     }
   };
 }
@@ -192,13 +303,22 @@ export function prepareDuel(spec,args,games){
 /** Listens to the room's own output. A restarted server is followed too. */
 export function observeDuel(spec,room,child,rcon){
   if(!spec||!duelGame(spec.gameSlug))return;
-  // The ioquake3 server prints everything on stderr, Xonotic on stdout.
-  const stream=spec.gameSlug==="openarena"?child.stderr:child.stdout;
+  // The ioquake3 and Daemon servers print everything on stderr, Xonotic on stdout.
+  const stream=spec.gameSlug==="xonotic"?child.stdout:child.stderr;
   if(!stream)return;
   const dir=folder(spec);
-  const command=text=>rcon(room,text).catch(()=>"");
+  const send=text=>rcon(room,text).catch(()=>"");
+  // Daemon drops commands that arrive together and only answers a few of them.
+  let queue=Promise.resolve();
+  const command=spec.gameSlug!=="unvanquished"?send:
+    text=>queue=queue.then(()=>Promise.race([send(text),new Promise(resolve=>setTimeout(resolve,500))]));
   stream.on("data",duelObserver(spec,{
     async look(slot,found){
+      // Daemon answers in the log, which the observer reads.
+      if(spec.gameSlug==="unvanquished"){
+        for(let i=0;i<10&&!found();i++)await command("dumpuser "+slot);
+        return;
+      }
       // Joining and the first userinfo packet can cross. Ask again before removing anyone.
       for(let i=0;i<4;i++){
         const code=/^pbseat\s+([a-f0-9]{32})\s*$/m.exec(await command("dumpuser "+slot))?.[1];
@@ -206,7 +326,8 @@ export function observeDuel(spec,room,child,rcon){
         await new Promise(resolve=>setTimeout(resolve,1000));
       }
     },
-    kick:slot=>void command("clientkick "+slot),
+    kick:slot=>void command(spec.gameSlug==="unvanquished"?"eject "+slot+" This room is reserved":"clientkick "+slot),
+    order:text=>void command(text),
     save(result){
       try{
         verify(dir,spec);

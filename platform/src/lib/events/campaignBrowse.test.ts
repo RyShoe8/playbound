@@ -45,7 +45,7 @@ describe("campaign filters", () => {
     expect(keys({ players: "2" })).not.toContain("coop-world-conquest");
   });
   it("combines style, library, search and open campaigns", () => {
-    expect(keys({ style: "versus" })).toEqual(["dead-letter", "northline", "series-valorant", "duel-openarena", "duel-xonotic", "duel-openhv", "series-project-reality-bf2", "series-dune-2000"]);
+    expect(keys({ style: "versus" })).toEqual(["dead-letter", "northline", "series-valorant", "duel-openarena", "duel-xonotic", "duel-openhv", "duel-unvanquished", "series-project-reality-bf2", "series-dune-2000"]);
     expect(keys({ access: "paid" })).toEqual(["series-dune-2000"]);
     expect(keys({ ready: true }).sort()).toEqual(["coop-ooze", "coop-serpulo", "northline"]);
     expect(keys({ access: "library", search: "phase 2" })).toEqual(["coop-second-freedoom"]);
