@@ -427,6 +427,26 @@ export function PartyView({
     })();
   }
 
+  const openNativeVoice = async () => {
+    const popup = window.open("about:blank", "_blank");
+    if (!popup) return setVoiceError("Allow pop-ups to open party voice.");
+    popup.opener = null;
+    popup.document.title = "Opening party voice…";
+    setVoiceBusy(true);
+    setVoiceError(null);
+    try {
+      const response = await fetch(`/api/parties/${party.id}/media`, { method: "POST" });
+      const { ticket } = await response.json();
+      if (!response.ok || typeof ticket !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(ticket)) throw Error();
+      popup.location.replace("https://media.nucleas.app/#" + ticket);
+    } catch {
+      popup.close();
+      setVoiceError("Party voice is unavailable. Try again or use Discord.");
+    } finally {
+      setVoiceBusy(false);
+    }
+  };
+
   const handleLaunchVoice = async () => {
     setVoiceBusy(true);
     setVoiceError(null);
@@ -1078,6 +1098,12 @@ export function PartyView({
         </div>
 
         <div className="party-secondary-actions ml-auto flex flex-wrap items-center justify-end gap-3">
+          {party.nativeVoice && (
+            <button type="button" disabled={voiceBusy} onClick={() => void openNativeVoice()}
+              className="flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+              <Phone className="size-3.5" /> Voice &amp; screen share
+            </button>
+          )}
           {party.voiceEnabled || party.discord.inviteUrl || party.discord.voiceChannelId ? (
             <button
               type="button"
@@ -1085,7 +1111,7 @@ export function PartyView({
               onClick={() => void handleLaunchVoice()}
               className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#5865F2]/10 text-[#5865F2] hover:bg-[#5865F2]/20 text-sm font-semibold transition-colors disabled:opacity-50"
             >
-              <Phone className="size-3.5" /> {voiceBusy ? "Opening…" : "Launch Voice"}
+              <Phone className="size-3.5" /> {party.nativeVoice ? "Discord" : voiceBusy ? "Opening…" : "Launch Voice"}
             </button>
           ) : null}
 
