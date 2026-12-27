@@ -292,9 +292,11 @@ export function GameCard({
   game,
   className,
   playingNow,
+  artSizes,
 }: {
   game: DiscoverListingGame;
   className?: string;
+  artSizes?: string;
   playingNow?: number;
 }) {
   const count = playingNow ?? 0;
@@ -333,7 +335,7 @@ export function GameCard({
     >
       <Link href={`/games/${game.slug}`} className="flex flex-1 flex-col">
       <div className="new-card-art relative w-full aspect-[3/4] shrink-0 overflow-hidden">
-        <GameArt game={game} className="size-full" />
+        <GameArt game={game} className="size-full" sizes={artSizes} />
         {/* Top-left stack: device warning, then the sale pill under it. */}
         <div className="absolute top-2 left-2 z-20 flex flex-col items-start gap-1">
           <IncompatibleCorner game={game} />

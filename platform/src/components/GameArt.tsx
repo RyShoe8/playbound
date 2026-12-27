@@ -54,6 +54,9 @@ const icons: Record<string, IconType> = {
   Zap,
 };
 
+/** For 3:4 cards 276px wide: a landscape cover has to be about 650px wide to fill their height. */
+export const POSTER_ART_SIZES = "(max-width: 640px) 250px, 640px";
+
 /**
  * Game cover: prefers a real coverImage, falls back to gradient + Lucide icon.
  */
