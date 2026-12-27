@@ -16,26 +16,40 @@ const svg = (w, h, body, title = 'PlayBound — Discover. Play. Connect.') =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill-rule="evenodd"><title>${title}</title>${body}</svg>`;
 const rect = (w, h, fill) => `<path fill="${fill}" d="M0 0H${w}V${h}H0Z"/>`;
 const p = (d, fill) => `<path fill="${fill}" d="${d}"/>`;
-const cabinet = (ink, screen = blue) => p(brand.cabinet.body, ink) + (screen ? p(brand.cabinet.screen, screen) : '');
+const gradient = ({id, from, to}) =>
+  `<linearGradient id="${id}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient>`;
+function cabinet(monoInk) {
+  const {transform, layers, gradients} = brand.cabinet;
+  // One-colour print exports punch out the bezel and controls with evenodd.
+  const paths = monoInk
+    ? p(layers.filter(layer => layer.mono).map(layer => layer.d).join(''), monoInk)
+    : `<defs>${gradients.map(gradient).join('')}</defs>` + layers.map(({d, fill}) => p(d, fill)).join('');
+  return `<g transform="${transform}">${paths}</g>`;
+}
 const letters = (ink) => p(brand.wordmark.body, ink) + p(brand.wordmark.accent, blue);
 const group = (x, y, scale, body) => `<g transform="translate(${x} ${y}) scale(${scale})">${body}</g>`;
 function lockup(ink = white, background = null, compact = false) {
   const w = compact ? 1500 : 1540, h = compact ? 340 : 480;
   const art = compact
-    ? group(10, 7, .77, cabinet(ink)) + group(300, 45, 1, letters(ink))
-    : group(20, 20, 1, cabinet(ink)) + group(345, 70, 1, letters(ink)) + group(445, 330, 1, p(brand.tagline.body, ink));
+    ? group(10, 7, .77, cabinet()) + group(300, 45, 1, letters(ink))
+    : group(20, 20, 1, cabinet()) + group(345, 70, 1, letters(ink)) + group(445, 330, 1, p(brand.tagline.body, ink));
   return svg(w, h, (background ? rect(w, h, background) : '') + art);
 }
-// At 16–48 px the screen and silhouette matter more than hairline cabinet seams.
-const microPath = 'M14 54L16 23Q16 18 20 15L30 7Q32 5 35 6L51 9Q54 10 54 13V20Q54 22 51 24L47 27L49 38L55 43L52 55Q52 57 49 58L36 61L17 56Q14 56 14 54ZM32 11L31 18L50 20V13ZM27 26L29 37L44 35L42 25ZM24 20L21 25L24 41L32 47L30 57L33 58L35 47L52 44L51 41L34 44L27 39L24 25L28 21Z';
-function icon(micro = false) {
-  return micro
-    ? svg(64, 64, rect(64, 64, blue) + p(microPath, white), 'PlayBound arcade cabinet')
-    : svg(1024, 1024, rect(1024, 1024, blue) + group(239, 148, 1.73, cabinet(white, null)), 'PlayBound arcade cabinet');
+function centeredCabinet(size, fraction) {
+  const {width, height} = brand.cabinet;
+  const scale = size * fraction / height;
+  return group((size - width * scale) / 2, (size - height * scale) / 2, scale, cabinet());
+}
+// Browser and tray icons have square bounds. Social profiles need space for circular crops.
+function icon(size = 1024, fraction = .795) {
+  const bg = gradient({id: 'pb-sky', from: '#23BFFF', to: '#009DF6'});
+  return svg(size, size, `<defs>${bg}</defs>` + rect(size, size, 'url(#pb-sky)') +
+    centeredCabinet(size, fraction), 'PlayBound arcade cabinet');
 }
 async function write(name, data) { await fs.writeFile(path.join(root, name), data); }
 async function png(source, width, target) {
-  await sharp(Buffer.from(source), { density: 96 }).resize({ width }).png().toFile(target);
+  const density = Math.ceil(72 * width / Number(source.match(/width="(\d+)"/)[1]));
+  await sharp(Buffer.from(source), { density: Math.max(96, density) }).resize({ width }).png().toFile(target);
 }
 async function deliver(name, source, width) {
   if (!exportDir) return;
@@ -68,13 +82,16 @@ async function main() {
   await write('playbound-arcade-avatar.svg', avatar);
   await png(avatar, 1024, path.join(root, 'playbound-arcade-avatar-1024.png'));
   await fs.writeFile(path.join(launcher, 'icon.svg'), avatar);
-  await fs.writeFile(path.join(launcher, 'icon-small.svg'), icon(true));
-  await fs.writeFile(path.join(iconDir, 'icon.svg'), icon(true));
+  const small = icon(64, .91);
+  await fs.writeFile(path.join(launcher, 'icon-small.svg'), small);
+  await fs.writeFile(path.join(iconDir, 'icon.svg'), small);
   await png(avatar, 180, path.join(iconDir, 'apple-icon.png'));
+  // Controller manifest declares a maskable icon. Keep the art inside its 80% safe circle.
+  await png(icon(512, .73), 512, path.join(root, '../icon.png'));
   await deliver('Masters/playbound-arcade-avatar.svg', avatar);
   await deliver('Masters/playbound-arcade-avatar-4096.png', avatar, 4096);
-  for (const [name, ink] of [['white', white], ['navy', navy], ['blue', blue]]) {
-    const source = svg(356, 462, group(20, 20, 1, cabinet(ink, null)), 'PlayBound arcade cabinet');
+  for (const [name, ink] of [['color', null], ['white', white], ['navy', navy], ['blue', blue]]) {
+    const source = svg(356, 462, group(20, 20, 1, cabinet(ink)), 'PlayBound arcade cabinet');
     await write(`playbound-arcade-symbol-${name}.svg`, source);
     await deliver(`Masters/playbound-arcade-symbol-${name}.svg`, source);
     await deliver(`Masters/playbound-arcade-symbol-${name}-4096.png`, source, 4096);
@@ -84,7 +101,7 @@ async function main() {
     const logo = lockup(ink, bg);
     await write(`playbound-warm${suffix}.svg`, logo);
     await png(logo, 4800, path.join(root, `playbound-warm${suffix}-4800.png`));
-    const mark = svg(1024, 1024, (bg ? rect(1024,1024,bg) : '') + group(239,148,1.73,cabinet(ink, null)), 'PlayBound arcade cabinet');
+    const mark = svg(1024, 1024, (bg ? rect(1024,1024,bg) : '') + centeredCabinet(1024, .795), 'PlayBound arcade cabinet');
     await write(`playbound-arrow${suffix}.svg`, mark);
     await png(mark, 4096, path.join(root, `playbound-arrow${suffix}-4096.png`));
   }
