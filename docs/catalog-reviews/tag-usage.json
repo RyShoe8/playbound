@@ -1,0 +1,493 @@
+{
+  "capturedAt": "2026-12-27T06:17:50.234Z",
+  "unlistedTags": {
+    "games": {
+      "2D": 22,
+      "2D Fighter": 2,
+      "Agent-based Simulation": 1,
+      "Amiga": 1,
+      "Arcade": 1,
+      "Arena": 1,
+      "Base Building": 1,
+      "Base building": 1,
+      "Beat 'em Up": 2,
+      "Browser": 13,
+      "Bullet Hell": 1,
+      "C": 1,
+      "C++": 1,
+      "City Builder": 2,
+      "Classic": 38,
+      "Co-op": 5,
+      "Community Content": 1,
+      "Community Servers": 1,
+      "Competitive": 4,
+      "Controller Support": 2,
+      "Couch Co-Op": 1,
+      "Cozy": 1,
+      "Destruction": 1,
+      "Difficult": 1,
+      "Dragons": 1,
+      "Early Access": 5,
+      "Economy": 1,
+      "Emulator": 1,
+      "Family Friendly": 1,
+      "Fan Game": 1,
+      "Fangame": 6,
+      "Fantasy": 5,
+      "Fighting": 2,
+      "First-Person": 1,
+      "Free To Play": 8,
+      "Futuristic racing": 1,
+      "GDScript": 1,
+      "God Game": 1,
+      "Golf": 1,
+      "Historical": 2,
+      "Homebrew": 1,
+      "Indie": 47,
+      "Japanese Freeware": 1,
+      "Kaiju": 1,
+      "LAN": 2,
+      "Local Multiplayer": 2,
+      "MMORPG": 1,
+      "Management": 2,
+      "Maze defense": 1,
+      "Mobile": 1,
+      "Moddable": 3,
+      "Mods": 9,
+      "Neo Geo": 11,
+      "Open Source": 1,
+      "Open World": 11,
+      "Physics": 1,
+      "Pixel Art": 17,
+      "Pixel art": 2,
+      "Politics": 1,
+      "PvP": 7,
+      "Python": 1,
+      "RTS": 2,
+      "Real-Time": 1,
+      "Retro": 21,
+      "Run and Gun": 2,
+      "Run and gun": 2,
+      "Sandbox": 4,
+      "Sci-Fi": 16,
+      "Sci-fi": 1,
+      "Score Attack": 1,
+      "Shoot 'em up": 2,
+      "Side Scroller": 1,
+      "Singleplayer": 1,
+      "Skill-Based": 1,
+      "Source Engine": 1,
+      "Space": 2,
+      "Stealth": 1,
+      "Tactical": 1,
+      "Team Battle": 2,
+      "Touch Controls": 1,
+      "Turn-Based": 1,
+      "Tycoon": 1,
+      "Vertical Scroller": 2,
+      "Vertical shooter": 1,
+      "Western": 1,
+      "age-of-empires": 1,
+      "c-plus-plus": 3,
+      "cataclysm": 1,
+      "cmake": 1,
+      "cpp": 1,
+      "cpp20": 1,
+      "engine": 1,
+      "entity-component-system": 1,
+      "game": 2,
+      "game-development": 1,
+      "game-engine": 1,
+      "gta": 1,
+      "gta1": 1,
+      "hacktoberfest": 2,
+      "linux": 1,
+      "nyan": 1,
+      "openage": 1,
+      "opengl": 1,
+      "reimplementation": 1,
+      "video-game": 1,
+      "zombies": 1
+    },
+    "editions": {
+      "2D": 1,
+      "64-Bit": 1,
+      "ACE": 1,
+      "ARPG": 1,
+      "Anti-Gravity": 1,
+      "Atmospheric": 2,
+      "Bots": 1,
+      "Browser": 2,
+      "Classic": 53,
+      "Co-op": 3,
+      "Combat Racing": 1,
+      "Community": 1,
+      "Community Client": 1,
+      "Community Patch": 1,
+      "Competitive": 1,
+      "Custom": 1,
+      "Cyberpunk": 1,
+      "Dark Fantasy": 1,
+      "Earth 2140": 1,
+      "End of Retail": 1,
+      "Fantasy": 3,
+      "Free to Play": 1,
+      "God Game": 1,
+      "Hardcore": 1,
+      "Immersive Sim": 1,
+      "Instant Play": 1,
+      "Manual Play": 1,
+      "Mods": 44,
+      "Multiplayer": 1,
+      "Native": 1,
+      "No Bots": 1,
+      "Nostalgia": 1,
+      "Online": 2,
+      "Open Source": 7,
+      "Open World": 7,
+      "Pixel Art": 1,
+      "Platformer": 1,
+      "Post-Apocalyptic": 1,
+      "Pre-ToD": 1,
+      "Private Server": 2,
+      "PvE": 2,
+      "PvP": 2,
+      "RPG": 1,
+      "RTS": 4,
+      "Racing": 1,
+      "Random Loot": 1,
+      "Retro": 3,
+      "Retro RTS": 1,
+      "Roguelike": 1,
+      "Sci-Fi": 37,
+      "Shooter": 1,
+      "Space Sim": 2,
+      "Split-Screen": 1,
+      "Stealth": 2,
+      "Steam": 1,
+      "Story Rich": 2,
+      "Strategy": 2,
+      "Survival": 1,
+      "Total Conversion": 1,
+      "Turn-Based": 1,
+      "VR": 2,
+      "Vintage": 1,
+      "WWII": 1,
+      "WebAssembly": 2,
+      "WebGL": 2,
+      "Zombies": 1
+    }
+  },
+  "modClassifications": [
+    {
+      "name": "Accessibility",
+      "slug": "accessibility",
+      "modCount": 0
+    },
+    {
+      "name": "Bomber",
+      "slug": "aircraft-bomber",
+      "modCount": 0
+    },
+    {
+      "name": "Fighter",
+      "slug": "aircraft-fighter",
+      "modCount": 0
+    },
+    {
+      "name": "Helicopter",
+      "slug": "aircraft-helicopter",
+      "modCount": 0
+    },
+    {
+      "name": "Transport",
+      "slug": "aircraft-transport",
+      "modCount": 0
+    },
+    {
+      "name": "Audio",
+      "slug": "audio",
+      "modCount": 1
+    },
+    {
+      "name": "Ambient",
+      "slug": "audio-ambient",
+      "modCount": 0
+    },
+    {
+      "name": "Music",
+      "slug": "audio-music",
+      "modCount": 0
+    },
+    {
+      "name": "Sound Effects",
+      "slug": "audio-sound-effects",
+      "modCount": 1
+    },
+    {
+      "name": "Voice",
+      "slug": "audio-voice",
+      "modCount": 0
+    },
+    {
+      "name": "Campaign",
+      "slug": "campaign",
+      "modCount": 0
+    },
+    {
+      "name": "Character",
+      "slug": "character",
+      "modCount": 2
+    },
+    {
+      "name": "Character Skin",
+      "slug": "character-character-skin",
+      "modCount": 0
+    },
+    {
+      "name": "Companion",
+      "slug": "character-companion",
+      "modCount": 0
+    },
+    {
+      "name": "NPC",
+      "slug": "character-npc",
+      "modCount": 0
+    },
+    {
+      "name": "Content",
+      "slug": "content",
+      "modCount": 0
+    },
+    {
+      "name": "Framework",
+      "slug": "framework",
+      "modCount": 1
+    },
+    {
+      "name": "Gameplay",
+      "slug": "gameplay",
+      "modCount": 1
+    },
+    {
+      "name": "Balance",
+      "slug": "gameplay-balance",
+      "modCount": 0
+    },
+    {
+      "name": "Difficulty",
+      "slug": "gameplay-difficulty",
+      "modCount": 0
+    },
+    {
+      "name": "Gameplay Overhaul",
+      "slug": "gameplay-gameplay-overhaul",
+      "modCount": 3
+    },
+    {
+      "name": "Mechanics",
+      "slug": "gameplay-mechanics",
+      "modCount": 0
+    },
+    {
+      "name": "Progression",
+      "slug": "gameplay-progression",
+      "modCount": 0
+    },
+    {
+      "name": "Graphics",
+      "slug": "graphics",
+      "modCount": 0
+    },
+    {
+      "name": "Effects",
+      "slug": "graphics-effects",
+      "modCount": 0
+    },
+    {
+      "name": "Lighting",
+      "slug": "graphics-lighting",
+      "modCount": 0
+    },
+    {
+      "name": "Models",
+      "slug": "graphics-models",
+      "modCount": 0
+    },
+    {
+      "name": "Shaders",
+      "slug": "graphics-shaders",
+      "modCount": 0
+    },
+    {
+      "name": "Textures",
+      "slug": "graphics-textures",
+      "modCount": 1
+    },
+    {
+      "name": "Visual Overhaul",
+      "slug": "graphics-visual-overhaul",
+      "modCount": 2
+    },
+    {
+      "name": "Localization",
+      "slug": "localization",
+      "modCount": 0
+    },
+    {
+      "name": "Map",
+      "slug": "map",
+      "modCount": 1
+    },
+    {
+      "name": "Campaign Map",
+      "slug": "map-campaign-map",
+      "modCount": 0
+    },
+    {
+      "name": "Multiplayer Map",
+      "slug": "map-multiplayer-map",
+      "modCount": 1
+    },
+    {
+      "name": "Single Player Map",
+      "slug": "map-single-player-map",
+      "modCount": 0
+    },
+    {
+      "name": "Multiplayer",
+      "slug": "multiplayer",
+      "modCount": 2
+    },
+    {
+      "name": "Co-op",
+      "slug": "multiplayer-co-op",
+      "modCount": 1
+    },
+    {
+      "name": "Competitive",
+      "slug": "multiplayer-competitive",
+      "modCount": 0
+    },
+    {
+      "name": "Networking",
+      "slug": "multiplayer-networking",
+      "modCount": 0
+    },
+    {
+      "name": "Server",
+      "slug": "multiplayer-server",
+      "modCount": 0
+    },
+    {
+      "name": "Performance",
+      "slug": "performance",
+      "modCount": 1
+    },
+    {
+      "name": "Quality of Life",
+      "slug": "quality-of-life",
+      "modCount": 4
+    },
+    {
+      "name": "Tools",
+      "slug": "tools",
+      "modCount": 3
+    },
+    {
+      "name": "Editor",
+      "slug": "tools-editor",
+      "modCount": 0
+    },
+    {
+      "name": "Installer",
+      "slug": "tools-installer",
+      "modCount": 0
+    },
+    {
+      "name": "Mod Manager",
+      "slug": "tools-mod-manager",
+      "modCount": 1
+    },
+    {
+      "name": "Utility",
+      "slug": "tools-utility",
+      "modCount": 0
+    },
+    {
+      "name": "UI",
+      "slug": "ui",
+      "modCount": 1
+    },
+    {
+      "name": "HUD",
+      "slug": "ui-hud",
+      "modCount": 0
+    },
+    {
+      "name": "Interface",
+      "slug": "ui-interface",
+      "modCount": 0
+    },
+    {
+      "name": "Menu",
+      "slug": "ui-menu",
+      "modCount": 0
+    },
+    {
+      "name": "Vehicle",
+      "slug": "vehicle",
+      "modCount": 0
+    },
+    {
+      "name": "Aircraft",
+      "slug": "vehicle-aircraft",
+      "modCount": 0
+    },
+    {
+      "name": "Boat",
+      "slug": "vehicle-boat",
+      "modCount": 0
+    },
+    {
+      "name": "Car",
+      "slug": "vehicle-car",
+      "modCount": 0
+    },
+    {
+      "name": "Motorcycle",
+      "slug": "vehicle-motorcycle",
+      "modCount": 0
+    },
+    {
+      "name": "Ship",
+      "slug": "vehicle-ship",
+      "modCount": 0
+    },
+    {
+      "name": "Tank",
+      "slug": "vehicle-tank",
+      "modCount": 0
+    },
+    {
+      "name": "Train",
+      "slug": "vehicle-train",
+      "modCount": 0
+    },
+    {
+      "name": "Weapon",
+      "slug": "weapon",
+      "modCount": 0
+    },
+    {
+      "name": "Weapon Pack",
+      "slug": "weapon-weapon-pack",
+      "modCount": 0
+    },
+    {
+      "name": "Weapon Skin",
+      "slug": "weapon-weapon-skin",
+      "modCount": 0
+    }
+  ]
+}
