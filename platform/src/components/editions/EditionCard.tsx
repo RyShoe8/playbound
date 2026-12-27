@@ -5,7 +5,7 @@ import Link from "next/link";
 import { MessagesSquare } from "@/components/icons";
 import type { Game } from "@/lib/data/types";
 import { editionTelemetryProps, type Edition } from "@/lib/editionTypes";
-import { editionNeedsBase } from "@/lib/editionInstalled";
+import { editionNeedsBase, externalPrerequisite } from "@/lib/editionInstalled";
 import { resolveInstallAction } from "@/lib/editionInstall";
 import { canOptimizeImage } from "@/lib/imageHosts";
 import { GameArt } from "@/components/GameArt";
@@ -49,6 +49,7 @@ export function EditionCard({
   const known = new Set((game.features ?? []).map((feature) => feature.toLowerCase()));
   const added = (edition.features ?? []).filter((feature) => !known.has(feature.toLowerCase())).slice(0, 4);
   const needsBase = editionNeedsBase(edition);
+  const otherGame = externalPrerequisite(edition);
   // Written steps and missing recipes are explained on the edition's own page.
   const installable = !needsBase && !action.unavailableReason && action.kind !== "instructions";
 
@@ -90,6 +91,7 @@ export function EditionCard({
           <Link className="game-tool game-tool-main" href={href+(action.kind==="instructions"?"?tab=install":"")}>{action.unavailableReason ? "Details" : "Install"}</Link>}
         {otherDevice && <p className="edition-note">Not made for this device</p>}
         {needsBase && quick!=="installed" && <p className="edition-note">Requires {game.title}</p>}
+        {otherGame && <p className="edition-note capitalize">Requires {otherGame.replaceAll("-", " ")}</p>}
       </div> : <div className="edition-actions">
         {installable && (
           <EditionInstallButton action={action} telemetryProps={editionTelemetryProps(game, edition)} size="sm" />

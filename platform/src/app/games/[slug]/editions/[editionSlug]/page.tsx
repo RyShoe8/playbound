@@ -79,7 +79,7 @@ import { GetGameCta } from "@/components/GameCommerce";
 import { bestPurchase } from "@/lib/access/offers";
 import { gameRequiresPurchase } from "@/lib/access/resolver";
 import { getStoreAffiliateMap } from "@/lib/commerce/affiliates";
-import { editionInstalledFrom, baseInstalledFrom, baseReleaseSlugs, editionNeedsBase, hasIndependentInstaller } from "@/lib/editionInstalled";
+import { editionInstalledFrom, baseInstalledFrom, baseReleaseSlugs, editionNeedsBase, hasIndependentInstaller, externalPrerequisite } from "@/lib/editionInstalled";
 import {
   EditionInstallButton,
   EditionInstallSteps,
@@ -285,6 +285,9 @@ async function EditionContent({
   ]);
 
   const needsBase = editionNeedsBase(edition);
+  const requiredSlug = externalPrerequisite(edition);
+  const requiredGame = requiredSlug ? await getGame(requiredSlug, { includeTesting }) : game;
+  const requiredTitle = requiredGame?.title ?? requiredSlug ?? game.title;
   const isInstalled = installState.editionInstalled;
   const missingBase = needsBase && !baseInstalledFrom(installState.entry, baseReleaseSlugs(allEditions));
   const prerequisite = missingBase ? (
@@ -305,7 +308,7 @@ async function EditionContent({
   const siblings = allEditions.filter((e) => e.id !== edition.id);
   // A standalone remake can verify a different game as proof of ownership.
   // Its parent’s trailer and screenshots can show an entirely different game.
-  const ownMediaOnly = hasIndependentInstaller(edition);
+  const ownMediaOnly = !!requiredSlug || hasIndependentInstaller(edition);
   const screenshots = edition.branding.screenshots?.length
     ? edition.branding.screenshots
     : ownMediaOnly ? [] : (game.screenshots ?? []);
@@ -332,6 +335,7 @@ async function EditionContent({
   const showcase = tab === "overview";
   const actions = (
     <>
+      {requiredSlug && <p className="w-full text-sm">The installer needs a copy of <Link className="font-semibold underline" href={`/games/${requiredSlug}`}>{requiredTitle}</Link>.</p>}
       {game.multiPassExclusive && (multiPassPublic ? <Link href="/multi-pass" className="inline-flex items-center gap-2 font-bold"><MultiPassMark/> Included with Multi Pass</Link> : <span className="font-bold">PlayBound Exclusive</span>)}
       {game.multiPassExclusive && !await mayPlay(session?.user?.id??null,game.slug) ? null : missingBase ? (<>{showcase && prerequisite}{baseGameBuy && <GetGameCta game={game} offer={baseGameBuy} size="lg" affiliates={storeAffiliates} asBaseGame />}</>) : isInstalled ? (
         <><PlayCta game={game} installed editionSlug={edition.slug} size="lg" /><Link className="game-tool" href={`/games/${game.slug}/manage?edition=${encodeURIComponent(edition.slug)}`}>Manage</Link></>
@@ -432,7 +436,7 @@ async function EditionContent({
             "@type": "VideoGame",
             "@id": `${absoluteUrl(pageBase)}#software`,
             name: edition.name,
-            isBasedOn: { "@id": gameId(game.slug), name: game.title, "@type": "VideoGame" },
+            isBasedOn: { "@id": gameId(requiredSlug ?? game.slug), name: requiredTitle, "@type": "VideoGame" },
             url: absoluteUrl(pageBase),
             applicationCategory: "GameApplication",
             ...(edition.developerName
@@ -485,6 +489,7 @@ async function EditionContent({
       <div className="game-content">
         {tab === "overview" && (
           <OverviewTab
+            requiredTitle={requiredTitle}
             userId={session?.user?.id}
             game={game}
             edition={edition}
@@ -594,6 +599,7 @@ async function EditionContent({
 /* ────────────────────────── Tabs ────────────────────────── */
 
 function OverviewTab({
+  requiredTitle,
   userId,
   game,
   edition,
@@ -603,6 +609,7 @@ function OverviewTab({
   media,
   summary, includeTesting,
 }: {
+  requiredTitle: string;
   includeTesting:boolean;
   userId?: string;
   game: Game;
@@ -613,7 +620,8 @@ function OverviewTab({
   media: React.ReactNode;
   summary: React.ReactNode;
 }) {
-  const size = downloadSize(edition.installConfig?.playbound_installer?.sizeMB ?? edition.installConfig?.official_download?.sizeMB ?? game.sizeMB);
+  const requiredSlug = externalPrerequisite(edition);
+  const size = downloadSize(edition.installConfig?.playbound_installer?.sizeMB ?? edition.installConfig?.official_download?.sizeMB ?? (requiredSlug ? null : game.sizeMB));
   const sizeText = size
     ? `~${size}`
     : "—";
@@ -715,8 +723,8 @@ function OverviewTab({
               <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
                 <dt className="text-muted-foreground">Base Game</dt>
                 <dd className="font-semibold text-right">
-                  <Link href={`/games/${game.slug}`} className="text-primary hover:underline">
-                    {game.title}
+                  <Link href={`/games/${requiredSlug ?? game.slug}`} className="text-primary hover:underline">
+                    {requiredTitle}
                   </Link>
                 </dd>
               </div>

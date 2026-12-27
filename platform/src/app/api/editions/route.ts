@@ -11,6 +11,7 @@ import { editionPayloadSchema } from "@/lib/editionPayload";
 import { requireAdminSession } from "@/lib/requireAdmin";
 import { notifyCatalogItemAssigned, resolveGameOwnerUserId } from "@/lib/gameOwnerAssignment";
 import { getGame, listGamesForJoin } from "@/lib/catalog";
+import { externalPrerequisite } from "@/lib/editionInstalled";
 import { searchEditions } from "@/lib/editions";
 
 /**
@@ -42,6 +43,10 @@ export async function POST(req: Request) {
 
     const body = editionPayloadSchema.parse(await req.json());
     await dbConnect();
+    const required = externalPrerequisite(body);
+    if (required && !await CatalogGame.exists({ slug: required })) {
+      return NextResponse.json({ error: "Unknown required game: " + required }, { status: 400 });
+    }
     const ownerUserId = await resolveGameOwnerUserId(body.ownerUserId ?? null);
     if (body.ownerUserId && !ownerUserId) return NextResponse.json({ error: "No user with that username or email" }, { status: 400 });
 

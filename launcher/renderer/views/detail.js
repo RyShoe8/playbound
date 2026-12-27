@@ -2743,8 +2743,9 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
    * at where to buy it, unless the player already has it.
    */
   const missingBase = edition.requiresBaseGame && !edition.baseInstalled;
+  const otherBase = edition.installMethod === "external_installer" && edition.installConfig?.external_installer?.requiredGameSlug;
   const installer = edition.installConfig?.playbound_installer;
-  const ownMediaOnly = installer?.verifiesOwnership && installer.kind === "direct-installer" && !installer.requiresBaseDir;
+  const ownMediaOnly = otherBase || (installer?.verifiesOwnership && installer.kind === "direct-installer" && !installer.requiresBaseDir);
   const requiredTitle = escapeHtml(gameDetail?.title || edition.gameTitle || gameSlug);
   const prerequisiteHtml = `<div class="edition-prerequisite">
     <strong>${requiredTitle} is required</strong>
@@ -2850,6 +2851,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
           <span id="edition-ratings-chip"></span>
         </div>
         ${editionInstalled && !missingBase ? `<div class="desk-installed"><strong>Installed</strong><span data-time-for="${escapeHtml(editionSlug)}"></span></div>` : ""}
+        ${otherBase ? `<p class="edition-prerequisite">The installer needs a copy of ${escapeHtml(edition.requiredGameTitle || otherBase)}.</p>` : ""}
         <div class="detail-hero-actions">
           ${
             missingBase ? prerequisiteHtml + buyBaseGameBtn : editionInstalled
@@ -2917,7 +2919,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
               </div>
               <div class="detail-sidebar-row">
                 <span class="detail-sidebar-label">Base Game</span>
-                <span class="detail-sidebar-val"><a href="#" id="sidebar-base-game-link" style="color:var(--accent-light);text-decoration:none;font-weight:600">${escapeHtml(gameDetail?.title || gameSlug)}</a></span>
+                <span class="detail-sidebar-val"><a href="#" id="sidebar-base-game-link" style="color:var(--accent-light);text-decoration:none;font-weight:600">${escapeHtml(otherBase ? edition.requiredGameTitle || otherBase : gameDetail?.title || gameSlug)}</a></span>
               </div>
               <div class="detail-sidebar-row">
                 <span class="detail-sidebar-label">Install Method</span>
@@ -3152,7 +3154,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   });
   document.getElementById("sidebar-base-game-link")?.addEventListener("click", (e) => {
     e.preventDefault();
-    api.openGameDetail(gameSlug);
+    api.openGameDetail(otherBase || gameSlug);
   });
 
   // ── Install Handlers ─────────────────────────────────────────────────────

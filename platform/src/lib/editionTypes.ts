@@ -316,7 +316,8 @@ export interface EditionInstallConfig {
           testedGameVersion?: string;
         };
   };
-  external_installer?: { url?: string; instructions?: string };
+  /** Some fan projects are listed by setting but their own launcher checks a different game. */
+  external_installer?: { url?: string; instructions?: string; requiredGameSlug?: string };
   manual?: {
     steps?: { platform?: string; text: string; command?: string | null }[];
   };

@@ -1,6 +1,6 @@
 import type { Game } from "@/lib/data/types";
 import { editionSupportsPartyPlay } from "./multiplayer/support";
-import { editionNeedsBase, isBaseRelease } from "./editionInstalled";
+import { editionNeedsBase, externalPrerequisite, isBaseRelease } from "./editionInstalled";
 import type { Edition } from "@/lib/editionTypes";
 import { toDiscoverListingGame, type DiscoverListingGame } from "./discoverListing";
 import { isBaseGameEditionRow } from "./editionRedirects";
@@ -25,6 +25,6 @@ export function toEditionListing(game: Game, editions: Edition[]): DiscoverListi
     tags: e.tags?.length ? e.tags : game.tags,
     hasControllerSupport: e.hasControllerSupport ?? game.hasControllerSupport,
     browserPlayable: e.installMethod === "browser",
-    sizeMB: e.installConfig.playbound_installer?.sizeMB ?? e.installConfig.official_download?.sizeMB ?? game.sizeMB,
+    sizeMB: e.installConfig.playbound_installer?.sizeMB ?? e.installConfig.official_download?.sizeMB ?? (externalPrerequisite(e) ? 0 : game.sizeMB),
   }));
 }

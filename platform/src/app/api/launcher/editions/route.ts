@@ -7,7 +7,7 @@ import { unstable_rethrow } from "next/navigation";
 import { getGame, listGames } from "@/lib/catalog";
 import { editionSupportsPartyPlay } from "@/lib/multiplayer/support";
 import { listEditionsForGames } from "@/lib/editions";
-import { baseReleaseSlugs, editionNeedsBase } from "@/lib/editionInstalled";
+import { baseReleaseSlugs, editionNeedsBase, externalPrerequisite } from "@/lib/editionInstalled";
 import { resolveInstallAction } from "@/lib/editionInstall";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 import { absoluteMediaUrl } from "@/lib/launcherInstall";
@@ -55,6 +55,8 @@ export async function GET(req: Request) {
       for (const edition of editions) {
         if (edition.visibility !== "public" && !(includeTesting && edition.visibility === "hidden")) continue;
         if (!isLauncherInstallable(edition, handsOffToStores)) continue;
+        const requiredSlug = externalPrerequisite(edition);
+        const requiredGame = requiredSlug && (games.find(g => g.slug === requiredSlug) ?? await getGame(requiredSlug, { includeTesting }));
 
         const installer=edition.installConfig.playbound_installer;
         if(game.multiPassExclusive && (!installer||edition.installMethod!=="playbound_installer"))continue;
@@ -74,6 +76,7 @@ export async function GET(req: Request) {
           virtual: edition.virtual,
           isStandalone: Boolean(edition.isStandalone),
           requiresBaseGame: editionNeedsBase(edition),
+          ...(requiredSlug && { requiredGameTitle: requiredGame ? requiredGame.title : requiredSlug }),
           baseEditionSlugs: baseSlugs,
 
           shortDescription: edition.shortDescription || game.tagline,
@@ -127,7 +130,7 @@ export async function GET(req: Request) {
             ? { screenshots: edition.branding.screenshots.map((src) => absoluteMediaUrl(src, origin)).filter(Boolean) }
             : {}),
           ...(edition.branding.videos?.length ? { videos: edition.branding.videos.filter(Boolean) } : {}),
-          sizeMB: edition.installConfig.playbound_installer?.sizeMB ?? edition.installConfig.official_download?.sizeMB ?? game.sizeMB,
+          sizeMB: edition.installConfig.playbound_installer?.sizeMB ?? edition.installConfig.official_download?.sizeMB ?? (requiredSlug ? null : game.sizeMB),
 
           installMethod: launcherInstallMethod(edition, handsOffToStores),
           // The recipe the launcher's existing install engine understands.

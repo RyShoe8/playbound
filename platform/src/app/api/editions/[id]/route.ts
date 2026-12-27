@@ -12,6 +12,7 @@ import { getEditionById, isVirtualId, parseSeedEditionId } from "@/lib/editions"
 import { editionNeedsBase } from "@/lib/editionInstalled";
 import { resolveInstallAction } from "@/lib/editionInstall";
 import { getGame } from "@/lib/catalog";
+import { externalPrerequisite } from "@/lib/editionInstalled";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 
 /** A virtual edition has no document, so nothing can be read, edited or deleted by id. */
@@ -59,6 +60,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
     const body = editionUpdateSchema.parse(await req.json());
     await dbConnect();
+    const required = externalPrerequisite(body);
+    if (required && !await CatalogGame.exists({ slug: required })) {
+      return NextResponse.json({ error: "Unknown required game: " + required }, { status: 400 });
+    }
     const ownerUserId = await resolveGameOwnerUserId(body.ownerUserId ?? null);
     if (body.ownerUserId && !ownerUserId) return NextResponse.json({ error: "No user with that username or email" }, { status: 400 });
 

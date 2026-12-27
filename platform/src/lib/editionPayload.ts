@@ -174,7 +174,11 @@ const installConfigSchema = z
       })
       .optional(),
     external_installer: z
-      .object({ url: optionalLaunchUrl, instructions: z.string().trim().max(1000).optional() })
+      .object({
+        url: optionalLaunchUrl,
+        instructions: z.string().trim().max(1000).optional(),
+        requiredGameSlug: z.string().trim().max(80).regex(SLUG).optional(),
+      })
       .optional(),
     manual: z
       .object({
@@ -359,6 +363,10 @@ export const editionPayloadSchema = z
         break;
       case "external_installer":
         require(Boolean(cfg.external_installer?.url), "External installer needs a URL.");
+        if (cfg.external_installer?.requiredGameSlug) {
+          require(!value.isStandalone, "Uncheck Standalone when another game is required.");
+          require(cfg.external_installer.requiredGameSlug !== value.gameSlug, "Leave the alternate game blank to require the parent.");
+        }
         break;
       case "browser":
         require(

@@ -7,6 +7,7 @@ import { accessId, type AccessGraph, type AccessNode } from "./types";
 import { buildAccessGraph } from "./resolver";
 import { catalogAccess, gameDependencies } from "./docs";
 import { canonicalCatalogGameSlug } from "@/lib/catalogGameAliases";
+import { externalPrerequisite } from "../editionInstalled";
 
 /**
  * Assemble the whole dependency graph from the catalog.
@@ -29,7 +30,9 @@ import { canonicalCatalogGameSlug } from "@/lib/catalogGameAliases";
  * malformed flag must mean "inherits", not "free": defaulting the other way
  * would make every legacy edition row that predates the field resolve FREE.
  */
-function editionDependencies(gameSlug: string, isStandalone: unknown): string[] {
+export function editionDependencies(gameSlug: string, isStandalone: unknown, installer?: Parameters<typeof externalPrerequisite>[0]): string[] {
+  const other = installer && externalPrerequisite(installer);
+  if (other) return [accessId.game(canonicalCatalogGameSlug(other))];
   return isStandalone === true ? [] : [accessId.game(gameSlug)];
 }
 
@@ -46,7 +49,7 @@ export async function loadAccessGraph(): Promise<AccessGraph> {
 
   const [games, editions, mods, events] = await Promise.all([
     CatalogGame.find({}).select("slug title access multiPassExclusive").lean(),
-    Edition.find({}).select("gameSlug slug name isStandalone").lean(),
+    Edition.find({}).select("gameSlug slug name isStandalone installMethod installConfig.external_installer.requiredGameSlug").lean(),
     CatalogMod.find({ status: { $ne: "archived" } }).select("slug title baseGameSlug").lean(),
     PlatformEvent.find({}).select("_id title gameSlug editionSlug").lean(),
   ]);
@@ -84,7 +87,7 @@ export async function loadAccessGraph(): Promise<AccessGraph> {
    * A non-standalone edition keeps the edge, so the default stays the safe
    * direction described in `types.ts`.
    */
-  for (const e of editions as Array<Record<string, unknown>>) {
+  for (const e of editions as Array<Record<string, unknown> & Parameters<typeof externalPrerequisite>[0]>) {
     const gameSlug = canonicalCatalogGameSlug(String(e.gameSlug || ""));
     const slug = String(e.slug || "");
     if (!gameSlug || !slug) continue;
@@ -92,7 +95,7 @@ export async function loadAccessGraph(): Promise<AccessGraph> {
       id: accessId.edition(gameSlug, slug),
       kind: "edition",
       label: String(e.name || slug),
-      dependsOn: editionDependencies(gameSlug, e.isStandalone),
+      dependsOn: editionDependencies(gameSlug, e.isStandalone, e),
     });
   }
 

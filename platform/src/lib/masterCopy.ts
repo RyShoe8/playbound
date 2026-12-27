@@ -1,4 +1,5 @@
 import { listGames } from "@/lib/catalog";
+import { externalPrerequisite } from "./editionInstalled";
 import type { Game } from "@/lib/data/types";
 import { listPublicEditionsForGame } from "@/lib/editions";
 import { isAlternateEdition, hasChoosableEditions, type Edition } from "@/lib/editionTypes";
@@ -120,7 +121,7 @@ export function masterCopyUnlocksEmpty(unlocks: MasterCopyUnlocks): boolean {
  * belong in that section.
  */
 export function alternateEditionsUnlockedByMaster(editions: Edition[]): Edition[] {
-  return editions.filter(isAlternateEdition);
+  return editions.filter(e => isAlternateEdition(e) && !externalPrerequisite(e));
 }
 
 /**
@@ -189,6 +190,7 @@ export async function listUnlockedByMaster(
   for (const row of perDependent) {
     if (hasChoosableEditions(row.publicEditions)) {
       for (const edition of row.publicEditions.filter(isAlternateEdition)) {
+        if (externalPrerequisite(edition)) continue;
         if (isEditionStandalone(edition)) {
           standaloneEditions.push({ game: row.game, edition });
         } else {

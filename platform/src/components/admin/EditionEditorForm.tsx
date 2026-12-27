@@ -1615,6 +1615,14 @@ function InstallMethodFields({
             value={config.external_installer?.instructions ?? ""}
             onChange={(v) => patchConfig("external_installer", { instructions: v })}
           />
+          <Field
+            label="Different game required by this installer (catalog slug, optional)"
+            value={config.external_installer?.requiredGameSlug ?? ""}
+            onChange={(v) => patchConfig("external_installer", { requiredGameSlug: v || undefined })}
+          />
+          <p className="text-xs text-muted-foreground">
+            Leave blank for the usual base game. Only use this when the external installer checks a different game itself.
+          </p>
         </>
       );
     case "mobile_store":

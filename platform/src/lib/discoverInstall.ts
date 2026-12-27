@@ -89,6 +89,9 @@ function scoreInstallerUrl(url: string): number {
 
   let score = 10;
   const name = fileNameFromUrl(url).toLowerCase();
+  // GOG embeds the Galaxy client download on its product pages. That installer
+  // cannot install the selected title or establish that the player owns it.
+  if (/^gog[_. -]?galaxy.*\.(?:exe|msi)$/.test(name)) return -1;
 
   if (name.endsWith(".msi")) score += 25;
   if (/setup|installer|install|launcher|client/i.test(name)) score += 30;
@@ -177,6 +180,13 @@ export async function discoverLauncherInstall(input: {
   website: string;
   steamAppId?: string | null;
 }): Promise<DiscoverInstallResult> {
+  if (/^https:\/\/(?:www\.)?gog\.com\/(?:[\w-]+\/)?game\/[\w-]+\/?(?:[?#].*)?$/i.test(input.website)) {
+    return {
+      source: "website",
+      recipe: { enabled: true, kind: "external", url: input.website,
+        note: "Install your copy from GOG, then use Locate if PlayBound hasn’t found it." },
+    };
+  }
   const direct = await findDirectInstaller(input.website);
   if (direct) {
     return { recipe: direct, source: "direct" };

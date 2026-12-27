@@ -11,11 +11,21 @@ export function hasIndependentInstaller(e: Edition) {
     recipe.verifiesOwnership === true && !recipe.requiresBaseDir;
 }
 
+/** The external launcher checks this game's files. Never prompt to buy the listing parent. */
+export function externalPrerequisite(e: {
+  installMethod?: string;
+  installConfig?: { external_installer?: { requiredGameSlug?: string } };
+}) {
+  return e.installMethod === "external_installer"
+    ? e.installConfig?.external_installer?.requiredGameSlug || undefined
+    : undefined;
+}
+
 export function editionNeedsBase(e: Edition) {
   const recipe = e.installConfig?.playbound_installer;
   if (e.virtual || e.slug === "official") return false;
   if (recipe?.requiresBaseDir || recipe?.kind?.startsWith("locate-then-")) return true;
-  if (hasIndependentInstaller(e)) return false;
+  if (hasIndependentInstaller(e) || externalPrerequisite(e)) return false;
   return !isBaseRelease(e) && e.installMethod !== "browser" && !e.isStandalone;
 }
 
