@@ -36,7 +36,7 @@ export function bindCoverFallback(img, thumb) {
 
 // Use the same disk cache and exact-title artwork lookup as the library. An
 // imported install can have only a store ID, with no cover in its local record.
-export async function recentArt(games) {
+export async function recentArt(games, coverWidth = 256) {
   // The compact overlay needs artwork without mounting the full library UI.
   const { steamArt } = await import("./library-owned/steamArt.mjs")
     .catch(() => import("../../platform/public/library-owned/steamArt.mjs"));
@@ -49,7 +49,7 @@ export async function recentArt(games) {
   }));
   return (parent,game,entry,hero=false)=>{
     const src=game.coverImage||entry?.coverImage;
-    const choices=[hero && entry?.screenshots?.[0],src && !hero && resizedImageUrl(src,256),
+    const choices=[hero && entry?.screenshots?.[0],src && !hero && resizedImageUrl(src,coverWidth),
       src,entry?.coverImage,game.coverUrl,...(bySlug.get(game.slug)||[]),entry?.screenshots?.[0]];
     const sources=[...new Set(choices.filter(s=>typeof s==="string" && s))];
     if(!sources.length)return;

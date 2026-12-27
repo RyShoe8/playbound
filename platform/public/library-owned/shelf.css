@@ -1,5 +1,5 @@
 .pb-shelf{--pb-sky:#56ccff;--pb-ink:#0b141d;--pb-edge:#32465b;--pb-muted:#a9bfd3;container:pb-library / inline-size}
-.pb-shelf .pb-covers{--size:var(--pb-card,276px);display:grid!important;grid-template-columns:repeat(auto-fill,min(100%,var(--size)));justify-content:space-between;gap:24px 16px;align-items:start}
+.pb-shelf .pb-covers{--size:var(--pb-card,317.4px);display:grid!important;grid-template-columns:repeat(auto-fill,min(100%,var(--size)));justify-content:space-between;gap:24px 16px;align-items:start}
 .pb-shelf .pb-covers[data-density=compact]{grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:16px 12px}
 .pb-shelf .pb-covers[data-density=list]{grid-template-columns:1fr;gap:4px}
 .pb-shelf .pb-cell{min-width:0;position:relative;container-type:inline-size}

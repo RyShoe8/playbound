@@ -49,10 +49,7 @@ export function HomeFeature({ games, resume, children }: {
       </section> : <NewHomeFeature games={games} />}
       {children}
     </div>
-    <nav className="home-links" aria-label="Quick links">
-      <Link href="/library">Full library</Link>
-    </nav>
-    {recent.length > 1 && <div className="home-recent" role="group" aria-label="Recently played games">
+    {recent.length > 1 && <div className="home-recent phone-shelf" role="group" aria-label="Recently played games">
       {recent.map(game => <button key={game.slug} type="button" aria-pressed={game === current}
         onClick={()=>setSelected(game.slug)} title={game.editionName || game.title}>
         <span style={game.cover ? {backgroundImage:"url("+JSON.stringify(game.cover)+")"} : undefined}/>

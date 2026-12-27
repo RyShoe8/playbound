@@ -20,12 +20,12 @@ async function localHome(current, catalogReady){
   // Only a recent install needs its play actions on Home.
   const { libraryShortcuts, recentArt } = await import("./views/library.js");
   if (current !== generation || !rail.isConnected) return;
-  const [art,entries]=await Promise.all([recentArt(recent),catalogReady]);
+  const [art,entries]=await Promise.all([recentArt(recent, 640),catalogReady]);
   if(current!==generation || !rail.isConnected)return;
   featuredLocal=true;
   const catalog=new Map((entries.length ? entries : Array.isArray(state.catalogCache) ? state.catalogCache : []).map(g=>[g.slug,g]));
   const feature=document.getElementById("home-feature");
-  feature.setAttribute("aria-label","Jump back in");
+  feature.setAttribute("aria-label","Jump right in");
   let selected,delay;
   function show(game,b){
     if(selected===b)return;
@@ -34,7 +34,7 @@ async function localHome(current, catalogReady){
     feature.replaceChildren();
     art(feature,game,entry,true);
     const copy=document.createElement("div");copy.className="site-feature-copy";
-    copy.innerHTML='<p class="site-eyebrow">Jump back in</p><h2>'+escapeHtml(game.title||game.slug)+'</h2><p>Last played '+escapeHtml(new Date(game.lastPlayed).toLocaleDateString())+'</p>';
+    copy.innerHTML='<p class="site-eyebrow">Jump right in</p><h2>'+escapeHtml(game.title||game.slug)+'</h2><p>Last played '+escapeHtml(new Date(game.lastPlayed).toLocaleDateString())+'</p>';
     copy.querySelector("h2").title=game.title || game.slug;
     if(enabled("catalog") && entry?.blurb){
       const text=document.createElement("p");text.className="pb-last-blurb";text.textContent=entry.blurb;
@@ -87,7 +87,7 @@ function ensureHomeShell() {
     lead.append(find("#home-feature"),find("#home-availability"));
     const actions=document.createElement("div");
     actions.className="pb-home-links pb-browse-links";
-    actions.innerHTML='<button data-home-view="deals">'+navIconSvg("deals")+'Game deals</button><button data-week>'+navIconSvg("events")+'This week</button><button data-home-view="library">Full library →</button>';
+    actions.innerHTML='<button data-home-view="deals">'+navIconSvg("deals")+'Game deals</button><button data-week>'+navIconSvg("events")+'This week</button>';
     actions.querySelector("[data-week]").onclick=()=>find("#home-free-grid").closest("section").scrollIntoView({block:"start"});
     layout.before(lead,actions,find("#pb-recent"));
     find(".site-page-heading .site-eyebrow").remove();

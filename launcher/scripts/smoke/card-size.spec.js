@@ -4,8 +4,8 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-const CARDS = ".game-card, .mod-full-card, .edition-card, .pb-cell";
-const COVERS = ".card-art, .mod-card-banner, .edition-art, .pb-art, .library-thumb";
+const CARDS = ".game-card, .mod-full-card, .edition-card, .pb-cell, #pb-recent button";
+const COVERS = ".card-art, .mod-card-banner, .edition-art, .pb-art, .library-thumb, #pb-recent img:not([hidden])";
 
 test("game, edition and mod cards are one size on every screen", async ({}, testInfo) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-cards-"));
@@ -22,6 +22,8 @@ test("game, edition and mod cards are one size on every screen", async ({}, test
     app = await _electron.launch({ args, env });
     const page = await app.firstWindow();
     await expect(page.locator(".pb-home-lead")).toBeVisible();
+    await expect(page.locator("#view-home [data-home-view='library']")).toHaveCount(0);
+    await expect(page.locator("#pb-recent button").nth(5)).toBeVisible();
     const sizes = () => page.evaluate(([cards, covers]) => {
       const content = document.querySelector("#content");
       const shown = [...document.querySelectorAll(".view.active :is(" + cards + ")")]
@@ -41,6 +43,10 @@ test("game, edition and mod cards are one size on every screen", async ({}, test
         await page.locator('#sidebar [data-view="' + name + '"]').first().click();
         await expect.poll(async () => (await sizes()).count, { message: name }).toBeGreaterThan(0);
         const now = await sizes();
+        if (name === "home") {
+          await expect(page.locator("#pb-recent button").last()).toBeVisible();
+          expect(now.widths[0]).toBeCloseTo(({1024:361,1440:276.5,1920:314})[width], 0);
+        }
         await page.screenshot(picture(testInfo.outputPath(name + "-" + width + ".png")));
         size ??= now.widths[0];
         expect(now.widths, name + " at " + width).toEqual([size]);

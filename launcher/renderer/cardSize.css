@@ -3,22 +3,22 @@
  *
  * The same rules as the website's card-size.css: --pb-card is the width,
  * --pb-cols how many of them fill a full-width screen, stepped so the width
- * stays as near 276px as the window allows, and covers are 16:9. It comes from
+ * stays near 317.4px (276px × 1.15), and covers are 16:9. It comes from
  * the window rather than from each grid, so a narrow section shows fewer cards
  * instead of smaller ones. 286px is the menu, the page edges and a scrollbar.
  */
 :root { --pb-gap: 16px; --pb-cols: 1; }
-@media (min-width: 684px) { :root { --pb-cols: 2; } }
-@media (min-width: 986px) { :root { --pb-cols: 3; } }
-@media (min-width: 1282px) { :root { --pb-cols: 4; } }
-@media (min-width: 1576px) { :root { --pb-cols: 5; } }
-@media (min-width: 1870px) { :root { --pb-cols: 6; } }
-@media (min-width: 2163px) { :root { --pb-cols: 7; } }
-@media (min-width: 2455px) { :root { --pb-cols: 8; } }
-@media (min-width: 2748px) { :root { --pb-cols: 9; } }
-@media (min-width: 3040px) { :root { --pb-cols: 10; } }
-@media (min-width: 3333px) { :root { --pb-cols: 11; } }
-@media (min-width: 3625px) { :root { --pb-cols: 12; } }
+@media (min-width: 715px) { :root { --pb-cols: 2; } }
+@media (min-width: 1071px) { :root { --pb-cols: 3; } }
+@media (min-width: 1414px) { :root { --pb-cols: 4; } }
+@media (min-width: 1752px) { :root { --pb-cols: 5; } }
+@media (min-width: 2089px) { :root { --pb-cols: 6; } }
+@media (min-width: 2425px) { :root { --pb-cols: 7; } }
+@media (min-width: 2760px) { :root { --pb-cols: 8; } }
+@media (min-width: 3095px) { :root { --pb-cols: 9; } }
+@media (min-width: 3429px) { :root { --pb-cols: 10; } }
+@media (min-width: 3763px) { :root { --pb-cols: 11; } }
+@media (min-width: 4097px) { :root { --pb-cols: 12; } }
 :root { --pb-card: calc((100vw - 286px - (var(--pb-cols) - 1) * var(--pb-gap)) / var(--pb-cols)); }
 
 #content :is(.game-grid, .unlocks-game-grid, .dev-game-grid, .edition-list:not(.pb-slide)) {
@@ -36,3 +36,7 @@
 /* Home rows are one row high. Most Popular shows every ranked game, so it wraps. */
 #content #view-home .game-grid { row-gap: 0; }
 #content #view-home #home-popular-grid { grid-auto-rows: auto; row-gap: var(--pb-gap); }
+/* Distribute extra scrollbar space just as the full-width grids do. */
+#content #pb-recent:not([hidden]) {
+  column-gap: max(var(--pb-gap), (100% - var(--pb-cols) * var(--pb-card)) / max(1, var(--pb-cols) - 1));
+}
