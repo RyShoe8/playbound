@@ -10,6 +10,14 @@ test('weekly editions retain separate ranks and links for the same parent game',
   assert.ok(result.popularEditions.every(item=>item.game.slug==='a'));
 });
 
+test('most popular shows up to 24 games in rank order after unavailable ones drop out', () => {
+  const games = Array.from({length:40}, (_, i) => ({slug:'g'+i}));
+  const popularEditions = [{gameSlug:'missing',edition:null}, ...games.map(game => ({gameSlug:game.slug,edition:null}))];
+  const result = homepageSelections(games, {popularEditions});
+  assert.equal(result.popularEditions.length, 24);
+  assert.equal(result.popularEditions[0].game.slug, 'g0');
+});
+
 test('weekly ranking follows server selections while keeping native catalog entries', () => {
   const games = [{slug:'a', installType:'zip'}, {slug:'b', installType:'exe'}];
   const result = homepageSelections(games, {released:['b'],popular:['b','missing','a']});

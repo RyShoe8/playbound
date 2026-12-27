@@ -23,7 +23,7 @@ export function NewHomeEditions({ candidates, title }: { candidates: { game: Hom
   const accessible = new Set(useFilteredGames(candidates.map(c => c.game)).map(g => g.slug));
   const { mode, device } = useCompatibilityFilter();
   const visible = candidates.filter(({ game, edition }) => accessible.has(game.slug) &&
-    (mode === "all" || isEditionCompatible(edition, game, device.type))).slice(0, title ? 12 : 8);
+    (mode === "all" || isEditionCompatible(edition, game, device.type))).slice(0, title ? 24 : 8);
   if (!visible.length) return null;
   return <section><div className="new-section-heading"><h2>{title ?? "Newest Editions"}</h2><Link href={title ? "/discover" : "/editions"}>See all</Link></div>
     <div className="new-card-grid">{visible.map(({ game, edition }) => <Link key={edition.id} className="new-panel home-edition overflow-hidden" href={editionPagePath(game.slug, edition)}>
