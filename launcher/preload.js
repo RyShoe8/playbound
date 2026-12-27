@@ -26,7 +26,7 @@ contextBridge.exposeInMainWorld("playbound", {
     ipcRenderer.invoke("install", slug, targetDir, editionSlug || null, addons),
   onDaggerfallBaseChoice: (cb) => ipcRenderer.on("daggerfall-base-choice", (_event, data) => cb(data)),
   replyDaggerfallBaseChoice: (requestId, choice) => ipcRenderer.invoke("daggerfall-base-choice-reply", requestId, choice),
-  installMod: (slug, baseDir) => ipcRenderer.invoke("install-mod", slug, baseDir || null),
+  installMod: (slug, baseDir, edition) => ipcRenderer.invoke("install-mod", slug, baseDir || null, edition || null),
   locateExe: (slug, opts) => ipcRenderer.invoke("locate-exe", slug, opts || {}),
   getLibraryElevation: () => ipcRenderer.invoke("get-library-elevation"),
   localLibrary: () => ipcRenderer.invoke("local-library"),
@@ -68,6 +68,8 @@ contextBridge.exposeInMainWorld("playbound", {
     }
     return ipcRenderer.invoke("play", slug, join || null, editionSlug || null, opts || null);
   },
+  preferEdition: (slug, edition) => ipcRenderer.invoke("prefer-edition", slug, edition),
+  setOpenMwPack: (game, edition, mod, enabled) => ipcRenderer.invoke("set-openmw-pack", game, edition, mod, enabled),
   setPackEnabled: (slug, enabled) => ipcRenderer.invoke("set-pack-enabled", slug, enabled),
   playMod: (slug, opts) => ipcRenderer.invoke("play-mod", slug, opts || null),
   /**

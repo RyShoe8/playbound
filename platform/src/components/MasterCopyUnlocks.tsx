@@ -26,6 +26,7 @@ export function MasterCopyUnlocks({
   baseBySlug.set(game.slug, game);
 
   const titleCount = unlocks.games.length;
+  const unlockCount = titleCount + unlocks.editions.length + unlocks.mods.length;
   const hasUnlocks =
     unlocks.games.length > 0 || unlocks.editions.length > 0 || unlocks.mods.length > 0;
   const standaloneGames = unlocks.standaloneGames ?? [];
@@ -38,18 +39,12 @@ export function MasterCopyUnlocks({
   if (empty) return null;
 
   return (
-    <div className="space-y-12">
+    <details className="game-panel game-unlocks">
+      <summary>{hasUnlocks ? "What this copy unlocks" : "Standalone games from this series"} ({hasUnlocks ? unlockCount : standaloneCount})</summary>
       {/* ── Genuine unlocks (requires base game) ── */}
       {hasUnlocks ? (
         <section className="space-y-6">
-          <div>
-            <h2 className="text-lg font-bold">
-              What this copy unlocks{titleCount > 0 ? ` (${titleCount})` : ""}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Owning {game.title} unlocks the games, editions, and mods below.
-            </p>
-          </div>
+          <p className="text-sm text-muted-foreground">These games, editions and mods use your copy of {game.title}.</p>
 
           <div className="space-y-10">
             {titleCount > 0 ? (
@@ -130,13 +125,13 @@ export function MasterCopyUnlocks({
       {hasStandalones ? (
         <section className="space-y-6">
           <div>
-            <div className="flex items-center gap-2">
+            {hasUnlocks && <div className="flex items-center gap-2">
               <Compass className="size-5 text-primary" />
               <h2 className="text-lg font-bold">
                 Standalone games from this series
                 {standaloneCount > 0 ? ` (${standaloneCount})` : ""}
               </h2>
-            </div>
+            </div>}
             <p className="mt-1 text-sm text-muted-foreground">
               These standalone releases are set in the same universe but run independently — no purchase or base game required.
             </p>
@@ -173,6 +168,6 @@ export function MasterCopyUnlocks({
           </div>
         </section>
       ) : null}
-    </div>
+    </details>
   );
 }

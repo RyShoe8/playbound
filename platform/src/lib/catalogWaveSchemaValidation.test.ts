@@ -43,6 +43,15 @@ describe("catalog wave offline schema validation", () => {
   it("validates dotted edition fields without replacing the parent document", async () => {
     await expect(validateWaveValues(wave({ "branding.heroImage": "https://example.com/hero.png" }, "edition", "example/community"))).resolves.toBeUndefined();
   });
+  it("checks edition choices on narrow updates without changing sibling fixes", async () => {
+    const field = "installConfig.playbound_installer.fixes.editionChoice";
+    const spec = { base: "official", platforms: ["windows"], label: "Modern", detail: "Larger menus" };
+    const validate = (value: unknown) => validateWaveValues(wave({ [field]: value }, "edition", "example/modern"));
+    await expect(validate(spec)).resolves.toBeUndefined();
+    await expect(validate({ ...spec, platforms: ["unknown"] })).rejects.toThrow();
+    await expect(validate({ ...spec, command: "run" })).rejects.toThrow();
+    await expect(validate(null)).resolves.toBeUndefined();
+  });
   it("reports every invalid target in a wave", async () => {
     const value = wave({ license: null });
     value.operations.push(...wave({ sizeMB: "not a number" }, "mod", "another").operations);

@@ -62,3 +62,19 @@
   .pb-manage .gm-title .gm-play {width:100%}
   .pb-manage .gm-actions>* {flex:1 1 auto}
 }
+
+/* Same layout on the website and the device that owns the installation. */
+.pb-setup[hidden] {display:none!important}
+.pb-setup .setup-note {color:#adc1d4;font-size:14px;margin:5px 0 0}
+.pb-setup .setup-row {display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;padding-top:14px;margin-top:14px;border-top:1px solid #2b4054}
+.pb-setup .setup-row>div {flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.pb-setup .setup-row strong {display:block;color:#edf6ff;font-size:15px;font-weight:680}
+.pb-setup .setup-row p {margin:4px 0 0;color:#adc1d4;font-size:14px;line-height:1.5}
+.pb-setup .setup-row .gm-btn {cursor:pointer;min-height:42px;padding:8px 14px;border-radius:10px;font-size:14px;font-weight:650;border:1px solid #446078;background:#172d40;color:#c7e8ff}
+.pb-setup .setup-row [role=switch] {display:flex;gap:9px;align-items:center;justify-content:center;min-width:90px}
+.pb-setup .setup-row [role=switch]::before {content:"";width:10px;height:10px;border:2px solid currentColor;border-radius:50%}
+.pb-setup .setup-row [aria-checked=true] {background:#113a36;color:#8df5d3;border-color:#2a836d}
+.pb-setup .setup-row [aria-checked=true]::before {background:currentColor}
+.pb-setup .setup-row button:hover {border-color:#78daff}
+.pb-setup .setup-row button:focus-visible {outline:3px solid #78daff;outline-offset:3px}
+.pb-setup .setup-row button:disabled {opacity:.65;cursor:wait}

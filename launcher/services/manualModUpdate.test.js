@@ -28,6 +28,7 @@ for (const variant of ["zip", "7z", "source"]) test(`manual ${variant} update ke
   fs.writeFileSync(path.join(target, relative, "settings.ini"), "player custom settings");
   let state = { __mods__: { mod: { dir: target, version: "1", fileStamps } } };
   const context = {
+    registerOpenMwMod: (base,slug,dir) => require("./openMwPacks").register(state[base],slug,dir),
     fs, fsp: fs.promises, path, crypto, console, Date,
     require: name => require(name.replace("./services/", "./")),
     app: { getPath: () => root }, backgroundInstallActive: false,

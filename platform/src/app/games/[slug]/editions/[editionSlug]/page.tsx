@@ -627,14 +627,6 @@ function OverviewTab({
       <div className="game-main">
         {media}
         <div className="game-story min-w-0">
-          <GameEnhancementsSection game={game} edition={edition} />
-          <GameEditorial game={game} edition={edition} />
-          <OverviewDescription
-            title={edition.name}
-            text={edition.longDescription || edition.description}
-            summaries={[edition.shortDescription, edition.whyWePickedIt]}
-          />
-
           {edition.features.length > 0 && (
             <section className="game-panel">
               <h2>What makes it different</h2>
@@ -646,6 +638,7 @@ function OverviewTab({
             </section>
           )}
 
+          {panels && <EditionDecision game={game} edition={edition} siblings={siblings} />}
           {((edition.bestFor?.length ?? 0) > 0 || (edition.notFor?.length ?? 0) > 0) && (
             <section className="game-panel game-fit">
               <h2>Who it&apos;s for</h2>
@@ -664,65 +657,15 @@ function OverviewTab({
             </section>
           )}
 
-          {panels && <EditionDecision game={game} edition={edition} siblings={siblings} />}
-          <SystemRequirements game={game} edition={edition} showDetails={panels} />
-        <GameSaves game={game} edition={edition} />
-          {!panels && edition.languages.length > 0 && (
-            <section>
-              <SectionHeader title="Supported Languages" />
-              <p className="mt-2 flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground">
-                <Languages className="size-4 text-primary" />
-                {edition.languages.join(", ")}
-              </p>
-            </section>
-          )}
+          <GameEditorial game={game} edition={edition} />
+          <OverviewDescription
+            title={edition.name}
+            text={edition.longDescription || edition.description}
+            summaries={[edition.shortDescription, edition.whyWePickedIt]}
+          />
 
           {factsEnabled(game.slug) && <EditionControls game={game} edition={edition} />}
           <ReviewedAnswers game={game} edition={edition} />
-          <GameSoundtrack title={edition.name} soundtrack={edition.soundtrack} />
-
-          {communityLinks.length > 0 && (
-            <section>
-              <SectionHeader title="Project links" />
-              <div className="mt-3 flex flex-wrap gap-2.5">
-                {communityLinks.map(({ href, label, icon: Icon }) => (
-                  <Link
-                    key={`${label}-${href}`}
-                    href={withOutboundUtm(href, {
-                      campaign: "edition_page",
-                      content: edition.slug,
-                    })}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-secondary px-4 text-sm font-bold transition-colors hover:border-primary/50 hover:bg-secondary/80"
-                  >
-                    <Icon className="size-4 text-primary" />
-                    {label}
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
-
-          <section>
-            <SectionHeader title="PlayBound Certification" />
-            <div className="mt-3 rounded-xl border border-border bg-card p-5">
-              <div className="flex flex-wrap items-center gap-3">
-                {edition.verifiedAt && (
-                  <span className="text-xs text-muted-foreground">
-                    Last checked {edition.verifiedAt.slice(0, 10)}
-                  </span>
-                )}
-              </div>
-              <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-                {VERIFICATION_DESCRIPTIONS[edition.verificationLevel]}
-              </p>
-              {edition.verificationNote && (
-                <p className="mt-2 rounded-lg bg-secondary/50 p-3 text-sm leading-relaxed font-medium">{edition.verificationNote}</p>
-              )}
-            </div>
-          </section>
-
           {edition.faq.length > 0 && (
             <section>
               <SectionHeader title="Frequently Asked Questions" />
@@ -754,7 +697,7 @@ function OverviewTab({
               </ul>
             </section>
           )}
-
+          <ModsTab game={game} userId={userId} edition={edition} includeTesting={includeTesting} compact />
         </div>
       </div>
       <div className="game-side">
@@ -763,18 +706,10 @@ function OverviewTab({
         <CompletionTimes gameSlug={game.slug} editionSlug={edition.slug} />
 
         <aside className="game-aside min-w-0">
-          {liveStats && <ActivityStatsCard
-            playingNow={liveStats.playingNow || undefined}
-            rows={[
-              { label: "Players this month", value: liveStats.playersThisMonth },
-              { label: "Live servers", value: liveStats.serverCount },
-            ]}
-          />}
-          <GameActivity slug={game.slug} />
-
+          <SystemRequirements game={game} edition={edition} showDetails={panels} />
           <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
             <h2 className="text-sm font-extrabold tracking-wider text-muted-foreground uppercase">
-              Edition Facts
+              Edition details
             </h2>
             <dl className="mt-3.5 space-y-3 text-sm [&>div:last-child]:border-b-0 [&>div:last-child]:pb-0">
               <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
@@ -833,6 +768,69 @@ function OverviewTab({
               )}
             </dl>
           </div>
+          <GameEnhancementsSection game={game} edition={edition} editions={[edition,...siblings]} />
+        <GameSaves game={game} edition={edition} />
+          <GameSoundtrack title={edition.name} soundtrack={edition.soundtrack} />
+          {!panels && edition.languages.length > 0 && (
+            <section>
+              <SectionHeader title="Supported Languages" />
+              <p className="mt-2 flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground">
+                <Languages className="size-4 text-primary" />
+                {edition.languages.join(", ")}
+              </p>
+            </section>
+          )}
+
+          {communityLinks.length > 0 && (
+            <section>
+              <SectionHeader title="Project links" />
+              <div className="mt-3 flex flex-wrap gap-2.5">
+                {communityLinks.map(({ href, label, icon: Icon }) => (
+                  <Link
+                    key={`${label}-${href}`}
+                    href={withOutboundUtm(href, {
+                      campaign: "edition_page",
+                      content: edition.slug,
+                    })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-secondary px-4 text-sm font-bold transition-colors hover:border-primary/50 hover:bg-secondary/80"
+                  >
+                    <Icon className="size-4 text-primary" />
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section>
+            <SectionHeader title="PlayBound Certification" />
+            <div className="mt-3 rounded-xl border border-border bg-card p-5">
+              <div className="flex flex-wrap items-center gap-3">
+                {edition.verifiedAt && (
+                  <span className="text-xs text-muted-foreground">
+                    Last checked {edition.verifiedAt.slice(0, 10)}
+                  </span>
+                )}
+              </div>
+              <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                {VERIFICATION_DESCRIPTIONS[edition.verificationLevel]}
+              </p>
+              {edition.verificationNote && (
+                <p className="mt-2 rounded-lg bg-secondary/50 p-3 text-sm leading-relaxed font-medium">{edition.verificationNote}</p>
+              )}
+            </div>
+          </section>
+
+          {liveStats && <ActivityStatsCard
+            playingNow={liveStats.playingNow || undefined}
+            rows={[
+              { label: "Players this month", value: liveStats.playersThisMonth },
+              { label: "Live servers", value: liveStats.serverCount },
+            ]}
+          />}
+          <GameActivity slug={game.slug} />
 
           {(edition.credits?.length ?? 0) > 0 && (
             <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
@@ -868,7 +866,7 @@ function OverviewTab({
 
         </aside>
       </div>
-      <div className="game-depth min-w-0"><ModsTab game={game} userId={userId} edition={edition} includeTesting={includeTesting} compact /><div id="game-picks" /></div>
+      <div className="game-depth min-w-0"><div id="game-picks" /></div>
     </div>
   );
 }

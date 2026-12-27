@@ -91,6 +91,7 @@
   .game-completion .detail-sidebar-val { flex: none; white-space: nowrap; color: #82d8ff; font-size: 18px; font-variant-numeric: tabular-nums; }
   .detail-overview-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }
   .detail-overview-main > * { margin-block: 0; }
+  [data-game-shelves] { display: contents; }
   .detail-tab-panel :is(.detail-section, .detail-sidebar-card) { padding: clamp(16px, 1.7cqi, 22px); border: 1px solid #2a3b4e; border-radius: 15px; background: var(--panel); }
   .detail-tab-panel :is(.detail-section, .detail-sidebar-card) .detail-sidebar-card { background: #101b27; border-color: #2b3948; }
   .detail-tab-panel .detail-section:has(> .detail-one-thing-card) { padding: 0 !important; border: 0; background: none; }
@@ -143,9 +144,13 @@
   /* Keep the actions beside the media, so Install stays in view in a small window. */
   #app #content .game-studio .detail-hero { grid-template-columns: minmax(0, 1.3fr) minmax(270px, 1fr); gap: 14px; }
   #app #content .game-studio .detail-overview-grid { grid-template-columns: minmax(0, 1fr); }
-  /* Keep the time estimate above the long read when the sidebar stacks. */
-  #app #content .game-studio .detail-overview-sidebar:has(> .game-completion) { display: contents; }
-  #app #content .game-studio .game-completion { order: -1; }
+  /* Preserve the desktop reading order when the two columns stack. */
+  #app #content .game-studio .detail-overview-grid {
+    > :is(.detail-overview-main, .detail-overview-sidebar) { display: contents; }
+    .detail-overview-main > :not(.inline-media), [data-game-shelves] > * { order: 2; }
+    .detail-overview-sidebar > * { order: 3; }
+    .detail-overview-sidebar > :is(.detail-hero-inner, .pb-social, .game-completion) { order: 1; }
+  }
 }
 @container launcher-content (max-width: 680px) {
   #app #content .game-studio .detail-hero { grid-template-columns: minmax(0, 1fr); }
@@ -157,6 +162,9 @@
   .detail-overview-main,.detail-overview-sidebar,.detail-overview-grid,.detail-tab-panel{min-width:0}
   .detail-overview-sidebar{align-self:start;display:flex;flex-direction:column;gap:16px}
   .detail-overview-sidebar>.detail-hero-inner{width:100%;box-sizing:border-box}
+  .detail-overview-sidebar > * { min-width: 0; overflow-wrap: anywhere; }
+  .detail-overview-sidebar .req-grid { grid-template-columns: minmax(0, 1fr); }
+  .detail-overview-sidebar > :is([data-play-stats], #detail-activity-slot, #edition-activity-slot):empty { display: none; }
   :is(#act-play,#edition-play,.edition-actions>.btn-primary){
     background:linear-gradient(165deg,#8ce6ff,#39b7f6);border:1px solid #86ddff;
     color:#051d2b;box-shadow:0 5px 24px #1b9dda26;font-weight:750
@@ -322,3 +330,30 @@
 #app #content .play-desk .desk-host[open] summary::after {content:"−"}
 #app #content .play-desk .desk-host select {width:100%;margin:12px 0}
 #app #content .play-desk .desk-host .pb-hosting {grid-template-columns:minmax(0,1fr)}
+
+/* Match the website’s overview disclosures, leaving the lobby controls alone. */
+#app #content .game-studio .detail-overview-grid :is(
+  .game-specs, .catalog-story > details, .game-unlocks, .detail-about-card > details,
+  .desk-specs, .desk-benefit-card > details
+) {
+  & > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    list-style: none;
+  }
+  & > summary::-webkit-details-marker { display: none; }
+  & > summary::after {
+    content: "";
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: none;
+    border-radius: 50%;
+    color: var(--desk-blue);
+    background: linear-gradient(currentColor 0 0) center / 10px 2px no-repeat,
+      linear-gradient(currentColor 0 0) center / 2px 10px no-repeat,
+      color-mix(in srgb, currentColor 10%, transparent);
+  }
+  &[open] > summary::after { background-size: 10px 2px, 0 0, auto; }
+}

@@ -9,6 +9,7 @@ import "../../public/library-owned/profile.css";
 import "./achievements.css";
 import "./game-media.css";
 import "./game-page.css";
+import "../../public/library-owned/catalogStory.css";
 import "./soundtrack.css";
 import "./card-size.css";
 import "./mobile-cards.css";

@@ -39,6 +39,23 @@ describe("the hero is the only gallery (Ryan, Dec 23 2026)", () => {
     "utf8"
   );
 
+  it.each([["game", PAGE], ["edition", EDITION_PAGE]])("keeps the %s story and tools in independent columns", (_, page) => {
+    const main = page.indexOf('className="game-main"');
+    const side = page.indexOf('className="game-side"', main);
+    const related = page.indexOf('className="game-depth ', side);
+    expect(main).toBeGreaterThan(-1);
+    expect(side).toBeGreaterThan(main);
+    expect(related).toBeGreaterThan(side);
+    const story = page.slice(main, side);
+    const tools = page.slice(side, related);
+    for (const name of ["OverviewDescription", "ModsTab", "ReviewedAnswers"]) expect(story).toContain("<" + name);
+    for (const name of ["GameCircle", "CompletionTimes", "SystemRequirements", "GameSaves", "GameSoundtrack"]) {
+      expect(tools).toContain("<" + name);
+      expect(story).not.toContain("<" + name);
+    }
+    expect(page === PAGE ? story : tools).toContain("<GameEnhancementsSection");
+  });
+
   it("game and edition pages have no Media tab, and the overview shows the reel", () => {
     for (const page of [PAGE, EDITION_PAGE]) {
       expect(page).not.toMatch(/"media"/);

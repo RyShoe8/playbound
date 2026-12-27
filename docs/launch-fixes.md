@@ -508,3 +508,7 @@ Native acceptance is in launcher/scripts/check-mac-unreal-install.js and the
 Check native Mac game installation workflow. Local mocked tests do not prove
 native engine compatibility. Do not activate a catalog recipe before native
 acceptance succeeds.
+
+## Paired editions
+
+Set `installConfig.playbound_installer.fixes.editionChoice` on the alternate edition through the reviewed catalog wave. Use a same-game edition slug or `official` for `base`, an explicit list of supported `platforms`, a short `label` and a player-facing `detail`. Verify both builds can coexist. Describe save or multiplayer requirements. This metadata only offers a choice. It never installs files or changes the default automatically. Removing the field removes the offer on refresh and leaves the player's installed builds and preference intact. See [the catalog review](edition-enhancements.md).

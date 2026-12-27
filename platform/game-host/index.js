@@ -25,7 +25,7 @@ import crypto from "node:crypto";
 import {managedTestOptions, spacemenTestToken} from "./managedRooms.js";
 import path from "node:path";
 import {verifiedRoutes,observeRoute} from "./campaignRouteRooms.js";
-import {duelControl,observeDuel,openDuels} from "./campaignDuels.js";
+import {duelControl,duelLaunch,observeDuel,openDuels} from "./campaignDuels.js";
 import {mindustryInput} from "./campaignCoop.js";
 import {campaignEndpoint,prepareMission} from "./campaignRooms.js";
 import { worldRooms, worldMemoryError } from "./worldRooms.js";
@@ -1239,6 +1239,7 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
         HOME: hostHome,
         ...(typeof recipe.spawnEnv === "function" ? recipe.spawnEnv(port, ctx) : {}),
       });
+      if (mission) ({ binary, env: spawnEnv } = duelLaunch(mission, { binary, env: spawnEnv }, GAMES_ROOT));
       cwd = ["mindustry-unix-v1","hurry-curry-unix-v1","assaultcube-unix-v1","xonotic-unix-v1","wolfenstein-enemy-territory-unix-v1","medal-of-honor-allied-assault-unix-v1","freedoom-unix-v1","freeciv-unix-v1","warzone-2100-unix-v1","hypersomnia-unix-v1","terraria-unix-v1","factorio-unix-v1","unvanquished-unix-v1","openra-unix-v1","openhv-unix-v1","earth-2140-trilogy-unix-v1","rimworld-together-unix-v1","space-station-14-unix-v1","triplea-unix-v1","necesse-unix-v1","veloren-unix-v1","barotrauma-unix-v1","dont-starve-together-unix-v1","morrowind-unix-v1","team-fortress-2-unix-v1","counter-strike-2-unix-v1","trackmania-unix-v1","unturned-unix-v1","bombsquad-unix-v1","counter-strike-source-unix-v1","open-fortress-unix-v1","goldeneye-source-unix-v1","deus-ex-goty-edition-unix-v1","battlefield-1942-anthology-unix-v1","core-keeper-unix-v1","re-volt-rvgl-unix-v1","arma-cold-war-assault-remastered-unix-v1"].includes(identityProfile) ? "/" :
         typeof recipe.cwd === "function"
           ? recipe.cwd(port, ctx)

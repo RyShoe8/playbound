@@ -148,12 +148,15 @@ const handlers = {
     return {released:['smoke-fixture'],popular:['smoke-fixture'],editions:[{gameSlug:'smoke-fixture',edition:{slug:'fixture-edition',name:'Fixture Edition'}}],mods:[{slug:'fixture-mod',title:'Fixture Mod',baseGameSlug:'smoke-fixture'}]};
   },
   'get-game-detail': () => process.env.PLAYBOUND_SMOKE_EDITIONS
-    ? { ...detail(), completionTimes: { rows: [{label:'Main story', duration:'23 h', reports:333}] } }
+    ? { ...detail(), bestFor:['Playing with friends'], systemRequirements:{min:'Windows, 4 GB RAM, 250 MB storage'},
+        longDescription:'First paragraph.\n\nSecond paragraph.\n\n## Teams\n- Allies — Decoys\n- GDI — Walkers <sample>',
+        completionTimes: { rows: [{label:'Main story', duration:'23 h', reports:333}] } }
     : detail(),
   'get-game-guides': () => ({ guides: [{title:'Guide fixture', excerpt:'Excerpt', body:'Full guide <text>'}] }),
   'get-game-discussions': () => ({ topics: [{title:'Discussion fixture', body:'Full topic text'}] }),
   'get-editions': () => ({ editions: process.env.PLAYBOUND_SMOKE_EDITIONS ? [
     {gameSlug:fixture.slug,editionSlug:'community',editionName:'Community Fixture',requiresBaseGame:true,baseInstalled:installed(),editionId:'fixture-edition',platforms:['Windows','macOS','Linux'],genres:['Action'],features:[],tags:[],installMethod:'official_download',
+      requirements:{min:'Windows, 8 GB RAM, 512 MB storage'},longDescription:'An alternative campaign.',
       completionTimes:{rows:[{label:'Main story',duration:'45 min',reports:2,sample:'2 reports'}]}},
     {gameSlug:fixture.slug,editionSlug:'official',editionName:'Virtual Official',virtual:true,editionId:'virtual:fixture'}
   ] : [] }),
@@ -398,6 +401,23 @@ if(process.env.PLAYBOUND_SMOKE_SHELF==="1"){
  }
  handlers["get-installed"]=()=>games.slice(0,100);
  handlers["get-game-detail"]=(_event,slug)=>games.find(game=>game.slug===slug) || detail();
+ handlers["set-openmw-pack"]=(_event,game,ed,slug,enabled)=>{
+   if(game!=="sample" || ed!=="custom" || slug!=="sample-content")throw Error("Wrong mod target");
+   return {packEnabled:enabled};
+ };
+ multi.installedEditionSlug = "combined-arms";
+ const listEditions=handlers["get-editions"];
+ handlers["get-editions"]=(event,slug)=>slug!=="openra"?listEditions(event,slug):({editions:[{
+   gameSlug:slug,editionSlug:"combined-arms",editionName:"Combined Arms",
+   installConfig:{playbound_installer:{fixes:{editionChoice:{
+     base:"official",platforms:["windows","linux","macos"],label:"Test alternate",detail:"Separate build."
+   }}}}
+ }]});
+ handlers["prefer-edition"]=(_event,slug,id)=>{
+   if(slug!==multi.slug||!multi.installedEditions.some(ed=>ed.editionSlug===id))throw Error("Invalid preference");
+   multi.installedEditionSlug=id;
+   return id;
+ };
  handlers["get-catalog"]=()=>games;
  const availability=handlers["get-play-availability"];
  handlers["get-play-availability"]=()=>{

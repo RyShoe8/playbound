@@ -22,6 +22,8 @@ const definitions = {
   mindustry: ["cooperative","Mindustry","Keep the core alive"],
   minecraft: ["world","Paper","Shared frontier"],
   luanti: ["teams","Luanti","Three deliveries"],
+  supertuxkart: ["racing","SuperTuxKart","Double Booked"],
+  "0ad": ["strategy","0 A.D.","Divided Estate"],
   "battle-for-wesnoth": ["strategy","Wesnoth","Across the border"],
 } as const;
 

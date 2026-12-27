@@ -1601,7 +1601,7 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       ],
     },
     client: {
-      launchArguments: ["-autostart={host}:{port}"],
+      launchArguments: ["-autostart-client={host}", "-autostart-port={port}"],
     },
     notes: "Pyrogenesis headless host with -autostart CLI connection.",
   },

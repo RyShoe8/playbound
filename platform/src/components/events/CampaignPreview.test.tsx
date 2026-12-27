@@ -56,7 +56,7 @@ it.each(previewCards)("embeds the public recap and each $title mission in order"
 it("names the parts of a campaign by how the game is played",()=>{
   for(const slug of seriesGames){
     const [format]=seriesDefinition(slug)!;
-    expect(campaignPart(slug).one).toBe(format==="racing"?"race":format==="teams"?"match":"mission");
+    expect(campaignPart(slug).one).toBe(format==="racing"?"race":format==="teams"||slug==="0ad"?"match":"mission");
   }
   expect(countParts("librecorsa",1)).toBe("1 race");
   expect(countParts("valorant",3)).toBe("3 matches");

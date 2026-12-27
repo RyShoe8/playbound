@@ -1,8 +1,10 @@
+import { catalogStoryHtml } from "../catalogStory.js";
 import { runRatingHtml } from "../runRating.js";
 import { uiIcon } from "../uiIcons.js";
 import { enabled } from "../preview.js";
 import {partyAllowed,watchPartyAccess,bindExclusiveAccess} from "../passAccess.mjs";
 import { downloadSize } from "../downloadSize.mjs";
+import { mountEditionSetup } from "../editionSetup.js";
 import { bindPackSwitch } from "../packSwitch.js";
 import {uniqueServers,serverInfo} from "./serverTools.js";
 import { mountGameActivity } from "../gameActivity.js";
@@ -353,7 +355,9 @@ function mountDetailSaves(id, game, edition) {
     catch(err){setStatus(err.message,true)}
     finally{button.disabled=false}
   };
-  block.appendChild(button); parent.after(block);
+  block.appendChild(button);
+  const facts = parent.parentElement.querySelector(":scope > .detail-sidebar-card:not(.game-completion)");
+  (facts || parent).after(block);
 }
 async function fillGameHardwareCompat(slug, targetId = "detail-hw-compat-body", editionSlug) {
   const body = document.getElementById(targetId);
@@ -501,7 +505,44 @@ function multiplayerActivityHtml(activity, slug) {
   </section>`;
 }
 
-function buildOverviewSidebarHtml(detail, slug, activity, fitHtml, commerceHtml = "") {
+function audienceHtml(detail) {
+  const bestForItems = (detail.bestFor || [])
+    .map((item) => `<li>${escapeHtml(item)}</li>`)
+    .join("");
+  const notForItems = (detail.notFor || [])
+    .map((item) => `<li>${escapeHtml(item)}</li>`)
+    .join("");
+  return (
+    bestForItems || notForItems
+      ? `<section class="detail-section detail-about-card">
+          <h2 class="detail-section-title">Who it's for</h2>
+          <div class="fit-grid">
+            ${
+              bestForItems
+                ? `<div class="fit-card great"><div class="fit-card-label">${uiIcon("check")} Great when…</div><ul>${bestForItems}</ul></div>`
+                : ""
+            }
+            ${
+              notForItems
+                ? `<div class="fit-card skip"><div class="fit-card-label">${uiIcon("x")} Skip if…</div><ul>${notForItems}</ul></div>`
+                : ""
+            }
+          </div>
+        </section>`
+      : "");
+}
+
+function hardwareHtml(prefix, requirements) {
+  return `<section class="detail-section detail-about-card" id="${prefix}-hw-compat">
+    <div class="detail-section-heading"><h2 class="detail-section-title">Will This Game Run</h2></div>
+    <div class="hardware-compat-panel" id="${prefix}-hw-compat-body">
+      <span class="hardware-compat-loading" aria-hidden="true"></span>Checking compatibility with your hardware…
+    </div>
+  </section>
+  ${requirements ? `<details class="detail-section game-specs"><summary>System requirements</summary>${requirements}</details>` : ""}`;
+}
+
+function buildOverviewSidebarHtml(detail, slug, activity, reqGridHtml, commerceHtml = "") {
   const dev = detail.developer || detail.developerName || "Independent";
   const pub = detail.publisher || "—";
   const release = detail.releaseYear || detail.releaseDate || "—";
@@ -523,8 +564,8 @@ function buildOverviewSidebarHtml(detail, slug, activity, fitHtml, commerceHtml 
     <aside class="detail-overview-sidebar">
       ${buildCompletionTimesHtml(detail.completionTimes)}
       <div id="detail-activity-slot">${multiplayerActivityHtml(activity, slug)}</div>
-      ${fitHtml}
       <div data-play-stats></div>
+      ${hardwareHtml("detail", reqGridHtml)}
       <div class="detail-sidebar-card">
         <div class="detail-sidebar-title">
           ${uiIcon("info", "", 18)}
@@ -571,6 +612,7 @@ function buildOverviewSidebarHtml(detail, slug, activity, fitHtml, commerceHtml 
         </div>
       </div>
 
+      ${soundtrackHtml(detail.title, detail.soundtrack)}
       ${commerceHtml}
       ${detail.website || detail.discord || detail.discordInvite || detail.githubRepo ? `
       <div class="detail-sidebar-card">
@@ -655,7 +697,7 @@ function paintMasterCopyUnlocks(detail) {
   const sectionTitle = document.querySelector("#detail-unlocks-sec .detail-section-title");
   if (sectionTitle) {
     if (hasUnlocks) {
-      const unlockCount = games.length + editions.length;
+      const unlockCount = games.length + editions.length + mods.length;
       sectionTitle.textContent = `What this copy unlocks${unlockCount > 0 ? ` (${unlockCount})` : ""}`;
     } else if (hasStandalones) {
       const standaloneCount = standaloneGames.length + standaloneEditions.length;
@@ -897,8 +939,9 @@ let detailRenderToken = 0;
 function moveShelf(container,tab,node,title) {
   if(!node || !node.children.length)return;
   const original=node.parentElement;
-  const overview=container.querySelector('[data-panel="overview"]');
-  const wrapper=shelf(overview,title,node);
+  const overview=container.querySelector('[data-panel="overview"] .detail-overview-main');
+  if (!overview) return;
+  const wrapper=shelf(overview.querySelector("[data-game-shelves]") || overview,title,node);
   const heading=wrapper.querySelector("h2");
   const controls=heading.querySelector(".pb-row-nav");
   const tabHeading=original.querySelector(".tab-panel-header");
@@ -914,7 +957,7 @@ function moveShelf(container,tab,node,title) {
   swap();
   container.querySelector(".detail-tabs")?.addEventListener("click",()=>queueMicrotask(swap));
 }
-function populateMods(modsSec,detail,slug,refresh){
+function populateMods(modsSec,detail,slug,refresh,editionId=null){
 
   const mods = (Array.isArray(detail.mods) ? detail.mods : []).filter((m) =>
     state.compatibilityFilter === "compatible" ? isModDesktopCompatible(m) : true
@@ -992,7 +1035,7 @@ function populateMods(modsSec,detail,slug,refresh){
 
       card.querySelector(".mod-card-title")?.addEventListener("click", () => api.openModDetail(mod.slug, "gameDetail"));
       card.querySelector(".btn-mod-details")?.addEventListener("click", () => api.openModDetail(mod.slug, "gameDetail"));
-      bindPackSwitch(card.querySelector(".pack-toggle"), mod);
+      bindPackSwitch(card.querySelector(".pack-toggle"), {...mod,baseGameSlug:slug});
       card.querySelector(".btn-mod-play")?.addEventListener("click", async () => {
         try {
           setStatus(`Launching ${mod.title}…`);
@@ -1024,7 +1067,7 @@ function populateMods(modsSec,detail,slug,refresh){
       card.querySelector(".btn-mod-install")?.addEventListener("click", async () => {
         setStatus(external ? `Opening download page for ${mod.title}…` : `Installing ${mod.title}…`);
         try {
-          const res = await window.playbound.installMod(mod.slug);
+          const res = await window.playbound.installMod(mod.slug,null,editionId);
           if (res?.status === "external") {
             setStatus("Opened download page in browser.");
             setProgress(null);
@@ -1266,31 +1309,6 @@ async function renderGameDetailView(slug, opts = {}) {
       </section>`
     : "";
 
-  const bestForItems = (detail.bestFor || [])
-    .map((item) => `<li>${escapeHtml(item)}</li>`)
-    .join("");
-  const notForItems = (detail.notFor || [])
-    .map((item) => `<li>${escapeHtml(item)}</li>`)
-    .join("");
-  const fitHtml =
-    bestForItems || notForItems
-      ? `<section class="detail-section detail-about-card">
-          <h2 class="detail-section-title">Who it's for</h2>
-          <div class="fit-grid">
-            ${
-              bestForItems
-                ? `<div class="fit-card great"><div class="fit-card-label">${uiIcon("check")} Great when…</div><ul>${bestForItems}</ul></div>`
-                : ""
-            }
-            ${
-              notForItems
-                ? `<div class="fit-card skip"><div class="fit-card-label">${uiIcon("x")} Skip if…</div><ul>${notForItems}</ul></div>`
-                : ""
-            }
-          </div>
-        </section>`
-      : "";
-
   const editionPickerOptions = [
     `<option value="" selected>Choose an edition…</option>`,
     ...installChoices.map(
@@ -1366,44 +1384,30 @@ async function renderGameDetailView(slug, opts = {}) {
         <div class="detail-overview-grid">
           <div class="detail-overview-main">
             ${thatOneThingHtml}
+            ${audienceHtml(detail)}
+            <div data-game-shelves></div>
             ${
               detail.masterCopy
-                ? `<section class="detail-section" id="detail-unlocks-sec">
-                     <h2 class="detail-section-title">What this copy unlocks</h2>
-                     <p class="view-sub" style="margin-top:-6px;margin-bottom:12px">Owning ${escapeHtml(detail.title)} unlocks the games, editions, and mods below.</p>
+                ? `<details class="detail-section game-unlocks" id="detail-unlocks-sec">
+                     <summary class="detail-section-title">What this copy unlocks</summary>
                      <div id="detail-unlocks-body"></div>
-                   </section>`
+                   </details>`
                 : ""
             }
 
             ${whyHtml}
 
-            ${longRead ? `<section class="detail-section detail-about-card">
-              <h2 class="detail-section-title">The long read</h2>
-              ${longRead.split(/\r?\n\s*\r?\n/).map(p => `<p class="detail-prose">${escapeHtml(p.trim())}</p>`).join("")}
-            </section>` : ""}
+            ${catalogStoryHtml(detail.title, longRead, [detail.description, detail.tagline, detail.whyWePickedIt, detail.thatOneThing, ...verdict])}
 
             ${verdictHtml}
 
-            ${soundtrackHtml(detail.title, detail.soundtrack)}
-
+            <section class="detail-section detail-about-card" id="detail-setup" hidden></section>
             <section class="detail-section detail-about-card" id="detail-graphics" hidden></section>
             <section class="detail-section detail-about-card" id="detail-tuning" hidden></section>
             <section class="detail-section detail-about-card" id="detail-launch-options" hidden></section>
-            <section class="detail-section detail-about-card" id="detail-hw-compat">
-              <div class="detail-section-heading"><div><h2 class="detail-section-title">Will This Game Run</h2><p>A quick comparison with the gaming PC saved in your settings.</p></div></div>
-              <div class="hardware-compat-panel" id="detail-hw-compat-body"><span class="hardware-compat-loading" aria-hidden="true"></span>Checking compatibility with your hardware…</div>
-            </section>
-
-            ${
-              reqGridHtml
-                ? `<section class="detail-section detail-about-card"><h2 class="detail-section-title">System Requirements</h2>${reqGridHtml}</section>`
-                : ""
-            }
-
           </div>
 
-          ${buildOverviewSidebarHtml(detail, slug, activity, fitHtml, commerceHtml)}
+          ${buildOverviewSidebarHtml(detail, slug, activity, reqGridHtml, commerceHtml)}
         </div>
       </div>
 
@@ -1984,6 +1988,7 @@ async function renderGameDetailView(slug, opts = {}) {
     const selected=base?.editionSlug||detail.installedEditionSlug||"official";
     mountDetailSaves("detail-hw-compat-body",detail,selected);
   }
+  mountEditionSetup(container.querySelector("#detail-setup"),received,editions,detail.installedEditionSlug || "official");
   void mountGraphicsEnhancement(document.getElementById("detail-graphics"), slug);
   void mountHardwareDefaults(document.getElementById("detail-tuning"), slug);
   void mountLaunchOptions(document.getElementById("detail-launch-options"), slug);
@@ -2454,12 +2459,7 @@ async function renderModDetailView(slug) {
               )}</p></section>`
             : ""
         }
-        <section class="detail-section">
-          <h2 class="detail-section-title">About</h2>
-          <p style="white-space:pre-wrap">${escapeHtml(
-            detail.longDescription || detail.description || detail.tagline || ""
-          )}</p>
-        </section>
+          ${catalogStoryHtml(detail.title, detail.longDescription || detail.description, [detail.tagline, detail.whatItChanges], true)}
         ${
           detail.compatibility
             ? `<section class="detail-section"><h2 class="detail-section-title">Compatibility</h2><p>${escapeHtml(
@@ -2531,7 +2531,6 @@ async function renderModDetailView(slug) {
         .join("")}</div>`;
     }
   })();
-
 
   container.querySelectorAll("a.shot-thumb").forEach((a) => {
     a.addEventListener("click", (e) => {
@@ -2875,8 +2874,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
                 ? `<section class="detail-section detail-about-card detail-features-section">
                      <div class="detail-section-heading">
                        <div>
-                         <h2 class="detail-section-title">What Makes It Different</h2>
-                         <p>Unique enhancements and features in this edition.</p>
+                         <h2 class="detail-section-title">What makes it different</h2>
                        </div>
                        <span class="detail-section-count">${(edition.features || []).length}</span>
                      </div>
@@ -2884,17 +2882,6 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
                    </section>`
                 : ""
             }
-
-            <section class="detail-section detail-about-card">
-              <h2 class="detail-section-title">About ${escapeHtml(edition.editionName)}</h2>
-              ${(edition.longDescription || edition.description || edition.shortDescription || "")
-                .split(/\n\n+/)
-                .filter(Boolean)
-                .map((para) => `<p class="detail-prose">${escapeHtml(para)}</p>`)
-                .join("")}
-            </section>
-
-            ${soundtrackHtml(edition.editionName, edition.soundtrack)}
 
             ${
               playStepsHtml
@@ -2906,51 +2893,27 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
                 : ""
             }
 
-            <section class="detail-section detail-about-card" id="edition-hw-compat">
-              <div class="detail-section-heading">
-                <div>
-                  <h2 class="detail-section-title">Will This Game Run</h2>
-                  <p>A quick comparison with the gaming PC saved in your settings.</p>
-                </div>
-              </div>
-              <div class="hardware-compat-panel" id="edition-hw-compat-body">
-                <span class="hardware-compat-loading" aria-hidden="true"></span>Checking compatibility with your hardware…
-              </div>
-            </section>
-
-            ${
-              reqGridHtml
-                ? `<section class="detail-section detail-about-card"><h2 class="detail-section-title">System Requirements</h2>${reqGridHtml}</section>`
-                : ""
-            }
-
+            ${audienceHtml(edition)}
+            ${edition.whyWePickedIt ? `<section class="detail-section"><h2 class="detail-section-title">Why we picked it</h2><p class="detail-prose">${escapeHtml(edition.whyWePickedIt)}</p></section>` : ""}
+            ${catalogStoryHtml(edition.editionName, edition.longDescription || edition.description, [edition.shortDescription, edition.whyWePickedIt])}
             ${
               faqHtml
                 ? `<section class="detail-section"><h2 class="detail-section-title">Frequently Asked Questions</h2><div class="faq-list">${faqHtml}</div></section>`
                 : ""
             }
 
-            <section class="detail-section">
-              <h2 class="detail-section-title">PlayBound Certification</h2>
-              <div class="detail-sidebar-card" style="padding:16px;">
-                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-                  <span class="chip chip-accent">${escapeHtml(edition.verificationLevel ? edition.verificationLevel.replace(/_/g, " ") : "Verified")}</span>
-                  ${edition.verifiedAt ? `<span class="view-sub" style="font-size:12px">Last checked ${escapeHtml(edition.verifiedAt.slice(0, 10))}</span>` : ""}
-                </div>
-                ${edition.verificationNote ? `<p class="detail-prose" style="margin-top:6px">${escapeHtml(edition.verificationNote)}</p>` : ""}
-              </div>
-            </section>
           </div>
 
           <aside class="detail-overview-sidebar">
             ${buildCompletionTimesHtml(edition.completionTimes)}
             <div id="edition-activity-slot">${liveStats ? buildActivityPanelHtml(liveStats, "Edition Activity") : ""}</div>
-      <div data-play-stats></div>
+            <div data-play-stats></div>
+            ${hardwareHtml("edition", reqGridHtml)}
 
             <div class="detail-sidebar-card">
               <div class="detail-sidebar-title">
                 ${uiIcon("info", "", 18)}
-                <span>Edition Facts</span>
+                <span>Edition details</span>
               </div>
               <div class="detail-sidebar-row">
                 <span class="detail-sidebar-label">Base Game</span>
@@ -2982,6 +2945,17 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
                 <span class="detail-sidebar-val">${escapeHtml(String(edition.version))}</span>
               </div>` : ""}
             </div>
+            ${soundtrackHtml(edition.editionName, edition.soundtrack)}
+            <section class="detail-section">
+              <h2 class="detail-section-title">PlayBound Certification</h2>
+              <div class="detail-sidebar-card" style="padding:16px;">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                  <span class="chip chip-accent">${escapeHtml(edition.verificationLevel ? edition.verificationLevel.replace(/_/g, " ") : "Verified")}</span>
+                  ${edition.verifiedAt ? `<span class="view-sub" style="font-size:12px">Last checked ${escapeHtml(edition.verifiedAt.slice(0, 10))}</span>` : ""}
+                </div>
+                ${edition.verificationNote ? `<p class="detail-prose" style="margin-top:6px">${escapeHtml(edition.verificationNote)}</p>` : ""}
+              </div>
+            </section>
 
             ${
               Array.isArray(edition.credits) && edition.credits.length > 0
@@ -3121,7 +3095,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
     wireParty(button,gameSlug,editionSlug,edition.editionName,api,setStatus);
   }
   const modsSec=document.getElementById("edition-mods-sec");
-  populateMods(modsSec,{...gameDetail,mods:editionMods},gameSlug,()=>api.renderEditionDetailView(gameSlug,editionSlug,{force:true}));
+  populateMods(modsSec,{...gameDetail,mods:editionMods},gameSlug,()=>api.renderEditionDetailView(gameSlug,editionSlug,{force:true}),editionSlug);
   moveShelf(container,"mods",modsSec.querySelector(".mod-cards-grid"),modsLabel(gameSlug));
   mountCircle(container,{slug:gameSlug,edition:editionSlug,title:edition.editionName,online:partyEnabled,servers:hasMultiplayer,api,report:setStatus,
     join:r=>playEdition(gameSlug,editionSlug,edition,gameDetail,{host:r.host,port:r.port,mod:r.mod||undefined})});
@@ -3142,6 +3116,11 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   // ── Hardware Compatibility ────────────────────────────────────────────────
   void fillGameHardwareCompat(gameSlug, "edition-hw-compat-body", editionSlug);
   if(editionInstalled) mountDetailSaves("edition-hw-compat-body",{...gameDetail,slug:gameSlug,title:edition.editionName},editionSlug);
+  const setupPanel = document.createElement("section");
+  setupPanel.className = "detail-section detail-about-card";
+  setupPanel.hidden = true;
+  container.querySelector('[data-panel="overview"] .detail-overview-main')?.prepend(setupPanel);
+  mountEditionSetup(setupPanel,gameDetail,allEditions,editionSlug);
   const graphicsPanel = document.createElement("section");
   graphicsPanel.className = "detail-section detail-about-card";
   graphicsPanel.hidden = true;
@@ -3236,7 +3215,6 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   document.getElementById("edition-manage")?.addEventListener("click", () =>
     api.navigateTo("gameDetail",{slug:gameSlug,manage:true,editionSlug}));
   document.getElementById("install-tab-manage")?.addEventListener("click", () => document.getElementById("edition-manage")?.click());
-
 
   container.querySelectorAll("[data-ext]").forEach((btn) => {
     btn.addEventListener("click", () =>

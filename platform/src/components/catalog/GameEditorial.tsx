@@ -4,14 +4,16 @@ import type { Edition } from "@/lib/editionTypes";
 import { QualityBarPanel } from "@/components/QualityBarPanel";
 
 type Props = {
-  game: Pick<Game, "title" | "thatOneThing" | "qualityBar" | "verdictHighlight" | "whyWePickedIt">;
+  game: Pick<Game, "title" | "screenshots" | "coverImage" | "thatOneThing" | "qualityBar" | "verdictHighlight" | "whyWePickedIt">;
   edition?: Pick<Edition, "whyWePickedIt">;
   weeklyLink?: ReactNode;
+  afterHighlight?: ReactNode;
   /** The long description. The verdict comes after it (Ryan, Dec 23 2026). */
   children?: ReactNode;
 };
 
-export function GameEditorial({ game, edition, weeklyLink, children }: Props) {
+export function GameEditorial({ game, edition, weeklyLink, afterHighlight, children }: Props) {
+  const artwork = game.screenshots?.find(Boolean) || game.coverImage;
   const highlight = edition ? undefined : game.thatOneThing?.trim();
   // The review evaluates the game. An edition can have its own recommendation.
   const bar = edition ? undefined : game.qualityBar;
@@ -19,17 +21,17 @@ export function GameEditorial({ game, edition, weeklyLink, children }: Props) {
   const reason = (edition ?? game).whyWePickedIt?.trim();
   const extra = edition ? undefined : game.verdictHighlight?.trim();
   const payoff = extra && extra !== verdict && extra !== highlight ? extra : undefined;
-  if (!highlight && !verdict && !payoff && !reason) return children ?? null;
 
   return (
     <>
       {highlight && (
         <section id="that-one-thing" className="game-panel game-highlight">
+          {artwork && <span aria-hidden="true" className="highlight-art" style={{ backgroundImage: `url(${JSON.stringify(artwork)})` }} />}
           <h2 className="game-kicker">That One Thing</h2>
-          {edition && <p className="mt-1 text-sm text-muted-foreground">What stands out about {game.title}</p>}
           <p>{highlight}</p>
         </section>
       )}
+      {afterHighlight}
       {reason && reason !== verdict && reason !== payoff && reason !== highlight ? (
         <section id="why-we-picked-it" className="game-panel">
           <h2>Why we picked it</h2>

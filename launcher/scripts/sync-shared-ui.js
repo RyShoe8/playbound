@@ -6,7 +6,8 @@ const path = require("node:path");
 // The renderer loads the local copy first, even in a source checkout. Refresh
 // the same files before Playwright and packaging so a prior build can't win.
 const files = [
-  "cardRow.mjs", "cardRow.css",
+  "editionChoices.mjs",
+  "catalogStory.mjs", "catalogStory.css", "cardRow.mjs", "cardRow.css",
   "catalogControls.mjs", "friendDirectory.mjs", "friendDirectory.css", "campaignSamples.mjs",
   "campaignBrowse.mjs",
   "coopStories.mjs", "duelStories.mjs", "freedoom-COPYING.txt",
@@ -25,7 +26,8 @@ const files = [
   "duel-openarena.webp", "duel-xonotic.webp", "duel-openarena-route.svg", "duel-xonotic-route.svg",
   "duel-openhv.webp", "duel-openhv-route.svg", "duel-unvanquished.webp", "duel-unvanquished-route.svg",
   "duel-warzone-2100.webp", "duel-warzone-2100-route.svg",
-  "duel-luanti.webp", "duel-luanti-route.svg",
+  "duel-luanti.webp", "duel-luanti-route.svg", "duel-supertuxkart.webp", "duel-supertuxkart-route.svg",
+  "duel-0ad.webp", "duel-0ad-route.svg",
 ];
 
 module.exports = async function syncSharedUI() {
@@ -39,3 +41,10 @@ module.exports = async function syncSharedUI() {
     await fs.copyFile(path.join(source, file), path.join(destination, file));
   }
 };
+
+if (require.main === module) {
+  module.exports().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}
