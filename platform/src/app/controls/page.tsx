@@ -1,3 +1,4 @@
+import { PadDemo } from "@/components/products/PadDemo";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, Gamepad2, Keyboard, MonitorPlay, MousePointer2, SlidersHorizontal, Layers3 } from "@/components/icons";
@@ -26,16 +27,19 @@ export default function ControlsPage() {
         breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Controls", path: "/controls" }])
       )} />
 
-      <header className="overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-primary/25 via-card to-card p-6 sm:p-10 lg:p-14">
-        <Badge tone="brand"><Gamepad2 className="size-3" /> PlayBound Controls</Badge>
-        <h1 className="mt-4 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl">A controller for games that never planned for one.</h1>
-        <p className="mt-5 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          You’ve settled into the couch and the game wants you to press a key on the other side of the room. For supported games, pick a controller layout when you hit Play. We’ll handle the keyboard and mouse commands.
-        </p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <Link href="/launcher" className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground hover:brightness-110"><MonitorPlay className="size-4" /> Get the launcher</Link>
-          <Link href="/discover" className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-bold hover:border-primary/40">Explore games <ArrowRight className="size-4" /></Link>
+      <header className="grid items-center gap-8 lg:grid-cols-2 overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-primary/25 via-card to-card p-6 sm:p-10 lg:p-14">
+        <div>
+          <Badge tone="brand"><Gamepad2 className="size-3" /> PlayBound Controls</Badge>
+          <h1 className="mt-4 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl">A controller for games that never planned for one.</h1>
+          <p className="mt-5 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            You’ve settled into the couch and the game wants you to press a key on the other side of the room. For supported games, pick a controller layout when you hit Play. We’ll handle the keyboard and mouse commands.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href="/launcher" className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground hover:brightness-110"><MonitorPlay className="size-4" /> Get the launcher</Link>
+            <Link href="/discover" className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-bold hover:border-primary/40">Explore games <ArrowRight className="size-4" /></Link>
+          </div>
         </div>
+        <PadDemo />
       </header>
 
       <section aria-labelledby="how-controls-work">

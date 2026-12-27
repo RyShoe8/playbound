@@ -30,11 +30,11 @@ export function StoryImage({ src, alt, label, caption, href, screenshot, dialog,
   return href ? <Link href={href} className="group block min-w-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-primary">{media}</Link> : media;
 }
 
-export function FeatureStory({ children, ...story }: Story & { children: ReactNode }) {
+export function FeatureStory({ children, ...story }: (Story | { media: ReactNode }) & { children: ReactNode }) {
   return (
     <header className="grid items-center gap-6 rounded-3xl border border-border bg-gradient-to-br from-primary/15 via-card to-card p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-10 xl:p-10">
       <div className="min-w-0">{children}</div>
-      <StoryImage {...story} eager />
+      {"media" in story ? story.media : <StoryImage {...story} eager />}
     </header>
   );
 }

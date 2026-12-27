@@ -1,3 +1,4 @@
+import { PartyDemo } from "@/components/products/PartyDemo";
 import { FeatureStory } from "@/components/FeatureStory";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -48,8 +49,7 @@ export default function ConnectPage() {
         )}
       />
 
-      <FeatureStory screenshot src="/hosting-party.png" alt="Three players in a PlayBound Xonotic party with readiness indicators"
-        label="Friday Night Arena" caption="Pick Xonotic, invite the group and see who’s ready. PlayBound can run the match so everyone gets to play." href="/games/xonotic">
+      <FeatureStory media={<PartyDemo />}>
         <Badge tone="brand">
           <Wifi className="size-3" /> PlayBound Connect
         </Badge>
@@ -73,6 +73,7 @@ export default function ConnectPage() {
             <Users className="size-4" /> Open Friends
           </Link>
         </div>
+        <Link className="mt-4 inline-block text-sm font-semibold text-primary hover:underline" href="/games/xonotic">Explore Xonotic</Link>
       </FeatureStory>
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">

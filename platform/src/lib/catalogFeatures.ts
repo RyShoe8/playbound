@@ -8,7 +8,7 @@ import { isLauncherInstallable } from "./launcher";
 
 // Home and Launcher use the same published roster, edition visibility and
 // activation rules. Ordering only affects which examples we display.
-export async function catalogFeatures(games: Game[]) {
+export async function catalogFeatures(games: Game[], examplesPerKey?: number) {
   const roster = uniqueGames(games);
   const [editionsByGame, controlCoverage] = await Promise.all([
     partyEditionsForGames(roster),
@@ -19,6 +19,7 @@ export async function catalogFeatures(games: Game[]) {
     gamesWithParty,
     editionsByGame,
     controlCoverage,
+    examplesPerKey,
   );
   const installable = roster.filter(isLauncherInstallable);
   return {

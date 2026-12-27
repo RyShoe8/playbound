@@ -23,7 +23,8 @@ import { catalogFeatures } from "@/lib/catalogFeatures";
 import { ENHANCEMENT_ICONS } from "@/components/GameEnhancements";
 import { launcherInstallUrl } from "@/lib/launcher";
 import { LauncherHeroDownload } from "@/components/LauncherHeroDownload";
-import { GameArt } from "@/components/GameArt";
+import { LauncherTour, LauncherFilm, Enhancements } from "@/components/products/LauncherTour";
+import story from "@/components/products/story.module.css";
 import { Badge, SectionHeader } from "@/components/ui/bits";
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd, graph, breadcrumbSchema } from "@/components/JsonLd";
@@ -147,17 +148,25 @@ async function launcherSummary() {
    * kept this marketing page from ever being prerendered.
    */
   const games = await listGames();
-  const { installable, installableCount, enhancements } = await catalogFeatures(games);
-  // Cache only the public tiles and totals. The full catalog exceeds the cache entry limit.
+  const { installable, installableCount, enhancements } = await catalogFeatures(games, games.length);
+  // Keep the cached summary small. Only the launcher search needs the full slug lists.
+  const supported = new Map(enhancements.flatMap(f => f.examples.map(g => [g.slug, g] as const)));
+  const installs = new Set(installable.map(g => g.slug));
+  for (const { slug, title } of installable) supported.set(slug, { slug, title });
+  const art = new Map(games.map(g => [g.slug, g.coverImage]));
   return {
-    installable: installable.map(({ slug, title, art, coverImage, status }) => ({ slug, title, art, coverImage, status })),
+    titles: [...supported.values()].sort((a, b) => a.title.localeCompare(b.title)).map(g => ({
+      slug: g.slug, title: g.title, cover: art.get(g.slug),
+      install: installs.has(g.slug) ? launcherInstallUrl(g.slug) : undefined,
+    })),
     installableCount,
-    enhancements,
+    features: enhancements.map(({ examples, ...feature }) => ({ ...feature, slugs: examples.map(g => g.slug) })),
+    enhancements: enhancements.map(f => ({ ...f, examples: f.examples.slice(0, 4) })),
   };
 }
 
 export default async function LauncherPage() {
-  const { installable, installableCount, enhancements } = await launcherSummary();
+  const { titles, features, installableCount, enhancements } = await launcherSummary();
 
   return (
     <div className="space-y-14 px-4 py-6 sm:px-6 lg:px-8">
@@ -176,9 +185,7 @@ export default async function LauncherPage() {
         )}
       />
 
-      <FeatureStory dialog src="/launcher-screens/prompt-controller-setup.png"
-        alt="PlayBound asking whether to set up an Xbox controller for OpenTyrian"
-        label="Ready for takeoff." caption="Choose Set it up to start OpenTyrian with gamepad controls. Fine-tune the buttons later and the launcher keeps your changes." href="/games/opentyrian-2000">
+      <FeatureStory media={<div className={story.story}><LauncherFilm /></div>}>
         <Badge tone="brand">
           <MonitorPlay className="size-3" /> Desktop App · Beta
         </Badge>
@@ -202,7 +209,10 @@ export default async function LauncherPage() {
             {installableCount} games available to install
           </p>
         )}
+        <Link className="mt-4 inline-block text-sm font-semibold text-primary hover:underline" href="/games/opentyrian-2000">Try controller setup with OpenTyrian</Link>
       </FeatureStory>
+
+      <div className={story.story}><LauncherTour /></div>
 
       <section>
         <SectionHeader
@@ -304,30 +314,9 @@ export default async function LauncherPage() {
         </div>
       </section>
 
-      <section className="hidden lg:block">
-        <SectionHeader
-          title="One-click install"
-          subtitle="Click a tile to open the launcher and start installing. Requires the launcher downloaded and run once."
-        />
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
-          {installable.map((g) => (
-            <a key={g.slug} href={launcherInstallUrl(g.slug)} className="group">
-              <GameArt
-                game={g}
-                iconSize="md"
-                className="aspect-[3/4] rounded-xl border border-border transition-all group-hover:-translate-y-1 group-hover:border-primary/40"
-              />
-            </a>
-          ))}
-        </div>
-        <p className="mt-3 text-xs text-muted-foreground">
-          Prefer browsing first?{" "}
-          <Link href="/games" className="font-semibold text-primary hover:underline">
-            Browse the catalog
-          </Link>
-          .
-        </p>
-      </section>
+      {titles.length > 0 && <div className={story.story}>
+        <Enhancements features={features} games={titles} />
+      </div>}
 
       <section className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 rounded-2xl border border-primary/30 bg-primary/10 p-6 sm:p-8">
         <div className="space-y-1">
