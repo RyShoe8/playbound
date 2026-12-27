@@ -7,6 +7,9 @@ export type MissionCard = {
   story: string;
   setup: string;
   chapters: number;
+  /** Fewest and most people one party can bring. Absent when the game sets no useful limit. */
+  players?: [number, number];
+  versus?: boolean;
   sample: string;
   collection?: string;
   requirements?:string;
@@ -27,6 +30,7 @@ export function crewSetup(key?: string, stage?: number): {text:string} | undefin
 export function campaignFacts(card: MissionCard): [string,string][];
 export function savedCampaignLabel(row: {name:string;next:number;total:number;game?:string}): string;
 export function recapSample(card: MissionCard): {path:string;poster:string;label:string;note:string};
+export function missionNames(card: MissionCard): string[];
 export function missionMap(card: MissionCard, chapters: readonly {name:string}[]): {
   caption: string;
   stops: {name:string;x:number;y:number}[];

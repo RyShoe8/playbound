@@ -86,6 +86,7 @@ test("Jump back in holds its position for long, short and missing descriptions",
     await expect(page.locator(".gp-game")).toContainText("Xonotic");
     await page.setViewportSize({width:1366,height:850});
     await page.locator('#sidebar [data-view="events"]').first().click();
+    await page.getByRole("button",{name:/^See all \d+ campaigns/}).click();
     const operation=page.locator('#campaign-desk [data-preview="dead-letter"]');
     await operation.click();
     const preview=page.locator(".pb-launcher-scenario");

@@ -210,7 +210,7 @@ html[data-pb~="party"] #view-events .site-events-rail{display:flex;align-items:c
 html[data-pb~="party"] #view-events .site-events-rail>div{flex:1 1 220px}
 html[data-pb~="party"] #view-events .site-events-rail p{margin:5px 0 0;color:var(--pb-sub);font-size:14px}
 html[data-pb~="party"] #view-events #events-sections{background:transparent;border:0;display:grid;gap:12px}
-html[data-pb~="party"] #view-events #campaign-desk:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px}
+html[data-pb~="party"] #view-events #campaign-desk:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(22px,2.4vw,34px);margin-bottom:20px}
 html[data-pb~="party"] #campaign-desk>:is(.site-eyebrow,h2,div,p,small){grid-column:1/-1;margin:0}
 html[data-pb~="party"] #view-events #events-sections .pb-next-event{
   isolation:isolate;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;overflow:hidden;min-height:220px;padding:26px;

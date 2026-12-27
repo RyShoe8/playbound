@@ -44,7 +44,8 @@ it("keeps the catalog audit separate from live proof",()=>{
   }
   const entry={status:"todo",source:"Campaign setup",detail:"Online · Review"} as const;
   expect(reviewEntry("factorio",entry).detail).toContain("Freeplay production counters");
-  expect(campaignReview("factorio",{...entry,status:"live"})?.level).toBe("Verified");
+  expect(campaignReview("factorio",{...entry,status:"live"})?.level).toBe("Supported");
+  expect(campaignReview("factorio",{...entry,status:"live",detail:"accepted match 2026-11-01"})?.level).toBe("Verified");
   expect(campaignReview("factorio",{...entry,status:"na",detail:"No network multiplayer route for campaigns"})).toBeUndefined();
   expect(reviewEntry("not-yet-investigated",entry)).toBe(entry);
   for(const r of Object.values(audit)){
@@ -223,7 +224,7 @@ it("reopens an online-only assessment for a new host and preserves trusted resul
     const result = { ...entry, status };
     expect(reviewEntry(slug, result)).toBe(result);
   }
-  expect(campaignReview(slug, { ...entry, status: "live", source: "accepted" })?.level).toBe("Verified");
+  expect(campaignReview(slug, { ...entry, status: "live", detail: "accepted match", source: "accepted" })?.level).toBe("Verified");
   expect(reviewEntry("project-reality-bf2",entry)).toMatchObject({status:"todo",detail:expect.stringContaining("Tracker")});
   expect(reviewEntry("mass-effect-legendary-edition",entry).detail).toContain("ME-Coop");
 });

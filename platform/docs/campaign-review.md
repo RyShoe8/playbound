@@ -19,6 +19,8 @@ The **Declined** filter keeps Asheron’s Call, BZFlag, Cube 2 and Sven Co-op ou
 
 ## How to make a decision
 
+The Campaigns check passes once a game or edition has one campaign with everything it needs: a complete asset checklist, teams and maps, a result reader and a matching server or match provider. Real matches then test it in the wild. The first accepted result moves the assessment to Verified.
+
 | Assessment | What it means |
 | --- | --- |
 | Verified | PlayBound accepted a real match with the current reader, edition, build and template. |

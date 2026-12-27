@@ -64,7 +64,14 @@ test("campaign shows the chosen template, persists the host story and preserves 
     await expect(desk.locator('[data-preview="coop-erekir"]')).toBeVisible();
     await expect(desk.locator('[data-operation="coop-erekir"] [data-slug]')).toHaveCount(0);
     await search.fill("");
+    await expect(desk.locator("[data-operation]")).toHaveCount(8);
+    await desk.getByRole("button",{name:/^Show all/}).click();
     await expect(desk.locator('[data-operation^="coop-"]:visible')).toHaveCount(32);
+    await desk.getByRole("group",{name:"Game"}).getByRole("button",{name:/^Mindustry/}).click();
+    await expect(desk.locator("[data-operation]")).toHaveCount(3);
+    await desk.getByRole("button",{name:"Open to start now"}).click();
+    await expect(desk.locator("[data-operation]")).toHaveCount(1);
+    await desk.getByRole("button",{name:"Clear filters"}).click();
     await expect(desk.locator('[data-operation="coop-serpulo"] [data-slug]')).toBeVisible();
     await expect(desk.locator('[data-operation="coop-serpulo"]')).not.toContainText("Signups closed");
     await expect(desk.locator('[data-operation="series-mindustry"] [data-slug]')).toBeHidden();

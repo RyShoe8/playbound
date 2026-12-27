@@ -1,8 +1,11 @@
 "use client";
-import {useRouter} from "next/navigation";
+import {useRouter,useSearchParams} from "next/navigation";
 import Link from "next/link";
 import {InvitePlayers} from "./CampaignInvite";
-import { previewCards, campaignGames, matchesCampaign, campaignPart, campaignProgress, crewSetup, campaignWait, countParts, savedCampaignLabel, planWithGroup } from "../../../public/library-owned/campaignSamples.mjs";
+import { CampaignArt, CampaignFilterBar, SavedCampaigns, readFilters, writeFilters } from "./CampaignBrowse";
+import type { CampaignCatalog } from "@/lib/events/campaignShelf.server";
+import { previewCards, campaignPart, campaignProgress, crewSetup, campaignWait, countParts, missionNames, planWithGroup, type MissionCard } from "../../../public/library-owned/campaignSamples.mjs";
+import { accessBadge, campaignAccess, campaignClip, campaignClosed, campaignReady, campaignSections, filterCampaigns, filtersActive, hoverClips, noFilters, sectionPreview, spotlightCampaigns, type CampaignFilters } from "../../../public/library-owned/campaignBrowse.mjs";
 import {launcherScheme} from "@/lib/preview";
 import {useEffect,useRef,useState} from "react";
 
@@ -33,11 +36,13 @@ function usePartyStart() {
   return {start,pending,wait,notice,message};
 }
 
-export function CampaignDesk({showControls=true}:{showControls?:boolean}){
+export function CampaignDesk({showControls=true,compact=false,catalog}:{showControls?:boolean;compact?:boolean;catalog?:CampaignCatalog}){
   const router=useRouter();
-  const [game, setGame] = useState("");
-  const [search, setSearch] = useState("");
-  const cards = previewCards.filter(card => matchesCampaign(card, game, search));
+  const query=useSearchParams();
+  const [filters,setFilters]=useState<CampaignFilters>(()=>readFilters(query));
+  const [opened,open]=useState<string[]>([]);
+  const [picked,pick]=useState("");
+  const root=useRef<HTMLElement>(null);
   const [list,setList]=useState<List>();
   const {start,pending,wait,notice,message}=usePartyStart();
   const [region,setRegion]=useState("na");
@@ -49,6 +54,7 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
     }).catch(()=>{});
     return ()=>controller.abort();
   },[showControls]);
+  useEffect(()=>root.current?hoverClips(root.current):undefined,[]);
   async function find(game:string){
     wait(true);
     try{
@@ -56,38 +62,76 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
       router.push("/party/"+partyId);
     }catch(e){message((e as Error).message);wait(false);}
   }
-  return <section className="pb-campaign-desk pb-campaign-catalog" aria-label="Campaigns">
-    <div className="pb-mission-intro"><div><p className="new-eyebrow">Campaigns</p><h2>One crew. One campaign.</h2>
-    <p>{campaignProgress()}</p></div>
+  const shelf=catalog?.shelf;
+  // Free mode promises that nothing sold separately appears, here included.
+  const cards=catalog?previewCards.filter(card=>catalog.visible.includes(card.slug)):previewCards;
+  const active=!compact&&filtersActive(filters);
+  const found=compact?cards:filterCampaigns(filters,shelf,list,cards);
+  const sections=campaignSections(found,shelf,list);
+  const picks=spotlightCampaigns(shelf,list,cards);
+  const lead=picks.find(card=>card.key===picked)??picks[0];
+  function change(next:Partial<CampaignFilters>){
+    const value={...filters,...next};
+    setFilters(value);
+    writeFilters(value);
+  }
+  const actions=(m:MissionCard)=><>
+    {!m.previewOnly&&list?.solo?.includes(m.slug)&&<PlayFirst card={m} guest={!!list.signIn}/>}
+    {campaignReady(m,list)&&list?.enabled&&(m.collection||list.startable?.includes(m.slug))&&<button type="button" className="pb-camp-go" disabled={pending} onClick={()=>void start(m,region)}>Start with your party</button>}
+    {!m.previewOnly&&list?.enabled&&list.startable?.includes(m.slug)&&m.slug!=="valorant"&&<button type="button" disabled={pending} onClick={()=>void find(m.slug)}>{campaignWait(m.slug).status.includes("opponent")?"Find an Opponent":"Find a Teammate"}</button>}
+  </>;
+  const card=(m:MissionCard)=><article key={m.key} className="pb-camp-card" data-collection={m.collection} data-operation={m.key} data-clip={campaignClip(m)}>
+    <div className="pb-camp-art"><CampaignArt card={m}/>
+      <span className="pb-camp-badge" data-access={campaignAccess(m,shelf)}>{accessBadge(m,shelf)}</span>
+      {campaignClosed(m,list)&&<span className="pb-camp-badge" data-closed>Preview only</span>}
     </div>
-    {list?.items?.map(row=><Link key={row.id} href={"/events/"+row.id}>{savedCampaignLabel(row)} →</Link>)}
-    <div className="pb-campaign-search">
-      <select aria-label="Filter by game" value={game} onChange={e=>setGame(e.target.value)}>
-        <option value="">All games</option>
-        {campaignGames.map(title=><option key={title}>{title}</option>)}
-      </select>
-      <input type="search" aria-label="Search campaigns" placeholder="Find a campaign" value={search} onChange={e=>setSearch(e.target.value)}/>
-      <span aria-live="polite">{cards.length} of {previewCards.length}</span>
+    <div className="pb-camp-body">
+      <Link className="pb-camp-game" href={"/games/"+m.slug}>{m.game}</Link>
+      <h3>{m.title}</h3>
+      <strong>{countParts(m.slug,m.chapters)} · {m.label}</strong>
+      <p>{m.story}</p>
+      {m.slug==="valorant"&&list?.valorant&&<div className="pb-camp-riot"><Link href="/events/riot">Link Riot account</Link>
+        <label>Region <select aria-label="VALORANT region" value={region} onChange={e=>setRegion(e.target.value)}>
+          {["na","eu","ap","kr","br","latam"].map(v=><option key={v} value={v}>{v.toUpperCase()}</option>)}</select></label></div>}
+      <div className="pb-camp-actions">{actions(m)}
+        <Link className="pb-camp-open" href={"/events/campaigns/"+m.key} aria-label={"View campaign: "+m.title}>View campaign</Link></div>
     </div>
-    {!cards.length && <p>No matches. Try another title or choose All games.</p>}
-    <div className="pb-mission-list">{cards.map(m=><article key={m.key} data-collection={m.collection} data-operation={m.key}>
-      <small>{m.game}</small><h3>{m.title}</h3><strong>{countParts(m.slug,m.chapters)} · {m.label}</strong><p>{m.story}</p>
-      {m.previewOnly&&(!m.collection || (list && !list.signIn && !list.routes?.includes(m.key)))&&<small>Preview only · Signups closed</small>}
-      {m.slug==="valorant"&&!list?.valorant&&<small>Preview only · Live signups closed</small>}
-      {m.slug==="valorant"&&list?.valorant&&<><Link className="underline" href="/events/riot">Link Riot account</Link>
-        <label> Region <select aria-label="VALORANT region" value={region} onChange={e=>setRegion(e.target.value)}>
-          {["na","eu","ap","kr","br","latam"].map(v=><option key={v} value={v}>{v.toUpperCase()}</option>)}</select></label></>}
-      {m.slug==="openra" && <p className="pb-auto-recaps"><strong>Automatic mission recaps</strong> In eligible duels, both players can opt in. Watch the highlights on your profile for 30 days.</p>}
-      <div>{!m.previewOnly&&list?.solo?.includes(m.slug)&&<PlayFirst card={m} guest={!!list.signIn}/>}
-      {list?.enabled&&(m.collection?list.routes?.includes(m.key):!m.previewOnly&&list.startable?.includes(m.slug))&&<button type="button" disabled={pending} onClick={()=>void start(m,region)}>Start with your party</button>}
-      {!m.previewOnly&&list?.enabled&&list.startable?.includes(m.slug)&&m.slug!=="valorant"&&<button type="button" disabled={pending} onClick={()=>void find(m.slug)}>{campaignWait(m.slug).status.includes("opponent")?"Find an Opponent":"Find a Teammate"}</button>}
-      <Link href={"/games/"+m.slug}>View game</Link>
-      <Link className="campaign-preview-link" href={"/events/campaigns/"+m.key}>View campaign</Link></div>
-    </article>)}</div>
-    <p>{list?.enabled?"Lead a party in the matching game to start a campaign.":
+  </article>;
+  return <section ref={root} className="pb-campaign-desk pb-campaign-catalog" aria-label="Campaigns">
+    {!!list?.items?.length&&!active&&<SavedCampaigns items={list.items}/>}
+    {lead&&!active&&<div className="pb-camp-spotlight" data-spotlight={lead.key}>
+      <div className="pb-camp-art" key={lead.key}><CampaignArt card={lead} eager/></div>
+      <div className="pb-camp-lead" aria-live="polite">
+        <span className="pb-camp-badge" data-access={campaignAccess(lead,shelf)}>{accessBadge(lead,shelf)}</span>
+        <p className="pb-camp-game">{lead.game}</p>
+        <h2>{lead.title}</h2>
+        <strong>{countParts(lead.slug,lead.chapters)} · {lead.label}</strong>
+        <p>{lead.story}</p>
+        <ol aria-label={campaignPart(lead.slug).title+" list for "+lead.title}>{missionNames(lead).map(name=><li key={name}>{name}</li>)}</ol>
+        <div className="pb-camp-actions">{actions(lead)}
+          <Link className="pb-camp-open" href={"/events/campaigns/"+lead.key} aria-label={"See the "+campaignPart(lead.slug).many+": "+lead.title}>See the {campaignPart(lead.slug).many}</Link></div>
+      </div>
+      {picks.length>1&&<div className="pb-camp-picks" role="group" aria-label="More campaigns to look at">
+        {picks.map(m=><button type="button" key={m.key} data-operation-art={m.key} aria-pressed={m===lead} onClick={()=>pick(m.key)}>
+          <span className="pb-camp-art"><CampaignArt card={m}/></span><span>{m.title}<small>{m.game}</small></span></button>)}
+      </div>}
+    </div>}
+    {!compact&&<CampaignFilterBar filters={filters} change={change} shelf={shelf} rooms={list} cards={cards} covers={catalog?.covers} found={found.length}/>}
+    {!compact&&!active&&catalog&&!catalog.signedIn&&<p className="pb-camp-signin"><Link href="/login?callbackUrl=%2Fevents%3Ffilter%3Dcampaign">Sign in</Link> to see campaigns for the games you already have first.</p>}
+    {!found.length&&<p className="pb-camp-empty">No campaigns match all of that. <button type="button" onClick={()=>change(noFilters)}>Clear filters</button></p>}
+    {compact?<Link className="pb-camp-more" href="/events?filter=campaign">{"See all "+cards.length+" campaigns"}</Link>
+      :sections.map(section=>{
+        const all=active||opened.includes(section.key)||section.cards.length<=sectionPreview+1;
+        return <section key={section.key} className="pb-camp-section" data-access={section.key} aria-labelledby={"campaigns-"+section.key}>
+          <header><h2 id={"campaigns-"+section.key}>{section.title} <span>{section.cards.length}</span></h2><p>{section.hint}</p></header>
+          <div className="pb-camp-grid" data-few={section.cards.length<3||undefined}>{(all?section.cards:section.cards.slice(0,sectionPreview)).map(card)}</div>
+          {!all&&<button type="button" className="pb-camp-more" onClick={()=>open([...opened,section.key])}>Show all {section.cards.length}</button>}
+        </section>;
+      })}
+    {!compact&&<p className="pb-camp-note">{campaignProgress()} {list?.enabled?"Lead a party in the matching game to start a campaign.":
       list?.signIn?<><Link className="underline" href="/login?callbackUrl=%2Fevents%3Ffilter%3Dcampaign">Sign in</Link> to start a campaign with friends, or open one to see what happens in it.</>:
-      "Open a campaign to see what happens in it."+(list?" Live rooms are currently unavailable.":"")}</p>
-    {notice&&<p role="status">{notice}</p>}
+      "Open a campaign to see what happens in it."+(list?" Live rooms are currently unavailable.":"")}</p>}
+    {notice&&<p role="status" className="pb-camp-notice">{notice}</p>}
   </section>;
 }
 /** Mission 1 needs nobody else. A saved solo run opens where it stopped. */

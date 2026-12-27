@@ -141,7 +141,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
         }}>Clear filters</button>}
       </div>
 
-      {reviewing && <p className="text-sm text-muted-foreground">Supported games have a technical path. Verified games have an accepted match on the matching build. Partial results need more data. Unsupported applies to the current setup.</p>}
+      {reviewing && <p className="text-sm text-muted-foreground">A game passes once it has a playable campaign with a complete checklist. Supported games have a technical path. Verified games have an accepted match on the matching build. Partial results need more data. Unsupported applies to the current setup.</p>}
       <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full text-sm">
           <thead className="bg-secondary/60 text-left">

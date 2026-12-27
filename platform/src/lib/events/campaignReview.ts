@@ -46,7 +46,7 @@ export function campaignReview(slug: string, entry: IntegrationEntry): CampaignR
     ...row,
     ...(story ? {preview:{name:story.name,summary:story.summary,chapters:story.chapters}} : {}),
     capture: resultCapture(slug),
-    level: entry.status === "live" ? "Verified" : row.level as CampaignReview["level"],
+    level: entry.status === "live" && entry.detail.includes("accepted match") ? "Verified" : row.level as CampaignReview["level"],
   };
 }
 
