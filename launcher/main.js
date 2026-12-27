@@ -735,6 +735,7 @@ function persistLauncherToken(token, { notify = true } = {}) {
   const trimmed = String(token || "").trim();
   // The saved name belongs to the previous token until the new one is checked.
   if (trimmed !== settings.launcherToken) {
+    partyVoice.close();
     browserGames.close();
     delete settings.cachedUsername;
     delete settings.localLibraryUser;
@@ -976,6 +977,7 @@ async function refreshAdminUpdateChannel() {
 }
 
 function clearLocalToken(message) {
+  partyVoice.close();
   browserGames.close();
   void webPages.signOut();
   const settings = loadSettings();
@@ -14158,6 +14160,7 @@ ipcMain.handle("get-account", async () => {
 });
 ipcMain.handle("set-launcher-token", (_event, token) => connectWithToken(token));
 ipcMain.handle("clear-launcher-token", async () => {
+  partyVoice.close();
   const settings = loadSettings();
   const token = settings.launcherToken;
   if (token) {
@@ -16181,15 +16184,16 @@ ipcMain.handle("transfer-party-leadership", async (_event, partyId, userId) => {
   }
 });
 
-// Open the isolated Nucleas call UI in the system browser. Its native capture
-// picker must never inherit the launcher's automatic Couch Mode monitor capture.
+// Keep voice in its own sandbox and session, away from Couch Mode auto-capture.
+const partyVoice = require("./services/main/voice/partyVoice").createPartyVoice(require("electron"));
 ipcMain.handle("open-party-media", async (event, partyId) => {
   requireTrustedIpc(event);
   try {
     if (typeof partyId !== "string" || !/^[a-f0-9]{24}$/.test(partyId)) throw Error();
     const { ticket } = await launcherJson(`/api/parties/${partyId}/media`, { method: "POST" });
     if (typeof ticket !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(ticket)) throw Error();
-    await shell.openExternal("https://browser.nucleas.app/media/#" + ticket);
+    if (process.platform === "win32") await partyVoice.open(partyId, ticket);
+    else await shell.openExternal("https://browser.nucleas.app/media/#" + ticket);
     return { ok: true };
   } catch {
     return { error: "Party voice is unavailable. Try again or use Discord." };

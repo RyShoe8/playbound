@@ -1,6 +1,12 @@
 # Party audio and screen sharing
 
-PlayBound uses the shared Nucleas call page on browser.nucleas.app/media. The website and launcher open the same client, so the launcher does not install another media stack or reuse its automatic Couch Mode monitor capture. The call stays open when the player navigates away to a game. Closing the tab leaves the call. Push-to-talk works while the call tab is focused. Players can leave their mic on while gaming.
+PlayBound uses the shared Nucleas call page at https://browser.nucleas.app/media/. On Windows it opens in a sandboxed call window with a separate screen picker. Other platforms use the browser. Closing the call leaves voice without closing PlayBound.
+
+### Voice controls
+
+Choose **Voice & screen share** in the party. Turn on **Push to talk** to use V, or click the current button and press a replacement. Escape cancels. The Windows launcher accepts keyboard keys, right, middle and side mouse buttons, and XInput controller buttons and triggers. Choose **More voice shortcuts** to bind mute or deafen and turn on audio cues. Shortcuts do not consume game input. Pick a button that will not interfere with the game. The browser supports focused keyboard and mouse controls only and releases the mic on blur.
+
+The Windows build compiles the helper with `node scripts/build-voice-buttons.js`. Run that once for a development checkout. Settings live in voice-controls.json under the launcher user data directory. During a connected call the helper checks only configured controls and exits when no longer needed. Assignment of keyboard and mouse buttons happens inside a focused local picker. Only voice actions and binding labels reach the call page. Locking Windows, disconnecting the helper, leaving the call or losing the connection releases push-to-talk. Rejoining starts muted.
 
 ## Rollout
 
