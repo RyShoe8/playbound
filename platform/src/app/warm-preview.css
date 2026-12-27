@@ -693,6 +693,20 @@ html[data-warm-preview] .new-home .preview-mod-art {height:auto; aspect-ratio:16
 @media(min-width:641px){
   html[data-warm-preview] .new-home :is(.new-card-grid,.new-mod-grid) {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr));gap:16px}
   html[data-warm-preview] .new-home :is(.new-card-grid,.new-mod-grid)>* {min-width:0; width:100%}
+  /* One row: hide the cards past the last column (205px tracks, 16px gaps) so
+     they are not focusable either. Phones scroll this shelf sideways instead. */
+  .new-home .home-one-row {container-type:inline-size}
+  @container (width < 2636px) { .new-home .home-one-row .new-card-grid > :nth-child(n+12) {display:none} }
+  @container (width < 2415px) { .new-home .home-one-row .new-card-grid > :nth-child(n+11) {display:none} }
+  @container (width < 2194px) { .new-home .home-one-row .new-card-grid > :nth-child(n+10) {display:none} }
+  @container (width < 1973px) { .new-home .home-one-row .new-card-grid > :nth-child(n+9) {display:none} }
+  @container (width < 1752px) { .new-home .home-one-row .new-card-grid > :nth-child(n+8) {display:none} }
+  @container (width < 1531px) { .new-home .home-one-row .new-card-grid > :nth-child(n+7) {display:none} }
+  @container (width < 1310px) { .new-home .home-one-row .new-card-grid > :nth-child(n+6) {display:none} }
+  @container (width < 1089px) { .new-home .home-one-row .new-card-grid > :nth-child(n+5) {display:none} }
+  @container (width < 868px) { .new-home .home-one-row .new-card-grid > :nth-child(n+4) {display:none} }
+  @container (width < 647px) { .new-home .home-one-row .new-card-grid > :nth-child(n+3) {display:none} }
+  @container (width < 426px) { .new-home .home-one-row .new-card-grid > :nth-child(n+2) {display:none} }
 }
 @media(max-width:810px){
   html[data-warm-preview] .new-home .home-lead {grid-template-columns:1fr}

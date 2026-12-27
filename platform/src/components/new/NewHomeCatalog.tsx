@@ -25,5 +25,5 @@ export function NewHomeFeature({ games }: { games: HomeCardGame[] }) {
 export function NewHomeGames({ games, title, counts }: { games: HomeCardGame[]; title: string; counts: Record<string, number> }) {
   const visible = useFilteredGames(games, { limit: 12 });
   if (!visible.length) return null;
-  return <section><div className="new-section-heading"><h2>{title}</h2><Link href={title === "Your library" ? "/library" : "/discover"}>View all →</Link></div><div className="new-card-grid">{visible.map(game => <GameCard key={game.slug} game={game} playingNow={counts[game.slug] ?? 0} />)}</div></section>;
+  return <section className="home-one-row"><div className="new-section-heading"><h2>{title}</h2><Link href={title === "Your library" ? "/library" : "/discover"}>View all →</Link></div><div className="new-card-grid">{visible.map(game => <GameCard key={game.slug} game={game} playingNow={counts[game.slug] ?? 0} />)}</div></section>;
 }
