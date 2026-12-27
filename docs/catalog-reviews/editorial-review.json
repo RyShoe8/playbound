@@ -1,0 +1,63 @@
+[
+  {
+    "slug": "parking-garage-rally-circuit",
+    "tagline": "Cut a perfect drift around a concrete pillar and take the next ramp sideways.",
+    "description": "Parking structures become rally courses with hairpins, ramps and very little room for error. Race against a faster ghost, split the screen with friends or open an online lobby for up to eight drivers.",
+    "qualityBar": null,
+    "longDescription": null,
+    "whyWePickedIt": "We picked Parking Garage Rally Circuit for the ridiculous amount of racing line you can find in a spiral ramp.",
+    "thatOneThing": "The game finds ghosts just ahead of your time, so the next driver to beat is always close enough to study.",
+    "installSteps": [
+      {
+        "platform": "all",
+        "text": "Install Steam and sign in on the computer where you want to play. Add Parking Garage Rally Circuit to your library.",
+        "command": null
+      },
+      {
+        "platform": "all",
+        "text": "Choose Install in PlayBound. Confirm the destination in Steam and wait for the download to finish.",
+        "command": null
+      },
+      {
+        "platform": "all",
+        "text": "Launch the game once in Steam. Use Locate in PlayBound if it has not detected your installation.",
+        "command": null
+      }
+    ],
+    "faq": [
+      {
+        "q": "How many people can race online?",
+        "a": "Up to eight drivers join a peer-to-peer lobby."
+      },
+      {
+        "q": "How many can play on one screen?",
+        "a": "Split screen supports two to four drivers."
+      },
+      {
+        "q": "Is there contact?",
+        "a": "Online lobby races are non-contact. Split screen offers contact and non-contact modes."
+      },
+      {
+        "q": "What can I race alone?",
+        "a": "Compare runs against the clock and other drivers’ ghosts."
+      },
+      {
+        "q": "Does Parking Garage Rally Circuit have multiplayer?",
+        "a": "Yes. Parking Garage Rally Circuit supports up to 8 players. Start a party in PlayBound Connect and follow the game’s join instructions together. Your group still joins through the game. You can also stream local play from one computer."
+      }
+    ],
+    "bestFor": [
+      "Time trial specialists",
+      "Groups with up to four local drivers"
+    ],
+    "notFor": [
+      "Drivers looking for a realistic tire model",
+      "Players who want an open road trip"
+    ],
+    "comparableTo": [],
+    "soundtrack": null,
+    "status": "testing",
+    "firstPlaySteps": [],
+    "multiplayerGamingSteps": []
+  }
+]
