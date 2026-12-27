@@ -1,26 +1,4 @@
 {
-  "id": "freelancer-checked-labels-dec-2026",
-  "operations": [
-    {
-      "kind": "game",
-      "key": "freelancer",
-      "requireStatus": "draft",
-      "expected": {
-        "hardwareRequirements.provenance.source": "unverified"
-      },
-      "set": {
-        "hardwareRequirements.provenance.source": "developer"
-      }
-    },
-    {
-      "kind": "edition",
-      "key": "freelancer/liberty",
-      "expected": {
-        "verificationNote": "Entry written from the project's source code and release files. The download was unpacked and its contents checked. Nobody has installed or played it through PlayBound on Windows yet."
-      },
-      "set": {
-        "verificationNote": null
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
