@@ -6,7 +6,7 @@
  * All card art is 16:9, so covers line up from one section to the next.
  */
 @media (max-width:640px) {
-  :root { --pb-card:clamp(200px,62vw,250px); }
+  :root { --pb-card:clamp(230px,71.3vw,287.5px); }
   html[data-warm-preview] { --phone-gutter:14px; }
 
   /* Shelves */
@@ -28,8 +28,6 @@
   }
   /* Direct children stretch to the tallest card in the row. */
   html[data-warm-preview] :is(.new-card-grid,.new-mod-grid,.phone-shelf) > * { height:auto; align-self:stretch; }
-  /* The next card already shows there is more; a fade over it looks cut off. */
-  .genre-row-fade { display:none; }
 
   .pb-track { grid-auto-columns:var(--pb-card); gap:12px; }
   .edition-list { display:grid; gap:12px; }
@@ -101,7 +99,6 @@
   .new-topbar .pb-global-back, .new-topbar :is(.pb-top-profile,.pb-top-signin) { display:none; }
   .new-topbar:not([data-lists]) .pb-scope { display:none; }
   .new-topbar form { height:44px; padding-inline:12px; border:1px solid #334356; border-radius:12px; background:#0c141f; }
-  body:has(.game-studio) .new-topbar form { height:44px; }
   /* Every menu entry is its own tile, sub-pages included. */
   .new-mobile-menu-panel nav > div, .new-mobile-menu-panel nav > div > .pl-6 { display:contents; }
 

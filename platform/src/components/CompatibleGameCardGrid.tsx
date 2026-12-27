@@ -5,6 +5,7 @@ import type { HomeCardGame } from "@/lib/discoverListing";
 
 type CardGame = Game | HomeCardGame;
 import { GameCard } from "@/components/GameCard";
+import { CatalogShelf } from "@/components/catalog/CatalogShelf";
 import {
   CompatibleGamesFade,
   useFilteredGames,
@@ -80,7 +81,7 @@ export function CompatibleMoreLikeThis({
   if (!ordered.length) return null;
   return (
     <CompatibleGamesFade animKey={ordered.map((g) => g.slug).join(",")}>
-      <div className="no-scrollbar -mx-1 flex snap-x gap-4 overflow-x-auto px-1 pt-1 pb-2">
+      <CatalogShelf label="similar games" heading={<h2 className="text-lg font-bold">More Like This</h2>}>
         {ordered.map((g, i) => (
           <div
             key={g.slug}
@@ -91,7 +92,7 @@ export function CompatibleMoreLikeThis({
             {g.reason && <p className="mt-2 w-0 min-w-full truncate px-1 text-xs font-semibold text-muted-foreground">{g.reason}</p>}
           </div>
         ))}
-      </div>
+      </CatalogShelf>
     </CompatibleGamesFade>
   );
 }

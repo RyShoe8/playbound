@@ -238,7 +238,7 @@ export function createGameCard(game, playingNow) {
     if (state.accountState?.connected) {
       bindGamePartyButton(partyButton, {
         gameSlug: priceSlug, editionSlug: game.editionSlug, title: game.title, bridge: window.playbound,
-        navigate: (view, params) => api.navigateTo(view, params), report: setStatus,
+        navigate: (_view, params) => api.openPartyHere(params.partyId), report: setStatus,
         refresh: () => api.refreshFriendsData?.(),
       });
     } else {

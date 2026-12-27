@@ -63,13 +63,13 @@ test("Cloud Saves uses the selected edition and remains available while signed o
   assert.equal(c.buildCloudSavesButton(block, { slug: "unknown" }, {}), null);
 });
 
-test("Start Party submits the selected multiplayer edition", async () => {
+test("Start Party submits the selected multiplayer edition and opens that party in Library", async () => {
   const { context: c } = harness();
   let payload, destination;
   c.partyStore = createPartyStore();
   c.state.accountState = { connected: true };
   c.window = { playbound: { createParty: async (value) => { payload = value; return { party: { id: "party-1" } }; } } };
-  c.api = { navigateTo(view, options) { destination = [view, options.partyId]; } };
+  c.api = { openPartyHere(id) { destination = id; } };
   c.setStatus = () => {};
   const button = c.buildStartPartyButton({ slug: "example", title: "Example", isMultiplayer: false }, {installedHere:true}, {
     slug: "online-edition", name: "Online", installedRecord: { isMultiplayer: true },
@@ -79,7 +79,7 @@ test("Start Party submits the selected multiplayer edition", async () => {
   assert.equal(payload.gameSlug, "example");
   assert.equal(payload.editionSlug, "online-edition");
   assert.equal(c.partyStore.current?.id, "party-1");
-  assert.deepEqual(destination, ["friends", "party-1"]);
+  assert.equal(destination, "party-1");
   assert.equal(button.disabled, false);
 });
 

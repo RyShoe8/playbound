@@ -27,7 +27,7 @@ export default function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="text-sm text-muted-foreground">
-          Last updated December 23, 2026 · Operates globally
+          Last updated December 27, 2026 · Operates globally
         </p>
         <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
           PlayBound is operated by{" "}
@@ -163,6 +163,13 @@ export default function PrivacyPage() {
           <li>
             <strong className="text-foreground">Activity Privacy:</strong> You can set your presence to
             Public, Friends Only, or Appear Offline.
+          </li>
+          <li>
+            <strong className="text-foreground">Party voice and screen sharing.</strong> When you open a
+            call, PlayBound sends Nucleas your username, user and party IDs, and sharing tier.
+            Nucleas checks that you still belong to the party and relays your microphone audio and
+            any screen you choose to share to other callers. You join muted. This service does not
+            record or transcribe PlayBound calls. Other participants can capture what you share.
           </li>
           <li>
             <strong className="text-foreground">Party Invites:</strong> Temporary party lobbies and Discord

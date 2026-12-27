@@ -25,12 +25,12 @@ async function create() {
   const [{device}] = await receivers(userId);
   return {userId, sessionId, device, ctx, info};
 }
-const target={gameSlug:"sample",editionSlug:"extended"};
+const target={gameSlug:"sample",editionSlug:"extended",intent:"install" as const};
 
 it("accepts only known navigation shapes and refuses commands, servers and malformed identifiers",()=>{
   const body = {action:"send",device:String(new Types.ObjectId()),target};
   expect(browserRequest.safeParse(body).success).toBe(true);
-  for (const params of [{url:"https://example.org"},{host:"localhost"},{action:"play"},{editionSlug:"../other"},{partyId:body.device}]) {
+  for (const params of [{url:"https://example.org"},{host:"localhost"},{action:"play"},{intent:"uninstall"},{editionSlug:"../other"},{partyId:body.device}]) {
     expect(browserRequest.safeParse({...body,target:{...target,...params}}).success).toBe(false);
   }
   expect(deviceRequest.safeParse({action:"play",sessionId:randomUUID(),id:randomUUID()}).success).toBe(false);
@@ -41,6 +41,7 @@ it("uses an existing heartbeat and acknowledges only the exact PC, account and v
   const another=String(new Types.ObjectId());
   await startPresence({...ctx,userAgent:"Chrome"},info);
   expect(await receivers(userId)).toEqual([{device,name:"Living room",os:"windows"}]);
+  expect(await receivers(userId,new Date(),sessionId)).toEqual([]);
   expect(await queueTransfer(another,device,target,"Sample")).toBeNull();
   const {id}=(await queueTransfer(userId,device,target,"Sample"))!;
   expect(await queueTransfer(userId,device,target,"Sample")).toBeNull();

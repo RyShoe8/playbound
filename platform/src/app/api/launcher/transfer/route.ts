@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { inPreview } from "@/lib/preview";
+import { canAccessTesting } from "@/lib/requestIncludesTesting";
 import dbConnect from "@/lib/db";
 import { getPresenceViewer } from "@/lib/presenceAuth";
 import { getGame } from "@/lib/catalog";
@@ -16,7 +17,9 @@ export async function POST(request: Request) {
   if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json"))
     return reply({error:"Expected a JSON request."},415);
   const raw = await request.json().catch(() => null);
-  if (request.headers.has("authorization")) {
+  const sending = raw?.action === "devices" || raw?.action === "send" || raw?.action === "cancel";
+  const authorized = request.headers.has("authorization");
+  if (authorized && !sending) {
     const owner = await userFromLauncherBearer(request);
     if (!owner) return reply({error:"Sign in to PlayBound on this PC."},401);
     const input = deviceRequest.safeParse(raw);
@@ -26,16 +29,19 @@ export async function POST(request: Request) {
   }
 
   if (request.headers.get("sec-fetch-site") === "cross-site") return reply({error:"Use PlayBound to send this."},403);
-  const viewer = await getPresenceViewer();
+  const owner = authorized ? await userFromLauncherBearer(request,{launcherOnly:true}) : null;
+  const viewer = authorized ? owner && {id:String(owner._id),includeTesting:canAccessTesting(owner)} : await getPresenceViewer();
   if (!viewer) return reply({error:"Sign in to send to your PC."},401);
   const input = browserRequest.safeParse(raw);
   if (!input.success) return reply({error:"Invalid destination."},400);
   const data = input.data;
   await dbConnect();
-  if (data.action === "devices") return reply({devices:await receivers(viewer.id)});
+  if (data.action === "devices") return reply({devices:await receivers(viewer.id,new Date(),
+    authorized ? request.headers.get("x-playbound-sender") || undefined : undefined)});
   if (data.action !== "send") return reply(await transferStatus(viewer.id,data.device,data.id,data.action === "cancel"));
 
   const target = data.target;
+  if (authorized && ("partyId" in target || target.intent !== "install")) return reply({error:"Select a game to install."},400);
   let title: string;
   if ("partyId" in target) {
     const party = await partyTarget(viewer.id, target);

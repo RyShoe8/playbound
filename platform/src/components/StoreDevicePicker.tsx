@@ -60,7 +60,7 @@ export function useStoreDevices(active:boolean){
   function controls(products:string[], title:string, mobile:boolean){
     if(!active||!products.length)return null;
     if(!data.devices.length)return (mobile || error) ? <p className="rounded-xl border border-border bg-card p-3 text-sm" role="status">
-      {error || "To install from your phone, open Connected accounts in the PlayBound launcher on your computer and select Allow requests on this computer."}
+      {error || "To install from your phone, open Store accounts in the PlayBound launcher on your computer and select Allow requests on this computer."}
     </p> : null;
     return <section className="rounded-xl border border-border bg-card p-3 text-sm">
       <div className="flex flex-wrap items-center gap-3"><b>Install on a computer</b>{picker}</div>

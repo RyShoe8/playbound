@@ -735,6 +735,7 @@ function persistLauncherToken(token, { notify = true } = {}) {
   const trimmed = String(token || "").trim();
   // The saved name belongs to the previous token until the new one is checked.
   if (trimmed !== settings.launcherToken) {
+    partyVoice.close();
     browserGames.close();
     delete settings.cachedUsername;
     delete settings.localLibraryUser;
@@ -976,6 +977,7 @@ async function refreshAdminUpdateChannel() {
 }
 
 function clearLocalToken(message) {
+  partyVoice.close();
   browserGames.close();
   void webPages.signOut();
   const settings = loadSettings();
@@ -1211,6 +1213,10 @@ function handleDeepLink(parsed) {
   openingUpdater?.interrupt();
   if(parsed.action==="campaign"){
     showMainWindow({navigate:{view:"eventDetail",eventId:parsed.eventId,force:true}});
+    return;
+  }
+  if (parsed.action === "manage") {
+    showMainWindow({navigate:{view:"gameDetail",slug:parsed.slug,manage:true,editionSlug:parsed.editionSlug,force:true}});
     return;
   }
   if (parsed.action === "hosting") { showMainWindow({navigate:{view:"myServers",force:true}}); return; }
@@ -13034,7 +13040,7 @@ function storeHandler(channel,read){
     const token=loadSettings().launcherToken;
     if(!token)throw Error("Sign in to manage your connected accounts.");
     const data=await read();
-    if(loadSettings().launcherToken!==token)throw Error("Your account changed. Reopen Connected accounts.");
+    if(loadSettings().launcherToken!==token)throw Error("Your account changed. Reopen Store accounts.");
     return data;
   });
 }
@@ -13059,7 +13065,7 @@ storeHandler("store-enable",async()=>{
   const {response}=await dialog.showMessageBox({type:"question",buttons:["Cancel","Allow requests"],defaultId:0,cancelId:0,
     message:"Allow remote store requests on this computer?",
     detail:"PlayBound will share installed game IDs with your account. You can open store installers here from your other devices. Store sign-in and confirmation may still be required."});
-  if (loadSettings().launcherToken !== token) throw new Error("Your account changed. Reopen Connected accounts.");
+  if (loadSettings().launcherToken !== token) throw new Error("Your account changed. Reopen Store accounts.");
   return response===1?storeController.enable():storeController.list();
 });
 ipcMain.handle("library-shelf",async(event,body)=>{
@@ -13079,11 +13085,11 @@ ipcMain.handle("owned-store-library", async (event, body) => {
     body: encoded, signal: AbortSignal.timeout(20000),
   });
   const result = await response.json();
-  if (loadSettings().launcherToken !== token) throw new Error("Your account changed. Reopen Connected accounts.");
+  if (loadSettings().launcherToken !== token) throw new Error("Your account changed. Reopen Store accounts.");
   if (!response.ok) throw new Error(result.error || "Could not load the store library.");
   if (!body && result.libraries?.length) {
     result.installedProducts=await connectedStores.matchInstalls(result.libraries,storeHandoffs);
-    if (loadSettings().launcherToken !== token) throw new Error("Your account changed. Reopen Connected accounts.");
+    if (loadSettings().launcherToken !== token) throw new Error("Your account changed. Reopen Store accounts.");
   }
   return result;
 });
@@ -14163,6 +14169,7 @@ ipcMain.handle("get-account", async () => {
 });
 ipcMain.handle("set-launcher-token", (_event, token) => connectWithToken(token));
 ipcMain.handle("clear-launcher-token", async () => {
+  partyVoice.close();
   const settings = loadSettings();
   const token = settings.launcherToken;
   if (token) {
@@ -14380,14 +14387,14 @@ ipcMain.handle("get-gear-detail", async (_event, slug) => {
 ipcMain.handle("get-events", async (_event, opts) => {
   try {
     const past = Boolean(opts?.past);
-    const qs = past ? "?past=1" : "";
+    const qs = opts?.scheduled ? "/scheduled?after=" + encodeURIComponent(opts.after || "") : past ? "?past=1" : "";
     const res = await apiFetch(`${getApiBase()}/api/events${qs}`, {
       headers: launcherApiHeaders({ accept: "application/json" }),
     });
-    if (!res.ok) return { events: [] };
+    if (!res.ok) return { events: [], error: "Events unavailable" };
     return resolveEventMedia(await res.json());
   } catch {
-    return { events: [] };
+    return { events: [], error: "Events unavailable" };
   }
 });
 ipcMain.handle("get-friends-upcoming-events", async () => {
@@ -16186,6 +16193,22 @@ ipcMain.handle("transfer-party-leadership", async (_event, partyId, userId) => {
   }
 });
 
+// Keep voice in its own sandbox and session, away from Couch Mode auto-capture.
+const partyVoice = require("./services/main/voice/partyVoice").createPartyVoice(require("electron"));
+ipcMain.handle("open-party-media", async (event, partyId) => {
+  requireTrustedIpc(event);
+  try {
+    if (typeof partyId !== "string" || !/^[a-f0-9]{24}$/.test(partyId)) throw Error();
+    const { ticket } = await launcherJson(`/api/parties/${partyId}/media`, { method: "POST" });
+    if (typeof ticket !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(ticket)) throw Error();
+    if (process.platform === "win32") await partyVoice.open(partyId, ticket);
+    else await shell.openExternal("https://browser.nucleas.app/media/#" + ticket);
+    return { ok: true };
+  } catch {
+    return { error: "Party voice is unavailable. Try again or use Discord." };
+  }
+});
+
 ipcMain.handle("provision-party-discord", async (_event, partyId) => {
   try {
     return await launcherJson(`/api/parties/${encodeURIComponent(partyId)}/discord`, {
@@ -16793,6 +16816,19 @@ function handlePresenceReply(data, sentSession) {
   }
   pushTransfer(data.transferId || null);
 }
+ipcMain.handle("install-on-device", async (event, action, data) => {
+  if (!receiverEnabled || !win || win.isDestroyed() || event.sender !== win.webContents ||
+      !presenceSessionId || !["devices","send","cancel"].includes(action)) return {error:"Sign in to PlayBound first."};
+  const senderSession = presenceSessionId;
+  const body = {action};
+  if (action !== "devices") body.device = data?.device;
+  if (action === "cancel") body.id = data?.id;
+  if (action === "send") body.target = {intent:"install",gameSlug:data?.gameSlug,editionSlug:data?.editionSlug};
+  try {
+    const result = await launcherJson("/api/launcher/transfer", {method:"POST",body,senderSession,timeoutMs:8000});
+    return senderSession === presenceSessionId ? result : {error:"Account changed."};
+  } catch (error) { return {error:error.message || "Could not reach PlayBound."}; }
+});
 ipcMain.handle("pc-transfer-response", async (event, id, action) => {
   if (!receiverEnabled || !win || win.isDestroyed() || event.sender !== win.webContents ||
       !presenceSessionId || !/^[a-f0-9-]{36}$/.test(id) ||

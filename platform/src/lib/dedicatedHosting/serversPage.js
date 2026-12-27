@@ -430,7 +430,7 @@ export function mountServers(root, first, config) {
 
   root.classList.add("sv");
   closeForm();
-  root.replaceChildren(note, plan.node, servers.node, make, parties.node, shared.node, tools, support);
+  root.replaceChildren(note, servers.node, shared.node, plan.node, make, parties.node, tools, support);
   mountSupport(support, () => me.servers || [], config);
 
   function paint() {

@@ -647,7 +647,7 @@ html[data-pb~="party"] .new-multiplayer .pb-section-nav{background:none;padding:
   .scenario-links,.scenario-links a{font-size:12px;gap:2px}
   .scenario-links button{order:1;width:100%;justify-content:center}
 }
-/* Home follows the launcher's lead, quick links, then full-width shelves.
+/* Home follows the launcher's lead, then full-width shelves.
    Keep empty tracks so a sparse filter can never enlarge the remaining art. */
 html[data-warm-preview] .new-home .new-home-layout { display:block }
 html[data-warm-preview] .new-home .home-lead { display:grid; grid-template-columns:minmax(0,1.95fr) minmax(264px,1fr); gap:16px; align-items:stretch }
@@ -669,13 +669,10 @@ html[data-warm-preview] .home-lead .new-eyebrow { color:#7bf0cc }
 .play-details[open] summary {color:var(--primary)}
 .play-details > .play-group {margin-top:12px}
 html[data-warm-preview] .new-home .home-lead:has(.play-details[open]) {align-items:start}
-.home-links {display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:16px 0 22px}
-.home-links a {padding:8px 14px; border:1px solid #294159; border-radius:9px; background:#122337; color:#d7edff; font-size:14px; font-weight:650}
-.home-links a:last-child {margin-left:auto}
-.home-links a:hover,.home-links a:focus-visible {background:#1f3d56; color:#fff}
-.home-recent { display:flex; gap:12px; overflow-x:auto; padding:4px; margin:0 0 20px; scrollbar-width:thin }
-.home-recent button {flex:0 0 clamp(102px,9vw,146px); min-width:0; text-align:left; cursor:pointer}
-.home-recent span {display:block; aspect-ratio:2/3; background:center / cover no-repeat #172a3c; border-radius:10px}
+.home-lead {margin-bottom:16px}
+.home-recent {display:flex; gap:var(--pb-gap); overflow-x:auto; min-width:0; padding:4px 4px 8px; margin:0 -4px 20px; scroll-snap-type:x proximity; scroll-padding-inline:4px; scrollbar-width:thin}
+.home-recent button {flex:0 0 min(100%,var(--pb-card)); min-width:0; padding:0; border:0; scroll-snap-align:start; text-align:left; cursor:pointer}
+.home-recent span {display:block; aspect-ratio:16/9; background:center 34% / cover no-repeat #172a3c; border-radius:10px}
 .home-recent :is(button[aria-pressed=true],button:focus-visible) span {outline:2px solid #59cfff;outline-offset:2px}
 .home-recent strong {display:block; margin-top:7px; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 html[data-warm-preview] .new-home .new-home-rail {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr)); align-items:start;gap:16px;margin-top:26px}
@@ -686,6 +683,4 @@ html[data-warm-preview] .new-home :is(.home-edition,.mod-card-body) .line-clamp-
 @media(max-width:810px){
   html[data-warm-preview] .new-home .home-lead {grid-template-columns:1fr}
   html[data-warm-preview] .home-lead .new-feature-copy {padding:18px}
-  .home-links {gap:6px}
-  .home-links a {padding:8px 10px;font-size:13px}
 }

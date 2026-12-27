@@ -360,8 +360,10 @@ export type PartyPayload = {
   campaign?: { id: string | null };
   /** True when a password is required; the hash is never returned. */
   hasPassword: boolean;
-  /** Host opted into a Discord voice channel. */
+  /** Host enabled party voice. */
   voiceEnabled: boolean;
+  /** Nucleas calls are available. Only the ticket endpoint grants access. */
+  nativeVoice?: boolean;
   discord: {
     voiceChannelId: string | null;
     textChannelId: string | null;

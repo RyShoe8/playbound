@@ -23,8 +23,8 @@ export function playNavigation(active) {
     ? views.multiplayer.querySelector("#mp-overview-servers-sec")?.scrollIntoView({block:"start"})
     : api.navigateTo("multiplayer", {tab:"servers"}));
   action("friends", "Friends", "friends", () => api.navigateTo("friends", {section:"roster"}));
-  action("schedule", "Scheduled", "events", () => api.navigateTo("events", {filter:"party"}));
-  action("availability", "Availability", "multiplayer", () => api.navigateTo("friends", {availability:true}));
-  action("pass", "Multi Pass", "multiPass", () => api.navigateTo("multiPass"));
+  action("schedule", "Scheduled", "events", () => api.navigateTo("multiplayer", {tab:"schedule"}));
+  if (active !== "friends" && active !== "schedule") action("availability", "Find a time", "multiplayer", () => api.navigateTo("friends", {availability:true}));
+
   return bar;
 }

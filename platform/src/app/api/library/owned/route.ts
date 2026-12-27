@@ -82,7 +82,7 @@ export async function POST(req: Request) {
   if (remove.success) {
     const action=remove.data.remove;
     const matches=(await storeRows(String(userId))).filter(r=>(r.label||r.source)===action);
-    if(matches.length>1)return failure("Choose a specific account in Connected accounts.",409);
+    if(matches.length>1)return failure("Choose a specific account in Store accounts.",409);
     const [row]=matches;
     if(row)await changeConnection(String(userId),String(row._id),row.revision??0,action==="steam-profile"?"library":"disconnect",false);
     return NextResponse.json({ removed:true });

@@ -9,6 +9,7 @@ import { openPlayboundDeepLink } from "@/lib/openPlayboundDeepLink";
 import { useCompatibilityFilter } from "@/hooks/useCompatibilityFilter";
 import { isGameCompatible } from "@/lib/compatibility/compatibility";
 import { NewHomeFeature } from "./NewHomeCatalog";
+import { CatalogShelf } from "@/components/catalog/CatalogShelf";
 
 type Resume = {
   slug: string; title: string; editionName: string; editionSlug: string | null;
@@ -49,15 +50,13 @@ export function HomeFeature({ games, resume, children }: {
       </section> : <NewHomeFeature games={games} />}
       {children}
     </div>
-    <nav className="home-links" aria-label="Quick links">
-      <Link href="/library">Full library</Link>
-    </nav>
-    {recent.length > 1 && <div className="home-recent" role="group" aria-label="Recently played games">
+    {recent.length > 1 && <CatalogShelf label="recently played games" trackClassName="home-recent phone-shelf"
+      heading={<h2>Recently played</h2>} hideHeadingWhenFit>
       {recent.map(game => <button key={game.slug} type="button" aria-pressed={game === current}
         onClick={()=>setSelected(game.slug)} title={game.editionName || game.title}>
         <span style={game.cover ? {backgroundImage:"url("+JSON.stringify(game.cover)+")"} : undefined}/>
         <strong>{game.editionName || game.title}</strong>
       </button>)}
-    </div>}
+    </CatalogShelf>}
   </>;
 }

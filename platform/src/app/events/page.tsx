@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { filterDiscoverableBySlug } from "@/lib/access/discover";
-import { getGame } from "@/lib/catalog";
+import { eventGameOptions } from "@/lib/events/gameOptions";
+import { getGame, listGames } from "@/lib/catalog";
 import { listPublicEvents } from "@/lib/events/service";
 import { campaignCatalog } from "@/lib/events/campaignShelf.server";
 import { NewEventsSchedule } from "@/components/new/NewEventsSchedule";
@@ -24,7 +25,10 @@ export default async function EventsPage() {
   await connection();
   const eventsRaw = await listPublicEvents({ limit: 80 });
   const session = await getServerSession(authOptions);
-  const catalog = await campaignCatalog(session?.user?.id);
+  const [catalog, gameOptions] = await Promise.all([
+    campaignCatalog(session?.user?.id),
+    session?.user ? listGames().then(games => eventGameOptions(games).sort((a,b) => a.title.localeCompare(b.title))) : undefined,
+  ]);
   const events = await filterDiscoverableBySlug(eventsRaw.filter(event=>event.eventType==="tournament"||event.eventType==="campaign"), (e) => e.gameSlug);
 
   const titles = new Map<string, string>();
@@ -46,6 +50,6 @@ export default async function EventsPage() {
         { "@type": "CollectionPage", name: "PlayBound Events", url: absoluteUrl("/events"), description: "Tournaments and campaigns on PlayBound." },
         breadcrumbSchema([{ name: "Events", path: "/events" }])
       )} />
-      <NewEventsSchedule events={[...events].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))} titles={Object.fromEntries(titles)} catalog={catalog} />
+      <NewEventsSchedule events={[...events].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))} titles={Object.fromEntries(titles)} catalog={catalog} gameOptions={gameOptions} />
     </div>;
 }

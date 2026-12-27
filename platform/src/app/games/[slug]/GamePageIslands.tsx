@@ -1,4 +1,4 @@
-import { launcherOpenFolderUrl, launcherUninstallUrl } from "@/lib/launcher";
+import { PartyLink } from "@/components/friends/PartyWorkspace";
 import { editionInstalledFrom } from "@/lib/editionInstalled";
 import { ownedSources } from "@/lib/library/ownedSources";
 import { SendToPC } from "@/components/launch/SendToPC";
@@ -55,13 +55,13 @@ export async function GameHeroPartyButton({ game, phone, edition }: { game: Game
   if (!(game.partyLaunchable ?? supportsOnlineMultiplayer(game))) return null;
   return (
     <PartyAccess game={game} tier={tierFor(await gameAccessTiers(),game.slug)}>
-    <Link
+    <PartyLink
       href={"/friends?" + new URLSearchParams({game: game.slug, ...(edition && editionSupportsPartyPlay(edition) ? {edition: edition.slug} : {})})}
       className={cn("inline-flex h-12 items-center gap-2 rounded-full border border-border bg-secondary px-7 text-base font-bold text-foreground transition hover:bg-secondary/80", phone ? "phone-only" : "phone-hide")}
     >
       <Users className="size-5" aria-hidden />
       Start Party
-    </Link></PartyAccess>
+    </PartyLink></PartyAccess>
   );
 }
 
@@ -74,11 +74,12 @@ async function safeQuery<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
   }
 }
 
-const resolveInitiallyInLibrary = cache(async function resolveInitiallyInLibrary(slug: string): Promise<{
+export const resolveInitiallyInLibrary = cache(async function resolveInitiallyInLibrary(slug: string): Promise<{
   signedIn: boolean;
   initiallyInLibrary: boolean;
   installedEdition?: string;
   installedCount?: number;
+  installedEditions?: string[];
 }> {
   const session = await gamePageSession();
   if (!session?.user?.id) return { signedIn: false, initiallyInLibrary: false };
@@ -91,10 +92,14 @@ const resolveInitiallyInLibrary = cache(async function resolveInitiallyInLibrary
     })
       .select("installed editionSlug installedEditions")
       .lean<{installed?:boolean; editionSlug?:string; installedEditions?:string[]}>();
+    const installedEditions = row?.installed
+      ? [...new Set([row.editionSlug, ...(row.installedEditions ?? [])].filter((id): id is string => !!id))]
+      : [];
     return {
       signedIn: true, initiallyInLibrary: Boolean(row),
-      installedCount: row?.installed ? Math.max(1, new Set([...(row.installedEditions ?? []), row.editionSlug].filter(Boolean)).size) : 0,
-      installedEdition: row?.installed ? row.editionSlug || row.installedEditions?.[0] || "official" : undefined,
+      installedEditions,
+      installedCount: row?.installed ? Math.max(1, installedEditions.length) : 0,
+      installedEdition: row?.installed ? installedEditions[0] || "official" : undefined,
     };
   } catch {
     return { signedIn: true, initiallyInLibrary: false };
@@ -140,11 +145,16 @@ export async function GameHeroActions({
       <strong>Switch edition</strong>
     </Link>
   );
+  const manage = installedEdition && (
+    <Link className="game-tool desk-manage" href={`/games/${game.slug}/manage`}>
+      <Settings2 aria-hidden size={17} />Manage
+    </Link>
+  );
   if(game.multiPassExclusive){
     const included=await mayPlay((await gamePageSession())?.user?.id??null,game.slug);
     return <>
       {multiPassPublic ? <Link href="/multi-pass" className="inline-flex items-center gap-2 font-bold"><MultiPassMark size={24}/>PlayBound Exclusive · Included with Multi Pass</Link> : <span className="font-bold">PlayBound Exclusive</span>}
-      {included&&<>{editionPicker}<PlayCta game={game} installed={!!installedEdition} editionSlug={installedEdition} size="lg"/><GameHeroPartyButton game={game}/></>}
+      {included&&<>{editionPicker}<PlayCta game={game} installed={!!installedEdition} editionSlug={installedEdition} size="lg"/><GameHeroPartyButton game={game}/>{manage}</>}
     </>;
   }
   const buy = gameRequiresPurchase(game.access) ? bestPurchase(game.access) : null;
@@ -190,20 +200,9 @@ export async function GameHeroActions({
       ) : null}
       {!initiallyInLibrary && <LocateGameButton slug={game.slug} size="lg" label="Add to Library" />}
       <GameHeroPartyButton game={game} edition={activeEdition} />
-      {installedEdition ? (
-        <details className="desk-manage phone-hide">
-          <summary><Settings2 aria-hidden size={17} />Manage</summary>
-          <div>
-            <Link href="/library">View library</Link>
-            {!activeEdition || activeEdition.virtual || installedEdition === "official" ?
-              <a href={launcherOpenFolderUrl(game.slug)}>Open folder</a> :
-              <Link href={`/games/${game.slug}/editions/${activeEdition.slug}`}>Edition details</Link>}
-            <a href={launcherUninstallUrl(game.slug,installedEdition)}>Uninstall</a>
-          </div>
-        </details>
-      ) : null}
+      {manage}
       <SaveGameButton key={String(initiallyInLibrary)} slug={game.slug} signedIn={signedIn} inLibrary={initiallyInLibrary} />
-      {inPreview("navigation") && signedIn && <SendToPC target={{gameSlug:game.slug}} title={game.title} />}
+      {inPreview("navigation") && signedIn && <SendToPC install={!game.browserPlayable} target={{gameSlug:game.slug}} title={game.title} />}
     </>
   );
 }
@@ -333,7 +332,6 @@ export async function GameSimilarBlock({ game }: { game: Game }) {
   if (similar.length === 0) return null;
   return (
     <section>
-      <h2 className="mb-4 text-lg font-bold">More Like This</h2>
       {/*
        * Do not load the catalog-wide activity snapshot here. A single game
        * page should query that game, not fan out to every provider merely to

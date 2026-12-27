@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { mediaEnabled } from "@/lib/playTogether/media";
 import { multiPassPublic } from "@/lib/multiPass/visibility";
 import { MultiPassMark } from "@/components/MultiPassBadge";
 import { mostPopularGameSlugs } from "@/lib/catalog";
@@ -38,6 +39,7 @@ async function MultiPassContent() {
         <div className="space-y-1">
           <h1 className="text-3xl font-extrabold tracking-tight lg:text-4xl">Multi Pass guarantees your party slots.</h1>
           <p className="text-lg text-muted-foreground">From $5 a month, four of you can start a party even when every community slot is taken. When all {free} community slots are available, the same pass fits up to {free + 4} people.</p>
+          {mediaEnabled() && <p className="text-sm text-muted-foreground">Party voice and a 720p30 screen share are free. With Multi Pass, you can stream up to 1080p60, share while a friend is streaming and use higher-quality audio.</p>}
         </div>
       </header>
       {!multiPassPublic && <p className="rounded-xl border border-primary/30 bg-primary/10 p-4 text-sm"><strong>Preview only.</strong> Multi Pass is hidden from the public, so nothing can be bought here.</p>}

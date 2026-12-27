@@ -51,3 +51,15 @@ it("opens a shared link with its filters applied", () => {
   expect(html).toContain("Clear filters");
   expect(html).not.toContain("data-spotlight");
 });
+
+it("offers inline creation with game options and keeps guest sign-in on the full page", () => {
+  query.delete("filter");
+  const guest = renderToStaticMarkup(<NewEventsSchedule events={[]} titles={{}}/>);
+  expect(guest).toContain('href="/events/create"');
+  expect(guest).not.toContain('aria-controls="event-editor"');
+  const signedIn = renderToStaticMarkup(<NewEventsSchedule events={[]} titles={{}} gameOptions={[]}/>);
+  expect(signedIn).toContain('href="/multiplayer?section=schedule"');
+  expect(signedIn).toContain('aria-controls="event-editor"');
+  expect(signedIn).toContain('id="event-editor" hidden=""');
+  expect(signedIn).not.toContain("Create a community event");
+});

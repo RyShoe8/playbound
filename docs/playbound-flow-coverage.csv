@@ -1,0 +1,197 @@
+Client,Route or view,Scope observed,Checks,Most controls in one sample,Source
+Web,/,Page response,Signed in 200 | Guest 200,172,platform/src/app/page.tsx
+Web,/about,Page response,Guest 200,124,platform/src/app/about/page.tsx
+Web,/admin,Page response,Signed in 200 to / | Guest 200 to / | Staff viewer 200,181,platform/src/app/admin/page.tsx
+Web,/admin/access-audit,Page response,Staff viewer 200,87,platform/src/app/admin/access-audit/page.tsx
+Web,/admin/analytics,Page response,Staff viewer 200,100,platform/src/app/admin/analytics/page.tsx
+Web,/admin/analytics/campaigns,Page response,Staff viewer 200,95,platform/src/app/admin/analytics/campaigns/page.tsx
+Web,/admin/analytics/content,Page response,Staff viewer 200,102,platform/src/app/admin/analytics/content/page.tsx
+Web,/admin/analytics/gameplay,Page response,Staff viewer 200,100,platform/src/app/admin/analytics/gameplay/page.tsx
+Web,/admin/blog,Page response,Staff viewer 200,92,platform/src/app/admin/blog/page.tsx
+Web,/admin/bugs,Page response,Staff viewer 200,92,platform/src/app/admin/bugs/page.tsx
+Web,/admin/catalog-evidence,Page response,Staff viewer 200,97,platform/src/app/admin/catalog-evidence/page.tsx
+Web,/admin/cloud-save-storage,Page response,Staff viewer 200,89,platform/src/app/admin/cloud-save-storage/page.tsx
+Web,/admin/collections,Page response,Staff viewer 200,120,platform/src/app/admin/collections/page.tsx
+Web,/admin/collections/[slug]/edit,Page response,Staff viewer 200,117,platform/src/app/admin/collections/[slug]/edit/page.tsx
+Web,/admin/collections/new,Page response,Staff viewer 200,98,platform/src/app/admin/collections/new/page.tsx
+Web,/admin/community,Page response,Staff viewer 200,85,platform/src/app/admin/community/page.tsx
+Web,/admin/connect/game-servers,Page response,Staff viewer 200,380,platform/src/app/admin/connect/game-servers/page.tsx
+Web,/admin/connect/parties,Page response,Staff viewer 200,97,platform/src/app/admin/connect/parties/page.tsx
+Web,/admin/connect/streaming,Page response,Staff viewer 200,88,platform/src/app/admin/connect/streaming/page.tsx
+Web,/admin/control-profiles,Page response,Staff viewer 200,93,platform/src/app/admin/control-profiles/page.tsx
+Web,/admin/developers,Page response,Staff viewer 200,490,platform/src/app/admin/developers/page.tsx
+Web,/admin/developers/[slug]/edit,Missing record or code check,Staff viewer 200,73,platform/src/app/admin/developers/[slug]/edit/page.tsx
+Web,/admin/developers/new,Page response,Staff viewer 200,100,platform/src/app/admin/developers/new/page.tsx
+Web,/admin/device-profiles,Page response,Staff viewer 200,89,platform/src/app/admin/device-profiles/page.tsx
+Web,/admin/download-mirrors,Page response,Staff viewer 200,96,platform/src/app/admin/download-mirrors/page.tsx
+Web,/admin/ecommerce,Page response,Staff viewer 200,88,platform/src/app/admin/ecommerce/page.tsx
+Web,/admin/ecommerce/stores,Page response,Staff viewer 200,85,platform/src/app/admin/ecommerce/stores/page.tsx
+Web,/admin/editorial-reviews,Page response,Staff viewer 200,86,platform/src/app/admin/editorial-reviews/page.tsx
+Web,/admin/events,Page response,Staff viewer 200,140,platform/src/app/admin/events/page.tsx
+Web,/admin/events/[id]/edit,Page response,Staff viewer 200,108,platform/src/app/admin/events/[id]/edit/page.tsx
+Web,/admin/events/new,Page response,Staff viewer 200,103,platform/src/app/admin/events/new/page.tsx
+Web,/admin/feedback,Page response,Staff viewer 200,89,platform/src/app/admin/feedback/page.tsx
+Web,/admin/free-offers,Page response,Staff viewer 200,89,platform/src/app/admin/free-offers/page.tsx
+Web,/admin/games,Page response,Signed in 200 to / | Staff viewer 200,415,platform/src/app/admin/games/page.tsx
+Web,/admin/games/[slug]/edit,Page response,Staff viewer 200,430,platform/src/app/admin/games/[slug]/edit/page.tsx
+Web,/admin/games/[slug]/editions,Page response,Staff viewer 200,121,platform/src/app/admin/games/[slug]/editions/page.tsx
+Web,/admin/games/[slug]/editions/[editionId]/edit,Page response,Staff viewer 200,273,platform/src/app/admin/games/[slug]/editions/[editionId]/edit/page.tsx
+Web,/admin/games/[slug]/editions/new,Page response,Staff viewer 200,258,platform/src/app/admin/games/[slug]/editions/new/page.tsx
+Web,/admin/games/[slug]/editorial,Page response,Staff viewer 200,430,platform/src/app/admin/games/[slug]/editorial/page.tsx
+Web,/admin/games/[slug]/install,Page response,Staff viewer 200,436,platform/src/app/admin/games/[slug]/install/page.tsx
+Web,/admin/games/[slug]/mods,Page response,Staff viewer 200,108,platform/src/app/admin/games/[slug]/mods/page.tsx
+Web,/admin/games/[slug]/mods/new,Page response,Staff viewer 200,154,platform/src/app/admin/games/[slug]/mods/new/page.tsx
+Web,/admin/games/[slug]/multiplayer,Page response,Staff viewer 200,89,platform/src/app/admin/games/[slug]/multiplayer/page.tsx
+Web,/admin/games/[slug]/status,Page response,Staff viewer 200,97,platform/src/app/admin/games/[slug]/status/page.tsx
+Web,/admin/games/add,Page response,Staff viewer 200,91,platform/src/app/admin/games/add/page.tsx
+Web,/admin/games/editions,Page response,Staff viewer 200,624,platform/src/app/admin/games/editions/page.tsx
+Web,/admin/games/integrations,Page response,Staff viewer 200,463,platform/src/app/admin/games/integrations/page.tsx
+Web,/admin/games/mod-classifications,Page response,Staff viewer 200,93,platform/src/app/admin/games/mod-classifications/page.tsx
+Web,/admin/games/mods,Page response,Staff viewer 200,1468,platform/src/app/admin/games/mods/page.tsx
+Web,/admin/games/new,Page response,Staff viewer 200,304,platform/src/app/admin/games/new/page.tsx
+Web,/admin/gear,Page response,Staff viewer 200,86,platform/src/app/admin/gear/page.tsx
+Web,/admin/gear/[slug],Missing record or code check,Staff viewer 200,85,platform/src/app/admin/gear/[slug]/page.tsx
+Web,/admin/gear/new,Page response,Staff viewer 200,143,platform/src/app/admin/gear/new/page.tsx
+Web,/admin/hardware,Page response,Staff viewer 200,96,platform/src/app/admin/hardware/page.tsx
+Web,/admin/hosting,Page response,Staff viewer 200,92,platform/src/app/admin/hosting/page.tsx
+Web,/admin/inbox,Page response,Staff viewer 200,291,platform/src/app/admin/inbox/page.tsx
+Web,/admin/mods/[slug]/edit,Missing record or code check,Staff viewer 200,89,platform/src/app/admin/mods/[slug]/edit/page.tsx
+Web,/admin/mods/new,Page response,Staff viewer 200,156,platform/src/app/admin/mods/new/page.tsx
+Web,/admin/multi-pass,Page response,Staff viewer 200,85,platform/src/app/admin/multi-pass/page.tsx
+Web,/admin/ops,Page response,Staff viewer 200,98,platform/src/app/admin/ops/page.tsx
+Web,/admin/pb-games,Page response,Staff viewer 200,85,platform/src/app/admin/pb-games/page.tsx
+Web,/admin/pb-games/hyperdisc,Page response,Staff viewer 200,86,platform/src/app/admin/pb-games/hyperdisc/page.tsx
+Web,/admin/pb-games/hyperdisc/mixtapes,Page response,Staff viewer 200,109,platform/src/app/admin/pb-games/hyperdisc/mixtapes/page.tsx
+Web,/admin/store-discounts,Page response,Staff viewer 200,90,platform/src/app/admin/store-discounts/page.tsx
+Web,/admin/submissions,Page response,Staff viewer 200,87,platform/src/app/admin/submissions/page.tsx
+Web,/admin/users,Page response,Staff viewer 200,86,platform/src/app/admin/users/page.tsx
+Web,/admin/version-issues,Page response,Staff viewer 200,86,platform/src/app/admin/version-issues/page.tsx
+Web,/admin/weekly,Page response,Staff viewer 200,85,platform/src/app/admin/weekly/page.tsx
+Web,/admin/weekly/[slug]/edit,Missing record or code check,Staff viewer 200,84,platform/src/app/admin/weekly/[slug]/edit/page.tsx
+Web,/admin/weekly/new,Page response,Staff viewer 200,143,platform/src/app/admin/weekly/new/page.tsx
+Web,/alternatives,Page response,Guest 200,148,platform/src/app/alternatives/page.tsx
+Web,/alternatives/[slug],Page response,Signed in 200,162,platform/src/app/alternatives/[slug]/page.tsx
+Web,/alternatives/diablo,Page response,Guest 200,187,platform/src/app/alternatives/diablo/page.tsx
+Web,/blog,Page response,Guest 200,115,platform/src/app/blog/page.tsx
+Web,/blog/[slug],Missing record or code check,Signed in 200,115,platform/src/app/blog/[slug]/page.tsx
+Web,/c,Page response,Signed in 200 | Guest 200,117,platform/src/app/c/page.tsx
+Web,/c/[code],Missing record or code check,Signed in 200,116,platform/src/app/c/[code]/page.tsx
+Web,/collections,Page response,Guest 200,133,platform/src/app/collections/page.tsx
+Web,/collections/[slug],Page response,Signed in 200,185,platform/src/app/collections/[slug]/page.tsx
+Web,/collections/best-couch-coop,Page response,Guest 200,206,platform/src/app/collections/best-couch-coop/page.tsx
+Web,/community,Page response,Guest 200,116,platform/src/app/community/page.tsx
+Web,/compare,Page response,Guest 200,161,platform/src/app/compare/page.tsx
+Web,/compare/[slug],Page response,Signed in 200,151,platform/src/app/compare/[slug]/page.tsx
+Web,/compare/mindustry-vs-factorio,Page response,Guest 200,173,platform/src/app/compare/mindustry-vs-factorio/page.tsx
+Web,/connect,Page response,Guest 200,122,platform/src/app/connect/page.tsx
+Web,/controller,Redirect,Guest 200 to /c,117,platform/src/app/controller/page.tsx
+Web,/controller/[code],Missing record or code check,Signed in 200,115,platform/src/app/controller/[code]/page.tsx
+Web,/controls,Page response,Guest 200,118,platform/src/app/controls/page.tsx
+Web,/deals,Page response,Guest 200,130,platform/src/app/deals/page.tsx
+Web,/developer,Page response,Signed in 200 | Guest 200,126,platform/src/app/developer/page.tsx
+Web,/developer/claim,Page response,Signed in 200,128,platform/src/app/developer/claim/page.tsx
+Web,/developer/editions/[id]/edit,Page response,Signed in 200,115,platform/src/app/developer/editions/[id]/edit/page.tsx
+Web,/developer/games/[slug]/edit,Gate or empty state observed,Signed in 200,124,platform/src/app/developer/games/[slug]/edit/page.tsx
+Web,/developer/mods/[slug]/edit,Missing record or code check,Signed in 200,115,platform/src/app/developer/mods/[slug]/edit/page.tsx
+Web,/developer/profile/edit,Gate or empty state observed,Signed in 200,121,platform/src/app/developer/profile/edit/page.tsx
+Web,/developers,Page response,Guest 200,225,platform/src/app/developers/page.tsx
+Web,/developers/[slug],Missing record or code check,Signed in 200,115,platform/src/app/developers/[slug]/page.tsx
+Web,/devices,Page response,Signed in 200 | Guest 200,123,platform/src/app/devices/page.tsx
+Web,/discover,Page response,Signed in 200,548,platform/src/app/discover/page.tsx
+Web,/editions,Page response,Signed in 200,352,platform/src/app/editions/page.tsx
+Web,/events,Page response,Signed in 200 | Guest 200,137,platform/src/app/events/page.tsx
+Web,/events/[id],Page response,Guest 200,131,platform/src/app/events/[id]/page.tsx
+Web,/events/campaigns/[key],Page response,Signed in 200,115,platform/src/app/events/campaigns/[key]/page.tsx
+Web,/events/create,Page response,Signed in 200 | Guest 200,132,platform/src/app/events/create/page.tsx
+Web,/events/riot,Page response,Guest 200,123,platform/src/app/events/riot/page.tsx
+Web,/feedback,Page response,Signed in 200,123,platform/src/app/feedback/page.tsx
+Web,/forgot-password,Page response,Guest 200,118,platform/src/app/forgot-password/page.tsx
+Web,/free-games,Redirect,Guest 200 to /deals,131,platform/src/app/free-games/page.tsx
+Web,/friends,Page response,Signed in 200 | Guest 200,162,platform/src/app/friends/page.tsx
+Web,/games,Redirect,Guest 200 to /discover,517,platform/src/app/games/page.tsx
+Web,/games/[slug],Page response,Signed in 200 | Guest 200,307,platform/src/app/games/[slug]/page.tsx
+Web,/games/[slug]/controls,Guide route without reviewed fixture,Guest 200,115,platform/src/app/games/[slug]/controls/page.tsx
+Web,/games/[slug]/discussion/[topicSlug],Missing record or code check,Signed in 200,116,platform/src/app/games/[slug]/discussion/[topicSlug]/page.tsx
+Web,/games/[slug]/editions,Guide route without reviewed fixture,Guest 200,116,platform/src/app/games/[slug]/editions/page.tsx
+Web,/games/[slug]/editions/[editionSlug],Page response,Guest 200,159,platform/src/app/games/[slug]/editions/[editionSlug]/page.tsx
+Web,/games/[slug]/fixes,Guide route without reviewed fixture,Guest 200,115,platform/src/app/games/[slug]/fixes/page.tsx
+Web,/games/[slug]/install,Redirect,Guest 200 to /games/[slug],146,platform/src/app/games/[slug]/install/page.tsx
+Web,/games/[slug]/mods,Guide route without reviewed fixture,Guest 404,4,platform/src/app/games/[slug]/mods/page.tsx
+Web,/games/[slug]/play,Redirect,Guest 200 to /games/[slug],284,platform/src/app/games/[slug]/play/page.tsx
+Web,/games/[slug]/requirements,Guide route without reviewed fixture,Guest 404,4,platform/src/app/games/[slug]/requirements/page.tsx
+Web,/games/[slug]/saves,Guide route without reviewed fixture,Guest 404,4,platform/src/app/games/[slug]/saves/page.tsx
+Web,/games/[slug]/servers,Redirect,Guest 200 to /multiplayer,128,platform/src/app/games/[slug]/servers/page.tsx
+Web,/gear,Page response,Signed in 200,119,platform/src/app/gear/page.tsx
+Web,/gear/[category],Gate or empty state observed,Signed in 200,116,platform/src/app/gear/[category]/page.tsx
+Web,/gear/[category]/[slug],Missing record or code check,Signed in 200,115,platform/src/app/gear/[category]/[slug]/page.tsx
+Web,/gear/[category]/[slug]/discussion/[topicSlug],Missing record or code check,Signed in 200,116,platform/src/app/gear/[category]/[slug]/discussion/[topicSlug]/page.tsx
+Web,/guides,Page response,Guest 200,121,platform/src/app/guides/page.tsx
+Web,/guides/lan-over-internet,Page response,Guest 200,123,platform/src/app/guides/lan-over-internet/page.tsx
+Web,/guides/phone-as-controller,Page response,Guest 200,120,platform/src/app/guides/phone-as-controller/page.tsx
+Web,/guides/retroarch-netplay,Page response,Guest 200,119,platform/src/app/guides/retroarch-netplay/page.tsx
+Web,/hosting,Page response,Guest 200,177,platform/src/app/hosting/page.tsx
+Web,/hosting/[gameSlug],Page response,Guest 200,134,platform/src/app/hosting/[gameSlug]/page.tsx
+Web,/hosting/basic,Page response,Guest 200,278,platform/src/app/hosting/basic/page.tsx
+Web,/hosting/extreme,Page response,Guest 200,267,platform/src/app/hosting/extreme/page.tsx
+Web,/hosting/pro,Page response,Guest 200,260,platform/src/app/hosting/pro/page.tsx
+Web,/hosting/servers,Page response,Signed in 200,182,platform/src/app/hosting/servers/page.tsx
+Web,/hosting/servers/[id],Missing record or code check,Signed in 200,115,platform/src/app/hosting/servers/[id]/page.tsx
+Web,/launch,Gateway and missing game,Guest 200 | Guest 200 play | Guest 200 join | Guest 200 install,118,platform/src/app/launch/page.tsx
+Web,/launcher,Page response,Signed in 200,280,platform/src/app/launcher/page.tsx
+Web,/launcher/auth,Gate or empty state observed,Guest 200,118,platform/src/app/launcher/auth/page.tsx
+Web,/launcher/discord-linked,Page response,Guest 200,115,platform/src/app/launcher/discord-linked/page.tsx
+Web,/library,Gate or empty state observed,Signed in 200 | Guest 200,143,platform/src/app/library/page.tsx
+Web,/link,Gate or empty state observed,Guest 200,117,platform/src/app/link/page.tsx
+Web,/login,Gate or empty state observed,Guest 200,121,platform/src/app/login/page.tsx
+Web,/looking-to-party,Page response,Signed in 200,115,platform/src/app/looking-to-party/page.tsx
+Web,/mod-authors/[slug],Missing record or code check,Signed in 200,116,platform/src/app/mod-authors/[slug]/page.tsx
+Web,/mods,Page response,Signed in 200,555,platform/src/app/mods/page.tsx
+Web,/mods/[slug],Missing record or code check,Signed in 200,115,platform/src/app/mods/[slug]/page.tsx
+Web,/mods/[slug]/discussion/[topicSlug],Missing record or code check,Signed in 200,115,platform/src/app/mods/[slug]/discussion/[topicSlug]/page.tsx
+Web,/multi-pass,Page response,Signed in 200,253,platform/src/app/multi-pass/page.tsx
+Web,/multiplayer,Page response,Signed in 200 | Guest 200,134,platform/src/app/multiplayer/page.tsx
+Web,/new,Redirect,Guest 200 to /,167,platform/src/app/new/page.tsx
+Web,/open-platform,Page response,Guest 200,121,platform/src/app/open-platform/page.tsx
+Web,/party/[id],Redirect,Signed in 200 to /friends,120,platform/src/app/party/[id]/page.tsx
+Web,/play/[code],Missing record or code check,Signed in 200,115,platform/src/app/play/[code]/page.tsx
+Web,/privacy,Page response,Guest 200,122,platform/src/app/privacy/page.tsx
+Web,/profile,Gate or empty state observed,Signed in 200 | Guest 200,139,platform/src/app/profile/page.tsx
+Web,/pulse,Page response,Guest 200,131,platform/src/app/pulse/page.tsx
+Web,/report-bug,Redirect,Guest 200 to /feedback,123,platform/src/app/report-bug/page.tsx
+Web,/reset-password,Page response,Guest 200,116,platform/src/app/reset-password/page.tsx
+Web,/search,Page response,Signed in 200,136,platform/src/app/search/page.tsx
+Web,/servers,Redirect,Guest 200 to /multiplayer,128,platform/src/app/servers/page.tsx
+Web,/servers/[gameSlug]/[serverSlug],Missing record or code check,Signed in 200,115,platform/src/app/servers/[gameSlug]/[serverSlug]/page.tsx
+Web,/signup,Page response,Guest 200,123,platform/src/app/signup/page.tsx
+Web,/standards,Page response,Guest 200,126,platform/src/app/standards/page.tsx
+Web,/submit-edition,Page response,Guest 200,133,platform/src/app/submit-edition/page.tsx
+Web,/submit-game,Page response,Signed in 200,136,platform/src/app/submit-game/page.tsx
+Web,/submit-mod,Page response,Guest 200,133,platform/src/app/submit-mod/page.tsx
+Web,/terms,Page response,Guest 200,120,platform/src/app/terms/page.tsx
+Web,/users/[username],Page response,Guest 200,115,platform/src/app/users/[username]/page.tsx
+Web,/verify-email,Page response,Guest 200,116,platform/src/app/verify-email/page.tsx
+Web,/weekly,Page response,Guest 200,121,platform/src/app/weekly/page.tsx
+Web,/weekly/[slug],Missing record or code check,Signed in 200,115,platform/src/app/weekly/[slug]/page.tsx
+Web,/welcome,Page response,Guest 200,115,platform/src/app/welcome/page.tsx
+Launcher,couch,Renderer dispatch,Simulated desktop services,7,launcher/renderer/boot.js
+Launcher,deals,Renderer dispatch,Simulated desktop services,13,launcher/renderer/boot.js
+Launcher,deepLink,Renderer dispatch,Simulated desktop services,1,launcher/renderer/boot.js
+Launcher,developer,Renderer dispatch,Simulated desktop services,0,launcher/renderer/boot.js
+Launcher,editionDetail,Renderer dispatch,Simulated desktop services,17,launcher/renderer/boot.js
+Launcher,editions,Renderer dispatch,Simulated desktop services,14,launcher/renderer/boot.js
+Launcher,eventDetail,Renderer dispatch,Simulated desktop services,4,launcher/renderer/boot.js
+Launcher,events,Renderer dispatch,Simulated desktop services,58,launcher/renderer/boot.js
+Launcher,friends,Renderer dispatch,Simulated desktop services,56,launcher/renderer/boot.js
+Launcher,gameDetail,Renderer dispatch,Simulated desktop services,35,launcher/renderer/boot.js
+Launcher,games,Renderer dispatch,Simulated desktop services,13,launcher/renderer/boot.js
+Launcher,gear,Renderer dispatch,Simulated desktop services,0,launcher/renderer/boot.js
+Launcher,gearDetail,Renderer dispatch,Simulated desktop services,1,launcher/renderer/boot.js
+Launcher,home,Renderer dispatch,Simulated desktop services,26,launcher/renderer/boot.js
+Launcher,library,Renderer dispatch,Simulated desktop services,20,launcher/renderer/boot.js
+Launcher,modDetail,Renderer dispatch,Simulated desktop services,6,launcher/renderer/boot.js
+Launcher,mods,Renderer dispatch,Simulated desktop services,9,launcher/renderer/boot.js
+Launcher,multiPass,Loading shell only,Simulated desktop services,0,launcher/renderer/boot.js
+Launcher,multiplayer,Renderer dispatch,Simulated desktop services,29,launcher/renderer/boot.js
+Launcher,myServers,Renderer dispatch,Simulated desktop services,16,launcher/renderer/boot.js
+Launcher,search,Renderer dispatch,Simulated desktop services,104,launcher/renderer/boot.js
+Launcher,settings,Renderer dispatch,Simulated desktop services,34,launcher/renderer/boot.js

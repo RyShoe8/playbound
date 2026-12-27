@@ -1,6 +1,7 @@
 "use client";
 import {useRouter,useSearchParams} from "next/navigation";
 import Link from "next/link";
+import { CatalogShelf } from "@/components/catalog/CatalogShelf";
 import {InvitePlayers} from "./CampaignInvite";
 import { CampaignArt, CampaignFilterBar, SavedCampaigns, readFilters, writeFilters } from "./CampaignBrowse";
 import type { CampaignCatalog } from "@/lib/events/campaignShelf.server";
@@ -111,10 +112,10 @@ export function CampaignDesk({showControls=true,compact=false,catalog}:{showCont
         <div className="pb-camp-actions">{actions(lead)}
           <Link className="pb-camp-open" href={"/events/campaigns/"+lead.key} aria-label={"See the "+campaignPart(lead.slug).many+": "+lead.title}>See the {campaignPart(lead.slug).many}</Link></div>
       </div>
-      {picks.length>1&&<div className="pb-camp-picks" role="group" aria-label="More campaigns to look at">
+      {picks.length>1&&<CatalogShelf trackClassName="pb-camp-picks" label="featured campaigns" groupLabel="More campaigns to look at">
         {picks.map(m=><button type="button" key={m.key} data-operation-art={m.key} aria-pressed={m===lead} onClick={()=>pick(m.key)}>
           <span className="pb-camp-art"><CampaignArt card={m}/></span><span>{m.title}<small>{m.game}</small></span></button>)}
-      </div>}
+      </CatalogShelf>}
     </div>}
     {!compact&&<CampaignFilterBar filters={filters} change={change} shelf={shelf} rooms={list} cards={cards} covers={catalog?.covers} found={found.length}/>}
     {!compact&&!active&&catalog&&!catalog.signedIn&&<p className="pb-camp-signin"><Link href="/login?callbackUrl=%2Fevents%3Ffilter%3Dcampaign">Sign in</Link> to see campaigns for the games you already have first.</p>}

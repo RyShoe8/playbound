@@ -2,6 +2,8 @@
 .pulse-quiet #statusbar-bar.indeterminate,.pulse-quiet .ui-icon.pb-spin,.pulse-quiet .xp-curtain img{animation-play-state:paused!important}
 .xp,.xp-curtain{--ice:#51dafa;color:#f3f8ff;line-height:1.5;font-size:15px;text-align:left}
 .xp{background:linear-gradient(150deg,#142637,#0a121d 50%);border:1px solid #345168;border-radius:20px;padding:clamp(14px,3vw,30px);width:min(620px,94vw);max-height:90vh;box-sizing:border-box;box-shadow:0 22px 95px #0009;overflow:auto}
+.xp .device-choices {display:grid;gap:8px;margin-top:16px}
+.xp .device-choices button {text-align:left;min-height:48px}
 .xp::backdrop{background:#030712bd;backdrop-filter:blur(6px)}
 .xp header,.xp-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .xp-row{padding:14px 0;border-top:1px solid #9dc3ec22}
@@ -76,12 +78,12 @@
 .pb-ready progress{accent-color:#68dfb7;max-width:100%;height:8px}
 .pb-lobby-art{float:left;margin:0 16px 10px 0}
 .pb-ready-line{margin-bottom:10px;font-size:14px}
-#pb-recent:not([hidden]){display:flex;gap:14px;overflow:auto;max-width:100%;padding:6px 4px 12px;scroll-snap-type:x proximity;scrollbar-width:thin}
-#pb-recent button{flex:0 0 clamp(108px,10vw,152px);min-width:0;scroll-snap-align:start;background:none;border:none;text-align:left;cursor:pointer;color:#eaf5ff;padding:0}
-#pb-recent img{aspect-ratio:2/3;width:100%;object-fit:cover;border-radius:10px;display:block;margin-bottom:8px}
-#pb-recent button:not(:has(img)){background:linear-gradient(135deg,#1b455a,#13253a);border-radius:10px;display:grid;place-items:center}
+#pb-recent:not([hidden]){display:flex;gap:var(--pb-gap);overflow-x:auto;min-width:0;scroll-snap-type:x proximity;scroll-padding-inline:4px;padding:4px 4px 8px;margin:0 -4px 12px}
+#pb-recent button{flex:0 0 min(100%,var(--pb-card));min-width:0;scroll-snap-align:start;background:none;border:none;text-align:left;cursor:pointer;color:#eaf5ff;padding:0}
+#pb-recent img:not([hidden]),#pb-recent button:not(:has(img:not([hidden])))::before{aspect-ratio:16/9;width:100%;object-fit:cover;object-position:center 34%;border-radius:10px;display:block;margin-bottom:7px}
+#pb-recent button:not(:has(img:not([hidden])))::before{content:"";background:linear-gradient(130deg,#334b78 5%,#195071 49%,#162639 50%,#244055)}
 #pb-recent span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px;max-width:100%}
-#pb-recent button[aria-pressed=true] img,#pb-recent button:focus-visible img{outline:2px solid #59cfff;outline-offset:2px}
+#pb-recent :is(button[aria-pressed=true],button:focus-visible) img,#pb-recent :is(button[aria-pressed=true],button:focus-visible)::before{outline:2px solid #59cfff;outline-offset:2px}
 .pb-shortcuts,.pb-hit{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pb-hit{padding:12px;background:#112437;border-radius:10px;justify-content:space-between;margin:8px 0}
 .pb-hit>button{font-weight:700;color:white;background:none;border:none;cursor:pointer}
@@ -183,7 +185,6 @@ body:has(#tabs) .xp .pb-widgets button:last-child:nth-child(odd){grid-column:1/-
  .party-members .pb-players>li{padding:10px}
 }
 
-#pb-recent:not([hidden]){scroll-padding:6px;padding:6px 5px 14px}
 .pb-party-summary .pb-ready-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#8be1ff}
 .pb-party-summary progress{margin:0;height:10px}
 .party-panel .party-invite-actions{gap:8px;align-items:center}

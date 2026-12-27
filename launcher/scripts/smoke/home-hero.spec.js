@@ -1,7 +1,7 @@
 const {test,expect,_electron}=require("@playwright/test");
 const fs=require("node:fs"),path=require("node:path"),os=require("node:os");
 
-test("Jump back in holds its position for long, short and missing descriptions", async()=>{
+test("Jump right in holds its position for long, short and missing descriptions", async()=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),"pb-redesign-"));
   const release=process.env.PLAYBOUND_TEST_ARCHIVE==="1";
   const env={...process.env, PLAYBOUND_SMOKE_ROOT:root,PLAYBOUND_SMOKE_HERO:"1",PLAYBOUND_SMOKE_SHELF:"1",PLAYBOUND_SMOKE_LARGE:"1",

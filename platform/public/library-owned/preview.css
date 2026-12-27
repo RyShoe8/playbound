@@ -392,9 +392,11 @@ html[data-pb] :is(.pb-shelf,#pb-refine) :focus-visible {outline:2px solid #77dff
 
 .pb-camp-saved {display:grid;gap:10px;min-width:0}
 .pb-camp-saved h2,.pb-camp-section h2 {font-size:clamp(20px,2.2cqi,26px);line-height:1.2;letter-spacing:-.025em;font-weight:800;color:#f4f9ff}
-.pb-camp-saved>div,.pb-camp-games {display:flex;gap:10px;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
-.pb-campaign-catalog .pb-camp-saved>div>:is(a,button) {flex:0 0 min(270px,82cqi);display:grid;gap:8px;padding:14px 16px;border-radius:14px;border:1px solid #32587599;background:linear-gradient(120deg,#17364d,#12222f);color:#f4f9ff;text-decoration:none}
-.pb-campaign-catalog .pb-camp-saved>div>*>span:last-child {font-size:13px;color:#8edcff}
+.pb-camp-resume,.pb-camp-games {display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px}
+.pb-camp-spotlight > :has(.pb-camp-picks),.pb-camp-filters > :has(.pb-camp-games) {min-width:0}
+:is(.pb-camp-resume,.pb-camp-games,.pb-camp-picks)>* {scroll-snap-align:start}
+.pb-campaign-catalog .pb-camp-resume>:is(a,button) {flex:0 0 min(270px,82cqi);display:grid;gap:8px;padding:14px 16px;border-radius:14px;border:1px solid #32587599;background:linear-gradient(120deg,#17364d,#12222f);color:#f4f9ff;text-decoration:none}
+.pb-campaign-catalog .pb-camp-resume>*>span:last-child {font-size:13px;color:#8edcff}
 .pb-campaign-catalog .pb-camp-saved .pb-camp-track {display:flex;gap:4px}
 .pb-camp-track i {flex:1;height:5px;border-radius:5px;background:#ffffff2b}
 .pb-camp-track i[data-done] {background:#6fe3b4}

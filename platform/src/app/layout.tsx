@@ -1,3 +1,4 @@
+import { PartyWorkspace } from "@/components/friends/PartyWorkspace";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { GeistSans as geistSans } from "geist/font/sans";
@@ -11,6 +12,7 @@ import "./game-page.css";
 import "./soundtrack.css";
 import "./card-size.css";
 import "./mobile-cards.css";
+import "../../public/library-owned/cardRow.css";
 import { previewAreas } from "@/lib/preview";
 import { WELCOME_START_SCRIPT } from "@/lib/welcomeAnimation";
 import { SiteChrome } from "@/components/SiteChrome";
@@ -186,7 +188,7 @@ export default async function RootLayout({
             <CompatibilityShell accessTiers={accessTiers}>
               <div className="shell-main flex min-h-screen min-w-0 max-w-full flex-col pb-16 lg:pb-0 lg:pl-60">
                 <Suspense fallback={null}><SiteChrome /></Suspense>
-                <main className="flex-1 min-w-0 max-w-full">{children}</main>
+                <main className="flex-1 min-w-0 max-w-full"><Suspense fallback={null}><PartyWorkspace /></Suspense>{children}</main>
                 <div className="shell-footer w-full max-w-full"><Footer /></div>
               </div>
               <div className="shell-mobilenav w-full max-w-full">

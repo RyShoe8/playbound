@@ -35,7 +35,14 @@ function deepLinkJobKey(ctx) {
   return `${ctx.action || ""}:${ctx.slug || ""}:${ctx.editionSlug || ""}:${mods}${join}`;
 }
 
-function renderDeepLinkView(ctx) {
+api.dismissReadyAction = () => {
+  if (!views.deepLink.classList.contains("pb-ready-action")) return;
+  views.deepLink.classList.remove("pb-ready-action");
+  views.deepLink.replaceChildren();
+  state.deepLinkCtx = null;
+};
+
+function renderDeepLinkView(ctx, {compact = false} = {}) {
   if (!ctx) return;
   /*
    * A Play or Join link from the site for a game this machine does not have
@@ -74,6 +81,26 @@ function renderDeepLinkView(ctx) {
   state.deepLinkCtx = ctx;
 
   const container = views.deepLink;
+  container.classList.toggle("pb-ready-action", compact);
+  const current = () => state.deepLinkCtx === ctx;
+  function finish() {
+    if (!current()) return;
+    if (compact) api.dismissReadyAction();
+    else api.navigateTo("home");
+  }
+  function retry(message) {
+    if (!current()) return;
+    const btn = container.querySelector("#dl-act-run");
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = ctx.action === "join" ? "Retry Join" : "Retry Launch";
+    }
+    if (compact) {
+      const status = container.querySelector(".settings-hint");
+      status.setAttribute("role","alert");
+      status.textContent = message;
+    }
+  }
   const entry = ctx.entry;
   const title = entry?.title || ctx.mod?.title || ctx.slug || "Action";
   if (ctx.action === "saves") {
@@ -133,6 +160,13 @@ function renderDeepLinkView(ctx) {
     </div>
   `;
 
+  if (compact) {
+    const panel = container.querySelector(".settings-group");
+    panel.setAttribute("role", "region");
+    panel.setAttribute("aria-label", "Game launch");
+    panel.querySelector(".settings-hint").textContent = ctx.action === "join"
+      ? "Joining " + ctx.join.host + ":" + ctx.join.port : "Launching game…";
+  }
   const actions = document.getElementById("dl-actions");
   if (ctx.action === "install") {
     actions.innerHTML = `
@@ -269,10 +303,11 @@ function renderDeepLinkView(ctx) {
       try {
         const detail = ctx.entry || { title };
         const launched = await maybeOfferPhoneControllerThenPlay(detail, async (launchOpts) => {
+          if (!current() || activeDeepLinkJob !== key) return;
           const res = await window.playbound.play(ctx.slug, ctx.join, ctx.editionSlug || null,
             { ...launchOpts, receiptPartyId: ctx.receiptPartyId });
           try {
-            await window.playbound.clearContext();
+            if (current()) await window.playbound.clearContext();
           } catch {
             /* panel can still finish even if the context clear fails */
           }
@@ -281,16 +316,14 @@ function renderDeepLinkView(ctx) {
             title,
             slug: ctx.slug,
           });
-          api.navigateTo("home");
+          finish();
         }, ctx.slug);
-        if (!launched) return;
+        if (!launched) retry("Launch paused. Retry when you’re ready.");
       } catch (err) {
-        setStatus(err.message || String(err), true);
-        const btn = document.getElementById("dl-act-run");
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = "Retry Launch";
-        }
+        if (!current()) return;
+        const message = err.message || String(err);
+        setStatus(message, true);
+        retry(message);
       } finally {
         if (activeDeepLinkJob === key) activeDeepLinkJob = null;
       }
@@ -341,6 +374,7 @@ function renderDeepLinkView(ctx) {
         setStatus(`Joining ${host}:${port}…`);
         const detail = ctx.entry || { title };
         const launched = await maybeOfferPhoneControllerThenPlay(detail, async (launchOpts) => {
+          if (!current() || activeDeepLinkJob !== key) return;
           const res = await window.playbound.play(
             ctx.slug,
             { host, port, name: destination?.name || "", mod: destination?.mod || destination?.gameMod || undefined },
@@ -348,7 +382,7 @@ function renderDeepLinkView(ctx) {
             { ...launchOpts, receiptPartyId: ctx.receiptPartyId }
           );
           try {
-            await window.playbound.clearContext();
+            if (current()) await window.playbound.clearContext();
           } catch {
             /* panel can still finish even if the context clear fails */
           }
@@ -358,16 +392,14 @@ function renderDeepLinkView(ctx) {
             slug: ctx.slug,
             address: `${host}:${port}`,
           });
-          api.navigateTo("home");
+          finish();
         }, ctx.slug);
-        if (!launched) return;
+        if (!launched) retry("Launch paused. Retry when you’re ready.");
       } catch (err) {
-        setStatus(err.message || String(err), true);
-        const btn = document.getElementById("dl-act-run");
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = "Retry Join";
-        }
+        if (!current()) return;
+        const message = err.message || String(err);
+        setStatus(message, true);
+        retry(message);
       } finally {
         if (activeDeepLinkJob === key) activeDeepLinkJob = null;
       }
@@ -464,8 +496,7 @@ function renderDeepLinkView(ctx) {
 
   document.getElementById("dl-act-cancel")?.addEventListener("click", async () => {
     activeDeepLinkJob = null;
-    await window.playbound.clearContext();
-    api.navigateTo("home");
+    try { await window.playbound.clearContext(); } finally { finish(); }
   });
 }
 

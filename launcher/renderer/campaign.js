@@ -1,3 +1,5 @@
+import { addRowNavigation } from "./cardRow.js";
+
 // The server selects the game template, calculates standings and writes the recap.
 // This view can edit narration only. A saved game result is never posted from here.
 function campaignUI() {
@@ -387,7 +389,7 @@ export async function showMissionDesk(host,open,enhance,viewGame,username,librar
   host.className="pb-campaign-desk pb-campaign-catalog";
   host.innerHTML=`<div data-part="saved" hidden></div><div data-part="spotlight"></div>
     <div class="pb-camp-filters" role="search" aria-label="Filter campaigns">
-      <div class="pb-camp-games" role="group" aria-label="Game"></div>
+      <div><div class="pb-row-heading pb-row-optional"><strong>Games</strong></div><div class="pb-camp-games" role="group" aria-label="Game"></div></div>
       <div class="pb-camp-row">
         <input type="search" aria-label="Search campaigns" placeholder="Find a campaign">
         <div class="pb-camp-choice" role="group" aria-label="Show"></div>
@@ -401,6 +403,8 @@ export async function showMissionDesk(host,open,enhance,viewGame,username,librar
     <p class="pb-camp-note">${campaignProgress()}</p>
     <p role="status">Checking campaign availability…</p>`;
   const part=name=>host.querySelector('[data-part="'+name+'"]');
+  const gameFilters=host.querySelector(".pb-camp-games");
+  addRowNavigation(gameFilters,gameFilters.previousElementSibling,"campaign games");
   const search=host.querySelector("input");
   const notice=host.querySelector("[role=status]");
   const art=card=>{
@@ -463,6 +467,15 @@ export async function showMissionDesk(host,open,enhance,viewGame,username,librar
           <ol aria-label="${names.title} list for ${esc(lead.title)}">${missionNames(lead).map(name=>`<li>${esc(name)}</li>`).join("")}</ol>
           <div class="pb-camp-actions">${start(lead,true)}<button type="button" class="pb-camp-open" data-spotlight-open="${lead.key}">See the ${names.many}</button></div></div>
         ${picks.length>1?`<div class="pb-camp-picks" role="group" aria-label="More campaigns to look at">${picks.map(card=>`<button type="button" data-pick="${card.key}" aria-pressed="${card===lead}"><span class="pb-camp-art">${art(card)}</span><span>${esc(card.title)}<small>${esc(card.game)}</small></span></button>`).join("")}</div>`:""}</div>`;
+      const track=part("spotlight").querySelector(".pb-camp-picks");
+      if (track) {
+        const group=document.createElement("div");
+        const heading=document.createElement("div");
+        heading.className="pb-row-heading pb-row-optional";
+        track.replaceWith(group);
+        group.append(heading,track);
+        addRowNavigation(track,heading,"featured campaigns");
+      }
     }
     if(compact){
       part("sections").innerHTML=`<button type="button" class="pb-camp-more" data-see-all>See all ${cards.length} campaigns</button>`;
@@ -584,7 +597,8 @@ export async function showMissionDesk(host,open,enhance,viewGame,username,librar
   if(items.length){
     const saved=part("saved");
     saved.className="pb-camp-saved";
-    saved.innerHTML='<h2>Pick up where you left off</h2><div></div>';
+    saved.innerHTML='<div class="pb-row-heading"><h2>Pick up where you left off</h2></div><div class="pb-camp-resume"></div>';
+    addRowNavigation(saved.lastElementChild,saved.firstElementChild,"saved campaigns");
     for(const row of items){
       const button=document.createElement("button");
       button.type="button";

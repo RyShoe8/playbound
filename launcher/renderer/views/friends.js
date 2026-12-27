@@ -598,6 +598,7 @@ async function renderFriendsView({partyId} = {}) {
   const container = views.friends;
   
   if (!state.accountState.connected) {
+    api.restorePartyArea?.();
     partyStore.clear();
     prefetchedBundle = null;
     // Never carry one account's friends into the next sign-in.
@@ -770,7 +771,7 @@ async function renderFriendsView({partyId} = {}) {
         <label class="create-party-voice-box">
           <div style="min-width: 0; flex: 1;">
             <span class="create-party-voice-title">Voice channel</span>
-            <span class="create-party-voice-desc">Open a Discord voice room for this party</span>
+            <span class="create-party-voice-desc">Allow members to join voice from the party</span>
           </div>
           <input type="checkbox" class="create-party-checkbox" id="create-party-voice" checked />
         </label>
@@ -2475,10 +2476,11 @@ function buildPartyViewHtml(party) {
       ? `<div class="party-playing-pill">${ICON.play} Playing</div>`
       : "";
 
+  const nativeVoice = voiceEnabled && party.nativeVoice && window.playbound.openPartyMedia;
   const voiceHtml = showLaunchVoice
     ? `<button type="button" id="btn-party-voice" class="party-btn party-voice-btn" data-url="${escapeHtml(
         party.discord?.inviteUrl || ""
-      )}">${ICON.phone} Launch Voice</button>`
+      )}">${ICON.phone} ${nativeVoice ? "Discord" : "Launch Voice"}</button>`
     : isLeader
     ? `<button type="button" id="btn-party-enable-voice" class="party-btn btn-secondary">${ICON.phone} Enable Voice</button>`
     : "";
@@ -2569,6 +2571,7 @@ function buildPartyViewHtml(party) {
             ${playingPillHtml}
           </div>
           <div class="party-actions-group party-session-actions">
+            ${nativeVoice ? '<button type="button" id="btn-party-media" class="party-btn btn-primary">Voice &amp; screen share</button>' : ""}
             ${voiceHtml}
             <button type="button" id="btn-party-leave" class="party-btn party-leave-btn" data-id="${escapeHtml(
               party.id
@@ -3366,6 +3369,7 @@ function partyAreaSignature(active, discoverable) {
         : null,
       discord: active.discord || null,
       voiceEnabled: active.voiceEnabled !== false,
+      nativeVoice: !!active.nativeVoice,
       configSync: active.configSync
         ? [
             active.configSync.allInSync !== undefined
@@ -3430,6 +3434,7 @@ function paintPartyArea(partiesData, { force = false } = {}) {
   if (!force && partyStore.pending) return;
 
 
+  if (!active) api.closeEmptyParty?.();
   // The site hides "Start Party" while you are already in one.
   const startBtn = document.getElementById("btn-toggle-create-party");
   if (startBtn) startBtn.style.display = active ? "none" : "";
@@ -4152,6 +4157,24 @@ function wirePartyView(slot, party) {
       setStatus("Party link copied");
       setTimeout(() => { if (btn.textContent === "Copied!") btn.textContent = "Copy party link"; }, 2000);
     });
+  });
+
+  const mediaBtn = slot.querySelector("#btn-party-media");
+  mediaBtn?.addEventListener("click", async () => {
+    mediaBtn.disabled = true;
+    const note = slot.querySelector("#party-voice-error");
+    if (note) note.style.display = "none";
+    try {
+      const result = await window.playbound.openPartyMedia(partyId);
+      if (!result?.ok) throw Error();
+    } catch {
+      if (note) {
+        note.textContent = "Party voice is unavailable. Try again or use Discord.";
+        note.style.display = "block";
+      }
+    } finally {
+      mediaBtn.disabled = false;
+    }
   });
 
   const voiceBtn = slot.querySelector("#btn-party-voice");
@@ -5268,7 +5291,7 @@ async function fillCreatePartyPanel(game) {
        * Do not block party creation or show bot-offline errors here — Launch Voice
        * in the party view is the deliberate act of joining and handles errors on-demand.
        */
-      if (wantVoice) {
+      if (wantVoice && !res.party.nativeVoice) {
         void window.playbound.provisionPartyDiscord?.(res.party.id).catch(() => {});
         setStatus("Party created — use Launch Voice to join voice.");
       } else {

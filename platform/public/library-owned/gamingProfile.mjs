@@ -477,7 +477,7 @@ function webAccounts(settings,initial,options){
       });
       const other=accountRow(area,"library","Epic, GOG and more","Sync with the launcher or import games and achievements.","Add games");
       local.remove();
-      add(other.body,"p","Open Connected accounts in the PlayBound launcher to sync games from your computer.");
+      add(other.body,"p","Open Store accounts in the PlayBound launcher to sync games from your computer.");
       library.querySelector("summary").textContent="Import a game library";
       other.body.append(library);
       platformImports(settings,initial.platformSummary,options,other.body);

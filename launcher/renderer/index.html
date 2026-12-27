@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="achievements.css" />
     <link rel="stylesheet" href="gameMedia.css" />
     <link rel="stylesheet" href="gamePage.css" />
+    <link rel="stylesheet" href="library-owned/gameManage.css" />
     <link rel="stylesheet" href="soundtrack.css" />
     <link rel="stylesheet" href="site-layout.css" />
     <link rel="stylesheet" href="hosting-planner.css" />
@@ -31,6 +32,7 @@
     />
     <link rel="stylesheet" href="experience.css" />
     <link rel="stylesheet" href="cardSize.css" />
+    <link rel="stylesheet" href="library-owned/cardRow.css" />
   </head>
   <body>
     <div id="app">
@@ -192,6 +194,9 @@
           </div>
         </header>
 
+        <section id="mp-live-party" aria-label="Your party" hidden>
+          <button class="btn-secondary btn-sm" type="button">Collapse party</button>
+        </section>
         <!--
           Painted entirely by renderer/home.js. The static markup is just the
           shell so the view has something to occupy before the first paint; the

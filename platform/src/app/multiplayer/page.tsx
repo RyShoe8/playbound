@@ -12,6 +12,7 @@ import { pageMetadata } from "@/lib/seo";
 import { listDiscoverableGames } from "@/lib/access/discover";
 import { getMultiplayerActivitySnapshot } from "@/lib/multiplayer/activity";
 import { listOpenPublicParties } from "@/lib/playTogether/party";
+import { inPreview } from "@/lib/preview";
 import { listPublicEvents } from "@/lib/events/service";
 import { supportsMultiplayer } from "@/lib/multiplayer/support";
 import { JsonLd, graph, itemListSchema, breadcrumbSchema } from "@/components/JsonLd";
@@ -42,7 +43,7 @@ export default async function MultiplayerPage({searchParams}: {searchParams:Prom
     listDiscoverableGames().catch(() => []),
     getMultiplayerActivitySnapshot().catch(() => null),
     listOpenPublicParties(20).catch(() => []),
-    listPublicEvents({ limit: 40, eventType: "party" }).catch(() => []),
+    inPreview("party") ? undefined : listPublicEvents({ limit: 40, eventType: "party" }).catch(() => []),
   ]);
   const allowedSlugs = discoverable.map((g) => g.slug);
 

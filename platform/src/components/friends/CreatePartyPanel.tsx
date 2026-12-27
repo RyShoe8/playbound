@@ -111,7 +111,7 @@ export function CreatePartyPanel({
         if (selectedFriends.size > 0) {
           await inviteFriends(party.id, [...selectedFriends]);
         }
-        if (wantVoice) {
+        if (wantVoice && !party.nativeVoice) {
           await provisionDiscord(party.id);
         }
       } else {
@@ -223,11 +223,12 @@ export function CreatePartyPanel({
         <div className="min-w-0 flex-1">
           <span className="block text-sm font-semibold">Voice channel</span>
           <span className="block text-xs text-muted-foreground leading-snug">
-            Open a Discord voice room for this party
+            Allow members to join voice from the party
           </span>
         </div>
         <div className="pt-0.5">
           <Checkbox
+            aria-label="Voice channel"
             checked={wantVoice}
             onCheckedChange={setWantVoice}
           />

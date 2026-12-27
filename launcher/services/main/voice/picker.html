@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'self'"
+    />
+    <title>PlayBound · Voice</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          15px/1.45 "Segoe UI",
+          sans-serif;
+        background: #101521;
+        color: #f5f7ff;
+      }
+      body {
+        margin: 24px;
+      }
+      h1 {
+        font-size: 24px;
+        letter-spacing: -0.5px;
+        margin: 5px 0;
+      }
+      small {
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: #79efc5;
+      }
+      p {
+        color: #c0cbde;
+        margin: 8px 0 18px;
+      }
+      footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      button {
+        background: #243149;
+        border: 1px solid #45577b;
+        border-radius: 10px;
+        color: inherit;
+        padding: 9px 14px;
+        font: inherit;
+        cursor: pointer;
+      }
+      button:hover,
+      button:focus-visible {
+        border-color: #79efc5;
+      }
+      #options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      #options button {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        text-align: left;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: 112px;
+        object-fit: contain;
+        margin-bottom: 7px;
+        background: #0c111b;
+      }
+      #current {
+        padding: 12px;
+        text-align: center;
+        border-radius: 10px;
+        background: #1c2e37;
+        color: #98f7d5;
+      }
+    </style>
+  </head>
+  <body>
+    <small>PLAYBOUND &nbsp; / &nbsp; VOICE</small>
+    <h1 id="title"></h1>
+    <p id="hint" role="status"></p>
+    <div id="current" hidden></div>
+    <div id="options"></div>
+    <footer><button id="clear" hidden>Remove shortcut</button><button id="cancel">Cancel</button></footer>
+    <script src="picker.js"></script>
+  </body>
+</html>

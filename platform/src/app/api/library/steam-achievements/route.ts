@@ -48,7 +48,7 @@ export async function POST(req:Request) {
       _id:mongoose.Types.ObjectId;steamId:string;achievements?:boolean;revision?:number;
     }>();
   const steamId=input.data.steamId || (linked?.achievements && linked.steamId);
-  if(!steamId)return reply({error:"Turn on achievements for your Steam profile in Connected accounts."},409);
+  if(!steamId)return reply({error:"Turn on achievements for your Steam profile in Store accounts."},409);
   const connectionId=String(linked?._id);
   const cache=()=>mongoose.connection.collection<{_id:string;connectionId:string;userId:string;appId:string;
     awards: {name:string;earned:boolean;time:number}[];updated:number;revision:number}>("storeawardcache");

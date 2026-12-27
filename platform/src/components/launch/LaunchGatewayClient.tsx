@@ -142,8 +142,8 @@ export function LaunchGatewayClient({
             <p className="text-sm text-muted-foreground">
               {!deepLink ? "Choose an available server before joining." : desktop
                 ? "Allow your browser to open PlayBound. Check the app for progress or any store prompts."
-                : address ? canSend ? "Copy the address for multiplayer. Send to PC opens the game page so you can join from there." : "Copy this address to join from the game on a computer."
-                : canSend ? "Send this page to your PC to review it before installing or playing." : "Open this page on a computer to install or play."}
+                : address ? canSend ? "Copy the address for multiplayer. Open the game on another device to join from there." : "Copy this address to join from the game on a computer."
+                : canSend ? action === "install" ? "Choose a device and confirm installation there." : "Choose a device to open this game." : "Open this page on a computer to install or play."}
             </p>
           </>
         </div>
@@ -152,7 +152,7 @@ export function LaunchGatewayClient({
             className="new-button primary inline-flex min-h-12 items-center justify-center gap-2">
             <RotateCw className="size-4"/> Try opening again
           </button>}
-          {canSend && <SendToPC key={webGameUrl} title={editionName ? gameTitle+" · "+editionName : gameTitle} target={{gameSlug,editionSlug:editionSlug || undefined}}/>}
+          {canSend && <SendToPC install={action==="install"} key={webGameUrl} title={editionName ? gameTitle+" · "+editionName : gameTitle} target={{gameSlug,editionSlug:editionSlug || undefined}}/>}
           {desktop && process.env.NEXT_PUBLIC_PLAYBOUND_PREVIEW !== "1" &&
             <a href={downloadUrl} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-border px-5 text-sm font-bold">
               <Download className="size-4"/> Get the {osLabel} launcher

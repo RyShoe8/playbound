@@ -38,6 +38,10 @@ eq("play-mod", parseDeepLink("playbound://play-mod/openra-tiberian-dawn-hd"), {
   slug: "openra-tiberian-dawn-hd",
 });
 eq("open-folder", parseDeepLink("playbound://open-folder/openra"), { action: "open-folder", slug: "openra" });
+eq("manage edition",parseDeepLink("playbound://manage/game?edition=classic"),{action:"manage",slug:"game",editionSlug:"classic"});
+for (const value of ["game?edition=../bad","game?edition=a&edition=b","game?uninstall=true","a/b","game?edition="]) {
+  eq("invalid manage "+value,parseDeepLink("playbound://manage/"+value),null);
+}
 eq("open-folder-mod", parseDeepLink("playbound://open-folder-mod/cool-mod"), {
   action: "open-folder-mod",
   slug: "cool-mod",

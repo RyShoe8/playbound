@@ -1113,6 +1113,7 @@ if (typeof document !== "undefined" && document.addEventListener) {
 }
 export function applyAccountToSidebar(acc) {
   const oldAccount=state.accountState?.userId;
+  const oldOwner=state.accountState?.connected && (oldAccount || state.accountState.username);
   state.accountState = acc || { connected: false };
   document.dispatchEvent(new Event("pass-access"));
   void refreshMultiPass();
@@ -1138,7 +1139,13 @@ export function applyAccountToSidebar(acc) {
   if (guestSettings) guestSettings.hidden = !!acc?.connected;
   const signOut = document.getElementById("site-signout");
   if (signOut) signOut.hidden = !acc?.connected;
-  partyStore.setAccount(acc?.connected ? acc.userId || acc.username : null);
+  const owner = acc?.connected ? acc.userId || acc.username : null;
+  partyStore.setAccount(owner);
+  if ((oldOwner || null) !== owner) {
+    api.restorePartyArea?.();
+    markViewDirty(views.multiplayer);
+    api.clearPlayAccount?.();
+  }
   const connectionDot = document.getElementById("connection-dot");
   const connectionLabel = document.getElementById("connection-label");
   if (!connectionDot || !connectionLabel) return;

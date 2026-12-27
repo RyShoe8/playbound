@@ -249,6 +249,7 @@ contextBridge.exposeInMainWorld("playbound", {
     ipcRenderer.invoke("remove-party-member", partyId, userId),
   transferPartyLeadership: (partyId, userId) =>
     ipcRenderer.invoke("transfer-party-leadership", partyId, userId),
+  openPartyMedia: (partyId) => ipcRenderer.invoke("open-party-media", partyId),
   provisionPartyDiscord: (partyId) => ipcRenderer.invoke("provision-party-discord", partyId),
   // Join the party's overlay segment and point the game's saved-adapter file at it.
   prepareVirtualLan: (opts) => ipcRenderer.invoke("prepare-virtual-lan", opts),
@@ -442,6 +443,7 @@ contextBridge.exposeInMainWorld("playbound", {
    * there to read.
    */
   onSystemIdle: (cb) => ipcRenderer.on("system-idle", (_event, data) => cb(Boolean(data?.idle))),
+  installOnDevice: (action, data) => ipcRenderer.invoke("install-on-device", action, data),
   onTransfer: cb => ipcRenderer.on("pc-transfer", (_event, id) => cb(id)),
   respondTransfer: (id, action) => ipcRenderer.invoke("pc-transfer-response", id, action),
   onWebPage: (cb) => ipcRenderer.on("web-page", (_event, message) => cb(message)),

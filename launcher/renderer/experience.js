@@ -111,7 +111,7 @@ export function steamPanel(d,appId,accountButton=true){
     }catch(e){result.textContent=e.message;}
   });
   section.append(element("h3","Steam achievements"),result);
-  if(accountButton)section.append(button("Connected accounts",async b=>{
+  if(accountButton)section.append(button("Store accounts",async b=>{
     let root=section.querySelector(".pb-owned");
     if(root){root.remove();return}
     const module=await import("./library-owned/owned.mjs").catch(()=>import("../../platform/public/library-owned/owned.mjs"));
@@ -121,21 +121,32 @@ export function steamPanel(d,appId,accountButton=true){
     await module.mountOwned(root,null,null,null,{onChange:()=>sync.click()});
   }));
   section.append(sync);d.append(section);
-  sync.click();
+  if (d.tagName === "DETAILS") {
+    const load = () => {
+      if (!d.open) return;
+      d.removeEventListener("toggle",load);
+      sync.click();
+    };
+    d.addEventListener("toggle",load);
+  } else sync.click();
 }
-async function profile(game,ed){
+export async function profile(game,ed,host){
   const edition=ed?.installedRecord?.editionSlug||ed?.slug||game.editionSlug||"official";
   const id={slug:game.slug,edition};
   const data=await pb.experience("read",id);
   const imported=game.slug.startsWith("custom-");
-  const d=sheet(game.title, imported?"Imported game":"Launch profile · "+(ed?.name||edition));
-  const image=overlay?null:art(game.coverImage);
+  if(host && !host.isConnected)return;
+  const d=host ? element("div",null,"xp") : sheet(game.title, imported?"Imported game":"Launch profile · "+(ed?.name||edition));
+  if(host)host.replaceChildren(d);
+  const live=()=>host ? d.isConnected : d.open;
+  const refresh=()=>profile(game,ed,host);
+  const image=overlay||host?null:art(game.coverImage);
   if(image){image.className="xp-cover";d.querySelector("h2").before(image);}
   const h=data.history||{};
-  d.append(element("p",[game.store,game.genres?.join(", "),game.approxSize,game.version,
+  if(!host || h.last || h.ms) d.append(element("p",[game.store,!host && game.genres?.join(", "),!host && game.approxSize,!host && game.version,
     h.last&&"Last played "+new Date(h.last).toLocaleDateString(),h.ms&&duration(h.ms)+" played"].filter(Boolean).join("  ·  ")||"Installed on this device","xp-note"));
   const description=game.description||game.blurb;
-  if(description&&description!=="Custom Game")d.append(element("p",description.slice(0,400)));
+  if(!host&&description&&description!=="Custom Game")d.append(element("p",description.slice(0,400)));
   if(imported&&!overlay){
     const details=element("section");
     details.append(row("Store details","Look up artwork and credits by store ID. Without a supported ID, PlayBound sends the title to Steam for an exact match.",button("Load details",async()=>{
@@ -151,7 +162,7 @@ async function profile(game,ed){
     d.append(details);
   }
   const support=game.hasControllerSupport===true?"Controller supported":game.hasControllerSupport===false?"Keyboard and mouse":null;
-  if(support||game.dir)d.append(row(support||"Installation",game.dir,game.dir&&!overlay?button("Open folder",()=>pb.openFolder(game.dir)):null));
+  if(!host&&(support||game.dir))d.append(row(support||"Installation",game.dir,game.dir&&!overlay?button("Open folder",()=>pb.openFolder(game.dir)):null));
   const p=data.profile;
   const save=async(k,v)=>{p[k]=v;await pb.experience("profile",{...id,...p});};
   d.append(row("Store startup","Steam on Windows and supported Epic games.",select([["default","Use default"],["quiet","Quiet"],["normal","Normal"]],p.quiet,v=>save("quiet",v))));
@@ -159,19 +170,21 @@ async function profile(game,ed){
     d.append(row("Window layout","Direct launches only. Leave protected games on Native.",select([["native","Native"],["fit","Fit to screen"],["integer","Whole-number scaling"],["fill","Fill screen"]],p.display,v=>save("display",v))));
     if(data.monitors.length>1)d.append(row("Display","Used for resized windows",select(data.monitors.map((m,i)=>[i,m]),p.monitor,v=>save("monitor",Number(v)))));
   }
-  if(data.previous)d.append(row("Launch recovery","Restore PlayBound display, startup and graphics choices from the last session lasting 30 seconds.",button("Restore",async()=>{await pb.experience("restore",id);await profile(game,ed);})));
+  if(data.previous)d.append(row("Launch recovery","Restore PlayBound display, startup and graphics choices from the last session lasting 30 seconds.",button("Restore",async()=>{await pb.experience("restore",id);await refresh();})));
   const installed=ed?.installedRecord||game.installedEditions?.find(item=>item.editionSlug===edition);
-  steamPanel(d,installed?.steamProgressId||ed?.catalogRecord?.steamAppId||((imported||ed?.isDefault||["base","official","default","__base__"].includes(edition))?game.steamProgressId:null));
+  const progress = host ? element('details') : d;
+  if (host) progress.append(element('summary','Achievements & milestones'));
+  steamPanel(progress,installed?.steamProgressId||ed?.catalogRecord?.steamAppId||((imported||ed?.isDefault||["base","official","default","__base__"].includes(edition))?game.steamProgressId:null));
   if(!imported){
     const copies=await pb.experience("display-history",id).catch(()=>[]);
-    if(!d.open)return;
+    if(!live())return;
     if(copies.length){
       const files=element("details");
       files.append(element("summary","Graphics settings history"),element("p","Up to three local versions per supported file. Restoring a file first backs up your current settings."));
       for(const copy of copies)files.append(row(copy.name,new Date(copy.at).toLocaleString(),copy.current?element("strong","Current"):button("Restore",async b=>{
         if(!b.dataset.confirm){b.dataset.confirm="1";b.textContent="Confirm restore";return;}
         await pb.experience("display-restore",{...id,id:copy.id,digest:copy.digest});
-        await profile(game,ed);
+        await refresh();
       })));
       d.append(files);
     }
@@ -180,16 +193,16 @@ async function profile(game,ed){
   d.append(extras);
   if(!imported&&!overlay){
     const hw=await pb.getHardwareDefaults(game.slug,edition).catch(()=>null);
-    if(!d.open)return;
+    if(!live())return;
     if(hw?.profiles?.length)d.append(row("Recommended hardware profile",hw.profiles.join(" · ")));
-    d.append(row("PlayBound achievements","Progress for your signed-in account.",button("View",async b=>{
+    progress.append(row("PlayBound achievements","Progress for your signed-in account.",button("View",async b=>{
       const [activity,{achievementsHtml}]=await Promise.all([pb.getGameActivity(game.slug),import("./gameActivity.js")]);
       if(!Array.isArray(activity?.badges))throw Error("No achievement data yet.");
       const section=element("section");section.innerHTML=achievementsHtml(activity);if(b.isConnected)b.closest(".xp-row")?.replaceWith(section);
     })));
     const {mountGraphicsEnhancement}=await import("./graphicsEnhancement.js");
     await mountGraphicsEnhancement(extras,game.slug,edition);
-    if(!d.open)return;
+    if(!live())return;
     const info=await pb.getLaunchOptions?.(game.slug,edition).catch(()=>null);
     const tweaks=Array.isArray(info)?info:[];
     const supported=tweaks.filter(item=>item.onlineSafe&&["widescreen","framerate"].includes(item.kind));
@@ -200,7 +213,7 @@ async function profile(game,ed){
           const enable=kinds.includes(item.kind);
           if(enable!==item.on)await pb.setLaunchOption(game.slug,edition,item.id,enable);
         }
-        await profile(game,ed);
+        await refresh();
       };
       d.append(element("h3","Performance presets"),element("p","Changes these supported options on next launch: "+supported.map(x=>x.label).join(", ")));
       choices.append(button("Original",()=>apply([])));
@@ -210,11 +223,12 @@ async function profile(game,ed){
     }
     for(const item of tweaks){
       d.append(row(item.label,(item.description||"")+(item.onlineSafe?"":" · Offline only"),button(item.on?"Disable":"Enable",async()=>{
-        await pb.setLaunchOption(game.slug,edition,item.id,!item.on);await profile(game,ed);
+        await pb.setLaunchOption(game.slug,edition,item.id,!item.on);await refresh();
       })));
     }
   }
-  milestones(d,h);
+  milestones(progress,h);
+  if(host)d.append(progress);
 }
 async function setTV(enabled){
   await pb.experience("tv",{enabled});

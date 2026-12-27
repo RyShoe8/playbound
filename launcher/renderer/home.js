@@ -1,4 +1,5 @@
 import { uiIcon } from "./uiIcons.js";
+import { addRowNavigation } from "./cardRow.js";
 import { enabled } from "./preview.js";
 import { navIconSvg } from "./navIcons.js";
 import { mountPlayTogether } from "./playTogether.js";
@@ -20,12 +21,12 @@ async function localHome(current, catalogReady){
   // Only a recent install needs its play actions on Home.
   const { libraryShortcuts, recentArt } = await import("./views/library.js");
   if (current !== generation || !rail.isConnected) return;
-  const [art,entries]=await Promise.all([recentArt(recent),catalogReady]);
+  const [art,entries]=await Promise.all([recentArt(recent, 640),catalogReady]);
   if(current!==generation || !rail.isConnected)return;
   featuredLocal=true;
   const catalog=new Map((entries.length ? entries : Array.isArray(state.catalogCache) ? state.catalogCache : []).map(g=>[g.slug,g]));
   const feature=document.getElementById("home-feature");
-  feature.setAttribute("aria-label","Jump back in");
+  feature.setAttribute("aria-label","Jump right in");
   let selected,delay;
   function show(game,b){
     if(selected===b)return;
@@ -34,7 +35,7 @@ async function localHome(current, catalogReady){
     feature.replaceChildren();
     art(feature,game,entry,true);
     const copy=document.createElement("div");copy.className="site-feature-copy";
-    copy.innerHTML='<p class="site-eyebrow">Jump back in</p><h2>'+escapeHtml(game.title||game.slug)+'</h2><p>Last played '+escapeHtml(new Date(game.lastPlayed).toLocaleDateString())+'</p>';
+    copy.innerHTML='<p class="site-eyebrow">Jump right in</p><h2>'+escapeHtml(game.title||game.slug)+'</h2><p>Last played '+escapeHtml(new Date(game.lastPlayed).toLocaleDateString())+'</p>';
     copy.querySelector("h2").title=game.title || game.slug;
     if(enabled("catalog") && entry?.blurb){
       const text=document.createElement("p");text.className="pb-last-blurb";text.textContent=entry.blurb;
@@ -60,7 +61,10 @@ function ensureHomeShell() {
   views.home.innerHTML = `<div class="site-page-heading"><p class="site-eyebrow">YOUR GAMEROOM</p><h1 class="view-title">Good to see you, Commander</h1><p class="view-sub">Great games, Good Company. One place to play.</p></div>
     <div class="site-home-layout"><div class="site-main-stack">
     <section id="home-feature" class="site-home-feature" aria-label="Latest released game">Loading your next game…</section>
-    <div id="pb-recent" aria-label="Recently played" hidden></div>
+    <div class="pb-recent-row">
+      <div class="section-header pb-row-optional"><h2>Recently played</h2></div>
+      <div id="pb-recent" hidden></div>
+    </div>
     ${section('home-popular', 'Most Popular', 'games')}
     <section><div class="section-header"><h2>Up next</h2><button class="site-text-link" data-home-view="events">Full schedule →</button></div><div id="home-next-night" class="site-panel site-pad"></div></section>
     ${section('home-free', 'Free games this week', 'deals')}
@@ -87,14 +91,22 @@ function ensureHomeShell() {
     lead.append(find("#home-feature"),find("#home-availability"));
     const actions=document.createElement("div");
     actions.className="pb-home-links pb-browse-links";
-    actions.innerHTML='<button data-home-view="deals">'+navIconSvg("deals")+'Game deals</button><button data-week>'+navIconSvg("events")+'This week</button><button data-home-view="library">Full library →</button>';
+    actions.innerHTML='<button data-home-view="deals">'+navIconSvg("deals")+'Game deals</button><button data-week>'+navIconSvg("events")+'This week</button>';
     actions.querySelector("[data-week]").onclick=()=>find("#home-free-grid").closest("section").scrollIntoView({block:"start"});
-    layout.before(lead,actions,find("#pb-recent"));
+    layout.before(lead,actions,find(".pb-recent-row"));
     find(".site-page-heading .site-eyebrow").remove();
     find(".site-page-heading .view-sub").textContent="Pick up where you left off or find someone to play with.";
     find("#home-popular-grid").closest("section").querySelector("h2").textContent="Most Popular";
     find("#home-next-night").closest("section").querySelector("h2").textContent="Up next";
     feed.append(find(".site-home-rail"));
+  }
+  const recent = views.home.querySelector("#pb-recent");
+  addRowNavigation(recent, recent.previousElementSibling, "recently played games");
+  for (const name of ["free", "newest", "editions", "mods"]) {
+    const row = views.home.querySelector("#home-" + name + "-grid");
+    const header = row.previousElementSibling;
+    row.classList.add("home-card-row");
+    addRowNavigation(row, header, header.querySelector("h2").textContent);
   }
   document.getElementById('home-friend-size').onclick = () => window.playbound.setFriendSize(true);
   views.home.querySelectorAll('[data-home-view]').forEach(button => button.addEventListener('click', () => api.navigateTo?.(button.dataset.homeView)));

@@ -101,3 +101,22 @@
 .pt-panel .pt-actions [data-action=free]{order:-1;grid-column:1/-1}
 .pt-panel .pt-actions:has([data-action=plan]) [data-action=plan],.pt-panel .pt-actions [data-action=manage-server]{grid-column:1/-1}
 .pt-panel .pt-actions [data-action=launch-server]:last-child{grid-column:auto}
+
+.pb-schedule-actions, .pb-schedule-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-block: 12px;
+}
+.pb-schedule-row.btn-secondary {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 14px;
+}
+#mp-tab-content-area[hidden], #mp-schedule[hidden] { display: none; }
+#mp-live-party:not([hidden]) { margin: 20px clamp(12px, 3vw, 36px); }
+#mp-live-party:not([hidden]) ~ #view-multiplayer .mp-active-party-bar { display: none; }

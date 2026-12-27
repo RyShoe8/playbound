@@ -407,7 +407,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           </span>
         ))}
         {scannedStores.length>0 && ownedStoreGames.length>0 && <p className="w-full">
-          Missing games? Choose <strong className="text-foreground">Connected accounts</strong> to include games you haven’t installed.
+          Missing games? Choose <strong className="text-foreground">Store accounts</strong> to include games you haven’t installed.
         </p>}
       </div>}
       {inPreview("library") && <nav aria-label="Library views" className="grid grid-cols-3 rounded-xl border border-border bg-card p-1 lg:hidden">

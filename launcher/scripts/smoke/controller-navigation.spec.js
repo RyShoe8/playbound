@@ -31,7 +31,10 @@ test("a hot-plugged pad can browse, edit a search, filter and go back in the reg
     await expect(page.locator(".pad-keyboard")).toHaveCount(0,{timeout:1200});
     await expect(page.locator("#games-search")).toHaveValue("");
     await expect(page.locator("#games-search")).toBeFocused();
-    for(let n=0;n<3;n++) await press(11);
+    // Linear navigation follows the current toolbar order from the empty search.
+    await press(11);
+    await expect(page.locator("button[data-filter=sort]")).toBeFocused();
+    await press(11);
     await expect(page.locator("button[data-filter=genres]")).toBeFocused();
     await press(0);
     await expect(page.locator(".catalog-find")).toBeFocused();

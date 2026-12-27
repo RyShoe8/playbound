@@ -1,4 +1,5 @@
 import { uiIcon } from "./uiIcons.js";
+import { addRowNavigation } from "./cardRow.js";
 import { escapeHtml as esc } from "./shared.js";
 import { partyStore } from "./partyStore.js";
 import { bindGamePartyButton } from "./gamePartyAction.js";
@@ -48,16 +49,13 @@ function panel(parent,title){
 export function shelf(parent,title,node) {
   const wrapper=panel(parent,title);
   const header=wrapper.querySelector("h2");
-  const step=dir=>node.scrollBy({left:dir*((node.firstElementChild?.offsetWidth||300)+14),behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth"});
-  const left=button("‹",()=>step(-1)), right=button("›",()=>step(1));
-  left.ariaLabel="Previous "+title;right.ariaLabel="Next "+title;
-  header.append(left,right);
   node.classList.add("pb-slide");
   wrapper.append(node);
+  addRowNavigation(node,header,title);
   return wrapper;
 }
 export function wireParty(b,slug,edition,title,api,report){
-  bindGamePartyButton(b,{gameSlug:slug,editionSlug:edition,title,bridge,navigate:(view,params)=>api.navigateTo(view,params),report,refresh:()=>api.refreshFriendsData?.()});
+  bindGamePartyButton(b,{gameSlug:slug,editionSlug:edition,title,bridge,navigate:(_view,params)=>api.openPartyHere(params.partyId),report,refresh:()=>api.refreshFriendsData?.()});
 }
 export function mountCircle(container,{slug,edition,title,online,api,report,join,servers=false}){
   const side=container.querySelector(".detail-overview-sidebar");
@@ -81,7 +79,7 @@ export function mountCircle(container,{slug,edition,title,online,api,report,join
     lobby.replaceChildren();
     const active=partyStore.current;
     const party=active?.id&&active.status!=="ended"?active:null;
-    const mine=()=>api.navigateTo("friends",{partyId:party.id});
+    const mine=()=>api.openPartyHere(party.id);
     if(party)lobby.append(button("Open party",mine,"btn-primary"));
     else if(online && !container.querySelector("#act-create-party")){
       const b=document.createElement("button");b.className="btn-primary btn-sm";
@@ -92,9 +90,9 @@ export function mountCircle(container,{slug,edition,title,online,api,report,join
       const row=document.createElement("div");row.className="pb-person";
       row.innerHTML="<span>"+esc(room.name||"Open party")+"<small>"+room.memberCount+" / "+room.maxSize+" players</small></span>";
       row.append(button("Join",async()=>{
-        if(partyStore.current?.id && partyStore.current.status!=="ended")return api.navigateTo("friends",{partyId:partyStore.current.id});
+        if(partyStore.current?.id && partyStore.current.status!=="ended")return api.openPartyHere(partyStore.current.id);
         const result=await bridge.joinParty(room.id);
-        if(result?.party?.id)api.navigateTo("friends",{partyId:result.party.id});
+        if(result?.party?.id)api.openPartyHere(result.party.id);
         else report(result?.error||"Could not join this party.",true);
       }));
       lobby.append(row);
@@ -139,7 +137,7 @@ export function mountCircle(container,{slug,edition,title,online,api,report,join
       const friends=panel(block,"Friends");
       const send=async(f)=>{
         const party=partyStore.current;
-        if(party?.id&&party.status!=="ended" && (party.gameSlug!==slug || (edition && party.editionSlug!==edition)))return api.navigateTo("friends",{partyId:party.id});
+        if(party?.id&&party.status!=="ended" && (party.gameSlug!==slug || (edition && party.editionSlug!==edition)))return api.openPartyHere(party.id);
         const result=party?.id&&party.status!=="ended"?await bridge.inviteToParty(party.id,[f.id]):await read("invite",f.id);
         const error=result?.error||result?.results?.find(r=>r.status>=400)?.error;
         report(error||"Party invitation sent.",Boolean(error));

@@ -1,12 +1,17 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { usePathname } from "next/navigation";
 import { expect, it, vi } from "vitest";
-import { hasGameFrame } from "./SiteChrome";
+import { SiteChrome } from "./SiteChrome";
 
-vi.mock("@/components/new/NewSiteShell", () => ({ NewSiteShell: () => null }));
+vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
+vi.mock("@/components/new/NewSiteShell", () => ({ NewSiteShell: () => <nav>PlayBound</nav> }));
 
-it.each(["/games/openra", "/games/openra/editions/official"])("frames %s", (path) => {
-  expect(hasGameFrame(path)).toBe(true);
+it.each(["/", "/discover", "/games/openra", "/games/openra/editions/official", "/games/openra/mods", "/mods/openra-mod"])("uses the shared site navigation on %s", (path) => {
+  vi.mocked(usePathname).mockReturnValue(path);
+  expect(renderToStaticMarkup(<SiteChrome />)).toBe("<nav>PlayBound</nav>");
 });
 
-it.each(["/", "/games", "/games/openra/mods", "/games/openra/editions", "/admin/games/openra"])("leaves %s unframed", (path) => {
-  expect(hasGameFrame(path)).toBe(false);
+it.each(["/admin", "/admin/games/openra"])("leaves navigation to the admin workspace on %s", (path) => {
+  vi.mocked(usePathname).mockReturnValue(path);
+  expect(renderToStaticMarkup(<SiteChrome />)).toBe("");
 });
