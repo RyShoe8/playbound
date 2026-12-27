@@ -85,7 +85,7 @@ export default async function NewHomePage() {
   return <div className="new-home new-page">
     <NewHomeHeading username={session?.user?.username || session?.user?.name} />
     <HomeFeature games={newestForClient} resume={resume}>
-        {session?.user ? <HomePlayTogether games={games.filter(g => g.partyLaunchable).map(g => ({ slug:g.slug, title:g.title, genres:g.genres || [], free:g.launchMethods.includes("install") && !gameRequiresPurchase(g.access) }))} /> : <PlayTogetherPanel><p>Find players who are free and invite them to play.</p><div className="home-play-actions"><Link className="new-button" href="/multiplayer?startParty=1">Start a Party</Link><Link className="new-button primary" href="/login?callbackUrl=/">Sign in to share availability</Link></div></PlayTogetherPanel>}
+        {session?.user ? <HomePlayTogether games={games.filter(g => g.partyLaunchable).map(g => ({ slug:g.slug, title:g.title, genres:g.genres || [], free:g.launchMethods.includes("install") && !gameRequiresPurchase(g.access) }))} /> : <PlayTogetherPanel><p>Find friends who are free and invite them to play.</p><div className="home-play-actions"><Link className="new-button" href="/multiplayer?startParty=1">Start a Party</Link><Link className="new-button primary" href="/login?callbackUrl=/">Sign in to share availability</Link></div></PlayTogetherPanel>}
     </HomeFeature>
     <div className="new-home-layout">
       <div className="new-main-stack">

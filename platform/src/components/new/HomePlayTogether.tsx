@@ -26,6 +26,7 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
   const planner = useRef<HTMLDialogElement>(null);
   const [planningAt, setPlanningAt] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
+  const details = useRef<HTMLDetailsElement>(null);
   const [edit, setEdit] = useState(false);
   const [prefs, setPrefs] = useState(defaultPlayPreferences);
   const [query, setQuery] = useState("");
@@ -76,6 +77,10 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
     try { setNotice(await work()); } catch(e) { setNotice(e instanceof Error ? e.message : "Please try again."); }
     finally { writeVersion.current++; setBusy(false); }
   }
+  // Phones already fold the whole panel, so opening it there shows friends right away.
+  useEffect(() => {
+    if (details.current && matchMedia("(max-width:800px)").matches) details.current.open = true;
+  }, []);
   useEffect(() => {
     if (edit && !dialog.current?.open) dialog.current?.showModal();
     if (!edit && dialog.current?.open) dialog.current.close();
@@ -122,8 +127,9 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
   const alreadySent = sent.includes(selected+":"+(at > now ? at : 0));
   const style = "new-button";
   return <PlayTogetherPanel>
-    <label>When <select value={when} onChange={e=>setWhen(Number(e.target.value))}><option value={0}>Now</option>{slots.map(t=><option key={t} value={t}>{new Date(t).getDate() !== new Date(now).getDate() ? "Tomorrow · " : ""}{clock(t)}</option>)}</select></label>
+    <label className="play-when">When <select value={when} onChange={e=>setWhen(Number(e.target.value))}><option value={0}>Now</option>{slots.map(t=><option key={t} value={t}>{new Date(t).getDate() !== new Date(now).getDate() ? "Tomorrow · " : ""}{clock(t)}</option>)}</select></label>
     <div className="home-play-actions">{when ? <button disabled={busy} className={style} onClick={()=>{setPlanningAt(when);setNotice("");planner.current?.showModal();}}>{plans[when] ? "View party plan" : "Plan a party"}</button> : <Link className={style} href={partyId ? `/party/${partyId}` : "/multiplayer?startParty=1"}>{partyId ? "Open your party" : "Start a Party"}</Link>}
+    {!when && <Link className={style} href="/hosting/servers">Launch Server</Link>}
     <button disabled={busy || !snapshot} className="new-button primary" onClick={()=>void run(async()=>{
       const start = when || Date.now();
       const result = await request("/api/friends/availability","PATCH",{timezone:Intl.DateTimeFormat().resolvedOptions().timeZone, window:{startsAt:new Date(start).toISOString(),endsAt:new Date(start+7200000).toISOString()}});
@@ -141,6 +147,9 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
       </div>
     </dialog>    {snapshot?.availability.window && Date.parse(snapshot.availability.window.endsAt)>now && <p>Your window · {clock(Date.parse(snapshot.availability.window.startsAt))} – {clock(Date.parse(snapshot.availability.window.endsAt))} <button onClick={()=>void run(async()=>{await request("/api/friends/availability","PATCH",{timezone:snapshot.availability.timezone,window:null});setSnapshot(old=>old && {...old,availability:{...old.availability,window:null}});return "Window cleared.";})} disabled={busy}>Clear</button></p>}
     {when > 0 && plans[when] ? <Link href={`/events/${plans[when]}`}>Open scheduled party →</Link> : null}
+    {/* Folded like the launcher's Home, so the panel stays level with the featured game. */}
+    <details ref={details} className="play-details">
+    <summary>{snapshot ? `${online.length} ${online.length===1?"friend":"friends"} online · ${matches.length} ${matches.length===1?"match":"matches"}` : "Friends and matches"}</summary>
     <section className="play-group">
     <h3>Next available</h3>
     {matches.slice(0,3).map(({friend,game,at:t,installed})=><div className="play-match" key={friend.id}><button onClick={()=>pick(friend.id)}><strong>{friend.username}<MultiPassBadge name={friend.username}/></strong> <span className="play-time">{t===now?"Free now":clock(t)}</span><small>{game.title} · {installed?"Both installed":"Free download"}</small></button>{friend.id && <button className={style} disabled={busy || sent.includes(friend.id+":"+(t>now?t:0))} onClick={()=>void run(()=>invite(friend,t,game.slug))}>{sent.includes(friend.id+":"+(t>now?t:0))?"Invited":"Invite"}</button>}</div>)}
@@ -159,6 +168,7 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
     <div className="home-play-dialog-actions"><button className="new-button primary" disabled={busy} onClick={()=>void run(async()=>{const data=await request("/api/friends/availability","PATCH",prefs);setSnapshot(old=>old && {...old,preferences:data.preferences});setEdit(false);return "Preferences saved.";})}>Save preferences</button><button className="new-button" onClick={()=>setEdit(false)}>Cancel</button></div>{edit && notice && <p role="status">{notice}</p>}</fieldset></dialog>
     {!!snapshot?.recentGames?.length && <div className="play-recent"><small>Recently played</small><ul>{snapshot.recentGames.map(title=><li key={title}>{title}</li>)}</ul></div>}
     </section>
+    </details>
     {target && <div><h3>{target.username}<MultiPassBadge name={target.username}/></h3><p>{target.recentGames?.length ? "Recently played · "+target.recentGames.join(", "):""}</p><button className={style} disabled={busy || alreadySent} onClick={()=>void run(()=>invite(target,at,chosen?.game.slug))}>{alreadySent?"Invited":at>now?`Invite for ${clock(at)}`:"Invite to party"}</button>
     <label>Message <input maxLength={500} value={message} onChange={e=>setMessage(e.target.value)} /></label><button disabled={busy || !message.trim()} onClick={()=>void run(async()=>{await request("/api/friends/message","POST",{friendId:selected,message});setMessage("");return "Message sent.";})}>Send message</button></div>}
     {!edit && !planningAt && notice && <p role="status">{notice}</p>}

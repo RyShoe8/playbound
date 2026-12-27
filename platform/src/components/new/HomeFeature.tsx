@@ -50,7 +50,7 @@ export function HomeFeature({ games, resume, children }: {
       {children}
     </div>
     <nav className="home-links" aria-label="Quick links">
-      <Link href="/deals">Game deals</Link><a href="#this-week">This week</a><Link href="/library">Full library</Link>
+      <Link href="/library">Full library</Link>
     </nav>
     {recent.length > 1 && <div className="home-recent" role="group" aria-label="Recently played games">
       {recent.map(game => <button key={game.slug} type="button" aria-pressed={game === current}
