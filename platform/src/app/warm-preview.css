@@ -701,22 +701,39 @@ html[data-warm-preview] .new-home .home-edition .new-eyebrow {font-size:11px; ov
 html[data-warm-preview] .new-home :is(.home-edition,.mod-card-body) .line-clamp-2 {font-size:14px; line-height:1.45; margin-top:6px}
 html[data-warm-preview] .new-home .preview-mod-art {height:auto; aspect-ratio:16/9}
 @media(min-width:641px){
-  html[data-warm-preview] .new-home :is(.new-card-grid,.new-mod-grid) {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr));gap:16px}
+  /* Every home card is as wide as the free game card, about 276px. Covers stay
+     16:9, because most catalog art is landscape and 3:4 cut its titles off.
+     --home-cols is how many of those best fill the shelf with 16px gaps, so the
+     sideways free games row and the grids share one width that fits exactly. */
+  html[data-warm-preview] .new-home .new-main-stack {container-type:inline-size}
+  .new-main-stack > * {--home-cols:1}
+  @container (width >= 480px) { .new-main-stack > * {--home-cols:2} }
+  @container (width >= 772px) { .new-main-stack > * {--home-cols:3} }
+  @container (width >= 1064px) { .new-main-stack > * {--home-cols:4} }
+  @container (width >= 1356px) { .new-main-stack > * {--home-cols:5} }
+  @container (width >= 1648px) { .new-main-stack > * {--home-cols:6} }
+  @container (width >= 1940px) { .new-main-stack > * {--home-cols:7} }
+  @container (width >= 2232px) { .new-main-stack > * {--home-cols:8} }
+  @container (width >= 2524px) { .new-main-stack > * {--home-cols:9} }
+  @container (width >= 2816px) { .new-main-stack > * {--home-cols:10} }
+  @container (width >= 3108px) { .new-main-stack > * {--home-cols:11} }
+  @container (width >= 3400px) { .new-main-stack > * {--home-cols:12} }
+  html[data-warm-preview] .new-home :is(.new-card-grid,.new-mod-grid) {display:grid;grid-template-columns:repeat(var(--home-cols),minmax(0,1fr));gap:16px}
   html[data-warm-preview] .new-home :is(.new-card-grid,.new-mod-grid)>* {min-width:0; width:100%}
-  /* One row: hide the cards past the last column (205px tracks, 16px gaps) so
-     they are not focusable either. Phones scroll this shelf sideways instead. */
-  .new-home .home-one-row {container-type:inline-size}
-  @container (width < 2636px) { .new-home .home-one-row .new-card-grid > :nth-child(n+12) {display:none} }
-  @container (width < 2415px) { .new-home .home-one-row .new-card-grid > :nth-child(n+11) {display:none} }
-  @container (width < 2194px) { .new-home .home-one-row .new-card-grid > :nth-child(n+10) {display:none} }
-  @container (width < 1973px) { .new-home .home-one-row .new-card-grid > :nth-child(n+9) {display:none} }
-  @container (width < 1752px) { .new-home .home-one-row .new-card-grid > :nth-child(n+8) {display:none} }
-  @container (width < 1531px) { .new-home .home-one-row .new-card-grid > :nth-child(n+7) {display:none} }
-  @container (width < 1310px) { .new-home .home-one-row .new-card-grid > :nth-child(n+6) {display:none} }
-  @container (width < 1089px) { .new-home .home-one-row .new-card-grid > :nth-child(n+5) {display:none} }
-  @container (width < 868px) { .new-home .home-one-row .new-card-grid > :nth-child(n+4) {display:none} }
-  @container (width < 647px) { .new-home .home-one-row .new-card-grid > :nth-child(n+3) {display:none} }
-  @container (width < 426px) { .new-home .home-one-row .new-card-grid > :nth-child(n+2) {display:none} }
+  html[data-warm-preview] .new-main-stack .free-game-card {width:calc((100cqw - (var(--home-cols) - 1) * 16px) / var(--home-cols))}
+  /* One row: hide the cards past the last column so they are not focusable
+     either. Phones scroll this shelf sideways instead. */
+  @container (width < 3400px) { .new-home .home-one-row .new-card-grid > :nth-child(n+12) {display:none} }
+  @container (width < 3108px) { .new-home .home-one-row .new-card-grid > :nth-child(n+11) {display:none} }
+  @container (width < 2816px) { .new-home .home-one-row .new-card-grid > :nth-child(n+10) {display:none} }
+  @container (width < 2524px) { .new-home .home-one-row .new-card-grid > :nth-child(n+9) {display:none} }
+  @container (width < 2232px) { .new-home .home-one-row .new-card-grid > :nth-child(n+8) {display:none} }
+  @container (width < 1940px) { .new-home .home-one-row .new-card-grid > :nth-child(n+7) {display:none} }
+  @container (width < 1648px) { .new-home .home-one-row .new-card-grid > :nth-child(n+6) {display:none} }
+  @container (width < 1356px) { .new-home .home-one-row .new-card-grid > :nth-child(n+5) {display:none} }
+  @container (width < 1064px) { .new-home .home-one-row .new-card-grid > :nth-child(n+4) {display:none} }
+  @container (width < 772px) { .new-home .home-one-row .new-card-grid > :nth-child(n+3) {display:none} }
+  @container (width < 480px) { .new-home .home-one-row .new-card-grid > :nth-child(n+2) {display:none} }
 }
 @media(max-width:810px){
   html[data-warm-preview] .new-home .home-lead {grid-template-columns:1fr}
