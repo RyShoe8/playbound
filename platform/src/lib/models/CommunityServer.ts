@@ -108,6 +108,11 @@ const CommunityServerSchema = new Schema({
     enabled: { type: Boolean, default: true },
     email: { type: Boolean, default: true },
   },
+  /** Opt-in player history (see dedicatedHosting/playerHistory.ts). */
+  playerHistory: {
+    enabled: { type: Boolean, default: false },
+    startedAt: { type: Date, default: null },
+  },
   /** Since when a server that should be online has not been, and when its owner was told. */
   downSince: { type: Date, default: null },
   downAlertedAt: { type: Date, default: null },
@@ -145,6 +150,8 @@ const CommunityServerSchema = new Schema({
         {
           userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
           role: { type: String, enum: ["administrator", "moderator"], required: true },
+          /** What this person may do, when the owner chose more or less than the role gives. */
+          permissions: { type: [String], default: undefined },
           grantedBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
           grantedAt: { type: Date, default: Date.now },
         },

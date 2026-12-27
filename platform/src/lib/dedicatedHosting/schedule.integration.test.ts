@@ -8,7 +8,7 @@ import { MongoMemoryServer } from "mongodb-memory-server";
 
 type Room = { roomId: string; host: string; port: number; communityServerId: string; gameSlug: string; unresponsiveSince?: number | null };
 const host = vi.hoisted(() => ({
-  rooms: new Map<string, unknown>(), calls: [] as string[], players: 0 as number | null, automatic: true, backupError: "", launchFails: false, spawns: 0,
+  rooms: new Map<string, unknown>(), calls: [] as string[], players: 0 as number | null, automatic: true, backupError: "", launchFails: false, spawns: 0, status: "",
 }));
 const mail = vi.hoisted(() => vi.fn(async () => undefined));
 const rooms = host.rooms as Map<string, Room>;
@@ -24,7 +24,7 @@ vi.mock("@/lib/gameHost/client", () => ({
   }),
   stopManagedHostRoom: vi.fn(async (id: string) => { host.calls.push("stop"); host.rooms.delete(id); return { ok: true }; }),
   listManagedHostRooms: vi.fn(async () => ({ ok: true, rooms: [...host.rooms.values()], jobs: {} })),
-  sendRoomCommand: vi.fn(async (_room: string, command: string) => { if (command !== "status") host.calls.push(command); return { ok: true, response: "" }; }),
+  sendRoomCommand: vi.fn(async (_room: string, command: string) => { if (command !== "status") host.calls.push(command); return { ok: true, response: command === "status" ? host.status : "" }; }),
   worldBackupOnHost: vi.fn(async (_id: string, body: { action: string; kind?: string }) => {
     if (body.action === "list") return { ok: true, backups: [], automatic: host.automatic };
     host.calls.push(`backup:${body.kind || "manual"}`);
@@ -42,7 +42,10 @@ import Notification from "@/lib/models/Notification";
 import ServerActivity from "@/lib/models/ServerActivity";
 import User from "@/lib/models/User";
 import { createServer, startServer, stopServer } from "./servers";
-import { grantAccess } from "./access";
+import { authorizeServer, grantAccess, listAccess, setRights } from "./access";
+import { createBackup, listBackups, restoreBackup } from "./backups";
+import { getInsights, saveInsights } from "./playerHistory";
+import { ServerPlayerHour, ServerVisitor } from "@/lib/models/ServerPlayers";
 import { reconcileDedicatedServers } from "./reconcile";
 import { getMaintenance, saveMaintenance } from "./maintenance";
 import { getSchedule, runScheduledWork, saveSchedule } from "./schedule";
@@ -79,7 +82,7 @@ beforeEach(async () => {
   id = String(made.server._id);
   // An older saved server, whose world can be copied while it runs.
   await CommunityServer.collection.updateOne({ _id: new Types.ObjectId(id) }, { $unset: { privateRuntime: "" } });
-  Object.assign(host, { players: 0, automatic: true, backupError: "", launchFails: false });
+  Object.assign(host, { status: "", players: 0, automatic: true, backupError: "", launchFails: false });
   rooms.clear();
   await startServer(owner, id);
   await reconcileDedicatedServers(new Date());
@@ -258,5 +261,84 @@ describe("down alerts and frozen servers", () => {
     freeze();
     await reconcileDedicatedServers(minutes(now, 15));
     expect(host.calls.filter((c) => c === "stop")).toHaveLength(1);
+  });
+});
+
+describe("player history", () => {
+  const row = (n: number, name: string, address: string) => `#${n}  ${name}   5   12:30\n   ${address}\n`;
+  beforeEach(async () => { await ServerPlayerHour.deleteMany({}); await ServerVisitor.deleteMany({}); });
+  const visit = async (at: Date, count: number, ...names: string[]) => {
+    host.players = count;
+    host.status = names.map((n, i) => row(i + 1, n, "9.9.9.9:26000")).join("") + row(9, "[BOT]Eureka", "botclient");
+    await reconcileDedicatedServers(at);
+  };
+  it("collects nothing until it is turned on", async () => {
+    await visit(new Date(), 2, "Ann", "Bo");
+    expect(await ServerPlayerHour.countDocuments({}) + await ServerVisitor.countDocuments({})).toBe(0);
+  });
+  it("adds up time, visits and people, without bots or addresses, and deletes it all when turned off", async () => {
+    expect(await saveInsights(owner, id, true)).toEqual({ ok: true });
+    // Starts on the hour, so the three counts share a row.
+    const from = new Date(Math.floor(Date.now() / 3600_000) * 3600_000 - 6 * 3600_000);
+    await visit(from, 1, "Ann");
+    await visit(minutes(from, 15), 2, "Ann", "Bo");
+    await visit(minutes(from, 30), 2, "Ann", "Bo");
+    await visit(minutes(from, 45), 0);
+    await visit(minutes(from, 240), 1, "Ann");
+    const seen = await getInsights(owner, id);
+    if ("error" in seen) throw new Error(seen.error);
+    expect(seen.hours).toEqual([{ at: from.toISOString(), peak: 2, minutes: 60 }, expect.objectContaining({ peak: 1, minutes: 0 })]);
+    expect(seen.players).toEqual([expect.objectContaining({ name: "Ann", minutes: 30, visits: 2 }), expect.objectContaining({ name: "Bo", minutes: 15, visits: 1 })]);
+    expect(seen).toMatchObject({ playerCount: 2, newPlayers: 2, names: true });
+    expect(JSON.stringify(await ServerVisitor.find({}).lean())).not.toContain("9.9.9.9");
+    await saveInsights(owner, id, false);
+    expect(await ServerPlayerHour.countDocuments({}) + await ServerVisitor.countDocuments({})).toBe(0);
+  });
+  it("is hidden from people without the right", async () => {
+    await grantAccess(id, owner, "Admin", "moderator");
+    expect(await getInsights(admin, id)).toMatchObject({ canEdit: false });
+    expect(await saveInsights(admin, id, true)).toMatchObject({ status: 403 });
+    await setRights(id, owner, admin, ["server:start"]);
+    expect(await getInsights(admin, id)).toMatchObject({ status: 403 });
+  });
+});
+
+describe("rights per person", () => {
+  const allowed = async (p: Parameters<typeof authorizeServer>[2]) => !("error" in await authorizeServer(admin, id, p));
+  it("gives one person exactly what was chosen, and the role's rights again on reset", async () => {
+    await grantAccess(id, owner, "Admin", "moderator");
+    expect([await allowed("server:kick_players"), await allowed("server:restart")]).toEqual([true, false]);
+    expect(await setRights(id, owner, admin, ["server:restart"])).toEqual({ ok: true });
+    expect([await allowed("server:view"), await allowed("server:kick_players"), await allowed("server:restart")]).toEqual([true, false, true]);
+    expect((await listAccess(await load())).at(-1)).toMatchObject({ custom: true, rights: ["server:restart"] });
+    await setRights(id, owner, admin, []);
+    expect([await allowed("server:view"), await allowed("server:restart")]).toEqual([true, false]);
+    await setRights(id, owner, admin, null);
+    expect([await allowed("server:kick_players"), await allowed("server:restart")]).toEqual([true, false]);
+  });
+  it("never hands out ownership, and only the owner hands out rights", async () => {
+    await grantAccess(id, owner, "Admin", "administrator");
+    for (const right of ["server:delete", "server:manage_access", "server:manage_subscription", "nonsense"]) expect(await setRights(id, owner, admin, [right])).toMatchObject({ status: 400 });
+    expect(await setRights(id, owner, admin, "")).toMatchObject({ status: 400 });
+    expect(await setRights(id, admin, admin, ["server:console"])).toMatchObject({ status: 403 });
+    // Even a stored value that should not be there gives nothing.
+    await CommunityServer.updateOne({ _id: id }, { $set: { "access.0.permissions": ["server:delete"] } });
+    expect(await allowed("server:delete")).toBe(false);
+  });
+  it("limits what someone can schedule", async () => {
+    await grantAccess(id, owner, "Admin", "administrator");
+    await setRights(id, owner, admin, ["server:configure"]);
+    expect(await saveSchedule(admin, id, { timeZone: "UTC", tasks: [task()] })).toMatchObject({ status: 403 });
+    expect(await saveSchedule(admin, id, { worldBackups: { automatic: false } })).toMatchObject({ status: 403 });
+  });
+  it("survives a setup backup and restore", async () => {
+    await grantAccess(id, owner, "Admin", "moderator");
+    await setRights(id, owner, admin, ["server:restart"]);
+    await createBackup(owner, id);
+    await setRights(id, owner, admin, null);
+    const list = await listBackups(owner, id);
+    if ("error" in list) throw new Error(list.error);
+    await restoreBackup(owner, id, list.backups[0].id);
+    expect(await allowed("server:restart")).toBe(true);
   });
 });

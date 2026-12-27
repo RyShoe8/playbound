@@ -1,11 +1,13 @@
 const {companions,mountWorld,mountLogFilters,describeRuleChange}=await import("../library-owned/worldTools.mjs").catch(()=>import("../../../platform/public/library-owned/worldTools.mjs"));
+const {mountInsights}=await import("../library-owned/insightsPanel.mjs").catch(()=>import("../../../platform/public/library-owned/insightsPanel.mjs"));
+const {mountRights}=await import("../library-owned/accessRights.mjs").catch(()=>import("../../../platform/public/library-owned/accessRights.mjs"));
 const {mountSchedule}=await import("../library-owned/schedulePanel.mjs").catch(()=>import("../../../platform/public/library-owned/schedulePanel.mjs"));
 import {uiIcon} from "../uiIcons.js";
 import {rentalCredential} from "./rentalCredential.js";
 import {renderServerFiles} from './serverFiles.js';
 import {createLogFollower} from './serverLogFollow.mjs';
 
-const TAB_ICONS = {Overview:'monitor',World:'globe',Files:'folder',Settings:'sliders',Bots:'bot',Maps:'map',Players:'user',Console:'terminal',Logs:'scroll',Backups:'archive',Maintenance:'clock',Access:'shieldCheck',Activity:'history',Network:'network'};
+const TAB_ICONS = {Overview:'monitor',World:'globe',Files:'folder',Settings:'sliders',Bots:'bot',Maps:'map',Players:'user',Insights:'barChart',Console:'terminal',Logs:'scroll',Backups:'archive',Maintenance:'clock',Access:'shieldCheck',Activity:'history',Network:'network'};
 const sentence = text => { const words = String(text ?? '').replaceAll('_',' '); return words.charAt(0).toUpperCase() + words.slice(1); };
 
 /** Native hosting workspace. All writes use the existing server-scoped API. */
@@ -13,7 +15,7 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
   const base = `/api/hosting/servers/${encodeURIComponent(id)}`;
   let server, control, busy = false, selected = 'Overview', revision = 0, disposed = false;
   const consoleLines = [];
-  let filePanel = null;
+  let filePanel = null, people = [];
   let disposeLogs = () => {};
   const may = permission => control.permissions.includes(`server:${permission}`);
   const button = (label, action, data = '', disabled = false) => `<button type="button" class="btn-secondary" data-action="${action}" ${data} ${disabled ? 'disabled' : ''}>${e(label)}</button>`;
@@ -28,7 +30,7 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
     // Same order as the website's panel. Network only exists here.
     return ['Overview', control.files && may('read_files') && Object.hasOwn(companions,server.gameSlug) && 'World', control.files && may('read_files') && 'Files',
       may('configure') && 'Settings', may('configure') && control.definitions.some(d => d.feature === 'bots') && 'Bots', control.maps && 'Maps',
-      control.capabilities.players && 'Players', control.capabilities.console && may('console') && 'Console', may('read_logs') && 'Logs',
+      control.capabilities.players && 'Players', control.insights && 'Insights', control.capabilities.console && may('console') && 'Console', may('read_logs') && 'Logs',
       (may('create_backup') || may('restore_backup')) && 'Backups', may('configure') && may('restart') && 'Maintenance',
       !server.localTest && 'Access', !server.localTest && 'Activity', !id.startsWith('demo-') && 'Network'].filter(Boolean);
   }
@@ -126,6 +128,7 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
   }
   async function content(tab) {
     if (tab === 'Files') return '<div data-file-manager></div>';
+    if (tab === 'Insights') return '<div data-insights-panel></div>';
     if (tab === 'Maintenance') return '<div data-schedule-panel></div>';
     if (tab === 'Network') {
       const t = await request(base+'/network');
@@ -172,7 +175,8 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
     }
     if (tab === 'Access') {
       const data = await request(`${base}/access`);
-      return `<h2>Team access</h2><p>Administrators manage the server. Moderators manage maps and players. Only the owner can manage roles, subscription, or deletion.</p>${data.people.map(p => `<div class="workspace-manager-row"><span>${e(p.username || 'PlayBound member')} · ${e(p.role)}</span>${may('manage_access') && p.role !== 'owner' ? button('Remove access', 'revoke', `data-id="${e(p.userId)}"`) : ''}</div>`).join('')}${may('manage_access') ? `<form class="workspace-form" data-form="access">${field('PlayBound username', 'username')}<label class="workspace-field">Role<select class="input-text" name="role"><option value="moderator">Moderator</option><option value="administrator">Administrator</option></select></label><button class="btn-primary">Share access</button></form>` : ''}`;
+      people = data.people;
+      return `<h2>Team access</h2><p>Administrators manage the server. Moderators manage maps and players. You can change what any one person may do. Only the owner can manage roles, subscription, or deletion.</p>${data.people.map(p => `<div class="workspace-manager-row"><span>${e(p.username || 'PlayBound member')} · ${e(p.role)}</span>${may('manage_access') && p.role !== 'owner' ? button('Remove access', 'revoke', `data-id="${e(p.userId)}"`) : ''}</div>${may('manage_access') && p.role !== 'owner' ? `<div data-rights-for="${e(p.userId)}"></div>` : ''}`).join('')}${may('manage_access') ? `<form class="workspace-form" data-form="access">${field('PlayBound username', 'username')}<label class="workspace-field">Role<select class="input-text" name="role"><option value="moderator">Moderator</option><option value="administrator">Administrator</option></select></label><button class="btn-primary">Share access</button></form>` : ''}`;
     }
     const data = await request(`${base}/activity`);
     return `<h2>Activity</h2>${data.activity.map(row => `<div class="workspace-manager-row"><span>${e(row.actor)} · ${e(row.action.replaceAll('_', ' '))}<small>${e(row.detail || '')}</small></span><time>${e(when(row.at))}</time></div>`).join('') || '<p>No activity yet.</p>'}`;
@@ -194,6 +198,12 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
       if (token === revision && host.isConnected) host.querySelector('[data-content]').innerHTML = html;
       if (token === revision && host.isConnected && (selected === 'Settings' || selected === 'Bots')) syncRulePresets();
       if(token===revision && host.isConnected && selected==="World")mountWorld(host.querySelector("[data-world]"),server.gameSlug,body=>request(base+"/files","POST",body));
+      if (token === revision && host.isConnected && selected === 'Insights') disposeLogs = mountInsights(host.querySelector('[data-insights-panel]'),(method,body)=>request(`${base}/insights`,method,body));
+      if (token === revision && host.isConnected && selected === 'Access') for (const node of host.querySelectorAll('[data-rights-for]')) {
+        const person = people.find(p => p.userId === node.dataset.rightsFor);
+        // An older website doesn't say what each person may do, so there is nothing to edit.
+        if (person?.rights) mountRights(node, person, async rights => { await request(`${base}/access`,'PATCH',{userId:person.userId,rights}); await render(); message('Rights saved.'); });
+      }
       if (token === revision && host.isConnected && selected === 'Maintenance') disposeLogs = mountSchedule(host.querySelector('[data-schedule-panel]'),(method,body)=>request(`${base}/schedule`,method,body));
       if (token === revision && host.isConnected && selected === 'Files') filePanel = await renderServerFiles(host.querySelector('[data-file-manager]'), {request,base,escapeHtml:e,canWrite:may('write_files'),stopped:control.status.status === 'stopped' && !server.online});
       if (token === revision && host.isConnected && selected === 'Logs') {

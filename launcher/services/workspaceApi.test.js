@@ -11,7 +11,7 @@ test('workspace bridge permits declared operations only', () => {
 test('server-management endpoints remain scoped to one server and declared verbs', () => {
   const base = '/api/hosting/servers/0123456789abcdef01234567';
   for (const verb of ['GET','POST','PATCH','DELETE']) assert.equal(isWorkspaceRequestAllowed(verb,base+'/network'),['GET','POST'].includes(verb));
-  for (const endpoint of ['players','bans','backups','world-backups','access','activity','schedule','logs']) assert.equal(isWorkspaceRequestAllowed('GET',`${base}/${endpoint}`),true);
+  for (const endpoint of ['players','bans','backups','world-backups','access','activity','schedule','insights','logs']) assert.equal(isWorkspaceRequestAllowed('GET',`${base}/${endpoint}`),true);
   assert.equal(isWorkspaceRequestAllowed('POST',`${base}/logs`),false);
   assert.equal(isWorkspaceRequestAllowed('POST',base+'/token'),true);
   for(const method of ['GET','DELETE','PATCH','PUT']) assert.equal(isWorkspaceRequestAllowed(method,base+'/token'),false);

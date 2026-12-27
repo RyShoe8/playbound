@@ -18,8 +18,9 @@ import { resolveServerCommand, serverCommandChoices } from "@/lib/serverControl/
 import {gameRulePresets} from "@/lib/serverControl/gameRulePresets";
 import { getServerSettingProfile, type ServerSettingValues } from "@/lib/serverControl/settings";
 import { ServerControlUnsupported } from "@/lib/serverControl/adapter";
-import { authorizeServer, recordActivity, ROLE_PERMISSIONS, type Fail } from "./access";
+import { authorizeServer, recordActivity, type Fail } from "./access";
 import { customerServerView } from "./view";
+import { countsPlayers } from "./playerHistory";
 import { hasWorldFileBrowser } from "./worldBackups";
 import { customerRuntimeAllocation } from "./runtimeAllocation";
 
@@ -95,24 +96,26 @@ export async function announce(server: Parameters<typeof adapterFor>[0], text: s
 export async function getControl(userId: string, serverId: string) {
   const auth = await authorizeServer(userId, serverId, "server:view");
   if ("error" in auth) return auth;
-  const { server, role } = auth;
+  const { server, role, permissions } = auth;
   const adapter = await adapterFor(server);
   const [status, view] = await Promise.all([adapter.getStatus(), adapter.getSettings()]);
   const locked = lockedKeys(server);
-  if(!ROLE_PERMISSIONS[role].includes("server:configure")) locked.add("allowedPlayers");
+  if(!permissions.includes("server:configure")) locked.add("allowedPlayers");
   const values = { ...view.values };
   for (const k of [...locked, "maxPlayers"]) delete values[k];
   return {
     server: customerServerView(server.toObject() as Record<string, unknown>),
     role,
-    permissions: [...ROLE_PERMISSIONS[role]],
+    permissions,
     capabilities: adapter.capabilities,
     rulePresets: gameRulePresets(view.gameSlug),
     commands: adapter.capabilities.console ? serverCommandChoices(customerConsoleChannel(server), getServerSettingProfile(server.gameSlug, server.editionSlug)?.slug) : [],
-    files: adapter.files && ROLE_PERMISSIONS[role].includes("server:read_files"),
+    files: adapter.files && permissions.includes("server:read_files"),
     /** A Maps tab: the game declares its maps and can change them over its live channel. */
     maps: Boolean(getServerSettingProfile(server.gameSlug, server.editionSlug)?.maps && adapter.capabilities.liveApply) ||
       Boolean(getServerSettingProfile(server.gameSlug, server.editionSlug)?.settings.some((d) => d.feature === "map")),
+    /** An Insights tab: the game can say how many people are on. */
+    insights: permissions.includes("server:view_insights") && await countsPlayers(server),
     status,
     definitions: view.definitions.filter((d) => !locked.has(d.key)),
     values,

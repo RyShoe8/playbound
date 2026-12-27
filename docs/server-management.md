@@ -301,6 +301,22 @@ minute (`game-host/frozenRooms.js`). One that has answered before and then says
 nothing for five minutes is reported, and the site restarts it, at most once an
 hour. Most rooms falling silent together is treated as a host problem instead.
 
+## Player history and rights per person
+
+Player history (the Insights tab) is off until someone who can change settings
+turns it on. While on, the 15-minute maintenance pass stores the player count
+per hour in `ServerPlayerHour` and, where the game's status reply has names,
+one `ServerVisitor` row per name. Addresses and player ids are never stored.
+Rows expire after 90 days; turning history off or deleting the server deletes
+them at once. Numbers are estimates: a visit shorter than the gap between two
+passes can be missed, and names aren't identities.
+
+An owner can replace one person's role rights with an exact list
+(`access[].permissions`, `PATCH .../access` with `{userId, rights}`; `null`
+goes back to the role). Only the keys in `GRANTABLE` count, so deleting the
+server, the subscription and access itself always stay with the owner, even if
+another key were stored. Everyone with access can still open the panel.
+
 ## Scope of the comparison
 
 The reference platforms' common management features informed these controls:

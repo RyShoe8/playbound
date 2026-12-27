@@ -21,6 +21,7 @@ import { reconcileAllocations, releaseEndedPartySlots, releaseSlots, RUNNABLE_ST
 import { launchRoom } from "./servers";
 import { recordActivity } from "./access";
 import { noteServerDown, noteServerUp } from "./ownerAlerts";
+import { playerNames, recordPlayers } from "./playerHistory";
 import { applyLiveState } from "./liveControl";
 import { automaticBackups } from "./backups";
 import { runMaintenance } from "./maintenance";
@@ -177,6 +178,7 @@ export async function reconcileDedicatedServers(now = new Date()) {
       server.bots = occupancy?.bots ?? null;
       server.maxPlayerCount = capEnforced ? server.allocatedSlots : null;
       server.health = occupancy ? "healthy" : "unknown";
+      const countedBefore = server.playerCountCheckedAt;
       server.playerCountCheckedAt = occupancy ? now : null;
       if ((occupancy?.players ?? 0) > 0) server.lastOccupiedAt = now;
       await noteServerUp(server);
@@ -185,9 +187,14 @@ export async function reconcileDedicatedServers(now = new Date()) {
       server.lastReconciledAt = now;
       // What it is playing, for listings and the public page.
       const channel = getServerSettingProfile(server.gameSlug)?.controlChannel;
+      let status: Awaited<ReturnType<typeof sendRoomCommand>> | null = null;
       if (channel) {
-        const status = await sendRoomCommand(room.roomId, "status").catch(() => null);
+        status = await sendRoomCommand(room.roomId, "status").catch(() => null);
         if (status?.ok) server.currentMap = parseCurrentMap(channel, status.response) || server.currentMap;
+      }
+      if (server.playerHistory?.enabled && occupancy?.players) {
+        await recordPlayers(server._id, occupancy.players, playerNames(channel, status?.ok ? status.response : null), now, countedBefore)
+          .catch((error) => console.warn("[dedicated-hosting] player history not saved:", error instanceof Error ? error.message : error));
       }
       // A new room has not had this server's bans and rotation yet.
       if (server.liveStateRoomId !== room.roomId && (await applyLiveState(server, room.roomId).catch(() => false))) {

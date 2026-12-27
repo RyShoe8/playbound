@@ -76,6 +76,15 @@ for (const role of ['owner','moderator']) test(`native hosting workspace (${role
       await expect(schedule.getByRole('status')).toHaveText('Alerts saved.');
       await schedule.locator('section').first().scrollIntoViewIfNeeded();
       await page.screenshot(picture(testInfo.outputPath('hosting-maintenance.png')));
+      await tabs.getByRole('button',{name:'Insights',exact:true}).click();
+      await expect(host.locator('[data-insights-panel]')).toContainText('<b>Rook</b>');
+      await tabs.getByRole('button',{name:'Access',exact:true}).click();
+      const rights = host.locator('[data-rights-for="friend"]');
+      await rights.getByText('Change what Friend can do').click();
+      await rights.getByLabel('Restart',{exact:true}).check();
+      await rights.getByRole('button',{name:'Save rights'}).click();
+      await expect(host.locator('[data-message]')).toHaveText('Rights saved.');
+      await expect(rights).toContainText('Custom rights');
       await tabs.getByRole('button',{name:'Console',exact:true}).click();
       const commandPicker = host.locator('.premium-select').filter({has:page.locator('select[name="presetId"]')});
       await commandPicker.locator('.premium-select-btn').click();

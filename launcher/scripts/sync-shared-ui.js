@@ -15,7 +15,7 @@ const files = [
   "tournamentPreview.mjs",
   "owned.mjs", "storeModel.mjs", "inputDevices.mjs", "steamArt.mjs", "gameSearch.mjs",
   "owned.css", "shelf.css", "gameManage.css", "sync.mjs", "gameIdentity.mjs", "serverTools.mjs",
-  "retroProfile.mjs", "worldTools.mjs", "schedulePanel.mjs", "competition.mjs", "gamingProfile.mjs",
+  "retroProfile.mjs", "worldTools.mjs", "schedulePanel.mjs", "insightsPanel.mjs", "accessRights.mjs", "competition.mjs", "gamingProfile.mjs",
   "profilePictures.mjs", "picturePicker.mjs",
   "profile.css", "preview.css", "dead-letter.webp", "northline.webp",
   "mindustry.svg", "factorio.svg", "valorant.svg",

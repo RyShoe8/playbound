@@ -6,7 +6,7 @@ function createHostingFixture(root) {
   const moderator = process.env.PLAYBOUND_SMOKE_HOSTING === 'moderator';
   const permissions = (moderator ? ['view','change_map','kick_players','ban_players'] : ['view','configure','start','stop','restart','change_map','kick_players','ban_players','console','read_logs','create_backup','restore_backup','manage_access','delete','read_files','write_files']).map(p => `server:${p}`);
   const server = { id:ID,name:'Fixture Clubhouse',gameTitle:'Xonotic',description:'A server for friends',visibility:'unlisted',slots:16,players:2,online:true,host:'127.0.0.1',port:26000,runtimeState:'running' };
-  const control = { role:moderator ? 'moderator' : 'owner',permissions,maps:true,capabilities:{players:true,console:true,liveApply:true},status:{status:'running',host:server.host,port:server.port,resources:{cpuCores:0.1,rssBytes:256*1024**2,collectedAt:new Date().toISOString()}},definitions:[{key:'bots',label:'Bot fill target',feature:'bots',type:'number',min:0,max:16,default:0,apply:'live'}],values:{bots:0},commands:[{id:'status',label:'Server status',description:'Show the current map and connected players.',command:'status'}] };
+  const control = { role:moderator ? 'moderator' : 'owner',permissions,insights:true,maps:true,capabilities:{players:true,console:true,liveApply:true},status:{status:'running',host:server.host,port:server.port,resources:{cpuCores:0.1,rssBytes:256*1024**2,collectedAt:new Date().toISOString()}},definitions:[{key:'bots',label:'Bot fill target',feature:'bots',type:'number',min:0,max:16,default:0,apply:'live'}],values:{bots:0},commands:[{id:'status',label:'Server status',description:'Show the current map and connected players.',command:'status'}] };
   if(!moderator){
     control.rulePresets=[{name:"Builder",values:{raids:"none"}}];
     control.definitions.push({key:"raids",label:"Raid frequency",type:"enum",options:[{value:"inherit",label:"Keep saved setting"},{value:"none",label:"None"}],apply:"restart",default:"inherit"});
@@ -20,6 +20,7 @@ function createHostingFixture(root) {
   }
   let saved = '{"day":1}', etag = 'original';
   const history = [];
+  let rights = null;
   let upload = null, machineGame = null;
   return (_event,input) => {
     const method = input.method || 'GET', route = input.path;
@@ -69,7 +70,9 @@ function createHostingFixture(root) {
     if (route === `${BASE}/maps`) return {options:[{value:'stormkeep',label:'Stormkeep'}],current:'stormkeep',mode:'live',canNext:true,canRotate:true,rotation:['stormkeep']};
     if (route === `${BASE}/backups`) return {retention:3,backups:[{id:'backup1',kind:'manual',label:'Before game night',at:new Date().toISOString(),summary:'Saved configuration'}]};
     if (route === `${BASE}/world-backups`) return {supported:false,backups:[]};
-    if (route === `${BASE}/access`) return {people:[{userId:'owner',username:'Smoke User',role:'owner'}]};
+    if (route === `${BASE}/insights`) return {enabled:true,canEdit:!moderator,days:30,startedAt:new Date().toISOString(),names:true,hours:[{at:new Date().toISOString(),peak:3,minutes:120}],players:[{name:'<b>Rook</b>',firstSeen:new Date().toISOString(),lastSeen:new Date().toISOString(),minutes:60,visits:2}],playerCount:1,newPlayers:1};
+    if (route === `${BASE}/access` && method === 'PATCH') { rights = input.body.rights; return {ok:true}; }
+    if (route === `${BASE}/access`) return {people:[{userId:'owner',username:'Smoke User',role:'owner',custom:false,rights:[]},{userId:'friend',username:'Friend',role:'moderator',custom:!!rights,rights:rights||['server:kick_players']}]};
     if (route === `${BASE}/activity`) return {activity:[{id:'activity',actor:'Smoke User',action:'server_started',at:new Date().toISOString()}]};
     return {ok:true};
   };

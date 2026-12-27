@@ -2,6 +2,8 @@
 import { FrontierHunters } from "./FrontierHunters";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import {companions,mountWorld,describeRuleChange} from "../../../public/library-owned/worldTools.mjs";
+import {mountInsights} from "../../../public/library-owned/insightsPanel.mjs";
+import {mountRights} from "../../../public/library-owned/accessRights.mjs";
 import {mountSchedule} from "../../../public/library-owned/schedulePanel.mjs";
 import {demoRequest} from "./demoSession";
 import { ServerTokenField, serverTokenName } from "./ServerTokenField";
@@ -9,7 +11,7 @@ import { ServerTokenField, serverTokenName } from "./ServerTokenField";
 import Link from "next/link";
 import { pageHref } from "@/lib/designPreview";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Archive, Bot, Clock, Copy, Flag, Folder, Globe, History, Map as MapIcon, Monitor, RotateCw, ScrollText, ShieldCheck, SlidersHorizontal, Terminal, TriangleAlert, User } from "@/components/icons";
+import { Archive, BarChart3, Bot, Clock, Copy, Flag, Folder, Globe, History, Map as MapIcon, Monitor, RotateCw, ScrollText, ShieldCheck, SlidersHorizontal, Terminal, TriangleAlert, User } from "@/components/icons";
 import { SettingControl } from "@/components/friends/PartyServerSettings";
 import { InstallProgressBar } from "./InstallProgressBar";
 import { ServerFiles } from "./ServerFiles";
@@ -42,6 +44,7 @@ type Server = {
 };
 type Control = {
   files?: boolean;
+  insights?: boolean;
   role: "owner" | "administrator" | "moderator";
   permissions: string[];
   capabilities: ServerControlCapabilities;
@@ -53,7 +56,7 @@ type Control = {
   values: ServerSettingValues;
 };
 type Player = { name: string; id?: string | null; pingMs?: number | null; score?: number | null };
-type Person = { userId: string; username: string | null; role: string };
+type Person = { userId: string; username: string | null; role: string; custom: boolean; rights: string[] };
 type Activity = { id: string; at: string; actor: string; actorKind: string; action: string; detail: string | null };
 
 const ACTION_LABELS: Record<string, string> = {
@@ -78,6 +81,7 @@ const ACTION_LABELS: Record<string, string> = {
   player_kicked: "kicked a player",
   console_command: "ran a console command",
   access_granted: "gave someone a role",
+  access_rights: "changed someone's rights",
   access_revoked: "removed someone's role",
   access_left: "left the server",
   admin_stopped: "stopped the server",
@@ -111,7 +115,7 @@ function WorldPanel({slug,base}:{slug:string;base:string}){
 
 /** The same icons as the launcher's panel (serverManager.js). */
 const TAB_ICONS: Record<string, typeof Monitor> = {
-  Overview: Monitor, World: Globe, Files: Folder, Settings: SlidersHorizontal, Bots: Bot, Maps: MapIcon, Lobby: Flag, Players: User,
+  Overview: Monitor, World: Globe, Files: Folder, Settings: SlidersHorizontal, Bots: Bot, Maps: MapIcon, Lobby: Flag, Players: User, Insights: BarChart3,
   Console: Terminal, Logs: ScrollText, Backups: Archive, Maintenance: Clock, Access: ShieldCheck, Activity: History,
 };
 function TabIcon({ name, className }: { name: string; className: string }) {
@@ -212,6 +216,7 @@ function ServerWorkspace({ serverId }: { serverId: string }) {
     control.maps ? "Maps" : null,
     server.gameSlug === "re-volt-rvgl" ? "Lobby" : null,
     control.capabilities.players ? "Players" : null,
+    control.insights ? "Insights" : null,
     control.capabilities.console && may("server:console") ? "Console" : null,
     may("server:read_logs") ? "Logs" : null,
     may("server:create_backup") || may("server:restore_backup") ? "Backups" : null,
@@ -338,10 +343,30 @@ function ServerWorkspace({ serverId }: { serverId: string }) {
       {tab === "Activity" ? <ActivityTab base={base} /> : null}
       {tab === "World" && control.files && may("server:read_files") ? <WorldPanel key={base} slug={server.gameSlug} base={base}/> : null}
       {tab === "Files" ? <ServerFiles base={base} stopped={!server.online && control.status.status === "stopped"} canWrite={may("server:write_files")} onDirtyChange={setFileDirty} /> : null}
+      {tab === "Insights" ? <InsightsTab key={base} base={base} /> : null}
       {tab === "Maintenance" ? <MaintenanceTab key={base} base={base} /> : null}
       </div>
     </div>
   );
+}
+
+function InsightsTab({ base }: { base: string }) {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => mountInsights(root.current!, (method, body) => api(`${base}/insights`, { method, ...(body ? { body: JSON.stringify(body) } : {}) })), [base]);
+  return <div ref={root} />;
+}
+
+function RightsEditor({ person, save }: { person: Person; save: (rights: string[] | null) => Promise<void> }) {
+  const root = useRef<HTMLDivElement>(null);
+  const latest = useRef(save);
+  useEffect(() => { latest.current = save; });
+  // Redrawn only when this person's rights change, so a refresh never clears unsaved ticks.
+  const key = JSON.stringify([person.username, person.role, person.custom, person.rights]);
+  useEffect(() => {
+    const [username, role, custom, rights] = JSON.parse(key);
+    mountRights(root.current!, { username, role, custom, rights }, (chosen) => latest.current(chosen));
+  }, [key]);
+  return <div ref={root} className="basis-full" />;
 }
 
 function MaintenanceTab({ base }: { base: string }) {
@@ -1107,12 +1132,13 @@ function AccessTab({ base, canManage, run }: { base: string; canManage: boolean;
   return (
     <div className="space-y-4">
       <p className="text-xs text-muted-foreground">
-        Administrators can start, stop, configure and use the console. Moderators can change maps and kick players.
+        Administrators can start, stop, configure and use the console. Moderators can change maps, kick players and see player history.
+        You can change what any one person may do.
         Only the owner can manage access, billing or delete the server.
       </p>
       <ul className="divide-y divide-border rounded-xl border border-border bg-card">
         {(people || []).map((p) => (
-          <li key={p.userId} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
+          <li key={p.userId} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2 text-sm">
             <span>
               {p.username || "Unknown user"}<MultiPassBadge name={p.username}/> <span className="text-xs text-muted-foreground">{ROLE_LABELS[p.role] || p.role}</span>
             </span>
@@ -1127,6 +1153,12 @@ function AccessTab({ base, canManage, run }: { base: string; canManage: boolean;
               >
                 Remove
               </button>
+            ) : null}
+            {canManage && p.role !== "owner" ? (
+              <RightsEditor person={p} save={async (rights) => {
+                await api(`${base}/access`, { method: "PATCH", body: JSON.stringify({ userId: p.userId, rights }) });
+                await load();
+              }} />
             ) : null}
           </li>
         ))}

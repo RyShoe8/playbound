@@ -21,6 +21,7 @@ export const PERMISSIONS = [
   "server:change_map",
   "server:kick_players",
   "server:ban_players",
+  "server:view_insights",
   "server:console",
   "server:read_logs",
   "server:manage_mods",
@@ -42,8 +43,11 @@ export const ROLE_PERMISSIONS: Record<ServerRole, readonly Permission[]> = {
     (p) => p !== "server:manage_access" && p !== "server:manage_subscription" && p !== "server:delete"
   ),
   // Keeps games civil: players and maps, nothing that costs slots or data.
-  moderator: ["server:view", "server:change_map", "server:kick_players", "server:ban_players"],
+  moderator: ["server:view", "server:change_map", "server:kick_players", "server:ban_players", "server:view_insights"],
 };
+
+/** Rights the owner can give one person. Access, billing and deleting always stay with the owner. */
+export const GRANTABLE: readonly Permission[] = ROLE_PERMISSIONS.administrator.filter((p) => p !== "server:view" && p !== "server:manage_mods");
 
 export const ROLE_LABELS: Record<ServerRole, string> = {
   owner: "Owner",
@@ -62,8 +66,12 @@ export function roleOn(server: { ownerId?: unknown; access?: Array<{ userId: unk
   return grant ? (grant.role as ServerRole) : null;
 }
 
-export function can(role: ServerRole | null, permission: Permission): boolean {
-  return Boolean(role && ROLE_PERMISSIONS[role].includes(permission));
+type Grant = { userId: unknown; role: string; permissions?: string[] | null };
+
+/** What one person's grant allows: the rights chosen for them, or their role's. */
+export function grantPermissions(grant: Grant): Permission[] {
+  if (!grant.permissions) return [...ROLE_PERMISSIONS[grant.role as ServerRole]];
+  return ["server:view", ...GRANTABLE.filter((p) => grant.permissions!.includes(p))];
 }
 
 /**
@@ -75,21 +83,24 @@ export async function authorizeServer(
   userId: string,
   serverId: string,
   permission: Permission
-): Promise<{ server: ServerDoc; role: ServerRole } | Fail> {
+): Promise<{ server: ServerDoc; role: ServerRole; permissions: Permission[] } | Fail> {
   await dbConnect();
   if (!Types.ObjectId.isValid(serverId) || !Types.ObjectId.isValid(userId)) return { error: "Server not found", status: 404 };
   const server = await CommunityServer.findOne({ _id: serverId, ownerType: "user" });
   if (!server) return { error: "Server not found", status: 404 };
   let role = roleOn(server, userId);
+  const grant = (server.access || []).find((a: Grant) => String(a.userId) === userId) as Grant | undefined;
+  let permissions = role && role !== "owner" && grant ? grantPermissions(grant) : null;
   if (role !== "owner" && server.dedicatedSubscriptionId) {
     const subscription = await DedicatedSubscription.findOne({
       _id: server.dedicatedSubscriptionId, "admins.userId": userId, status: { $ne: "expired" },
     }).select({ _id: 1 }).lean();
-    if (subscription) role = "administrator";
+    if (subscription) { role = "administrator"; permissions = null; }
   }
   if (!role) return { error: "Server not found", status: 404 };
-  if (!can(role, permission)) return { error: "You don't have permission to do that on this server.", status: 403 };
-  return { server, role };
+  permissions ??= [...ROLE_PERMISSIONS[role]];
+  if (!permissions.includes(permission)) return { error: "You don't have permission to do that on this server.", status: 403 };
+  return { server, role, permissions };
 }
 
 /** Append to a server's activity log. Never throws: an audit write must not undo the action it records. */
@@ -153,17 +164,33 @@ export async function revokeAccess(serverId: string, actorId: string, userId: st
   return { ok: true as const };
 }
 
+/** Choose exactly what one person may do. `null` goes back to what their role gives. */
+export async function setRights(serverId: string, actorId: string, userId: string, rights: unknown) {
+  const auth = await authorizeServer(actorId, serverId, "server:manage_access");
+  if ("error" in auth) return auth;
+  if (rights !== null && (!Array.isArray(rights) || rights.length > GRANTABLE.length || !rights.every((p) => GRANTABLE.includes(p)))) return { error: "Unknown right", status: 400 as const };
+  const chosen = rights === null ? null : GRANTABLE.filter((p) => (rights as string[]).includes(p));
+  const changed = await CommunityServer.updateOne({ _id: auth.server._id, "access.userId": userId },
+    chosen ? { $set: { "access.$.permissions": chosen } } : { $unset: { "access.$.permissions": "" } });
+  if (!changed.matchedCount) return { error: "That person has no role here.", status: 404 as const };
+  const u = await User.findById(userId).select({ username: 1 }).lean();
+  await recordActivity(serverId, { id: actorId }, "access_rights", `${u?.username || userId}: ${chosen ? chosen.map((p) => p.slice(7).replaceAll("_", " ")).join(", ") || "view only" : "back to their role"}`);
+  return { ok: true as const };
+}
+
 /** Everyone with a role, owner first, for the Access tab. */
-export async function listAccess(server: { ownerId?: unknown; access?: Array<{ userId: unknown; role: string; grantedAt?: Date }> }) {
+export async function listAccess(server: { ownerId?: unknown; access?: Array<Grant & { grantedAt?: Date }> }) {
   const ids = [server.ownerId, ...(server.access || []).map((a) => a.userId)].filter(Boolean);
   const users = await User.find({ _id: { $in: ids } }).select({ username: 1 }).lean();
   const name = new Map(users.map((u) => [String(u._id), u.username]));
   return [
-    { userId: String(server.ownerId), username: name.get(String(server.ownerId)) || null, role: "owner" as ServerRole },
+    { userId: String(server.ownerId), username: name.get(String(server.ownerId)) || null, role: "owner" as ServerRole, custom: false, rights: [] as Permission[] },
     ...(server.access || []).map((a) => ({
       userId: String(a.userId),
       username: name.get(String(a.userId)) || null,
       role: a.role as ServerRole,
+      custom: Boolean(a.permissions),
+      rights: grantPermissions(a).filter((p) => GRANTABLE.includes(p)),
     })),
   ];
 }

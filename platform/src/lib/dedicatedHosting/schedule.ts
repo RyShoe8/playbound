@@ -12,7 +12,7 @@ import CommunityServerProfile from "@/lib/models/CommunityServerProfile";
 import { listManagedHostRooms } from "@/lib/gameHost/client";
 import { managedQueryKind, queryManagedOccupancy } from "@/lib/communityHosting/playerQuery";
 import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
-import { authorizeServer, can, recordActivity, type Fail, type Permission } from "./access";
+import { authorizeServer, recordActivity, type Fail, type Permission } from "./access";
 import { createBackup } from "./backups";
 import { announce, canAnnounce } from "./control";
 import { alertOwner } from "./ownerAlerts";
@@ -82,7 +82,7 @@ export async function getSchedule(userId: string, serverId: string) {
 export async function saveSchedule(userId: string, serverId: string, input: unknown): Promise<{ ok: true } | Fail> {
   const auth = await authorizeServer(userId, serverId, "server:configure");
   if ("error" in auth) return auth;
-  const { server, role } = auth;
+  const { server, role, permissions } = auth;
   const body = (input && typeof input === "object" ? input : {}) as { tasks?: unknown; worldBackups?: { automatic?: unknown }; alerts?: { enabled?: unknown; email?: unknown } };
   const set: Record<string, unknown> = {};
   const log: string[] = [];
@@ -95,7 +95,7 @@ export async function saveSchedule(userId: string, serverId: string, input: unkn
   }
   if (body.worldBackups) {
     if (typeof body.worldBackups.automatic !== "boolean") return { error: "Turn daily world backups on or off.", status: 400 };
-    if (!can(role, "server:create_backup")) return { error: "You don't have permission to change backups.", status: 403 };
+    if (!permissions.includes("server:create_backup")) return { error: "You don't have permission to change backups.", status: 403 };
     set["worldBackups.automatic"] = body.worldBackups.automatic;
     log.push(`Daily world backups ${body.worldBackups.automatic ? "on" : "off"}`);
   }
@@ -111,7 +111,7 @@ export async function saveSchedule(userId: string, serverId: string, input: unkn
       const old = before.get(id);
       const unchanged = old && sameZone && sameRun(plain(old), { id, ...task });
       if (!old || JSON.stringify(plain(old)) !== JSON.stringify({ id, ...task })) {
-        if (!can(role, ACTION_PERMISSION[task.action])) return { error: "You don't have permission to schedule that.", status: 403 };
+        if (!permissions.includes(ACTION_PERMISSION[task.action])) return { error: "You don't have permission to schedule that.", status: 403 };
         if (task.action === "world-backup" && !hasWorldBackups(recipe)) return { error: "This game has no world to back up.", status: 400 };
         if ((task.action === "message" || task.whenBusy === "warn") && !canAnnounce(server)) return { error: "PlayBound can't send chat messages in this game.", status: 400 };
       }
