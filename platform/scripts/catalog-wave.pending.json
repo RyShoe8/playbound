@@ -1,35 +1,4 @@
 {
-  "id": "single-use-tags-5-20261227",
-  "operations": [
-    {
-      "kind": "edition",
-      "key": "privateer-gemini-gold/gemini-gold-unix",
-      "expected": {
-        "tags": [
-          "Linux",
-          "Space Sim"
-        ]
-      },
-      "set": {
-        "tags": [
-          "Space Sim"
-        ]
-      }
-    },
-    {
-      "kind": "edition",
-      "key": "simcity-2000/opensc2k",
-      "expected": {
-        "tags": [
-          "simcity2000",
-          "Open Source"
-        ]
-      },
-      "set": {
-        "tags": [
-          "Open Source"
-        ]
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
