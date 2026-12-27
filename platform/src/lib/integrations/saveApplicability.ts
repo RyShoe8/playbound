@@ -118,13 +118,12 @@ const saveReviewNotes = new Map<string, string>([
   // https://steamdb.info/app/2448570/ufs/ and https://www.pcgamingwiki.com/wiki/Total_Annihilation
   ["hand-to-hand-wizardry", "VFS VGX3 uses in-session respawn checkpoints. Verify persistence on the Epic build before syncing. Never back up Unity settings as game progress."],
   ["1942", "RetroDNA saves high scores on disk. Identify a score-only file or delta for the installed Amiga version. Never upload the original disk image."],
-  ["defilade", "Check the installed build and Frontline resume file after quitting to the menu. Do not assume all modes save mid-match."],
+  ["defilade", "Saves are built in since v0.1.256. Find the native Saved Games files under app_userdata/Defilade. The defilade_solo_save folder belongs to a separate mod."],
   ["poco", "Windows Steam app 3454610 uses LocalLow/Micah Boursier/Poco. Check the platform, installer and any disabled save rule. Do not sync the publisher folder."],
   ["verde-station", "Check VerdeStation.exe for resume points after relaunch. Restart persistence was reported on Steam (451850020331498464). Verify the file or registry key separately from settings."],
   ["shooting-game-kari", "Check ShootingGameKari.exe for persistent score and unlock files. Keep the Steam release separate from the older game with the same name."],
   ["monday-night-combat", "HostileGame/Config holds settings. Verify Blitz unlocks and the current Steam profile before including any progress files."],
   ["drift-legends-2", "Verify the Steam 3664010 garage and career writer. Do not reuse the first game or mobile profile paths."],
-  ["garou-mark-of-the-wolves", "Check the current Code Mystics build under %LOCALAPPDATA%/garou. Keep older DotEmu files and the garou.zip arcade save separate."],
   ["hindstrike-homebrew-retroarch", "The Windows launcher handles a matching .srm for a linked Snes9x cartridge when present. Verify whether this build writes battery saves. Emulator states are excluded."],
   ["samurai-shodown-iv-amakusas-revenge", "Verify progress files for GOG 1494927564. The samsho4.zip arcade set uses separate FinalBurn Neo memory."],
   ["the-king-of-fighters-97-global-match", "Verify the native Global Match progress files for GOG 1622647555. The original kof97.zip arcade game cannot supply this release's saves."],
@@ -140,7 +139,6 @@ const saveReviewNotes = new Map<string, string>([
   ["wings-of-dawn", "Verify the campaign filename and active FreeSpace Open pilot directory. Keep other campaigns and shared pilot settings local."],
   ["shock-troopers", "Identify the active UserDefault.xml and separate progression from preferences before enabling backups."],
   ["earth-2140-trilogy", "Only the native Windows save folder is covered. Check for a disabled install recipe or an explicit override before enabling backups."],
-  ["slapshot-rebound", "Check whether practice records are stored locally. Steam-linked match stats alone do not identify a safe backup file."],
 ]);
 
 export function saveReviewNote(slug: string): string {
@@ -188,6 +186,11 @@ export function saveExclusion(slug: string): string | null {
   if (slug === "party-jousting") return "Party Jousting is a shared-screen elimination game. Round scores belong to the current party. There is no campaign to move between machines.";
   // https://www.popre.net/
   if (slug === "populous-reincarnated") return "The Matchmaker uses a PopRe account. Keep credentials local. Campaign saves belong to the separate Populous: The Beginning installation.";
+  // Unlocks, ranks, loadouts and currency come from the game's servers.
+  // https://store.steampowered.com/app/1173370/Slapshot_Rebound/
+  if (slug === "slapshot-rebound") return "XP, ranks, loadouts and unlocks belong to your Slapshot account. Practice records and settings may stay on this PC.";
+  // https://www.realitymod.org/manual/en/set-up.html
+  if (slug === "project-reality-bf2") return "Every round is its own match. Local profiles only hold controls and settings.";
   if (slug === "trackmania") {
     return "Sign in with the same Ubisoft account to carry race progress across platforms. Back up local track creations and replay files separately.";
   }
