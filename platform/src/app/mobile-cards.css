@@ -87,18 +87,6 @@
 .pb-site-search > button {
   display:grid; place-items:center; flex:none; width:44px; height:44px; color:var(--pb-sky,#42c2ff);
 }
-/* The field and its icon are one control. Keep keyboard focus on the outside
-   of the field instead of drawing the global gold outline over the text. */
-html[data-pb] .pb-site-search input:focus-visible { outline:0; }
-.new-topbar .pb-site-search:has(input:focus) {
-  box-shadow:0 0 0 2px var(--pb-sky,#42c2ff); border-color:transparent;
-}
-html[data-pb] .pb-results-search input:focus-visible {
-  outline:2px solid var(--pb-sky,#42c2ff); outline-offset:1px;
-}
-@media (forced-colors:active) {
-  html[data-pb] .pb-site-search input:focus-visible { outline:2px solid Highlight; }
-}
 .pb-suggest :is(span,strong) { min-width:0; overflow-wrap:anywhere; }
 .pb-suggest { overscroll-behavior:contain; color:var(--foreground); }
 .pb-suggest li:last-child a { color:var(--accent-light,#8bdaff); }
@@ -123,9 +111,17 @@ html[data-pb] .pb-results-search input:focus-visible {
   .new-topbar form { height:44px; padding-inline:12px 0; border:1px solid #334356; border-radius:12px; background:#0c141f; }
   .new-topbar .pb-site-search input, .pb-results-search input { font-size:16px; }
   .new-topbar .pb-site-search { position:static; }
+  /* Only the mobile header has a single rounded frame around both controls.
+     Keep the normal focus style on links, buttons and other search fields. */
+  @supports selector(:has(input:focus-visible)) {
+    html[data-pb] .new-topbar .pb-site-search:has(> input:focus-visible) {
+      outline:3px solid var(--pb-focus); outline-offset:2px;
+    }
+    html[data-pb] .new-topbar .pb-site-search > input:focus-visible { outline:none; }
+  }
   .new-topbar:has(.pb-suggest) { z-index:61; }
   .new-topbar .pb-suggest {
-    top:58px; max-height:min(45vh,22rem); max-height:min(48dvh,22rem);
+    top:60px; max-height:min(45vh,22rem); max-height:min(48dvh,22rem);
   }
   .new-topbar .pb-scope { min-width:0; flex-wrap:wrap; }
   .new-topbar .pb-scope > div { max-width:100%; min-width:0; }
