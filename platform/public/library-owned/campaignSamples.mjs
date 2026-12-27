@@ -287,8 +287,8 @@ export const routeMetrics = {
   mindustry:["Blocks built","Blocks removed","Deaths"],
 };
 
-/** A race is scored in tenths of a second. */
-const raceTime = tenths => Math.floor(tenths / 600) + ":" + ((tenths % 600) / 10).toFixed(1).padStart(4, "0");
+/** A race is scored in tenths of a second. Zero means the driver never crossed the line. */
+const raceTime = tenths => tenths <= 0 ? "Didn’t finish" : Math.floor(tenths / 600) + ":" + ((tenths % 600) / 10).toFixed(1).padStart(4, "0");
 
 export function campaignScores(players, et, totals, gameSlug) {
   if (Object.hasOwn(routeMetrics,gameSlug) && players.some(p=>p.campaignStats)) {

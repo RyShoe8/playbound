@@ -64,9 +64,13 @@ export function joinName(message){
   }catch{return "";}
 }
 
-/** Follows the server's own messages. `save` gets the seat that finished first and both times. */
-export function raceObserver(track,names,save){
-  let karts=null,loaded="",times=new Map(),done=false;
+/**
+ * Follows the server's own messages. `save` gets the seat that finished first
+ * and both times. The server invents a time for anyone still driving when the
+ * race closes. Those lie in the future and are saved as null.
+ */
+export function raceObserver(track,names,save,now=Date.now){
+  let karts=null,loaded="",loadedAt=0,startedAt=0,times=new Map(),done=false;
   return message=>{
     if(done)return;
     const kind=(message[0]&127)<<8|message[1];
@@ -74,7 +78,7 @@ export function raceObserver(track,names,save){
       // The same announcement can arrive twice.
       const text=message.toString("latin1");
       if(text===loaded)return;
-      loaded=text;karts=null;times=new Map();
+      loaded=text;loadedAt=now();karts=null;times=new Map();
       try{
         const read=fields(message,2);
         read.skip(5);
@@ -95,19 +99,23 @@ export function raceObserver(track,names,save){
     }
     if(kind===0x0301&&karts&&message.length===7){
       const seat=karts[message[2]],seconds=message.readFloatBE(3);
-      if(seat===undefined||times.has(seat)||!(seconds>=10&&seconds<7200))return;
-      times.set(seat,seconds);
+      if(seat===undefined||times.has(seat)||!(seconds>=10&&seconds<Infinity))return;
+      const first=!times.size,home=seconds*1000<=now()-(first?loadedAt:startedAt)+1000;
+      // Nobody has really finished yet, so there is no winner to name.
+      if(first&&!home)return;
+      if(first)startedAt=now()-seconds*1000;
+      times.set(seat,home?seconds:null);
       if(times.size<2||times.get(0)===times.get(1))return;
       done=true;
-      const winner=times.get(0)<times.get(1)?0:1;
-      save(winner,[times.get(0),times.get(1)]);
+      const [a,b]=[0,1].map(i=>times.get(i)??Infinity);
+      save(a<b?0:1,[times.get(0),times.get(1)]);
     }
   };
 }
 
 /** Opens the room's port once the server behind it is listening. */
-export function openRace({port,inner,names,track,save,ready=()=>true}){
-  const front=dgram.createSocket("udp4"),visitors=new Map(),read=raceObserver(track,names,save);
+export function openRace({port,inner,names,track,save,ready=()=>true,now}){
+  const front=dgram.createSocket("udp4"),visitors=new Map(),read=raceObserver(track,names,save,now);
   let closed=false,timer;
   const drop=(key,visitor)=>{visitors.delete(key);try{visitor.back.close();}catch{/* Already closed. */}};
   const sweep=setInterval(()=>{

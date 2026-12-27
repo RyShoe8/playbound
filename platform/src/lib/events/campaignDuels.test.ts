@@ -62,6 +62,11 @@ it("lets the last side standing win with the lower score only where sides decide
   const read=ticketDuelReader(campaign,mission,{...report("unvanquished",0),winner:1},start,start+600000);
   await expect(read.readFinal(mission.attempt)).resolves.toMatchObject({winner:"South"});
 });
+it("shows race times and says who never finished",()=>{
+  const row=(name:string,score:number)=>({name,team:name,decision:"win",score});
+  const table=campaignScores([row("Ace",1891),row("Skye",0)],false,false,"supertuxkart");
+  expect(table.rows.map((r:{values:string[]})=>r.values.at(-1))).toEqual(["3:09.1","Didn’t finish"]);
+});
 it("needs two people",()=>{
   expect(()=>scheduleMissions("openarena","event","one",people.slice(0,1),new Date(start))).toThrow();
   expect(duelPlan("openra")).toBeUndefined();

@@ -499,7 +499,7 @@ export function observeDuel(spec,room,child,rcon){
     const inner=racePort(spec);
     const close=openRace({port:room.port,inner,names:spec.seats.map(kartSeat),track:spec.map,ready:()=>isLinuxPortBound(inner,"udp"),
       save:(winner,seconds)=>save({attempt:spec.attempt,map:spec.map,seats:spec.seats,winner,seconds:Math.ceil(seconds[winner]),
-        players:[0,1].map(seat=>({score:Math.round(seconds[seat]*10),kills:0,deaths:0}))})});
+        players:[0,1].map(seat=>({score:Math.round((seconds[seat]??0)*10),kills:0,deaths:0}))})});
     child.once("exit",close);
     return;
   }
