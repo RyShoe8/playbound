@@ -2,13 +2,30 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { Search } from "@/components/icons";
+import { Search, X } from "@/components/icons";
 import { loadSuggestions, type Hit, type Suggestions } from "./catalogSuggestions";
 
 type Results = { q: string; games: Hit[]; accountId?: string };
 
 export function SiteSearch({ placeholder, accountId }: { placeholder: string; accountId?: string }) {
   const [text, setText] = useState("");
+  return <SearchBox text={text} setText={setText} placeholder={placeholder} accountId={accountId} />;
+}
+
+type SearchBoxProps = {
+  text: string;
+  setText: (value: string) => void;
+  placeholder: string;
+  accountId?: string;
+  results?: {
+    onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
+    onClear: () => void;
+    href: string;
+    filtered: boolean;
+  };
+};
+
+export function SearchBox({ text, setText, placeholder, accountId, results }: SearchBoxProps) {
   const [index, setIndex] = useState<Suggestions>();
   const [fallback, setFallback] = useState<Results>();
   const [library, setLibrary] = useState<Results>();
@@ -17,16 +34,18 @@ export function SiteSearch({ placeholder, accountId }: { placeholder: string; ac
   const touchingList = useRef(false);
   const list = useId();
   const q = text.trim();
-  const shown = open && q.length >= 2;
+  // A global suggestion must not bypass filters on the results page.
+  const enabled = open && !results?.filtered;
+  const shown = enabled && q.length >= 2;
 
   useEffect(() => {
-    if (!open) return;
+    if (!enabled) return;
     let active = true;
     loadSuggestions().then(search => {
       if (active) setIndex(() => search);
     }).catch(() => { /* Keep the server fallback available. */ });
     return () => { active = false; };
-  }, [open]);
+  }, [enabled]);
 
   // Only contact the public suggestion endpoint on a slow or failed cold load.
   useEffect(() => {
@@ -85,7 +104,9 @@ export function SiteSearch({ placeholder, accountId }: { placeholder: string; ac
       .map(game => ({ ...game, href: "/library?view=owned&game=" + encodeURIComponent(game.slug) })),
   ];
   return (
-    <form ref={form} action="/search" role="search" className="pb-site-search"
+    <form ref={form} action="/search" role="search"
+      className={results ? "pb-results-search relative min-w-0 sm:flex-1" : "pb-site-search"}
+      onSubmit={event => { results?.onSubmit(event); close(); }}
       onFocus={() => setOpen(true)}
       onBlur={event => {
         // A touch on a result may blur the field before Safari dispatches the click.
@@ -106,11 +127,20 @@ export function SiteSearch({ placeholder, accountId }: { placeholder: string; ac
         const at = stops.indexOf(document.activeElement as HTMLElement);
         stops[(at + (event.key === "ArrowDown" ? 1 : -1) + stops.length) % stops.length].focus();
       }}>
+      {results && <button type="submit" aria-label="Search" className="absolute inset-y-0 left-0 grid w-11 place-items-center text-muted-foreground hover:text-foreground"><Search className="size-4" /></button>}
       <input name="q" type="search" aria-label="Search all of PlayBound" placeholder={placeholder}
         autoComplete="off" autoCapitalize="none" spellCheck={false} enterKeyHint="search" maxLength={100}
+        className={results ? "h-11 w-full rounded-xl border border-input bg-secondary/80 px-11 text-base md:text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground transition-colors focus:border-ring focus:bg-secondary focus:ring-2 focus:ring-ring/40 [&::-webkit-search-cancel-button]:appearance-none" : undefined}
         aria-controls={shown ? list : undefined} onClick={() => setOpen(true)}
         value={text} onChange={event => { setText(event.target.value); setOpen(true); }} />
-      <button type="submit" aria-label="Search"><Search size={18} /></button>
+      {!results && <button type="submit" aria-label="Search"><Search size={18} /></button>}
+      {results && text && (
+        <button type="button" onClick={() => { close(); results.onClear(); }}
+          className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
+          aria-label="Clear search text">
+          <X className="size-4" />
+        </button>
+      )}
       {shown && <ul id={list} className="pb-suggest" aria-label="Search suggestions"
         onPointerDown={() => { touchingList.current = true; }}
         onPointerUp={() => { touchingList.current = false; }}
@@ -121,7 +151,7 @@ export function SiteSearch({ placeholder, accountId }: { placeholder: string; ac
             <strong>{game.title}</strong><small>{game.genre}</small>
           </Link>
         </li>)}
-        <li><Link prefetch={false} href={"/search?q=" + encodeURIComponent(q)} onClick={close}>
+        <li><Link prefetch={false} href={results?.href ?? "/search?q=" + encodeURIComponent(q)} onClick={close}>
           <span>Search for “{q}”</span><small>See all →</small>
         </Link></li>
       </ul>}
