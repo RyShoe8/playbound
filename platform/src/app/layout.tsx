@@ -163,7 +163,7 @@ export default async function RootLayout({
         `}</style></noscript>
       </head>
       <body className="min-h-full">
-        <CardInfoLayer />
+        <Suspense fallback={null}><CardInfoLayer /></Suspense>
         {/* Site-wide entity graph. Present on every page so Organization and
             WebSite can be referenced by @id from page-level schema. */}
         <JsonLd data={graph(organizationSchema(), websiteSchema(), personSchema())} />
