@@ -22,6 +22,7 @@ export type MissionCard = {
 export const campaignGames: readonly string[];
 export function matchesCampaign(card:MissionCard,game:string,search:string):boolean;
 export const previewCards: readonly MissionCard[];
+export function visibleCampaigns(testing?:boolean):readonly MissionCard[];
 export {isTrial} from "./campaignTrials.mjs";
 export function partyTrial(party:{name?:string|null;status?:string;gameSlug?:string|null;editionSlug?:string|null;campaign?:unknown;eventId?:unknown;tournamentMatchId?:unknown}):MissionCard|null;
 export const missions: readonly MissionCard[];

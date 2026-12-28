@@ -40,6 +40,87 @@ function fixture(game:typeof seriesGames[number],eventId:string, sides=["red","b
   const body={match:"123",map,started:start,ended:start+5000,build,attempt:reservation.attempt,players:roster};
   return {input,reservation,body};
 }
+// Run every chapter through the server reader and persistence path. These
+// controlled fixtures exercise scoring but must never grant production credit.
+it.each([
+  ["dayz", "test-build", dayzMap, ["crew","crew"],dayzIds],
+  ["unreal-tournament","469","CTF-Face",["0","1"],["1","2"]],
+  ["swat-4-gold-edition","1.1","A-Bomb Nightclub",["crew","crew"],["1","2"]],
+  ["sonic-robo-blast-2-kart","1.6","MAP01",["a","b"],["1","2"]],
+  ["goldeneye-source","5.0.6","ge_archives",["2","3"],["76561198000000001","76561198000000002"]],
+  ["star-wars-jedi-knight-jedi-academy","OpenJK","mp/ffa1",["red","blue"],["a".repeat(32),"b".repeat(32)]],
+  ["total-annihilation-commander-pack","0.9.13","arena",["1","2"],["1","2"]],
+  ["minecraft","test-build","survival",["crew","crew"],["56010ee0-fc0b-48a2-a44d-000000000000","56010ee0-fc0b-48a2-a44d-000000000001"]],
+] as const)("reconciles all three %s stages without a leader score or production credit",async (game,build,map,sides,accounts)=>{
+  const id="reconcile-"+game;
+  const {input,reservation}=fixture(game,id,[...sides]);
+  const {roster}=reservation;
+  input.build=build;
+  roster.forEach((p,i)=>p.account=accounts[i]);
+  const objective=game==="dayz"?dayzGoals:game==="minecraft"?
+    ["minecraft:story/mine_stone","minecraft:story/smelt_iron","minecraft:story/mine_diamond"]:
+    ["mission","mission","rescue-civilians"];
+  const stages=input.schedule.map((_,i)=>({startsAt:new Date(start+i*1200000).toISOString(),
+    mapId:map,goal:{world:map,objective:objective[i],baseline:0,target:2}}));
+  const series=campaignSeries(table);
+  let state=await series.create({...input,schedule:stages});
+  for(let i=0;i<3;i++){
+    const started=Date.parse(stages[i].startsAt);
+    const attempt=String(i+1).repeat(32);
+    const match=game==="unreal-tournament"?utMatch.replace(".22.13.",i===0?".22.13.":i===1?".22.33.":".22.53."):
+      game==="total-annihilation-commander-pack"?attempt.repeat(2):attempt;
+    const meta={match,build,map,attempt,started,ended:started+5000};
+    const reserved={attempt,build,map,match,startedAfter:started,roster};
+    await series.reserve(id,state.revision,reserved);
+    const connections=new Map(roster.map((p,j)=>[String(j),p.account]));
+    function recording():import("./campaignReaders").Recording{
+      const log={...meta,kind:"log" as const,connections};
+      const capture=(body:object)=>({kind:"capture" as const,body:{...meta,...body}});
+      switch(game) {
+        case "dayz":return {...log,connections:new Map(),ended:started+(i+1)*300000,body:dayzReport(started,i+1)};
+        case "unreal-tournament":return {...log,body:flagLog().replace(utMatch,match)};
+        case "swat-4-gold-edition":return {...log,body:swatReport({"0":match})};
+        case "sonic-robo-blast-2-kart":return {...log,ended:started+60000,
+          body:["KART 1.6 "+attempt+" MAP01 2","GRID 0","GRID 1","TIME 0 1400","TIME 1 1200","END"].join("\n")};
+        case "goldeneye-source":return {kind:"capture",body:{source:"ges-team",build,map,attempt,started,
+          ended:started+60000,seats:roster.map(({side,account})=>({side,account})),
+          rounds:["3","2","2"].map((team,j)=>({number:j+1,team,score:2,seconds:17,final:j===2}))}};
+        case "star-wars-jedi-knight-jedi-academy":return {...log,body:[
+          "10:00 Exit: Capturelimit hit.","10:00 red:2  blue:3",
+          ...roster.map((p,j)=>'10:00 ('+p.side.toUpperCase()+') score: 6  ping: 30  client: ['+p.account+'] '+j+' "Pilot^7"')
+        ].join("\n")};
+        case "total-annihilation-commander-pack":return capture({source:"oa-replay",ended:started+15000,
+          meta:{oademo:1,recording:{sha256:match},recorded:{by:"open-annihilation "+build,how:"multiplayer",after_crash:false},
+            game:{kind:"multiplayer",ended:"finished",length_ticks:450},map:{name:map},players:[1,2].map(number=>({number,kind:"human"}))},
+          index:{oademo_timeline:1,length:{ticks:450},ended:{how:"finished",tick:450},
+            verdict:{finished:true,clean:true,paced:true,content_differs:false,errors:0},result:{by:"commanders",winners:[1]},
+            players:[1,2].map(number=>({number,watcher:false,final:{kills:3,losses:2,commanders_lost:number-1}}))}});
+        case "minecraft":return capture({source:"java-advancements",objective:objective[i],world:map,
+          snapshots:accounts.map(uuid=>({uuid,before:null,after:{done:true,criteria:{
+            earned:new Date(started+2000).toISOString().slice(0,19).replace("T"," ")+" +0000"
+          }}}))});
+      }
+    }
+    // Missing collection, simulated leader exports and stale reports never advance the score.
+    await expect(series.finish(id,attempt)).rejects.toThrow("trusted host recording");
+    await expect(series.finish(id,attempt,async()=>({kind:"export",body:{winner:"red"}}))).rejects.toThrow();
+    state=await series.finish(id,attempt,async()=>recording());
+    expect(state.next).toBe(i+1);
+    expect((await series.finish(id,attempt)).revision).toBe(state.revision);
+    const summary=campaignSummary(state,"user0");
+    expect(summary.chapters[i].winner).toBeTruthy();
+    expect(summary.chapters[i].stats).toHaveLength(2);
+    if(i===2)expect(summary.ending).toContain("user0");
+    else {
+      expect(summary.mission?.recipient).toBe("user0");
+      expect(summary.mission?.lead).toContain("user1");
+      expect(summary.mission?.lead).toContain(summary.chapters[i].name);
+    }
+  }
+  expect((await table.findOne({_id:id}))?.series?.verifiedAttempts).toBeUndefined();
+  expect(campaignCheck(game,[],false,await campaignReportDates(),()=>build)).toBeUndefined();
+});
+
 it("keeps the catalog audit separate from live proof",()=>{
   for(const game of seriesGames){
     expect(Object.hasOwn(audit,game)).toBe(true);
@@ -481,6 +562,7 @@ it.each(["project-reality-bf2","dune-2000","no-more-room-in-hell"] as const)("pl
     const started=start+i*10000, attempt=game+"-try-"+i, match=game+"-match-"+i;
     const b={...reservation,attempt,map,match,startedAfter:started};
     const running=await series.reserve(game,i*2,b);
+    await expect(series.finish(game,attempt)).rejects.toThrow("trusted host recording");
     const meta={attempt,match,map,build:b.build,started,ended:started+5000};
     const good=pr?{source:"tracker",demo:demo(started)}:coop?rescue(i!==1):{source:"cncnet",reports:[report("1"),report("2")]};
     const bad=pr?{source:"tracker",demo:demo(started,false)}:coop?{...rescue(),events:rescue().events.slice(0,-1)}:

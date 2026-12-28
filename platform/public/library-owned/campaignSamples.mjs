@@ -140,6 +140,10 @@ export const previewCards = [...missions, {
 }))];
 
 export { isTrial };
+// A preview, scorecard, or admin switch alone never puts a game on the live shelf.
+export function visibleCampaigns(testing = false) {
+  return testing === true ? previewCards : previewCards.filter(card => !isTrial(card));
+}
 export function partyTrial(party) {
   if (!party?.name || party.status === "ended" || party.campaign || party.eventId || party.tournamentMatchId) return null;
   return previewCards.find(card => isTrial(card) && card.slug === party.gameSlug &&

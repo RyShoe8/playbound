@@ -7,7 +7,7 @@ import { filterBySlugAccess } from "@/lib/access/discoveryMode";
 import { tierFor } from "@/lib/access/tierMap";
 import { ownedSources } from "@/lib/library/ownedSources";
 import type { CampaignShelf } from "../../../public/library-owned/campaignBrowse.mjs";
-import { previewCards } from "../../../public/library-owned/campaignSamples.mjs";
+import { previewCards,visibleCampaigns } from "../../../public/library-owned/campaignSamples.mjs";
 
 const slugs = [...new Set(previewCards.map(card => card.slug))];
 type Row = { gameSlug: string; installed?: boolean; source?: string };
@@ -38,17 +38,18 @@ export async function ownedCampaignGames(userId: string): Promise<Omit<CampaignS
 export type CampaignCatalog = { shelf: CampaignShelf; covers: Record<string, string>; visible: string[]; signedIn: boolean };
 
 /** Everything the campaign list needs to put this player's own games first. */
-export async function campaignCatalog(userId?: string): Promise<CampaignCatalog> {
+export async function campaignCatalog(userId?: string, testing=false): Promise<CampaignCatalog> {
+  const available=[...new Set(visibleCampaigns(testing).map(card=>card.slug))];
   const [{ mode, tiers }, games, own] = await Promise.all([
     getDiscoveryContext(),
-    Promise.all(slugs.map(slug => getGame(slug))),
+    Promise.all(available.map(slug => getGame(slug))),
     // The page is still useful without a library, so never fail it for one.
     userId ? ownedCampaignGames(userId).catch(error => { console.error("[campaigns] library read failed:", error); return null; }) : null,
   ]);
   return {
     signedIn: Boolean(userId),
-    visible: filterBySlugAccess(slugs, mode, tiers, slug => slug),
+    visible: filterBySlugAccess(available, mode, tiers, slug => slug),
     covers: Object.fromEntries(games.flatMap(game => game?.coverImage ? [[game.slug, game.coverImage]] : [])),
-    shelf: { installed: own?.installed ?? [], owned: own?.owned ?? [], paid: slugs.filter(slug => tierFor(tiers, slug).tier === "VALUE") },
+    shelf: { installed: own?.installed.filter(s=>available.includes(s)) ?? [], owned: own?.owned.filter(s=>available.includes(s)) ?? [], paid: available.filter(slug => tierFor(tiers, slug).tier === "VALUE") },
   };
 }

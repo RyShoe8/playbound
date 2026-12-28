@@ -21,7 +21,8 @@ import {startSolo} from "@/lib/events/campaignSolo.server";
 import {campaignInvite,enterCampaign} from "@/lib/events/campaignJoin.server";
 import {campaignNext,openRoom,openSearchRoom,planMission,planSearch,recordChoice} from "@/lib/events/campaignNext.server";
 import {validTimezone} from "@/lib/events/time";
-import { trialCommand,runTrial } from "@/lib/events/campaignTrial.server";
+import {isTrial,previewCards} from "../../../../public/library-owned/campaignSamples.mjs";
+import { campaignTester,trialCommand,runTrial } from "@/lib/events/campaignTrial.server";
 const campaignId=z.string().regex(/^[0-9a-f]{24}$/);
 const game=z.enum(["wolfenstein-enemy-territory","openra","factorio","mindustry","valorant",...duelSlugs]);
 const usual=z.object({timezone:z.string().max(80).refine(validTimezone),day:z.number().int().min(0).max(6),startMinute:z.number().int().min(0).max(1439)}).strict().optional();
@@ -45,6 +46,8 @@ function respond(data:unknown,status=200){
 export async function GET(req:Request){
   const key=new URL(req.url).searchParams.get("preview");
   if(key!==null){
+    if(isTrial(previewCards.find(card=>card.key===key)) && !await campaignTester(await getFriendsUserId(req)))
+      return respond({error:"Unknown campaign."},404);
     const preview=previewCampaign(key);
     return preview ? respond(preview) : respond({error:"Unknown campaign."},404);
   }
@@ -55,8 +58,9 @@ export async function GET(req:Request){
   const table=await campaignTable();
   const rows=await table.find({"campaign.players.id":id,$or:[{"runner.party":{$exists:true}},{"campaign.source":"local-demo"}]},
     {projection:{"campaign.name":1,"campaign.gameSlug":1,"campaign.next":1,"campaign.template.key":1,"campaign.chapters.mapId":1}}).sort({_id:-1}).limit(30).toArray();
-  const {startable,solo,routes=[],trials=[]}=await openCampaigns();
-  return respond({enabled:startable.length+routes.length+trials.length>0,trials,routes,startable,solo,valorant:startable.includes("valorant"),items:rows.map(row=>({id:row._id,total:row.campaign.chapters.length,name:row.campaign.name+(row.campaign.template?.key==="northline-duel"?" · Duel":""),next:row.campaign.next,game:row.campaign.gameSlug}))});
+  const testing=await campaignTester(id);
+  const {startable,solo,routes=[],trials=[]}=await openCampaigns(testing);
+  return respond({testing,enabled:startable.length+routes.length+trials.length>0,trials,routes,startable,solo,valorant:startable.includes("valorant"),items:rows.map(row=>({id:row._id,total:row.campaign.chapters.length,name:row.campaign.name+(row.campaign.template?.key==="northline-duel"?" · Duel":""),next:row.campaign.next,game:row.campaign.gameSlug}))});
 }
 export async function POST(req:Request){
   if(!siteRoomsEnabled())return respond({error:"Campaign rooms are offline."},404);

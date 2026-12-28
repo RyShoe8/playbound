@@ -149,3 +149,33 @@ export const trialCards = Object.entries(trialGames).map(([slug,info])=>{
     story:summary,setup,joinSteps:join,chapters:chapters.length,sample:chapters[0].name,previewOnly:true};
 });
 export const trialPins=[[17,65],[48,29],[82,58]];
+
+// The scorecard and server results use the same story, but only the latter
+// can establish a match. Never infer an ending from a missing chapter.
+const endings = {
+  "project-reality-bf2":["The missing driver checked in from the lead truck. The convoy had been following him for two hours."],
+  "dune-2000":["The survey crew planted a boundary marker. A worm took it before the ink dried on the deed."],
+  "no-more-room-in-hell":["The radio crackled once more. This time the voice was coming from the seat beside you.",
+    "The last pickup left. The radio is still calling out your street."],
+  dayz:["The driver just counted heads twice. For the first time all night, the radio can stay off.",
+    "The truck pulled away. Someone on the rescue frequency is still reading names."],
+  "swat-4-gold-edition":["Dispatch crossed the last name off the list. You can hear someone in the back of the van asking for the score of the game.",
+    "Dispatch left a space at the bottom of the report. One more family is waiting for a call."],
+  minecraft:["Everyone has a diamond. The chest marked ‘communal tools’ still contains one wooden shovel.",
+    "The furnace is cold. Leave a torch by the shaft for the next shift."],
+  "goldeneye-source":["Records sent the file upstairs. The receipt came back with a third key."],
+  "sonic-robo-blast-2-kart":["Race control has the finish photo. The tire marks at the last corner tell the rest of the story."],
+  "unreal-tournament":["The flag is back on its stand. The tunnel crew would like to know who left a flak cannon in the elevator."],
+  "star-wars-jedi-knight-jedi-academy":["The instructor signed the results and penciled in a lesson on fighting farther from the ledge."],
+  "total-annihilation-commander-pack":["The survey crew found enough metal in the crater to build another commander."]
+};
+export function trialEnding(slug,winners,label=id=>id) {
+  if(!Object.hasOwn(endings,slug) || winners.length!==(drafts[slug]?.chapters.length??3))return;
+  const [finished,missed]=endings[slug];
+  if(missed)return winners.filter(Boolean).length+" of "+winners.length+" cleared. "+(winners.at(-1)?finished:missed);
+  const counts=new Map();
+  for (const team of winners)if(team)counts.set(team,(counts.get(team)??0)+1);
+  const [first,second]=[...counts].sort((a,b)=>b[1]-a[1]);
+  if(!first || first[1]===second?.[1])return "The series ends level. "+finished;
+  return label(first[0])+" wins the series. "+finished;
+}

@@ -153,7 +153,7 @@ export function PartyView({
   const isReady = me?.ready ?? false;
   const readyCount = party.members.filter(member => member.ready).length;
   const hasGame = Boolean(party.gameSlug);
-  const playtest = partyTrial(party);
+  const playtest = session?.user?.tester || session?.user?.role === "admin" ? partyTrial(party) : null;
   /*
    * Online multiplayer for local-co-op: the game runs on the leader's PC and
    * everyone else joins by opening the controller link (pads ± game view).

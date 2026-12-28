@@ -383,6 +383,8 @@ export async function attachPartyScorecard(button,party,navigate) {
   const {partyTrial}=await campaignUI();
   const card=partyTrial(party);
   if(!button.isConnected || !card)return;
+  const rooms=await window.playbound.campaigns().catch(()=>null);
+  if(!button.isConnected || !rooms?.testing)return;
   button.hidden=false;
   button.onclick=()=>{pendingTrial=card; navigate()};
 }
@@ -394,7 +396,7 @@ export async function showMissionDesk(host,open,enhance,viewGame,username,librar
   if (!host.isConnected) return;
   const site="https://playbound.club";
   const esc=value=>String(value??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-  let filters={...browse.noFilters}, shelf, rooms, covers={}, cards=previewCards, picked="", region="na";
+  let filters={...browse.noFilters}, shelf, rooms, covers={}, cards=ui.visibleCampaigns(), picked="", region="na";
   const opened=new Set();
   host.className="pb-campaign-desk pb-campaign-catalog";
   host.innerHTML=`<div data-part="saved" hidden></div><div data-part="spotlight"></div>
@@ -425,7 +427,7 @@ export async function showMissionDesk(host,open,enhance,viewGame,username,librar
   const start=(card,spot)=>browse.campaignReady(card,rooms)&&rooms.enabled&&(card.collection||rooms.startable?.includes(card.slug))
     ?`<button type="button" class="pb-camp-go" ${spot?"data-spotlight-start":"data-slug"}="${spot?card.key:card.slug}">Start with your party</button>`:"";
   const tile=card=>`<article class="pb-camp-card" data-operation="${card.key}" data-clip="${browse.campaignClip(card)}"${card.collection?` data-collection="${card.collection}"`:""}>
-    <div class="pb-camp-art">${art(card)}${badge(card)}${browse.campaignClosed(card,rooms)?'<span class="pb-camp-badge" data-closed>Preview only</span>':""}</div>
+    <div class="pb-camp-art">${art(card)}${badge(card)}${ui.isTrial(card)?'<span class="pb-camp-badge" data-closed>Testing</span>':browse.campaignClosed(card,rooms)?'<span class="pb-camp-badge" data-closed>Preview only</span>':""}</div>
     <div class="pb-camp-body">
       <button type="button" class="pb-camp-game" data-game="${card.slug}">${esc(card.game)}</button>
       <h3>${esc(card.title)}</h3><strong>${countParts(card.slug,card.chapters)} · ${esc(card.label)}</strong><p>${esc(card.story)}</p>
@@ -553,7 +555,7 @@ export async function showMissionDesk(host,open,enhance,viewGame,username,librar
         campaign:{name:card.title,next:0,chapters:data.chapters,achievements:data.achievements,
           template:{section:card.label,theme:data.theme,key:card.key}},
       },null,()=>viewGame(card.slug));
-      if(ui.isTrial(card) && rooms && !rooms.signIn && visitParty){
+      if(ui.isTrial(card) && rooms?.testing && visitParty){
         const {mountTrial}=await import("./library-owned/campaignScorecard.mjs")
           .catch(()=>import("../../platform/public/library-owned/campaignScorecard.mjs"));
         if(!view.isConnected)return;
@@ -610,16 +612,19 @@ export async function showMissionDesk(host,open,enhance,viewGame,username,librar
   ]);
   if(!host.isConnected)return;
   rooms=data||undefined;
+  cards=ui.visibleCampaigns(rooms?.testing);
   if(own){
     shelf=own;covers=own.covers;
-    cards=previewCards.filter(card=>own.visible.includes(card.slug));
+    cards=cards.filter(card=>own.visible.includes(card.slug));
   }
   paint();
   if(pendingTrial){
     const card=pendingTrial;
     pendingTrial=undefined;
-    seeAll?.();
-    void preview(card,'[data-preview="'+card.key+'"]');
+    if (rooms?.testing && cards.includes(card)) {
+      seeAll?.();
+      void preview(card,'[data-preview="'+card.key+'"]');
+    }
   }
   const items=[...(data?.items||[])].sort((a,b)=>Number(a.next>=a.total)-Number(b.next>=b.total));
   if(items.length){

@@ -9,6 +9,8 @@ import { previewCards } from "../../../public/library-owned/campaignSamples.mjs"
 import { manifest } from "./campaignMissions";
 import { duelPlan } from "./campaignDuels";
 import { riotSetupIssue } from "./valorant.server";
+import { resultCapture } from "./campaignReview";
+import audit from "./campaignAudit.json";
 
 export const managedCampaigns = previewCards.filter(m=>!m.previewOnly || routeFor(m.key) || isTrial(m));
 type Setting = { _id: string; active: boolean; updatedBy: string; updatedAt: Date };
@@ -66,14 +68,18 @@ export async function campaignAvailability() {
     const trial=isTrial({key,slug});
     const issue = site ? trial ? null : roomIssue(slug, host?.configured ? host.health : undefined,key) : "Rooms are off on the site";
     const solo = !routeFor(key) && soloGames.has(slug) && !!host?.configured && host.health.campaignSolo === true;
-    return { key, slug, title, game, active, issue, solo, trial };
+    const test = trial ? {
+      reader:resultCapture(slug),
+      next:audit[slug as keyof typeof audit]?.next ?? "Verify the server result and roster."
+    } : null;
+    return { key, slug, title, game, active, issue, solo, trial, test };
   });
 }
 
-export async function openCampaigns(): Promise<{ routes:string[]; startable: string[]; solo: string[]; trials:string[] }> {
+export async function openCampaigns(includeTesting=false): Promise<{ routes:string[]; startable: string[]; solo: string[]; trials:string[] }> {
   if (!siteRoomsEnabled()) return { routes:[], startable: [], solo: [], trials:[] };
   const rows = (await campaignAvailability()).filter(row => row.active && !row.issue);
-  return { trials:rows.filter(row=>row.trial).map(row=>row.key), routes:rows.filter(row=>routeFor(row.key)).map(row=>row.key), startable: rows.filter(row=>!row.trial && !routeFor(row.key)).map(row => row.slug), solo: rows.filter(row => row.solo).map(row => row.slug) };
+  return { trials:includeTesting ? rows.filter(row=>row.trial).map(row=>row.key) : [], routes:rows.filter(row=>!row.trial && routeFor(row.key)).map(row=>row.key), startable: rows.filter(row=>!row.trial && !routeFor(row.key)).map(row => row.slug), solo: rows.filter(row => !row.trial && row.solo).map(row => row.slug) };
 }
 
 export async function startableGames() {
@@ -85,7 +91,7 @@ export async function startableGames() {
 let guestView: { at: number; data: Promise<{solo:string[]; trials:string[]}> } | undefined;
 export function guestCampaigns(now = Date.now()) {
   if (!guestView || now - guestView.at > 60_000)
-    guestView = { at: now, data: openCampaigns().then(({solo,trials})=>({solo,trials})).catch(() => ({solo:[],trials:[]})) };
+    guestView = { at: now, data: openCampaigns().then(({solo})=>({solo,trials:[]})).catch(() => ({solo:[],trials:[]})) };
   return guestView.data;
 }
 export async function guestSoloGames(now = Date.now()) {

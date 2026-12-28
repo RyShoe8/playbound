@@ -2,7 +2,13 @@
 
 In [Integration status](https://playbound.club/admin/games/integrations), choose **Campaign verification**. The campaign view includes Published, Ready and Testing together. Filter by result source to work through games that share a reader. Open a game for the next check. The report reads the catalog and does not change publishing, hosting, sales or campaign creation permissions.
 
-## Party playtests
+## Campaign testing
+
+In [Admin → Events](https://playbound.club/admin/events#campaigns), filter by **Campaign testing**. Only admins and accounts with tester access can open these previews or use their scorecards. The Active switch allows new tests. It cannot publish a campaign that still relies on a party leader to report results.
+
+Open the scoring check for the result source and next step. Before releasing a campaign, connect its production server or match provider, check the player identities, game version and final result against the reserved match, and verify that retries and duplicate submissions cannot advance a stage twice. Test scorecards stay separate even after automatic scoring goes live.
+
+### Party playtests
 
 On the [campaign page](https://playbound.club/events?filter=campaign), select **Playtest with your party**. Create a friends party or use an existing party on the exact game and edition. Invite the group and have the leader begin the playtest. For parties created here, **Open playtest scorecard** in the party takes you back. A renamed party can return through the campaign page.
 

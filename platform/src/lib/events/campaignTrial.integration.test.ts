@@ -2,12 +2,13 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import mongoose, {Types} from "mongoose";
 import Party from "@/lib/models/Party";
+import User from "@/lib/models/User";
 import { POST,GET } from "@/app/api/campaigns/route";
 import { campaignAvailability,setCampaignActive } from "./campaignAvailability.server";
 import { campaignReportDates } from "./campaignReports.server";
 import { createParty } from "@/lib/playTogether/party";
-import { partyTrial,previewCards } from "../../../public/library-owned/campaignSamples.mjs";
-import { isTrial,trialCards } from "../../../public/library-owned/campaignTrials.mjs";
+import { partyTrial,previewCards,visibleCampaigns } from "../../../public/library-owned/campaignSamples.mjs";
+import { isTrial,trialCards,trialEnding } from "../../../public/library-owned/campaignTrials.mjs";
 import { campaignReady, campaignClosed } from "../../../public/library-owned/campaignBrowse.mjs";
 import { previewCampaign } from "./campaignPreview";
 import { campaignAssets } from "./campaignAssets";
@@ -33,6 +34,11 @@ beforeEach(async()=>{
   vi.stubEnv("PLAYBOUND_CAMPAIGN_ROOMS","1");
   for(const name of ["campaign_settings","campaign_playtests"])await mongoose.connection.db!.collection(name).deleteMany({});
   await Party.collection.deleteMany({});
+  await User.collection.deleteMany({});
+  await User.collection.insertMany([
+    {_id:lead,role:"admin",username:"Captain",email:"admin@example.test"},
+    {_id:friend,role:"user",tester:true,username:"Crew",email:"crew@example.test"}
+  ]);
   vi.clearAllMocks();
 });
 afterAll(async()=>{vi.unstubAllEnvs();await mongoose.disconnect();await db?.stop();});
@@ -60,11 +66,56 @@ it("keeps party playtests separate from managed servers and disables only the se
   }
   user=null;
   const guest=await (await GET(new Request("https://playbound.club/api/campaigns"))).json();
-  expect(guest.trials).toEqual(rooms.trials);
+  expect(guest.trials).toEqual([]);
+  expect(rooms.testing).toBe(true);
   expect(guest.items).toBeUndefined();
   user=String(lead);
   expect((await action("party")).status).toBe(409);
   expect(createParty).not.toHaveBeenCalled();
+});
+
+it("isolates testing across browsing, direct requests, launcher and role removal",async()=>{
+  const at=(path="")=>GET(new Request("https://playbound.club/api/campaigns"+path));
+  const trial="?preview="+key;
+  user=null;
+  expect(visibleCampaigns().some(isTrial)).toBe(false);
+  expect((await at(trial)).status).toBe(404);
+  expect((await at("?preview=dead-letter")).status).toBe(200);
+  user=String(friend);
+  const info=await (await at()).json();
+  expect(info.testing).toBe(true);
+  expect(info.trials).toHaveLength(11);
+  expect(visibleCampaigns(info.testing).filter(isTrial)).toHaveLength(11);
+  for(const card of previewCards.filter(isTrial))
+    expect((await at("?preview="+card.key)).status).toBe(200);
+  await User.collection.updateOne({_id:friend},{$set:{tester:false}});
+  expect((await at(trial)).status).toBe(404);
+  expect(await (await at()).json()).toMatchObject({testing:false,trials:[]});
+  for(const operation of ["party","begin","status","again","result"])
+    expect((await action(operation)).status).toBe(403);
+  expect(createParty).not.toHaveBeenCalled();
+  expect(await mongoose.connection.db!.collection("campaign_playtests").countDocuments()).toBe(0);
+});
+
+it.each(previewCards.filter(isTrial))("completes all three stages of $game only in campaign testing",async card=>{
+  await Party.collection.insertOne({_id:party,gameSlug:card.slug,editionSlug:card.edition??"official",
+    status:"forming",leaderId:lead,members:[{userId:friend}]});
+  const begin=await action("begin",{key:card.key});
+  expect(begin.status).toBe(200);
+  let data=await begin.json();
+  for(let i=0;i<3;i++){
+    const result={key:card.key,revision:data.run.revision,winner:0};
+    const response=await action("result",result);
+    expect(response.status).toBe(200);
+    data=await response.json();
+    expect(data.run.results).toHaveLength(i+1);
+    const ending=trialEnding(card.slug,data.run.results.map(String),id=>data.choices[Number(id)]);
+    if(i<2)expect(ending).toBeUndefined();
+    else expect(ending).toContain(card.versus ? data.choices[0]+" wins" : "3 of 3 cleared");
+    expect((await action("result",result)).status).toBe(409);
+  }
+  expect(await mongoose.connection.db!.collection("event_campaigns").countDocuments()).toBe(0);
+  expect(Object.keys(await campaignReportDates())).toHaveLength(0);
 });
 
 it("keeps the campaign roster limit when creating a party",async()=>{

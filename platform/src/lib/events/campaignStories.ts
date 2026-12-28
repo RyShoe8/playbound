@@ -1,5 +1,6 @@
 import { hasOperation,operationMission,operationEnding } from "./campaignOperations";
 import type { Campaign } from "./campaign";
+import {trialInfo,trialStory,trialEnding} from "../../../public/library-owned/campaignTrials.mjs";
 import stages from "../../../game-host/campaignCoop.json";
 
 type Scene = {
@@ -114,6 +115,22 @@ function storyGame(c: Campaign) {
 
 export function seriesBriefing(c: Campaign, viewer?: string|null) {
   if(hasOperation(c.gameSlug))return operationMission(c,viewer);
+  const trial=trialInfo(c.gameSlug);
+  if(trial && c.template.key==="series-"+c.gameSlug && c.template.version===1){
+    const i=c.next, stage=trialStory(c.gameSlug)?.chapters[i], chapter=c.chapters[i];
+    if(!stage || !chapter)return;
+    const me=c.players.find(p=>!p.bot && p.id===viewer);
+    const partner=c.players.find(p=>!p.bot && me && p.id!==me.id && (trial.versus?p.team!==me.team:p.team===me.team));
+    const previous=c.chapters[i-1];
+    const lead=[previous?.evidence ? previous.name+" is in the books." : "",
+      partner?(trial.versus?"Against ":"With ")+partner.name+"." : ""].filter(Boolean).join(" ");
+    return {
+      title:stage.name,chapter:i+1,art:"trial-"+c.gameSlug,sender:trial.sender,recipient:me?.name??"Crew",lead,
+      story:stage.briefing,rule:trial.setup,voice:undefined,note:chapter.edit?chapter.briefing:undefined,
+      orders:[{team:me?.team??"Crew",role:trial.mode,goal:trial.steps[i],tip:trial.tips[i],
+        steps:[trial.join,trial.steps[i],"Stay connected until the final result is recorded."] as [string,string,string]}],
+    };
+  }
   const game = storyGame(c);
   const i = c.next;
   const chapter = c.chapters[i];
@@ -148,6 +165,15 @@ export function seriesBriefing(c: Campaign, viewer?: string|null) {
 
 export function seriesEnding(c: Campaign, viewer?: string|null) {
   if(hasOperation(c.gameSlug))return operationEnding(c,viewer);
+  if(trialInfo(c.gameSlug) && c.template.key==="series-"+c.gameSlug && c.template.version===1){
+    if(c.next!==c.chapters.length || !c.chapters.every(ch=>ch.evidence))return;
+    const ending=trialEnding(c.gameSlug,c.chapters.map(ch=>ch.evidence!.winner),winner=>{
+      const team=c.players.filter(p=>p.team===winner);
+      return team.length===1 ? team[0].name : winner;
+    });
+    const me=c.players.find(p=>!p.bot && p.id===viewer);
+    return ending && me ? me.name+", here’s the last report. "+ending : ending;
+  }
   const game = storyGame(c);
   if (!game || c.next !== c.chapters.length || !c.chapters.every(ch => ch.evidence)) return;
   const me = c.players.find(p => !p.bot && p.id === viewer);

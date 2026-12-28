@@ -9,8 +9,18 @@ import { getEditionBySlug } from "@/lib/editions";
 import { isPublicPartyEdition } from "@/lib/multiplayer/catalogParty";
 import { createParty } from "@/lib/playTogether/party";
 import { trialActive } from "./campaignAvailability.server";
+import { canAccessTesting } from "@/lib/requestIncludesTesting";
 import { isTrial,trialInfo } from "../../../public/library-owned/campaignTrials.mjs";
 import { previewCards } from "../../../public/library-owned/campaignSamples.mjs";
+
+// Check the account bound to this exact request, including launcher requests.
+// A stale session or a different browser account cannot grant test access.
+export async function campaignTester(id?:string|null) {
+  if (!id || !mongoose.isObjectIdOrHexString(id)) return false;
+  await dbConnect();
+  const account = await User.findById(id).select("role tester").lean<{role?:string;tester?:boolean}>();
+  return canAccessTesting(account);
+}
 
 export const trialCommand=z.object({
   action:z.literal("playtest"),key:z.string().max(100),
@@ -30,6 +40,7 @@ const fail=(error:string,status=409)=>({error,status});
 export async function runTrial(user:string, input:Command) {
   const card=previewCards.find(c=>c.key===input.key);
   if(!card || !isTrial(card))return fail("Unknown playtest.",404);
+  if(!await campaignTester(user))return fail("This campaign is in testing.",403);
   const game=await getGame(card.slug);
   if(!game)return fail("Game unavailable.",404);
   const edition=card.edition??"official";

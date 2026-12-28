@@ -6,6 +6,7 @@ import { filterDiscoverableBySlug } from "@/lib/access/discover";
 import { eventGameOptions } from "@/lib/events/gameOptions";
 import { getGame, listGames } from "@/lib/catalog";
 import { listPublicEvents } from "@/lib/events/service";
+import { canAccessTesting } from "@/lib/requestIncludesTesting";
 import { campaignCatalog } from "@/lib/events/campaignShelf.server";
 import { NewEventsSchedule } from "@/components/new/NewEventsSchedule";
 import { JsonLd, graph, breadcrumbSchema } from "@/components/JsonLd";
@@ -26,7 +27,7 @@ export default async function EventsPage() {
   const eventsRaw = await listPublicEvents({ limit: 80 });
   const session = await getServerSession(authOptions);
   const [catalog, gameOptions] = await Promise.all([
-    campaignCatalog(session?.user?.id),
+    campaignCatalog(session?.user?.id, canAccessTesting(session?.user)),
     session?.user ? listGames().then(games => eventGameOptions(games).sort((a,b) => a.title.localeCompare(b.title))) : undefined,
   ]);
   const events = await filterDiscoverableBySlug(eventsRaw.filter(event=>event.eventType==="tournament"||event.eventType==="campaign"), (e) => e.gameSlug);

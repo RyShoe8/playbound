@@ -5,12 +5,12 @@ import { CatalogShelf } from "@/components/catalog/CatalogShelf";
 import {InvitePlayers} from "./CampaignInvite";
 import { CampaignArt, CampaignFilterBar, SavedCampaigns, readFilters, writeFilters } from "./CampaignBrowse";
 import type { CampaignCatalog } from "@/lib/events/campaignShelf.server";
-import { previewCards, campaignPart, campaignProgress, crewSetup, campaignWait, countParts, missionNames, planWithGroup, type MissionCard } from "../../../public/library-owned/campaignSamples.mjs";
+import { previewCards, visibleCampaigns, isTrial, campaignPart, campaignProgress, crewSetup, campaignWait, countParts, missionNames, planWithGroup, type MissionCard } from "../../../public/library-owned/campaignSamples.mjs";
 import { accessBadge, campaignAccess, campaignClip, campaignClosed, campaignReady, campaignSections, filterCampaigns, filtersActive, hoverClips, noFilters, sectionPreview, spotlightCampaigns, type CampaignFilters } from "../../../public/library-owned/campaignBrowse.mjs";
 import {launcherScheme} from "@/lib/preview";
 import {useEffect,useRef,useState} from "react";
 
-type List={enabled:boolean;solo?:string[];signIn?:boolean;routes?:string[];trials?:string[];startable?:string[];valorant?:boolean;items?:{id:string;name:string;total:number;next:number;game:string}[]};
+type List={enabled:boolean;testing?:boolean;solo?:string[];signIn?:boolean;routes?:string[];trials?:string[];startable?:string[];valorant?:boolean;items?:{id:string;name:string;total:number;next:number;game:string}[]};
 type Progress={solo?:boolean;offerHighlights?:boolean;needsName?:boolean;online?:boolean;seatCode?:string;roomAddress?:string;next:number;starting:boolean;ready:boolean;needsProfile:boolean;available:boolean;scheduled:boolean;message?:string;arrived:string[];complete:boolean;
   route?:string;fullCrew?:boolean;sittingOut?:boolean;waiting?:string[];canInvite?:boolean;people?:number};
 async function send(body:object) {
@@ -65,7 +65,8 @@ export function CampaignDesk({showControls=true,compact=false,catalog}:{showCont
   }
   const shelf=catalog?.shelf;
   // Free mode promises that nothing sold separately appears, here included.
-  const cards=catalog?previewCards.filter(card=>catalog.visible.includes(card.slug)):previewCards;
+  const available=visibleCampaigns(list?.testing);
+  const cards=catalog?available.filter(card=>catalog.visible.includes(card.slug)):available;
   const active=!compact&&filtersActive(filters);
   const found=compact?cards:filterCampaigns(filters,shelf,list,cards);
   const sections=campaignSections(found,shelf,list);
@@ -85,7 +86,7 @@ export function CampaignDesk({showControls=true,compact=false,catalog}:{showCont
   const card=(m:MissionCard)=><article key={m.key} className="pb-camp-card" data-collection={m.collection} data-operation={m.key} data-clip={campaignClip(m)}>
     <div className="pb-camp-art"><CampaignArt card={m}/>
       <span className="pb-camp-badge" data-access={campaignAccess(m,shelf)}>{accessBadge(m,shelf)}</span>
-      {campaignClosed(m,list)&&<span className="pb-camp-badge" data-closed>Preview only</span>}
+      {isTrial(m)?<span className="pb-camp-badge" data-closed>Testing</span>:campaignClosed(m,list)&&<span className="pb-camp-badge" data-closed>Preview only</span>}
     </div>
     <div className="pb-camp-body">
       <Link className="pb-camp-game" href={"/games/"+m.slug}>{m.game}</Link>

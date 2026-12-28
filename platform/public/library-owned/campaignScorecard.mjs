@@ -1,3 +1,5 @@
+import {trialEnding} from "./campaignTrials.mjs";
+
 // One UI for the launcher and website. No local score is treated as a server result.
 export function mountTrial(host, card, chapters, request, openParty, select) {
   let disposed=false, pending=false;
@@ -36,6 +38,8 @@ export function mountTrial(host, card, chapters, request, openParty, select) {
     else {
       const totals=choices.map((name,j)=>name+" · "+run.results.filter(w=>w===j).length);
       node("p",totals.join("    /    ")+"    ·    Retries "+run.retries.reduce((x,y)=>x+y,0));
+      const ending=complete && trialEnding(card.slug,run.results.map(String),id=>choices[Number(id)]);
+      if(ending)node("p",ending);
       const list=node("ol","");
       chapters.forEach(({name},j)=>{
         const row=node("li","",list);

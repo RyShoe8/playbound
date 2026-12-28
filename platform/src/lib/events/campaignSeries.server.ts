@@ -76,7 +76,9 @@ export function campaignSeries(table:mongo.Collection<CampaignDocument>,
     },
     async reserve(id:string,revision:number,b:Reservation){
       const {c}=await load(id);
+      const previous=c.chapters[c.next-1]?.evidence?.finishedAt;
       if(revision!==c.revision||b.build!==c.build||b.map!==c.chapters[c.next]?.mapId||
+        !Number.isSafeInteger(b.startedAfter) || (previous && b.startedAfter<Date.parse(previous)) ||
         b.startedAfter<Date.parse(c.chapters[c.next].startsAt)||b.startedAfter>Date.now()||
         c.chapters.some(ch=>ch.attempts.includes(b.attempt)||ch.evidence?.matchId===b.match))throw Error("Invalid reservation");
       if(!b.match.trim()||!b.attempt.trim()||b.roster.some(p=>!p.account.trim()||!p.side.trim()))throw Error("Missing match or participant");

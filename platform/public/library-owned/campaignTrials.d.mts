@@ -11,3 +11,4 @@ export function isTrial(card?:Pick<MissionCard,"slug"|"key">):boolean;
 export function trialGameLink(card:MissionCard,party?:boolean):string;
 export const trialCards:MissionCard[];
 export const trialPins:[number,number][];
+export function trialEnding(slug:string,winners:(string|null)[],label?:(id:string)=>string):string|undefined;
