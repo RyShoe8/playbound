@@ -5,14 +5,14 @@
       "kind": "edition",
       "key": "chris-sawyers-locomotion/openloco",
       "expected": {
-        "version": "26.08",
+        "version": "v26.08",
         "verified": false,
         "verificationLevel": "official",
         "verificationNote": null,
         "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "version": "26.12",
+        "version": "v26.12",
         "verified": true,
         "verificationLevel": "playbound_verified",
         "verificationNote": "Windows x64 v26.12 with the GOG game data. Five sessions reached gameplay and wrote autosaves. The installed executable matches the publisher’s portable archive. Save files were backed up and restored to a separate test folder. Multiplayer was not tested.",
