@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { hasRemoteMatch } from "next/dist/shared/lib/match-remote-pattern";
 import nextConfig from "../../../next.config";
 import { STORE_SLUGS } from "./types";
 import { PROVIDER_IMAGE_HOSTS, allProviderImageHosts } from "./providerImageHosts";
@@ -17,24 +18,7 @@ import { PROVIDER_IMAGE_HOSTS, allProviderImageHosts } from "./providerImageHost
  * was missed. This test is the only thing that connects them.
  */
 
-/** `{ hostname: "**.example.com" }` patterns match subdomains, so honour them. */
-function patternMatches(pattern: string, host: string): boolean {
-  if (pattern === host) return true;
-  if (pattern.startsWith("**.")) {
-    const suffix = pattern.slice(2); // keep the leading dot
-    return host.endsWith(suffix);
-  }
-  if (pattern.startsWith("*.")) {
-    const suffix = pattern.slice(1);
-    // A single star is one label only: *.a.com matches b.a.com, not c.b.a.com.
-    return host.endsWith(suffix) && host.slice(0, -suffix.length).includes(".") === false;
-  }
-  return false;
-}
-
-const remoteHostnames = (nextConfig.images?.remotePatterns ?? [])
-  .map((p) => (typeof p === "string" ? p : p.hostname))
-  .filter((h): h is string => typeof h === "string" && h.length > 0);
+const allowed = (host: string) => hasRemoteMatch([], nextConfig.images?.remotePatterns ?? [], new URL("https://" + host + "/cover.jpg"));
 
 describe("free-offer provider image hosts", () => {
   it("has an entry for every store slug", () => {
@@ -53,7 +37,7 @@ describe("free-offer provider image hosts", () => {
     const missing: string[] = [];
     for (const [store, hosts] of Object.entries(PROVIDER_IMAGE_HOSTS)) {
       for (const host of hosts) {
-        if (!remoteHostnames.some((pattern) => patternMatches(pattern, host))) {
+        if (!allowed(host)) {
           missing.push(`${store} → ${host}`);
         }
       }
@@ -66,13 +50,11 @@ describe("free-offer provider image hosts", () => {
   });
 
   it("matches subdomain wildcards but not unrelated hosts", () => {
-    // Pins the matcher itself — a matcher that returned true too easily would
-    // make the assertion above pass while production still 400s.
-    expect(patternMatches("**.unrealengine.com", "cdn2.unrealengine.com")).toBe(true);
-    expect(patternMatches("m.media-amazon.com", "m.media-amazon.com")).toBe(true);
-    expect(patternMatches("m.media-amazon.com", "evil-m.media-amazon.com")).toBe(false);
-    expect(patternMatches("**.unrealengine.com", "unrealengine.com.attacker.net")).toBe(false);
-    expect(patternMatches("images.gog-statics.com", "media.alienwarearena.com")).toBe(false);
+    expect(allowed("cdn2.unrealengine.com")).toBe(true);
+    expect(allowed("m.media-amazon.com")).toBe(true);
+    expect(allowed("evil-m.media-amazon.com")).toBe(false);
+    expect(allowed("unrealengine.com.attacker.net")).toBe(false);
+    expect(allowed("unrealengine.com")).toBe(false);
   });
 
   it("exposes a flat de-duplicated host list", () => {

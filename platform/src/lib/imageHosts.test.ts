@@ -1,17 +1,51 @@
 import { describe, expect, it } from "vitest";
 import nextConfig from "../../next.config";
-import { OPTIMIZED_IMAGE_HOSTS, canOptimizeImage } from "@/lib/imageHosts";
+import { hasRemoteMatch, matchRemotePattern } from "next/dist/shared/lib/match-remote-pattern";
+import { configSchema } from "next/dist/server/config-schema";
+import catalogImagePaths from "./catalogImagePaths.json";
+import { imageHosts, imageSubdomains, canOptimizeImage } from "@/lib/imageHosts";
 
-const configured = (nextConfig.images?.remotePatterns ?? [])
-  .map((p) => (typeof p === "string" ? p : p.hostname))
-  .filter((h): h is string => typeof h === "string" && h.length > 0);
+const configured = nextConfig.images?.remotePatterns ?? [];
+const original = [
+  ...[...imageHosts].map(hostname => ({ protocol: "https" as const, hostname })),
+  ...imageSubdomains.map(suffix => ({ protocol: "https" as const, hostname: "**." + suffix })),
+  ...catalogImagePaths.map(rule => ({ protocol: "https" as const, ...rule })),
+];
+
+function check(url: URL, expected: boolean) {
+  expect(hasRemoteMatch([], configured, url), "Next: " + url).toBe(expected);
+  expect(canOptimizeImage(url.href), "Cover: " + url).toBe(expected);
+}
 
 describe("optimizable image hosts", () => {
-  it("is exactly next.config's images.remotePatterns", () => {
-    // CoverImage cannot import next.config, so the list is mirrored. A host
-    // missing here is silently served at full size; a host missing there is
-    // rejected by the optimizer and renders a blank card.
-    expect([...OPTIMIZED_IMAGE_HOSTS].sort()).toEqual([...configured].sort());
+  it("fits the installed Next image schema and its 50-pattern deployment limit", () => {
+    expect(configured.length).toBeLessThanOrEqual(50);
+    expect(configSchema.safeParse({ images: nextConfig.images }).success).toBe(true);
+  });
+
+  it("keeps exact hosts and subdomain families separate, even on lookalike domains", () => {
+    for (const host of imageHosts) {
+      check(new URL("https://" + host + "/cover.jpg?size=2"), true);
+      check(new URL("https://extra." + host + "/cover.jpg"), false);
+      check(new URL("https://" + host.replace(".", "x") + "/cover.jpg"), false);
+    }
+    for (const suffix of imageSubdomains) {
+      check(new URL("https://a.b." + suffix + "/cover.jpg"), true);
+      check(new URL("https://" + suffix + "/cover.jpg"), false);
+      check(new URL("https://a." + suffix + ".example/cover.jpg"), false);
+      check(new URL("http://a." + suffix + "/cover.jpg"), false);
+    }
+  });
+
+  it("keeps each catalog path with its own host and rejects unrelated files", () => {
+    const samples = catalogImagePaths.map(({ pathname }) =>
+      pathname.replaceAll("**", "folder/art.jpg").replaceAll("*", "main"));
+    for (const host of new Set(catalogImagePaths.map(rule => rule.hostname))) {
+      for (const path of [...samples, "/unlisted.jpg", "/help-guide/cuesim/other.webp", "/images/news/2022-11/openage_terrain_chunks.png"]) {
+        const url = new URL("https://" + host + path + "?size=2");
+        check(url, original.some(rule => rule.hostname === host && matchRemotePattern(rule, url)));
+      }
+    }
   });
 
   it("optimizes the hosts the catalog's covers actually live on", () => {

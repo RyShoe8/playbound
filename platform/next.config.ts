@@ -1,4 +1,4 @@
-import catalogImagePaths from "./src/lib/catalogImagePaths.json";
+import { imageHosts, imagePaths, imageSubdomains } from "./src/lib/imageHosts";
 import type { NextConfig } from "next";
 import { searchAgents } from "./src/lib/crawlerAgents";
 import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-bots";
@@ -94,6 +94,32 @@ const sharpTracingIncludes = Object.fromEntries(
   ])
 );
 
+// Next compiles these globs with picomatch for both the optimizer and the
+// deployment manifest. Group only alternatives with identical permissions.
+// Keep the wildcard outside the braces to preserve subdomain boundaries.
+function alternatives(values: string[]) {
+  return values.length === 1 ? values[0] : "{" + values.join(",") + "}";
+}
+
+function remoteImagePatterns() {
+  const protocol = "https" as const;
+  const patterns: { protocol: "https"; hostname: string; pathname?: string }[] = [
+    { protocol, hostname: "**." + alternatives(imageSubdomains) },
+    { protocol, hostname: alternatives([...imageHosts]) },
+  ];
+  for (const [hostname, paths] of imagePaths) {
+    // Only literal filenames can share a path expression. Keep path
+    // wildcards intact and never pair another host with these paths.
+    const literals: string[] = [];
+    for (const pathname of paths) {
+      if (/^\/[a-zA-Z0-9._/-]+$/.test(pathname)) literals.push(pathname.slice(1));
+      else patterns.push({ protocol, hostname, pathname });
+    }
+    if (literals.length) patterns.push({ protocol, hostname, pathname: "/" + alternatives(literals) });
+  }
+  return patterns;
+}
+
 const nextConfig: NextConfig = {
   // Keep Next's preview/crawler coverage and give search crawlers complete
   // metadata without requiring them to execute the hydration payload.
@@ -153,59 +179,7 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "**.public.blob.vercel-storage.com" },
-      { protocol: "https", hostname: "cdn.cloudflare.steamstatic.com" },
-      { protocol: "https", hostname: "shared.akamai.steamstatic.com" },
-      { protocol: "https", hostname: "steamcdn-a.akamaihd.net" },
-      { protocol: "https", hostname: "opengraph.githubassets.com" },
-      ...catalogImagePaths.map(rule => ({ protocol: "https" as const, ...rule })),
-      { protocol: "https", hostname: "avatars.githubusercontent.com" },
-      { protocol: "https", hostname: "repository-images.githubusercontent.com" },
-      { protocol: "https", hostname: "cdn.microlink.io" },
-      /*
-       * Free-game offer imagery from store CDNs.
-       *
-       * One entry per host a provider in lib/freeOffers/providers can emit.
-       * Missing a host is not a degraded image — next/image refuses the request
-       * outright with 400 INVALID_IMAGE_OPTIMIZE_REQUEST, so the card renders
-       * its gradient placeholder and the offer looks broken.
-       *
-       * That is exactly what happened to Prime Gaming and Alienware Arena: both
-       * providers were added with working `coverImage` values (16/16 and 15/15
-       * of live offers), stored fine, and then failed at the optimizer because
-       * their hosts were never allowlisted here. FreeGameCard only sets
-       * `unoptimized` for URLs with no image extension, and both of these have
-       * one — Alienware's query string is still matched by the `(\?|$)` branch —
-       * so neither could bypass the optimizer either.
-       *
-       * lib/freeOffers/providerImageHosts.test.ts asserts this list covers
-       * every provider host, so adding a sixth store fails a test rather than
-       * silently shipping blank cards.
-       */
-      { protocol: "https", hostname: "cdn1.epicgames.com" },
-      { protocol: "https", hostname: "cdn2.unrealengine.com" },
-      { protocol: "https", hostname: "**.unrealengine.com" },
-      { protocol: "https", hostname: "images.gog-statics.com" },
-      // Prime Gaming: Amazon's media CDN, e.g. /images/I/<id>._FMwebp_.jpg
-      { protocol: "https", hostname: "m.media-amazon.com" },
-      // Alienware Arena: /media/<hash>.jpg?fit=crop&width=…&quality=…
-      { protocol: "https", hostname: "media.alienwarearena.com" },
-      /*
-       * Store discount and aggregator deal imagery (Steam, GamersGate, CheapShark, GreenManGaming, Ubisoft).
-       */
-      { protocol: "https", hostname: "**.steamstatic.com" },
-      { protocol: "https", hostname: "shared.fastly.steamstatic.com" },
-      { protocol: "https", hostname: "sttc.gamersgate.com" },
-      { protocol: "https", hostname: "images.greenmangaming.com" },
-      { protocol: "https", hostname: "store.ubisoft.com" },
-      { protocol: "https", hostname: "**.ubisoft.com" },
-      { protocol: "https", hostname: "**.cheapshark.com" },
-      { protocol: "https", hostname: "images.2game.com" },
-      { protocol: "https", hostname: "**.gog-statics.com" },
-      { protocol: "https", hostname: "www.rallysimfans.hu" },
-      { protocol: "https", hostname: "mechlivinglegends.net" },
-    ],
+    remotePatterns: remoteImagePatterns(),
   },
   async rewrites() {
     return [
