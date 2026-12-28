@@ -1,3 +1,4 @@
+import { Sparkles } from "@/components/icons";
 import type { ReactNode } from "react";
 import type { Game } from "@/lib/data/types";
 import type { Edition } from "@/lib/editionTypes";
@@ -6,12 +7,13 @@ import { QualityBarPanel } from "@/components/QualityBarPanel";
 type Props = {
   game: Pick<Game, "title" | "thatOneThing" | "qualityBar" | "verdictHighlight" | "whyWePickedIt">;
   edition?: Pick<Edition, "whyWePickedIt">;
+  artwork?: string;
   weeklyLink?: ReactNode;
   /** The long description. The verdict comes after it (Ryan, Dec 23 2026). */
   children?: ReactNode;
 };
 
-export function GameEditorial({ game, edition, weeklyLink, children }: Props) {
+export function GameEditorial({ game, edition, weeklyLink, children, artwork }: Props) {
   const highlight = edition ? undefined : game.thatOneThing?.trim();
   const bar = edition ? undefined : game.qualityBar;
   const verdict = bar?.verdict?.trim();
@@ -22,7 +24,8 @@ export function GameEditorial({ game, edition, weeklyLink, children }: Props) {
     <>
       {highlight && (
         <section id="that-one-thing" className="game-panel game-highlight">
-          <h2 className="game-kicker">That One Thing</h2>
+          {artwork && <span aria-hidden="true" className="highlight-art" style={{backgroundImage:"url("+JSON.stringify(artwork)+")"}}/>}
+          <h2 className="game-kicker"><Sparkles /> That One Thing</h2>
           <p>{highlight}</p>
         </section>
       )}

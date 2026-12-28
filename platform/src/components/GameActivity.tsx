@@ -2,7 +2,7 @@
 
 import {OwnedStoreImportButton} from "./OwnedStoreLibraryPanel";
 import {RetroProfile} from "./RetroProfile";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { platformAwards } from "../../public/library-owned/gamingProfile.mjs";
 import type { PlatformGame } from "@/lib/gameActivity/platformAchievements";
 import Link from "next/link";
@@ -248,7 +248,7 @@ function ImportedAwards({game}:{game:PlatformGame}) {
   </section>;
 }
 
-export function GameActivity({ slug, title, achievements = false, steamAppId }: { slug: string; title?:string; achievements?: boolean; steamAppId?: string | null }) {
+export function GameActivity({ slug, title, achievements = false, steamAppId, estimates, achievementsHref }: { estimates?:ReactNode; achievementsHref?:string; slug: string; title?:string; achievements?: boolean; steamAppId?: string | null }) {
   const [result, setResult] = useState<{ slug: string; data: (ActivityPanel & {platformGames?: PlatformGame[]}) | null }>();
   useEffect(() => {
     const controller = new AbortController();
@@ -265,6 +265,18 @@ export function GameActivity({ slug, title, achievements = false, steamAppId }: 
       });
     return () => controller.abort();
   }, [slug]);
+  const stats = result?.slug === slug ? result.data : null;
+  const values = Object.fromEntries(stats?.personal ?? []);
+  const href = achievementsHref || "/games/" + encodeURIComponent(slug) + "?tab=achievements";
+  const playtime = <section className="game-panel game-completion pb-journey">
+    <h2>Playtime</h2>
+    {stats?.personal && <div className="pb-player-time" aria-label="PlayBound activity across editions">
+      {[[stats.total,"Played"],[values.Sessions,"Sessions"],[values["Last played"],"Last played"]].map(([value,label]) =>
+        <Link key={label} href={href}><strong>{value}</strong><small>{label}</small></Link>)}
+    </div>}
+    {estimates}
+  </section>;
+  if (!achievements && !stats) return playtime;
   if (result?.slug !== slug)
     return (
       <div role="status" className="animate-pulse rounded-xl bg-muted/30 p-5 text-sm">
@@ -290,9 +302,10 @@ export function GameActivity({ slug, title, achievements = false, steamAppId }: 
     <Achievements data={data} />
     {personal && steamAppId && /^[1-9]\d{0,9}$/.test(steamAppId) && <SteamProgress key={steamAppId} appId={steamAppId}/>}
   </>;
-  return (
-    <section className="rounded-xl border border-border bg-card p-4">
-      <h2 className="text-sm font-bold tracking-wide uppercase">Last 30 days</h2>
+  return <>
+    {playtime}
+    <details className="game-panel pb-activity">
+      <summary>Game activity · Last 30 days</summary>
       <Rows rows={data.community} />
       <p className="mt-3 text-xs text-muted-foreground">
         Completed PlayBound sessions across editions. Busiest start hour in your local time.
@@ -309,13 +322,13 @@ export function GameActivity({ slug, title, achievements = false, steamAppId }: 
         </details>
       )}
       <Link
-        href={`/games/${encodeURIComponent(slug)}?tab=achievements`}
+        href={href}
         className="mt-4 block border-t border-border pt-3 text-sm hover:text-primary"
       >
         <strong>Achievements →</strong>
         <span className="mt-1 block text-xs text-muted-foreground">{summary}</span>
         {personal && bar}
       </Link>
-    </section>
-  );
+    </details>
+  </>;
 }

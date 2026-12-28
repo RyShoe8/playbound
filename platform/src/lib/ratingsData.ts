@@ -1,3 +1,4 @@
+import { reviewReading } from "./editorialReviews/reading";
 import { unstable_cache } from "next/cache";
 import dbConnect from "@/lib/db";
 import EditorialReview from "@/lib/models/EditorialReview";
@@ -18,6 +19,9 @@ export interface EditorialReviewItem {
   author: string | null;
   url: string;
   snippet: string | null;
+  summary?: string;
+  excerptSource?: string;
+  mark?: string;
   score: number | null;
   scoreMax: number | null;
   scoreText: string | null;
@@ -60,8 +64,7 @@ async function loadRatings(gameSlug: string, editorialSlug: string | null, commu
       id: String(d._id),
       outlet: String(d.outlet),
       author: (d.author as string | null) ?? null,
-      url: String(d.url),
-      snippet: typeof d.snippet === "string" && d.snippet ? d.snippet : null,
+      ...reviewReading(String(d.url),String(d.outlet),d.snippet),
       score: typeof d.score === "number" ? d.score : null,
       scoreMax: typeof d.scoreMax === "number" ? d.scoreMax : null,
       scoreText: typeof d.scoreText === "string" ? d.scoreText : null,
@@ -95,7 +98,7 @@ export async function getRatings(
   try {
     return await unstable_cache(
       () => loadRatings(gameSlug, editorialSlug, editionSlug),
-      ["ratings-v3-edition-scope", gameSlug, editionSlug ?? "_game", baseGame ? "base" : "own"],
+      ["ratings-v4-reading", gameSlug, editionSlug ?? "_game", baseGame ? "base" : "own"],
       { tags: [ratingsTag(gameSlug), "editions"], revalidate: 600 }
     )();
   } catch (err) {

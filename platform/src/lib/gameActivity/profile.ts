@@ -1,11 +1,54 @@
 import { awards, DAY, personal, type Play } from "./stats";
-import {routeFor} from "../events/campaignRoutes";
+import { campaignTemplates } from "../events/campaignTemplates";
+import type { Genre } from "../data/types";
 import { careerHonors } from "../events/campaignHonors";
 import type { Campaign } from "../events/campaign";
 
-export type ProfileGame = {slug: string; title: string; coverImage?: string | null};
+export type ProfileGame = {slug: string; title: string; coverImage?: string | null; genres?: readonly Genre[]};
 export type ProfileEvent = Play & { slug: string; event: string };
 export type PartyPair = { slug: string; party: string };
+
+const gamerTitles: Record<Genre, string> = {
+  Strategy: "Minister of Just One More Turn", RTS: "Emergency Barracks Architect",
+  FPS: "Professional Corner Inspector", Racing: "Unlicensed Apex Hunter",
+  Puzzle: "Certified Overthinker", RPG: "Side Quest Goblin",
+  Roguelike: "Frequent Flyer at the Respawn Desk", Simulation: "Part-Time Reality Manager",
+  Platformer: "Gravity’s Favorite Customer", Sandbox: "Chief Hole Digger",
+  "Tower Defense": "Director of Traffic Cones", Space: "Intergalactic Parking Attendant",
+  Arcade: "Quarter Goblin", MMO: "Guild Snack Coordinator",
+  Survival: "Executive Stick Collector", Shooter: "Barrel Safety Inspector",
+  Action: "Department of Explosions", Adventure: "Suspicious Wall Inspector",
+  Sports: "Armchair All-Star", Fighting: "Button Masher Emeritus",
+  "Social Deduction": "Extremely Trustworthy Crewmate", "Deck Builder": "Cardboard Alchemist",
+  Idle: "Employee of the AFK Month", Horror: "Closet Quality Inspector",
+  Stealth: "Crouching Enthusiast", "Immersive Sim": "Air Duct Real Estate Agent",
+  MOBA: "Lane Change Specialist", "Party Game": "Chaos Coordinator",
+  Pinball: "Flipper Whisperer", Fantasy: "Licensed Dragon Botherer",
+};
+
+// Divide each session across distinct genre tags so a game with many tags
+// has exactly the same weight as a single-genre game played for as long.
+export function playStyle(games: { total: number; genres?: readonly Genre[] }[]) {
+  const totals = new Map<Genre, number>();
+  for (const {total, genres} of games) {
+    if (!(total > 0)) continue;
+    const tags = new Set(genres?.filter(tag => Object.hasOwn(gamerTitles,tag)));
+    for (const tag of tags) totals.set(tag, (totals.get(tag) ?? 0) + total / tags.size);
+  }
+  const ranked = Array.from(totals, ([genre, ms]) => ({genre, ms:Math.round(ms)}))
+    .sort((a,b) => b.ms-a.ms);
+  if (!ranked.length) return null;
+  const [first, second] = ranked;
+  const mixed = second && second.ms >= first.ms * 0.75;
+  const pair = mixed ? [first.genre, second.genre].sort().join("/") : "";
+  const doubles: Record<string,string> = {
+    "RPG/Strategy": "Turn-Based Loot Goblin", "FPS/Racing": "Drive-By Barrel Inspector",
+    "Simulation/Strategy": "Spreadsheet Warlord", "Adventure/RPG": "Main Quest Avoidance Champion",
+    "FPS/RTS": "Frontline Micromanager", "Sandbox/Survival": "Chief Tree Puncher",
+    "Fantasy/RPG": "Level 99 Potion Hoarder", "RPG/Simulation": "Dungeon Zoning Commissioner",
+  };
+  return { title: doubles[pair] ?? gamerTitles[first.genre], genres: ranked };
+}
 
 export function buildProfile(games: ProfileGame[], plays: ProfileEvent[], shared: PartyPair[],
   runs: Campaign[], viewer: string, offset = 0, now = Date.now()) {
@@ -41,9 +84,10 @@ export function buildProfile(games: ProfileGame[], plays: ProfileEvent[], shared
   const campaign = careerHonors(runs,viewer).filter(a=>a.unlocked);
   const podium = library.flatMap(game => game.badges.map(b=>({...b, label:game.title, slug:game.slug, campaign:false})));
   const medals = [...campaign.map(b=>{
-    const route=routeFor(b.id.split(":")[0]);
-    return {...b,label:route?.story.title??(b.id.startsWith("dead-letter:")?"Dead Letter":"Northline"),
-      slug:route?.key??(b.id.startsWith("dead-letter:")?"dead-letter":"northline"),campaign:true};
+    const key = b.id.split(":")[0];
+    const campaign = campaignTemplates.find(item => item.key === key);
+    return {...b, label:campaign?.name ?? key, slug:key, campaign:true,
+      gameSlug:campaign?.gameSlug, gameTitle:campaign && catalog.get(campaign.gameSlug)?.title};
   }), ...podium];
   const tiers = {bronze:0, silver:0, gold:0, platinum:0};
   for (const badge of medals) tiers[badge.tier]++;
@@ -55,6 +99,7 @@ export function buildProfile(games: ProfileGame[], plays: ProfileEvent[], shared
     games:played.length, total:played.reduce((n,g)=>n+g.total,0),
     sessions:played.reduce((n,g)=>n+g.sessions,0), best:played.reduce((n,g)=>Math.max(n,g.best),0),
     parties:parties.size, tiers, medals,
+    style:playStyle(played.map(g => ({total:g.total, genres:catalog.get(g.slug)?.genres}))),
     library:played.map(({slug,title,cover,total,sessions,badges})=>({slug,title,cover,total,sessions,last:recency.get(slug)!,earned:badges.length})),
   };
 }

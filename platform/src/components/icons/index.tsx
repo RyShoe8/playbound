@@ -246,3 +246,9 @@ export const RefreshCw = /*#__PURE__*/ icon("refresh", art.refresh);
 export const RotateCw = /*#__PURE__*/ icon("refresh", art.refresh);
 export const Repeat2 = /*#__PURE__*/ icon("repeat", art.repeat);
 export const Shuffle = /*#__PURE__*/ icon("shuffle", art.shuffle);
+
+export const PerkServer = /*#__PURE__*/ icon("PerkServer", art.perkServer);
+export const PerkPad = /*#__PURE__*/ icon("PerkPad", art.perkPad);
+export const PerkCloud = /*#__PURE__*/ icon("PerkCloud", art.perkCloud);
+export const PerkPulse = /*#__PURE__*/ icon("PerkPulse", art.perkPulse);
+export const PerkMac = /*#__PURE__*/ icon("PerkMac", art.perkMac);

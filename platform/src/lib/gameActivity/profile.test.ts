@@ -1,5 +1,5 @@
 import { expect,it } from "vitest";
-import { buildProfile,canShareProfile } from "./profile";
+import { buildProfile,canShareProfile,playStyle } from "./profile";
 import { steamIdentity,summarizeSteam } from "./steamProfile";
 import { HOUR } from "./stats";
 
@@ -49,4 +49,11 @@ it("records Steam games played, recent time and more than five top games",()=>{
   expect(steam.top).toHaveLength(50);
   expect(steam.top[0]).toEqual({id:60,title:"Game 59",minutes:59});
   expect(summarizeSteam("1",[{appid:3,name:"Test"}]).recent).toBeNull();
+});
+
+it("splits each game's time once across distinct genres and ignores titles without measured hours",()=>{
+  expect(playStyle([{total:0,genres:["RPG"]},{total:HOUR}])).toBeNull();
+  const style=playStyle([{total:2*HOUR,genres:["RPG","Strategy","Strategy"]},{total:HOUR,genres:["RPG"]}]);
+  expect(style).toEqual({title:"Side Quest Goblin",genres:[{genre:"RPG",ms:2*HOUR},{genre:"Strategy",ms:HOUR}]});
+  expect(playStyle([{total:HOUR,genres:["Adventure","RPG"]}])?.title).toBe("Main Quest Avoidance Champion");
 });

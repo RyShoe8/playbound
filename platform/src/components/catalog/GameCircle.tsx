@@ -259,7 +259,6 @@ export function GameCircle({slug,edition,name,online,party:canParty,directory,ch
         {data.area&&!data.near.length&&<p>No nearby matches right now.</p>}
         <button disabled={busy} onClick={()=>data.area?preference({area:null}):locate()}>{data.area?"Turn off and erase area":"Use my approximate location"}</button>
       </details>}
-      <label className="pb-switch"><input type="checkbox" disabled={busy} checked={data.playtime} onChange={()=>preference({playtime:!data.playtime})}/> Share my game and edition hours with friends</label>
       {Object.entries(planned).map(([k,v])=><Link key={k} href={"/events/"+v}>View scheduled party</Link>)}
     </section>}
     {!data?.signedIn&&data&&online&&<Link className="game-tool" href={"/login?callbackUrl="+encodeURIComponent(here)}>Sign in to invite friends</Link>}

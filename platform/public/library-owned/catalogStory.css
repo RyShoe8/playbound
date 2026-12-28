@@ -7,7 +7,7 @@
   overflow-wrap: anywhere;
 }
 .game-studio .catalog-story :is(p, ul) {
-  max-width: 76ch;
+  max-width: none;
   margin: .8em 0 0;
   font: inherit;
   color: inherit;

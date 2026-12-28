@@ -6,6 +6,8 @@ import User from "@/lib/models/User";
 import Friend from "@/lib/models/Friend";
 import LibraryEntry from "@/lib/models/LibraryEntry";
 import TelemetryEvent from "@/lib/models/TelemetryEvent";
+import { profileSettings } from "@/lib/library/ownedSources";
+import { canShareProfile } from "@/lib/gameActivity/profile";
 import { playerScope, validEnd } from "@/lib/gameActivity/partyLaunches";
 import { listFriendsForUser } from "@/lib/friends/friendsList";
 import { publicAvailability } from "@/lib/friends/publicAvailability";
@@ -16,7 +18,7 @@ import { listEditionsForGames } from "@/lib/editions";
 import { similarGamesFor } from "./similarGames.server";
 import { nearby, commonGenres, type Point, type PickCard } from "./selection";
 
-type Prefs={_id:string;area?:Point;playtime?:boolean;hidden?:string[]};
+type Prefs={_id:string;area?:Point;hidden?:string[]};
 export const preferences=()=>mongoose.connection.db!.collection<Prefs>("gamecircleprefs");
 
 async function recruits(id:string,area:Point,genres:string[], games:Awaited<ReturnType<typeof listGames>>) {
@@ -63,13 +65,16 @@ export async function gameCircle(id:string|null,slug:string,edition:string) {
   const friends=links.map(f=>({...f,id:String(f.id)}));
   const ids=friends.map(f=>f.id);
   const [sharing,allowed,near,editions]=await Promise.all([
-    ids.length?preferences().find({_id:{$in:ids},playtime:true},{projection:{_id:1}}).toArray():[],
+    ids.length ? profileSettings().then(table => table.find({_id:{$in:ids}},{projection:{sharing:1}}).toArray()) : [],
     ids.length?User.find({_id:{$in:ids},disabled:{$ne:true},"preferences.appearOffline":{$ne:true},"preferences.hideActivityFromFriends":{$ne:true}}).select("preferences.allowPlayInvites").lean():[],
     id&&prefs?.area&&genres.length?recruits(id,prefs.area,genres,games):[],
     listEditionsForGames(games.filter(game => rankedSlugs.has(game.slug))),
   ]);
   const visible=new Map(allowed.map(u=>[String(u._id),u.preferences?.allowPlayInvites!==false]));
-  const shared=sharing.map(u=>u._id).filter(k=>visible.has(k));
+  // Only accepted friends survive the activity/privacy filters above. As on the
+  // profile, a missing audience defaults to public and invalid values stay private.
+  const audiences = new Map(sharing.map(row => [row._id, row.sharing]));
+  const shared = ids.filter(key => visible.has(key) && canShareProfile(audiences.get(key), "friends"));
   const players = id && owned.has(slug) ? [...shared, id] : shared;
   const stats=players.length ? await TelemetryEvent.aggregate<{_id:{id:string;edition:string};ms:number}>([
     {$match:{...playerScope,...validEnd,userId:{$in:players},"properties.gameSlug":slug}},
@@ -103,6 +108,6 @@ export async function gameCircle(id:string|null,slug:string,edition:string) {
       pool.push({...base,platforms:e.platforms?.length?e.platforms:g.platforms,edition:currentEditionSlug(g.slug,e.slug),title:e.name,cover:e.branding.heroImage||base.cover,reason:base.owned?"An edition of "+g.title+" in your library":"Edition of "+g.title});
     }
   }
-  return {myPlaytime:myPlaytime(stats,id),signedIn:!!id,area:!!prefs?.area,playtime:!!prefs?.playtime,hidden:prefs?.hidden||[],roster,near,pool};
+  return {myPlaytime:myPlaytime(stats,id),signedIn:!!id,area:!!prefs?.area,hidden:prefs?.hidden||[],roster,near,pool};
 }
 export type Circle=Awaited<ReturnType<typeof gameCircle>>;

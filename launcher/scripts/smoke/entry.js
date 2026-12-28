@@ -162,7 +162,8 @@ const handlers = {
         longDescription:'First paragraph.\n\nSecond paragraph.\n\n## Teams\n- Allies — Decoys\n- GDI — Walkers <sample>',
         completionTimes: { rows: [{label:'Main story', duration:'23 h', reports:333}] } }
     : detail(),
-  'get-game-guides': () => ({ guides: [{title:'Guide fixture', excerpt:'Excerpt', body:'Full guide <text>'}] }),
+  'get-game-activity': () => ({personal:[["Sessions","4"],["Last played","Dec 25, 2026"]],total:"6h",community:[],badges:[],earned:0}),
+  'get-game-guides': () => ({ guides: [{title:'Guide fixture', excerpt:'Excerpt', body:'Full **guide** <text>'}] }),
   'get-game-discussions': () => ({ topics: [{title:'Discussion fixture', body:'Full topic text'}] }),
   'get-editions': () => ({ editions: process.env.PLAYBOUND_SMOKE_EDITIONS ? [
     {gameSlug:fixture.slug,editionSlug:'community',editionName:'Community Fixture',requiresBaseGame:true,baseInstalled:installed(),editionId:'fixture-edition',platforms:['Windows','macOS','Linux'],genres:['Action'],features:[],tags:[],installMethod:'official_download',
@@ -547,7 +548,8 @@ if(process.env.PLAYBOUND_SMOKE_HERO==="1"){
     : {steam,accounts:steam?[{id:"fixture",revision:0,source:"steam",steamId:steam.steamId,count:17,library:true}]:[],sharing,imports:[{store:"steam",count:17}],stats:{
       games:1,total:3600000,sessions:2,parties:1,best:1,tiers:{platinum:0,gold:0,silver:1,bronze:0},
       library:[{slug:"xonotic",title:"Xonotic",total:3600000,sessions:2,last:1,earned:1}],
-      medals:[{tier:"silver",glyph:"fire",name:"Back on track",description:"Win a duel after a loss.",label:"Northline",campaign:true}]
+      style:{title:"Professional Corner Inspector",genres:[{genre:"FPS",ms:3600000}]},
+      medals:[{gameSlug:"xonotic",tier:"silver",glyph:"fire",name:"Back on track",description:"Win a duel after a loss.",label:"Northline",campaign:true}]
     }};
 }
 if (process.env.PLAYBOUND_SMOKE_WEB_GAME === "1") {

@@ -8,7 +8,13 @@ const bridge=window.playbound;
 function showBenefits(container,benefits,edition){
   const hero=container.querySelector(".detail-overview-main .detail-hero");
   if(!hero||!benefits?.length)return;
-  const icons={party:"friends",dedicated_servers:"servers",cloud_saves:"cloud",pulse:"activity",controller_profile:"controllers",controller_autoconfig:"controllers",mac_install:"laptop",mod_loader:"mods",multiplayer_connect:"radio",launch_fixes:"wrench",graphics_wrapper:"monitorCheck"};
+  const icons={
+    party:"friends", dedicated_servers:"perkServer", cloud_saves:"perkCloud", pulse:"perkPulse",
+    controller_profile:"perkPad", controller_autoconfig:"perkPad", mac_install:"perkMac",
+    mod_loader:"mods", multiplayer_connect:"globe", launch_fixes:"wrench", graphics_wrapper:"monitorCheck",
+    graphics_options:"monitorCheck", hardware_defaults:"cpu", compatibility_preset:"laptop",
+    game_options:"wrench", runtime_setup:"cpu",
+  };
   const card=document.createElement("section");
   card.className="desk-benefit-card";
   card.innerHTML='<h2>Enhanced by PlayBound</h2><div class="desk-benefits"></div><details><summary>How it works</summary></details>';
@@ -17,6 +23,8 @@ function showBenefits(container,benefits,edition){
     const body=document.createElement("p");
     const title=document.createElement("b");
     title.textContent=benefit.title;
+    const icon = uiIcon(icons[benefit.key] || "zap", "perk-art", "36px");
+    body.insertAdjacentHTML("afterbegin", icon);
     body.append(title);
     if(benefit.editions?.length)body.append(" · "+benefit.editions.join(", "));
     if(benefit.platforms?.length)body.append(" · "+benefit.platforms.join(", ")+" only");
@@ -25,7 +33,7 @@ function showBenefits(container,benefits,edition){
     if(index>=5)continue;
     const b=document.createElement("button");
     b.type="button";
-    b.innerHTML=uiIcon(icons[benefit.key]||"zap","","36px")+"<span>"+esc(benefit.label)+"</span>";
+    b.innerHTML=icon+"<span>"+esc(benefit.label)+"</span>";
     b.onclick=()=>{info.open=true;body.scrollIntoView({block:"nearest"});body.tabIndex=-1;body.focus({preventScroll:true})};
     list.append(b);
   }

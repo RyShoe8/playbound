@@ -1,5 +1,7 @@
+import { DetailRow } from "@/components/catalog/GameStorySections";
+import { PlayerFit, GameQuestions } from "@/components/catalog/GameStorySections";
 import { withPartyEligibility } from "@/lib/multiplayer/catalogParty";
-import {MultiPassBadge} from "@/components/MultiPassBadge";
+import { GuideList } from "@/components/guides/GuideList";
 import { GameEditorial } from "@/components/catalog/GameEditorial";
 import { OverviewDescription } from "@/components/catalog/OverviewDescription";
 import { missions } from "../../../../public/library-owned/campaignSamples.mjs";
@@ -50,7 +52,6 @@ import { LaunchBadge } from "@/components/GameCard";
 import { CompatibleGearList } from "@/components/gear/CompatibleGearList";
 import { GameSaves } from "@/components/catalog/GameSaves";
 import { SystemRequirements } from "@/components/catalog/SystemRequirements";
-import { ContentForm } from "@/components/ContentForm";
 import { ReviewList } from "@/components/reviews/ReviewList";
 import { EditorialReviewList, RatingBadges, RatingsSummary } from "@/components/reviews/Ratings";
 import { getRatings } from "@/lib/ratingsData";
@@ -69,7 +70,8 @@ import { AcceptPlayInviteEffect } from "@/components/friends/AcceptPlayInviteEff
 import { GameMultiplayerSection } from "@/components/GameMultiplayerSection";
 import { GameAdminStatusBar } from "@/components/game/GameAdminStatusBar";
 import { canViewAdmin } from "@/lib/adminAccess";
-import { supportsMultiplayer } from "@/lib/multiplayer/support";
+import { supportsController } from "@/lib/controller/support";
+import { editionSupportsPartyPlay, supportsMultiplayer } from "@/lib/multiplayer/support";
 import { Avatar, Badge, EmptyHint } from "@/components/ui/bits";
 import { modsForGame } from "@/lib/mods";
 import { MasterCopyUnlocks } from "@/components/MasterCopyUnlocks";
@@ -472,7 +474,7 @@ async function GamePageFrame({
         )}
         {tab === "guides" && (
           <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-muted/40" />}>
-            <GuidesTabAsync gameSlug={game.slug} isSignedIn={signedIn} />
+            <GuidesTabAsync gameSlug={game.slug} account={session?.user?.id} />
           </Suspense>
         )}
         {tab === "achievements" && <GameActivity slug={game.slug} achievements title={game.title} steamAppId={game.steamAppId} />}
@@ -497,7 +499,7 @@ async function GamePageFrame({
         )}
         {tab === "reviews" && (
           <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-muted/40" />}>
-            <ReviewsTabAsync gameSlug={game.slug} isSignedIn={signedIn} editions={editions} />
+            <ReviewsTabAsync artwork={game.screenshots?.[0] || game.coverImage || undefined} gameSlug={game.slug} isSignedIn={signedIn} editions={editions} />
           </Suspense>
         )}
         {tab === "editions" && (
@@ -584,6 +586,13 @@ async function OverviewTab({
     })
   );
 
+  const pad = game.controls?.schemes?.find(s => s.scheme === "controller");
+  const controller = game.hasControllerSupport ?? pad?.supported ?? (supportsController(game) || undefined);
+  const padEditions = editions.filter(e => !e.virtual && supportsController(e));
+  const mpEditions = editions.filter(e => !e.virtual && editionSupportsPartyPlay(e));
+  const multi = supportsMultiplayer(game);
+  const editionLinks = (items: Edition[]) => items.map(e =>
+    <Link key={e.slug} href={"/games/"+game.slug+"/editions/"+e.slug}>{e.name}</Link>);
   return (
     <div className="new-game-overview grid">
       {/* An accepted invite lands here. Shows nothing itself. */}
@@ -598,27 +607,11 @@ async function OverviewTab({
           <Suspense fallback={null}>
             <GameEnhancementsSection game={game} editions={editions} />
           </Suspense>
-          <GameEditorial
+          <GameEditorial artwork={game.screenshots?.find(Boolean) || game.coverImage || undefined}
             game={game}
             weeklyLink={<Suspense fallback={null}><GameWhyIssueLink gameSlug={game.slug} /></Suspense>}
           >
-            {(!!game.bestFor?.length || !!game.notFor?.length) && (
-              <section id="player-fit" className="game-panel game-fit scroll-mt-24">
-                <h2>Who it’s for</h2>
-                {game.bestFor?.length ? (
-                  <>
-                    <p className="game-kicker">Great if you want</p>
-                    <ul>{game.bestFor.map((item) => <li key={item}>{item}</li>)}</ul>
-                  </>
-                ) : null}
-                {game.notFor?.length ? (
-                  <>
-                    <p className="game-kicker">Look elsewhere if</p>
-                    <ul>{game.notFor.map((item) => <li key={item}>{item}</li>)}</ul>
-                  </>
-                ) : null}
-              </section>
-            )}
+            <PlayerFit id="player-fit" bestFor={game.bestFor} notFor={game.notFor} />
             <Suspense fallback={<EditionsSectionFallback game={game} editions={editions} />}>
               <GameEditionsBlock game={game} editions={editions} />
             </Suspense>
@@ -641,23 +634,7 @@ async function OverviewTab({
           <ReviewedAnswers game={game} editions={editions} />
           {/* Question-shaped headings that mirror real queries. Paired with
               FAQPage schema, this is the highest-yield block for AI citation. */}
-          {game.faq?.length ? (
-            <section>
-              <h2 className="text-lg font-bold">
-                Frequently asked questions about {game.title}
-              </h2>
-              <div className="game-faq mt-3 grid gap-px overflow-hidden rounded-2xl border border-border bg-border">
-                {game.faq.map((item) => (
-                  <div key={item.q} className="bg-card p-5">
-                    <h3 className="font-semibold">{item.q}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                      {item.a}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          ) : null}
+          <GameQuestions items={game.faq} />
 
           {comparableToLinks.length > 0 && (
             <section>
@@ -724,19 +701,17 @@ async function OverviewTab({
           {supportsMultiplayer(game) && <GameMultiplayerSection gameSlug={game.slug} compact roomOffers={process.env.PLAYBOUND_ROOM_OFFERS === "1"} />}
         </GameCircle>
         {campaign && <PlayFirstWhenOpen card={campaign} heading={campaign.title + " campaign"} />}
-        <CompletionTimes gameSlug={game.slug} />
+        <GameActivity slug={game.slug} estimates={<CompletionTimes gameSlug={game.slug} />} />
 
         <Suspense fallback={null}><GameHeroPartyButton game={game} phone /></Suspense>
         <aside className="game-aside min-w-0">
           <SystemRequirements game={game} showDetails={panels} />
-          <div className="space-y-3 rounded-xl border border-border bg-card p-4 text-sm">
-            <h2 className="text-base font-bold">Game details</h2>
+          <section className="game-panel pb-facts">
+            <h2>Game details</h2>
+            <DetailRow label="About this release" value={game.releaseYear}>
             {[
               ["Released", String(game.releaseYear)],
               ["License", game.license],
-              ...(!panels && game.platforms.length ? [["Platforms", game.platforms.join(", ")]] : []),
-              ...(!panels && game.sizeMB > 0 ? [["Download size", game.sizeMB >= 1000 ? `${(game.sizeMB / 1000).toFixed(1)} GB` : `${game.sizeMB} MB`]] : []),
-              ...(capacity ? [["Max players per server", capacity.label]] : []),
               ["Launch", game.launchMethods.map((m) => (m === "install" ? "Install" : m === "server" ? "Dedicated Servers" : "Browser")).join(" · ")],
               ...(game.steamDeck ? [["Steam Deck", "Compatible"]] : []),
               ...(game.engine ? [["Engine", game.engine]] : []),
@@ -754,9 +729,30 @@ async function OverviewTab({
             >
               Official website
             </a>
-          </div>
-          {panels && <GameDecision game={game} editions={editions} />}
-          <GameSaves game={game} />
+            </DetailRow>
+            <DetailRow label="Multiplayer" value={capacity?.label || (multi ? "Multiplayer" : mpEditions[0]?.name || "Single-player")}>
+              {capacity ? "Max players per server · " + capacity.label : multi ? "This game supports multiplayer." : "The base game is for one player."}
+              {editionLinks(mpEditions)}
+              {game.partyLaunchable && <Link href={"/friends?game="+game.slug}>Start a party</Link>}
+            </DetailRow>
+            {(controller != null || padEditions.length > 0) && <DetailRow label="Controller" value={controller ? "Supported" : padEditions[0]?.name || "No native support"}>
+              {pad?.notes || (controller ? "Check the input layout for this release." : padEditions.length ? "Controller support is available in these editions." : "Use the default game controls.")}
+              {editionLinks(padEditions)}
+              {game.controls && <Link href={"?tab=controls"}>View controls</Link>}
+            </DetailRow>}
+            {!!game.platforms.length && <DetailRow label="Platforms" value={game.platforms.join(", ")}>
+              Base game · {game.platforms.join(", ")}
+              {editions.map(e => !e.virtual && e.platforms?.length ? <p key={e.slug}>{e.name} · {e.platforms.join(", ")}</p> : null)}
+            </DetailRow>}
+            {game.sizeMB > 0 && <DetailRow label="Storage" value={game.sizeMB >= 1000 ? (game.sizeMB / 1000).toFixed(1)+" GB" : game.sizeMB+" MB"}>
+              Base download size. Installed files, saves and mods may need extra space.
+              {game.systemRequirements?.min && <a href="#system-requirements">System requirements</a>}
+            </DetailRow>}
+            <DetailRow label="Save files" value={editions.length ? "By edition" : "Locations"}>
+              <GameSaves game={game} />
+            </DetailRow>
+          </section>
+          {panels && <GameDecision game={game} editions={editions} compact />}
           <GameSoundtrack title={game.title} soundtrack={game.soundtrack} />
           {developer && (
             <Link
@@ -773,7 +769,7 @@ async function OverviewTab({
           )}
           <ObservedActivity slug={game.slug} />
           {hasCheckins(game.slug) && <GameCheckin key={game.slug} slug={game.slug} />}
-          <GameActivity slug={game.slug} />
+
           <Suspense fallback={null}>
             <GameUpcomingEvents gameSlug={game.slug} />
           </Suspense>
@@ -831,26 +827,22 @@ function ModsTab({ game, mods, userId, compact }: {
   }
 
   return (
-    <div className="space-y-6">
+    <section className="game-panel pb-mod-shelf">
       <div>
         <h2 className="text-lg font-bold">{modNounFor(game.slug).many.replace(/^./, (c) => c.toUpperCase())} for {game.title}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {game.slug === "visual-pinball-x"
-            ? "Install a table with the PlayBound Launcher and Play opens it straight in Visual Pinball X. Tables download from their author's page on VPForums; the first time, sign in with a free VPForums account."
-            : "Install packageable mods with the PlayBound Launcher, or open hub pages for browse-only content."}
-        </p>
+        {game.slug === "visual-pinball-x" && <p className="mt-1 text-sm text-muted-foreground">Install a table with the PlayBound Launcher and Play opens it straight in Visual Pinball X. Tables download from the creator’s page on VPForums; the first time, sign in with a free VPForums account.</p>}
       </div>
       <CatalogModsShelf game={game} mods={mods} userId={userId} />
-    </div>
+    </section>
   );
 }
 
 async function GuidesTabAsync({
   gameSlug,
-  isSignedIn,
+  account,
 }: {
   gameSlug: string;
-  isSignedIn: boolean;
+  account?: string;
 }) {
   const items = await safeQuery(
     async () =>
@@ -860,7 +852,8 @@ async function GuidesTabAsync({
         .lean(),
     []
   );
-  return <GuidesTab gameSlug={gameSlug} isSignedIn={isSignedIn} items={items} />;
+  return <><TelemetryOnce event="guide_viewed" properties={{ gameSlug }} />
+    <GuideList gameSlug={gameSlug} account={account} items={items} /></>;
 }
 
 async function NewsTabAsync({ game }: { game: Game }) {
@@ -875,10 +868,12 @@ async function GameHeroRatings({ slug }: { slug: string }) {
 }
 
 async function ReviewsTabAsync({
+  artwork,
   gameSlug,
   isSignedIn,
   editions,
 }: {
+  artwork?: string;
   gameSlug: string;
   isSignedIn: boolean;
   editions: Edition[];
@@ -896,7 +891,7 @@ async function ReviewsTabAsync({
   ]);
   return (
     <div className="space-y-8">
-      <RatingsSummary ratings={ratings} subject="this game" />
+      <RatingsSummary artwork={artwork} ratings={ratings} subject="this game" />
       <EditorialReviewList ratings={ratings} />
       <section>
         <h3 className="mb-3 text-sm font-bold">Community reviews</h3>
@@ -962,15 +957,6 @@ function NewsTab({
   );
 }
 
-interface PostDoc {
-  _id: string;
-  username: string;
-  title: string;
-  body: string;
-  createdAt: string | Date;
-  rating?: number;
-}
-
 async function DiscussionTabSection({
   game,
   isSignedIn,
@@ -997,35 +983,5 @@ async function DiscussionTabSection({
       communityLinks={game.communityLinks}
       query={query}
     />
-  );
-}
-
-function GuidesTab({ gameSlug, isSignedIn, items }: { gameSlug: string; isSignedIn: boolean; items: PostDoc[] }) {
-  return (
-    <div className="space-y-6">
-      <TelemetryOnce
-        event="guide_viewed"
-        properties={{ gameSlug }}
-      />
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">Guides</h2>
-        <ContentForm kind="guide" gameSlug={gameSlug} isSignedIn={isSignedIn} />
-      </div>
-      {items.length > 0 ? (
-        <div className="space-y-3">
-          {items.map((g) => (
-            <div key={String(g._id)} className="rounded-xl border border-border bg-card p-4">
-              <p className="font-semibold">{g.title}</p>
-              <p className="mt-1.5 line-clamp-4 whitespace-pre-line text-sm text-muted-foreground">{g.body}</p>
-              <p className="mt-2 text-xs text-muted-foreground">
-                {g.username}<MultiPassBadge name={g.username}/> · {new Date(g.createdAt).toLocaleDateString()}
-              </p>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <EmptyHint>No guides yet — be the first to write one.</EmptyHint>
-      )}
-    </div>
   );
 }

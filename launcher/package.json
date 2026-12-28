@@ -70,6 +70,7 @@
     "@playwright/test": "^1.63.0",
     "electron": "^33.0.0",
     "electron-builder": "^25.1.8",
-    "eslint": "^10.10.0"
+    "eslint": "^10.10.0",
+    "marked": "17.0.6"
   }
 }

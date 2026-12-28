@@ -4,6 +4,7 @@ import { LauncherInstallButton } from "@/components/LauncherInstallButton";
 import { ModCard } from "@/components/ModCard";
 import { safeQuery } from "@/lib/catalogPageQuery";
 import type { Game } from "@/lib/data/types";
+import { sizeLabelFromMB } from "@/lib/launcherInstall";
 import { launcherPlayModUrl } from "@/lib/launcher";
 import LibraryModEntry from "@/lib/models/LibraryModEntry";
 import type { CatalogModPublic } from "@/lib/mods";
@@ -35,10 +36,8 @@ export async function CatalogModsShelf({ game, mods, userId }: {
               coverImage: game.coverImage,
             }}
             meta={[
-              isExternal
-                ? "Opens in your browser via the launcher"
-                : `Installs to ${mod.installRelativePath || "(game root)"}`,
-              mod.sizeMB ? `~${mod.sizeMB} MB` : null,
+              isExternal ? "External site" : "Launcher install",
+              mod.sizeMB && mod.sizeMB < 1 ? "~" + Math.max(1, Math.round(mod.sizeMB * 1000)) + " KB" : sizeLabelFromMB(mod.sizeMB ?? 0),
               showPlay ? "Installed" : null,
             ]
               .filter(Boolean)

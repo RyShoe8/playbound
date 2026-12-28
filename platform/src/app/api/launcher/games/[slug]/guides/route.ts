@@ -40,6 +40,7 @@ export async function GET(
       title: g.title,
       username: g.username,
       createdAt: g.createdAt instanceof Date ? g.createdAt.toISOString() : String(g.createdAt),
+      editedAt: g.editedAt || null,
       body: String(g.body || ""),
       excerpt: String(g.body || "").slice(0, 280),
       url: `${origin}${path}?tab=guides`,

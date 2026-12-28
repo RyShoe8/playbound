@@ -192,7 +192,7 @@ html[data-warm-preview] .game-studio > .game-content { padding: 0 var(--inset); 
 }
 .game-studio :is(.game-story, .game-depth) > section .bg-card { background: #101b27; border-color: #2b3948; }
 
-@container game (width < 60rem) {
+@container game (max-width: 845px) {
   html[data-warm-preview] .game-studio .new-game-overview { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
   /* One column: media, buy card and what sits under it, then the story, facts and the rest. */
   .new-game-overview > :is(.game-main, .game-side) { display: contents; }

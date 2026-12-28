@@ -72,6 +72,7 @@ export async function GET(req: Request) {
           serverCapacity: editionServerCapacity(game.slug, edition.slug),
           completionTimes: completionTimes(game.slug, edition.virtual ? undefined : edition.slug),
           editionType: edition.type,
+          multiplayer: editionSupportsPartyPlay(edition),
           editionParty: party.launchable && isPublicPartyEdition(edition) && editionSupportsPartyPlay(edition),
           isDefault: edition.isDefault,
           virtual: edition.virtual,

@@ -55,10 +55,10 @@ function Setup({ game, edition }: { game: Game; edition?: Edition }) {
   </div>;
 }
 
-export function GameDecision({ game, editions }: { game: Game; editions: Edition[] }) {
+export function GameDecision({ game, editions, compact }: { game: Game; editions: Edition[]; compact?: boolean }) {
   const { ready, rows: allRows, matrix, audience, controls, online } = gameOptions(game, editions);
   // The feature grid owns play modes and the hero owns purchase prerequisites.
-  const rows = allRows.filter(([key]) => key !== "Play modes");
+  const rows = allRows.filter(([key]) => key !== "Play modes" && !(compact && ["Available on","Download size"].includes(key)));
   if (!ready) return null;
   const browser = isBrowserGame(game);
   return <FactInteractions gameSlug={game.slug} surface="game">

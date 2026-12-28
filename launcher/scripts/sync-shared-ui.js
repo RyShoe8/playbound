@@ -37,6 +37,10 @@ module.exports = async function syncSharedUI() {
   for (const name of ["campaignTracker.json","campaignTracker.cfg","campaignRoutes.json"]) {
     await fs.copyFile(path.join(source,"../../game-host",name),path.join(destination,name));
   }
+  const marked = path.resolve(__dirname, "../node_modules/marked");
+  await fs.copyFile(path.join(marked,"lib/marked.esm.js"),path.join(destination,"marked.mjs"));
+  await fs.copyFile(path.join(marked,"LICENSE.md"),path.join(destination,"marked-LICENSE.md"));
+  await fs.copyFile(path.join(source,"../../src/components/guides/guideEditor.css"),path.join(destination,"guideEditor.css"));
   for (const file of files) {
     await fs.copyFile(path.join(source, file), path.join(destination, file));
   }

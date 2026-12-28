@@ -54,6 +54,52 @@ export function campaignAwards(root,badges,icons,preview=false){
   for(const badge of badges)medal(grid,icons,badge,preview);
 }
 
+function genrePanel(root,style,shared) {
+  if (!style?.genres?.length) return;
+  const section=add(root,"section",null,"gp-panel gp-style");
+  const intro=add(section,"div",null);
+  add(intro,"small",shared?"Gamer type":"Your gamer type");
+  add(intro,"h3",style.title);
+  add(intro,"p","Based on PlayBound hours. Games with multiple genres split their time evenly.","gp-hint");
+  const chart=add(section,"div",null,"gp-genres");
+  add(chart,"strong","Most played genres");
+  const list=add(chart,"ol",null);
+  function draw(all){
+    list.replaceChildren();
+    for(const {genre,ms} of style.genres.slice(0,all?undefined:3)){
+      const row=add(list,"li",null);
+      add(row,"span",genre);
+      const bar=add(row,"div",null,"gp-bar");
+      bar.setAttribute("aria-hidden","true");
+      add(bar,"i",null).style.width=100*ms/(style.genres[0].ms||1)+"%";
+      add(row,"b",time(ms));
+    }
+  }
+  draw(false);
+  if(style.genres.length>3){
+    const toggle=control(chart,"All genres",()=>{
+      const next=toggle.getAttribute("aria-expanded")!=="true";
+      draw(next);
+      toggle.textContent=next?"Top three":"All genres";
+      toggle.setAttribute("aria-expanded",String(next));
+    });
+    toggle.setAttribute("aria-expanded","false");
+  }
+}
+
+function trophyGroups(stats,onlyCampaigns){
+  const library=new Map(stats.library.map(g=>[g.slug,g]));
+  const grouped=new Map();
+  for(const badge of stats.medals){
+    if(onlyCampaigns&&!badge.campaign)continue;
+    const key=badge.gameSlug||badge.slug||badge.label;
+    const game=library.get(key);
+    if(!grouped.has(key))grouped.set(key,{title:game?.title||badge.gameTitle||badge.label,medals:[]});
+    grouped.get(key).medals.push(badge);
+  }
+  return [...grouped.values()].sort((a,b)=>b.medals.length-a.medals.length||a.title.localeCompare(b.title));
+}
+
 function overview(root,stats,options) {
   const {icons,openGame,openCampaign}=options;
   const wall=add(root,"div",null,"gp-wall");
@@ -95,6 +141,7 @@ function overview(root,stats,options) {
     recaps.setAttribute("aria-label","Mission recaps");
     void mountMissionRecaps(recaps,options.recaps,true);
   }
+  genrePanel(root,stats.style,options.shared);
   const sections=add(root,"div",null,"gp-sections");
   const games=add(sections,"section",null,"gp-panel");
   const gameHead=add(games,"div",null,"gp-heading");
@@ -176,18 +223,36 @@ function overview(root,stats,options) {
   add(medalHead,"h3","Trophy case");
   const tabs=add(medalHead,"div",null,"gp-pick");
   const shelf=add(cabinet,"div",null,"gp-medals");
-  const sorted=[...stats.medals].sort((a,b)=>tiers.indexOf(a.tier)-tiers.indexOf(b.tier));
-  function paintMedals(onlyCampaigns=false,limit=4){
+  function paintMedals(onlyCampaigns=false){
     shelf.replaceChildren();
     for(const button of tabs.children)button.setAttribute("aria-pressed",String((button===campaigns)===onlyCampaigns));
-    const rows=onlyCampaigns?sorted.filter(b=>b.campaign):sorted;
-    rows.slice(0,limit).forEach(b=>medal(shelf,icons,b));
-    if(!rows.length){
+    const groups=trophyGroups(stats,onlyCampaigns);
+    if(!groups.length){
       add(shelf,"p",options.shared ? "No medals here yet." : onlyCampaigns?"Finish your first campaign map to earn a medal.":"Launch a game to earn your first achievement.","gp-hint");
       if(onlyCampaigns)control(shelf,"Explore campaigns",openCampaign);
+      return;
     }
-    if(rows.length>limit)control(shelf,"Show more · "+(rows.length-limit)+" left",()=>paintMedals(onlyCampaigns,limit+12));
-    else if(limit>4)control(shelf,"Show fewer",()=>paintMedals(onlyCampaigns));
+    const rows=add(shelf,"div",null);
+    let shown=0;
+    function more(){
+      for(const {title,medals} of groups.slice(shown,shown+8)){
+        const group=add(rows,"details",null,"gp-trophy-game");
+        const head=add(group,"summary",null);
+        medals.sort((a,b)=>tiers.indexOf(a.tier)-tiers.indexOf(b.tier));
+        glyph(head,icons,medals[0].tier,"trophy");
+        add(head,"strong",title);
+        add(head,"small",number(medals.length)+(medals.length===1?" trophy":" trophies"));
+        group.ontoggle=()=>{
+          if(!group.open||group.childElementCount>1)return;
+          for(const b of medals)medal(group,icons,b.campaign?b:{...b,label:null});
+        };
+        shown++;
+      }
+      next.hidden=shown>=groups.length;
+      next.textContent="More games · "+number(groups.length-shown)+" left";
+    }
+    const next=control(shelf,"More games",more);
+    more();
   }
   control(tabs,"All",()=>paintMedals(false));
   const campaigns=control(tabs,"Campaigns",()=>paintMedals(true));
@@ -547,7 +612,7 @@ function visibility(root,data,options){
   const panel=add(root,"div",null,"gp-visibility");
   const copy=add(panel,"div",null);
   add(copy,"strong","Who can see my gaming stats?");
-  add(copy,"p","Includes PlayBound stats, Steam playtime, top games and achievement progress.","gp-hint");
+  add(copy,"p","Includes game and edition hours, top games, genres, your gamer title, Steam playtime and achievements.","gp-hint");
   const buttons=add(panel,"div",null,"gp-pick");
   buttons.setAttribute("role","group");
   buttons.setAttribute("aria-label","Gaming stats visibility");

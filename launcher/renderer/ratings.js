@@ -59,12 +59,12 @@ export function ratingChipsHtml(ratings) {
  * snippet with a link to the full review. `subject` reads "this game" or
  * "the X edition".
  */
-export function ratingsPanelHtml(ratings, { subject = "this game" } = {}) {
+export function ratingsPanelHtml(ratings, { subject = "this game", artwork } = {}) {
   const e = ratings?.editorial || { score: null, scoredCount: 0, totalCount: 0, verdict: null };
   const c = ratings?.community || { score: null, count: 0, verdict: null };
   const reviews = Array.isArray(ratings?.reviews) ? ratings.reviews : [];
   const summary = `
-    <div class="ratings-summary">
+    <div class="ratings-summary pb-scores"${artwork ? ` style="background-image:url(${esc(JSON.stringify(artwork))})"` : ""}>
       <div class="ratings-summary-card">
         ${tile(e.score, toneFor(e.score), "rating-tile-lg")}
         <div>
@@ -96,14 +96,16 @@ export function ratingsPanelHtml(ratings, { subject = "this game" } = {}) {
       const n = normalizedScore(r);
       const label = outletScoreLabel(r);
       const date = r.publishedAt ? new Date(r.publishedAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }) : "";
-      return `<div class="editorial-review-card" data-review-url="${esc(r.url)}" role="link" tabindex="0">
+      return `<div class="pb-review">
+          <span class="pb-byline" aria-hidden="true">${esc(r.mark || String(r.outlet).slice(0,2))}</span>
           ${tile(n == null ? "—" : n, toneFor(n))}
           <div class="editorial-review-body">
             <div class="editorial-review-meta"><strong>${esc(r.outlet)}</strong>${r.author ? ` <span>by ${esc(r.author)}</span>` : ""}${
               label ? ` <span>· scored ${esc(label)}</span>` : ""
             }${date ? ` <span>· ${esc(date)}</span>` : ""}</div>
-            ${r.snippet ? `<p class="editorial-review-snippet">“${esc(r.snippet)}”</p>` : ""}
-            <span class="editorial-review-link">Read the full review ↗</span>
+            ${r.summary || r.snippet ? `<p class="pb-copy"><small>${r.summary ? r.excerptSource ? "Summary of published excerpt" : "Review summary" : "Outlet preview"}</small>${esc(r.summary || r.snippet)}</p>` : `<p class="pb-copy">${n == null ? "Source link only" : "Score only"}</p>`}
+            <button type="button" class="editorial-review-link" data-review-url="${esc(r.url)}">${r.excerptSource ? "Original source" : "Read the full review"} ↗</button>
+            ${r.excerptSource ? `<button type="button" data-review-url="${esc(r.excerptSource)}">Excerpt on Metacritic</button>` : ""}
           </div>
         </div>`;
     })
@@ -111,7 +113,7 @@ export function ratingsPanelHtml(ratings, { subject = "this game" } = {}) {
   return `${summary}
     <div class="tab-panel-header"><h2>Editorial Reviews</h2></div>
     <p class="editorial-review-note">Scores as each outlet published them, shown out of 100 for the average.</p>
-    <div class="editorial-review-list">${list}</div>`;
+    <div class="pb-press">${list}</div>`;
 }
 
 /** Open each review on the outlet's site when its card is clicked. */
@@ -119,11 +121,5 @@ export function bindRatingsPanel(root, openExternal) {
   root?.querySelectorAll("[data-review-url]").forEach((el) => {
     const open = () => openExternal(el.dataset.reviewUrl, { campaign: "launcher_editorial_review" });
     el.addEventListener("click", open);
-    el.addEventListener("keydown", (ev) => {
-      if (ev.key === "Enter" || ev.key === " ") {
-        ev.preventDefault();
-        open();
-      }
-    });
   });
 }

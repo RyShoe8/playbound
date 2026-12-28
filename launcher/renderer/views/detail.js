@@ -1,3 +1,4 @@
+import { mountGuides } from "../guideReader.js";
 import { catalogStoryHtml } from "../catalogStory.js";
 const { pcListing, pcCheckHtml } = await import("../library-owned/pcCheck.mjs")
   .catch(() => import("../../../platform/public/library-owned/pcCheck.mjs"));
@@ -333,7 +334,9 @@ function mountDetailSaves(id, game, edition) {
   };
   block.appendChild(button);
   const facts = parent.parentElement.querySelector(":scope > .detail-sidebar-card:not(.game-completion)");
-  (facts || parent).after(block);
+  const saves = parent.parentElement.querySelector("[data-saves-place]");
+  if(saves)saves.append(block);
+  else (facts || parent).after(block);
 }
 async function fillGameHardwareCompat(slug, targetId = "detail-hw-compat-body", editionSlug, listing, modSlugs) {
   const body = document.getElementById(targetId);
@@ -439,14 +442,26 @@ function classifyMediaUrl(src) {
 
 export function buildCompletionTimesHtml(times) {
   if (!Array.isArray(times?.rows) || !times.rows.length) return "";
-  return `<section class="detail-sidebar-card game-completion">
-    <h2 class="detail-sidebar-title">${uiIcon("clock", "", 24)} How long to beat</h2>
-    ${times.scope ? `<p class="detail-commerce-note">${escapeHtml(times.scope)}</p>` : ""}
-    ${times.rows.map(row => `<div class="detail-sidebar-row">
-      <span class="detail-sidebar-label">${escapeHtml(row.label)}${row.sample || row.reports > 0 ? `<br><small>${escapeHtml(row.sample || row.reports + " player reports")}</small>` : ""}</span>
-      <strong class="detail-sidebar-val">${escapeHtml(row.duration)}</strong>
-    </div>`).join("")}
-    <p class="detail-commerce-note">Player estimates from HowLongToBeat</p>
+  const hours = row => Number(row.hours) || parseFloat(row.duration) / (String(row.duration).includes("min") ? 60 : 1) || 0;
+  const longest = Math.max(1/60, ...times.rows.map(hours));
+  const first = times.rows[0];
+  const source = /^https:\/\/howlongtobeat\.com\/game\/\d+$/.test(times.sourceUrl) ? times.sourceUrl : "";
+  return `<details class="pb-beat">
+    <summary><span>How long to beat</span><em>${escapeHtml(first.duration)} ${escapeHtml(first.label === "Main story" ? "story" : String(first.label).toLowerCase())}</em>${uiIcon("chevronDown")}</summary>
+    ${times.scope ? `<p>${escapeHtml(times.scope)}</p>` : ""}
+    ${times.rows.map(row => `<div class="pb-duration"><b>${escapeHtml(row.label)}</b>
+      <small>${escapeHtml(row.sample || row.reports + " player reports")}</small>
+      <strong>${escapeHtml(row.duration)}</strong>
+      <div><i style="width:${100 * hours(row) / longest}%"></i></div></div>`).join("")}
+    ${source ? `<button type="button" data-beat-source="${source}">Player estimates from HowLongToBeat</button>` : "Player estimates from HowLongToBeat"}
+  </details>`;
+}
+
+function playtimeHtml(times) {
+  return `<section class="detail-sidebar-card game-completion pb-journey">
+    <h2 class="detail-sidebar-title">Playtime</h2>
+    <div class="pb-player-time"></div>
+    ${buildCompletionTimesHtml(times)}
   </section>`;
 }
 
@@ -474,6 +489,17 @@ function multiplayerActivityHtml(activity, slug) {
   </section>`;
 }
 
+function questionsHtml(items) {
+  if (!items?.length) return "";
+  return `<section class="detail-section pb-questions">
+    <h2 class="detail-section-title">Frequently asked questions</h2>
+    ${items.map(item => `<details>
+      <summary>${escapeHtml(item.q || item.question || "FAQ")}${uiIcon("chevronDown")}</summary>
+      <p>${escapeHtml(item.a || item.answer || "")}</p>
+    </details>`).join("")}
+  </section>`;
+}
+
 function audienceHtml(detail) {
   const bestForItems = (detail.bestFor || [])
     .map((item) => `<li>${escapeHtml(item)}</li>`)
@@ -483,17 +509,17 @@ function audienceHtml(detail) {
     .join("");
   return (
     bestForItems || notForItems
-      ? `<section class="detail-section detail-about-card">
+      ? `<section class="detail-section detail-about-card game-fit">
           <h2 class="detail-section-title">Who it's for</h2>
           <div class="fit-grid">
             ${
               bestForItems
-                ? `<div class="fit-card great"><div class="fit-card-label">${uiIcon("check")} Great when…</div><ul>${bestForItems}</ul></div>`
+                ? `<div class="fit-card great"><div class="fit-card-label">${uiIcon("check")} Great if you want</div><ul>${bestForItems}</ul></div>`
                 : ""
             }
             ${
               notForItems
-                ? `<div class="fit-card skip"><div class="fit-card-label">${uiIcon("x")} Skip if…</div><ul>${notForItems}</ul></div>`
+                ? `<div class="fit-card skip"><div class="fit-card-label">${uiIcon("x")} Look elsewhere if</div><ul>${notForItems}</ul></div>`
                 : ""
             }
           </div>
@@ -510,7 +536,17 @@ function hardwareHtml(prefix, listing, scope) {
   </section>`;
 }
 
-function buildOverviewSidebarHtml(detail, slug, activity, listing, commerceHtml = "") {
+function detailSummary(icon,label,value) {
+  return `<summary>${uiIcon(icon)}<span>${label}</span><em>${escapeHtml(String(value ?? ""))}</em>${uiIcon("chevronDown")}</summary>`;
+}
+function detailFact(icon,label,value,body){
+  return `<details class="pb-fact">${detailSummary(icon,label,value)}<div>${escapeHtml(body)}</div></details>`;
+}
+function savesFact(){
+  return `<details class="pb-fact">${detailSummary("folder","Save files","By edition")}<div data-saves-place>Keep the same edition and player profile when you resume a save.</div></details>`;
+}
+
+function buildOverviewSidebarHtml(detail, slug, activity, listing, commerceHtml = "", editions = []) {
   const dev = detail.developer || detail.developerName || "Independent";
   const pub = detail.publisher || "—";
   const release = detail.releaseYear || detail.releaseDate || "—";
@@ -519,8 +555,12 @@ function buildOverviewSidebarHtml(detail, slug, activity, listing, commerceHtml 
     ? detail.platforms.map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(", ")
     : "Windows";
   const mp = (detail.isMultiplayer ?? detail.multiplayer) ? "Yes" : "Singleplayer";
-  const controller = detail.controllerSupport || "Supported";
-  const cloudSaves = detail.cloudSaves ? "Supported" : "Local Backup";
+  const pad = detail.controls?.schemes?.find(s => s.scheme === "controller");
+  const supported = detail.hasControllerSupport ?? pad?.supported ?? (detail.controllerListed || undefined);
+  const mpEditions = editions.filter(e => e.multiplayer || e.editionParty).map(e => e.editionName);
+  const padEditions = editions.filter(e => e.hasControllerSupport).map(e => e.editionName);
+  const options = (names) => names.length ? " · " + names.join(", ") : "";
+  const controller = supported == null ? detail.controllerSupport : supported ? "Supported" : "No native support";
   /*
    * Moved out of the hero line, which now ends on the download size.
    * detectedVersion is what the daily catalog probe writes, so it is the
@@ -530,16 +570,14 @@ function buildOverviewSidebarHtml(detail, slug, activity, listing, commerceHtml 
 
   return `
     <aside class="detail-overview-sidebar">
-      ${buildCompletionTimesHtml(detail.completionTimes)}
+      ${playtimeHtml(detail.completionTimes)}
       <div id="detail-activity-slot">${multiplayerActivityHtml(activity, slug)}</div>
       <div data-play-stats></div>
       ${hardwareHtml("detail", listing)}
       ${soundtrackHtml(detail.title, detail.soundtrack)}
-      <div class="detail-sidebar-card">
-        <div class="detail-sidebar-title">
-          ${uiIcon("info", "", 18)}
-          <span>Game Details</span>
-        </div>
+      <div class="detail-sidebar-card pb-facts">
+        <h2>Game details</h2>
+        <details class="pb-fact">${detailSummary("book","About this release",release)}<div>
         <div class="detail-sidebar-row">
           <span class="detail-sidebar-label">Developer</span>
           <span class="detail-sidebar-val">${escapeHtml(dev)}</span>
@@ -562,23 +600,16 @@ function buildOverviewSidebarHtml(detail, slug, activity, listing, commerceHtml 
           <span class="detail-sidebar-label">License</span>
           <span class="detail-sidebar-val">${escapeHtml(license)}</span>
         </div>
-        <div class="detail-sidebar-row">
-          <span class="detail-sidebar-label">Platforms</span>
-          <span class="detail-sidebar-val">${escapeHtml(platforms)}</span>
-        </div>
-        <div class="detail-sidebar-row">
-          <span class="detail-sidebar-label">Multiplayer</span>
-          <span class="detail-sidebar-val">${escapeHtml(mp)}</span>
-        </div>
-        ${serverCapacityRow(detail.serverCapacity)}
-        <div class="detail-sidebar-row">
-          <span class="detail-sidebar-label">Controller</span>
-          <span class="detail-sidebar-val">${escapeHtml(controller)}</span>
-        </div>
-        <div class="detail-sidebar-row">
-          <span class="detail-sidebar-label">Save Backups</span>
-          <span class="detail-sidebar-val">${escapeHtml(cloudSaves)}</span>
-        </div>
+        ${detail.engine ? `<div class="detail-sidebar-row">Engine <b>${escapeHtml(detail.engine)}</b></div>` : ""}
+        ${detail.steamDeck ? '<div class="detail-sidebar-row">Steam Deck <b>Compatible</b></div>' : ""}
+        </div></details>
+        <details class="pb-fact">${detailSummary("friends","Multiplayer",detail.serverCapacity?.label || (mp==="Yes"?"Multiplayer":mpEditions[0] || "Single-player"))}
+          <div>${serverCapacityRow(detail.serverCapacity) || (mp==="Yes"?"This game supports multiplayer.":"The base game is for one player.")}${escapeHtml(options(mpEditions))}</div>
+        </details>
+        ${controller || padEditions.length ? detailFact("games","Controller",supported ? controller : padEditions[0] || controller,(pad?.notes || "See Controls for the available input layouts.") + options(padEditions)) : ""}
+        ${platforms ? detailFact("monitor","Platforms",platforms,"Base game · "+platforms+options(editions.filter(e=>e.platforms?.length).map(e=>e.editionName+" ("+e.platforms.join(", ")+")"))) : ""}
+        ${detail.approxSize ? detailFact("hardDrive","Storage",detail.approxSize,"Base download size. Installed files, saves and mods may need extra space.") : ""}
+        ${savesFact()}
       </div>
 
       ${commerceHtml}
@@ -910,6 +941,7 @@ function moveShelf(container,tab,node,title) {
   const overview=container.querySelector('[data-panel="overview"] .detail-overview-main');
   if (!overview) return;
   const wrapper=shelf(overview.querySelector("[data-game-shelves]") || overview,title,node);
+  if (tab === "mods") wrapper.classList.add("pb-mod-shelf");
   const heading=wrapper.querySelector("h2");
   const controls=heading.querySelector(".pb-row-nav");
   const tabHeading=original.querySelector(".tab-panel-header");
@@ -930,6 +962,7 @@ function populateMods(modsSec,detail,slug,refresh,editionId=null){
   const mods = (Array.isArray(detail.mods) ? detail.mods : []).filter((m) =>
     state.compatibilityFilter === "compatible" ? isModDesktopCompatible(m) : true
   );
+  modsSec.classList.toggle("pb-mod-shelf", mods.length > 0);
   if (mods.length) {
     modsSec.innerHTML = `
       <div class="tab-panel-header">
@@ -1241,12 +1274,7 @@ async function renderGameDetailView(slug, opts = {}) {
   state.currentDetailEditionCount = editions.length;
   updateGamesFamilyNav();
 
-  const faqHtml = (detail.faq || [])
-    .map(
-      (item) =>
-        `<div class="faq-card"><h3>${escapeHtml(item.q || item.question || "FAQ")}</h3><p>${escapeHtml(item.a || item.answer || "")}</p></div>`
-    )
-    .join("");
+  const faqHtml = questionsHtml(detail.faq);
 
   // The website shows the same notes, each once (platform GameEditorial.tsx).
   const verdict = [detail.qualityBar?.verdict, detail.verdictHighlight]
@@ -1262,7 +1290,7 @@ async function renderGameDetailView(slug, opts = {}) {
   const thatOneThingHtml = detail.thatOneThing
     ? `<section class="detail-section">
         <div class="detail-one-thing-card">
-          <h2 class="game-kicker">That One Thing</h2>
+          <h2 class="game-kicker">${uiIcon("sparkles")} That One Thing</h2>
           <p>${escapeHtml(detail.thatOneThing)}</p>
         </div>
       </section>`
@@ -1347,6 +1375,7 @@ async function renderGameDetailView(slug, opts = {}) {
             <div data-game-shelves></div>
             ${catalogStoryHtml(detail.title, longRead, [detail.blurb, detail.tagline, detail.thatOneThing, ...verdict])}
             ${verdictHtml}
+            ${faqHtml}
             ${
               detail.masterCopy
                 ? `<details class="detail-section game-unlocks" id="detail-unlocks-sec">
@@ -1362,7 +1391,7 @@ async function renderGameDetailView(slug, opts = {}) {
             <section class="detail-section detail-about-card" id="detail-launch-options" hidden></section>
           </div>
 
-          ${buildOverviewSidebarHtml(detail, slug, activity, listing, commerceHtml)}
+          ${buildOverviewSidebarHtml(detail, slug, activity, listing, commerceHtml, editions)}
         </div>
       </div>
 
@@ -1425,10 +1454,6 @@ async function renderGameDetailView(slug, opts = {}) {
           ${buildInstallStepsHtml(detail)}
         </section>`}
 
-        <section class="detail-section">
-          <h3 class="detail-section-title">Frequently Asked Questions</h3>
-          ${faqHtml ? `<div class="faq-list">${faqHtml}</div>` : `<p class="view-sub">No FAQ yet for this title.</p>`}
-        </section>
       </div>
 
       <!-- ── Dynamic Subnav Tabs ─────────────────────────────── -->
@@ -1743,37 +1768,7 @@ async function renderGameDetailView(slug, opts = {}) {
         document.querySelector('[data-tab="reviews"]')?.click();
       });
     }
-    const guides = guidesRes?.guides || [];
-    if (guidesSec) {
-      if (!guides.length) {
-        guidesSec.innerHTML = `
-          <div class="tab-panel-header"><h2>Community Guides</h2></div>
-          <div class="tab-empty">
-            <div class="tab-empty-icon">${uiIcon("book")}</div>
-            <h3>No guides published yet</h3>
-          </div>
-        `;
-      } else {
-        guidesSec.innerHTML = `
-          <div class="tab-panel-header">
-            <h2>Community Guides</h2>
-          </div>
-          <div class="guide-cards-grid">${guides
-            .map(
-              (g) =>
-                `<details class="guide-full-card"><summary>
-                  <div class="guide-card-title">${uiIcon("book")} ${escapeHtml(g.title)}</div>
-                  <div class="guide-card-excerpt">${escapeHtml(g.excerpt || "")}</div>
-                  <div class="guide-card-footer">
-                    <span>${escapeHtml(g.username || "Community")} · ${escapeHtml(
-                  g.createdAt ? new Date(g.createdAt).toLocaleDateString() : ""
-                )}</span>
-                  </div>
-                </summary><div class="community-body">${escapeHtml(g.body || g.excerpt || "")}</div></details>`
-            )
-            .join("")}</div>`;
-      }
-    }
+    if (guidesSec) mountGuides(guidesSec, guidesRes?.guides || [], "/games/"+encodeURIComponent(slug));
     const releases = releasesRes?.releases || [];
     if (newsSec) {
       if (!releases.length) {
@@ -1884,7 +1879,7 @@ async function renderGameDetailView(slug, opts = {}) {
       const reviews = reviewsRes?.reviews || [];
       if (!reviews.length) {
         reviewsSec.innerHTML = `
-          ${ratingsPanelHtml(ratingsRes, { subject: detail.title || "this game" })}
+          ${ratingsPanelHtml(ratingsRes, { artwork: detail.screenshots?.[0] || detail.coverImage, subject: detail.title || "this game" })}
           <div class="tab-panel-header"><h2>Player Reviews</h2></div>
           <div class="tab-empty">
             <div class="tab-empty-icon">${uiIcon("favorites")}</div>
@@ -1894,7 +1889,7 @@ async function renderGameDetailView(slug, opts = {}) {
       } else {
         const avgScore = (reviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / reviews.length).toFixed(1);
         reviewsSec.innerHTML = `
-          ${ratingsPanelHtml(ratingsRes, { subject: detail.title || "this game" })}
+          ${ratingsPanelHtml(ratingsRes, { artwork: detail.screenshots?.[0] || detail.coverImage, subject: detail.title || "this game" })}
           <div class="tab-panel-header">
             <h2>Player Reviews</h2>
           </div>
@@ -2344,12 +2339,7 @@ async function renderModDetailView(slug) {
       : `linear-gradient(135deg, #312e81, #a78bfa)`;
   const coverUrl = detail.coverImage || detail.baseGame?.coverImage || "";
 
-  const faqHtml = (detail.faq || [])
-    .map(
-      (item) =>
-        `<div class="faq-card"><h3>${escapeHtml(item.q || item.question || "FAQ")}</h3><p>${escapeHtml(item.a || item.answer || "")}</p></div>`
-    )
-    .join("");
+  const faqHtml = questionsHtml(detail.faq);
 
   const installSteps = (detail.installSteps || [])
     .map(
@@ -2471,22 +2461,7 @@ async function renderModDetailView(slug) {
   void (async () => {
     const guidesRes =
       (await window.playbound.getModGuides?.(slug)) || { guides: [] };
-    const guides = guidesRes?.guides || [];
-    if (!guidesSec) return;
-    if (!guides.length) {
-      guidesSec.innerHTML = `<p class="view-sub">No guides yet.</p>`;
-    } else {
-      guidesSec.innerHTML = `<div class="guide-list">${guides
-        .map(
-          (g) =>
-            `<details class="guide-card"><summary><strong>${escapeHtml(
-              g.title
-            )}</strong><span class="view-sub">${escapeHtml(g.username || "")}${
-              g.createdAt ? ` · ${escapeHtml(String(g.createdAt).slice(0, 10))}` : ""
-            }</span></summary><p class="community-body">${escapeHtml(g.body || g.excerpt || "")}</p></details>`
-        )
-        .join("")}</div>`;
-    }
+    if (guidesSec) mountGuides(guidesSec, guidesRes?.guides || [], "/mods/"+encodeURIComponent(slug));
   })();
 
   container.querySelectorAll("a.shot-thumb").forEach((a) => {
@@ -2742,15 +2717,6 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   const installNote =
     edition.installAction?.note || edition.installConfig?.playbound_installer?.note || "";
   const reqNotes = edition.requirements?.notes || "";
-  const faqHtml = (edition.faq || [])
-    .map(
-      (item) =>
-        `<div class="faq-card"><h3>${escapeHtml(item.q || "FAQ")}</h3><p>${escapeHtml(
-          item.a || ""
-        )}</p></div>`
-    )
-    .join("");
-
   const size = downloadSize(edition.sizeMB || (otherBase ? null : gameDetail?.approxSize));
   const verification = editionVerificationLabel(edition);
   const sizeText = size ? "~" + size : "—";
@@ -2858,27 +2824,21 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
             ${audienceHtml(edition)}
 
             ${catalogStoryHtml(edition.editionName, edition.longDescription || edition.description, [edition.shortDescription])}
-            ${
-              faqHtml
-                ? `<section class="detail-section"><h2 class="detail-section-title">Frequently Asked Questions</h2><div class="faq-list">${faqHtml}</div></section>`
-                : ""
-            }
+            ${questionsHtml(edition.faq)}
 
           </div>
 
           <aside class="detail-overview-sidebar">
-            ${buildCompletionTimesHtml(edition.completionTimes)}
+            ${playtimeHtml(edition.completionTimes)}
             <div id="edition-activity-slot">${liveStats ? buildActivityPanelHtml(liveStats, "Edition Activity") : ""}</div>
             <div data-play-stats></div>
             ${hardwareHtml("edition", listing)}
             ${edition.soundtrack ? soundtrackHtml(edition.editionName, edition.soundtrack)
               : ownMediaOnly ? "" : soundtrackHtml(gameDetail?.title, gameDetail?.soundtrack, "Base game")}
 
-            <div class="detail-sidebar-card">
-              <div class="detail-sidebar-title">
-                ${uiIcon("info", "", 18)}
-                <span>Edition details</span>
-              </div>
+            <div class="detail-sidebar-card pb-facts">
+              <h2>Edition details</h2>
+              <details class="pb-fact">${detailSummary("book","About this release",edition.releaseYear || edition.version)}<div>
               <div class="detail-sidebar-row">
                 <span class="detail-sidebar-label">Base Game</span>
                 <span class="detail-sidebar-val"><a href="#" id="sidebar-base-game-link" style="color:var(--accent-light);text-decoration:none;font-weight:600">${escapeHtml(otherBase ? edition.requiredGameTitle || otherBase : gameDetail?.title || gameSlug)}</a></span>
@@ -2908,6 +2868,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
                 <span class="detail-sidebar-label">Version</span>
                 <span class="detail-sidebar-val">${escapeHtml(String(edition.version))}</span>
               </div>` : ""}
+              </div></details>
+              ${savesFact()}
             </div>
             <section class="detail-section">
               <h2 class="detail-section-title">PlayBound Certification</h2>
@@ -3213,35 +3175,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
       });
     }
 
-    if (guidesSec) {
-      const guides = guidesRes?.guides || [];
-      if (!guides.length) {
-        guidesSec.innerHTML = `
-          <div class="tab-panel-header"><h2>Community Guides for ${escapeHtml(edition.editionName)}</h2></div>
-          <div class="tab-empty">
-            <div class="tab-empty-icon">${uiIcon("book")}</div>
-            <h3>No guides published yet</h3>
-          </div>
-        `;
-      } else {
-        guidesSec.innerHTML = `
-          <div class="tab-panel-header"><h2>Community Guides</h2></div>
-          <div class="guide-cards-grid">${guides
-            .map(
-              (g) =>
-                `<details class="guide-full-card"><summary>
-                  <div class="guide-card-title">${uiIcon("book")} ${escapeHtml(g.title)}</div>
-                  <div class="guide-card-excerpt">${escapeHtml(g.excerpt || "")}</div>
-                  <div class="guide-card-footer">
-                    <span>${escapeHtml(g.username || "Community")} · ${escapeHtml(
-                  g.createdAt ? new Date(g.createdAt).toLocaleDateString() : ""
-                )}</span>
-                  </div>
-                </summary><div class="community-body">${escapeHtml(g.body || g.excerpt || "")}</div></details>`
-            )
-            .join("")}</div>`;
-      }
-    }
+    if (guidesSec) mountGuides(guidesSec, guidesRes?.guides || [], "/games/"+encodeURIComponent(gameSlug)+"/editions/"+encodeURIComponent(editionSlug));
 
     if (newsSec) {
       const releases = releasesRes?.releases || [];
@@ -3301,7 +3235,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
       const reviews = reviewsRes?.reviews || [];
       if (!reviews.length) {
         reviewsSec.innerHTML = `
-          ${ratingsPanelHtml(ratingsRes, { subject: `the ${edition.editionName} edition` })}
+          ${ratingsPanelHtml(ratingsRes, { artwork: edition.screenshots?.[0] || edition.heroImage || (ownMediaOnly ? null : gameDetail?.screenshots?.[0]), subject: `the ${edition.editionName} edition` })}
           <div class="tab-panel-header"><h2>Reviews for ${escapeHtml(edition.editionName)}</h2></div>
           <div class="tab-empty">
             <div class="tab-empty-icon">${uiIcon("favorites")}</div>
@@ -3310,7 +3244,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
         `;
       } else {
         reviewsSec.innerHTML = `
-          ${ratingsPanelHtml(ratingsRes, { subject: `the ${edition.editionName} edition` })}
+          ${ratingsPanelHtml(ratingsRes, { artwork: edition.screenshots?.[0] || edition.heroImage || (ownMediaOnly ? null : gameDetail?.screenshots?.[0]), subject: `the ${edition.editionName} edition` })}
           <div class="tab-panel-header"><h2>Community Reviews</h2></div>
           <div class="reviews-list">${reviews
             .map(

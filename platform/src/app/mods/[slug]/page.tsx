@@ -1,4 +1,5 @@
-import {MultiPassBadge} from "@/components/MultiPassBadge";
+import { GameQuestions } from "@/components/catalog/GameStorySections";
+import { GuideList } from "@/components/guides/GuideList";
 import { OverviewDescription } from "@/components/catalog/OverviewDescription";
 import { ReviewedAnswers } from "@/components/catalog/ReviewedAnswers";
 import { listPublicEditionsForGame, listStoredPublicEditionChips } from "@/lib/editions";
@@ -30,11 +31,10 @@ import { getModClassificationsWithAncestry } from "@/lib/modClassifications";
 import { getGame } from "@/lib/catalog";
 import { viewerCanSeeTesting } from "@/lib/requestIncludesTesting";
 import { isLauncherInstallable, launcherPlayModUrl } from "@/lib/launcher";
-import { Badge, EmptyHint } from "@/components/ui/bits";
+import { Badge } from "@/components/ui/bits";
 import { LauncherInstallButton } from "@/components/LauncherInstallButton";
 import { ModManualDownloadLink } from "@/components/ModManualDownloadLink";
 import { ModArt } from "@/components/ModArt";
-import { ContentForm } from "@/components/ContentForm";
 import { ReviewList } from "@/components/reviews/ReviewList";
 import { boardTopics, type BoardQuery } from "@/lib/discussion/board";
 import { safeQuery } from "@/lib/catalogPageQuery";
@@ -343,23 +343,7 @@ export default async function ModPage({
               ) : null}
 
               {baseGame && <ReviewedAnswers game={baseGame} mod={mod} />}
-              {mod.faq?.length ? (
-                <section>
-                  <h2 className="text-xl font-bold">
-                    Frequently asked questions about {mod.title}
-                  </h2>
-                  <div className="mt-3 divide-y divide-border rounded-xl border border-border bg-card">
-                    {mod.faq.map((item) => (
-                      <div key={item.q} className="p-4">
-                        <h3 className="font-semibold">{item.q}</h3>
-                        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                          {item.a}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              ) : null}
+              <GameQuestions items={mod.faq} />
             </div>
 
             </div>
@@ -508,35 +492,9 @@ export default async function ModPage({
         {tab === "guides" && (
           <div className="space-y-6">
             <TelemetryOnce event="guide_viewed" properties={{ modSlug: mod.slug }} />
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-bold">Guides</h2>
-              <ContentForm kind="guide" modSlug={mod.slug} isSignedIn={isSignedIn} />
-            </div>
-            {await (async () => {
-              const items = await safeQuery(
-                () =>
-                  GuidePost.find({ modSlug: { $in: communitySlugs } }).sort({ createdAt: -1 }).limit(30).lean(),
-                []
-              );
-              if (!items.length) {
-                return <EmptyHint>No guides yet — be the first to write one.</EmptyHint>;
-              }
-              return (
-                <div className="space-y-3">
-                  {items.map((g) => (
-                    <div key={String(g._id)} className="rounded-xl border border-border bg-card p-4">
-                      <p className="font-semibold">{g.title}</p>
-                      <p className="mt-1.5 line-clamp-4 whitespace-pre-line text-sm text-muted-foreground">
-                        {g.body}
-                      </p>
-                      <p className="mt-2 text-xs text-muted-foreground">
-                        {g.username}<MultiPassBadge name={g.username}/> · {new Date(g.createdAt).toLocaleDateString()}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              );
-            })()}
+            <GuideList modSlug={mod.slug} account={session?.user?.id} items={await safeQuery(
+              () => GuidePost.find({ modSlug: { $in: communitySlugs } }).sort({ createdAt: -1 }).limit(30).lean(), []
+            )} />
           </div>
         )}
 

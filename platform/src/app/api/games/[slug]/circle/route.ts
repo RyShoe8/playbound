@@ -16,7 +16,6 @@ const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cache
 const key=z.string().regex(/^[a-z0-9_-]{1,150}$/i);
 const change=z.union([
   z.object({area:z.object({lat:z.number().int().min(-90).max(90),lon:z.number().int().min(-180).max(180)}).nullable()}),
-  z.object({playtime:z.boolean()}),
   z.object({hide:z.string().regex(/^[a-z0-9_:-]{1,300}$/i)}),
   z.object({reset:z.literal(true)}),
 ]);
@@ -71,6 +70,6 @@ export async function PATCH(req:Request){
   if("hide" in value)await store.updateOne({_id:id},{$addToSet:{hidden:value.hide}},{upsert:true});
   else if("reset" in value)await store.updateOne({_id:id},{$unset:{hidden:1}});
   else if("area" in value&&!value.area)await store.updateOne({_id:id},{$unset:{area:1}});
-  else await store.updateOne({_id:id},{$set:"area" in value?{area:value.area!}:{playtime:value.playtime}},{upsert:true});
+  else await store.updateOne({_id:id},{$set:{area:value.area!}},{upsert:true});
   return json({ok:true});
 }

@@ -1,3 +1,4 @@
+import { supportsController } from "@/lib/controller/support";
 import { hardwareFacts } from "@/lib/publicFacts/details";
 import { catalogParty } from "@/lib/multiplayer/catalogParty";
 import { launcherBrowserFields } from "@/lib/servers/browserGames";
@@ -128,6 +129,7 @@ export async function GET(
         // Same block the web controls page renders, so the two cannot drift.
         controls: game.controls || null,
         hasControllerSupport: game.hasControllerSupport ?? null,
+        controllerListed: supportsController(game),
         hasFlightstickSupport: game.hasFlightstickSupport ?? null,
         installSteps:
           Array.isArray(game.installSteps) && game.installSteps.length > 0
@@ -153,6 +155,7 @@ export async function GET(
         platforms: Array.isArray(game.platforms) ? game.platforms : [],
         browserPlayable: Boolean(game.browserPlayable),
         steamDeck: Boolean(game.steamDeck),
+        engine: game.engine || null,
         status: game.status || "published",
         testing: game.status === "testing" || game.status === "ready",
         multiPassExclusive:!!game.multiPassExclusive,

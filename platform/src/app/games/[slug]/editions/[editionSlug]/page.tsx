@@ -1,3 +1,5 @@
+import { DetailRow } from "@/components/catalog/GameStorySections";
+import { PlayerFit, GameQuestions } from "@/components/catalog/GameStorySections";
 import { Suspense } from "react";
 import { SendToPC } from "@/components/launch/SendToPC";
 import { multiPassPublic } from "@/lib/multiPass/visibility";
@@ -8,7 +10,7 @@ import { editionServerCapacity } from "@/lib/gameHost/serverCapacity";
 import {editionSupportsPartyPlay} from "@/lib/multiplayer/support";
 import {gameAccessTiers,tierFor} from "@/lib/access/tiers";
 import {isBaseRelease} from "@/lib/editionInstalled";
-import {MultiPassBadge} from "@/components/MultiPassBadge";
+import { GuideList } from "@/components/guides/GuideList";
 import { OverviewDescription } from "@/components/catalog/OverviewDescription";
 import { EditionControls } from "@/components/catalog/EditionControls";
 import { ReviewedAnswers } from "@/components/catalog/ReviewedAnswers";
@@ -25,7 +27,6 @@ import { SITE_URL } from "@/lib/site";
 import { notFound, permanentRedirect } from "next/navigation";
 import {
   BookOpen,
-  ChevronDown,
   Globe,
   Languages,
   MessagesSquare,
@@ -44,7 +45,6 @@ import { PlayCta } from "@/components/GameCard";
 import { ReviewList, type ReviewItem } from "@/components/reviews/ReviewList";
 import { EditorialReviewList, RatingBadges, RatingsSummary } from "@/components/reviews/Ratings";
 import { getRatings } from "@/lib/ratingsData";
-import { ContentForm } from "@/components/ContentForm";
 import { boardTopics, type BoardQuery } from "@/lib/discussion/board";
 import { safeQuery } from "@/lib/catalogPageQuery";
 import { DiscussionBoard } from "@/components/discussion/DiscussionBoard";
@@ -521,11 +521,12 @@ async function EditionContent({
         )}
 
         {tab === "guides" && (
-          <GuidesTab
+          <><TelemetryOnce event="guide_viewed" properties={{ gameSlug:game.slug }} />
+          <GuideList
             gameSlug={game.slug}
             editionSlug={edition.slug}
-            editionName={edition.name}
-            isSignedIn={Boolean(session?.user)}
+            name={edition.name}
+            account={session?.user?.id}
             items={await safeQuery(
               () =>
                 GuidePost.find({ gameSlug: game.slug, ...ugcScope })
@@ -534,7 +535,7 @@ async function EditionContent({
                   .lean(),
               []
             )}
-          />
+          /></>
         )}
 
         {tab === "achievements" && <GameActivity slug={game.slug} achievements title={game.title} steamAppId={edition.installConfig?.steam?.appId || edition.installConfig?.playbound_installer?.steamAppId} />}
@@ -568,7 +569,7 @@ async function EditionContent({
               .
             </p>
             <div className="space-y-8">
-              <RatingsSummary ratings={ratings} subject={`the ${edition.name} edition`} />
+              <RatingsSummary artwork={screenshots.find(Boolean) || heroImage || undefined} ratings={ratings} subject={`the ${edition.name} edition`} />
               <EditorialReviewList ratings={ratings} />
               <div>
                 <h3 className="mb-3 text-sm font-bold">Community reviews</h3>
@@ -659,42 +660,11 @@ function OverviewTab({
           )}
 
           {panels && <EditionDecision game={game} edition={edition} siblings={siblings} />}
-          {((edition.bestFor?.length ?? 0) > 0 || (edition.notFor?.length ?? 0) > 0) && (
-            <section className="game-panel game-fit">
-              <h2>Who it&apos;s for</h2>
-              {edition.bestFor?.length ? (
-                <>
-                  <p className="game-kicker">Great if you want</p>
-                  <ul>{edition.bestFor.map((item) => <li key={item}>{item}</li>)}</ul>
-                </>
-              ) : null}
-              {edition.notFor?.length ? (
-                <>
-                  <p className="game-kicker">Look elsewhere if</p>
-                  <ul>{edition.notFor.map((item) => <li key={item}>{item}</li>)}</ul>
-                </>
-              ) : null}
-            </section>
-          )}
+          <PlayerFit id="player-fit" bestFor={edition.bestFor} notFor={edition.notFor} />
 
           {factsEnabled(game.slug) && <EditionControls game={game} edition={edition} />}
           <ReviewedAnswers game={game} edition={edition} />
-          {edition.faq.length > 0 && (
-            <section>
-              <SectionHeader title="Frequently Asked Questions" />
-              <div className="mt-3 space-y-2.5">
-                {edition.faq.map((item, i) => (
-                  <details key={i} className="group rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
-                    <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-bold text-foreground">
-                      {item.q}
-                      <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
-                    </summary>
-                    <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{item.a}</p>
-                  </details>
-                ))}
-              </div>
-            </section>
-          )}
+          <GameQuestions items={edition.faq} />
 
           {otherEditions.length > 0 && (
             <section>
@@ -716,14 +686,13 @@ function OverviewTab({
       <div className="game-side">
         {summary}
         <GameCircle key={game.slug+":"+edition.slug} slug={game.slug} edition={edition.slug} name={edition.name} online={editionSupportsPartyPlay(edition)} party={editionSupportsPartyPlay(edition)} directory={process.env.PLAYBOUND_ROOMS_READ==="1"&&process.env.PLAYBOUND_ROOMS_WEB==="1"} />
-        <CompletionTimes gameSlug={game.slug} editionSlug={edition.slug} />
+        <GameActivity slug={game.slug} achievementsHref={"/games/" + game.slug + "/editions/" + edition.slug + "?tab=achievements"} estimates={<CompletionTimes gameSlug={game.slug} editionSlug={edition.slug} />} />
 
         <aside className="game-aside min-w-0">
           <SystemRequirements game={game} edition={edition} showDetails={panels} />
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-            <h2 className="text-sm font-extrabold tracking-wider text-muted-foreground uppercase">
-              Edition details
-            </h2>
+          <section className="game-panel pb-facts">
+            <h2>Edition details</h2>
+            <DetailRow label="About this release" value={edition.releaseYear || edition.version}>
             <dl className="mt-3.5 space-y-3 text-sm [&>div:last-child]:border-b-0 [&>div:last-child]:pb-0">
               <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
                 <dt className="text-muted-foreground">Base Game</dt>
@@ -780,9 +749,10 @@ function OverviewTab({
                 </div>
               )}
             </dl>
-          </div>
+            </DetailRow>
+            <DetailRow label="Save files" value="This edition"><GameSaves game={game} edition={edition} /></DetailRow>
+          </section>
           <GameEnhancementsSection game={game} edition={edition} editions={[edition,...siblings]} />
-        <GameSaves game={game} edition={edition} />
         <GameSoundtrack title={edition.soundtrack ? edition.name : game.title} soundtrack={score} source={edition.soundtrack ? undefined : "Base game"} />
           {!panels && edition.languages.length > 0 && (
             <section>
@@ -843,7 +813,7 @@ function OverviewTab({
               { label: "Live servers", value: liveStats.serverCount },
             ]}
           />}
-          <GameActivity slug={game.slug} />
+
 
           {(edition.credits?.length ?? 0) > 0 && (
             <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
@@ -955,15 +925,10 @@ async function ModsTab({
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-bold">Mods for {edition.name}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Mods tagged specifically for this edition.
-        </p>
-      </div>
+    <section className="game-panel pb-mod-shelf">
+      <h2>Mods for {edition.name}</h2>
       <CatalogModsShelf game={game} mods={mods} userId={userId} />
-    </div>
+    </section>
   );
 }
 
@@ -1015,14 +980,6 @@ function NewsTab({ edition }: { edition: Edition }) {
   );
 }
 
-interface PostDoc {
-  _id: string;
-  username: string;
-  title: string;
-  body: string;
-  createdAt: string | Date;
-}
-
 async function DiscussionTabSection({
   game,
   edition,
@@ -1052,52 +1009,5 @@ async function DiscussionTabSection({
       communityLinks={game.communityLinks}
       query={query}
     />
-  );
-}
-
-function GuidesTab({
-  gameSlug,
-  editionSlug,
-  editionName,
-  isSignedIn,
-  items,
-}: {
-  gameSlug: string;
-  editionSlug: string;
-  editionName: string;
-  isSignedIn: boolean;
-  items: PostDoc[];
-}) {
-  return (
-    <div className="space-y-6">
-      <TelemetryOnce event="guide_viewed" properties={{ gameSlug }} />
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">Guides for {editionName}</h2>
-        <ContentForm
-          kind="guide"
-          gameSlug={gameSlug}
-          editionSlug={editionSlug}
-          editionName={editionName}
-          isSignedIn={isSignedIn}
-        />
-      </div>
-      {items.length > 0 ? (
-        <div className="space-y-3">
-          {items.map((g) => (
-            <div key={String(g._id)} className="rounded-xl border border-border bg-card p-4">
-              <p className="font-semibold">{g.title}</p>
-              <p className="mt-1.5 line-clamp-4 whitespace-pre-line text-sm text-muted-foreground">
-                {g.body}
-              </p>
-              <p className="mt-2 text-xs text-muted-foreground">
-                {g.username}<MultiPassBadge name={g.username}/> · {new Date(g.createdAt).toLocaleDateString()}
-              </p>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <EmptyHint>No guides yet — be the first to write one.</EmptyHint>
-      )}
-    </div>
   );
 }

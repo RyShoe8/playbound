@@ -48,7 +48,7 @@ describe("the hero is the only gallery (Ryan, Dec 23 2026)", () => {
     expect(related).toBeGreaterThan(side);
     const story = page.slice(main, side);
     const tools = page.slice(side, related);
-    for (const name of ["OverviewDescription", "ModsTab", "ReviewedAnswers"]) expect(story).toContain("<" + name);
+    for (const name of ["OverviewDescription", "ModsTab", "ReviewedAnswers", "GameQuestions"]) expect(story).toContain("<" + name);
     for (const name of ["GameCircle", "CompletionTimes", "SystemRequirements", "GameSaves", "GameSoundtrack"]) {
       expect(tools).toContain("<" + name);
       expect(story).not.toContain("<" + name);

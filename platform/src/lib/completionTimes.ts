@@ -42,7 +42,7 @@ export function completionTimes(gameSlug: string, editionSlug?: string) {
     const sample = reports < 3 ? (reports === 1 ? "1 report" : "2 reports") : undefined;
     const displayLabel = field === "story" ? record.mainLabel ?? label
       : field === "extras" && record.mainLabel ? "Main + extras" : label;
-    return [{ label: displayLabel, duration, reports, sample }];
+    return [{ label: displayLabel, duration, hours, reports, sample }];
   });
   return rows.length ? {
     rows,

@@ -7,7 +7,7 @@ import { gameOptions, editionOptions } from "@/lib/publicFacts/readiness";
 import { factsEnabled } from "@/lib/publicFacts";
 import Link from "next/link";
 import type { IconType } from "@/components/icons";
-import { Activity, Cloud, Cpu, Gamepad2, Globe, Laptop, MonitorCheck, Puzzle, Server, Sparkles, Users, Wrench, Joystick } from "@/components/icons";
+import { PerkPulse, PerkCloud, Cpu, PerkPad, Globe, Laptop, MonitorCheck, Puzzle, PerkServer, Sparkles, Users, Wrench, PerkMac } from "@/components/icons";
 import type { Game } from "@/lib/data/types";
 import type { Edition } from "@/lib/editionTypes";
 import { deriveGameEnhancements, deriveEditionEnhancements, type EnhancementKey, type GameEnhancement } from "@/lib/launcherEnhancements";
@@ -15,17 +15,17 @@ import { activatableControlProfileCoverage } from "@/lib/controlProfiles/service
 
 export const ENHANCEMENT_ICONS: Record<EnhancementKey, IconType> = {
   party: Users,
-  dedicated_servers: Server,
+  dedicated_servers: PerkServer,
   multiplayer_connect: Globe,
-  pulse: Activity,
-  cloud_saves: Cloud,
+  pulse: PerkPulse,
+  cloud_saves: PerkCloud,
   launch_fixes: Wrench,
   graphics_wrapper: MonitorCheck,
-  controller_profile: Joystick,
-  controller_autoconfig: Gamepad2,
+  controller_profile: PerkPad,
+  controller_autoconfig: PerkPad,
   runtime_setup: Cpu,
   mod_loader: Puzzle,
-  mac_install: Laptop,
+  mac_install: PerkMac,
   graphics_options: MonitorCheck,
   hardware_defaults: Cpu,
   compatibility_preset: Laptop,

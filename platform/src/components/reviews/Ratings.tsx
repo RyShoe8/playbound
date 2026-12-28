@@ -102,10 +102,10 @@ function SummaryCard({
 }
 
 /** Both aggregates, explained, at the top of a Reviews tab. */
-export function RatingsSummary({ ratings, subject }: { ratings: Ratings; subject: string }) {
+export function RatingsSummary({ ratings, subject, artwork }: { ratings: Ratings; subject: string; artwork?:string }) {
   const { editorial, community } = ratings;
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="pb-scores grid gap-3 sm:grid-cols-2" style={artwork ? {backgroundImage:"url("+JSON.stringify(artwork)+")"} : undefined}>
       <SummaryCard
         icon={Newspaper}
         title="Editorial Rating"
@@ -144,15 +144,16 @@ export function EditorialReviewList({ ratings }: { ratings: Ratings }) {
   if (ratings.reviews.length === 0) return null;
   return (
     <section>
-      <h3 className="text-sm font-bold">Editorial reviews</h3>
+      <h3 className="text-xl font-bold">Editorial reviews</h3>
       <p className="mb-3 text-xs text-muted-foreground">
-        Scores as each outlet published them, shown out of 100 for the average. Every review links to the full piece.
+        Scores are shown out of 100. Each source keeps its original grade.
       </p>
-      <div className="space-y-3">
+      <div className="pb-press">
         {ratings.reviews.map((r) => {
           const n = normalizedScore(r);
           return (
-            <article key={r.id} className="flex gap-4 rounded-xl border border-border bg-card p-5">
+            <article key={r.id} className="pb-review">
+              <span className="pb-byline" aria-hidden>{r.mark || r.outlet.slice(0,2)}</span>
               <ScoreTile value={n == null ? "—" : String(n)} tone={n == null ? null : toneForScore(n)} />
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
@@ -166,15 +167,20 @@ export function EditorialReviewList({ ratings }: { ratings: Ratings }) {
                     </time>
                   )}
                 </p>
-                {r.snippet && <blockquote className="mt-2 text-sm leading-relaxed">&ldquo;{r.snippet}&rdquo;</blockquote>}
+                {r.summary || r.snippet ? <p className="pb-copy">
+                  <small>{r.summary ? r.excerptSource ? "Summary of published excerpt" : "Review summary" : "Outlet preview"}</small>
+                  {r.summary || r.snippet}
+                </p> : <p className="pb-copy">{n == null ? "Source link only" : "Score only"}</p>}
                 <a
                   href={r.url}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
                   className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
                 >
-                  Read the full review <ExternalLink className="size-3.5" />
+                  {r.excerptSource ? "Original source" : "Read the full review"} <ExternalLink className="size-3.5" />
                 </a>
+                {r.excerptSource && <a className="ml-4 text-sm text-primary" href={r.excerptSource}
+                  rel="noopener noreferrer nofollow" target="_blank">Excerpt on Metacritic</a>}
               </div>
             </article>
           );

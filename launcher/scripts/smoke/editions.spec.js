@@ -66,7 +66,18 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await expect(story.locator('ul:not(.game-features) li')).toHaveText(['Allies — Decoys', 'GDI — Walkers <sample>']);
   await gamePage.locator('.game-heading').scrollIntoViewIfNeeded();
   await expect(gameTimes).toContainText('23 h');
+  await expect(gameTimes.locator('.pb-player-time strong')).toHaveText(['6h','4','Dec 25, 2026']);
+  const estimates=gameTimes.locator('.pb-beat');
+  await expect(estimates.locator('.pb-duration')).toBeHidden();
+  await estimates.locator('summary').click();
+  await expect(estimates.locator('.pb-duration')).toBeVisible();
   await expect(gameTimes).toContainText('333 player reports');
+  await estimates.locator('summary').click();
+  const facts=gamePage.locator('.pb-facts .pb-fact').first();
+  await facts.locator('summary').click();
+  await expect(facts.locator('.detail-sidebar-row').first()).toBeVisible();
+  await facts.locator('summary').click();
+  await gamePage.locator('.game-heading').scrollIntoViewIfNeeded();
   await expect(gamePage.locator('.detail-overview-sidebar > .detail-hero-inner #detail-actions')).toBeVisible();
   await expect(gamePage.locator('.play-desk .game-heading .desk-meta')).toBeVisible();
   expect(await shellBounds()).toEqual(homeBounds);
@@ -104,6 +115,7 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
     await panel.locator('summary').click();
     await expect(panel.locator('.community-body')).toBeVisible();
     await expect(panel.locator('.community-body')).toHaveText(body);
+    if(tab==='guides')await expect(panel.locator('.community-body strong')).toHaveText('guide');
   }
   await gamePage.locator('[data-tab="overview"]').click();
   await expect(gamePage.locator('.detail-overview-sidebar > .detail-hero-inner #detail-actions')).toBeVisible();

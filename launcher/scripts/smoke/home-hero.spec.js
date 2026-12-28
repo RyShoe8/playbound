@@ -50,7 +50,12 @@ test("Jump right in holds its position for long, short and missing descriptions"
     }
     await page.locator("#site-account").click();
     await expect(page.locator("#view-settings .gp-summary")).toContainText("1h");
-    await expect(page.locator(".gp-medals")).toContainText("Back on track");
+    await expect(page.locator(".gp-style")).toContainText("Professional Corner Inspector");
+    const shelf=page.locator(".gp-medals");
+    await expect(shelf.locator("summary")).toContainText("Xonotic");
+    await expect(shelf.locator(".gp-medal")).toHaveCount(0);
+    await shelf.locator("summary").click();
+    await expect(shelf.locator(".gp-medal")).toContainText("Back on track");
     await expect(page.locator(".gp-external")).toContainText("Steam");
     await page.locator(".gp-import").click();
     const steam = page.locator(".gp-service").filter({ has: page.getByText("Steam", { exact: true }) });

@@ -123,6 +123,10 @@ export async function mountGameActivity(container, slug, title, steamAppId) {
   slot.dataset.gameTitle = title || "";
   slot.dataset.game = slug;
   slot.replaceChildren();
+  const time = container.querySelector(".pb-player-time");
+  time?.replaceChildren();
+  const source = container.querySelector("[data-beat-source]");
+  if(source)source.onclick=()=>window.playbound.openExternal(source.dataset.beatSource);
   awards.textContent = "Loading achievements…";
   try {
     const data = await window.playbound.getGameActivity(slug);
@@ -135,8 +139,18 @@ export async function mountGameActivity(container, slug, title, steamAppId) {
     const bar = personal
       ? `<progress aria-label="Achievements unlocked" value="${Number(earned)}" max="${badges.length}"></progress>`
       : "";
-    slot.innerHTML = `<section class="detail-sidebar-card play-stats">
-      <h3 class="activity-panel-title">Last 30 days</h3>${rows(data.community)}
+    if(time && Array.isArray(personal)){
+      const values=Object.fromEntries(personal);
+      for(const [label,value] of [["Played",data.total],["Sessions",values.Sessions],["Last played",values["Last played"]]]){
+        const button=document.createElement("button");
+        button.type="button";
+        button.innerHTML=`<strong>${escapeHtml(value || "—")}</strong><small>${label}</small>`;
+        button.onclick=()=>slot.querySelector("button")?.click();
+        time.append(button);
+      }
+    }
+    slot.innerHTML = `<details class="detail-sidebar-card play-stats pb-activity">
+      <summary>Game activity · Last 30 days</summary>${rows(data.community)}
       <p>Completed PlayBound sessions across editions. Busiest start hour in your local time.</p>
       ${
         personal
@@ -145,7 +159,7 @@ export async function mountGameActivity(container, slug, title, steamAppId) {
           : ""
       }
       <button type="button">Achievements →<small>${summary}</small></button>${bar}
-    </section>`;
+    </details>`;
     slot.querySelector("button").onclick = () =>
       container.querySelector('[data-tab="achievements"]')?.click();
     awards.innerHTML = achievementsHtml(data);
