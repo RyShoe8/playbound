@@ -9,7 +9,7 @@ import User from "@/lib/models/User";
 import Friend from "@/lib/models/Friend";
 import PlayAvailability from "@/lib/models/PlayAvailability";
 import { availabilityForFriends } from "./availabilityService";
-import { createPlatformEvent } from "@/lib/events/service";
+import { createPlatformEvent, eventCreateSchema } from "@/lib/events/service";
 import PlatformEvent from "@/lib/models/PlatformEvent";
 import Presence from "@/lib/models/Presence";
 import { getLookingToPartyCounts, listLookingToParty } from "@/lib/playTogether/lookingToParty";
@@ -18,6 +18,11 @@ import { sweepStalePresence } from "@/lib/presence/server";
 vi.mock("@/lib/db", () => ({ default: async () => undefined }));
 vi.mock("next/server", async (original) => ({ ...await original<typeof import("next/server")>(), after: vi.fn() }));
 vi.mock("@/lib/playTogether/sharedGames", () => ({ listSharedLibraryByFriend: async () => ({}) }));
+vi.mock("@/lib/editions", () => ({
+  getEditionBySlug: async (_game: unknown, slug: string) => ({
+    slug, status: "active", visibility: slug === "private" ? "hidden" : "public",
+  }),
+}));
 vi.mock("@/lib/catalog", () => ({ getGame: async () => ({ slug: "openra", features: ["Multiplayer"] }), listGames: async () => [{ slug: "openra", title: "OpenRA" }] }));
 vi.mock("@/lib/friendsAuth", () => ({ getFriendsUserId: async () => owner }));
 vi.mock("@/lib/multiplayer/activity", () => ({ revalidateMultiplayerActivity: vi.fn() }));
@@ -176,4 +181,51 @@ it("pauses only the current recurring window and keeps future weekly sharing int
   const next=new Date(now+2*86400000);
   next.setUTCHours(10,15,0,0);
   expect((await publicAvailability(owner,next.getTime(),true)).has(owner)).toBe(true);
+});
+
+it("separates simultaneous plans, reuses only a deliberate retry and blocks stale deliveries", async () => {
+  await PlatformEvent.init();
+  const startsAt = new Date(Date.now()+3600000).toISOString();
+  const endsAt = new Date(Date.parse(startsAt)+7200000).toISOString();
+  const input = { title:"Team night", description:"", plannedParty:true, startsAt, endsAt,
+    visibility:"unlisted" as const, eventType:"party" as const, planRequestId:crypto.randomUUID() };
+  const first = await createPlatformEvent(input,owner);
+  const retry = await createPlatformEvent(input,owner);
+  const other = await createPlatformEvent({...input,planRequestId:crypto.randomUUID()},owner);
+  expect(String(first._id)).toBe(String(retry._id));
+  expect(String(first._id)).not.toBe(String(other._id));
+  await expect(createPlatformEvent({...input,gameSlug:"openra"},owner)).rejects.toMatchObject({status:409});
+  const plain = {...input,planRequestId:undefined};
+  const legacy = await createPlatformEvent(plain,owner);
+  const named = await createPlatformEvent({...plain,gameSlug:"openra"},owner);
+  expect(String(legacy._id)).not.toBe(String(named._id));
+  const friendId = String((await User.findOne({username:"friend"}))!._id);
+  const deliver = () => sendFriendMessage(new Request("https://test/api/friends/message", {
+    method:"POST",body:JSON.stringify({friendId,eventId:String(first._id),message:"Team night",
+      plan:{title:input.title,gameSlug:null,editionSlug:null,startsAt,endsAt}})
+  }));
+  await PlatformEvent.updateOne({_id:first._id},{editionSlug:"changed"});
+  expect((await deliver()).status).toBe(409);
+  await PlatformEvent.updateOne({_id:first._id},{editionSlug:null});
+  expect((await deliver()).status).toBe(200);
+  expect((await deliver()).status).toBe(200);
+  expect(await Notification.countDocuments({dedupeKey:"planned-party:"+first._id})).toBe(1);
+  await PlatformEvent.updateOne({_id:first._id},{status:"cancelled"});
+  await expect(createPlatformEvent(input,owner)).rejects.toMatchObject({status:409});
+  expect((await deliver()).status).toBe(409);
+});
+
+it("keeps a shared build through concurrent submissions and rejects an unavailable edition", async () => {
+  const input = eventCreateSchema.parse({
+    eventType: "party", visibility: "unlisted", hostType: "community",
+    title: "OpenRA · Blue", plannedParty: true, planRequestId: crypto.randomUUID(),
+    startsAt: new Date(Date.now() + 3600000).toISOString(), gameSlug: "openra", editionSlug: "blue",
+  });
+  const [first, retry] = await Promise.all([createPlatformEvent(input, owner), createPlatformEvent(input, owner)]);
+  expect(String(first._id)).toBe(String(retry._id));
+  expect(first.editionSlug).toBe("blue");
+  await expect(createPlatformEvent({ ...input, editionSlug: "red" }, owner)).rejects.toMatchObject({status:409});
+  await expect(createPlatformEvent({ ...input, editionSlug: "private" }, owner)).rejects.toMatchObject({status:400});
+  await PlatformEvent.updateOne({ _id: first._id }, { status: "live" });
+  await expect(createPlatformEvent(input,owner)).rejects.toMatchObject({status:409});
 });

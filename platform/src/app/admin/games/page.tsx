@@ -1,3 +1,4 @@
+import { ArtworkInventory } from "@/components/admin/ArtworkInventory";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
@@ -46,6 +47,8 @@ export default async function AdminGamesPage() {
           </Link>
         </div>
       </div>
+
+      <ArtworkInventory />
 
       {/* Rows and search live in a client component so filtering is instant.
           A Map cannot cross the server/client boundary, so counts are passed

@@ -1405,7 +1405,7 @@ export function wireEnhanceSelect() {
  * Anything else is loaded as-is: the optimizer refuses unlisted hosts with 400.
  */
 const RESIZABLE_IMAGE_HOSTS =
-  /(^|\.)(public\.blob\.vercel-storage\.com|cdn\.cloudflare\.steamstatic\.com|shared\.akamai\.steamstatic\.com|steamcdn-a\.akamaihd\.net)$/;
+  /(^|\.)(public\.blob\.vercel-storage\.com|cdn\.cloudflare\.steamstatic\.com|shared\.(akamai|fastly)\.steamstatic\.com|images\.gog-statics\.com|steamcdn-a\.akamaihd\.net)$/;
 
 /**
  * A card-sized, CDN-cached WebP of a cover instead of the original upload.
@@ -1422,7 +1422,7 @@ export function resizedImageUrl(url, width = 640) {
   } catch {
     return url;
   }
-  if (!RESIZABLE_IMAGE_HOSTS.test(host)) return url;
+  if (!RESIZABLE_IMAGE_HOSTS.test(host) && !/^https:\/\/playbound\.club\/media\/artwork\/[a-f0-9]{64}\.webp$/.test(url)) return url;
   const base = String(state.accountState?.apiBase || "https://playbound.club").replace(/\/$/, "");
   return `${base}/_next/image?url=${encodeURIComponent(url)}&w=${width}&q=75`;
 }

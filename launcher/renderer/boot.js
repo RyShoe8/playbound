@@ -1017,6 +1017,7 @@ function wireMainEvents() {
       cacheInvalidate("editions");
     }
     cacheInvalidate("installed");
+    api.refreshCatalogInstalls?.();
     cacheInvalidate("installedMods");
     markViewDirty(views.library, views.gameDetail, views.editionDetail);
     if (state.currentView === "editionDetail" && state.currentEditionDetail?.gameSlug === data?.slug) {
@@ -1067,6 +1068,7 @@ function wireMainEvents() {
       cacheInvalidate(`editions:${data.slug}`);
     }
     cacheInvalidate("installed");
+    api.refreshCatalogInstalls?.();
     cacheInvalidate("installedMods");
     markViewDirty(views.library, views.gameDetail);
     if (state.currentView === "library") api.renderLibraryView?.();
@@ -1087,6 +1089,7 @@ function wireMainEvents() {
       cacheInvalidate(`editions:${data.slug}`);
     }
     cacheInvalidate("installed");
+    api.refreshCatalogInstalls?.();
     cacheInvalidate("installedMods");
     markViewDirty(views.library, views.gameDetail);
     if (state.currentView === "library") api.renderLibraryView?.();

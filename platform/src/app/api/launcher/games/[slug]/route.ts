@@ -118,6 +118,7 @@ export async function GET(
           null,
         version: game.launcherInstall?.versionLabel || game.launcherInstall?.detectedVersion || null,
         art: [game.art.from, game.art.to],
+        ...(game.linkedArt && { linkedArt:game.linkedArt }),
         coverImage: absoluteMediaUrl(game.coverImage, origin),
         screenshots: (game.screenshots || [])
           .map((s) => absoluteMediaUrl(s, origin))

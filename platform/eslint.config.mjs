@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    "public/library-owned/voice/media-v1.mjs",
     "out/**",
     "build/**",
     "next-env.d.ts",

@@ -150,6 +150,7 @@ export default async function SearchPage({
 
       {games.length > 0 && (
         <SearchGameResults
+          scope={JSON.stringify([q,genres,tags,platforms,features,price,sort,sortDir])}
           games={games}
           playingNowBySlug={liveStats ? playingNowBySlug(liveStats) : {}}
         />

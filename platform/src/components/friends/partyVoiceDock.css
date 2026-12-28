@@ -1,0 +1,27 @@
+.pb-voice-dock {
+  position: fixed;
+  z-index: 85;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  width: min(420px, calc(100vw - 24px));
+  height: min(545px, calc(100dvh - 50px));
+  color-scheme: dark;
+  border: 1px solid #56515a;
+  border-radius: 16px;
+  box-shadow: 0 12px 50px #0008;
+  background: #16171e;
+}
+.pb-voice-dock[data-compact="true"] {
+  height: min(110px, 34dvh);
+}
+@media (max-width: 760px) {
+  .pb-voice-dock {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    height: min(545px, calc(100dvh - 112px));
+  }
+}
+@media (max-width: 390px) {
+  .pb-voice-dock[data-compact="true"] {
+    height: min(155px, 45dvh);
+  }
+}

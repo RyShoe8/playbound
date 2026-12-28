@@ -8909,9 +8909,9 @@ async function playGame(slug, join = null, editionSlug = null, opts = null) {
       const edKey=editionSlug||local?.editionSlug;
       const ed=meta?.editions?.find?.(candidate=>candidate.slug===edKey);
       const partyId=join?.partyId||opts?.partyId;
-      const artwork=[ed?.heroImage,ed?.coverImage,meta?.screenshots?.[0],meta?.coverImage,local?.coverImage].find(v=>typeof v==="string"&&v);
+      const artChoices=require("./services/launchArtwork").launchArtwork(meta,local,edKey,resolveMediaUrl);
       experience.send({slug,phase:"preparing",title:meta?.title||local?.title||slug,
-        art:artwork?resolveMediaUrl(artwork):null,edition:ed?.name||local?.editions?.[edKey]?.editionName||edKey,
+        art:artChoices[0]||null,artChoices,edition:ed?.name||local?.editions?.[edKey]?.editionName||edKey,
         party:Boolean(partyId),partyId});
     }
     const result = await playGameInner(slug, join, editionSlug, opts);
@@ -14565,6 +14565,10 @@ ipcMain.handle("get-event-detail", async (_event, eventId) => {
   }
 });
 /* Play availability: the same /api/friends/availability the website's Friends page uses. */
+ipcMain.handle("find-group-games", async (event,friends) => {
+  requireTrustedIpc(event);
+  return launcherJson("/api/friends/group-games",{method:"POST",body:{friends}});
+});
 ipcMain.handle("get-play-availability", async () => {
   try {
     return await launcherJson("/api/friends/availability");
@@ -15990,11 +15994,11 @@ ipcMain.handle("leave-party", async (_event, partyId) => {
   }
 });
 
-ipcMain.handle("invite-to-party", async (_event, partyId, friendIds = []) => {
+ipcMain.handle("invite-to-party", async (_event, partyId, friendIds = [], selection) => {
   try {
     return await launcherJson(`/api/parties/${encodeURIComponent(partyId)}/invite`, {
       method: "POST",
-      body: { friendIds },
+      body: { friendIds, selection },
     });
   } catch (err) {
     return { error: err.message };
@@ -16023,7 +16027,7 @@ ipcMain.handle("update-party", async (_event, partyId, patch = {}) => {
    * Sync still runs, but in the background after the PATCH response lands.
    */
   const gamePick = typeof patch.gameSlug === "string" && patch.gameSlug.length > 0;
-  if (!gamePick) await syncInstallsBeforeParty();
+  if (!gamePick && patch.voiceEnabled !== true) await syncInstallsBeforeParty();
   try {
     const result = await launcherJson(`/api/parties/${encodeURIComponent(partyId)}`, {
       method: "PATCH",
@@ -16252,19 +16256,20 @@ ipcMain.handle("transfer-party-leadership", async (_event, partyId, userId) => {
 });
 
 // Keep voice in its own sandbox and session, away from Couch Mode auto-capture.
-const partyVoice = require("./services/main/voice/partyVoice").createPartyVoice(require("electron"));
+const partyVoice = require("./services/main/voice/partyVoice").createPartyVoice(require("electron"),launcherJson);
 ipcMain.handle("open-party-media", async (event, partyId) => {
   requireTrustedIpc(event);
   try {
     if (typeof partyId !== "string" || !/^[a-f0-9]{24}$/.test(partyId)) throw Error();
-    const { ticket } = await launcherJson(`/api/parties/${partyId}/media`, { method: "POST" });
-    if (typeof ticket !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(ticket)) throw Error();
-    if (process.platform === "win32") await partyVoice.open(partyId, ticket);
-    else await shell.openExternal("https://browser.nucleas.app/media/#" + ticket);
-    return { ok: true };
+    await partyVoice.open(partyId,win);
+    return { ok:true };
   } catch {
-    return { error: "Party voice is unavailable. Try again or use Discord." };
+    return { error:"Party voice is unavailable. Try again soon." };
   }
+});
+ipcMain.on("party-media-membership", (event,party) => {
+  requireTrustedIpc(event);
+  partyVoice.reconcile(party);
 });
 
 ipcMain.handle("provision-party-discord", async (_event, partyId) => {

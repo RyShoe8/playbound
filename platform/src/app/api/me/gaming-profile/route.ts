@@ -1,3 +1,4 @@
+import { experienceRollout } from "@/lib/experienceRollout";
 import Library from "@/lib/models/OwnedStoreLibrary";
 import type {PlatformGame} from "@/lib/gameActivity/platformAchievements";
 import { z } from "zod";
@@ -20,7 +21,7 @@ export async function GET(req:Request) {
   if(!Number.isInteger(offset)||Math.abs(offset)>840)return message("Invalid time zone.",400);
   const table=await profileSettings();
   const [stats,settings,snapshot]=await Promise.all([
-    readGamingProfile(userId,offset),table.findOne({_id:userId},{projection:{sharing:1,platformSummary:1}}),storeSnapshot(userId)
+    readGamingProfile(userId,offset,undefined,experienceRollout().sessionSummary),table.findOne({_id:userId},{projection:{sharing:1,platformSummary:1}}),storeSnapshot(userId)
   ]);
   const imports=storeCounts(snapshot.libraries);
   return reply({stats,imports,sharing:profileAudience(settings?.sharing),steam:snapshot.steam,accounts:snapshot.accounts,linkedProgress:snapshot.linkedProgress,platformSummary:settings?.platformSummary ?? null});

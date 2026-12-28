@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     }
     const text = (key: string, max = 200) => String(b[key] || "").trim().slice(0, max);
     if (b.audioUrl && !/\.(ogg|mp3|wav)$/i.test(new URL(httpsUrl(b.audioUrl)).pathname)) throw new Error("Audio URL must point to an OGG, MP3, or WAV file");
-    if (b.coverUrl && !/\.(png|jpe?g)$/i.test(new URL(httpsUrl(b.coverUrl)).pathname)) throw new Error("Cover URL must point to a PNG or JPG file");
+    if (b.coverUrl && !/\.(png|jpe?g|webp)$/i.test(new URL(httpsUrl(b.coverUrl)).pathname)) throw new Error("Cover URL must point to a PNG, JPG or WebP file");
     const tapeId = b.tapeId || crypto.randomUUID();
     if (!/^[a-zA-Z0-9_-]{1,80}$/.test(tapeId)) throw new Error("Invalid tape ID");
     const discountPercent = b.discountPercent ? Number(b.discountPercent) : null;

@@ -162,7 +162,7 @@ function carryPlayerFiles(previousDir, newDir, installedAtMs) {
   return carried;
 }
 
-function replaceModFile(source, dest) {
+function replaceModFile(source, dest, mtimeMs) {
   // Keep the installed file intact if copying runs out of room or is
   // interrupted. Rename within the same directory only after a complete copy;
   // a locked destination must fail without deleting the current file.
@@ -173,6 +173,10 @@ function replaceModFile(source, dest) {
     catch (error) {
       if (error.code === "EEXIST") cleanup = false;
       throw error;
+    }
+    if (Number.isFinite(mtimeMs)) {
+      const time = new Date(mtimeMs);
+      fs.utimesSync(temporary, time, time);
     }
     fs.renameSync(temporary, dest);
   } finally {
@@ -291,7 +295,9 @@ function snapshotModFiles(unpackedDir, targetDir, previousStamps, rollbackDir) {
       after = stamp && stat && !stampMatches(stamp, stat) && !CODE_FILE.test(rel)
         ? before : fileHash(checkedPath(unpackedDir, rel));
     } else if (stat && !stampMatches(stamp, stat)) after = before;
-    files[rel] = { before, after };
+    // Record the actual pre-update time, including deliberate player edits.
+    // A copied backup receives a fresh filesystem timestamp.
+    files[rel] = { before, after, mtimeMs: stat?.mtimeMs };
     if (before !== null) {
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       fs.copyFileSync(source, dest);
@@ -327,13 +333,13 @@ function restoreModFiles({ dir: rollbackDir, saved = [], added = [] }, targetDir
     const current = fileHash(dest);
     if (current === entry.before) continue; // Also supports retrying a partially completed restore.
     if (current !== entry.after) { preserved++; continue; }
-    operations.push({ source, dest, remove: entry.before === null });
+    operations.push({ source, dest, remove: entry.before === null, mtimeMs: entry.mtimeMs });
   }
-  for (const { source, dest, remove } of operations) {
+  for (const { source, dest, remove, mtimeMs } of operations) {
     if (remove) fs.rmSync(dest, { force: true });
     else {
       fs.mkdirSync(path.dirname(dest), { recursive: true });
-      replaceModFile(source, dest);
+      replaceModFile(source, dest, mtimeMs);
     }
   }
   return { restored: operations.length, preserved };

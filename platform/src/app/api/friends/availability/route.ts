@@ -1,3 +1,4 @@
+import { experienceRollout } from "@/lib/experienceRollout";
 import { playPreferencesSchema } from "@/lib/friends/playPreferences";
 import { after, NextResponse } from "next/server";
 import { getFriendsUserId } from "@/lib/friendsAuth";
@@ -21,7 +22,9 @@ function matchAfterSave() {
 export async function GET(req: Request) {
   const id = await getFriendsUserId(req);
   if (!id) return NextResponse.json({ error: "Sign in required" }, { status: 401, headers });
-  return NextResponse.json(await availabilityForFriends(id), { headers });
+  const snapshot = await availabilityForFriends(id);
+  const rollout = experienceRollout();
+  return NextResponse.json({ ...snapshot, groupGamesEnabled: rollout.groupGames, partyPlansEnabled: rollout.plans }, { headers });
 }
 export async function PUT(req: Request) {
   const id = await getFriendsUserId(req);

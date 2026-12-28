@@ -96,6 +96,8 @@ export interface GameFaq {
  * editorial (curation flags) — no fabricated metrics.
  */
 export interface Game {
+  /** Read-only presentation links resolved from current catalog identity. */
+  linkedArt?: import("@/lib/artwork/linked").LinkedArt;
   /** Server-resolved launch eligibility for client cards and filters. Never persisted. */
   partyLaunchable?: boolean;
   slug: string;

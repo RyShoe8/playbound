@@ -1,4 +1,11 @@
 [
+  { "hostname": "www.callofduty.com", "pathname": "/content/dam/atvi/callofduty/cod-touchui/mobile/home/**" },
+  { "hostname": "cdn.prod.website-files.com", "pathname": "/5c68622246b367adf6f3041d/**" },
+  { "hostname": "play0ad.com", "pathname": "/wp-content/gallery/screenshots/**" },
+  { "hostname": "supertuxkart.net", "pathname": "/assets/gallery/**" },
+  { "hostname": "veloren.net", "pathname": "/images/backgrounds/**" },
+  { "hostname": "dunelegacy.com", "pathname": "/img/**" },
+  { "hostname": "playbound.club", "pathname": "/media/artwork/**" },
   { "hostname": "totemarts.games", "pathname": "/games/firestorm/press/**" },
   {
     "hostname": "poolsim.com",

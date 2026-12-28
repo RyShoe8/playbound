@@ -1,4 +1,4 @@
-import { put } from "@vercel/blob";
+import { artworkStorage, saveArtwork } from "@/lib/artwork/storage";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { blobToDetachedBuffer, compressImageBuffer } from "@/lib/compressImage";
@@ -13,9 +13,9 @@ export async function GET() {
   const { error } = await requireAdminViewSession();
   if (error) return error;
   return NextResponse.json({
-    available: Boolean(process.env.MICROLINK_API_KEY && process.env.BLOB_READ_WRITE_TOKEN),
+    available: Boolean(process.env.MICROLINK_API_KEY && artworkStorage()),
     microlink: Boolean(process.env.MICROLINK_API_KEY),
-    blob: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+    storage: Boolean(artworkStorage()),
   });
 }
 
@@ -30,14 +30,14 @@ export async function POST(req: Request) {
         { status: 503 }
       );
     }
-    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    if (!artworkStorage()) {
       return NextResponse.json(
-        { error: "BLOB_READ_WRITE_TOKEN is required to store captured screenshots" },
+        { error: "Rogly artwork storage is unavailable. You can still paste an image link." },
         { status: 503 }
       );
     }
 
-    const { url, slug } = schema.parse(await req.json());
+    const { url } = schema.parse(await req.json());
     const api = new URL("https://api.microlink.io");
     api.searchParams.set("url", url);
     api.searchParams.set("screenshot", "true");
@@ -77,18 +77,7 @@ export async function POST(req: Request) {
       const message = err instanceof Error ? err.message : "Invalid capture image";
       return NextResponse.json({ error: message }, { status: 502 });
     }
-    const safeSlug = (slug || "capture").replace(/[^a-z0-9-]/gi, "-").slice(0, 80);
-    const blob = await put(
-      `games/${safeSlug}/capture-${Date.now()}.${compressed.extension}`,
-      compressed.buffer,
-      {
-        access: "public",
-        contentType: compressed.contentType,
-        token: process.env.BLOB_READ_WRITE_TOKEN,
-      }
-    );
-
-    return NextResponse.json({ url: blob.url });
+    return NextResponse.json({ url: await saveArtwork(compressed) });
   } catch (err) {
     if (err instanceof z.ZodError) {
       return NextResponse.json({ error: err.issues[0]?.message ?? "Invalid" }, { status: 400 });

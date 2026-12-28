@@ -1,6 +1,6 @@
 import ImportedDeviceLibrary from "@/lib/models/ImportedDeviceLibrary";
-import { isBaseEditionSlug } from "@/lib/playTogether/editionMatch";
-import { editionsFromRow } from "@/lib/library/installedEditions";
+import { commonEditions } from "@/lib/friends/commonEdition";
+import { requiredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
 import dbConnect from "@/lib/db";
 import LibraryEntry from "@/lib/models/LibraryEntry";
 import Presence from "@/lib/models/Presence";
@@ -222,12 +222,12 @@ export async function listSharedLibraryByFriend(
     const list = byFriend.get(uid) || [];
     let editionSlug: string | undefined;
     if (matchEdition) {
-      const friendEditions = [...editionsFromRow(row)].filter(e => !isBaseEditionSlug(e));
       const mine = myLib.filter(entry => entry.gameSlug === slug && (entry.platform || "desktop") === (row.platform || "desktop"));
+      const required = requiredPartyEditionSlug(slug);
       const compatible = mine.some(entry => {
-        const editions = [...editionsFromRow(entry)].filter(e => !isBaseEditionSlug(e));
-        editionSlug = editions.find(e => friendEditions.includes(e));
-        return Boolean(editionSlug) || (!editions.length && !friendEditions.length);
+        const [choice] = commonEditions([entry,row],required);
+        editionSlug = choice === "official" && !required ? undefined : choice;
+        return !!choice;
       });
       if (!compatible) continue;
     }

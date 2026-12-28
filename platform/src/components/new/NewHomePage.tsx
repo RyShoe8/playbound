@@ -1,3 +1,4 @@
+import { experienceRollout } from "@/lib/experienceRollout";
 import { NavIcon } from "@/components/shell/NavIcon";
 import { launcherScheme } from "@/lib/preview";
 import Link from "next/link";
@@ -54,7 +55,7 @@ export default async function NewHomePage() {
   const newestEditions = editions.map(({ game, item: edition }) => ({
       game: toHomeCardGame(game),
       edition: {
-        id: edition.id, slug: edition.slug, virtual: edition.virtual, name: edition.name, shortDescription: edition.shortDescription,
+        linkedArt: edition.linkedArt, id: edition.id, slug: edition.slug, virtual: edition.virtual, name: edition.name, shortDescription: edition.shortDescription,
         platforms: edition.platforms, branding: { heroImage: edition.branding.heroImage, logo: edition.branding.logo },
       },
     }));
@@ -77,7 +78,10 @@ export default async function NewHomePage() {
     const edition = editionSlug && editionsByGame.get(gameSlug)?.find(e => e.slug === editionSlug &&
       e.status === "active" && e.visibility === "public");
     if (editionSlug && !edition) return [];
+    const base = editionsByGame.get(gameSlug)?.find(e=>e.slug==="official" && e.visibility==="public" && e.status==="active");
+    const wide = (edition || base)?.branding;
     return [{ slug: gameSlug, title: game.title, editionSlug, editionName: edition ? edition.name : "",
+      wide: experienceRollout().wideArt ? [edition ? edition.linkedArt?.wide : game.linkedArt?.wide,wide?.heroImage,wide?.screenshots?.[0],game.screenshots?.[0],game.coverImage].filter((src):src is string=>!!src) : undefined,
       cover: (edition && edition.branding.heroImage) || game.coverImage || "", tagline: game.tagline,
       platforms: (edition && edition.platforms?.length ? edition.platforms : game.platforms) }];
   }).slice(0, 9);
@@ -85,7 +89,7 @@ export default async function NewHomePage() {
   return <div className="new-home new-page">
     <NewHomeHeading username={session?.user?.username || session?.user?.name} />
     <HomeFeature games={newestForClient} resume={resume}>
-        {session?.user ? <HomePlayTogether games={games.filter(g => g.partyLaunchable).map(g => ({ slug:g.slug, title:g.title, genres:g.genres || [], free:g.launchMethods.includes("install") && !gameRequiresPurchase(g.access) }))} /> : <PlayTogetherPanel><p>Find friends who are free and invite them to play.</p><div className="home-play-actions"><Link className="new-button" href="/multiplayer?startParty=1">Start a Party</Link><Link className="new-button primary" href="/login?callbackUrl=/">Sign in to share availability</Link></div></PlayTogetherPanel>}
+        {session?.user ? <HomePlayTogether key={session.user.id} viewerId={session.user.id} games={games.filter(g => g.partyLaunchable).map(g => ({ slug:g.slug, title:g.title, genres:g.genres || [], free:g.launchMethods.includes("install") && !gameRequiresPurchase(g.access) }))} /> : <PlayTogetherPanel><p>Find friends who are free and invite them to play.</p><div className="home-play-actions"><Link className="new-button" href="/multiplayer?startParty=1">Start a Party</Link><Link className="new-button primary" href="/login?callbackUrl=/">Sign in to share availability</Link></div></PlayTogetherPanel>}
     </HomeFeature>
     <div className="new-home-layout">
       <div className="new-main-stack">

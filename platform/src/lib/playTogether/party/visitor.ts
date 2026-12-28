@@ -1,3 +1,4 @@
+import {mediaEnabled} from "../mediaConfig";
 import { isIPv4 } from "node:net";
 import type { PartyDoc } from "@/lib/models/Party";
 
@@ -23,7 +24,7 @@ export function roomForVisitor(p:VisitorParty) {
   const address = server?.id && !server.protected && !server.accessId && !server.orbitMachine &&
     server.host && publicAddress(server.host) && port && Number.isInteger(port) && port>0 && port<=65535 ?
     server.host+":"+port : null;
-  const voice = p.voiceEnabled && p.discord?.voiceChannelId && !p.discord.cleanedAt ? p.discord.inviteUrl : null;
+  const voice = !mediaEnabled() && p.voiceEnabled && p.discord?.voiceChannelId && !p.discord.cleanedAt ? p.discord.inviteUrl : null;
   const build = p.editionSlug && p.editionSlug!=="official" ? "/editions/"+encodeURIComponent(p.editionSlug) : "";
   return {
     name:p.name || "Open party",

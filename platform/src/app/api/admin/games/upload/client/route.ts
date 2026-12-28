@@ -4,11 +4,7 @@ import { requireAdminSession } from "@/lib/requireAdmin";
 
 const MAX_MEDIA_BYTES = 100 * 1024 * 1024;
 
-/**
- * Client-token endpoint for browser → Blob direct uploads.
- * Bypasses Vercel Serverless Function 4.5MB request body size limit so large
- * 5MB+ screenshots and 100MB videos upload directly from the browser.
- */
+// Videos bypass the function body limit. Images go through the Rogly image route.
 export async function POST(req: Request) {
   const { error } = await requireAdminSession();
   if (error) return error;
@@ -33,13 +29,6 @@ export async function POST(req: Request) {
         }
         return {
           allowedContentTypes: [
-            "image/jpeg",
-            "image/png",
-            "image/webp",
-            "image/gif",
-            "image/avif",
-            "image/svg+xml",
-            "image/bmp",
             "video/mp4",
             "video/webm",
             "video/quicktime",

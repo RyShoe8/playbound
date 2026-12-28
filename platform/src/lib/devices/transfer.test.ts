@@ -88,3 +88,54 @@ it("revokes a party handoff when the selection or membership changes",async()=>{
   await Party.updateOne({_id:room._id},{$set:{members:[],editionSlug:null}});
   expect(await partyTarget(userId,original)).toBeNull();
 });
+
+vi.mock("@/lib/catalog", () => ({
+  getGame: async (slug:string) => ({slug,title:"Demo",launchMethods:["install"],platforms:["Windows"]}),
+}));
+vi.mock("@/lib/editions", () => ({
+  getEditionBySlug: async (_game:unknown, slug:string) => ({
+    slug,name:"Blue",platforms:["Windows"],status:"active",visibility:slug==="hidden"?"hidden":"public",
+  }),
+}));
+
+it("prepares only the accepted edition on a compatible PC and invalidates a changed plan",async()=>{
+  const { default: PlatformEvent } = await import("@/lib/models/PlatformEvent");
+  const { default: EventRsvp } = await import("@/lib/models/EventRsvp");
+  const {userId,sessionId,device}=await create();
+  const eventId = new Types.ObjectId();
+  const startsAt = new Date(Date.now()+600000);
+  const plan = {eventId:String(eventId),eventStartsAt:startsAt.toISOString(),gameSlug:"demo",editionSlug:"blue"};
+  const send = {action:"send",device,target:plan};
+  expect(browserRequest.safeParse(send).success).toBe(true);
+  expect(browserRequest.safeParse({...send,target:{...plan,intent:"install"}}).success).toBe(false);
+  await PlatformEvent.collection.insertOne({_id:eventId,startsAt,eventType:"party",visibility:"unlisted",status:"published",
+    organizerId:new Types.ObjectId(),title:"Upcoming",gameSlug:"demo",editionSlug:"blue"});
+  await EventRsvp.collection.insertOne({eventId,userId:new Types.ObjectId(userId),status:"maybe"});
+  const queue = ()=>queueTransfer(userId,device,plan,"Wrong title");
+  expect(await queue()).toBeNull();
+  await EventRsvp.updateOne({eventId},{status:"going"});
+  await PlatformSession.updateOne({_id:device},{os:"linux"});
+  expect(await queue()).toBeNull();
+  await PlatformSession.updateOne({_id:device},{os:"windows"});
+  expect(await queueTransfer(userId,device,{...plan,editionSlug:"red"},"Red")).toBeNull();
+  const {id}=(await queue())!;
+  const incoming=await advanceTransfer(userId,{sessionId,id,action:"receive"});
+  expect(incoming).toMatchObject({title:"Demo · Blue",phase:"received",gameSlug:"demo",editionSlug:"blue"});
+  expect(incoming).not.toHaveProperty("intent");
+  expect(incoming).not.toHaveProperty("eventId");
+  await PlatformEvent.updateOne({_id:eventId},{editionSlug:"red"});
+  expect(await advanceTransfer(userId,{sessionId,id,action:"accept"})).toBeNull();
+  expect((await transferStatus(userId,device,id,false)).phase).toBe("changed");
+  await PlatformEvent.updateOne({_id:eventId},{editionSlug:"blue"});
+  const next=(await queue())!;
+  await EventRsvp.updateOne({eventId},{status:"not_going"});
+  expect(await advanceTransfer(userId,{sessionId,id:next.id,action:"receive"})).toBeNull();
+  await PlatformEvent.updateOne({_id:eventId},{organizerId:userId});
+  const host=(await queue())!;
+  for(const action of ["receive","accept","opened"] as const)
+    expect(await advanceTransfer(userId,{sessionId,id:host.id,action})).toBeTruthy();
+  await PlatformEvent.updateOne({_id:eventId},{startsAt:new Date(+startsAt+600000)});
+  expect(await queue()).toBeNull();
+  await PlatformEvent.updateOne({_id:eventId},{startsAt,status:"cancelled"});
+  expect(await queue()).toBeNull();
+});

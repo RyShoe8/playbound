@@ -29,13 +29,13 @@ export async function GET(request: Request) {
     const attending = new Set(rsvps.map(String));
     const now = new Date();
     const rows = await PlatformEvent.find(scheduledPartyFilter(now, user, rsvps, cursor))
-      .select("_id title gameSlug organizerId createdBy startsAt endsAt status")
+      .select("_id title gameSlug editionSlug organizerId createdBy startsAt endsAt status")
       .sort({ startsAt: 1, _id: 1 }).limit(pageSize + 1).lean();
     const page = rows.slice(0, pageSize);
     const last = page.at(-1);
     const next = last && rows.length > pageSize ? last.startsAt.getTime() + "." + last._id : null;
     const events = page.map((row): ScheduledParty => ({
-      id: String(row._id), title: row.title, gameSlug: row.gameSlug || null,
+      id: String(row._id), title: row.title, gameSlug: row.gameSlug || null, editionSlug: row.editionSlug || null,
       startsAt: row.startsAt.toISOString(),
       endsAt: (row.endsAt ?? defaultEndsAt(row.startsAt)).toISOString(),
       live: row.status === "live" || row.startsAt <= now,

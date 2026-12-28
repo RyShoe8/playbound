@@ -163,11 +163,14 @@ export async function getPartySlotContext(opts: {
   fresh?: boolean;
   party?: PartyCapacitySource | null;
   joiningUserId?: string | null;
+  /** For an invitation preview only. Recipients have already passed invite checks. */
+  invitedUserIds?: string[];
   passes?: Map<string,number>;
 }) {
   const [status, limits] = await Promise.all([getPoolStatus({ fresh: opts.fresh }), cachedPlatformLimits(opts.fresh)]);
   const members=opts.party?.memberIds??(opts.leaderId?[opts.leaderId]:[]);
-  const ids=opts.joiningUserId?[...members,opts.joiningUserId]:members;
+  const candidates = opts.joiningUserId ? [opts.joiningUserId] : opts.invitedUserIds ?? [];
+  const ids = [...members, ...candidates];
   const passes=opts.passes??await seatMap(ids);
   const multiPassSeats=largest(ids,passes);
   const planSlots = Math.max(0, Number(opts.party?.subscriptionSlots) || 0);
@@ -180,7 +183,7 @@ export async function getPartySlotContext(opts: {
     candidateIds: [
       ...(opts.party?.memberIds ?? []),
       ...(opts.leaderId ? [String(opts.leaderId)] : []),
-      ...(opts.joiningUserId ? [String(opts.joiningUserId)] : []),
+      ...candidates,
     ],
   });
   return {

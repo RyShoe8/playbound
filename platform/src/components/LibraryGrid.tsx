@@ -19,6 +19,7 @@ import {
   launcherUninstallUrl,
 } from "@/lib/launcher";
 import { startPcUninstall } from "@/lib/watchLibraryGone";
+import { CoverImage } from "@/components/CoverImage";
 import { GameArt } from "@/components/GameArt";
 import { CardCategoryTags } from "@/components/CardCategoryTags";
 import { supportsController } from "@/lib/controller/support";
@@ -586,10 +587,12 @@ function MobileLibraryRow({
 }
 
 function ImportedCover({ entry, title, backdrop = false }: { entry: LibraryOrphan; title: string; backdrop?: boolean }) {
-  const sources = steamArt(entry.gameSlug, entry.coverImage);
+  const sources = steamArt(entry.gameSlug, entry.coverImage, "", backdrop);
   const [failure, setFailure] = useState({ first: "", index: 0 });
   const index = failure.first === sources[0] ? failure.index : 0;
   if (sources[index]) return (
+    // Imported store and local fallback URLs are already sized by the provider.
+    // eslint-disable-next-line @next/next/no-img-element
     <img key={sources[index]} src={sources[index]} alt={backdrop ? "" : `${title} cover art`} loading="lazy"
       className={backdrop ? "pb-backdrop" : "absolute inset-0 size-full object-cover"}
       onError={() => setFailure({ first: sources[0], index: index + 1 })} />
@@ -757,7 +760,7 @@ function DesktopLibraryRow({
   return (
     <article className="flex gap-4 rounded-xl border border-border bg-card p-4 transition-colors hover:bg-muted/30">
       <Link href={`/games/${game.slug}`} className="relative w-28 shrink-0 overflow-hidden rounded-lg shadow-sm transition-transform hover:scale-105">
-        <GameArt game={game} className="aspect-[3/4]" />
+        <GameArt game={game} shape="poster" className="aspect-[3/4]" />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-4">
@@ -1249,7 +1252,7 @@ export function LibraryGrid({
                 origin.current=e.currentTarget;selectGame(slug);
                 requestAnimationFrame(()=>{top.current?.focus({preventScroll:true});top.current?.scrollIntoView({block:"center"});});
               }}>
-                <span className="pb-art">{game?<GameArt game={game} showTitle={false} className="size-full"/>:entry?<ImportedCover entry={entry} title={title}/>:title[0]}</span>
+                <span className="pb-art">{game?<GameArt game={game} shape="poster" showTitle={false} className="size-full"/>:entry?<ImportedCover entry={entry} title={title}/>:title[0]}</span>
                 <strong>{mark?.star&&<Star aria-label="Favorite" className="mr-1 inline-block size-4 align-[-0.15em]" />}{title}</strong>
                 <small>{[count ? count + (count === 1 ? " edition" : " editions") : "", ownedInstalls ? installed.has(slug) ? "Installed" : "Not installed" : "", notes?.[slug]].filter(Boolean).join(" · ")}</small>
               </button>
@@ -1259,7 +1262,11 @@ export function LibraryGrid({
                 {party&&!inParty&&<button onClick={e=>{origin.current=e.currentTarget.closest(".pb-cell")!.querySelector("button");setQuickParty(true);selectGame(slug);requestAnimationFrame(()=>top.current?.focus());}}>Party</button>}
               </div>}
               {current&&<>
-                {entry ? <ImportedCover entry={entry} title={title} backdrop /> : (game?.screenshots?.[0]||game?.coverImage)&&<img className="pb-backdrop" src={game?.screenshots?.[0]||game?.coverImage||undefined} alt={title + (game?.screenshots?.[0] ? " gameplay screenshot" : " cover art")}/>}
+                {entry ? <ImportedCover entry={entry} title={title} backdrop /> : game && (
+                  <CoverImage key={game.slug} className="pb-backdrop" sizes="(max-width: 800px) 100vw, 66vw"
+                    src={game.linkedArt?.wide || game.screenshots?.[0] || game.coverImage || ""}
+                    fallback={game.screenshots?.[0] || game.coverImage} alt={title + " artwork"} />
+                )}
                 <div className="pb-hubbar">
                   <button ref={top} onClick={closeGame}>← Library</button>
                   <button aria-pressed={!!mark?.star} onClick={()=>saveMark(slug,{star:!mark?.star})}><Star className={cn("mr-1 inline-block size-4 align-[-0.15em]",!mark?.star&&"opacity-45 grayscale")} />Favorite</button>

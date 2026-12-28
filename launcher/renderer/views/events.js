@@ -1,3 +1,4 @@
+import { preparationOnDevice, reviewPreparation } from "../partyPreparation.js";
 import { uiIcon } from "../uiIcons.js";
 import { showCampaign, showMissionDesk } from "../campaign.js";
 import { enabled } from "../preview.js";
@@ -655,6 +656,8 @@ async function renderEventDetailView(eventId) {
   );
   const isAdmin = currentUser?.role === "admin";
   const canManage = isOrganizer || isAdmin;
+  const os = window.playbound.platform?.getOS?.();
+  const preparation = preparationOnDevice(data, os);
   const rosterLocked = enabled("party") && Boolean(tournament?.board?.rounds?.length || data.campaign);
 
   container.innerHTML = `
@@ -691,9 +694,9 @@ async function renderEventDetailView(eventId) {
           <div class="event-detail-game-row">
             <span style="color:var(--text-dim);">Game:</span>
             <a class="event-detail-game-link" id="link-event-game" data-slug="${escapeHtml(game.slug)}">
-              ${escapeHtml(game.title)}
+              ${escapeHtml(preparation?.title || game.title)}
             </a>
-            ${event.editionSlug ? `<span style="color:var(--text-dim); font-size:13px;">· ${escapeHtml(event.editionSlug)}</span>` : ""}
+            ${event.editionSlug && !preparation ? `<span style="color:var(--text-dim); font-size:13px;">· ${escapeHtml(event.editionSlug)}</span>` : ""}
           </div>`
             : event.gameSlug
               ? `<div class="event-detail-game-row"><span style="color:var(--text-dim);">Game:</span> <span>${escapeHtml(event.gameSlug)}</span></div>`
@@ -720,7 +723,9 @@ async function renderEventDetailView(eventId) {
       <div class="event-detail-toolbar">
         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
           ${
-            event.discordInviteUrl
+            data.partyVoice
+              ? '<small>Join voice and share screens inside your party.</small>'
+              : event.discordInviteUrl
               ? `<button class="btn-primary btn-sm" id="btn-event-detail-discord" type="button">
                   ${uiIcon("discord", "", 16)}
                   Join Discord
@@ -730,7 +735,7 @@ async function renderEventDetailView(eventId) {
           ${
             game
               ? `<button class="btn-secondary btn-sm" id="btn-event-detail-play" type="button">
-                  ${isLive ? `${uiIcon("play")} Play Now` : "View Game"}
+                  ${preparation ? "Prepare on this PC" : isLive ? `${uiIcon("play")} Play Now` : "View Game"}
                 </button>`
               : ""
           }
@@ -855,11 +860,20 @@ async function renderEventDetailView(eventId) {
 
   // Wire game link & play button
   if (game) {
-    container.querySelector("#link-event-game")?.addEventListener("click", () => {
-      api.openGameDetail(game.slug, "eventDetail");
-    });
-    container.querySelector("#btn-event-detail-play")?.addEventListener("click", () => {
-      api.openGameDetail(game.slug, "eventDetail");
+    const showGame = () => preparation?.target.editionSlug
+      ? api.openEditionDetail(game.slug, preparation.target.editionSlug)
+      : api.openGameDetail(game.slug, "eventDetail");
+    container.querySelector("#link-event-game")?.addEventListener("click", showGame);
+    container.querySelector("#btn-event-detail-play")?.addEventListener("click", e => {
+      if (!preparation) return showGame();
+      return reviewPreparation(e.currentTarget, preparation.target, {
+        os, open: showGame,
+        load: () => window.playbound.getEventDetail(eventId),
+        refresh: () => {
+          cacheInvalidate("event:" + eventId);
+          return renderEventDetailView(eventId);
+        },
+      });
     });
   }
   container.querySelector("#btn-event-detail-join-hosted")?.addEventListener("click", () => {

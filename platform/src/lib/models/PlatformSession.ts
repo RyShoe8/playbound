@@ -57,6 +57,8 @@ const PlatformSessionSchema = new Schema(
       expiresAt: Date,
       partyId: String,
       selection: String,
+      eventId: String,
+      eventStartsAt: String,
       gameSlug: String,
       editionSlug: String,
       intent: {type:String, enum:["install"]},

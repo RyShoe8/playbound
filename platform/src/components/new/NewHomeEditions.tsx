@@ -16,7 +16,7 @@ import { editionPagePath } from "@/lib/editionRedirects";
  * candidates, most of it never rendered, in the page payload of the busiest
  * route on the site.
  */
-export type HomeCardEdition = Pick<Edition, "id" | "slug" | "name" | "shortDescription" | "platforms" | "virtual"> & {
+export type HomeCardEdition = Pick<Edition, "id" | "slug" | "name" | "shortDescription" | "platforms" | "virtual" | "linkedArt"> & {
   branding: Pick<Edition["branding"], "heroImage" | "logo">;
 };
 
@@ -31,7 +31,7 @@ export function NewHomeEditions({ candidates, title }: { candidates: { game: Hom
     <CatalogShelf label={label} trackClassName={title ? "pb-card-grid new-card-grid" : "pb-card-grid new-card-grid home-card-row"}
       heading={<div className="new-section-heading"><h2>{label}</h2><Link href={title ? "/discover" : "/editions"}>See all</Link></div>}>
       {visible.map(({ game, edition }) => <Link key={edition.id} className="new-panel home-edition overflow-hidden" href={editionPagePath(game.slug, edition)}>
-        <GameArt game={{ ...game, title: edition.name, coverImage: edition.branding.heroImage || edition.branding.logo || game.coverImage }} showTitle={false} className="aspect-video" />
+        <GameArt game={{ ...game, linkedArt: edition.linkedArt, title: edition.name, coverImage: edition.branding.heroImage || edition.branding.logo || game.coverImage }} showTitle={false} className="aspect-video" />
         <div className="new-pad">{!edition.virtual && <p className="new-eyebrow">{game.title}</p>}<h3>{edition.name}</h3><p className="line-clamp-2">{edition.shortDescription}</p></div>
       </Link>)}
     </CatalogShelf>

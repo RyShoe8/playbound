@@ -3,6 +3,9 @@ import type { CampaignHonor } from "../../src/lib/events/campaignHonors";
 export function mountGamingProfile(root:HTMLElement, options:{
   recaps?:(action:Record<string,unknown>)=>Promise<unknown>;
   icons:Record<string,string>; shared?:SharedGamingProfile; openGame:(slug:string)=>void;
+  achievementLink?:boolean;
+  reviewGame?:(slug:string,edition:string|null)=>void;
+  sessionImage?:(src:string)=>string|undefined;
   openCampaign:()=>void; openStores:()=>void; retro:(host:HTMLElement,onUser?:(user:string|null)=>void)=>void;
   downloadExtension:()=>void;
   request:(action?:Record<string,unknown>)=>Promise<unknown>;

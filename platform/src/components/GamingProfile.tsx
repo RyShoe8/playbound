@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { canOptimizeImage } from "@/lib/imageHosts";
 import { useRouter } from "next/navigation";
 import { mountGamingProfile, mountMissionRecaps, campaignAwards } from "../../public/library-owned/gamingProfile.mjs";
 import { mountRetro } from "../../public/library-owned/retroProfile.mjs";
@@ -33,6 +34,9 @@ export function GamingProfile({shared}:{shared?:SharedGamingProfile}) {
         if(!result.error)onUser?.(result.user);
         return result;
       }),
+      achievementLink:true,
+      reviewGame:(slug,edition)=>router.push("/games/"+encodeURIComponent(slug)+(edition?"/editions/"+encodeURIComponent(edition):"")),
+      sessionImage:src=>canOptimizeImage(src)?"/_next/image?url="+encodeURIComponent(src)+"&w=1080&q=75":undefined,
       openGame:slug=>router.push("/games/"+encodeURIComponent(slug)+"?tab=achievements"),
       openCampaign:()=>router.push("/events"),
       openStores:()=>router.push("/library?view=owned"),

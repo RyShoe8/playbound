@@ -1,0 +1,152 @@
+.pb-group-picker {
+  border-block: 1px solid #8884;
+  padding: 10px 0;
+  margin: 12px 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.pb-group-picker summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.pb-group-picker p,
+.pb-group-picker small {
+  display: block;
+  font-size: 13px;
+  margin: 6px 0;
+  color: inherit;
+  opacity: 0.85;
+}
+.pb-group-list,
+.pb-group-actions,
+.pb-group-game {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.pb-group-list {
+  overflow: auto;
+  max-height: 148px;
+}
+.pb-group-list label,
+.pb-group-actions button {
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 6px 10px;
+  border: 1px solid #9996;
+  border-radius: 10px;
+  color: inherit;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+.pb-group-list label:has(:checked),
+.pb-group-actions button:first-child {
+  background: #ffdb86;
+  color: #241a0a;
+}
+.pb-group-picker button:disabled,
+.pb-group-list label:has(:disabled) {
+  opacity: 0.55;
+  cursor: default;
+}
+.pb-group-list input {
+  width: 16px;
+  height: 16px;
+  accent-color: #412e0e;
+}
+.pb-group-game {
+  flex-wrap: nowrap;
+}
+.pb-group-game img {
+  width: 84px;
+  height: 66px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.pb-group-game strong {
+  overflow-wrap: anywhere;
+}
+.pb-group-picker :focus-visible {
+  outline: 2px solid #ffdb86;
+  outline-offset: 2px;
+}
+.pb-group-picker [hidden] {
+  display: none;
+}
+.pb-plan-link {
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 8px 0;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* The same commitment sits above the availability controls in both clients. */
+.pb-next-party {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid #ffdb8659;
+  border-radius: 13px;
+  background: linear-gradient(110deg, #ffdb861a, #ffdb8604);
+  color: inherit;
+  text-decoration: none;
+  font: inherit;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.pb-next-party:is(:focus-visible, :hover) {
+  border-color: #ffdb86;
+  background-color: #ffdb860c;
+}
+.pb-next-party:focus-visible {
+  outline: 2px solid #ffdb86;
+  outline-offset: 2px;
+}
+.pb-next-party > span:first-child {
+  display: grid;
+  gap: 3px;
+}
+.pb-next-party strong {
+  font-size: 16px;
+  line-height: 1.25;
+}
+.pb-next-party small {
+  color: inherit;
+  font-size: 12px;
+  line-height: 1.35;
+  opacity: 0.85;
+}
+.pb-next-party b {
+  font-size: 11px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.pb-next-party b::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffdb86;
+  margin-right: 6px;
+}
+.pb-next-party > span:last-child {
+  max-width: 95px;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
+}

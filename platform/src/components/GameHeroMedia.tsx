@@ -19,11 +19,13 @@ import { autoplayEmbedUrl, type HeroMediaItem } from "@/lib/mediaEmbed";
  * This is the whole gallery: game and edition pages have no Media tab.
  */
 export function GameHeroMedia({
-  items,
+  items: gallery,
+  wide,
   title,
   cover,
 }: {
   items: HeroMediaItem[];
+  wide?: string;
   title: string;
   cover?: string | null;
 }) {
@@ -36,9 +38,21 @@ export function GameHeroMedia({
   const videoRef = useRef<HTMLVideoElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   // Players mount after hydration, so none of their load and play events are missed.
-  const hydrated = useSyncExternalStore(neverChanges, () => true, () => false);
+  const autoplay = useSyncExternalStore(subscribePreview, canPreview, () => false);
+  const [requested,setRequested] = useState(false);
+  useEffect(()=>{
+    const stop=()=>{ setRequested(false); setMuted(true); };
+    window.addEventListener("pb-voice-change",stop);
+    document.addEventListener("visibilitychange",stop);
+    return ()=>{
+      window.removeEventListener("pb-voice-change",stop);
+      document.removeEventListener("visibilitychange",stop);
+    };
+  },[]);
   const { supported: canFullscreen, active: fullscreen } = useFullscreen(panelRef);
 
+  const artFirst = !!wide && gallery.every(item => item.type === "image" && item.src !== wide);
+  const items: HeroMediaItem[] = wide && artFirst ? [{ type: "image", src: wide }, ...gallery] : gallery;
   const count = items.length;
   const shots = items.flatMap((entry) => (entry.type === "image" ? [entry.src] : []));
   const videoCount = count - shots.length;
@@ -47,8 +61,12 @@ export function GameHeroMedia({
   /** Stills for a trailer: a screenshot, then the provider's own frame, then the cover. */
   function stillsFor(position: number): string[] {
     const entry = items[position];
-    if (entry.type === "image") return [entry.src];
-    return [shots[position % (shots.length || 1)], entry.type === "embed" ? entry.poster : null, cover].filter(
+    if (entry.type === "image") {
+      return artFirst && position === 0
+        ? [entry.src, gallery[0]?.src, cover].filter((src): src is string => !!src)
+        : wide && cover && cover !== entry.src ? [entry.src,cover] : [entry.src];
+    }
+    return [position === 0 ? wide : null, shots[position % (shots.length || 1)], entry.type === "embed" ? entry.poster : null, cover].filter(
       (src): src is string => Boolean(src)
     );
   }
@@ -62,11 +80,11 @@ export function GameHeroMedia({
 
   function show(next: number) {
     const target = (next + count) % count;
-    if (target !== index) start();
+    if (target !== index) {start();setRequested(false);}
     setIndex(target);
     // Have the following screenshot ready, so stepping through is instant.
     const following = items[(target + 1) % count];
-    if (following.type === "image") new window.Image().src = following.src;
+    if (autoplay && following.type === "image") new window.Image().src = following.src;
   }
 
   useEffect(() => {
@@ -81,7 +99,7 @@ export function GameHeroMedia({
 
   if (!item) return null;
   const isImage = item.type === "image";
-  const playing = hydrated && !isImage && !failed;
+  const playing = (requested || autoplay) && !isImage && !failed;
 
   function onKeyDown(event: KeyboardEvent) {
     // The player's own arrow keys seek; leave them alone.
@@ -101,8 +119,10 @@ export function GameHeroMedia({
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) show(index + (dx < 0 ? 1 : -1));
   }
 
+  const photoNumber = (i: number) => i - videoCount + 1 - Number(artFirst);
+  const photoLabel = (i: number) => artFirst && i === 0 ? "Artwork" : "Screenshot " + photoNumber(i);
   const label = isImage
-    ? `Screenshot ${index - videoCount + 1} / ${shots.length}`
+    ? artFirst && index === 0 ? "Artwork" : photoLabel(index) + " / " + (shots.length - Number(artFirst))
     : `Video ${index + 1} / ${videoCount}`;
 
   return (
@@ -117,7 +137,7 @@ export function GameHeroMedia({
     >
       <div
         className="game-media-stage"
-        style={cover ? { backgroundImage: `url(${JSON.stringify(cover)})` } : undefined}
+        style={cover && !wide ? { backgroundImage: `url(${JSON.stringify(cover)})` } : undefined}
         onTouchStart={(event) => {
           touchStart.current =
             event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
@@ -128,7 +148,7 @@ export function GameHeroMedia({
           <Still
             key={`${index}-${item.src}`}
             sources={stillsFor(index)}
-            alt={isImage ? `${title} screenshot ${index - videoCount + 1} of ${shots.length}` : ""}
+            alt={isImage ? `${title} ${label}` : ""}
           />
         ) : (
           <HlsVideo
@@ -156,10 +176,13 @@ export function GameHeroMedia({
             onLoad={() => setEmbedReady(true)}
           />
         ) : null}
+        {!playing && !failed && !isImage ? (
+          <div className="game-media-message"><button type="button" onClick={()=>{start();setRequested(true);}}>Play trailer</button></div>
+        ) : null}
         {failed ? (
           <div className="game-media-message" role="alert">
             <p>This video could not be played.</p>
-            <button type="button" onClick={start}>
+            <button type="button" onClick={()=>{start();setRequested(true);}}>
               Try again
             </button>
           </div>
@@ -226,13 +249,13 @@ export function GameHeroMedia({
               key={`${i}-${entry.src}`}
               type="button"
               aria-pressed={i === index}
-              aria-label={entry.type === "image" ? `Screenshot ${i - videoCount + 1}` : `Video ${i + 1}`}
+              aria-label={entry.type === "image" ? photoLabel(i) : `Video ${i + 1}`}
               onClick={() => show(i)}
             >
-              <Thumb sources={stillsFor(i)} alt={entry.type === "image" ? `${title} screenshot` : `${title} trailer preview`} />
+              <Thumb sources={stillsFor(i)} alt={entry.type === "image" ? `${title} ${photoLabel(i)}` : `${title} trailer preview`} />
               <span aria-hidden>
                 {entry.type === "image" ? (
-                  `Photo ${i - videoCount + 1}`
+                  artFirst && i === 0 ? "Art" : "Photo " + photoNumber(i)
                 ) : (
                   <>
                     <Play /> {i + 1}
@@ -274,7 +297,22 @@ function Thumb({ sources, alt }: { sources: string[]; alt: string }) {
   );
 }
 
-const neverChanges = () => () => {};
+function canPreview() {
+  return !document.hidden && !document.documentElement.hasAttribute("data-party-voice") &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    !(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData;
+}
+function subscribePreview(refresh:()=>void) {
+  const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+  motion.addEventListener("change",refresh);
+  document.addEventListener("visibilitychange",refresh);
+  window.addEventListener("pb-voice-change",refresh);
+  return ()=>{
+    motion.removeEventListener("change",refresh);
+    document.removeEventListener("visibilitychange",refresh);
+    window.removeEventListener("pb-voice-change",refresh);
+  };
+}
 
 function subscribeFullscreen(notify: () => void) {
   document.addEventListener("fullscreenchange", notify);

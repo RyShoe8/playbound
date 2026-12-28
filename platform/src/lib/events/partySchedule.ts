@@ -5,6 +5,7 @@ export type ScheduledParty = {
   id: string;
   title: string;
   gameSlug: string | null;
+  editionSlug?: string | null;
   startsAt: string;
   endsAt: string;
   mine: boolean;

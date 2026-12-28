@@ -23,18 +23,22 @@ export function autoplayEmbedUrl(embedUrl) {
 export function heroMediaItems(detail, classifyVideo, playableVideo) {
   const shots = (detail.screenshots || []).filter(Boolean);
   const cover = detail.coverImage;
+  const wide = detail.linkedArt?.wide;
   const videos = (detail.videos || []).filter(playableVideo).map((url, position) => {
     const media = classifyVideo(url);
     const id = media.kind === 'youtube' ? new URL(media.embedUrl).pathname.split('/').at(-1) : '';
     return {
       type: 'video', ...media,
       label: `Video ${position + 1}`, tag: String(position + 1),
-      stills: [shots[position % (shots.length || 1)], id && `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, cover].filter(Boolean),
+      stills: [position === 0 && wide, shots[position % (shots.length || 1)], id && `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, cover].filter(Boolean),
     };
   });
   const images = shots.map((src, position) => ({
-    type: 'image', src, label: `Screenshot ${position + 1}`, tag: `Photo ${position + 1}`, stills: [src],
+    type: 'image', src, label: `Screenshot ${position + 1}`, tag: `Photo ${position + 1}`, stills: wide && cover && cover !== src ? [src,cover] : [src],
   }));
+  if (wide && !videos.length && !shots.includes(wide)) {
+    images.unshift({ type: 'image', src: wide, label: 'Artwork', tag: 'Art', stills: [wide, shots[0], cover].filter(Boolean) });
+  }
   if (!videos.length && !images.length && cover) images.push({ type: 'image', src: cover, label: 'Artwork', tag: '', stills: [cover] });
   return [...videos, ...images];
 }
@@ -102,7 +106,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
   panel.setAttribute('aria-label', `${title} media`);
   const stage = document.createElement('div');
   stage.className = 'game-media-stage';
-  if (detail.coverImage) stage.style.backgroundImage = `url(${JSON.stringify(detail.coverImage)})`;
+  if (detail.coverImage && !detail.linkedArt?.wide) stage.style.backgroundImage = `url(${JSON.stringify(detail.coverImage)})`;
   const bar = document.createElement('div');
   bar.className = 'game-media-bar';
   const strip = document.createElement('div');
@@ -205,9 +209,22 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
     void attachVideoSource(video, item.src, () => { if (live()) showFailure(); });
   }
 
+  const canPreview = () => !document.hidden && !document.documentElement.hasAttribute("data-party-voice") &&
+    !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData;
+  function offerPlayback(){
+    showStill();
+    const message=document.createElement("div");
+    message.className="game-media-message";
+    const playButton=document.createElement("button");
+    playButton.type="button";
+    playButton.textContent="Play trailer";
+    playButton.addEventListener("click",play);
+    message.append(playButton);
+    stage.append(message);
+  }
   const show = index => {
     current = (index + media.length) % (media.length || 1);
-    if (media[current]?.type === 'video') play();
+    if (media[current]?.type === 'video') { if(canPreview()) play(); else offerPlayback(); }
     else showStill();
     const item = media[current];
     if (!item) return;
@@ -225,7 +242,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
     show(current + delta);
     // Have the following screenshot ready, so stepping through is instant.
     const following = media[(current + 1) % media.length];
-    if (following?.type === 'image') new Image().src = following.src;
+    if (canPreview() && following?.type === 'image') new Image().src = following.src;
   };
 
   media.forEach((item, index) => {
@@ -277,5 +294,18 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
   if (media.length > 1) panel.append(strip);
   hero.prepend(panel);
   hero.style.backgroundImage = 'none';
+  const pausePreview = () => {
+    if (!panel.isConnected) return;
+    if (media[current]?.type==="video" && !canPreview()) offerPlayback();
+  };
+  const observer=new MutationObserver(()=>{
+    if (panel.isConnected) return;
+    observer.disconnect();
+    window.removeEventListener("pb-voice-change",pausePreview);
+    document.removeEventListener("visibilitychange",pausePreview);
+  });
+  observer.observe(container,{childList:true,subtree:true});
+  window.addEventListener("pb-voice-change",pausePreview);
+  document.addEventListener("visibilitychange",pausePreview);
   show(0);
 }

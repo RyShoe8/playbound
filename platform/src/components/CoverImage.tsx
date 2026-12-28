@@ -8,28 +8,32 @@ import { canOptimizeImage } from "@/lib/imageHosts";
 /** Next/Image that disappears on a dead URL so the gradient behind it shows. */
 export function CoverImage({
   src,
+  fallback,
   alt,
   className,
   sizes,
 }: {
   src: string;
+  fallback?: string;
   alt: string;
   className?: string;
   sizes?: string;
 }) {
-  const [failed, setFailed] = useState(false);
-  if (!src || failed) return null;
+  const [failed, setFailed] = useState<string[]>([]);
+  const current = [src, fallback].find(url => url && !failed.includes(url));
+  if (!current) return null;
   return (
     <Image
-      src={src}
+      key={current}
+      src={current}
       alt={alt}
       fill
       // Only hosts next.config allowlists can be optimized; anything else has
       // to bypass the optimizer or next/image rejects the request.
-      unoptimized={!canOptimizeImage(src)}
+      unoptimized={!canOptimizeImage(current)}
       className={cn("object-cover", className)}
       sizes={sizes}
-      onError={() => setFailed(true)}
+      onError={() => setFailed(previous => [...previous, current])}
     />
   );
 }

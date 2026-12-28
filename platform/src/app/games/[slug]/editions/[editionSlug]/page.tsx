@@ -371,10 +371,11 @@ async function EditionContent({
     </>
   );
 
-  const media = heroMedia.length > 0 ? (
+  const media = heroMedia.length > 0 || edition.linkedArt?.wide ? (
     <GameHeroMedia
       key={`${edition.id}-${tab}`}
       items={heroMedia}
+      wide={edition.linkedArt?.wide}
       title={edition.name}
       cover={heroImage || game.coverImage}
     />
@@ -387,7 +388,7 @@ async function EditionContent({
           aria-hidden
         />
       ) : (
-        <GameArt game={game} showTitle={false} className="absolute inset-0" />
+        <GameArt game={{ ...game, linkedArt: edition.linkedArt }} shape="wide" showTitle={false} className="absolute inset-0" />
       )}
     </div>
   );

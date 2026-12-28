@@ -1,3 +1,4 @@
+import { experienceRollout } from "@/lib/experienceRollout";
 import { hardwareFacts } from "@/lib/publicFacts/details";
 import { catalogParty, isPublicPartyEdition } from "@/lib/multiplayer/catalogParty";
 import { editionServerCapacity } from "@/lib/gameHost/serverCapacity";
@@ -49,6 +50,7 @@ export async function GET(req: Request) {
     // installed and played from the launcher before it is made public.
     const byGame = await listEditionsForGames(games, { includeHidden: includeTesting });
     const entries = [];
+    const includeArt = experienceRollout().wideArt;
     for (const game of games) {
       const editions = byGame.get(game.slug) || [];
       const baseSlugs = baseReleaseSlugs(editions);
@@ -125,6 +127,13 @@ export async function GET(req: Request) {
            * simply broken. The launcher catalog endpoint already absolutises
            * game covers this way; editions were missed.
            */
+          // Testers may browse private builds. Only suggest public releases.
+          pickEligible: (game.status ?? "published") === "published" && isPublicPartyEdition(edition),
+          // Unlike coverImage, a pick must never inherit unrelated parent art.
+          ...(includeArt && {
+            ...(edition.linkedArt && { linkedArt: edition.linkedArt }),
+            pickArt: absoluteMediaUrl(edition.branding.heroImage || edition.branding.screenshots?.[0], origin),
+          }),
           coverImage: absoluteMediaUrl(
             edition.branding.heroImage ?? game.coverImage ?? null,
             origin

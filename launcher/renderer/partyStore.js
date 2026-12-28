@@ -1,5 +1,5 @@
 /** Owns party snapshots and rejects reads started before a local change. */
-export function createPartyStore() {
+export function createPartyStore(onVoiceChange) {
   let parties = [];
   let revision = 0;
   let reads = 0;
@@ -9,7 +9,11 @@ export function createPartyStore() {
   const pending = new Set();
   const snapshot = () => structuredClone(parties);
   function replace(next) {
+    const allowed = p => p && p.voiceEnabled !== false && p.status !== "ended" ? p.id : null;
+    const previous = allowed(parties[0]);
     parties = structuredClone(next);
+    const current = allowed(parties[0]);
+    if (current !== previous) onVoiceChange?.(current);
     emptyCount = 0;
   }
   return {
@@ -55,4 +59,4 @@ export function createPartyStore() {
   };
 }
 
-export const partyStore = createPartyStore();
+export const partyStore = createPartyStore(id=>globalThis.window?.playbound?.reconcilePartyMedia?.(id));

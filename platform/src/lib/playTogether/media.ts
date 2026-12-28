@@ -4,15 +4,11 @@ import Party from "@/lib/models/Party";
 import User from "@/lib/models/User";
 import { membership, seatMap } from "@/lib/multiPass/store";
 
-const keyPattern = /^[a-zA-Z0-9_-]{43,128}$/;
+import {mediaEnabled} from "./mediaConfig";
+export {mediaEnabled};
 const objectId = /^[0-9a-f]{24}$/;
 const liveParty = { status: { $ne: "ended" }, voiceEnabled: { $ne: false } };
 type Member = { room: string; subject: string; tier: "free" | "premium" };
-
-export function mediaEnabled() {
-  const { NUCLEAS_MEDIA_KEY: key, NUCLEAS_MEDIA_CALLBACK_KEY: callback } = process.env;
-  return !!key && !!callback && key !== callback && keyPattern.test(key) && keyPattern.test(callback);
-}
 
 export function mediaCallbackAuthorized(request: Request) {
   if (!mediaEnabled()) return false;

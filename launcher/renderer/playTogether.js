@@ -1,3 +1,5 @@
+import {groupPicker} from "./library-owned/groupPicker.mjs";
+import {assertPartyChoice, partyHighlight, partyPlanner, planKey} from "./library-owned/partyChoice.mjs";
 /*
  * Play together: the website homepage's multiplayer panel, for the launcher.
  *
@@ -7,7 +9,7 @@
  * site, so anything saved here shows up there. Imports nothing that needs the
  * main launcher page, because Friend View has its own small page.
  */
-import { PLAN_LENGTH, defaultPlayPreferences, findMatches, timeSlots, toMatchGame } from "./playMatch.js";
+import { availableAt, PLAN_LENGTH, defaultPlayPreferences, findMatches, timeSlots, toMatchGame } from "./playMatch.js";
 
 const REFRESH_EVERY = 120000;
 
@@ -24,7 +26,7 @@ async function call(work) {
 
 async function leaveFor(view, params = {}) {
   await window.playbound.hideOverlay?.();
-  await window.playbound.showMainWindow({ navigate: { view, ...params } });
+  await window.playbound.showMainWindow({ navigate: { view, ...(view === "eventDetail" && { force: true }), ...params } });
 }
 
 const gameLink = (game) => `<button type="button" class="pt-link" data-game="${escapeHtml(game.slug)}">${escapeHtml(game.title)}</button>`;
@@ -46,19 +48,27 @@ function friendRowHtml(friend) {
 
 export function mountPlayTogether(host, { onManageServer, onSnapshot, isShowing = () => !document.hidden } = {}) {
   const s = {
-    snapshot: null, games: [], partyId: "", now: Date.now(), when: 0, selected: "", message: "", notice: "", busy: false,
+    snapshot: null, games: [], party: null, now: Date.now(), when: 0, selected: "", message: "", notice: "", busy: false,
     failed: false, editing: false, prefs: defaultPlayPreferences, query: "", planningAt: 0, plans: {}, sent: [],
   };
+  let picker, roster;
+  const scheduler = partyPlanner(
+    data => call(() => window.playbound.createEvent(data)),
+    data => call(() => window.playbound.sendFriendMessage(data)),
+  );
   let lastLoad = 0;
   let writes = 0;
 
   const matches = () => (s.snapshot ? findMatches(s.snapshot, s.games, s.when, s.now) : []);
-  const sentKey = (friendId, at) => `${friendId}:${at > s.now ? at : 0}`;
+  const sentKey = (id,at,game)=>id+":"+planKey(at>s.now?at:0,game,
+    (s.snapshot?.friends?.find(f=>f.id===id) ?? s.snapshot?.matchCandidates?.find(f=>f.id===id))
+      ?.sharedGames?.find(g=>g.slug===game)?.editionSlug);
 
   async function load({ force = false } = {}) {
     if (!force && (!isShowing() || Date.now() - lastLoad < REFRESH_EVERY)) return;
     lastLoad = Date.now();
     const version = writes;
+    void refreshParty(version);
     try {
       const data = await call(() => window.playbound.getPlayAvailability());
       if (version !== writes || s.busy) return;
@@ -79,11 +89,16 @@ export function mountPlayTogether(host, { onManageServer, onSnapshot, isShowing 
       const list = Array.isArray(raw) ? raw : raw?.games || [];
       s.games = list.filter((game) => game.partyLaunchable ?? game.isMultiplayer ?? game.multiplayer).map(toMatchGame);
     } catch { /* Matching needs the catalog; the rest of the panel still works without it. */ }
+    paint();
+  }
+
+  async function refreshParty(version) {
     try {
       const parties = await window.playbound.getParties({ includeDiscoverable: false });
-      s.partyId = parties?.myParties?.[0]?.id || "";
-    } catch { /* The button falls back to starting a party. */ }
-    paint();
+      if (s.busy || version !== writes || !Array.isArray(parties?.myParties)) return;
+      s.party = parties.myParties.find(p=>p.status!=="ended") || null;
+      paint();
+    } catch { /* Preserve the last known party on a connectivity error. */ }
   }
 
   async function run(work) {
@@ -102,32 +117,32 @@ export function mountPlayTogether(host, { onManageServer, onSnapshot, isShowing 
     paint();
   }
 
-  async function plan(at, gameSlug, title) {
-    if (s.plans[at]) return s.plans[at];
-    const result = await call(() => window.playbound.createEvent({
-      title: title || "Play together with friends", plannedParty: true, gameSlug, eventType: "party", visibility: "unlisted", hostType: "community",
-      startsAt: new Date(at).toISOString(), endsAt: new Date(at + PLAN_LENGTH).toISOString(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    }));
-    s.plans[at] = result.event.id;
-    return result.event.id;
+  async function plan(at, gameSlug, title, editionSlug, imported) {
+    const key = planKey(at,gameSlug,editionSlug,imported);
+    const draft = await scheduler.plan(at,{gameSlug,title,editionSlug,imported});
+    s.plans[key] = draft.id;
+    return draft;
   }
 
   async function invite(friend, at, gameSlug) {
+    const key=sentKey(friend.id,at,gameSlug);
     const external = friend.sharedGames?.find(g => g.slug === gameSlug && gameSlug?.startsWith("custom-"));
+    const editionSlug = friend.sharedGames?.find(game=>game.slug===gameSlug)?.editionSlug;
     if (external) gameSlug = undefined;
     if (at > s.now) {
-      const eventId = await plan(at, gameSlug, external?.title);
-      const when = new Date(at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
-      await call(() => window.playbound.sendFriendMessage({ friendId: friend.id, eventId, message: `Join my party on ${when}.` }));
+      const title = external?.title || s.games.find(game => game.slug === gameSlug)?.title;
+      const draft = await plan(at, gameSlug, title, editionSlug, external?.slug);
+      await scheduler.invite(draft,friend.id);
     } else {
       const list = await call(() => window.playbound.getParties({ includeDiscoverable: false }));
-      const editionSlug = friend.sharedGames?.find((game) => game.slug === gameSlug)?.editionSlug;
       const party = list.myParties?.[0] || (await call(() => window.playbound.createParty({ importedSlug: external?.slug, name: external?.title?.slice(0,60), gameSlug, editionSlug, visibility: "friends" }))).party;
-      s.partyId = party.id;
-      const result = await call(() => window.playbound.inviteToParty(party.id, [friend.id]));
+      assertPartyChoice(party,gameSlug,editionSlug,external?.slug);
+      s.party = party;
+      const result = await call(() => window.playbound.inviteToParty(party.id, [friend.id],party.selection));
+      if (result.results?.[0]?.alreadyMember) return friend.username + " is already in your party.";
       if (result.results?.[0]?.status !== 201) throw new Error(result.results?.[0]?.error || "Invite failed.");
     }
-    s.sent.push(sentKey(friend.id, at));
+    s.sent.push(key);
     return `Invitation sent to ${friend.username}.`;
   }
 
@@ -207,7 +222,7 @@ export function mountPlayTogether(host, { onManageServer, onSnapshot, isShowing 
     if (!target) return "";
     const chosen = list.find((match) => match.friend.id === s.selected);
     const at = chosen?.at || s.when || s.now;
-    const sent = s.sent.includes(sentKey(target.id, at));
+    const sent = s.sent.includes(sentKey(target.id, at, chosen?.game.slug));
     return `<div class="pt-sheet">
       <h3>${escapeHtml(target.username)}</h3>
       ${target.recentGames?.length ? `<p>Recently played · ${escapeHtml(target.recentGames.join(", "))}</p>` : ""}
@@ -227,6 +242,7 @@ export function mountPlayTogether(host, { onManageServer, onSnapshot, isShowing 
       return;
     }
     if (s.when && s.when < s.now) s.when = 0;
+    const next = s.snapshot.partyPlansEnabled ? partyHighlight(s.party,s.snapshot.nextParty,s.now) : null;
     const compact = host.closest(".pb-home-lead");
     const expanded = host.querySelector(".pb-play-details")?.open;
     const list = matches();
@@ -235,6 +251,10 @@ export function mountPlayTogether(host, { onManageServer, onSnapshot, isShowing 
     const busy = s.busy ? "disabled" : "";
     host.innerHTML = `<section class="site-panel site-pad pt-panel">
       <h2>Play together</h2>
+      ${next ? `<button type="button" class="pb-next-party" data-action="${next.kind==="party"?"party":"next-plan"}">
+        <span><b>${escapeHtml(next.label)}</b><strong>${escapeHtml(next.title)}</strong><small>${escapeHtml(next.detail)}</small></span>
+        <span>${escapeHtml(next.action)} <span aria-hidden="true">→</span></span>
+      </button>` : ""}
       <label class="pt-field">When
         <select data-when>
           <option value="0">Now</option>
@@ -243,18 +263,19 @@ export function mountPlayTogether(host, { onManageServer, onSnapshot, isShowing 
       </label>
       <div class="pt-actions">
         ${s.when ? `<button type="button" class="pt-button" data-action="plan" ${busy}>${s.plans[s.when] ? "View party plan" : "Plan a party"}</button>`
-          : `<button type="button" class="pt-button" data-action="party">${s.partyId ? "Open your party" : "Start a Party"}</button>`}
+          : next?.kind==="party" ? "" : `<button type="button" class="pt-button" data-action="party">${s.party ? "Open your party" : "Start a Party"}</button>`}
         ${!s.when ? '<button type="button" class="pt-button" data-action="launch-server">Launch Server</button>' : ""}
         ${!s.when && onManageServer?.available() ? '<button type="button" class="pt-button" data-action="manage-server">Server controls</button>' : ""}
         <button type="button" class="pt-button primary" data-action="free" ${busy}>${s.when ? `Free at ${clock(s.when)}` : "Free to Play Now"}</button>
       </div>
+      <div data-group-slot ${s.when && !s.snapshot.partyPlansEnabled ? "hidden" : ""}></div>
       ${s.planningAt ? planHtml() : ""}
       ${window_ && Date.parse(window_.endsAt) > s.now ? `<p>Your window · ${clock(Date.parse(window_.startsAt))} – ${clock(Date.parse(window_.endsAt))} <button type="button" class="pt-link" data-action="clear-window" ${busy}>Clear</button></p>` : ""}
       ${compact ? '<details class="pb-play-details" '+(expanded||s.editing?'open':'')+'><summary>'+online.length+(online.length===1?' friend online':' friends online')+' · '+list.length+(list.length===1?' match':' matches')+'</summary>' : ''}
       <section class="play-group">
       <h3>Next available</h3>
       ${list.length ? list.slice(0, 3).map((match) => {
-        const sent = s.sent.includes(sentKey(match.friend.id, match.at));
+        const sent = s.sent.includes(sentKey(match.friend.id, match.at, match.game.slug));
         return `<div class="pt-match">
           <button type="button" class="pt-match-who" data-pick="${escapeHtml(match.friend.id)}"><strong>${escapeHtml(match.friend.username)}</strong> <span class="play-time">${match.at === s.now ? "Free now" : clock(match.at)}</span><small>${escapeHtml(match.game.title)} · ${match.installed ? "Both installed" : "Free download"}</small></button>
           ${match.friend.id ? `<button type="button" class="pt-button" data-invite="${escapeHtml(match.friend.id)}" ${s.busy || sent ? "disabled" : ""}>${sent ? "Invited" : "Invite"}</button>` : ""}
@@ -275,6 +296,31 @@ export function mountPlayTogether(host, { onManageServer, onSnapshot, isShowing 
       ${s.notice ? `<p role="status" class="pt-notice">${escapeHtml(s.notice)}</p>` : ""}
       <button type="button" class="pt-link" data-action="friends">Friends &amp; schedule →</button>
     </section>`;
+    const slot=host.querySelector("[data-group-slot]");
+    if (slot && s.snapshot?.groupGamesEnabled && window.playbound.findGroupGames) {
+      const friends=s.snapshot.friends || [];
+      const key=JSON.stringify(friends.map(f=>[f.id,f.username]));
+      if (key!==roster) {
+        roster=key;
+        picker=friends.length ? groupPicker(friends,{
+          planner:scheduler, openPlan:id=>leaveFor("eventDetail",{eventId:id}),
+          find: ids=>call(()=>window.playbound.findGroupGames(ids)),
+          async party(game) {
+            const list=await call(()=>window.playbound.getParties({includeDiscoverable:false}));
+            const party=list.myParties?.[0] || (await call(()=>window.playbound.createParty({
+              gameSlug:game.slug,editionSlug:game.editionSlug,visibility:"friends",
+            }))).party;
+            s.party=party;
+            return party;
+          },
+          invite:(party,ids)=>call(()=>window.playbound.inviteToParty(party.id,ids,party.selection)),
+        }) : null;
+      }
+      if (picker) {
+        slot.append(picker);
+        picker.setTime(s.when, friends.filter(f=>s.when && f.availability && availableAt(f.availability,s.when)).map(f=>f.id));
+      }
+    }
   }
 
   const actions = {
@@ -282,8 +328,9 @@ export function mountPlayTogether(host, { onManageServer, onSnapshot, isShowing 
     plan: () => { s.planningAt = s.when; s.notice = ""; paint(); },
     "close-plan": () => { s.planningAt = 0; paint(); },
     "create-plan": () => run(async () => { await plan(s.planningAt); return ""; }),
+    "next-plan": () => leaveFor("eventDetail", {eventId:s.snapshot.nextParty.id}),
     "open-plan": () => leaveFor("eventDetail", { eventId: s.plans[s.planningAt] }),
-    party: () => leaveFor("friends"),
+    party: () => leaveFor("friends", s.party?.id ? { partyId: s.party.id, force: true } : {}),
     "launch-server": () => leaveFor("myServers"),
     "manage-server": () => onManageServer?.open(),
     free: shareFree,

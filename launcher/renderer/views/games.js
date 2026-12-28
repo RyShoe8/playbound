@@ -425,6 +425,10 @@ export function paintGamesGrid(catalog = browseCatalog, activityOnly = false) {
   }
   displayedGames = list;
   clearTimeout(gridTimer);
+  if (toolbar?.checkingInstalls) {
+    grid.replaceChildren();
+    return;
+  }
   if (!list.length) {
     grid.innerHTML = `<p class="view-sub" style="grid-column:1/-1">No ${browseMode === "editions" ? "editions" : "games"} match your filters.</p>`;
     return;
@@ -444,6 +448,7 @@ export async function renderGamesView(mode = "games", entries = null) {
   if (revision !== snapshotRevision || state.currentView !== mode) return;
   if (!state.catalogCache.length && Array.isArray(catalog)) state.catalogCache = catalog;
   browseCatalog = entries || catalog;
+  if (!created) toolbar?.refreshInstalled();
   if (created && !toolbar) {
     // The genre select is a pill row now; sort is the only dropdown left.
     const sortSelect = document.getElementById("games-sort");
@@ -464,5 +469,10 @@ export async function renderGamesView(mode = "games", entries = null) {
   } else updateActivity(grid, counts);
 }
 
+api.refreshCatalogInstalls = () => {
+  if (state.currentView !== "games" || browseMode !== "games" || !toolbar?.installedOnly) return;
+  toolbar.refreshInstalled();
+  paintGamesGrid();
+};
 api.renderGamesView = renderGamesView;
 api.paintGamesGrid = paintGamesGrid;

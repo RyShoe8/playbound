@@ -24,6 +24,7 @@ export function EventActionBar({
   startsAt,
   endsAt,
   discordRoomReady,
+  partyVoice = false,
   offlineDemo = false,
   isLive,
   game,
@@ -35,6 +36,7 @@ export function EventActionBar({
   startsAt: string;
   endsAt?: string | null;
   discordRoomReady: boolean;
+  partyVoice?: boolean;
   offlineDemo?: boolean;
   isLive: boolean;
   game?: Game | null;
@@ -55,7 +57,7 @@ export function EventActionBar({
   });
 
   useEffect(() => {
-    if (offlineDemo || roomReady) return;
+    if (partyVoice || offlineDemo || roomReady) return;
 
     async function refreshRoomState() {
       const current = Date.now();
@@ -91,7 +93,7 @@ export function EventActionBar({
       void refreshRoomState();
     }, 30_000);
     return () => window.clearInterval(timer);
-  }, [closesAt, eventId, opensAt, roomReady, offlineDemo]);
+  }, [closesAt, eventId, opensAt, roomReady, offlineDemo, partyVoice]);
 
   const roomNote = roomReady
     ? "Discord room is open."
@@ -130,7 +132,8 @@ export function EventActionBar({
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      {!offlineDemo && <><button
+      {partyVoice && <p className="text-xs text-muted-foreground">Join voice and share screens inside your party.</p>}
+      {!partyVoice && !offlineDemo && <><button
         type="button"
         disabled={voiceBusy || !roomReady}
         onClick={() => void launchVoice()}

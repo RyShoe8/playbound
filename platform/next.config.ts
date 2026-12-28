@@ -29,7 +29,7 @@ const csp = [
   // real allowlist for optimized images.
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://analytics.ahrefs.com https://www.googletagmanager.com https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://*.steamstatic.com https://steamcdn-a.akamaihd.net https://cdn.cookie-script.com https://eu.cookie-script.com https://vercel.com https://*.blob.vercel-storage.com https://*.public.blob.vercel-storage.com ws: wss: blob:",
+  "connect-src 'self' https://browser.nucleas.app https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://analytics.ahrefs.com https://www.googletagmanager.com https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://*.steamstatic.com https://steamcdn-a.akamaihd.net https://cdn.cookie-script.com https://eu.cookie-script.com https://vercel.com https://*.blob.vercel-storage.com https://*.public.blob.vercel-storage.com ws: wss: blob:",
   // reCAPTCHA's challenge plus the trailer embeds produced by
   // classifyMediaUrl() in lib/mediaEmbed.ts.
   "frame-src 'self' https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com",
@@ -46,7 +46,7 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), interest-cohort=(), payment=()",
+    value: "camera=(), microphone=(self), display-capture=(self), geolocation=(), interest-cohort=(), payment=()",
   },
   { key: "X-DNS-Prefetch-Control", value: "on" },
   // Only meaningful over HTTPS; harmless locally.

@@ -1,15 +1,20 @@
 "use client";
+import {groupPicker} from "../../../public/library-owned/groupPicker.mjs";
+import "../../../public/library-owned/groupPicker.css";
+import { assertPartyChoice, planKey, partyPlanner, partyHighlight, type NextParty } from "../../../public/library-owned/partyChoice.mjs";
+import { usePartyStore } from "@/stores/partyStore";
 import { PartyLink } from "@/components/friends/PartyWorkspace";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { type Availability } from "@/lib/friends/availability";
+import { availableAt, type Availability } from "@/lib/friends/availability";
 import { type FriendActivity } from "@/lib/friends/friendActivity";
 import { acceptsGame, nextPlayTime, defaultPlayPreferences, type MatchGame, type PlayPreferences } from "@/lib/friends/playPreferences";
 import { PlayTogetherPanel } from "./PlayTogetherPanel";
 
 type Friend = FriendActivity & { id: string; username: string; online: boolean; availability: Availability; preferences?: PlayPreferences; recentGames?: string[]; sharedGames: {slug: string; title?: string; editionSlug?: string}[] };
-type Snapshot = { recentGames?: string[]; availability: Availability; preferences?: PlayPreferences; friends: Friend[]; matchCandidates?: Friend[] };
+type Snapshot = { partyPlansEnabled?:boolean;nextParty?:NextParty|null; groupGamesEnabled?: boolean; recentGames?: string[]; availability: Availability; preferences?: PlayPreferences; friends: Friend[]; matchCandidates?: Friend[] };
 async function request(path: string, method = "GET", body?: unknown) {
   const response = await fetch(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = await response.json();
@@ -19,11 +24,44 @@ async function request(path: string, method = "GET", body?: unknown) {
 const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const step = 15 * 60000;
 
-export function HomePlayTogether({ games }: { games: MatchGame[] }) {
+export function HomePlayTogether({ games, viewerId }: { games: MatchGame[]; viewerId?:string }) {
   const [snapshot, setSnapshot] = useState<Snapshot>();
-  const [partyId, setPartyId] = useState("");
+  const activeParty = usePartyStore(s=>s.activeParty);
+  const mine = activeParty?.members.some(m=>m.userId===viewerId) && activeParty.status!=="ended" ? activeParty : null;
+  const partyId = mine?.id;
   const [now, setNow] = useState(0);
+  const router = useRouter();
+  const [scheduler] = useState(() => partyPlanner(
+    data => request("/api/events","POST",data), data => request("/api/friends/message","POST",data),
+  ));
   const [when, setWhen] = useState(0);
+  const group = useRef<ReturnType<typeof groupPicker> | null>(null);
+  const groupSlot=useRef<HTMLDivElement>(null);
+  const roster=JSON.stringify((snapshot?.groupGamesEnabled ? snapshot.friends : []).map(({id,username})=>({id,username})));
+  useEffect(()=>{
+    const slot=groupSlot.current;
+    if (!slot || roster==="[]") return;
+    const picker=groupPicker(JSON.parse(roster),{
+      planner:scheduler, openPlan:id=>router.push("/events/"+id),
+      find:friends=>request("/api/friends/group-games","POST",{friends}),
+      async party(game) {
+        const list=await request("/api/parties?discoverable=0");
+        const party=list.myParties[0] || (await request("/api/parties","POST",{
+          gameSlug:game.slug,editionSlug:game.editionSlug,visibility:"friends",
+        })).party;
+        void usePartyStore.getState().fetchParties();
+        return party;
+      },
+      invite:(party,friendIds)=>request("/api/parties/"+party.id+"/invite","POST",{friendIds,selection:party.selection}),
+    });
+    group.current=picker;
+    slot.append(picker);
+    return ()=>{group.current=null;picker.remove();};
+  },[roster,router,scheduler]);
+  useEffect(()=>{
+    const free=(snapshot?.friends || []).filter(f=>when && availableAt(f.availability,when)).map(f=>f.id);
+    group.current?.setTime(when,free);
+  },[snapshot,when,roster,router]);
   const planner = useRef<HTMLDialogElement>(null);
   const [planningAt, setPlanningAt] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -36,7 +74,7 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const writeVersion = useRef(0);
-  const [plans, setPlans] = useState<Record<number,string>>({});
+  const [plans, setPlans] = useState<Record<string,string>>({});
   const [sent, setSent] = useState<string[]>([]);
   useEffect(() => {
     let active = true;
@@ -65,9 +103,7 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
       }
     }
     void refreshFriends();
-    void request("/api/parties?discoverable=0").then(parties => {
-      if (active) setPartyId(parties.myParties[0]?.id || "");
-    }).catch(() => {});
+    void usePartyStore.getState().fetchParties();
     document.addEventListener("visibilitychange", refreshFriends);
     const tick = setInterval(() => { void refreshFriends(); const t = Date.now(); setNow(t); setWhen(old => old < t ? 0 : old); }, 30000);
     return () => { active = false; clearInterval(tick); document.removeEventListener("visibilitychange", refreshFriends); };
@@ -101,41 +137,58 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
   }).sort((a,b) => a.at-b.at || Number(b.installed)-Number(a.installed) || a.friend.username.localeCompare(b.friend.username));
   const target = [...(snapshot?.friends || []), ...(snapshot?.matchCandidates || [])].find(f => f.id === selected);
   const chosen = matches.find(m => m.friend.id === selected);
-  async function plan(at: number, gameSlug?: string, title?: string) {
-    if (plans[at]) return plans[at];
-    const res = await request("/api/events","POST",{title:title || "Play together with friends", plannedParty:true, gameSlug, eventType:"party", visibility:"unlisted", hostType:"community", startsAt:new Date(at).toISOString(), endsAt:new Date(at+7200000).toISOString(), timezone:Intl.DateTimeFormat().resolvedOptions().timeZone});
-    const id = res.event.id; setPlans(old => ({...old,[at]:id})); return id;
+  async function plan(at: number, gameSlug?: string, title?: string, editionSlug?: string, imported?: string) {
+    const key = planKey(at,gameSlug,editionSlug,imported);
+    const draft = await scheduler.plan(at,{gameSlug,title,editionSlug,imported});
+    setPlans(old => ({...old,[key]:draft.id}));
+    return draft;
   }
+  const sentKey=(id:string,at:number,game?:string)=>id+":"+planKey(at>now?at:0,game,
+    (snapshot?.friends.find(f=>f.id===id) ?? snapshot?.matchCandidates?.find(f=>f.id===id))
+      ?.sharedGames.find(g=>g.slug===game)?.editionSlug);
   async function invite(friend: Friend, at: number, slug?: string) {
+    const key=sentKey(friend.id,at,slug);
     const external = friend.sharedGames.find(g => g.slug === slug && slug?.startsWith("custom-"));
+    const editionSlug = friend.sharedGames.find(g=>g.slug===slug)?.editionSlug;
     if (external) slug = undefined;
     if (at > now) {
-      const id = await plan(at, slug, external?.title);
-      await request("/api/friends/message","POST",{friendId:friend.id,eventId:id,message:`Join my party on ${new Date(at).toLocaleString([], { weekday:"short", hour:"numeric", minute:"2-digit", timeZoneName:"short" })}. Open the invitation to RSVP.`});
+      const title = external?.title || games.find(game => game.slug === slug)?.title;
+      const draft = await plan(at, slug, title, editionSlug, external?.slug);
+      await scheduler.invite(draft,friend.id);
     } else {
       const list = await request("/api/parties?discoverable=0");
-      const editionSlug = friend.sharedGames.find(g => g.slug === slug)?.editionSlug;
       const party = list.myParties[0] || (await request("/api/parties","POST",{importedSlug:external?.slug,name:external?.title?.slice(0,60),gameSlug:slug,editionSlug,visibility:"friends"})).party;
-      setPartyId(party.id);
-      const result = await request(`/api/parties/${party.id}/invite`,"POST",{friendIds:[friend.id]});
+      assertPartyChoice(party,slug,editionSlug,external?.slug);
+      void usePartyStore.getState().fetchParties();
+      const result = await request(`/api/parties/${party.id}/invite`,"POST",{friendIds:[friend.id],selection:party.selection});
+      if (result.results?.[0]?.alreadyMember) return friend.username + " is already in your party.";
       if (result.results[0]?.status !== 201) throw Error(result.results[0]?.error || "Invite failed.");
     }
-    setSent(old => [...old,friend.id+":"+ (at > now ? at : 0)]);
+    setSent(old => [...old,key]);
     return `Invitation sent to ${friend.username}.`;
   }
   const pick = (id:string) => { setSelected(id); setMessage(""); };
   const at = chosen?.at || when || now;
-  const alreadySent = sent.includes(selected+":"+(at > now ? at : 0));
+  const alreadySent = sent.includes(sentKey(selected,at,chosen?.game.slug));
   const style = "new-button";
-  return <PlayTogetherPanel>
+  const next = snapshot?.partyPlansEnabled ? partyHighlight(mine,snapshot?.nextParty,now) : null;
+  const summary = next && <>
+    <span><b>{next.label}</b><strong>{next.title}</strong><small>{next.detail}</small></span>
+    <span>{next.action} <span aria-hidden>→</span></span>
+  </>;
+  const highlight = next && (next.kind === "party"
+    ? <PartyLink className="pb-next-party" href={"/party/"+next.id}>{summary}</PartyLink>
+    : <Link className="pb-next-party" href={"/events/"+next.id}>{summary}</Link>);
+  return <PlayTogetherPanel highlight={highlight}>
     <label className="play-when">When <select value={when} onChange={e=>setWhen(Number(e.target.value))}><option value={0}>Now</option>{slots.map(t=><option key={t} value={t}>{new Date(t).getDate() !== new Date(now).getDate() ? "Tomorrow · " : ""}{clock(t)}</option>)}</select></label>
-    <div className="home-play-actions">{when ? <button disabled={busy} className={style} onClick={()=>{setPlanningAt(when);setNotice("");planner.current?.showModal();}}>{plans[when] ? "View party plan" : "Plan a party"}</button> : <PartyLink className={style} href={partyId ? `/party/${partyId}` : "/multiplayer?startParty=1"}>{partyId ? "Open your party" : "Start a Party"}</PartyLink>}
+    <div className="home-play-actions">{when ? <button disabled={busy} className={style} onClick={()=>{setPlanningAt(when);setNotice("");planner.current?.showModal();}}>{plans[when] ? "View party plan" : "Plan a party"}</button> : next?.kind==="party" ? null : <PartyLink className={style} href={partyId ? `/party/${partyId}` : "/multiplayer?startParty=1"}>{partyId ? "Open your party" : "Start a Party"}</PartyLink>}
     {!when && <Link className={style} href="/hosting/servers">Launch Server</Link>}
     <button disabled={busy || !snapshot} className="new-button primary" onClick={()=>void run(async()=>{
       const start = when || Date.now();
       const result = await request("/api/friends/availability","PATCH",{timezone:Intl.DateTimeFormat().resolvedOptions().timeZone, window:{startsAt:new Date(start).toISOString(),endsAt:new Date(start+7200000).toISOString()}});
       setSnapshot(old=>old && {...old,availability:{...old.availability,window:result.window}});return snapshot?.availability.publishLooking ? "Available for two hours in Looking to Party." : "Available for two hours. Only your friends can see this window.";
     })}>{when ? `Free at ${clock(when)}` : "Free to Play Now"}</button></div>
+    <div ref={groupSlot} hidden={!!when && !snapshot?.partyPlansEnabled} />
     <dialog ref={planner} className="home-play-dialog party-plan" aria-labelledby="party-plan-title" onClose={()=>setPlanningAt(0)}>
       <h2 id="party-plan-title">{plans[planningAt] ? "Your party is planned" : "Plan a party"}</h2>
       <p>{new Date(planningAt).toLocaleDateString([], {weekday:"long", month:"short", day:"numeric"})} · {clock(planningAt)} – {clock(planningAt + 7200000)}</p>
@@ -153,7 +206,7 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
     <summary>{snapshot ? `${online.length} ${online.length===1?"friend":"friends"} online · ${matches.length} ${matches.length===1?"match":"matches"}` : "Friends and matches"}</summary>
     <section className="play-group">
     <h3>Next available</h3>
-    {matches.slice(0,3).map(({friend,game,at:t,installed})=><div className="play-match" key={friend.id}><button onClick={()=>pick(friend.id)}><strong>{friend.username}<MultiPassBadge name={friend.username}/></strong> <span className="play-time">{t===now?"Free now":clock(t)}</span><small>{game.title} · {installed?"Both installed":"Free download"}</small></button>{friend.id && <button className={style} disabled={busy || sent.includes(friend.id+":"+(t>now?t:0))} onClick={()=>void run(()=>invite(friend,t,game.slug))}>{sent.includes(friend.id+":"+(t>now?t:0))?"Invited":"Invite"}</button>}</div>)}
+    {matches.slice(0,3).map(({friend,game,at:t,installed})=><div className="play-match" key={friend.id}><button onClick={()=>pick(friend.id)}><strong>{friend.username}<MultiPassBadge name={friend.username}/></strong> <span className="play-time">{t===now?"Free now":clock(t)}</span><small>{game.title} · {installed?"Both installed":"Free download"}</small></button>{friend.id && <button className={style} disabled={busy || sent.includes(sentKey(friend.id,t,game.slug))} onClick={()=>void run(()=>invite(friend,t,game.slug))}>{sent.includes(sentKey(friend.id,t,game.slug))?"Invited":"Invite"}</button>}</div>)}
     {snapshot && !matches.length && <p>No matching players in the next six hours.</p>}
     </section>
     <section className="play-group">

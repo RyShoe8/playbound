@@ -31,8 +31,9 @@ test("existing and new Steam imports retry exact app artwork on each cloned imag
   const route = origin + "/api/library/artwork/" + slug;
   const urls = coverSources({store:"Steam", id:"620", title:"Portal 2"});
   assert.deepEqual(urls, steamArt(slug, route + "?title=Portal", origin));
-  assert.match(urls[0], /620\/library_600x900.jpg$/);
+  assert.match(urls[0], /620\/library_600x900_2x.jpg$/);
   assert.equal(urls.at(-1), route);
+  assert.match(steamArt(slug, null, origin, true)[0], /620\/library_hero_2x.jpg$/);
   assert.deepEqual(steamArt("custom-steam-620/1", null), []);
   const ctx = {};
   vm.runInNewContext(fallback, ctx);

@@ -114,3 +114,80 @@ it("checks the callback key separately and rechecks membership and access in ord
   await Party.updateOne({ _id: room }, { members: [] });
   expect(await (await check(rows)).json()).toEqual({ allowed: [false, false] });
 });
+
+import { POST as control } from "@/app/api/parties/[id]/media/[action]/route";
+
+function command(action: string, data = {}, id = room, origin = "https://example.test") {
+  return control(
+    new Request("https://example.test/api/parties/" + id + "/media/" + action, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin },
+      body: JSON.stringify(data),
+    }),
+    { params: Promise.resolve({ id, action }) },
+  );
+}
+
+it("binds a call to the signed-in member and party and releases it after removal", async () => {
+  const session = "f".repeat(43);
+  outgoing
+    .mockResolvedValueOnce(Response.json({ ticket }))
+    .mockResolvedValueOnce(
+      Response.json({
+        session,
+        token: "public-grant",
+        url: "wss://browser.nucleas.app/livekit",
+        tier: "free",
+      }),
+    );
+  const response = await command("connect");
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toContain("no-store");
+  const grant = await response.json();
+  expect(grant).toMatchObject({ token: "public-grant", tier: "free", camera: false });
+  expect(JSON.stringify(grant)).not.toContain(session);
+  const input = { session: grant.session, enabled: true };
+  const other = String(new mongoose.Types.ObjectId());
+  expect((await command("share", input, other)).status).toBe(403);
+  vi.mocked(getFriendsUserId).mockResolvedValueOnce(other);
+  expect((await command("leave", { session: grant.session })).status).toBe(403);
+  expect(outgoing).toHaveBeenCalledTimes(2);
+  expect((await command("share", input)).status).toBe(200);
+  expect(outgoing.mock.calls[2][1].headers.authorization).toBe("Bearer " + session);
+  await Party.updateOne({ _id: room }, { members: [] });
+  expect((await command("share", input)).status).toBe(403);
+  expect((await command("share", { ...input, enabled: false })).status).toBe(200);
+  expect((await command("leave", { session: grant.session })).status).toBe(200);
+  expect(outgoing.mock.calls.at(-1)?.[0]).toMatch(/\/leave$/);
+});
+
+it("rejects cross-origin requests, client-chosen permissions, stale tickets and duplicate connections", async () => {
+  expect((await command("connect", {}, room, "https://other.test")).status).toBe(403);
+  expect((await command("connect", { tier: "premium" })).status).toBe(400);
+  expect((await command("leave", { session: "invalid" })).status).toBe(400);
+  expect(outgoing).not.toHaveBeenCalled();
+  for (const status of [401, 409, 429]) {
+    outgoing
+      .mockResolvedValueOnce(Response.json({ ticket }))
+      .mockResolvedValueOnce(Response.json({ error: "upstream" }, { status }));
+    const result = await command("connect");
+    expect(result.status).toBe(status);
+    expect(await result.text()).not.toContain("upstream");
+  }
+  vi.stubEnv("PLAYBOUND_PARTY_CALLS", "0");
+  expect((await command("connect")).status).toBe(503);
+});
+
+it("lets only the leader enable a muted room without issuing any grant", async () => {
+  const { enablePartyVoice } = await import("./party/settings");
+  const other = String(new mongoose.Types.ObjectId());
+  await Party.updateOne({ _id: room }, { voiceEnabled: false });
+  expect((await enablePartyVoice(room, other)).status).toBe(403);
+  expect((await Party.findById(room))?.voiceEnabled).toBe(false);
+  expect(await enablePartyVoice(room, subject)).toMatchObject({
+    status: 200, party: { voiceEnabled: true, nativeVoice: true },
+  });
+  expect(outgoing).not.toHaveBeenCalled();
+  await Party.updateOne({ _id: room }, { status: "ended" });
+  expect((await enablePartyVoice(room, subject)).status).toBe(400);
+}, 30000);

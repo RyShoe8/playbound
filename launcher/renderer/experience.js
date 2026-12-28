@@ -513,9 +513,18 @@ function launch(data){
   dismiss();panel?.close();
   const el=element("section",null,"xp-curtain");
   el.dataset.slug=data.slug;el.setAttribute("role","status");
-  const i=art(data.art);if(i)el.append(i);
+  const choices=(data.artChoices || [data.art]).filter(url=>typeof url==="string" && /^https:\/\//i.test(url));
+  if (choices.length) {
+    const image=element("img");
+    image.alt="";image.decoding="async";
+    image.onerror=()=>{if(choices.length)image.src=choices.shift();else image.remove();};
+    image.onload=()=>image.classList.toggle("xp-poster",image.naturalWidth < 1.25*image.naturalHeight);
+    image.src=choices.shift();
+    el.append(image);
+  }
   const copy=element("div");
-  copy.append(element("span",data.party?"PlayBound  /  Party":"PlayBound  /  "+(data.edition||"Play"),"xp-label"),
+  const context=["PlayBound",data.party && "Party",data.edition || (!data.party && "Play")].filter(Boolean);
+  copy.append(element("span",context.join("  /  "),"xp-label"),
     element("h1",data.title),element("p","Preparing your game…"),button("Hide launch screen",dismiss));
   el.append(copy);
   document.body.append(el);curtain=el;timer=setTimeout(dismiss,18000);

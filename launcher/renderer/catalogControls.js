@@ -53,6 +53,7 @@ export function attachPerformanceFilter(container, mode, apply) {
       if (pending) return;
       pending = window.playbound.getCatalogRatings(mode).catch(() => null);
       const request = pending;
+      apply();
       const data = await request;
       if (pending !== request || owner !== account()) {
         currentRatings();
@@ -63,6 +64,7 @@ export function attachPerformanceFilter(container, mode, apply) {
       if (!data?.ratings) {
         clear();
         status.textContent = data?.hasProfile === false ? controls.profileHint : controls.ratingError;
+        apply();
         return;
       }
       ratings = data.ratings;
@@ -72,6 +74,7 @@ export function attachPerformanceFilter(container, mode, apply) {
   });
   return {
     clear,
+    get loading() { return !!pending && !!select.value; },
     get active() { return !!currentRatings() && !!select.value; },
     matches(row) { return !currentRatings() || controls.matchesPerformance(select.value, ratings[row.slug]); },
   };

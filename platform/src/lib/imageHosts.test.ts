@@ -82,3 +82,15 @@ it("limits publisher galleries to original images and the reviewed openage scree
   expect(canOptimizeImage("https://img.itch.zone/aW1hZ2UvMjI0ODY4Mi8xMzMyNTY5MC5qcGc=/original/ech46B.jpg")).toBe(true);
   expect(canOptimizeImage("https://img.itch.zone/foo/other/bar.png")).toBe(false);
 });
+
+it("stays inside the remote pattern budget while resizing linked and Rogly artwork", () => {
+  expect(configured.length).toBeLessThanOrEqual(50);
+  for (const host of [
+    "shared.fastly.steamstatic.com", "cdn.cloudflare.steamstatic.com", "shared.akamai.steamstatic.com",
+    "images.gog-statics.com", "store.ubisoft.com", "cdn2.unrealengine.com",
+  ]) expect(canOptimizeImage("https://"+host+"/hero.jpg")).toBe(true);
+  expect(canOptimizeImage("https://playbound.club/media/artwork/image.webp")).toBe(true);
+  expect(canOptimizeImage("https://playbound.club/api/me")).toBe(false);
+  expect(canOptimizeImage("https://supertuxkart.net/assets/gallery/STK1.3_1.jpg")).toBe(true);
+  expect(canOptimizeImage("https://supertuxkart.net/unrelated.png")).toBe(false);
+});

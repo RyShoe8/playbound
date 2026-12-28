@@ -1,3 +1,7 @@
+import { fitsGroup, groupSizes } from "../library-owned/discoveryPick.mjs";
+import { showDiscoveryPick } from "../discoveryPick.js";
+import { itemSupportsController } from "../controllerTag.js";
+import { readyInstalledGameSlugs } from "../multiplayerInstalled.js";
 import { uiIcon } from "../uiIcons.js";
 import { escapeHtml, state } from "../shared.js";
 import { priceVisibleIn } from "../discovery.js";
@@ -5,16 +9,16 @@ import { priceVisibleIn } from "../discovery.js";
 import { attachPerformanceFilter, controls } from "../catalogControls.js";
 const titles = controls.catalogTitles;
 const fields = {
-  games: ["genres", "features", "tags", "price"],
+  games: ["genres", "features", "tags", "price", "players"],
   editions: ["base", "genres", "features", "tags", "price"],
   mods: ["base", "tags", "genres", "download"],
 };
 const labels = {
-  base: "Base game", genres: "Genre", features: "Features", tags: "Tags",
+  players: "Party size", base: "Base game", genres: "Genre", features: "Features", tags: "Tags",
   price: "Price", download: "Download", sort: "Sort by",
 };
 const icons = {
-  base: "games", genres: "shapes", features: "sliders", tags: "flag",
+  players: "friends", base: "games", genres: "shapes", features: "sliders", tags: "flag",
   price: "coins", download: "download", sort: "arrowUpDown",
 };
 const downloads = { "github-zip": "GitHub archive", "direct-zip": "Direct archive", external: "External site" };
@@ -39,7 +43,7 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
   const keys = fields[mode];
   const sortKeys = sortsFor[mode];
   const filters = sessions.get(mode) || {
-    query: "", sort: sortKeys[0], multiplayer: false, active: false,
+    query: "", sort: sortKeys[0], multiplayer: false, active: false, controller: false, installed: false,
     selected: Object.fromEntries(keys.map(k => [k, new Set()])),
   };
   sessions.set(mode, filters);
@@ -60,9 +64,13 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
     <div class="catalog-bar">
       ${keys.map(trigger).join("")}
       ${mods ? "" : `<div class="catalog-quick"><button class="catalog-trigger quick" data-quick="multiplayer">${uiIcon("multiplayer")}Multiplayer</button>
-        <button class="catalog-trigger quick" data-quick="active"><span class="catalog-dot"></span>Has players</button></div>`}
+        <button class="catalog-trigger quick" data-quick="active"><span class="catalog-dot"></span>Has players</button>
+        <button class="catalog-trigger quick" data-quick="controller">Controller</button>
+        ${mode === "games" ? '<button class="catalog-trigger quick" data-quick="installed">Installed on this PC</button>' : ""}
+      </div>`}
     </div>
     <div class="catalog-selections"></div>
+    ${mods ? "" : '<div class="catalog-install-status" role="status"></div><div class="pb-discovery-pick" hidden></div>'}
     <div class="catalog-menu" popover="auto">
       <div class="catalog-menu-head"><strong></strong><button data-clear>Clear</button></div>
       <input type="search" class="catalog-find">
@@ -94,6 +102,7 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
   }
 
   function label(key, value) {
+    if (key === "players") return value + " players";
     if (key === "base") return baseTitles.get(value) || value;
     if (key === "price") return prices.find(p => p.value === value)?.label || value;
     if (key === "download") return downloads[value] || value;
@@ -104,6 +113,7 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
   function matches(row, skip) {
     return keys.every(key => {
       if (key === skip || !selected[key].size) return true;
+      if (key === "players") return fitsGroup(row,Number([...selected.players][0]));
       if (key === "price") return state.discoveryMode === "FREE" ||
         priceVisibleIn(row.fromPriceCents, [...selected.price][0], row.accessTier);
       return values(row, key).some(value => selected[key].has(value));
@@ -118,6 +128,9 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
     const counts = new Map();
     if (sorting) {
       for (const sort of sortKeys) counts.set(sort, 0);
+    } else if (key === "players") {
+      const other = rows.filter(row => matches(row,key));
+      for (const size of groupSizes) counts.set(String(size), other.filter(row=>fitsGroup(row,size)).length);
     } else if (key === "price") {
       const other = rows.filter(row => matches(row, key));
       for (const {value} of prices) {
@@ -228,6 +241,11 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
     if (openKey === "sort") {
       filters.sort = value;
       done.click();
+    } else if (openKey === "players") {
+      const active = selected.players.has(value);
+      selected.players.clear();
+      if (!active) selected.players.add(value);
+      done.click();
     } else if (openKey === "price") {
       selected.price.clear();
       if (value !== "any") selected.price.add(value);
@@ -238,14 +256,39 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
     }
     change();
   };
+  let installed, installRequest = 0;
+  function refreshInstalled() {
+    const status = find(".catalog-install-status");
+    if (!status) return;
+    const ticket = ++installRequest;
+    installed = null;
+    status.textContent = "";
+    if (!filters.installed) return;
+    status.textContent = "Checking this PC…";
+    window.playbound.getInstalled().then(list => {
+      if (ticket !== installRequest || !header.isConnected) return;
+      if (!Array.isArray(list)) throw Error("Install list unavailable");
+      installed = readyInstalledGameSlugs(list);
+      status.textContent = "";
+      apply();
+    }).catch(() => {
+      if (ticket !== installRequest || !header.isConnected) return;
+      status.textContent = "Couldn’t check this PC. Turn the installed filter off and on to retry.";
+    });
+  }
+  refreshInstalled();
   chips.onclick = event => {
     const button = event.target.closest("button");
     if (!button) return;
-    if (button.dataset.remove) selected[button.dataset.remove].delete(button.dataset.value);
+    if (button.dataset.quickOff) {
+      filters[button.dataset.quickOff] = false;
+      if (button.dataset.quickOff === "installed") refreshInstalled();
+    } else if (button.dataset.remove) selected[button.dataset.remove].delete(button.dataset.value);
     else {
       for (const group of Object.values(selected)) group.clear();
       performanceFilter?.clear();
-      filters.multiplayer = filters.active = false;
+      filters.multiplayer = filters.active = filters.controller = filters.installed = false;
+      refreshInstalled();
       filters.query = search.value = "";
     }
     change();
@@ -254,6 +297,7 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
     button.onclick = () => {
       const key = button.dataset.quick;
       filters[key] = !filters[key];
+      if (key === "installed") refreshInstalled();
       change();
     };
   }
@@ -274,7 +318,12 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
       }
     }
     for (const button of header.querySelectorAll("[data-quick]")) {
-      button.setAttribute("aria-pressed", filters[button.dataset.quick]);
+      const key = button.dataset.quick;
+      button.setAttribute("aria-pressed", filters[key]);
+      if (filters[key]) {
+        const name = escapeHtml(button.textContent.trim());
+        items.push(`<button data-quick-off="${key}" aria-label="Remove ${name}">${name}${uiIcon("x")}</button>`);
+      }
     }
     if (items.length || performanceFilter?.active || filters.active || filters.multiplayer || filters.query) {
       items.push('<button data-reset>Clear all</button>');
@@ -289,6 +338,9 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
   }
 
   return {
+    refreshInstalled,
+    get checkingInstalls() { return filters.installed && !installed; },
+    get installedOnly() { return filters.installed; },
     get usesActivity() { return filters.active || filters.sort === "players"; },
     filter(catalog, activity) {
       const q = filters.query.trim().toLowerCase();
@@ -305,6 +357,8 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
       rows = catalog.filter(row => {
         if (performanceFilter && !performanceFilter.matches(row)) return false;
         if (filters.active && !players(row)) return false;
+        if (filters.controller && !itemSupportsController(row)) return false;
+        if (filters.installed && !installed?.has(row.slug)) return false;
         if (filters.multiplayer && !(row.isMultiplayer ?? row.multiplayer)) return false;
         return !q || [row.title, row.slug, row.blurb, row.tagline, baseTitle(row), row.baseGameSlug,
           ...(row.tags || []), ...values(row,"genres")].join(" ").toLowerCase().includes(q);
@@ -316,6 +370,12 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
           filters.sort === "year" ? (b.releaseYear || 0) - (a.releaseYear || 0) :
           filters.sort === "base" ? baseTitle(a).localeCompare(baseTitle(b)) : 0;
         return order || (filters.sort === "reverse" ? -1 : 1) * String(a.title).localeCompare(String(b.title));
+      });
+      if (!mods) showDiscoveryPick(find(".pb-discovery-pick"), performanceFilter?.loading ? [] : results, {
+        scope: [q, filters.sort, filters.active, filters.multiplayer, filters.controller, filters.installed,
+          ...keys.map(key => [...selected[key]]), find(".catalog-performance select")?.value],
+        groupSize: Number(selected.players?.values().next().value || 0),
+        local: filters.installed, playing: activity,
       });
       resultCount = controls.catalogCount(results);
       sync();

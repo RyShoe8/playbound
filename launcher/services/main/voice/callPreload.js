@@ -1,13 +1,23 @@
 "use strict";
 const { contextBridge, ipcRenderer } = require("electron");
-// No launcher API, keyboard data or access to arbitrary IPC from the hosted page.
+const party = process.argv.find((value) => /^--playbound-party=[a-f0-9]{24}$/.test(value))?.split("=")[1];
+// Only this local view has these bindings. The main process also checks the
+// exact packaged file URL, current WebContents and top frame on every request.
 if (
   process.isMainFrame &&
-  location.origin === "https://browser.nucleas.app" &&
-  location.pathname === "/media/"
+  party &&
+  location.protocol === "file:" &&
+  location.pathname.endsWith("/renderer/library-owned/voice/index.html")
 ) {
-  contextBridge.exposeInMainWorld("playBoundVoice", {
-    configure: (action, value) => ipcRenderer.invoke("party-controls", action, value),
-    listen: (callback) => ipcRenderer.on("party-button", (_event, kind) => callback(kind)),
+  contextBridge.exposeInMainWorld("partyCall", {
+    party,
+    request: (action, body) => ipcRenderer.invoke("party-call", action, body?.enabled),
+    notify: (action) => ipcRenderer.send("party-view", action),
+    onExpand: (callback) => ipcRenderer.on("party-expand", () => callback()),
   });
+  if (process.platform === "win32")
+    contextBridge.exposeInMainWorld("playBoundVoice", {
+      configure: (action, value) => ipcRenderer.invoke("party-controls", action, value),
+      listen: (callback) => ipcRenderer.on("party-button", (_event, kind) => callback(kind)),
+    });
 }

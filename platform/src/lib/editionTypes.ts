@@ -384,6 +384,8 @@ export interface EditionFaqItem {
  * id of `virtual:<gameSlug>`; nothing may attempt to persist them.
  */
 export interface Edition {
+  /** Read-only presentation links resolved from current catalog identity. */
+  linkedArt?: import("@/lib/artwork/linked").LinkedArt;
   id: string;
   ownerUserId?: string | null;
   gameId?: string;

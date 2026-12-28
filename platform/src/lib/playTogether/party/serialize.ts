@@ -168,7 +168,7 @@ function serializeParty(
     visibility: (doc.visibility as PartyVisibility) || "friends",
     hasPassword: Boolean(doc.passwordHash),
     voiceEnabled: doc.voiceEnabled !== false,
-    ...(mediaEnabled() && doc.voiceEnabled !== false && doc.status !== "ended" ? { nativeVoice: true } : {}),
+    ...(mediaEnabled() ? { nativeVoice: doc.voiceEnabled !== false && doc.status !== "ended" } : {}),
     maxSize: capacity.multiPassSeats && Number(doc.maxSize)>=capacity.baseSeats
       ? capacity.cap
       : (doc.maxSize as number) || PARTY_MAX_SIZE,

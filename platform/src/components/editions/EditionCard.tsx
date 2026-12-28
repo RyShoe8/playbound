@@ -1,6 +1,6 @@
 import { launcherPlayUrl, launcherUninstallUrl } from "@/lib/launcher";
 import { editionSupportsPartyPlay } from "@/lib/multiplayer/support";
-import Image from "next/image";
+import { CoverImage } from "@/components/CoverImage";
 import Link from "next/link";
 import { MessagesSquare } from "@/components/icons";
 import type { Game } from "@/lib/data/types";
@@ -44,7 +44,9 @@ export function EditionCard({
   const action = resolveInstallAction(edition);
   const href = editionPagePath(game.slug, edition);
   const discord = edition.links.discord;
-  const art = edition.branding.heroImage || edition.branding.logo || game.coverImage || null;
+  const fallback = edition.branding.heroImage || edition.branding.logo || game.coverImage;
+  const wide = edition.linkedArt?.wide;
+  const art = wide && canOptimizeImage(wide) ? wide : fallback;
   const about = edition.shortDescription || edition.description;
   const known = new Set((game.features ?? []).map((feature) => feature.toLowerCase()));
   const added = (edition.features ?? []).filter((feature) => !known.has(feature.toLowerCase())).slice(0, 4);
@@ -57,9 +59,9 @@ export function EditionCard({
     <article className="edition-card">
       <Link href={href} className="edition-art" tabIndex={-1} aria-hidden>
         {art ? (
-          <Image src={art} alt={`${game.title}: ${edition.name} artwork`} fill unoptimized={!canOptimizeImage(art)} sizes="(max-width: 640px) 100vw, 216px" />
+          <CoverImage src={art} fallback={fallback} alt={`${game.title}: ${edition.name} artwork`} sizes="(max-width: 640px) 100vw, 216px" />
         ) : (
-          <GameArt game={game} showTitle={false} className="absolute inset-0" />
+          <GameArt game={{...game, linkedArt: edition.linkedArt}} showTitle={false} className="absolute inset-0" />
         )}
       </Link>
 

@@ -1,3 +1,5 @@
+import { getEditionBySlug } from "@/lib/editions";
+import { currentPlan, friendPlanKey } from "./friendPlan";
 import { Types } from "mongoose";
 import { z } from "zod";
 import dbConnect from "@/lib/db";
@@ -21,6 +23,7 @@ import { serializeEvent } from "@/lib/events/serialize";
 
 export const eventCreateSchema = z.object({
   plannedParty: z.boolean().optional(),
+  planRequestId: z.string().uuid().optional(),
   title: z.string().min(3).max(150),
   description: z.string().max(4000).optional().default(""),
   eventType: z.enum(EVENT_TYPES).default("party"),
@@ -152,7 +155,15 @@ export async function createPlatformEvent(
   body: z.infer<typeof eventCreateSchema>,
   organizerId: string
 ) {
-  const problem = await eventDetailsProblem(body);
+  if (body.plannedParty && body.editionSlug) {
+    const game = body.gameSlug && await getGame(body.gameSlug);
+    const build = game && await getEditionBySlug(game, body.editionSlug);
+    if (!game || !build || build.slug !== body.editionSlug || build.status !== "active" ||
+        build.visibility !== "public" || !supportsMultiplayer({ ...game, editions: [build] })) {
+      throw Object.assign(new Error("Choose an available multiplayer edition."), { status: 400 });
+    }
+  }
+  const problem = await eventDetailsProblem(body.plannedParty && body.editionSlug ? {...body, gameSlug:null} : body);
   if (problem) throw Object.assign(new Error(problem), { status: 400 });
   const valorant = body.eventType === "tournament" && includesValorant(body);
   const teamSize = body.teamSize ?? (valorant ? VALORANT_TEAM_SIZE : 1);
@@ -202,9 +213,20 @@ export async function createPlatformEvent(
     if (body.eventType !== "party" || body.visibility !== "unlisted" || ahead <= 0 || ahead > 6 * 3600_000) {
       throw Object.assign(new Error("Choose a party time in the next six hours."), { status: 400 });
     }
-    const scheduleKey = `friends:${organizerId}:${startsAt.toISOString()}`;
-    doc = await PlatformEvent.findOneAndUpdate({ scheduleKey }, { $setOnInsert: { ...fields, scheduleKey } }, { upsert: true, returnDocument: "after", runValidators: true });
-    if (!doc || doc.status === "cancelled") throw Object.assign(new Error("This planned party was cancelled."), { status: 400 });
+    if (!(endsAt > startsAt) || !PUBLIC_LISTABLE_STATUSES.includes(status) || status === "completed" || status === "live")
+      throw Object.assign(new Error("Review the planned party time and status."), { status: 400 });
+    const scheduleKey = friendPlanKey(organizerId, body.planRequestId, fields);
+    // A retry matches the original plan only. A reused key with different
+    // details hits the existing unique index instead of returning the wrong room.
+    const filter = { scheduleKey, ...currentPlan(organizerId, fields) };
+    try {
+      doc = await PlatformEvent.findOneAndUpdate(filter, { $setOnInsert: { ...fields, scheduleKey } },
+        { upsert: true, returnDocument: "after", runValidators: true });
+    } catch (error) {
+      if ((error as {code?:number}).code !== 11000) throw error;
+      doc = await PlatformEvent.findOne(filter);
+    }
+    if (!doc) throw Object.assign(new Error("This plan changed or was cancelled. Review it before inviting."), { status: 409 });
   } else {
     doc = await PlatformEvent.create(fields);
   }

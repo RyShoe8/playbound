@@ -86,7 +86,16 @@ export async function GET(req: Request) {
     // Editions added without installing, by game, so the launcher can show
     // "In Library" on an edition page the same way the site does.
     const savedEditionsByGame: Record<string, string[]> = {};
+    const installedEditionsByGame = new Map<string, Set<string>>();
     for (const r of all) {
+      // Base ownership alone says nothing about an alternate build.
+      if (r.installed && r.source !== "store_redirect") {
+        const named = new Set([...(r.installedEditions || []), r.editionSlug].filter(Boolean).map(String));
+        if (named.size) {
+          const slug = String(r.gameSlug);
+          installedEditionsByGame.set(slug, new Set([...(installedEditionsByGame.get(slug) || []), ...named]));
+        }
+      }
       const saved = Array.isArray(r.savedEditions) ? r.savedEditions.map(String) : [];
       if (!saved.length) continue;
       const key = String(r.gameSlug);
@@ -132,6 +141,7 @@ export async function GET(req: Request) {
         ...(accountScope ? { owned: confirmed.has(e.gameSlug), title: gamesBySlug.get(e.gameSlug)?.title } : {}),
       })), ...[...imports.values()].map(game => ({...toDto({gameSlug:game.slug,installed:false,saved:true,ownedElsewhere:true}),title:game.title,...(accountScope ? {owned:true} : {})}))],
       savedEditionsByGame,
+      installedEditionsByGame: Object.fromEntries(Array.from(installedEditionsByGame, ([slug, builds]) => [slug, [...builds]])),
       platform,
       hiddenElsewhereCount,
       otherPlatforms: { count: hiddenElsewhereCount },

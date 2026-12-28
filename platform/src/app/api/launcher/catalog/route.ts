@@ -1,3 +1,4 @@
+import { experienceRollout } from "@/lib/experienceRollout";
 import { launcherBrowserFields } from "@/lib/servers/browserGames";
 import {privateRecipe} from "@/lib/multiPass/recipe";
 import {isAlternateEdition} from "@/lib/editionTypes";
@@ -35,6 +36,7 @@ export async function GET(req: Request) {
     ]);
     const editionsBySlug = await partyEditionsForGames(games);
     const exclusive=new Set(games.filter(g=>g.multiPassExclusive).map(g=>g.slug));
+    const { wideArt: includeArt } = experienceRollout();
     const entries = (
       await Promise.all(
         games.map(async (g) => {
@@ -50,9 +52,20 @@ export async function GET(req: Request) {
         const editionNames = formatEditionChipNames(gameEditions.map((e) => e.name));
         const supported = pulseEditionsFor(g.slug);
         const pulse = supported.length ? { pulseEditions: supported, pulseDefault: pulseEdition(g.slug) } : {};
+        const wideArt = (edition?: typeof publicActiveEditions[number]) =>
+          absoluteMediaUrl(edition?.branding?.heroImage || edition?.branding?.screenshots?.find(Boolean),origin);
+        const baseHeroImage = wideArt(publicActiveEditions.find(e=>!isAlternateEdition(e)));
+        const firstShot = absoluteMediaUrl(g.screenshots?.find(Boolean),origin);
+        const artwork = includeArt ? {
+          ...(g.linkedArt && { linkedArt:g.linkedArt }),
+          ...(baseHeroImage ? {baseHeroImage} : {}),
+          ...(firstShot ? {screenshots:[firstShot]} : {}),
+        } : {};
         const displayEditions = gameEditions.map((e, i) => ({
           slug: e.slug,
           name: editionNames[i],
+          ...(includeArt && e.linkedArt && { linkedArt:e.linkedArt }),
+          heroImage: includeArt ? wideArt(e) ?? undefined : undefined,
           type: e.type,
           isDefault: e.isDefault,
           // Synthesized editions have no page of their own; the launcher
@@ -110,6 +123,7 @@ export async function GET(req: Request) {
                 createdAt: g.createdAt || null,
                 publishedAt: g.publishedAt || null,
                 releaseYear: g.releaseYear,
+                ...artwork,
                 editions: displayEditions,
                 ...accessFieldsForLauncher(tierFor(tiers, g.slug), g.access as GameAccess | undefined),
               }
@@ -146,6 +160,7 @@ export async function GET(req: Request) {
           createdAt: g.createdAt || null,
                 publishedAt: g.publishedAt || null,
                 releaseYear: g.releaseYear,
+          ...artwork,
           editions: displayEditions,
           ...(cover ? { coverImage: cover } : {}),
           ...accessFieldsForLauncher(tierFor(tiers, g.slug), g.access as GameAccess | undefined),

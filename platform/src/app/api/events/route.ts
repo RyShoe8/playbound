@@ -89,10 +89,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: error.issues[0].message }, { status: 400 });
     }
     const status = (error as { status?: number })?.status;
-    if (status === 400) {
+    if (status === 400 || status === 409) {
       return NextResponse.json(
         { error: (error as Error).message },
-        { status: 400 }
+        { status }
       );
     }
     console.error("Event creation error:", error);

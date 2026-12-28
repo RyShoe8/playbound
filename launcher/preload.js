@@ -160,6 +160,7 @@ contextBridge.exposeInMainWorld("playbound", {
 
   // Friends API
   getFriends: () => ipcRenderer.invoke("get-friends"),
+  findGroupGames: friends=>ipcRenderer.invoke("find-group-games",friends),
   getPlayAvailability: () => ipcRenderer.invoke("get-play-availability"),
   savePlayAvailability: (availability) => ipcRenderer.invoke("save-play-availability", availability),
   patchPlayAvailability: (patch) => ipcRenderer.invoke("patch-play-availability", patch),
@@ -215,7 +216,7 @@ contextBridge.exposeInMainWorld("playbound", {
   createParty: (opts) => ipcRenderer.invoke("create-party", opts || {}),
   joinParty: (partyId, password) => ipcRenderer.invoke("join-party", partyId, password),
   leaveParty: (partyId) => ipcRenderer.invoke("leave-party", partyId),
-  inviteToParty: (partyId, friendIds) => ipcRenderer.invoke("invite-to-party", partyId, friendIds || []),
+  inviteToParty: (partyId, friendIds, selection) => ipcRenderer.invoke("invite-to-party", partyId, friendIds || [], selection),
   setPartyGame: (partyId, gameSlug, streamFromHost) => ipcRenderer.invoke("update-party", partyId, { gameSlug, streamFromHost }),
   setPartyEdition: (partyId, editionSlug) =>
     ipcRenderer.invoke("update-party", partyId, { editionSlug: editionSlug || null }),
@@ -236,6 +237,7 @@ contextBridge.exposeInMainWorld("playbound", {
   releaseSelfHost: (input) => ipcRenderer.invoke("release-self-host", input || {}),
   startHedgewarsLocalServer: (input) => ipcRenderer.invoke("start-hedgewars-local-server", input || {}),
   stopHedgewarsLocalServer: () => ipcRenderer.invoke("stop-hedgewars-local-server"),
+  enablePartyVoice: (partyId) => ipcRenderer.invoke("update-party", partyId, { voiceEnabled: true }),
   setPartyName: (partyId, name) => ipcRenderer.invoke("update-party", partyId, { name }),
   setPartyVisibility: (partyId, visibility) =>
     ipcRenderer.invoke("update-party", partyId, { visibility }),
@@ -251,6 +253,7 @@ contextBridge.exposeInMainWorld("playbound", {
     ipcRenderer.invoke("remove-party-member", partyId, userId),
   transferPartyLeadership: (partyId, userId) =>
     ipcRenderer.invoke("transfer-party-leadership", partyId, userId),
+  reconcilePartyMedia: id => ipcRenderer.send("party-media-membership", id),
   openPartyMedia: (partyId) => ipcRenderer.invoke("open-party-media", partyId),
   provisionPartyDiscord: (partyId) => ipcRenderer.invoke("provision-party-discord", partyId),
   // Join the party's overlay segment and point the game's saved-adapter file at it.
@@ -462,4 +465,9 @@ contextBridge.exposeInMainWorld("playbound", {
     ipcRenderer.on("party-invite", listener);
     return () => ipcRenderer.removeListener("party-invite", listener);
   },
+});
+
+ipcRenderer.on("party-call-active", (_event,active)=>{
+  document.documentElement.toggleAttribute("data-party-voice",!!active);
+  window.dispatchEvent(new Event("pb-voice-change"));
 });

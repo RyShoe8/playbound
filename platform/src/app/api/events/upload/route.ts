@@ -1,4 +1,4 @@
-import { put } from "@vercel/blob";
+import { saveArtwork } from "@/lib/artwork/storage";
 import { unstable_rethrow } from "next/navigation";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
@@ -79,20 +79,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: message }, { status: 400 });
     }
 
-    if (!process.env.BLOB_READ_WRITE_TOKEN) {
-      // Local development fallback
-      const dataUri = `data:${compressed.contentType};base64,${compressed.buffer.toString("base64")}`;
-      return NextResponse.json({ url: dataUri });
-    }
-
-    const pathname = `events/cover-${userId}-${Date.now()}.${compressed.extension}`;
-    const blob = await put(pathname, compressed.buffer, {
-      access: "public",
-      contentType: compressed.contentType,
-      token: process.env.BLOB_READ_WRITE_TOKEN,
-    });
-
-    return NextResponse.json({ url: blob.url });
+    return NextResponse.json({ url: await saveArtwork(compressed) });
   } catch (err) {
     // Let Next's own control-flow errors through — see unstable_rethrow.
     unstable_rethrow(err);

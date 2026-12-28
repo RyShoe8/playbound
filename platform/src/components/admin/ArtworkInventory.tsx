@@ -1,0 +1,359 @@
+"use client";
+
+import Link from "next/link";
+import { Fragment, useEffect, useRef, useState } from "react";
+import {
+  artworkCsv,
+  repeatedArtwork,
+  canMeasure,
+  rowArtworkCheck,
+  reviewBatch,
+  type ArtworkRow,
+  type Measurement,
+  type Measurements,
+} from "@/lib/admin/artwork";
+import { ArtworkPreview } from "./ArtworkPreview";
+
+type Report = { rows: ArtworkRow[]; asOf: string };
+const control =
+  "rounded-lg border border-border bg-secondary px-3 py-2 text-sm font-semibold disabled:opacity-60";
+
+function measure(src: string, signal: AbortSignal): Promise<Measurement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const timer = setTimeout(() => finish({ error: "Timed out" }), 12000);
+    function cancel() {
+      finish(null);
+    }
+    function finish(value: Measurement | null) {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", cancel);
+      img.onload = img.onerror = null;
+      img.removeAttribute("src");
+      resolve(value);
+    }
+    img.referrerPolicy = "no-referrer";
+    img.onload = () => finish({ width: img.naturalWidth, height: img.naturalHeight });
+    img.onerror = () => finish({ error: "Load failed" });
+    signal.addEventListener("abort", cancel, { once: true });
+    img.src = src;
+  });
+}
+
+function save(report: Report, sizes: Measurements) {
+  const data = {
+    asOf: report.asOf,
+    usageRights: "Not assessed. Confirm permission before replacing artwork.",
+    rows: report.rows.map((row) => ({
+      ...row,
+      wideCheck: rowArtworkCheck(row, "wide", sizes),
+      posterCheck: rowArtworkCheck(row, "cover", sizes),
+    })),
+    measurements: sizes,
+  };
+  download(report.asOf, JSON.stringify(data, null, 2), "json");
+}
+
+function download(asOf: string, text: string, format: "csv" | "json") {
+  const anchor = document.createElement("a");
+  anchor.href = URL.createObjectURL(
+    new Blob([text], { type: format === "csv" ? "text/csv;charset=utf-8" : "application/json" }),
+  );
+  anchor.download = "playbound-artwork-" + asOf.slice(0, 10) + "." + format;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
+}
+
+export function ArtworkInventory() {
+  const [preview, setPreview] = useState<{ row: ArtworkRow; role: "wide" | "cover"; url: string }>();
+  const [report, setReport] = useState<Report>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [sizes, setSizes] = useState<Measurements>({});
+  const [filter, setFilter] = useState("Published");
+  const [query, setQuery] = useState("");
+  const [limit, setLimit] = useState(25);
+  const current = useRef<AbortController | null>(null);
+  useEffect(() => () => current.current?.abort(), []);
+
+  async function load() {
+    const task = new AbortController();
+    current.current = task;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/artwork", { cache: "no-store", signal: task.signal });
+      if (!response.ok) throw Error();
+      const result = await response.json();
+      if (!Array.isArray(result.rows)) throw Error();
+      if (!task.signal.aborted) {
+        setPreview(undefined);
+        setReport(result);
+        setSizes({});
+        setLimit(25);
+      }
+    } catch {
+      if (!task.signal.aborted) setError("Couldn’t read the catalog. Check access and retry.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const rows = report?.rows || [];
+  const published = rows.filter((r) => r.public);
+  const duplicate = repeatedArtwork(published);
+  const matches = rows.filter((row) => {
+    if (row.public !== (filter !== "Other records")) return false;
+    if (
+      query.trim() &&
+      !(row.title + " " + row.gameSlug + " " + (row.editionSlug || ""))
+        .toLowerCase()
+        .includes(query.trim().toLowerCase())
+    )
+      return false;
+    if (filter === "Linked") return !!row.linked;
+    if (filter === "No linked wide art") return !row.linked?.wide;
+    if (filter === "Inherited") return row.source === "Inherited";
+    if (filter === "Shared URL")
+      return [row.wide, row.cover].some((src) => src && (duplicate.get(src) || 0) > 1);
+    if (filter === "Missing") return !row.cover || !row.wide;
+    if (filter === "Below 1080p") return ["Below 720p", "720p"].includes(rowArtworkCheck(row, "wide", sizes));
+    if (filter === "Small posters") return rowArtworkCheck(row, "cover", sizes) === "Below poster target";
+    if (filter === "Manual review")
+      return (
+        rowArtworkCheck(row, "wide", sizes) === "Manual review" ||
+        rowArtworkCheck(row, "cover", sizes) === "Manual review"
+      );
+    if (filter === "Catalog fallback")
+      return row.source === "Catalog fallback" || row.kind === "Fallback edition";
+    if (filter === "Load issues")
+      return [row.cover, row.wide].some((url) => url && Object.hasOwn(sizes, url) && "error" in sizes[url]);
+    return true;
+  });
+  const batch = reviewBatch(matches, sizes);
+  async function check() {
+    const task = new AbortController();
+    current.current = task;
+    setBusy(true);
+    try {
+      for (const url of batch) {
+        if (task.signal.aborted) break;
+        const result = await measure(url, task.signal);
+        if (result) setSizes((old) => ({ ...old, [url]: result }));
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+  function dimensions(row: ArtworkRow, role: "wide" | "cover") {
+    const url = row[role];
+    const original = role === "wide" ? row.linked?.wide : row.linked?.poster;
+    const active = preview?.row === row && preview.role === role;
+    const value = url && Object.hasOwn(sizes, url) && sizes[url];
+    return (
+      <>
+        {value && "width" in value && (
+          <span className="block font-semibold tabular-nums">
+            {value.width} × {value.height}
+          </span>
+        )}
+        {!value && original && original.url === url && (
+          <a href={original.url} target="_blank" rel="noreferrer" className="block underline tabular-nums">
+            {original.width} × {original.height} at review
+          </a>
+        )}
+        <span>{rowArtworkCheck(row, role, sizes)}</span>
+        {row.public && url && (duplicate.get(url) || 0) > 1 && (
+          <span className="block text-muted-foreground">Used by {duplicate.get(url)} entries</span>
+        )}
+        {url && canMeasure(url, original?.url === url) && (
+          <button
+            type="button"
+            className="block py-1 font-semibold text-primary underline"
+            aria-expanded={active}
+            aria-label={
+              (active ? "Close preview" : "Preview") +
+              (role === "wide" ? " wide" : " poster") +
+              " art for " +
+              row.title
+            }
+            onClick={() => setPreview(active ? undefined : { row, role, url })}
+          >
+            {active ? "Close preview" : "Preview"}
+          </button>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <details
+      className="rounded-xl border border-border bg-card/60 p-4"
+      onToggle={(event) => {
+        if (event.currentTarget.open && !report && !busy) void load();
+        if (!event.currentTarget.open) {
+          current.current?.abort();
+          setPreview(undefined);
+        }
+      }}
+    >
+      <summary className="cursor-pointer font-bold">Game and edition artwork</summary>
+      {error && (
+        <p role="alert" className="my-3 text-sm">
+          {error}
+        </p>
+      )}
+      {!report &&
+        (busy ? (
+          <p role="status">Reading catalog…</p>
+        ) : (
+          <button className={control} onClick={load}>
+            Retry
+          </button>
+        ))}
+      {report && (
+        <div className="mt-3 space-y-3 text-sm">
+          <p className="text-muted-foreground">
+            Published games and public builds, including virtual editions. Compare poster and launch
+            candidates against 1200 × 1800 and 2560 × 1440. Verify the subject and usage rights in the editor
+            before replacing art.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {[
+              "Published",
+              "Linked",
+              "No linked wide art",
+              "Inherited",
+              "Shared URL",
+              "Missing",
+              "Below 1080p",
+              "Small posters",
+              "Manual review",
+              "Catalog fallback",
+              "Load issues",
+              "Other records",
+            ].map((name) => (
+              <button
+                key={name}
+                disabled={busy}
+                aria-pressed={filter === name}
+                className={control + " aria-pressed:border-primary aria-pressed:text-primary"}
+                onClick={() => {
+                  setPreview(undefined);
+                  setFilter(name);
+                  setLimit(25);
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="search"
+              disabled={busy}
+              className="w-full rounded-lg border border-border bg-background px-3 py-2 sm:max-w-xs"
+              value={query}
+              onChange={(e) => {
+                setPreview(undefined);
+                setQuery(e.target.value);
+                setLimit(25);
+              }}
+              aria-label="Search artwork"
+              placeholder="Game, edition or slug"
+            />
+            {busy ? (
+              <button className={control} onClick={() => current.current?.abort()}>
+                Stop
+              </button>
+            ) : (
+              <button disabled={!batch.length} className={control} onClick={check}>
+                {batch.length
+                  ? "Check next " + batch.length + (batch.length === 1 ? " image" : " images")
+                  : "No more automatic checks"}
+              </button>
+            )}
+            <button className={control} disabled={busy} onClick={load}>
+              Refresh inventory
+            </button>
+            <button
+              className={control}
+              disabled={busy || !matches.length}
+              onClick={() => download(report.asOf, artworkCsv(matches, sizes), "csv")}
+            >
+              Export matches as CSV
+            </button>
+            <button className={control} disabled={busy} onClick={() => save(report, sizes)}>
+              Export all as JSON
+            </button>
+          </div>
+          <p role="status">
+            {published.length} published entries · {published.filter((r) => r.linked).length} linked ·{" "}
+            {rows.length - published.length} other records · {matches.length} matching ·{" "}
+            {Object.keys(sizes).length} distinct images checked
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Review dimensions come from the last source check. Checks load original images one at a time.
+            Other hosts and signed links need manual review. Results stay in this tab until refresh. CSV
+            includes all matches. The JSON report includes all records and their current references.
+          </p>
+          <div className="overflow-auto max-h-96">
+            <table aria-label="Catalog artwork review" className="w-full min-w-[660px] text-left text-xs">
+              <thead className="sticky top-0 bg-card">
+                <tr>
+                  {["Game or edition", "Wide source", "Launch crop", "Poster", "Review"].map((h) => (
+                    <th key={h} className="p-2">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {matches.slice(0, limit).map((r) => (
+                  <Fragment key={r.editor + "|" + r.kind + "|" + r.editionSlug}>
+                    <tr className="border-t border-border">
+                      <td className="max-w-xs p-2">
+                        <strong>{r.title}</strong>
+                        <p className="text-muted-foreground">
+                          {r.kind} · {r.status}
+                        </p>
+                      </td>
+                      <td className="p-2">
+                        {r.source}
+                        {r.linked && (
+                          <span className="block text-muted-foreground">
+                            {r.linked.source} {r.linked.product}
+                          </span>
+                        )}
+                      </td>
+                      <td className="p-2">{dimensions(r, "wide")}</td>
+                      <td className="p-2">{dimensions(r, "cover")}</td>
+                      <td className="p-2">
+                        <Link prefetch={false} className="text-primary underline" href={r.editor}>
+                          Review<span className="sr-only"> {r.title}</span>
+                        </Link>
+                      </td>
+                    </tr>
+                    {preview?.row === r && (
+                      <tr>
+                        <td colSpan={5}>
+                          <ArtworkPreview key={preview.url} src={preview.url} />
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                ))}
+              </tbody>
+            </table>
+            {!matches.length && <p className="p-3">No matching artwork records.</p>}
+            {limit < matches.length && (
+              <button className={control} onClick={() => setLimit(limit + 25)}>
+                Show more
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </details>
+  );
+}

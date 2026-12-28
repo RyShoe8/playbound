@@ -2,7 +2,7 @@
  * One edition in a list: artwork, what it is, and the way to its page. The same
  * row as the website's EditionCard.tsx. Styles: gamePage.css, `.edition-list`.
  */
-import { escapeHtml } from "./shared.js";
+import { escapeHtml, resizedImageUrl } from "./shared.js";
 
 const TYPES = {
   official: "Official", community: "Community", private: "Private server",
@@ -18,8 +18,15 @@ export function editionVerificationLabel(ed) {
   return VERIFIED[ed.verificationLevel] || "";
 }
 
+function cardImage(ed, game = {}) {
+  const fallback = ed.coverImage || ed.heroImage || game.coverImage || "";
+  const wide = ed.linkedArt?.wide;
+  const small = wide && resizedImageUrl(wide);
+  return { src: small && small !== wide ? small : fallback, fallback };
+}
+
 export function editionCardHtml(ed, { game = {}, gameTitle = "", needsBase = false } = {}) {
-  const art = ed.coverImage || ed.heroImage || game.coverImage || "";
+  const { src: art } = cardImage(ed, game);
   const about = ed.shortDescription || ed.description || "";
   const facts = [...new Set([TYPES[ed.editionType], editionVerificationLabel(ed), ed.isStandalone && "Standalone"].filter(Boolean))];
   // Only what the original game lacks; the rest is on the page around it.
@@ -48,6 +55,14 @@ export function editionCard(ed, options, open) {
   const card = document.createElement("article");
   card.className = "edition-card";
   card.innerHTML = editionCardHtml(ed, options);
+  const img = card.querySelector("img");
+  if (img) {
+    const { src, fallback } = cardImage(ed, options?.game);
+    img.onerror = () => {
+      if (fallback && fallback !== src && img.getAttribute("src") === src) img.src = fallback;
+      else img.remove();
+    };
+  }
   card.addEventListener("click", open);
   return card;
 }

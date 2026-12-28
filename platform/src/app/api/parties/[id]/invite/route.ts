@@ -1,3 +1,4 @@
+import { launchSelection, changedSelection } from "@/lib/playTogether/party/launchSelection";
 import { NextResponse } from "next/server";
 import { getFriendsUserId } from "@/lib/friendsAuth";
 import dbConnect from "@/lib/db";
@@ -6,7 +7,9 @@ import User from "@/lib/models/User";
 import { checkInviteRecipient, sendPlayInvite } from "@/lib/playTogether/invites";
 import { createPartyInviteNotification } from "@/lib/playTogether/notify";
 import { getGame } from "@/lib/catalog";
-import { normalizePartyName } from "@/lib/playTogether/types";
+import { capacitySource, getPartySlotContext } from "@/lib/entitlements/pool";
+import { partyCapacity, partySizeLimit } from "@/lib/entitlements/slots";
+import { PARTY_MAX_SIZE, normalizePartyName } from "@/lib/playTogether/types";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -38,11 +41,13 @@ export async function POST(req: Request, ctx: RouteContext) {
       return NextResponse.json({ error: "Party has ended" }, { status: 400 });
     }
 
-    const isMember = (party.members as Array<{ userId: unknown }>).some(
-      (m) => String(m.userId) === userId
-    );
-    if (!isMember) {
+    const members = new Set((party.members as Array<{ userId: unknown }>).map((m) => String(m.userId)));
+    if (!members.has(userId)) {
       return NextResponse.json({ error: "You are not in this party" }, { status: 403 });
+    }
+
+    if (body.selection !== undefined && body.selection !== launchSelection(party)) {
+      return NextResponse.json({ error: changedSelection.error }, { status: 409 });
     }
 
     const gameSlug = String(party.gameSlug || "").trim();
@@ -55,10 +60,62 @@ export async function POST(req: Request, ctx: RouteContext) {
     const partyName = normalizePartyName(party.name);
     const memberCount = (party.members as unknown[]).length;
 
+    const recipients = [...new Set(friendIds)];
+    if (body.selection !== undefined) {
+      const arriving = recipients.filter((id) => !members.has(id));
+      const permissions = await Promise.all(arriving.map((id) => checkInviteRecipient(userId, id)));
+      const denied = permissions.find((result) => "error" in result);
+      if (denied && "error" in denied) return NextResponse.json(denied, { status: denied.status });
+      if (!arriving.length) {
+        return NextResponse.json({
+          results: recipients.map((recipientId) => ({ recipientId, status: 200, alreadyMember: true })),
+        });
+      }
+
+      // A few invitees may already be here. Count new seats once and include
+      // any bonus the incoming group could provide. Joins still claim seats.
+      const slots = await getPartySlotContext({
+        leaderId: String(party.leaderId),
+        memberCount,
+        party: capacitySource(party),
+        fresh: true,
+        invitedUserIds: arriving,
+      });
+      const limit = Math.min(
+        partyCapacity(slots),
+        partySizeLimit(party.maxSize || PARTY_MAX_SIZE, slots),
+        game?.maxPlayers || Infinity,
+      );
+      if (memberCount + arriving.length > limit) {
+        return NextResponse.json(
+          { error: "This party doesn’t have room for the group. Check the lobby or invite fewer friends." },
+          { status: 409 },
+        );
+      }
+      const latest = await Party.findById(id).lean();
+      if (
+        !latest ||
+        latest.status === "ended" ||
+        launchSelection(latest) !== body.selection ||
+        latest.maxSize !== party.maxSize ||
+        latest.members.length !== memberCount ||
+        latest.members.some((m: { userId: unknown }) => !members.has(String(m.userId)))
+      ) {
+        return NextResponse.json(
+          { error: "The party changed. Check the lobby before inviting." },
+          { status: 409 },
+        );
+      }
+    }
+
     const results = await Promise.all(
-      friendIds.map(async (recipientId: string) => {
+      recipients.map(async (recipientId: string) => {
         try {
-          const allowed = await checkInviteRecipient(userId, recipientId);
+          if (body.selection !== undefined && members.has(recipientId)) {
+            return { recipientId, status: 200, alreadyMember: true };
+          }
+          const allowed =
+            body.selection === undefined ? await checkInviteRecipient(userId, recipientId) : { ok: true };
           if (!("ok" in allowed)) {
             return {
               recipientId,
@@ -103,7 +160,7 @@ export async function POST(req: Request, ctx: RouteContext) {
             error: "Failed to send invite",
           };
         }
-      })
+      }),
     );
 
     return NextResponse.json({ results });

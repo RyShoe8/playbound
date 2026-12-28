@@ -7,7 +7,6 @@ import {
   fetchWebsiteMedia,
   inferSteamAppId,
   mergeGameMedia,
-  rehostMediaBundle,
   type GameMediaBundle,
 } from "@/lib/fetchGameMedia";
 import { fetchEpicStoreMedia, parseEpicProductSlug } from "@/lib/epicStore";
@@ -55,13 +54,6 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: "Provide a website URL, Steam app id, GitHub repo, or media URLs that contain a Steam id" },
         { status: 400 }
-      );
-    }
-
-    if (!process.env.BLOB_READ_WRITE_TOKEN) {
-      return NextResponse.json(
-        { error: "BLOB_READ_WRITE_TOKEN is required to refresh and rehost media" },
-        { status: 503 }
       );
     }
 
@@ -113,17 +105,14 @@ export async function POST(req: Request) {
       }, { status: 502 });
     }
 
-    const slug = (body.slug || "upload").replace(/[^a-z0-9-]/gi, "-").slice(0, 80) || "upload";
-    const rehosted = await rehostMediaBundle(bundle, slug);
-
+    // Keep store and publisher originals linked. Refresh is a read-only preview.
+    const keptRemote = Number(!!bundle.coverImage) + bundle.screenshots.length;
     return NextResponse.json({
-      coverImage: rehosted.coverImage,
-      screenshots: rehosted.screenshots,
-      videos: rehosted.videos,
-      images: rehosted.screenshots,
+      ...bundle,
+      images: bundle.screenshots,
       steamAppId,
-      rehosted: true,
-      stats: rehosted.stats,
+      rehosted: false,
+      stats: { fetched: keptRemote + bundle.videos.length, rehosted: 0, keptRemote },
     });
   } catch (err) {
     if (err instanceof z.ZodError) {
