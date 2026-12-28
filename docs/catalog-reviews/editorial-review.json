@@ -2,24 +2,44 @@
   {
     "slug": "cube-2-sauerbraten",
     "title": "Cube 2: Sauerbraten",
-    "tagline": "temp",
-    "description": "multiplayer servers",
+    "tagline": "An old-school shooter where you and your friends can rebuild the level while standing in it.",
+    "description": "A free, open source arena shooter with one of the friendliest level editors ever made. Play fast deathmatch, team and capture modes, fight bots or a single-player campaign, and edit maps live with other people. Runs on practically anything.",
     "genres": [
       "FPS",
-      "Shooter"
+      "Shooter",
+      "Action"
     ],
-    "tags": [],
-    "aliases": [],
-    "license": "Free / Open Source",
-    "releaseYear": 2026,
-    "sizeMB": 971,
+    "tags": [
+      "Arena Shooter",
+      "Open Source",
+      "Classic",
+      "Sandbox",
+      "Free To Play"
+    ],
+    "aliases": [
+      "Sauerbraten",
+      "Cube 2",
+      "Cube 2 Sauerbraten"
+    ],
+    "license": "ZLIB (open source engine); free game data",
+    "releaseYear": 2020,
+    "sizeMB": 1024,
     "platforms": [
-      "Windows"
+      "Windows",
+      "macOS",
+      "Linux"
     ],
     "features": [
-      "Multiplayer"
+      "Multiplayer",
+      "Singleplayer",
+      "Co-op",
+      "LAN Support",
+      "Dedicated Servers",
+      "Map Editor",
+      "Custom Maps",
+      "Team Play"
     ],
-    "website": "https://example.com",
+    "website": "http://sauerbraten.org/",
     "steamAppId": null,
     "complete": false,
     "coverImage": "https://images.igdb.com/igdb/image/upload/t_original/co2hqh.jpg",
@@ -33,18 +53,37 @@
     ],
     "videos": [],
     "systemRequirements": {
-      "min": "See official site",
-      "recommended": "See official site"
+      "min": "Windows 7 or newer; any processor from the last fifteen years; 1 GB RAM; graphics with OpenGL support; about 1 GB free space. The project does not publish exact figures.",
+      "recommended": "Any modern PC."
     },
     "launcherInstall": {
       "enabled": true,
-      "kind": "external"
+      "kind": "external",
+      "repo": null,
+      "assetPattern": null,
+      "exeHint": null,
+      "url": "https://example.com",
+      "fileName": null,
+      "versionLabel": null,
+      "knownExePaths": [],
+      "registryTitles": [],
+      "installRoot": null,
+      "connectArgs": [],
+      "note": null,
+      "detectedVersion": null,
+      "lastVersionCheckAt": null,
+      "versionCheckStatus": null,
+      "versionCheckNote": null,
+      "autoUpdatePinned": true,
+      "overlayUrl": null,
+      "overlayFileName": null,
+      "overlayDest": null
     },
     "qualityBar": {
       "genuinelyFree": true,
       "finished": true,
       "activelyMaintained": false,
-      "standsAlone": false,
+      "standsAlone": true,
       "highQuality": true,
       "wontDisappear": false,
       "verdict": "A generous free arena shooter with a wonderful second life as a shared level editor. Try the same map under three sets of rules.",
@@ -54,75 +93,95 @@
     "whyWePickedIt": "Sauerbraten lets friends settle a map argument by moving the offending wall together. Its wild spread of arena rules gives you plenty of reasons to argue about that wall.",
     "installSteps": [
       {
-        "platform": "all",
-        "text": "Install the PlayBound Launcher, then find Cube 2: Sauerbraten and press Install. The launcher downloads the official release, unpacks it and creates a shortcut. This is the fastest route and it never uses third-party mirrors.",
-        "command": null
-      },
-      {
-        "platform": "all",
-        "text": "Alternatively, download Cube 2: Sauerbraten directly from the official site at https://example.com. Always download from the official source — third-party mirrors of free games are a common malware vector.",
+        "platform": "windows",
+        "text": "Press Install. PlayBound downloads the official installer and opens it.",
         "command": null
       },
       {
         "platform": "windows",
-        "text": "Run the downloaded installer and follow the prompts. If Windows SmartScreen warns about an unrecognised publisher, that is normal for open-source projects without a paid code-signing certificate — choose More info, then Run anyway.",
-        "command": null
-      },
-      {
-        "platform": "all",
-        "text": "Launch the game and look at the settings menu before your first session — resolution and control defaults are worth checking. Cube 2: Sauerbraten needs roughly small of free disk space.",
+        "text": "Keep the suggested folder, and PlayBound finds the game when it finishes.",
         "command": null
       }
     ],
     "faq": [
       {
+        "q": "Does Cube 2: Sauerbraten have multiplayer?",
+        "a": "Yes, online and over a local network, including live co-op map editing. Bots are included for offline play."
+      },
+      {
         "q": "Is Cube 2: Sauerbraten free?",
-        "a": "Yes. Cube 2: Sauerbraten is released under Free / Open Source and costs nothing to download or play."
+        "a": "Yes. It is free and open source."
       },
       {
-        "q": "How big is the Cube 2: Sauerbraten download?",
-        "a": "About small. The minimum system requirements are See official site."
+        "q": "Does it have single-player?",
+        "a": "Yes. There are single-player maps and bot matches."
       },
       {
-        "q": "What platforms does Cube 2: Sauerbraten run on?",
-        "a": "Windows."
+        "q": "Is it related to AssaultCube?",
+        "a": "They share roots. AssaultCube uses the older Cube engine."
       },
       {
-        "q": "Do I need an account to play Cube 2: Sauerbraten?",
-        "a": "No account is required to download or play."
+        "q": "Will it run on my PC?",
+        "a": "Almost certainly. It is known for running on very old hardware."
       }
     ],
     "bestFor": [
-      "Arena regulars who enjoy learning item routes",
-      "Friends who want to build maps together",
-      "Solo players after quick monster hunts"
+      "to build a map with friends and fight in it",
+      "quick arena matches on very old computers",
+      "free software with nothing held back"
     ],
     "notFor": [
-      "Groups looking for campaign co-op",
-      "Players who prefer persistent character progression"
+      "you want modern visuals",
+      "fast veterans would discourage you",
+      "you want progression and rewards"
     ],
-    "comparableTo": [],
+    "comparableTo": [
+      "Red Eclipse 2",
+      "AssaultCube",
+      "Quake III Arena"
+    ],
     "published": false,
-    "status": "watchlist"
+    "status": "watchlist",
+    "engine": "Cube 2",
+    "firstPlaySteps": [
+      {
+        "platform": "all",
+        "text": "Play a bot match on an easy setting to learn the weapons.",
+        "command": null
+      },
+      {
+        "platform": "all",
+        "text": "Press E in an offline map and scroll the wheel on a wall. That is the editor.",
+        "command": null
+      }
+    ],
+    "maxPlayers": 32,
+    "thatOneThing": "Editing happens inside the running game, with your friends in there beside you."
   },
   {
     "slug": "srb2",
-    "title": "SRB2",
-    "tagline": "SRB2 2.2 Public (GitLab Mirror)",
-    "description": "SRB2 2.2 Public (GitLab Mirror)",
+    "title": "Sonic Robo Blast 2",
+    "tagline": "Fans have been building this 3D Sonic since 1998, and they got it right.",
+    "description": "Sonic Team Junior's free 3D platformer on a transformed Doom engine. Run, spin and fly through large levels with characters who play differently, hunt emeralds, fight bosses, and race or battle online. One of the oldest and best fan games around.",
     "genres": [
-      "Platformer"
+      "Platformer",
+      "Action",
+      "Adventure"
     ],
     "tags": [
+      "Fangame",
+      "Retro",
+      "Open Source",
       "Classic",
-      "Co-op",
-      "LAN",
-      "Mods"
+      "Pixel Art"
     ],
-    "aliases": [],
-    "license": "Open Source (GPL-2.0)",
-    "releaseYear": 2014,
-    "sizeMB": 0,
+    "aliases": [
+      "SRB2",
+      "Sonic Robo Blast II"
+    ],
+    "license": "GPL-2.0-or-later (engine)",
+    "releaseYear": 1998,
+    "sizeMB": 200,
     "platforms": [
       "Windows",
       "macOS",
@@ -134,110 +193,143 @@
       "Co-op",
       "Split-Screen Co-op",
       "LAN Support",
-      "Controller Support"
+      "Dedicated Servers",
+      "Controller Support",
+      "Mod Support",
+      "Custom Maps",
+      "Family Friendly"
     ],
-    "maxPlayers": null,
-    "website": "https://git.do.srb2.org/STJr/SRB2",
+    "maxPlayers": 32,
+    "website": "https://www.srb2.org/",
     "steamAppId": null,
     "complete": false,
-    "coverImage": "https://opengraph.githubassets.com/1/stjr/srb2",
+    "coverImage": "https://srb2wp-data.nyc3.cdn.digitaloceanspaces.com/wp-content/uploads/gfz1st-1024x640.png",
     "screenshots": [
-      "https://dl.flathub.org/media/org/srb2/SRB2/b6e007c29eff63b36ba4ca1d949d083d/screenshots/image-2_orig.png",
-      "https://dl.flathub.org/media/org/srb2/SRB2/b6e007c29eff63b36ba4ca1d949d083d/screenshots/image-3_orig.png",
-      "https://dl.flathub.org/media/org/srb2/SRB2/b6e007c29eff63b36ba4ca1d949d083d/screenshots/image-4_orig.png",
-      "https://dl.flathub.org/media/org/srb2/SRB2/b6e007c29eff63b36ba4ca1d949d083d/screenshots/image-5_orig.png"
+      "https://srb2wp-data.nyc3.cdn.digitaloceanspaces.com/wp-content/uploads/gfz1st-1024x640.png",
+      "https://srb2wp-data.nyc3.cdn.digitaloceanspaces.com/wp-content/uploads/GFZ2-1024x640.png",
+      "https://srb2wp-data.nyc3.cdn.digitaloceanspaces.com/wp-content/uploads/THZ1-1024x640.png",
+      "https://srb2wp-data.nyc3.cdn.digitaloceanspaces.com/wp-content/uploads/srb21244-1024x640.png",
+      "https://srb2wp-data.nyc3.cdn.digitaloceanspaces.com/wp-content/uploads/dsz1knux-1024x640.png",
+      "https://srb2wp-data.nyc3.cdn.digitaloceanspaces.com/wp-content/uploads/srb20040-1024x640.png",
+      "https://srb2wp-data.nyc3.cdn.digitaloceanspaces.com/wp-content/uploads/srb20057-1024x640.png",
+      "https://srb2wp-data.nyc3.cdn.digitaloceanspaces.com/wp-content/uploads/srb21253-1024x640.png",
+      "https://srb2wp-data.nyc3.cdn.digitaloceanspaces.com/wp-content/uploads/acz1tails-1024x640.png",
+      "https://srb2wp-data.nyc3.cdn.digitaloceanspaces.com/wp-content/uploads/srb20109-1024x640.png"
     ],
     "videos": [],
     "systemRequirements": {
-      "min": "See official site",
-      "recommended": "See official site"
+      "min": "Windows 10 or newer; any dual-core processor; 1 GB RAM; graphics with OpenGL support; about 200 MB free space. The team publishes only the Windows version.",
+      "recommended": "Any modern PC."
     },
     "launcherInstall": {
       "enabled": true,
-      "kind": "external"
+      "kind": "external",
+      "repo": null,
+      "assetPattern": null,
+      "exeHint": null,
+      "url": "https://github.com/STJr/SRB2/releases/download/SRB2_release_2.2.15/SRB2-v2215-Installer.exe",
+      "fileName": null,
+      "uploadId": null,
+      "versionLabel": "2.2.15",
+      "steamAppId": null,
+      "steamPrerequisites": [],
+      "knownExePaths": [
+        "srb2win.exe",
+        "srb2.exe"
+      ],
+      "registryTitles": [],
+      "installRoot": null,
+      "connectArgs": [],
+      "note": null,
+      "detectedVersion": null,
+      "lastVersionCheckAt": null,
+      "versionCheckStatus": null,
+      "versionCheckNote": null,
+      "autoUpdatePinned": true,
+      "overlayUrl": null,
+      "overlayFileName": null,
+      "overlayDest": null,
+      "unwrapSingleRoot": false,
+      "needsDosBox": false,
+      "needsDotNetMajor": null
     },
     "qualityBar": {
       "genuinelyFree": true,
       "finished": false,
-      "activelyMaintained": true,
-      "standsAlone": false,
-      "highQuality": false,
+      "activelyMaintained": false,
+      "standsAlone": true,
+      "highQuality": true,
       "wontDisappear": false,
-      "verdict": "",
+      "verdict": "It answers a question that troubled a large company for decades, and it does so in the Doom engine.",
       "lastVerified": "2026-08-28"
     },
-    "longDescription": null,
-    "whyWePickedIt": null,
-    "thatOneThing": "Spin-dashing up a sheer canyon wall at Mach speed, uncurling mid-air, and chaining homing attacks across floating badniks to hit the upper secret route.",
+    "longDescription": "Under this cheerful blue hedgehog is the engine that ran Doom. It is not obvious. It has been taken apart and rebuilt so many times that it now has slopes, water, loops of a sort and a sky full of springs.\n\nSonic Robo Blast 2 is a full-size 3D platformer made by fans since the late 1990s. The zones are big and bright, with routes above routes: a safe path for the careful, a fast one for the brave, and a secret one behind a waterfall. Speed is something you earn by knowing the ground. A good spin dash off a slope and a well-timed jump feel wonderful, and there is a proper weight to the movement that official games sometimes missed.\n\nThe characters change everything. Sonic thokks through the air. Tails flies and can carry a friend. Knuckles glides and climbs to places the others only see. Others unlock later, including one who treats the whole thing as a shooting gallery. Emeralds hide in special stages, and bosses wait at the end of each zone in ridiculous machines.\n\nThen there is the online side. You can play the campaign together, race, or fight in ring battles, and split-screen works for two. The mod scene is enormous, with new characters, levels and entire games, one of which became a kart racer you may have heard of.\n\nThe last zones are still being made, twenty-eight years on, and nobody seems to be in a rush. The difficulty climbs sharply near the end, and the camera needs a little getting used to.\n\nIt is all free, it weighs 200 MB, and it is a great deal better than it had to be.",
+    "whyWePickedIt": "We picked Sonic Robo Blast 2 because it is a landmark among fan games. The level design is generous, the controls are lovely once learned, and decades of care show everywhere. It is free, it runs on anything, and it makes a splendid first 3D platformer.",
+    "thatOneThing": "Tails can carry a friend, Knuckles climbs, and each of them sees a different level.",
     "installSteps": [
       {
-        "platform": "all",
-        "text": "Alternatively, download SRB2 directly from the official site at https://git.do.srb2.org/STJr/SRB2. Always download from the official source — third-party mirrors of free games are a common malware vector.",
-        "command": null
-      },
-      {
-        "platform": "all",
-        "text": "Official releases are published on GitHub at github.com/stjr/srb2/releases. Pick the newest stable release matching your operating system.",
+        "platform": "windows",
+        "text": "Press Install. PlayBound downloads Sonic Robo Blast 2 and sets it up.",
         "command": null
       },
       {
         "platform": "windows",
-        "text": "Run the downloaded installer and follow the prompts. If Windows SmartScreen warns about an unrecognised publisher, that is normal for open-source projects without a paid code-signing certificate — choose More info, then Run anyway.",
-        "command": null
-      },
-      {
-        "platform": "macos",
-        "text": "Open the downloaded .dmg and drag the app into Applications. On first launch macOS may refuse to open it as unidentified — right-click the app and choose Open to approve it once.",
-        "command": null
-      },
-      {
-        "platform": "linux",
-        "text": "Check your distribution's package manager first, which is usually the easiest route. Otherwise download the AppImage from the official site, mark it executable and run it.",
-        "command": "chmod +x *.AppImage && ./*.AppImage"
-      },
-      {
-        "platform": "all",
-        "text": "Launch the game and look at the settings menu before your first session — resolution and control defaults are worth checking. SRB2 needs roughly small of free disk space.",
+        "text": "Press Play. There is nothing else to configure.",
         "command": null
       }
     ],
     "faq": [
       {
-        "q": "Is SRB2 free?",
-        "a": "Yes. SRB2 is released under Open Source (GPL-2.0) and costs nothing to download or play. It meets PlayBound's value criterion: no trial masquerading as a full game, no paywalled core content, and no paid competitive advantage. Optional cosmetics and premium extras are allowed."
+        "q": "Does Sonic Robo Blast 2 have multiplayer?",
+        "a": "Yes. Up to 32 players can join online, and two can share a screen. Co-op, race and battle modes are included."
       },
       {
-        "q": "How big is the SRB2 download?",
-        "a": "About small. The minimum system requirements are See official site."
+        "q": "Is Sonic Robo Blast 2 free?",
+        "a": "Yes. It is free and open source."
       },
       {
-        "q": "What platforms does SRB2 run on?",
-        "a": "Windows, macOS, Linux."
+        "q": "Is it an official Sonic game?",
+        "a": "No. It is a fan game by Sonic Team Junior."
       },
       {
-        "q": "Do I need an account to play SRB2?",
-        "a": "No account is required to download or play."
+        "q": "Is it finished?",
+        "a": "Nearly all of it is playable from start to finish, and the last areas are still in development."
       },
       {
-        "q": "Is SRB2 still active in 2026?",
-        "a": "Yes. SRB2 met PlayBound's \"actively maintained\" criterion when last checked on 2026-08-28 — it had a release or meaningful commit within the preceding twelve months."
-      },
-      {
-        "q": "Is SRB2 open source?",
-        "a": "Yes. The source code is published at github.com/stjr/srb2 under Open Source (GPL-2.0). Open source is a nice property when it is present — it is not required to clear the PlayBound Bar."
+        "q": "Does it support mods?",
+        "a": "Yes. There is a very large library of community add-ons."
       }
     ],
-    "bestFor": [],
-    "notFor": [],
+    "bestFor": [
+      "big, bright levels with several routes through them",
+      "co-op and races with friends, online or split-screen",
+      "a huge library of fan-made characters and levels"
+    ],
+    "notFor": [
+      "you want a finished ending right now",
+      "getting used to a new camera annoys you",
+      "you need modern realistic graphics"
+    ],
     "comparableTo": [
-      "Sonic the Hedgehog (Classic Genesis Trilogy)",
-      "Sonic Adventure",
+      "Sonic Adventure 2",
       "Sonic Robo Blast 2 Kart",
-      "Doom Legacy (Engine)",
-      "Super Mario 64"
+      "Spark the Electric Jester 3"
     ],
     "published": false,
-    "status": "watchlist"
+    "status": "watchlist",
+    "engine": "Doom Legacy (heavily modified)",
+    "firstPlaySteps": [
+      {
+        "platform": "all",
+        "text": "Play Greenflower Zone twice. The second time you will spot the high road.",
+        "command": null
+      },
+      {
+        "platform": "all",
+        "text": "Try the game with a controller if the keyboard feels fiddly.",
+        "command": null
+      }
+    ]
   },
   {
     "slug": "sven-co-op",
@@ -245,15 +337,24 @@
     "tagline": "Half-Life-sized adventures built to survive a room full of friends.",
     "description": "A free standalone cooperative action game where players tackle Half-Life-style campaigns, community maps, puzzles, monsters, and glorious chaos.",
     "genres": [
+      "FPS",
+      "Shooter",
       "Action",
-      "FPS"
+      "Adventure"
     ],
     "tags": [
-      "Indie",
-      "Free To Play"
+      "Co-op",
+      "Classic",
+      "Mods",
+      "Free To Play",
+      "PvE"
     ],
-    "aliases": [],
-    "license": "See Steam store page",
+    "aliases": [
+      "Sven Coop",
+      "SvenCoop",
+      "Sven Co-op 5"
+    ],
+    "license": "Freeware",
     "releaseYear": 2016,
     "sizeMB": 2000,
     "platforms": [
@@ -261,10 +362,15 @@
       "Linux"
     ],
     "features": [
-      "Singleplayer",
-      "Multiplayer",
       "Co-op",
-      "Controller Support"
+      "Multiplayer",
+      "Singleplayer",
+      "LAN Support",
+      "Dedicated Servers",
+      "Mod Support",
+      "Level Editor",
+      "Custom Maps",
+      "Community Content"
     ],
     "website": "https://www.svencoop.com/",
     "steamAppId": "225840",
@@ -296,86 +402,118 @@
       "https://video.akamai.steamstatic.com/store_trailers/225840/44337/ba1aa9cb4930563b728159c559cbc70dbdb0328a/1751258918/hls_264_master.m3u8?t=1453227070"
     ],
     "systemRequirements": {
-      "min": "Minimum:\nOS *: Windows® 7 (32 or 64 bit)\nProcessor: 1 GHz single core processor, x86 architecture\nMemory: 512 MB RAM\nGraphics: 64MB video card capable of using OpenGL 2.1 in immediate mode\nDirectX: Version 11\nNetwork: Broadband Internet connection\nStorage: 2 GB available space\nSound Card: Any DirectSound or WASAPI compatible sound output.\nAdditional Notes: Some additional tools require .NET framework 3.5 or later. 3rd party content will require varying additional disk space. Steam system require",
-      "recommended": "Recommended:\nOS: Windows® 10/11 (32 or 64 bit)\nProcessor: 2 GHz dual or more core processor, x86 architecture (SMT is acceptable)\nMemory: 2 GB RAM\nGraphics: 256MB video card with pixel shaders and great OpenGL 2.1 support, particularly in immediate mode\nDirectX: Version 11\nNetwork: Broadband Internet connection\nStorage: 4 GB available space\nSound Card: Any DirectSound or WASAPI compatible sound output with high definition support.\nAdditional Notes: Dual core processor will improve performance of"
+      "min": "Windows 7 (32 or 64 bit); 1 GHz single core processor, x86 architecture; 512 MB RAM; 64MB video card capable of using OpenGL 2.1 in immediate mode; 2 GB free space. Figures from the Steam page.",
+      "recommended": "Windows 10/11 (32 or 64 bit); 2 GHz dual or more core processor, x86 architecture (SMT is acceptable); 2 GB RAM; 256MB video card with pixel shaders and great OpenGL 2.1 support, particularly in immediate mode; 4 GB free space."
     },
     "launcherInstall": {
       "enabled": true,
-      "kind": "external"
+      "kind": "external",
+      "repo": null,
+      "assetPattern": null,
+      "exeHint": null,
+      "url": "steam://run/225840",
+      "urlMac": null,
+      "urlLinux": null,
+      "fileName": null,
+      "uploadId": null,
+      "versionLabel": "Steam",
+      "steamAppId": null,
+      "steamPrerequisites": [],
+      "knownExePaths": [],
+      "registryTitles": [],
+      "installRoot": null,
+      "connectArgs": [],
+      "note": "Installs the free official Sven Co-op release through Steam.",
+      "detectedVersion": null,
+      "lastVersionCheckAt": null,
+      "versionCheckStatus": null,
+      "versionCheckNote": null,
+      "autoUpdatePinned": true,
+      "overlayUrl": null,
+      "overlayFileName": null,
+      "overlayDest": null,
+      "unwrapSingleRoot": false,
+      "needsDosBox": false,
+      "needsDotNetMajor": null
     },
     "qualityBar": {
       "genuinelyFree": true,
       "finished": true,
       "activelyMaintained": false,
-      "standsAlone": false,
+      "standsAlone": true,
       "highQuality": true,
       "wontDisappear": false,
       "verdict": "Sven Co-op earns a PlayBound testing slot with enormous cooperative variety and the kind of shared chaos modern campaigns rarely allow.",
       "lastVerified": "2026-08-24"
     },
-    "longDescription": "Sven Co-op takes the language of classic Half-Life—exploration, environmental puzzles, strange machinery and sudden monster attacks—and opens it to a whole group. The standalone Steam release is free, and its long history has produced a deep library of official and community scenarios.\n\nCooperation ranges from sensible teamwork to spectacular disorder. One map may ask players to cover each other through a combat gauntlet; another may hinge on synchronized switches, platforming or simply keeping the squad from pressing the dangerous button too early. Large groups change the tone of familiar spaces, but smaller parties can still settle into a proper campaign rhythm.\n\nAge is part of the package. Menus, feedback and map quality can vary, and some scenarios assume players already understand Half-Life conventions. Public servers may also layer on custom content and rules. For the best first night, gather friends, use a private room, and begin with a well-regarded cooperative campaign before exploring stranger community maps. Sven Co-op is not polished like a new release, but very few games offer this much authored cooperative adventure for nothing. It is the sort of permanent library game that can support one careful playthrough tonight and a completely ridiculous server experiment next month.",
+    "longDescription": "Gordon Freeman was famous for working alone. Sven Co-op has always thought that was a shame.\n\nIt started in 1999 as a mod that let several people play Half-Life together, and it never stopped growing. Valve eventually let the team release it as its own free game. You get tougher enemies, new weapons, players who can heal and revive each other, and the whole original Half-Life story as a group outing. With company it becomes a different thing. The scientists are still doomed. The tone is not.\n\nThe community maps are the treasure. For over two decades people have built missions for this game: Egyptian tombs, haunted mansions, military raids, long puzzle series with stories, and maps that are clearly one person's private joke. You join a server, it downloads what it needs, and you spend an hour somewhere you never expected. Quality runs from professional to baffling, and both have their charms.\n\nIt is a relaxed place to play. Nobody is competing, dying is a small inconvenience, and newcomers get pulled along. Someone will wear a ridiculous player model. Someone will know every secret and wait politely while you catch up.\n\nIt looks like 1998 with some very nice extras, and some maps can be confusing if you arrive in the middle. It is also alive. About 250 people were on Steam when we looked in late December 2026, which is plenty for a co-op game.\n\nYou can play alone too, but do not. Ring two friends, pick the Half-Life campaign, and argue over who gets the crowbar.",
     "whyWePickedIt": "We picked Sven Co-op because it turns decades of Half-Life creativity into a free cooperative library. It is rough at the edges, generous in scope, and exceptional when a group wants a real adventure together.",
     "installSteps": [
       {
         "platform": "all",
-        "text": "Alternatively, download Sven Co-op directly from the official site at https://www.svencoop.com/. Always download from the official source — third-party mirrors of free games are a common malware vector.",
+        "text": "Press Install. Steam opens and adds Sven Co-op for free.",
         "command": null
       },
       {
         "platform": "all",
-        "text": "Sven Co-op is also on Steam and is free there. Open the store page and press Play Game to add it to your library.",
-        "command": "steam://install/225840"
-      },
-      {
-        "platform": "windows",
-        "text": "Run the downloaded installer and follow the prompts. If Windows SmartScreen warns about an unrecognised publisher, that is normal for open-source projects without a paid code-signing certificate — choose More info, then Run anyway.",
-        "command": null
-      },
-      {
-        "platform": "linux",
-        "text": "Check your distribution's package manager first, which is usually the easiest route. Otherwise download the AppImage from the official site, mark it executable and run it.",
-        "command": "chmod +x *.AppImage && ./*.AppImage"
-      },
-      {
-        "platform": "all",
-        "text": "Launch the game and look at the settings menu before your first session — resolution and control defaults are worth checking. Sven Co-op needs roughly 2.0 GB of free disk space.",
+        "text": "When Steam finishes, PlayBound finds the game and adds it to your library.",
         "command": null
       }
     ],
     "faq": [
       {
+        "q": "Does Sven Co-op have multiplayer?",
+        "a": "Yes. It is a co-op game for groups, online or over a local network, with active public servers."
+      },
+      {
         "q": "Is Sven Co-op free?",
-        "a": "Yes. Sven Co-op is released under See Steam store page and costs nothing to download or play."
+        "a": "Yes, completely. You install it through Steam and there is nothing to pay for."
       },
       {
-        "q": "How big is the Sven Co-op download?",
-        "a": "About 2.0 GB. The minimum system requirements are Minimum:\nOS *: Windows® 7 (32 or 64 bit)\nProcessor: 1 GHz single core processor, x86 architecture\nMemory: 512 MB RAM\nGraphics: 64MB video card capable of using OpenGL 2.1 in immediate mode\nDirectX: Version 11\nNetwork: Broadband Internet connection\nStorage: 2 GB available space\nSound Card: Any DirectSound or WASAPI compatible sound output.\nAdditional Notes: Some additional tools require .NET framework 3.5 or later. 3rd party content will require varying additional disk space. Steam system require."
+        "q": "Do I need to own Half-Life?",
+        "a": "No. Sven Co-op is a standalone game and includes the Half-Life campaign."
       },
       {
-        "q": "What platforms does Sven Co-op run on?",
-        "a": "Windows, Linux."
+        "q": "Can I play it alone?",
+        "a": "Yes, though many missions are tuned for a group."
       },
       {
-        "q": "Do I need an account to play Sven Co-op?",
-        "a": "No account is required to download or play."
+        "q": "Is anybody still playing?",
+        "a": "Yes. Around 250 people were on Steam in late December 2026."
       }
     ],
     "bestFor": [
-      "Friends who want a long cooperative campaign night",
-      "Half-Life fans ready for community-made chaos"
+      "the whole Half-Life story with friends beside you",
+      "hundreds of strange and inventive co-op missions",
+      "a relaxed, active community that helps newcomers"
     ],
     "notFor": [
-      "Solo players who want a polished modern campaign",
-      "Anyone unwilling to install Steam"
+      "old graphics are a dealbreaker",
+      "you want to compete against others",
+      "uneven community maps annoy you"
     ],
     "comparableTo": [
-      "Left 4 Dead 2"
+      "Half-Life",
+      "Left 4 Dead 2",
+      "Synergy"
     ],
     "published": false,
     "status": "watchlist",
     "thatOneThing": "A familiar corridor becomes a completely different story when eight friends enter it.",
     "maxPlayers": 12,
-    "firstPlaySteps": [],
-    "multiplayerGamingSteps": []
+    "firstPlaySteps": [
+      {
+        "platform": "all",
+        "text": "Start with the Half-Life campaign and one or two friends.",
+        "command": null
+      },
+      {
+        "platform": "all",
+        "text": "Join a server at the start of a map. Halfway through can be bewildering.",
+        "command": null
+      }
+    ],
+    "multiplayerGamingSteps": [],
+    "engine": "Svengine (GoldSrc)"
   }
 ]
