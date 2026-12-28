@@ -6,7 +6,6 @@
       "key": "syndicate-wars",
       "expected": {
         "launcherInstall.fixes": {
-          "gogDosBox": true,
           "saves": {
             "win32": {
               "path": {
@@ -24,7 +23,6 @@
       },
       "set": {
         "launcherInstall.fixes": {
-          "gogDosBox": true,
           "saves": {
             "win32": {
               "path": {
