@@ -2,6 +2,20 @@ import { describe, expect, it } from "vitest";
 import { checkInstallPlatforms, desktopRecipeVerdict } from "./installPlatforms";
 
 describe("checkInstallPlatforms", () => {
+  it("uses the selected bundle paths only on the matching desktop platform", () => {
+    const url = "https://www.gog.com/en/game/syndicate_wars";
+    const bundle = "/Applications/Syndicate Wars™.app";
+    const check = (paths: unknown, os: "windows" | "macos" | "linux" = "macos") =>
+      desktopRecipeVerdict({ kind: "external", url, fixes: { extraExePaths: paths } }, os)?.status;
+    expect(check({darwin:[bundle]})).toBe("live");
+    expect(check({default:["%HOME%" + bundle]})).toBe("live");
+    expect(check({default:[bundle],darwin:[]})).toBe("todo");
+    expect(check({win32:[bundle]})).toBe("todo");
+    expect(check({darwin:[bundle]},"windows")).toBe("todo");
+    expect(check({darwin:[bundle]},"linux")).toBe("todo");
+    expect(check(["Files.app", "/Applications/../Other.app", "/Applications/*/Foo.app"])).toBe("todo");
+    expect(check(undefined)).toBe("todo");
+  });
   it("recognizes GOG manifest detection only for the configured Windows product", () => {
     const recipe = { enabled: true, kind: "external", url: "https://www.gog.com/en/game/strike_commander" };
     const game = { slug: "strike-commander", platforms: ["Windows", "Linux"], launcherInstall: recipe };

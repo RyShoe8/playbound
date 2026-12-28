@@ -37,7 +37,7 @@ type Recipe = {
   registryTitles?: string[];
   needsDosBox?: boolean;
   fileName?: string | null;
-  fixes?: { compatibility?: unknown } | null;
+  fixes?: { compatibility?: unknown; extraExePaths?: unknown } | null;
 };
 
 export type InstallCheckGame = {
@@ -108,6 +108,14 @@ function hasDestination(value: string | null | undefined): boolean {
   }
 }
 
+/** Mirror the launcher's per-platform extraExePaths lookup for installed Mac bundles. */
+function hasMacBundlePath(value: unknown): boolean {
+  const paths = value as { darwin?: unknown; default?: unknown } | null;
+  const selected = Array.isArray(value) ? value : paths?.darwin ?? paths?.default;
+  return Array.isArray(selected) && selected.some(file => typeof file === "string" &&
+    /^(?:%HOME%)?\/(?:[^/\\*]+\/)*[^/\\*]+\.app$/i.test(file) && !file.split("/").includes(".."));
+}
+
 /** What one recipe offers on one desktop platform. */
 export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform: "windows" | "macos" | "linux"): Verdict | null {
   if (!recipe || recipe.enabled === false || !recipe.kind) return null;
@@ -131,7 +139,8 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
     const hints = platform === "windows"
       ? present(recipe.exeHint) || Boolean(recipe.knownExePaths?.length || recipe.registryTitles?.length)
       : platform === "macos"
-        ? /\.app(?:\||$)/i.test(recipe.exeHint ?? "") || Boolean(recipe.knownExePaths?.some((p) => p.includes(".app")))
+        ? /\.app(?:\||$)/i.test(recipe.exeHint ?? "") || Boolean(recipe.knownExePaths?.some((p) => p.includes(".app"))) ||
+          hasMacBundlePath(recipe.fixes?.extraExePaths)
         : Boolean(recipe.knownExePaths?.some((p) => (p.startsWith("/") || p.startsWith("~/")) && !p.includes(".app")));
     return hints
       ? { status: "live", detail: "Install through the store/publisher (purchase if required); installed-copy detection configured, with Locate fallback" }

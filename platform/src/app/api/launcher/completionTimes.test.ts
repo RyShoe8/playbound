@@ -12,7 +12,8 @@ vi.mock("@/lib/editions", () => ({
   }))]]),
 }));
 vi.mock("@/lib/editionInstall", () => ({ resolveInstallAction: () => null }));
-vi.mock("@/lib/launcherInstall", () => ({
+vi.mock("@/lib/launcherInstall", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/lib/launcherInstall")>(),
   isPcInstallCandidate: () => false,
   sizeLabelFromMB: () => null, absoluteMediaUrl: () => null, hasServerBrowser: () => false, supportsMultiplayer: () => false,
 }));

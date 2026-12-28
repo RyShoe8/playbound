@@ -35,6 +35,7 @@
     "earth-2140-trilogy": "AI factions depend on game setup.",
     "firestorm": "Practice AI does not provide automatic public server fill.",
     "freeciv": "AI nations are game participants, not replaceable player slots.",
+    "freelancer": "FLServer controls human connections separately from NPC traffic. Stock servers have no empty-seat bot setting. Review any custom server plugin separately.",
     "freedoom": "Zandronum uses named bots and map-specific settings. No shared automatic fill target.",
     "hedgewars": "Computer-controlled teams are selected in the lobby.",
     "mindustry": "Waves and enemy AI depend on the map and game rules.",
