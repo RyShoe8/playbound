@@ -20,6 +20,8 @@ vi.mock("@/lib/catalog", () => ({ listGames: vi.fn(async () => [
 vi.mock("@/lib/editions", () => ({ listEditionsForGames: vi.fn(async () => new Map([["one", [
   { slug: "large", status: "active", visibility: "public", hardwareRequirements: { min: { storageMB: 50000 } } },
   { slug: "small", status: "active", visibility: "public" },
+  { slug: "conversion", status: "active", visibility: "public", installMethod: "external_installer",
+    installConfig: { external_installer: { requiredGameSlug: "two" } } },
   { slug: "private", status: "active", visibility: "hidden" },
 ]]])) }));
 
@@ -42,10 +44,11 @@ describe("catalog PC ratings", () => {
     expect(listEditionsForGames).not.toHaveBeenCalled();
   });
 
-  it("combines each public edition with its base requirements", async () => {
+  it("inherits requirements only when the edition uses its listed base game", async () => {
     expect((await (await request("editions")).json()).ratings).toEqual({
       "one/editions/large": "Make Some Room",
       "one/editions/small": "Absolute Overkill",
+      "one/editions/conversion": "Need More Intel",
     });
     expect(listEditionsForGames).toHaveBeenCalledTimes(1);
   });

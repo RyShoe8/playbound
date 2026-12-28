@@ -33,6 +33,17 @@ it("uses edition text first and credits inherited values individually", () => {
   expect(html).toContain('data-device="modded"');
 });
 
+it("does not import hardware targets from an unrelated listing game", () => {
+  const edition = {
+    slug: "conversion", installMethod: "external_installer",
+    installConfig: { external_installer: { requiredGameSlug: "another-engine" } },
+    requirements: { min: "OpenGL 3.1 or newer" }, hardwareRequirements: { min: { gpuText: "OpenGL 3.1" } },
+  } as Edition;
+  const html = renderToStaticMarkup(<SystemRequirements game={game} edition={edition} showDetails />);
+  expect(html).toContain("OpenGL 3.1 or newer");
+  expect(html).not.toMatch(/GB RAM|storage|free space|Base game requirements|Recommended/);
+});
+
 it("does not append conflicting device estimates to an authored requirement", () => {
   const html = renderToStaticMarkup(<SystemRequirements showDetails game={{ ...game,
     systemRequirements: { min: "Windows · 500 MB RAM · ~300 MB disk", recommended: "" },

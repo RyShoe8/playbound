@@ -93,11 +93,13 @@ export async function GET(req: Request) {
           soundtrack: edition.soundtrack ?? null,
           verificationLevel: edition.verificationLevel,
           verified: edition.verified,
+          verificationNote: edition.verificationNote,
+          verifiedAt: edition.verifiedAt,
           tags: edition.tags || [],
           features: edition.features || [],
           hasControllerSupport:
             supportsController(edition) ||
-            (edition.hasControllerSupport !== false && supportsController(game)),
+            (!requiredSlug && edition.hasControllerSupport !== false && supportsController(game)),
           genres: game.genres || [],
           /*
            * Edition first, game as fallback — same pattern as sizeMB below.
@@ -137,7 +139,7 @@ export async function GET(req: Request) {
           installConfig: game.multiPassExclusive && installer ? {playbound_installer:privateRecipe(installer,origin,game.slug,edition.virtual?"base":edition.slug)} : edition.installConfig,
           installAction: game.multiPassExclusive ? undefined : resolveInstallAction(edition),
 
-          requirements: edition.requirements ?? game.systemRequirements ?? null,
+          requirements: edition.requirements ?? (requiredSlug ? null : game.systemRequirements ?? null),
           links: edition.links,
         });
       }

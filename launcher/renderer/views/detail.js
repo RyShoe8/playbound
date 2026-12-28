@@ -21,7 +21,7 @@ import { addInstallPicker } from "../transfer.js";
 import { mountGamePage } from "../gamePage.js";
 import { mountHeroMedia } from "../heroMedia.js";
 import { discardTrailers } from "../hlsVideo.js";
-import { editionCard } from "../editionCard.js";
+import { editionCard, editionVerificationLabel } from "../editionCard.js";
 import { bindSoundtrack, soundtrackHtml } from "../soundtrack.js";
 import { bindRatingsPanel, ratingChipsHtml, ratingsPanelHtml } from "../ratings.js";
 import { maybeShowLaunchGuidance } from "../guidanceModal.js";
@@ -2792,7 +2792,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
     )
     .join("");
 
-  const size = downloadSize(edition.sizeMB || gameDetail?.approxSize);
+  const size = downloadSize(edition.sizeMB || (otherBase ? null : gameDetail?.approxSize));
+  const verification = editionVerificationLabel(edition);
   const sizeText = size ? "~" + size : "—";
 
   const featureItems = (edition.features || [])
@@ -2804,7 +2805,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
     )
     .join("");
 
-  const reqGridHtml = requirementsHtml(edition.requirements, gameDetail?.systemRequirements);
+  const reqGridHtml = requirementsHtml(edition.requirements, otherBase ? null : gameDetail?.systemRequirements);
 
   const hasMultiplayer=Boolean(edition.editionParty||edition.hasServerBrowser);
   const editionMods=(gameDetail?.mods||[]).filter(m=>m.editionSlug===editionSlug);
@@ -2843,8 +2844,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
         <div class="chip-row">
           <span class="chip">${escapeHtml(edition.editionType || "edition")}</span>
           ${
-            edition.verificationLevel
-              ? `<span class="chip chip-accent">${escapeHtml(edition.verificationLevel.replace(/_/g, " "))}</span>`
+            verification
+              ? `<span class="chip">${escapeHtml(verification)}</span>`
               : ""
           }
           ${sizeText !== "—" ? `<span class="chip">${escapeHtml(sizeText)}</span>` : ""}
@@ -2952,8 +2953,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
               <h2 class="detail-section-title">PlayBound Certification</h2>
               <div class="detail-sidebar-card" style="padding:16px;">
                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-                  <span class="chip chip-accent">${escapeHtml(edition.verificationLevel ? edition.verificationLevel.replace(/_/g, " ") : "Verified")}</span>
-                  ${edition.verifiedAt ? `<span class="view-sub" style="font-size:12px">Last checked ${escapeHtml(edition.verifiedAt.slice(0, 10))}</span>` : ""}
+                  <span class="chip">${escapeHtml(verification || "Unverified")}</span>
+                  ${edition.verified !== false && edition.verifiedAt ? `<span class="view-sub" style="font-size:12px">Last checked ${escapeHtml(edition.verifiedAt.slice(0, 10))}</span>` : ""}
                 </div>
                 ${edition.verificationNote ? `<p class="detail-prose" style="margin-top:6px">${escapeHtml(edition.verificationNote)}</p>` : ""}
               </div>

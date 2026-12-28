@@ -97,6 +97,7 @@ import { heroMediaItems } from "@/lib/mediaEmbed";
 import { GameHeroMedia } from "@/components/GameHeroMedia";
 import { GameSaves } from "@/components/catalog/GameSaves";
 import { SystemRequirements } from "@/components/catalog/SystemRequirements";
+import { verificationPending } from "@/lib/editionTypes";
 import { editionOptions } from "@/lib/publicFacts/readiness";
 
 type Params = Promise<{ slug: string; editionSlug: string }>;
@@ -400,7 +401,7 @@ async function EditionContent({
       {edition.serverName && <p className="text-sm font-semibold">Server: {edition.serverName}</p>}
       <div className="game-tags">
         <EditionTypeBadge edition={edition} />
-        <VerificationBadge level={edition.verificationLevel} />
+        <VerificationBadge level={edition.verificationLevel} verified={edition.verified} />
         <EditionStatusBadge edition={edition} />
         {game.genres.filter(Boolean).map(genre => <Badge key={genre} tone="outline">{genre}</Badge>)}
       </div>
@@ -816,14 +817,14 @@ function OverviewTab({
             <SectionHeader title="PlayBound Certification" />
             <div className="mt-3 rounded-xl border border-border bg-card p-5">
               <div className="flex flex-wrap items-center gap-3">
-                {edition.verifiedAt && (
+                {!verificationPending(edition) && edition.verifiedAt && (
                   <span className="text-xs text-muted-foreground">
                     Last checked {edition.verifiedAt.slice(0, 10)}
                   </span>
                 )}
               </div>
               <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-                {VERIFICATION_DESCRIPTIONS[edition.verificationLevel]}
+                {verificationPending(edition) ? "This edition has not been verified." : VERIFICATION_DESCRIPTIONS[edition.verificationLevel]}
               </p>
               {edition.verificationNote && (
                 <p className="mt-2 rounded-lg bg-secondary/50 p-3 text-sm leading-relaxed font-medium">{edition.verificationNote}</p>

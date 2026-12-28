@@ -4,6 +4,7 @@ import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 import { listGames } from "@/lib/catalog";
 import { listEditionsForGames } from "@/lib/editions";
 import { isBaseGameEditionRow } from "@/lib/editionRedirects";
+import { externalPrerequisite } from "@/lib/editionInstalled";
 import { hardwareForRatings } from "@/lib/hardware/hardwareForRatings";
 import { forComputer, checkDisplay } from "@/lib/hardware/display";
 import { effectiveHardwareRequirements, evaluateCompatibility, parseFreeTextRequirementsBlock } from "@/lib/hardware";
@@ -39,7 +40,7 @@ export async function GET(req: Request) {
       if (ed.virtual || isBaseGameEditionRow(ed) || ed.visibility !== "public" || ed.status !== "active") continue;
       const extra = forComputer(ed.hardwareRequirements || parseFreeTextRequirementsBlock(ed.requirements),
         ed.requirements, user.osFamily);
-      const requirements = effectiveHardwareRequirements(base, extra);
+      const requirements = effectiveHardwareRequirements(externalPrerequisite(ed) ? null : base, extra);
       ratings[game.slug + "/editions/" + ed.slug] = checkDisplay(evaluateCompatibility(user, requirements)).rating.name;
     }
   }

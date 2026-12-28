@@ -15,6 +15,13 @@ test("an edition row shows only what differs from the original game", () => {
   assert.match(html, /Needs the original game/);
 });
 
+test("an unchecked verification flag overrides a certification tier, except for deprecation", () => {
+  const draft = { editionName: "Example", verified: false, verificationLevel: "community_verified" };
+  assert.match(editionCardHtml(draft), /Unverified/);
+  assert.doesNotMatch(editionCardHtml(draft), /Community Verified/);
+  assert.match(editionCardHtml({ ...draft, verificationLevel: "deprecated" }), /Deprecated/);
+});
+
 test("missing details leave no empty rows", () => {
   const html = editionCardHtml({ editionName: "Plain" });
   assert.doesNotMatch(html, /edition-about|game-features|edition-note|edition-game|Version|undefined/);

@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Plus } from "@/components/icons";
 import { getGame } from "@/lib/catalog";
 import { listAllEditionsForGame, deriveVirtualEdition, editionSource } from "@/lib/editions";
-import { EDITION_STATUS_LABELS, EDITION_TYPE_LABELS, VERIFICATION_LABELS } from "@/lib/editionTypes";
+import { EDITION_STATUS_LABELS, EDITION_TYPE_LABELS, VERIFICATION_LABELS, verificationPending } from "@/lib/editionTypes";
 import { EditionReorderList } from "@/components/admin/EditionReorderList";
 import { MaterializeEditionsButton } from "@/components/admin/MaterializeEditionsButton";
 import { SwgOneClickInstallButton } from "@/components/admin/SwgOneClickInstallButton";
@@ -118,7 +118,7 @@ export default async function AdminGameEditionsPage({
                         <span className="text-xs text-muted-foreground">Database</span>
                       )}
                     </td>
-                    <td className="px-4 py-2.5">{VERIFICATION_LABELS[e.verificationLevel]}</td>
+                    <td className="px-4 py-2.5">{verificationPending(e) ? "Unverified" : VERIFICATION_LABELS[e.verificationLevel]}</td>
                     <td className="px-4 py-2.5">{EDITION_STATUS_LABELS[e.status]}</td>
                     <td className="px-4 py-2.5">
                       {e.visibility === "public" ? (

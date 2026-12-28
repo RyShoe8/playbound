@@ -71,6 +71,11 @@ export const VERIFICATION_LEVELS = [
 ] as const;
 export type VerificationLevel = (typeof VERIFICATION_LEVELS)[number];
 
+/** The stored tier alone does not certify a draft or a withdrawn check. */
+export function verificationPending(edition: Pick<Edition, "verified" | "verificationLevel">) {
+  return edition.verified === false && edition.verificationLevel !== "deprecated";
+}
+
 /**
  * Nothing reaches players without the PlayBound team testing it, so there is
  * no "untested" level. Older records that still store it read as

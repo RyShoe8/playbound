@@ -4,7 +4,8 @@ import dbConnect from "@/lib/db";
 import { hardwareForRatings } from "@/lib/hardware/hardwareForRatings";
 import { getFriendsUserId } from "@/lib/friendsAuth";
 import { getGame } from "@/lib/catalog";
-import { listPublicEditionsForGame, getEditionById, getEditionBySlug } from "@/lib/editions";
+import { getEditionById, getEditionBySlug } from "@/lib/editions";
+import { externalPrerequisite } from "@/lib/editionInstalled";
 import { getMod } from "@/lib/mods";
 import {
   effectiveHardwareRequirements,
@@ -45,49 +46,22 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Game not found" }, { status: 404 });
   }
 
-  let editionText: Parameters<typeof forComputer>[1];
-  let editionBlock: HardwareRequirementsBlock | null = null;
+  let edition: Awaited<ReturnType<typeof getEditionBySlug>>;
   if (editionSlug) {
     try {
-      const editions = await listPublicEditionsForGame(game);
-      const ed = editions.find((e) => e.slug === editionSlug);
-      editionText = ed?.requirements;
-      if (ed?.hardwareRequirements) {
-        editionBlock = ed.hardwareRequirements as HardwareRequirementsBlock;
-      } else if (ed?.requirements) {
-        editionBlock = parseFreeTextRequirementsBlock(ed.requirements);
-      } else {
-        /*
-         * Hidden editions included. listPublicEditionsForGame above drops them
-         * by design, and without this getEditionBySlug drops them too — so a
-         * hidden edition fell through to getEditionById, which is given a slug
-         * and cannot cast one, leaving editionBlock null. The check then
-         * silently graded the base game instead of the edition actually being
-         * played. Hidden means "not listed", not "not reachable": the caller
-         * has already named this edition, so answering for it is the point.
-         */
-        const bySlug = await getEditionBySlug(game, editionSlug, { includeHidden: true });
-        editionText = bySlug?.requirements;
-        if (bySlug?.hardwareRequirements) {
-          editionBlock = bySlug.hardwareRequirements as HardwareRequirementsBlock;
-        } else if (bySlug?.requirements) {
-          editionBlock = parseFreeTextRequirementsBlock(bySlug.requirements);
-        } else {
-          const byId = await getEditionById(editionSlug);
-          if (byId?.gameSlug === gameSlug) {
-            editionText = byId.requirements;
-            if (byId.hardwareRequirements) {
-              editionBlock = byId.hardwareRequirements as HardwareRequirementsBlock;
-            } else if (byId.requirements) {
-              editionBlock = parseFreeTextRequirementsBlock(byId.requirements);
-            }
-          }
-        }
+      // A hidden edition is still reachable by direct URL. Resolve its actual
+      // recipe before deciding whether the listing game's specs apply.
+      edition = await getEditionBySlug(game, editionSlug, { includeHidden: true });
+      if (!edition) {
+        const byId = await getEditionById(editionSlug);
+        if (byId?.gameSlug === gameSlug) edition = byId;
       }
     } catch {
       /* ignore */
     }
   }
+  const editionText = edition?.requirements;
+  const editionBlock = edition?.hardwareRequirements ?? (editionText ? parseFreeTextRequirementsBlock(editionText) : null);
 
   const modBlocks: ModHardwareRequirements[] = [];
   for (const slug of modSlugs) {
@@ -105,7 +79,7 @@ export async function GET(req: Request) {
   const hasProfile = !!userCompat;
 
   const requirements = effectiveHardwareRequirements(
-    forComputer(gameHardwareBlock, game.systemRequirements, userCompat?.osFamily),
+    edition && externalPrerequisite(edition) ? null : forComputer(gameHardwareBlock, game.systemRequirements, userCompat?.osFamily),
     forComputer(editionBlock, editionText, userCompat?.osFamily),
     modBlocks
   );

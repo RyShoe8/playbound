@@ -39,6 +39,14 @@ describe("normalizeMediaSourceUrl", () => {
 });
 
 describe("mergeUniqueMediaUrls", () => {
+  it("keeps distinct videos on refresh while merging share links for the same video", () => {
+    const first = "https://www.youtube.com/watch?v=ABC12345678";
+    const next = "https://www.youtube.com/watch?v=abc12345678";
+    const third = "https://www.youtube.com/watch?v=ghi12345678";
+    expect(mergeUniqueMediaUrls([first, next], ["https://youtu.be/ABC12345678?t=1", third], 10))
+      .toEqual([first, next, third]);
+  });
+
   it("preserves existing order and skips fingerprint duplicates", () => {
     const existing = [
       "https://cdn.cloudflare.steamstatic.com/steam/apps/440/ss_one.jpg",

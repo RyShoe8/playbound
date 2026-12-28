@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { GameHardwareCompatibility } from "@/components/hardware/GameHardwareCompatibility";
 import type { Game } from "@/lib/data/types";
 import type { Edition } from "@/lib/editionTypes";
+import { externalPrerequisite } from "@/lib/editionInstalled";
 import { hardwareFacts } from "@/lib/publicFacts/details";
 
 function combine(description?: string, specs?: string) {
@@ -48,7 +49,7 @@ export function SystemRequirements({ game, edition, showDetails }: {
 }) {
   const facts = new Map(showDetails ? hardwareFacts({ game, edition }) : []);
   const listed = edition?.requirements;
-  const base = game.systemRequirements;
+  const base = edition && externalPrerequisite(edition) ? undefined : game.systemRequirements;
   const levels = [
     { label: "Minimum", own: listed?.min, fallback: base?.min },
     { label: "Recommended", own: listed?.recommended, fallback: base?.recommended },

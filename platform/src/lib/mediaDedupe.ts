@@ -3,6 +3,8 @@
  * re-rehosted copies of the same image under different Blob URLs.
  */
 
+import { youtubeId } from "./mediaEmbed";
+
 /** Stable-ish key for an image URL (Steam/CDN path, hashed blob name, or full URL). */
 export function mediaUrlFingerprint(raw: string): string {
   const input = String(raw || "").trim();
@@ -24,6 +26,12 @@ export function mediaUrlFingerprint(raw: string): string {
     const u = new URL(href);
     const host = u.hostname.toLowerCase();
     const path = u.pathname;
+    // All YouTube watch links share one path. The case-sensitive ID must
+    // survive refresh, including when two videos differ only by letter case.
+    if (host === "youtu.be" || host === "youtube.com" || host.endsWith(".youtube.com")) {
+      const id = youtubeId(href);
+      if (id) return "youtube:" + id;
+    }
 
     // Steam CDN: /steam/apps/{appId}/{file}
     const steam = path.match(/\/steam\/apps\/(\d+)\/([^/?#]+)/i);

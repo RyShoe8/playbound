@@ -68,7 +68,7 @@ export function EditionCard({
         {showGame && <p className="edition-game">{game.title}</p>}
         <div className="edition-facts">
           <EditionTypeBadge edition={edition} />
-          <VerificationBadge level={edition.verificationLevel} />
+          <VerificationBadge level={edition.verificationLevel} verified={edition.verified} />
           <EditionStatusBadge edition={edition} />
           <EditionPopulationBadge edition={edition} population={playingNow} />
           {edition.version && <span className="min-w-0 [overflow-wrap:anywhere]">Version {edition.version.replace(/^v(?=\d)/i, "")}</span>}

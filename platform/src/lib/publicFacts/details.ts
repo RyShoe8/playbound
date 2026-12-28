@@ -2,6 +2,7 @@ import { capacity, systemSections } from "@/lib/hardware/display";
 import { effectiveHardwareRequirements, hasStructuredRequirements } from "@/lib/hardware/mergeRequirements";
 import type { RequirementSpec, RequirementProvenance } from "@/lib/hardware/types";
 import { originalMultiplayer } from "@/lib/launcherEnhancements";
+import { externalPrerequisite } from "@/lib/editionInstalled";
 import { getOfficialPartySteps, getMultiplayerAdapter, MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
 import type { Subject } from "./context";
 import type { PublicEvidence } from "./evidence";
@@ -44,7 +45,8 @@ function spec(s?: RequirementSpec) {
     s.apis?.join(", "), s.arch?.join(", ")].filter(Boolean).join(" · ");
 }
 export function hardwareFacts({game, edition, mod}: Subject) {
-  const base = game.hardwareRequirements, overlay = edition?.hardwareRequirements, extra = mod?.hardwareRequirements;
+  const base = edition && externalPrerequisite(edition) ? undefined : game.hardwareRequirements;
+  const overlay = edition?.hardwareRequirements, extra = mod?.hardwareRequirements;
   if (mod?.editionSlug && !edition) return [];
   const requirements = effectiveHardwareRequirements(base, overlay, extra ? [extra] : []);
   if (!hasStructuredRequirements(requirements)) return [];

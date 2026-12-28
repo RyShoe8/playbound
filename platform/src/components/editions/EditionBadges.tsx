@@ -5,6 +5,7 @@ import {
   EDITION_TYPE_LABELS,
   VERIFICATION_DESCRIPTIONS,
   VERIFICATION_LABELS,
+  verificationPending,
   type Edition,
   type VerificationLevel,
 } from "@/lib/editionTypes";
@@ -17,11 +18,16 @@ import {
  */
 export function VerificationBadge({
   level,
+  verified = true,
   showLabel = true,
 }: {
   level: VerificationLevel;
+  verified?: boolean;
   showLabel?: boolean;
 }) {
+  if (verificationPending({ verified, verificationLevel: level })) {
+    return showLabel ? <Badge tone="neutral">Unverified</Badge> : null;
+  }
   const config: Record<
     VerificationLevel,
     { tone: "brand" | "play" | "warn" | "neutral" | "outline"; icon: typeof ShieldCheck }

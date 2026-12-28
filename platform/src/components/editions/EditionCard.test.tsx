@@ -27,6 +27,13 @@ it("lists one edition when the only other row is the base game", () => {
   expect(html).not.toContain("<li>skirmish</li>");
 });
 
+it("respects an unchecked Verified field even when a tier is selected", () => {
+  const html = renderToStaticMarkup(<EditionsSection game={game}
+    editions={[edition("conversion", { verified: false })]} />);
+  expect(html).toContain("Unverified");
+  expect(html).not.toContain("Community Verified");
+});
+
 it("keeps editions for other devices in the list, so it matches the tab count", () => {
   const html = renderToStaticMarkup(<EditionsSection game={game}
     editions={[edition("mac", { platforms: ["macos"] }), edition("win")]} />);

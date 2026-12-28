@@ -51,7 +51,7 @@ export function SearchEditionResults({ hits }: { hits: EditionSearchHit[] }) {
               )}
               <div className="mt-auto flex flex-wrap items-center gap-1.5">
                 <EditionTypeBadge edition={edition} />
-                <VerificationBadge level={edition.verificationLevel} showLabel={false} />
+                <VerificationBadge level={edition.verificationLevel} verified={edition.verified} showLabel={false} />
               </div>
             </div>
           </Link>

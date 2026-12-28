@@ -13,10 +13,15 @@ const VERIFIED = {
   community_verified: "Community Verified", deprecated: "Deprecated",
 };
 
+export function editionVerificationLabel(ed) {
+  if (ed.verified === false && ed.verificationLevel !== "deprecated") return "Unverified";
+  return VERIFIED[ed.verificationLevel] || "";
+}
+
 export function editionCardHtml(ed, { game = {}, gameTitle = "", needsBase = false } = {}) {
   const art = ed.coverImage || ed.heroImage || game.coverImage || "";
   const about = ed.shortDescription || ed.description || "";
-  const facts = [...new Set([TYPES[ed.editionType], VERIFIED[ed.verificationLevel], ed.isStandalone && "Standalone"].filter(Boolean))];
+  const facts = [...new Set([TYPES[ed.editionType], editionVerificationLabel(ed), ed.isStandalone && "Standalone"].filter(Boolean))];
   // Only what the original game lacks; the rest is on the page around it.
   const known = new Set((game.features || []).map(feature => feature.toLowerCase()));
   const added = (ed.features || []).filter(feature => !known.has(feature.toLowerCase())).slice(0, 4);
