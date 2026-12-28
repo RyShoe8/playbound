@@ -1,4 +1,5927 @@
 {
-  "id": null,
-  "operations": []
+  "id": "wire-testing-games-dec28",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "cubic-odyssey",
+      "expected": {
+        "controls.schemes": null,
+        "integrations": null,
+        "launcherInstall.fixes": null,
+        "communityLinks.officialDiscord.inviteUrl": null,
+        "communityLinks.officialDiscord.serverName": null,
+        "communityLinks.officialDiscord.verified": false,
+        "communityLinks.officialDiscord.verifiedSourceUrl": null,
+        "communityLinks.officialDiscord.verifiedAt": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Run",
+                "input": "Left Shift",
+                "group": "Movement"
+              },
+              {
+                "action": "Crouch",
+                "input": "Left Ctrl",
+                "group": "Movement"
+              },
+              {
+                "action": "Fire",
+                "input": "Left mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Secondary fire",
+                "input": "Right mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Interact",
+                "input": "E",
+                "group": "Interaction"
+              },
+              {
+                "action": "Scanner",
+                "input": "Q",
+                "group": "Interaction"
+              },
+              {
+                "action": "Flashlight",
+                "input": "L",
+                "group": "Interaction"
+              },
+              {
+                "action": "Inventory",
+                "input": "Tab",
+                "group": "Inventory"
+              },
+              {
+                "action": "Quick wheel",
+                "input": "R",
+                "group": "Inventory"
+              },
+              {
+                "action": "Quick slots",
+                "input": "1 to 0",
+                "group": "Inventory"
+              },
+              {
+                "action": "Next or previous slot",
+                "input": "Mouse wheel",
+                "group": "Inventory"
+              },
+              {
+                "action": "Drop item",
+                "input": "D (in inventory)",
+                "group": "Inventory"
+              },
+              {
+                "action": "Destroy item",
+                "input": "C (in inventory)",
+                "group": "Inventory"
+              },
+              {
+                "action": "Rotate object",
+                "input": "J",
+                "group": "Building"
+              },
+              {
+                "action": "Move object",
+                "input": "F",
+                "group": "Building"
+              },
+              {
+                "action": "Warp or take off",
+                "input": "J",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Stabilize ship",
+                "input": "T",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Map",
+                "input": "M",
+                "group": "Interface"
+              },
+              {
+                "action": "Change camera",
+                "input": "O",
+                "group": "Interface"
+              },
+              {
+                "action": "Hide the HUD",
+                "input": "H",
+                "group": "Interface"
+              }
+            ],
+            "sourceUrl": "https://www.magicgameworld.com/cubic-odyssey-pc-keyboard-controls-guide/",
+            "sourceLabel": "Magic Game World"
+          }
+        ],
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "One player opens their galaxy and allows friends to join",
+                "Friends join from the multiplayer list"
+              ]
+            },
+            "virtualLan": {
+              "inGameSteps": [
+                "One player opens their galaxy to the local network",
+                "Friends join it from the multiplayer list"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 3400000
+          }
+        },
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": "%DOCUMENTS%/Cubic Odyssey/save",
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "linux": false,
+            "darwin": false
+          }
+        },
+        "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/FXmQKaC5DP",
+        "communityLinks.officialDiscord.serverName": "Cubic Odyssey",
+        "communityLinks.officialDiscord.verified": true,
+        "communityLinks.officialDiscord.verifiedSourceUrl": "https://store.steampowered.com/app/3400000/",
+        "communityLinks.officialDiscord.verifiedAt": "2026-12-28T00:00:00.000Z",
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hollow-knight",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "launcherInstall.fixes": null,
+        "soundtrack": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "Arrow keys",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "Z",
+                "group": "Movement"
+              },
+              {
+                "action": "Dash",
+                "input": "C",
+                "group": "Movement"
+              },
+              {
+                "action": "Super dash",
+                "input": "S",
+                "group": "Movement"
+              },
+              {
+                "action": "Attack",
+                "input": "X",
+                "group": "Combat"
+              },
+              {
+                "action": "Focus or cast",
+                "input": "A",
+                "group": "Combat"
+              },
+              {
+                "action": "Quick cast",
+                "input": "F",
+                "group": "Combat"
+              },
+              {
+                "action": "Dream nail",
+                "input": "D",
+                "group": "Combat"
+              },
+              {
+                "action": "Quick map",
+                "input": "Tab",
+                "group": "Interface"
+              },
+              {
+                "action": "Inventory",
+                "input": "I",
+                "group": "Interface"
+              }
+            ],
+            "sourceUrl": "https://www.magicgameworld.com/hollow-knight-controls-guide-pc-and-xbox/",
+            "sourceLabel": "Magic Game World"
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "Left stick / D-pad",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "A",
+                "group": "Movement"
+              },
+              {
+                "action": "Dash",
+                "input": "RT",
+                "group": "Movement"
+              },
+              {
+                "action": "Super dash",
+                "input": "LT",
+                "group": "Movement"
+              },
+              {
+                "action": "Look up or down",
+                "input": "Right stick",
+                "group": "Camera"
+              },
+              {
+                "action": "Attack",
+                "input": "X",
+                "group": "Combat"
+              },
+              {
+                "action": "Focus or cast",
+                "input": "B",
+                "group": "Combat"
+              },
+              {
+                "action": "Quick cast",
+                "input": "RB",
+                "group": "Combat"
+              },
+              {
+                "action": "Dream nail",
+                "input": "Y",
+                "group": "Combat"
+              },
+              {
+                "action": "Quick map",
+                "input": "LB",
+                "group": "Interface"
+              },
+              {
+                "action": "Inventory",
+                "input": "View",
+                "group": "Interface"
+              },
+              {
+                "action": "Pause",
+                "input": "Menu",
+                "group": "Interface"
+              }
+            ],
+            "sourceUrl": "https://www.magicgameworld.com/hollow-knight-controls-guide-pc-and-xbox/",
+            "sourceLabel": "Magic Game World"
+          }
+        ],
+        "hasControllerSupport": true,
+        "integrations": {
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 367520
+          }
+        },
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/AppData/LocalLow/Team Cherry/Hollow Knight",
+                "files": [
+                  "user*.dat"
+                ]
+              },
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "linux": {
+              "path": {
+                "directory": "%HOME%/.config/unity3d/Team Cherry/Hollow Knight",
+                "files": [
+                  "user*.dat"
+                ]
+              },
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/unity.Team Cherry.Hollow Knight",
+                "files": [
+                  "user*.dat"
+                ]
+              },
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            }
+          }
+        },
+        "soundtrack": {
+          "composers": [
+            "Christopher Larkin"
+          ],
+          "summary": "Piano, strings and choir that stay quiet in the caves and swell when a boss arrives.",
+          "includedWithGame": false,
+          "includedNote": null,
+          "links": [
+            {
+              "kind": "stream",
+              "label": "Listen on Bandcamp",
+              "url": "https://christopherlarkin.bandcamp.com/album/hollow-knight-original-soundtrack",
+              "price": "$9.99"
+            },
+            {
+              "kind": "paid",
+              "label": "Buy on Steam",
+              "url": "https://store.steampowered.com/app/598190/",
+              "price": "$4.99"
+            }
+          ]
+        },
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "kerbal-space-program",
+      "expected": {
+        "controls": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "launcherInstall.fixes": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls": {
+          "guideMode": "manual",
+          "manualLayout": [
+            {
+              "input": "Left stick",
+              "action": "Pitch and yaw"
+            },
+            {
+              "input": "Right stick",
+              "action": "Camera"
+            },
+            {
+              "input": "LB / RB",
+              "action": "Roll"
+            },
+            {
+              "input": "RT",
+              "action": "Increase throttle"
+            },
+            {
+              "input": "LT",
+              "action": "Decrease throttle"
+            },
+            {
+              "input": "A",
+              "action": "Stage"
+            },
+            {
+              "input": "X",
+              "action": "SAS"
+            },
+            {
+              "input": "B",
+              "action": "RCS"
+            },
+            {
+              "input": "Y",
+              "action": "Landing gear"
+            },
+            {
+              "input": "View",
+              "action": "Map"
+            }
+          ],
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Pitch",
+                  "input": "W / S",
+                  "group": "Flight"
+                },
+                {
+                  "action": "Yaw",
+                  "input": "A / D",
+                  "group": "Flight"
+                },
+                {
+                  "action": "Roll",
+                  "input": "Q / E",
+                  "group": "Flight"
+                },
+                {
+                  "action": "Increase throttle",
+                  "input": "Left Shift",
+                  "group": "Flight"
+                },
+                {
+                  "action": "Decrease throttle",
+                  "input": "Left Ctrl",
+                  "group": "Flight"
+                },
+                {
+                  "action": "Full throttle",
+                  "input": "Z",
+                  "group": "Flight"
+                },
+                {
+                  "action": "Cut throttle",
+                  "input": "X",
+                  "group": "Flight"
+                },
+                {
+                  "action": "Launch or stage",
+                  "input": "Space",
+                  "group": "Flight"
+                },
+                {
+                  "action": "SAS",
+                  "input": "T",
+                  "group": "Flight"
+                },
+                {
+                  "action": "RCS",
+                  "input": "R",
+                  "group": "Flight"
+                },
+                {
+                  "action": "RCS translate",
+                  "input": "H N I J K L",
+                  "group": "Flight"
+                },
+                {
+                  "action": "Precision controls",
+                  "input": "Caps Lock",
+                  "group": "Flight"
+                },
+                {
+                  "action": "Landing gear",
+                  "input": "G",
+                  "group": "Flight"
+                },
+                {
+                  "action": "Lights",
+                  "input": "U",
+                  "group": "Flight"
+                },
+                {
+                  "action": "Brakes",
+                  "input": "B",
+                  "group": "Flight"
+                },
+                {
+                  "action": "Change camera",
+                  "input": "V",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Cockpit view",
+                  "input": "C",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Zoom",
+                  "input": "Numpad + / -",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Orbital map",
+                  "input": "M",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Speed up time",
+                  "input": ".",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Slow down time",
+                  "input": ",",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Quicksave",
+                  "input": "F5",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Hold to load quicksave",
+                  "input": "F9",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Hide the interface",
+                  "input": "F2",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Action groups",
+                  "input": "1 to 0",
+                  "group": "Interface"
+                }
+              ],
+              "sourceUrl": "https://defkey.com/kerbal-space-program-ksp-shortcuts",
+              "sourceLabel": "DefKey",
+              "notes": "A gamepad works, but nothing is assigned out of the box. Set axes and buttons in Settings, Input."
+            }
+          ]
+        },
+        "hasControllerSupport": true,
+        "integrations": {
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 220200
+          }
+        },
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}/saves",
+                "files": [
+                  "**/*.sfs",
+                  "**/*.craft",
+                  "**/*.loadmeta"
+                ]
+              },
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "linux": {
+              "path": {
+                "directory": "{installDir}/saves",
+                "files": [
+                  "**/*.sfs",
+                  "**/*.craft",
+                  "**/*.loadmeta"
+                ]
+              },
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "darwin": {
+              "path": {
+                "directory": "{installDir}/saves",
+                "files": [
+                  "**/*.sfs",
+                  "**/*.craft",
+                  "**/*.loadmeta"
+                ]
+              },
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            }
+          }
+        },
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "mount-and-blade-ii-bannerlord",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "launcherInstall.fixes": null,
+        "soundtrack": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Crouch",
+                "input": "Z",
+                "group": "Movement"
+              },
+              {
+                "action": "Walk or run",
+                "input": "Caps Lock",
+                "group": "Movement"
+              },
+              {
+                "action": "Attack",
+                "input": "Left mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Block",
+                "input": "Right mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Kick or bash",
+                "input": "E",
+                "group": "Combat"
+              },
+              {
+                "action": "Change weapon grip",
+                "input": "X",
+                "group": "Combat"
+              },
+              {
+                "action": "Next weapon",
+                "input": "Mouse wheel up",
+                "group": "Combat"
+              },
+              {
+                "action": "Next shield",
+                "input": "Mouse wheel down",
+                "group": "Combat"
+              },
+              {
+                "action": "Drop weapon",
+                "input": "G",
+                "group": "Combat"
+              },
+              {
+                "action": "Zoom",
+                "input": "Left Shift",
+                "group": "Combat"
+              },
+              {
+                "action": "Lock target",
+                "input": "Middle mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Interact or mount",
+                "input": "F",
+                "group": "Interaction"
+              },
+              {
+                "action": "Show names",
+                "input": "Left Alt",
+                "group": "Interaction"
+              },
+              {
+                "action": "Leave",
+                "input": "Tab",
+                "group": "Interaction"
+              },
+              {
+                "action": "Orders",
+                "input": "Backspace",
+                "group": "Interface"
+              },
+              {
+                "action": "Pick an order",
+                "input": "F1 to F9",
+                "group": "Interface"
+              },
+              {
+                "action": "Pick a troop group",
+                "input": "1 to 8",
+                "group": "Interface"
+              },
+              {
+                "action": "Everyone",
+                "input": "0",
+                "group": "Interface"
+              },
+              {
+                "action": "Inventory",
+                "input": "I",
+                "group": "Interface"
+              },
+              {
+                "action": "Party",
+                "input": "P",
+                "group": "Interface"
+              },
+              {
+                "action": "Character",
+                "input": "C",
+                "group": "Interface"
+              },
+              {
+                "action": "Clan",
+                "input": "L",
+                "group": "Interface"
+              },
+              {
+                "action": "Kingdom",
+                "input": "K",
+                "group": "Interface"
+              },
+              {
+                "action": "Quests",
+                "input": "J",
+                "group": "Interface"
+              },
+              {
+                "action": "Encyclopedia",
+                "input": "N",
+                "group": "Interface"
+              },
+              {
+                "action": "Quick save",
+                "input": "F5",
+                "group": "Interface"
+              },
+              {
+                "action": "Pause the map",
+                "input": "Space",
+                "group": "Interface"
+              },
+              {
+                "action": "First or third person",
+                "input": "R",
+                "group": "Camera"
+              },
+              {
+                "action": "Push to talk",
+                "input": "V",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Chat to all",
+                "input": "T",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Team chat",
+                "input": "Y",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://www.bisecthosting.com/blog/mount-blade-bannerlord-controls-pc-xbox-playstation-controller-keyboard-mouse",
+            "sourceLabel": "BisectHosting"
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "Left stick",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "A",
+                "group": "Movement"
+              },
+              {
+                "action": "Crouch",
+                "input": "D-pad down",
+                "group": "Movement"
+              },
+              {
+                "action": "Look",
+                "input": "Right stick",
+                "group": "Camera"
+              },
+              {
+                "action": "First or third person",
+                "input": "Left stick click",
+                "group": "Camera"
+              },
+              {
+                "action": "Lock target",
+                "input": "Right stick click",
+                "group": "Camera"
+              },
+              {
+                "action": "Attack",
+                "input": "RT",
+                "group": "Combat"
+              },
+              {
+                "action": "Block",
+                "input": "LT",
+                "group": "Combat"
+              },
+              {
+                "action": "Kick or bash",
+                "input": "X",
+                "group": "Combat"
+              },
+              {
+                "action": "Equipment wheel",
+                "input": "RB",
+                "group": "Combat"
+              },
+              {
+                "action": "Interact or mount",
+                "input": "Y",
+                "group": "Interaction"
+              },
+              {
+                "action": "Show names",
+                "input": "LB",
+                "group": "Interaction"
+              },
+              {
+                "action": "Scoreboard",
+                "input": "B",
+                "group": "Interface"
+              },
+              {
+                "action": "Log",
+                "input": "View",
+                "group": "Interface"
+              },
+              {
+                "action": "Pause",
+                "input": "Menu",
+                "group": "Interface"
+              },
+              {
+                "action": "Taunt",
+                "input": "D-pad up",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Push to talk",
+                "input": "D-pad right",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://www.bisecthosting.com/blog/mount-blade-bannerlord-controls-pc-xbox-playstation-controller-keyboard-mouse",
+            "sourceLabel": "BisectHosting"
+          }
+        ],
+        "hasControllerSupport": true,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Open Multiplayer from the launcher and sign in",
+                "Make a party in the lobby, or meet on the same custom server"
+              ]
+            },
+            "notes": "The solo campaign has no official co-op. Multiplayer is a separate mode."
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 261550
+          },
+          "dedicatedServerPending": "TaleWorlds' server files are free on Steam, but each server needs a token from the owner's TaleWorlds account. PlayBound has no reviewed setup for it yet."
+        },
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/Mount and Blade II Bannerlord/Game Saves",
+                "files": [
+                  "*.sav"
+                ]
+              },
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "linux": false,
+            "darwin": false
+          }
+        },
+        "soundtrack": {
+          "composers": [],
+          "summary": "Each culture has its own instruments, so the music changes as you ride into a new kingdom.",
+          "includedWithGame": false,
+          "includedNote": null,
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Buy on Steam",
+              "url": "https://store.steampowered.com/app/2194520/",
+              "price": "$3.19"
+            },
+            {
+              "kind": "paid",
+              "label": "Buy on GOG",
+              "url": "https://www.gog.com/en/game/mount_blade_ii_bannerlord_original_soundtrack",
+              "price": null
+            }
+          ]
+        },
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "mount-and-blade-warband",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "launcherInstall.fixes": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Crouch",
+                "input": "Z",
+                "group": "Movement"
+              },
+              {
+                "action": "Attack",
+                "input": "Left mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Block",
+                "input": "Right mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Kick",
+                "input": "E",
+                "group": "Combat"
+              },
+              {
+                "action": "Change weapon grip",
+                "input": "X",
+                "group": "Combat"
+              },
+              {
+                "action": "Next weapon",
+                "input": "Mouse wheel up",
+                "group": "Combat"
+              },
+              {
+                "action": "Next shield",
+                "input": "Mouse wheel down",
+                "group": "Combat"
+              },
+              {
+                "action": "Drop weapon",
+                "input": "G",
+                "group": "Combat"
+              },
+              {
+                "action": "Zoom",
+                "input": "Left Shift",
+                "group": "Combat"
+              },
+              {
+                "action": "Interact or mount",
+                "input": "F",
+                "group": "Interaction"
+              },
+              {
+                "action": "Leave or retreat",
+                "input": "Tab",
+                "group": "Interaction"
+              },
+              {
+                "action": "First or third person",
+                "input": "R",
+                "group": "Camera"
+              },
+              {
+                "action": "Orders",
+                "input": "Backspace",
+                "group": "Interface"
+              },
+              {
+                "action": "Pick an order",
+                "input": "F1 to F6",
+                "group": "Interface"
+              },
+              {
+                "action": "Pick a troop group",
+                "input": "1 to 9",
+                "group": "Interface"
+              },
+              {
+                "action": "Everyone",
+                "input": "0",
+                "group": "Interface"
+              },
+              {
+                "action": "Character",
+                "input": "C",
+                "group": "Interface"
+              },
+              {
+                "action": "Inventory",
+                "input": "I",
+                "group": "Interface"
+              },
+              {
+                "action": "Party",
+                "input": "P",
+                "group": "Interface"
+              },
+              {
+                "action": "Quests",
+                "input": "Q",
+                "group": "Interface"
+              },
+              {
+                "action": "Game log",
+                "input": "L",
+                "group": "Interface"
+              },
+              {
+                "action": "Quick save",
+                "input": "F12",
+                "group": "Interface"
+              },
+              {
+                "action": "Chat to all",
+                "input": "T",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Team chat",
+                "input": "Y",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://www.magicgameworld.com/mount-blade-warband-pc-keyboard-controls-guide/",
+            "sourceLabel": "Magic Game World"
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Attack",
+                "input": "RT",
+                "group": "Combat"
+              },
+              {
+                "action": "Block",
+                "input": "LT",
+                "group": "Combat"
+              },
+              {
+                "action": "Kick",
+                "input": "X",
+                "group": "Combat"
+              },
+              {
+                "action": "Change weapon grip",
+                "input": "D-pad down",
+                "group": "Combat"
+              },
+              {
+                "action": "Next weapon",
+                "input": "RB",
+                "group": "Combat"
+              },
+              {
+                "action": "Next shield",
+                "input": "LB",
+                "group": "Combat"
+              },
+              {
+                "action": "Drop weapon",
+                "input": "B",
+                "group": "Combat"
+              },
+              {
+                "action": "Jump",
+                "input": "A",
+                "group": "Movement"
+              },
+              {
+                "action": "Interact or talk",
+                "input": "Y",
+                "group": "Interaction"
+              },
+              {
+                "action": "Orders",
+                "input": "D-pad left",
+                "group": "Interface"
+              },
+              {
+                "action": "Order everyone",
+                "input": "D-pad right",
+                "group": "Interface"
+              },
+              {
+                "action": "Notes",
+                "input": "D-pad up",
+                "group": "Interface"
+              }
+            ],
+            "sourceUrl": "https://kosgames.com/mount-blade-warband-basic-controls-keyboard-controller-4626/",
+            "sourceLabel": "KosGames",
+            "notes": "The store page doesn't list controller support. Players report this layout with an Xbox pad."
+          }
+        ],
+        "hasControllerSupport": true,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "One player hosts a game from the Multiplayer menu",
+                "Friends pick it from the server list"
+              ]
+            },
+            "virtualLan": {
+              "inGameSteps": [
+                "One player hosts a game from the Multiplayer menu",
+                "Friends set the server list to Local and join"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 48700
+          },
+          "dedicatedServerPending": "TaleWorlds offers a free Windows server. PlayBound has no reviewed setup for it yet."
+        },
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": "%DOCUMENTS%/Mount&Blade Warband Savegames",
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "linux": {
+              "path": "%HOME%/.mbwarband/Savegames",
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "darwin": {
+              "path": "%HOME%/Library/Application Support/MBWarband/Savegames",
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            }
+          }
+        },
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "neverwinter-nights-enhanced-edition",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "launcherInstall.fixes": null,
+        "soundtrack": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move, attack or use",
+                "input": "Left mouse button",
+                "group": "Movement"
+              },
+              {
+                "action": "Run forward",
+                "input": "W",
+                "group": "Movement"
+              },
+              {
+                "action": "Walk back",
+                "input": "S",
+                "group": "Movement"
+              },
+              {
+                "action": "Turn",
+                "input": "A / D",
+                "group": "Movement"
+              },
+              {
+                "action": "Sidestep",
+                "input": "Q / E",
+                "group": "Movement"
+              },
+              {
+                "action": "Rotate",
+                "input": "Middle mouse drag",
+                "group": "Camera"
+              },
+              {
+                "action": "Zoom",
+                "input": "Mouse wheel",
+                "group": "Camera"
+              },
+              {
+                "action": "Turn, tilt and zoom",
+                "input": "Arrow keys, Page Up / Down",
+                "group": "Camera"
+              },
+              {
+                "action": "Radial menu",
+                "input": "Right mouse button",
+                "group": "Interaction"
+              },
+              {
+                "action": "Show names",
+                "input": "Tab",
+                "group": "Interaction"
+              },
+              {
+                "action": "Rest",
+                "input": "R",
+                "group": "Interaction"
+              },
+              {
+                "action": "Dialog choices",
+                "input": "1 to 9",
+                "group": "Interaction"
+              },
+              {
+                "action": "Quickbar",
+                "input": "F1 to F12",
+                "group": "Interface"
+              },
+              {
+                "action": "Inventory",
+                "input": "I",
+                "group": "Interface"
+              },
+              {
+                "action": "Character sheet",
+                "input": "C",
+                "group": "Interface"
+              },
+              {
+                "action": "Spells",
+                "input": "B",
+                "group": "Interface"
+              },
+              {
+                "action": "Journal",
+                "input": "J",
+                "group": "Interface"
+              },
+              {
+                "action": "Map",
+                "input": "M",
+                "group": "Interface"
+              },
+              {
+                "action": "Options",
+                "input": "O",
+                "group": "Interface"
+              },
+              {
+                "action": "Hide the interface",
+                "input": "H",
+                "group": "Interface"
+              },
+              {
+                "action": "Quick save",
+                "input": "G",
+                "group": "Interface"
+              },
+              {
+                "action": "Player list",
+                "input": "P",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Quick chat",
+                "input": "V",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://strategywiki.org/wiki/Neverwinter_Nights/Controls",
+            "sourceLabel": "StrategyWiki"
+          },
+          {
+            "scheme": "controller",
+            "supported": false,
+            "bindings": [],
+            "notes": "The store page lists no controller support.",
+            "sourceUrl": "https://store.steampowered.com/app/704450/"
+          }
+        ],
+        "hasControllerSupport": false,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "One player picks Multiplayer, New game and shares the server name",
+                "Friends pick it from the server list, or enter the address in Direct Connect"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 704450
+          },
+          "dedicatedServerPending": "Beamdog offers a free Linux server. PlayBound has no reviewed setup for it yet, and each server needs a module to run."
+        },
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": "%DOCUMENTS%/Neverwinter Nights/saves",
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "linux": {
+              "path": "%HOME%/.local/share/Neverwinter Nights/saves",
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "darwin": {
+              "path": "%HOME%/Documents/Neverwinter Nights/saves",
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            }
+          }
+        },
+        "soundtrack": {
+          "composers": [
+            "Jeremy Soule"
+          ],
+          "summary": "All 83 tracks written for Neverwinter Nights and its two expansions, with bonus tracks.",
+          "includedWithGame": false,
+          "includedNote": null,
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Buy on Steam",
+              "url": "https://store.steampowered.com/app/738710/",
+              "price": "$2.99"
+            },
+            {
+              "kind": "paid",
+              "label": "Buy on GOG",
+              "url": "https://www.gog.com/en/game/neverwinter_nights_enhanced_edition_official_soundtrack",
+              "price": null
+            }
+          ]
+        },
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "quake-iii-arena",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "launcherInstall.fixes": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Forward",
+                "input": "Up arrow",
+                "group": "Movement"
+              },
+              {
+                "action": "Back",
+                "input": "Down arrow",
+                "group": "Movement"
+              },
+              {
+                "action": "Step left",
+                "input": ",",
+                "group": "Movement"
+              },
+              {
+                "action": "Step right",
+                "input": ".",
+                "group": "Movement"
+              },
+              {
+                "action": "Turn",
+                "input": "Left / right arrow",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Crouch",
+                "input": "C",
+                "group": "Movement"
+              },
+              {
+                "action": "Walk",
+                "input": "Shift",
+                "group": "Movement"
+              },
+              {
+                "action": "Fire",
+                "input": "Ctrl",
+                "group": "Combat"
+              },
+              {
+                "action": "Use item",
+                "input": "Enter",
+                "group": "Combat"
+              },
+              {
+                "action": "Next weapon",
+                "input": "]",
+                "group": "Combat"
+              },
+              {
+                "action": "Previous weapon",
+                "input": "[",
+                "group": "Combat"
+              },
+              {
+                "action": "Gauntlet",
+                "input": "1",
+                "group": "Combat"
+              },
+              {
+                "action": "Machinegun",
+                "input": "2",
+                "group": "Combat"
+              },
+              {
+                "action": "Shotgun",
+                "input": "3",
+                "group": "Combat"
+              },
+              {
+                "action": "Grenade launcher",
+                "input": "4",
+                "group": "Combat"
+              },
+              {
+                "action": "Rocket launcher",
+                "input": "5",
+                "group": "Combat"
+              },
+              {
+                "action": "Lightning gun",
+                "input": "6",
+                "group": "Combat"
+              },
+              {
+                "action": "Railgun",
+                "input": "7",
+                "group": "Combat"
+              },
+              {
+                "action": "Plasma gun",
+                "input": "8",
+                "group": "Combat"
+              },
+              {
+                "action": "BFG",
+                "input": "9",
+                "group": "Combat"
+              },
+              {
+                "action": "Scores",
+                "input": "Tab",
+                "group": "Interface"
+              },
+              {
+                "action": "Gesture",
+                "input": "Middle mouse button",
+                "group": "Interface"
+              },
+              {
+                "action": "Console",
+                "input": "~",
+                "group": "Interface"
+              },
+              {
+                "action": "Chat",
+                "input": "T",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://github.com/id-Software/Quake-III-Arena/blob/master/code/q3_ui/ui_controls2.c",
+            "sourceLabel": "id Software source code",
+            "notes": "These are the 1999 defaults. Most players move to W A S D and mouse fire in Setup, Controls first."
+          },
+          {
+            "scheme": "controller",
+            "supported": false,
+            "bindings": [],
+            "notes": "The store page lists no controller support.",
+            "sourceUrl": "https://store.steampowered.com/app/2200/"
+          }
+        ],
+        "hasControllerSupport": false,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "direct-ip",
+            "tier": "tier1_improved",
+            "protocol": "quake",
+            "client": {
+              "launchArguments": [
+                "+connect",
+                "{host}:{port}"
+              ]
+            },
+            "selfHost": {
+              "port": 27960,
+              "protocol": "udp",
+              "verified": true,
+              "inGameSteps": [
+                "Host: Multiplayer, Create, then Fight",
+                "Friends join when the match is running"
+              ]
+            },
+            "virtualLan": {
+              "inGameSteps": [
+                "Host: Multiplayer, Create, then Fight",
+                "Friends join when the match is running"
+              ]
+            },
+            "notes": "Uses the game's documented +connect argument."
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 2200
+          },
+          "dedicatedServerPending": "The server needs the paid game's data files, which PlayBound can't hand out. OpenArena is the free version PlayBound runs."
+        },
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "quake-cvars",
+                  "path": "{installDir}/baseq3"
+                },
+                "files": [
+                  "q3config.cfg"
+                ],
+                "quakeCvars": [
+                  {
+                    "file": "q3config.cfg",
+                    "names": [
+                      "g_spScores1",
+                      "g_spScores2",
+                      "g_spScores3",
+                      "g_spScores4",
+                      "g_spScores5",
+                      "g_spAwards",
+                      "g_spVideos"
+                    ]
+                  }
+                ],
+                "notice": "Single-player scores, awards and unlocked videos only. Controls and other settings stay on this PC."
+              },
+              "verified": "Same single-player variables as the released Quake III game code and the reviewed OpenArena rule; not restored in the game yet."
+            },
+            "linux": false,
+            "darwin": false
+          }
+        },
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "staxel",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "launcherInstall.fixes": null,
+        "communityLinks.officialDiscord.inviteUrl": null,
+        "communityLinks.officialDiscord.serverName": null,
+        "communityLinks.officialDiscord.verified": false,
+        "communityLinks.officialDiscord.verifiedSourceUrl": null,
+        "communityLinks.officialDiscord.verifiedAt": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Use the held item",
+                "input": "Left mouse button / C",
+                "group": "Interaction"
+              },
+              {
+                "action": "Use or talk",
+                "input": "Right mouse button / F",
+                "group": "Interaction"
+              },
+              {
+                "action": "Place a block",
+                "input": "Left mouse button / C",
+                "group": "Building"
+              },
+              {
+                "action": "Turn the block",
+                "input": "Hold Left mouse button, then Q / E",
+                "group": "Building"
+              },
+              {
+                "action": "Pick the block you look at",
+                "input": "Middle mouse button / G",
+                "group": "Building"
+              },
+              {
+                "action": "Inventory",
+                "input": "Tab / E",
+                "group": "Inventory"
+              },
+              {
+                "action": "Put down one item",
+                "input": "Shift + Left mouse button",
+                "group": "Inventory"
+              },
+              {
+                "action": "Take one item",
+                "input": "Shift + Right mouse button",
+                "group": "Inventory"
+              },
+              {
+                "action": "Menu",
+                "input": "Esc",
+                "group": "Interface"
+              },
+              {
+                "action": "Chat",
+                "input": "Enter / T",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://wiki.playstaxel.com/Controls",
+            "sourceLabel": "Staxel wiki"
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "Left stick",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "A / Left stick click",
+                "group": "Movement"
+              },
+              {
+                "action": "Look",
+                "input": "Right stick",
+                "group": "Camera"
+              },
+              {
+                "action": "Use the held item",
+                "input": "LT",
+                "group": "Interaction"
+              },
+              {
+                "action": "Use or talk",
+                "input": "RT",
+                "group": "Interaction"
+              },
+              {
+                "action": "Place a block",
+                "input": "LT",
+                "group": "Building"
+              },
+              {
+                "action": "Turn the block",
+                "input": "Hold LT, then LB / RB",
+                "group": "Building"
+              },
+              {
+                "action": "Pick the block you look at",
+                "input": "D-pad down",
+                "group": "Building"
+              },
+              {
+                "action": "Inventory",
+                "input": "Y",
+                "group": "Inventory"
+              },
+              {
+                "action": "Put down one item",
+                "input": "Right stick click + LT",
+                "group": "Inventory"
+              },
+              {
+                "action": "Take one item",
+                "input": "Right stick click + RT",
+                "group": "Inventory"
+              },
+              {
+                "action": "Menu",
+                "input": "Menu",
+                "group": "Interface"
+              }
+            ],
+            "sourceUrl": "https://wiki.playstaxel.com/Controls",
+            "sourceLabel": "Staxel wiki"
+          }
+        ],
+        "hasControllerSupport": true,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "One player opens their farm for others and shares the code",
+                "Friends join from the multiplayer menu"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 405710
+          },
+          "dedicatedServerPending": "The server is part of the paid game. PlayBound has no reviewed setup for it yet."
+        },
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": "{installDir}/LocalContent",
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "linux": {
+              "path": "{installDir}/LocalContent",
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "darwin": {
+              "path": "{installDir}/LocalContent",
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            }
+          }
+        },
+        "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/Staxel",
+        "communityLinks.officialDiscord.serverName": "Staxel",
+        "communityLinks.officialDiscord.verified": true,
+        "communityLinks.officialDiscord.verifiedSourceUrl": "http://playstaxel.com/",
+        "communityLinks.officialDiscord.verifiedAt": "2026-12-28T00:00:00.000Z",
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-riftbreaker",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "launcherInstall.fixes": null,
+        "communityLinks.officialDiscord.inviteUrl": null,
+        "communityLinks.officialDiscord.serverName": null,
+        "communityLinks.officialDiscord.verified": false,
+        "communityLinks.officialDiscord.verifiedSourceUrl": null,
+        "communityLinks.officialDiscord.verifiedAt": null,
+        "soundtrack": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Dash",
+                "input": "Left Shift",
+                "group": "Movement"
+              },
+              {
+                "action": "Aim",
+                "input": "Mouse",
+                "group": "Combat"
+              },
+              {
+                "action": "Left hand weapon",
+                "input": "Left mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Right hand weapon",
+                "input": "Right mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Change weapons",
+                "input": "Q / E",
+                "group": "Combat"
+              },
+              {
+                "action": "Skills and items",
+                "input": "1 to 8",
+                "group": "Combat"
+              },
+              {
+                "action": "Interact",
+                "input": "Space",
+                "group": "Interaction"
+              },
+              {
+                "action": "Build menu",
+                "input": "Left Ctrl",
+                "group": "Building"
+              },
+              {
+                "action": "Map",
+                "input": "M / Tab",
+                "group": "Interface"
+              },
+              {
+                "action": "Inventory",
+                "input": "I",
+                "group": "Interface"
+              },
+              {
+                "action": "Crafting",
+                "input": "U",
+                "group": "Interface"
+              },
+              {
+                "action": "Manufacturing",
+                "input": "Y",
+                "group": "Interface"
+              },
+              {
+                "action": "Research",
+                "input": "O",
+                "group": "Interface"
+              },
+              {
+                "action": "Pause",
+                "input": "Esc",
+                "group": "Interface"
+              }
+            ],
+            "sourceUrl": "https://www.magicgameworld.com/the-riftbreaker-hotkeys-keyboard-shortcuts/",
+            "sourceLabel": "Magic Game World"
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "Left stick",
+                "group": "Movement"
+              },
+              {
+                "action": "Movement skill",
+                "input": "B",
+                "group": "Movement"
+              },
+              {
+                "action": "Aim",
+                "input": "Right stick",
+                "group": "Combat"
+              },
+              {
+                "action": "Left hand weapon",
+                "input": "LT",
+                "group": "Combat"
+              },
+              {
+                "action": "Right hand weapon",
+                "input": "RT",
+                "group": "Combat"
+              },
+              {
+                "action": "Change left weapon",
+                "input": "D-pad left",
+                "group": "Combat"
+              },
+              {
+                "action": "Change right weapon",
+                "input": "D-pad right",
+                "group": "Combat"
+              },
+              {
+                "action": "First skill set",
+                "input": "RB",
+                "group": "Combat"
+              },
+              {
+                "action": "Second skill set",
+                "input": "LB",
+                "group": "Combat"
+              },
+              {
+                "action": "Interact",
+                "input": "X",
+                "group": "Interaction"
+              },
+              {
+                "action": "Build mode",
+                "input": "Y",
+                "group": "Building"
+              },
+              {
+                "action": "Map",
+                "input": "View",
+                "group": "Interface"
+              }
+            ],
+            "sourceUrl": "https://www.gamenguides.com/the-riftbreaker-pc-keyboard-gamepad-controls",
+            "sourceLabel": "Gamer's Guide"
+          }
+        ],
+        "hasControllerSupport": true,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "One player hosts a campaign or a survival mission from the co-op menu",
+                "Friends join from the lobby list or an invite"
+              ]
+            },
+            "virtualLan": {
+              "inGameSteps": [
+                "One player hosts on the local network",
+                "Friends join from the local game list"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 780310
+          }
+        },
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": "%DOCUMENTS%/The Riftbreaker/campaignV2",
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "linux": false,
+            "darwin": false
+          }
+        },
+        "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/exorstudios",
+        "communityLinks.officialDiscord.serverName": "EXOR Studios",
+        "communityLinks.officialDiscord.verified": true,
+        "communityLinks.officialDiscord.verifiedSourceUrl": "https://store.steampowered.com/app/780310/",
+        "communityLinks.officialDiscord.verifiedAt": "2026-12-28T00:00:00.000Z",
+        "soundtrack": {
+          "composers": [
+            "Marcin Pukaluk"
+          ],
+          "summary": "46 tracks from the game, remastered to play as an album.",
+          "includedWithGame": false,
+          "includedNote": null,
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Buy on Steam",
+              "url": "https://store.steampowered.com/app/1788250/",
+              "price": "$2.49"
+            },
+            {
+              "kind": "paid",
+              "label": "Buy on Epic",
+              "url": "https://store.epicgames.com/p/the-riftbreaker--soundtrack",
+              "price": null
+            }
+          ]
+        },
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wreckfest",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "launcherInstall.fixes": null,
+        "communityLinks.officialDiscord.inviteUrl": null,
+        "communityLinks.officialDiscord.serverName": null,
+        "communityLinks.officialDiscord.verified": false,
+        "communityLinks.officialDiscord.verifiedSourceUrl": null,
+        "communityLinks.officialDiscord.verifiedAt": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Steer",
+                "input": "Left / right arrow",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Accelerate",
+                "input": "Up arrow",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Brake or reverse",
+                "input": "Down arrow",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Handbrake",
+                "input": "Space",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Gear up",
+                "input": "A",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Gear down",
+                "input": "Z",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Put the car back on track",
+                "input": "R",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Look back",
+                "input": "Shift",
+                "group": "Camera"
+              },
+              {
+                "action": "Change view",
+                "input": "C",
+                "group": "Camera"
+              },
+              {
+                "action": "Cinematic camera",
+                "input": "V",
+                "group": "Camera"
+              },
+              {
+                "action": "Pause",
+                "input": "Esc",
+                "group": "Interface"
+              },
+              {
+                "action": "Player list",
+                "input": "Tab",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Chat",
+                "input": "Enter",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://guides.magicgameworld.com/wreckfest-pc-keyboard-controls-and-key-bindings-guide/",
+            "sourceLabel": "Magic Game World"
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Steer",
+                "input": "Left stick",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Accelerate",
+                "input": "RT",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Brake or reverse",
+                "input": "LT",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Handbrake",
+                "input": "X",
+                "group": "Vehicle"
+              }
+            ],
+            "sourceUrl": "https://www.ludo.guide/guide/wreckfest/basic-controls/controller-keybinds-customization/controller-layouts-customization-examples",
+            "sourceLabel": "Ludo.guide",
+            "notes": "Every button can be changed in the controller settings."
+          }
+        ],
+        "hasControllerSupport": true,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "One player creates a server from the Multiplayer menu",
+                "Friends pick it from the server browser"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 228380
+          },
+          "dedicatedServerPending": "The server is a free Windows tool on Steam. PlayBound has no reviewed setup for it yet."
+        },
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": "%DOCUMENTS%/My Games/Wreckfest",
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "linux": false,
+            "darwin": false
+          }
+        },
+        "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/wreckfest",
+        "communityLinks.officialDiscord.serverName": "Wreckfest",
+        "communityLinks.officialDiscord.verified": true,
+        "communityLinks.officialDiscord.verifiedSourceUrl": "https://store.steampowered.com/app/228380/",
+        "communityLinks.officialDiscord.verifiedAt": "2026-12-28T00:00:00.000Z",
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hytale",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "launcherInstall.fixes": null,
+        "launcherInstall.knownExePaths": null,
+        "communityLinks.officialDiscord.inviteUrl": null,
+        "communityLinks.officialDiscord.serverName": null,
+        "communityLinks.officialDiscord.verified": false,
+        "communityLinks.officialDiscord.verifiedSourceUrl": null,
+        "communityLinks.officialDiscord.verifiedAt": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump or fly up",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Crouch, slide or roll",
+                "input": "Left Ctrl",
+                "group": "Movement"
+              },
+              {
+                "action": "Sprint",
+                "input": "Left Shift",
+                "group": "Movement"
+              },
+              {
+                "action": "Walk",
+                "input": "Left Alt",
+                "group": "Movement"
+              },
+              {
+                "action": "Primary action",
+                "input": "Left mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Secondary action",
+                "input": "Right mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Ability 1",
+                "input": "Q",
+                "group": "Combat"
+              },
+              {
+                "action": "Ability 2",
+                "input": "E",
+                "group": "Combat"
+              },
+              {
+                "action": "Ability 3",
+                "input": "R",
+                "group": "Combat"
+              },
+              {
+                "action": "Interact or mount",
+                "input": "F",
+                "group": "Interaction"
+              },
+              {
+                "action": "Utility wheel",
+                "input": "Z",
+                "group": "Interaction"
+              },
+              {
+                "action": "Turn a block",
+                "input": "R",
+                "group": "Building"
+              },
+              {
+                "action": "Pick a block (Creative)",
+                "input": "Middle mouse button",
+                "group": "Building"
+              },
+              {
+                "action": "Switch game mode",
+                "input": "O",
+                "group": "Building"
+              },
+              {
+                "action": "Creative tools",
+                "input": "B",
+                "group": "Building"
+              },
+              {
+                "action": "Builder tools list",
+                "input": "L",
+                "group": "Building"
+              },
+              {
+                "action": "Change camera",
+                "input": "V",
+                "group": "Camera"
+              },
+              {
+                "action": "Turn the camera",
+                "input": "C",
+                "group": "Camera"
+              },
+              {
+                "action": "Inventory",
+                "input": "Tab",
+                "group": "Inventory"
+              },
+              {
+                "action": "Hotbar",
+                "input": "1 to 9",
+                "group": "Inventory"
+              },
+              {
+                "action": "Drop item",
+                "input": "G",
+                "group": "Inventory"
+              },
+              {
+                "action": "Take all",
+                "input": "Q",
+                "group": "Inventory"
+              },
+              {
+                "action": "Place all",
+                "input": "E",
+                "group": "Inventory"
+              },
+              {
+                "action": "Sort",
+                "input": "T",
+                "group": "Inventory"
+              },
+              {
+                "action": "Pause",
+                "input": "Esc",
+                "group": "Interface"
+              },
+              {
+                "action": "Map",
+                "input": "M",
+                "group": "Interface"
+              },
+              {
+                "action": "Hide the interface",
+                "input": "F8",
+                "group": "Interface"
+              },
+              {
+                "action": "Full screen",
+                "input": "F11",
+                "group": "Interface"
+              },
+              {
+                "action": "Screenshot",
+                "input": "F12",
+                "group": "Interface"
+              },
+              {
+                "action": "Chat",
+                "input": "Enter",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Player list",
+                "input": "P",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://hytalewiki.org/wiki/Controls",
+            "sourceLabel": "Hytale Wiki"
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "Left stick",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "A",
+                "group": "Movement"
+              },
+              {
+                "action": "Sprint",
+                "input": "Left stick click",
+                "group": "Movement"
+              },
+              {
+                "action": "Look",
+                "input": "Right stick",
+                "group": "Camera"
+              },
+              {
+                "action": "Primary action",
+                "input": "RT",
+                "group": "Combat"
+              },
+              {
+                "action": "Secondary action",
+                "input": "LT",
+                "group": "Combat"
+              },
+              {
+                "action": "Ability 1",
+                "input": "RB + Y",
+                "group": "Combat"
+              },
+              {
+                "action": "Ability 2",
+                "input": "RB + X",
+                "group": "Combat"
+              },
+              {
+                "action": "Ability 3",
+                "input": "RB + B",
+                "group": "Combat"
+              },
+              {
+                "action": "Interact or mount",
+                "input": "X",
+                "group": "Interaction"
+              },
+              {
+                "action": "Inventory",
+                "input": "View",
+                "group": "Inventory"
+              },
+              {
+                "action": "Drop item",
+                "input": "D-pad down",
+                "group": "Inventory"
+              },
+              {
+                "action": "Pause",
+                "input": "Menu",
+                "group": "Interface"
+              }
+            ],
+            "sourceUrl": "https://hytalewiki.org/wiki/Controls",
+            "sourceLabel": "Hytale Wiki",
+            "notes": "Shown with Xbox button names. The game is in early access, so buttons may move."
+          }
+        ],
+        "hasControllerSupport": true,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "One player shares a world with friends from the game",
+                "Friends join from the shared code or the server list"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "dedicatedServerPending": "Each server has to be signed in with a Hytale account. PlayBound has no reviewed setup for it yet."
+        },
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": "%APPDATA%/Hytale/UserData/Saves",
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "linux": {
+              "path": [
+                "%HOME%/.var/app/com.hypixel.HytaleLauncher/data/Hytale/UserData/Saves",
+                "%HOME%/.local/share/Hytale/UserData/Saves"
+              ],
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "darwin": {
+              "path": "%HOME%/Library/Application Support/Hytale/UserData/Saves",
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            }
+          }
+        },
+        "launcherInstall.knownExePaths": [
+          "C:\\Program Files\\Hypixel Studios\\Hytale Launcher\\hytale-launcher.exe",
+          "/Applications/Hytale Launcher.app",
+          "~/.local/share/flatpak/exports/bin/com.hypixel.HytaleLauncher",
+          "/var/lib/flatpak/exports/bin/com.hypixel.HytaleLauncher"
+        ],
+        "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/hytale",
+        "communityLinks.officialDiscord.serverName": "Hytale",
+        "communityLinks.officialDiscord.verified": true,
+        "communityLinks.officialDiscord.verifiedSourceUrl": "https://hytale.com/",
+        "communityLinks.officialDiscord.verifiedAt": "2026-12-28T00:00:00.000Z",
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "path-of-titans",
+      "expected": {
+        "integrations": null,
+        "launcherInstall.knownExePaths": null,
+        "androidStoreUrl": null,
+        "iosStoreUrl": null,
+        "communityLinks.officialDiscord.inviteUrl": null,
+        "communityLinks.officialDiscord.serverName": null,
+        "communityLinks.officialDiscord.verified": false,
+        "communityLinks.officialDiscord.verifiedSourceUrl": null,
+        "communityLinks.officialDiscord.verifiedAt": null,
+        "status": "draft"
+      },
+      "set": {
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Pick the same community server in the server list",
+                "Group up once everyone has spawned"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "dedicatedServerPending": "Alderon Games requires a host token from the owner's account. PlayBound has no reviewed setup for it yet."
+        },
+        "launcherInstall.knownExePaths": [
+          "%LOCALAPPDATA%\\Programs\\alderon-games-launcher\\Alderon Games Launcher.exe",
+          "/Applications/Alderon Games Launcher.app",
+          "/opt/Alderon Games Launcher/alderon-games-launcher"
+        ],
+        "androidStoreUrl": "https://play.google.com/store/apps/details?id=com.AlderonGames.PathOfTitansGame",
+        "iosStoreUrl": "https://apps.apple.com/us/app/path-of-titans/id1453373843",
+        "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/P6t8FGn",
+        "communityLinks.officialDiscord.serverName": "Path of Titans",
+        "communityLinks.officialDiscord.verified": true,
+        "communityLinks.officialDiscord.verifiedSourceUrl": "https://pathoftitans.com/",
+        "communityLinks.officialDiscord.verifiedAt": "2026-12-28T00:00:00.000Z",
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "knockout-city",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "launcherInstall.fixes": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Sprint",
+                "input": "Hold Left Shift",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Dodge",
+                "input": "Left Ctrl",
+                "group": "Movement"
+              },
+              {
+                "action": "Ball form",
+                "input": "Left Alt",
+                "group": "Movement"
+              },
+              {
+                "action": "Spin",
+                "input": "E",
+                "group": "Movement"
+              },
+              {
+                "action": "Flip",
+                "input": "Q",
+                "group": "Movement"
+              },
+              {
+                "action": "Throw",
+                "input": "Left mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Catch",
+                "input": "Right mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Fake throw",
+                "input": "F",
+                "group": "Combat"
+              },
+              {
+                "action": "Pass",
+                "input": "Middle mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Drop the ball",
+                "input": "G",
+                "group": "Combat"
+              },
+              {
+                "action": "Taunt",
+                "input": "1",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Emote",
+                "input": "R",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Push to talk",
+                "input": "X",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://www.shacknews.com/article/124663/knockout-city-console-controls-and-pc-keybindings",
+            "sourceLabel": "Shacknews"
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "Left stick",
+                "group": "Movement"
+              },
+              {
+                "action": "Sprint",
+                "input": "Hold left stick click",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "A",
+                "group": "Movement"
+              },
+              {
+                "action": "Dodge",
+                "input": "X",
+                "group": "Movement"
+              },
+              {
+                "action": "Ball form",
+                "input": "RB",
+                "group": "Movement"
+              },
+              {
+                "action": "Spin",
+                "input": "B",
+                "group": "Movement"
+              },
+              {
+                "action": "Flip",
+                "input": "Y",
+                "group": "Movement"
+              },
+              {
+                "action": "Throw",
+                "input": "RT",
+                "group": "Combat"
+              },
+              {
+                "action": "Catch",
+                "input": "LT",
+                "group": "Combat"
+              },
+              {
+                "action": "Fake throw",
+                "input": "Right stick click",
+                "group": "Combat"
+              },
+              {
+                "action": "Pass",
+                "input": "LB",
+                "group": "Combat"
+              },
+              {
+                "action": "Drop the ball",
+                "input": "D-pad left",
+                "group": "Combat"
+              },
+              {
+                "action": "Taunt",
+                "input": "D-pad up",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Emote",
+                "input": "D-pad down",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://www.shacknews.com/article/124663/knockout-city-console-controls-and-pc-keybindings",
+            "sourceLabel": "Shacknews"
+          }
+        ],
+        "hasControllerSupport": true,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Start your own private server, or pick one from the list",
+                "Friends join the same server and form a crew"
+              ]
+            },
+            "virtualLan": {
+              "inGameSteps": [
+                "One player starts the private server on their PC",
+                "Friends enter the host's PlayBound address"
+              ]
+            },
+            "notes": "The official servers closed in June 2023. This free edition runs on player-run private servers."
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 2915930
+          },
+          "dedicatedServerPending": "The private server ships with the free edition. PlayBound has no reviewed setup for it yet."
+        },
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/KnockoutCity/save",
+                "files": [
+                  "local.save"
+                ]
+              },
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "linux": false,
+            "darwin": false
+          }
+        },
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "mesozoic-dawn",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "communityLinks.officialDiscord.inviteUrl": null,
+        "communityLinks.officialDiscord.serverName": null,
+        "communityLinks.officialDiscord.verified": false,
+        "communityLinks.officialDiscord.verifiedSourceUrl": null,
+        "communityLinks.officialDiscord.verifiedAt": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Sprint",
+                "input": "Hold Left Shift",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump or surface",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Turn in place",
+                "input": "Hold Left Alt",
+                "group": "Movement"
+              },
+              {
+                "action": "Auto-run",
+                "input": "Equals key",
+                "group": "Movement"
+              },
+              {
+                "action": "Zoom",
+                "input": "Mouse wheel",
+                "group": "Camera"
+              },
+              {
+                "action": "Attack",
+                "input": "Left mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Special or charged attack",
+                "input": "Right mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "EX skill",
+                "input": "V",
+                "group": "Combat"
+              },
+              {
+                "action": "Roar",
+                "input": "R",
+                "group": "Combat"
+              },
+              {
+                "action": "Eat",
+                "input": "Hold E",
+                "group": "Interaction"
+              },
+              {
+                "action": "Drink",
+                "input": "Hold F",
+                "group": "Interaction"
+              },
+              {
+                "action": "Rest",
+                "input": "Z",
+                "group": "Interaction"
+              },
+              {
+                "action": "Pick up or drop",
+                "input": "O",
+                "group": "Interaction"
+              },
+              {
+                "action": "Build a nest",
+                "input": "N",
+                "group": "Interaction"
+              },
+              {
+                "action": "Lay eggs",
+                "input": "G",
+                "group": "Interaction"
+              },
+              {
+                "action": "Destroy eggs or nests",
+                "input": "C",
+                "group": "Interaction"
+              },
+              {
+                "action": "Mate",
+                "input": "H",
+                "group": "Interaction"
+              },
+              {
+                "action": "Command offspring",
+                "input": "U",
+                "group": "Interaction"
+              },
+              {
+                "action": "Challenge to a duel",
+                "input": "K",
+                "group": "Interaction"
+              },
+              {
+                "action": "Night vision",
+                "input": "M",
+                "group": "Interface"
+              },
+              {
+                "action": "Scent",
+                "input": "Hold Y",
+                "group": "Interface"
+              },
+              {
+                "action": "Pick a target",
+                "input": "Hold I",
+                "group": "Interface"
+              },
+              {
+                "action": "Gene bank",
+                "input": "F1",
+                "group": "Interface"
+              },
+              {
+                "action": "Attributes",
+                "input": "F2",
+                "group": "Interface"
+              },
+              {
+                "action": "Eggs",
+                "input": "F3",
+                "group": "Interface"
+              },
+              {
+                "action": "Rebirth",
+                "input": "F4",
+                "group": "Interface"
+              },
+              {
+                "action": "Map",
+                "input": "F6",
+                "group": "Interface"
+              },
+              {
+                "action": "Show the cursor",
+                "input": "Tab",
+                "group": "Interface"
+              },
+              {
+                "action": "Chat",
+                "input": "Enter",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Chat channel",
+                "input": "1 to 5",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://mesozoicdawn.com/en/guides/faq",
+            "sourceLabel": "Mesozoic Dawn FAQ"
+          },
+          {
+            "scheme": "controller",
+            "supported": false,
+            "bindings": [],
+            "notes": "The store page lists no controller support.",
+            "sourceUrl": "https://store.steampowered.com/app/4334840/"
+          }
+        ],
+        "hasControllerSupport": false,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Pick the same server in the server list"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 4334840
+          }
+        },
+        "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/uCH3z78brq",
+        "communityLinks.officialDiscord.serverName": "Mesozoic Dawn",
+        "communityLinks.officialDiscord.verified": true,
+        "communityLinks.officialDiscord.verifiedSourceUrl": "https://store.steampowered.com/app/4334840/",
+        "communityLinks.officialDiscord.verifiedAt": "2026-12-28T00:00:00.000Z",
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "operation-harsh-doorstop",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "communityLinks.officialDiscord.inviteUrl": null,
+        "communityLinks.officialDiscord.serverName": null,
+        "communityLinks.officialDiscord.verified": false,
+        "communityLinks.officialDiscord.verifiedSourceUrl": null,
+        "communityLinks.officialDiscord.verifiedAt": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Sprint",
+                "input": "Left Shift",
+                "group": "Movement"
+              },
+              {
+                "action": "Crouch",
+                "input": "Left Ctrl",
+                "group": "Movement"
+              },
+              {
+                "action": "Prone",
+                "input": "Z",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump or vault",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Lean",
+                "input": "Q / E",
+                "group": "Movement"
+              },
+              {
+                "action": "Fire",
+                "input": "Left mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Aim",
+                "input": "Right mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Reload",
+                "input": "R",
+                "group": "Combat"
+              },
+              {
+                "action": "Fire mode",
+                "input": "X",
+                "group": "Combat"
+              },
+              {
+                "action": "Point aim",
+                "input": "H",
+                "group": "Combat"
+              },
+              {
+                "action": "Change weapon",
+                "input": "Mouse wheel",
+                "group": "Combat"
+              },
+              {
+                "action": "Weapon slots",
+                "input": "0 to 9",
+                "group": "Combat"
+              },
+              {
+                "action": "Use",
+                "input": "F",
+                "group": "Interaction"
+              },
+              {
+                "action": "Change camera",
+                "input": "N",
+                "group": "Camera"
+              },
+              {
+                "action": "Deploy menu",
+                "input": "M",
+                "group": "Interface"
+              },
+              {
+                "action": "Radial menu",
+                "input": "T",
+                "group": "Interface"
+              },
+              {
+                "action": "Scoreboard",
+                "input": "Tab",
+                "group": "Interface"
+              },
+              {
+                "action": "Talk nearby",
+                "input": "V",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Talk to squad",
+                "input": "B",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Talk to squad leaders",
+                "input": "G",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Chat to all",
+                "input": "J",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Team chat",
+                "input": "K",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Squad chat",
+                "input": "L",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://guides.magicgameworld.com/operation-harsh-doorstop-pc-keyboard-controls-guide/",
+            "sourceLabel": "Magic Game World"
+          },
+          {
+            "scheme": "controller",
+            "supported": false,
+            "bindings": [],
+            "notes": "The store page lists no controller support.",
+            "sourceUrl": "https://store.steampowered.com/app/736590/"
+          }
+        ],
+        "hasControllerSupport": false,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Pick the same server in the server browser",
+                "Join the same squad on the deploy screen"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 736590
+          },
+          "dedicatedServerPending": "The server is a free tool on Steam. PlayBound has no reviewed setup for it yet."
+        },
+        "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/drakelings",
+        "communityLinks.officialDiscord.serverName": "Operation: Harsh Doorstop",
+        "communityLinks.officialDiscord.verified": true,
+        "communityLinks.officialDiscord.verifiedSourceUrl": "https://store.steampowered.com/app/736590/",
+        "communityLinks.officialDiscord.verifiedAt": "2026-12-28T00:00:00.000Z",
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "puck",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "communityLinks.officialDiscord.inviteUrl": null,
+        "communityLinks.officialDiscord.serverName": null,
+        "communityLinks.officialDiscord.verified": false,
+        "communityLinks.officialDiscord.verifiedSourceUrl": null,
+        "communityLinks.officialDiscord.verifiedAt": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Skate forward",
+                "input": "W",
+                "group": "Movement"
+              },
+              {
+                "action": "Skate back",
+                "input": "S",
+                "group": "Movement"
+              },
+              {
+                "action": "Turn",
+                "input": "A / D",
+                "group": "Movement"
+              },
+              {
+                "action": "Sprint",
+                "input": "Shift",
+                "group": "Movement"
+              },
+              {
+                "action": "Slide or butterfly",
+                "input": "Ctrl",
+                "group": "Movement"
+              },
+              {
+                "action": "Quick stop",
+                "input": "Alt",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Spin in the air",
+                "input": "Double-tap A / D",
+                "group": "Movement"
+              },
+              {
+                "action": "Move the stick",
+                "input": "Mouse",
+                "group": "Combat"
+              },
+              {
+                "action": "Tilt the stick",
+                "input": "Mouse wheel",
+                "group": "Combat"
+              },
+              {
+                "action": "Goalie leg pads",
+                "input": "Q / E",
+                "group": "Combat"
+              },
+              {
+                "action": "Goalie dash",
+                "input": "Hold Ctrl, double-tap A / D",
+                "group": "Combat"
+              },
+              {
+                "action": "Follow the puck",
+                "input": "Left mouse button",
+                "group": "Camera"
+              },
+              {
+                "action": "Move the camera",
+                "input": "Hold right mouse button",
+                "group": "Camera"
+              },
+              {
+                "action": "Change position",
+                "input": "P",
+                "group": "Interface"
+              },
+              {
+                "action": "Scoreboard",
+                "input": "Tab",
+                "group": "Interface"
+              },
+              {
+                "action": "Pause",
+                "input": "Esc",
+                "group": "Interface"
+              },
+              {
+                "action": "Chat",
+                "input": "T",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Voice chat",
+                "input": "C",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://steamcommunity.com/sharedfiles/filedetails/?id=3402666940",
+            "sourceLabel": "Steam community guide"
+          },
+          {
+            "scheme": "controller",
+            "supported": false,
+            "bindings": [],
+            "notes": "The store page lists no controller support.",
+            "sourceUrl": "https://store.steampowered.com/app/2994020/"
+          }
+        ],
+        "hasControllerSupport": false,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "One player creates a server, or everyone picks the same one in the server browser",
+                "Choose a team and a position"
+              ]
+            },
+            "virtualLan": {
+              "inGameSteps": [
+                "One player creates a server",
+                "Friends connect to the host's PlayBound address"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 2994020
+          },
+          "dedicatedServerPending": "The server is a free tool on Steam. PlayBound has no reviewed setup for it yet."
+        },
+        "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/AZDBj6XsGg",
+        "communityLinks.officialDiscord.serverName": "Puck",
+        "communityLinks.officialDiscord.verified": true,
+        "communityLinks.officialDiscord.verifiedSourceUrl": "https://store.steampowered.com/app/2994020/",
+        "communityLinks.officialDiscord.verifiedAt": "2026-12-28T00:00:00.000Z",
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "resonite",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "communityLinks.officialDiscord.inviteUrl": null,
+        "communityLinks.officialDiscord.serverName": null,
+        "communityLinks.officialDiscord.verified": false,
+        "communityLinks.officialDiscord.verifiedSourceUrl": null,
+        "communityLinks.officialDiscord.verifiedAt": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Sprint",
+                "input": "Hold Shift",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump or fly up",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Crouch or fly down",
+                "input": "C",
+                "group": "Movement"
+              },
+              {
+                "action": "Slow movement",
+                "input": "Z",
+                "group": "Movement"
+              },
+              {
+                "action": "Change movement mode",
+                "input": "Page Up / Page Down",
+                "group": "Movement"
+              },
+              {
+                "action": "Use",
+                "input": "Left mouse button / Y",
+                "group": "Interaction"
+              },
+              {
+                "action": "Grab",
+                "input": "Right mouse button",
+                "group": "Interaction"
+              },
+              {
+                "action": "Second action",
+                "input": "R",
+                "group": "Interaction"
+              },
+              {
+                "action": "Context menu",
+                "input": "T / Middle mouse button",
+                "group": "Interaction"
+              },
+              {
+                "action": "Turn the held object",
+                "input": "E + mouse",
+                "group": "Building"
+              },
+              {
+                "action": "Change your size",
+                "input": "Ctrl + mouse wheel",
+                "group": "Building"
+              },
+              {
+                "action": "Dashboard",
+                "input": "Esc",
+                "group": "Interface"
+              }
+            ],
+            "sourceUrl": "https://wiki.resonite.com/Controls",
+            "sourceLabel": "Resonite wiki"
+          },
+          {
+            "scheme": "controller",
+            "supported": false,
+            "bindings": [],
+            "notes": "In VR you play with hand controllers. The Resonite wiki lists no gamepad layout for desktop.",
+            "sourceUrl": "https://store.steampowered.com/app/2519830/"
+          }
+        ],
+        "hasControllerSupport": false,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "One player opens a world and sets who may join",
+                "Friends join from the host's profile or the session list"
+              ]
+            },
+            "virtualLan": {
+              "inGameSteps": [
+                "One player opens a world for the local network",
+                "Friends join it from the session list"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 2519830
+          },
+          "dedicatedServerPending": "The headless server needs a paid Resonite supporter code. PlayBound has no reviewed setup for it yet."
+        },
+        "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/resonite",
+        "communityLinks.officialDiscord.serverName": "Resonite",
+        "communityLinks.officialDiscord.verified": true,
+        "communityLinks.officialDiscord.verifiedSourceUrl": "https://store.steampowered.com/app/2519830/",
+        "communityLinks.officialDiscord.verifiedAt": "2026-12-28T00:00:00.000Z",
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sbox",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "communityLinks.officialDiscord.inviteUrl": null,
+        "communityLinks.officialDiscord.serverName": null,
+        "communityLinks.officialDiscord.verified": false,
+        "communityLinks.officialDiscord.verifiedSourceUrl": null,
+        "communityLinks.officialDiscord.verifiedAt": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Run",
+                "input": "Shift",
+                "group": "Movement"
+              },
+              {
+                "action": "Walk",
+                "input": "Alt",
+                "group": "Movement"
+              },
+              {
+                "action": "Crouch",
+                "input": "Ctrl",
+                "group": "Movement"
+              },
+              {
+                "action": "Primary attack",
+                "input": "Left mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Secondary attack",
+                "input": "Right mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Reload",
+                "input": "R",
+                "group": "Combat"
+              },
+              {
+                "action": "Drop",
+                "input": "G",
+                "group": "Combat"
+              },
+              {
+                "action": "Use",
+                "input": "E",
+                "group": "Interaction"
+              },
+              {
+                "action": "Flashlight",
+                "input": "F",
+                "group": "Interaction"
+              },
+              {
+                "action": "Slots",
+                "input": "1 to 0",
+                "group": "Inventory"
+              },
+              {
+                "action": "Menu",
+                "input": "Q",
+                "group": "Interface"
+              },
+              {
+                "action": "Scores",
+                "input": "Tab",
+                "group": "Interface"
+              },
+              {
+                "action": "Change view",
+                "input": "C",
+                "group": "Interface"
+              },
+              {
+                "action": "Chat",
+                "input": "Enter",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Voice",
+                "input": "V",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://wiki.facepunch.com/sbox/default_keybinds",
+            "sourceLabel": "s&box wiki",
+            "notes": "These are the engine defaults. Each game made in s&box can choose its own."
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "Left stick",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "A",
+                "group": "Movement"
+              },
+              {
+                "action": "Run",
+                "input": "Left stick click",
+                "group": "Movement"
+              },
+              {
+                "action": "Crouch",
+                "input": "B",
+                "group": "Movement"
+              },
+              {
+                "action": "Look",
+                "input": "Right stick",
+                "group": "Camera"
+              },
+              {
+                "action": "Change view",
+                "input": "Right stick click",
+                "group": "Camera"
+              },
+              {
+                "action": "Primary attack",
+                "input": "RT",
+                "group": "Combat"
+              },
+              {
+                "action": "Secondary attack",
+                "input": "LT",
+                "group": "Combat"
+              },
+              {
+                "action": "Reload",
+                "input": "X",
+                "group": "Combat"
+              },
+              {
+                "action": "Use",
+                "input": "Y",
+                "group": "Interaction"
+              },
+              {
+                "action": "Previous slot",
+                "input": "LB",
+                "group": "Inventory"
+              },
+              {
+                "action": "Next slot",
+                "input": "RB",
+                "group": "Inventory"
+              }
+            ],
+            "sourceUrl": "https://github.com/Facepunch/sbox-ui-lab/blob/main/.sbproj",
+            "sourceLabel": "Facepunch",
+            "notes": "Engine defaults. Not every game made in s&box works with a gamepad."
+          }
+        ],
+        "hasControllerSupport": true,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "One player starts a lobby in the game everyone wants to play",
+                "Friends join from the friends list"
+              ]
+            },
+            "virtualLan": {
+              "inGameSteps": [
+                "One player starts the game as a local server",
+                "Friends connect to the host's PlayBound address"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 590830
+          },
+          "dedicatedServerPending": "Facepunch offers a free server on Steam. PlayBound has no reviewed setup for it yet, and each server needs a chosen game to run."
+        },
+        "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/sbox",
+        "communityLinks.officialDiscord.serverName": "s&box",
+        "communityLinks.officialDiscord.verified": true,
+        "communityLinks.officialDiscord.verifiedSourceUrl": "https://store.steampowered.com/app/590830/",
+        "communityLinks.officialDiscord.verifiedAt": "2026-12-28T00:00:00.000Z",
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "scp-containment-breach-multiplayer",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "launcherInstall.fixes": null,
+        "communityLinks.officialDiscord.inviteUrl": null,
+        "communityLinks.officialDiscord.serverName": null,
+        "communityLinks.officialDiscord.verified": false,
+        "communityLinks.officialDiscord.verifiedSourceUrl": null,
+        "communityLinks.officialDiscord.verifiedAt": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Sprint",
+                "input": "Shift",
+                "group": "Movement"
+              },
+              {
+                "action": "Crouch",
+                "input": "Ctrl",
+                "group": "Movement"
+              },
+              {
+                "action": "Blink",
+                "input": "Space",
+                "group": "Interaction"
+              },
+              {
+                "action": "Close your eyes",
+                "input": "Hold Space",
+                "group": "Interaction"
+              },
+              {
+                "action": "Use or pick up",
+                "input": "Left mouse button",
+                "group": "Interaction"
+              },
+              {
+                "action": "Put an item away",
+                "input": "Right mouse button",
+                "group": "Interaction"
+              },
+              {
+                "action": "Inventory",
+                "input": "Tab",
+                "group": "Inventory"
+              }
+            ],
+            "sourceUrl": "https://containmentbreach.fandom.com/wiki/Game_Mechanics",
+            "sourceLabel": "SCP: Containment Breach wiki"
+          },
+          {
+            "scheme": "controller",
+            "supported": false,
+            "bindings": [],
+            "notes": "The store page lists no controller support.",
+            "sourceUrl": "https://store.steampowered.com/app/1782380/"
+          }
+        ],
+        "hasControllerSupport": false,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "One player creates a server from the multiplayer menu",
+                "Friends pick it from the server list"
+              ]
+            },
+            "virtualLan": {
+              "inGameSteps": [
+                "One player creates a server",
+                "Friends use Direct Connect with the host's PlayBound address"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 1782380
+          },
+          "dedicatedServerPending": "The server is a separate free download. PlayBound has no reviewed setup for it yet."
+        },
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": "{installDir}/Saves",
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "linux": false,
+            "darwin": false
+          }
+        },
+        "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/ge92ND7J5s",
+        "communityLinks.officialDiscord.serverName": "SCP: CB Multiplayer",
+        "communityLinks.officialDiscord.verified": true,
+        "communityLinks.officialDiscord.verifiedSourceUrl": "https://store.steampowered.com/app/1782380/",
+        "communityLinks.officialDiscord.verifiedAt": "2026-12-28T00:00:00.000Z",
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "scp-labrat",
+      "expected": {
+        "controls.schemes": null,
+        "integrations": null,
+        "launcherInstall.fixes": null,
+        "communityLinks.officialDiscord.inviteUrl": null,
+        "communityLinks.officialDiscord.serverName": null,
+        "communityLinks.officialDiscord.verified": false,
+        "communityLinks.officialDiscord.verifiedSourceUrl": null,
+        "communityLinks.officialDiscord.verifiedAt": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "controller",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "Left stick",
+                "group": "Movement"
+              },
+              {
+                "action": "Turn",
+                "input": "Right stick",
+                "group": "Movement"
+              },
+              {
+                "action": "Crouch",
+                "input": "B",
+                "group": "Movement"
+              },
+              {
+                "action": "Pick up",
+                "input": "Grip",
+                "group": "Interaction"
+              },
+              {
+                "action": "Use the held item",
+                "input": "Trigger",
+                "group": "Interaction"
+              },
+              {
+                "action": "Blink",
+                "input": "X",
+                "group": "Interaction"
+              },
+              {
+                "action": "Inventory",
+                "input": "A",
+                "group": "Inventory"
+              },
+              {
+                "action": "Pause",
+                "input": "Y",
+                "group": "Interface"
+              }
+            ],
+            "sourceUrl": "https://steamcommunity.com/sharedfiles/filedetails/?id=3344227204",
+            "sourceLabel": "Steam community guide",
+            "notes": "VR hand controllers, shown for Meta Quest 2. A regular gamepad is not supported."
+          }
+        ],
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "One player hosts a lobby",
+                "Friends join it from the lobby list or a Steam invite"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 1402020
+          }
+        },
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/AppData/LocalLow/Bezbro Games/SCP Labrat/Saves",
+                "files": [
+                  "*.yrtsv"
+                ]
+              },
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "linux": false,
+            "darwin": false
+          }
+        },
+        "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/bezbrogames",
+        "communityLinks.officialDiscord.serverName": "Bezbro Games",
+        "communityLinks.officialDiscord.verified": true,
+        "communityLinks.officialDiscord.verifiedSourceUrl": "https://store.steampowered.com/app/1402020/",
+        "communityLinks.officialDiscord.verifiedAt": "2026-12-28T00:00:00.000Z",
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "scp-secret-laboratory",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "communityLinks.officialDiscord.inviteUrl": null,
+        "communityLinks.officialDiscord.serverName": null,
+        "communityLinks.officialDiscord.verified": false,
+        "communityLinks.officialDiscord.verifiedSourceUrl": null,
+        "communityLinks.officialDiscord.verifiedAt": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Run",
+                "input": "Left Shift",
+                "group": "Movement"
+              },
+              {
+                "action": "Sneak",
+                "input": "C",
+                "group": "Movement"
+              },
+              {
+                "action": "Fire",
+                "input": "Left mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Aim",
+                "input": "Right mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Reload",
+                "input": "R",
+                "group": "Combat"
+              },
+              {
+                "action": "Use, open or pick up",
+                "input": "E",
+                "group": "Interaction"
+              },
+              {
+                "action": "Search a locker",
+                "input": "Hold E",
+                "group": "Interaction"
+              },
+              {
+                "action": "Flashlight",
+                "input": "F",
+                "group": "Interaction"
+              },
+              {
+                "action": "Inventory",
+                "input": "Tab",
+                "group": "Inventory"
+              },
+              {
+                "action": "Player list",
+                "input": "N",
+                "group": "Interface"
+              },
+              {
+                "action": "Pause",
+                "input": "Esc",
+                "group": "Interface"
+              },
+              {
+                "action": "Console",
+                "input": "~",
+                "group": "Interface"
+              },
+              {
+                "action": "Change who you watch",
+                "input": "Left / right mouse button",
+                "group": "Interface"
+              },
+              {
+                "action": "Voice chat",
+                "input": "Q",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "SCP-939 voice",
+                "input": "V",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://gamertweak.com/scp-secret-laboratory-controls/",
+            "sourceLabel": "GamerTweak"
+          },
+          {
+            "scheme": "controller",
+            "supported": false,
+            "bindings": [],
+            "notes": "The store page lists no controller support.",
+            "sourceUrl": "https://store.steampowered.com/app/700330/"
+          }
+        ],
+        "hasControllerSupport": false,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Pick the same server in the server browser",
+                "Wait together for the next round to start"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 700330
+          },
+          "dedicatedServerPending": "Northwood's server is free, but each public server must be verified with Northwood. PlayBound has no reviewed setup for it yet."
+        },
+        "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/scpsl",
+        "communityLinks.officialDiscord.serverName": "SCP: Secret Laboratory",
+        "communityLinks.officialDiscord.verified": true,
+        "communityLinks.officialDiscord.verifiedSourceUrl": "https://store.steampowered.com/app/700330/",
+        "communityLinks.officialDiscord.verifiedAt": "2026-12-28T00:00:00.000Z",
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sven-co-op",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "hardwareRequirements": null,
+        "communityLinks.officialDiscord.inviteUrl": null,
+        "communityLinks.officialDiscord.serverName": null,
+        "communityLinks.officialDiscord.verified": false,
+        "communityLinks.officialDiscord.verifiedSourceUrl": null,
+        "communityLinks.officialDiscord.verifiedAt": null,
+        "status": "watchlist"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Crouch",
+                "input": "Left Ctrl",
+                "group": "Movement"
+              },
+              {
+                "action": "Walk",
+                "input": "Left Shift",
+                "group": "Movement"
+              },
+              {
+                "action": "Primary attack",
+                "input": "Left mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Secondary attack",
+                "input": "Right mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Third attack",
+                "input": "Middle mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Reload",
+                "input": "R",
+                "group": "Combat"
+              },
+              {
+                "action": "Weapon slots",
+                "input": "1 to 0",
+                "group": "Combat"
+              },
+              {
+                "action": "Change weapon",
+                "input": "Mouse wheel",
+                "group": "Combat"
+              },
+              {
+                "action": "Last weapon",
+                "input": "Q",
+                "group": "Combat"
+              },
+              {
+                "action": "Drop weapon",
+                "input": "G",
+                "group": "Combat"
+              },
+              {
+                "action": "Drop ammo",
+                "input": "H / J",
+                "group": "Combat"
+              },
+              {
+                "action": "Use",
+                "input": "E",
+                "group": "Interaction"
+              },
+              {
+                "action": "Flashlight",
+                "input": "F",
+                "group": "Interaction"
+              },
+              {
+                "action": "Get unstuck",
+                "input": "L",
+                "group": "Interaction"
+              },
+              {
+                "action": "Scores",
+                "input": "Tab",
+                "group": "Interface"
+              },
+              {
+                "action": "Vote",
+                "input": "V",
+                "group": "Interface"
+              },
+              {
+                "action": "Inventory",
+                "input": "I",
+                "group": "Interface"
+              },
+              {
+                "action": "Map briefing",
+                "input": "F1",
+                "group": "Interface"
+              },
+              {
+                "action": "Chat",
+                "input": "Y",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Team chat",
+                "input": "U",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Voice",
+                "input": "Left Alt",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Call a medic",
+                "input": "Z",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Warn others",
+                "input": "X",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Call soldiers back",
+                "input": "B",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Send soldiers to attack",
+                "input": "N",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Tell soldiers to hold",
+                "input": "M",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://www.magicgameworld.com/pc-controls-for-sven-co-op/",
+            "sourceLabel": "Magic Game World"
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "Left stick",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "A",
+                "group": "Movement"
+              },
+              {
+                "action": "Crouch",
+                "input": "Left stick click",
+                "group": "Movement"
+              },
+              {
+                "action": "Look",
+                "input": "Right stick",
+                "group": "Camera"
+              },
+              {
+                "action": "Primary attack",
+                "input": "RT",
+                "group": "Combat"
+              },
+              {
+                "action": "Secondary attack",
+                "input": "LT",
+                "group": "Combat"
+              },
+              {
+                "action": "Reload",
+                "input": "X",
+                "group": "Combat"
+              },
+              {
+                "action": "Next weapon",
+                "input": "B",
+                "group": "Combat"
+              },
+              {
+                "action": "Previous weapon",
+                "input": "Y",
+                "group": "Combat"
+              },
+              {
+                "action": "Drop weapon",
+                "input": "D-pad left",
+                "group": "Combat"
+              },
+              {
+                "action": "Drop ammo",
+                "input": "D-pad right",
+                "group": "Combat"
+              },
+              {
+                "action": "Use",
+                "input": "LB",
+                "group": "Interaction"
+              },
+              {
+                "action": "Flashlight",
+                "input": "RB",
+                "group": "Interaction"
+              },
+              {
+                "action": "Scores",
+                "input": "View",
+                "group": "Interface"
+              },
+              {
+                "action": "Call a medic",
+                "input": "D-pad up",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Warn others",
+                "input": "D-pad down",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://pastebin.com/km9vijiE",
+            "sourceLabel": "Sven Co-op Xbox 360 config",
+            "notes": "This is the game's own Xbox 360 layout file. The store page lists partial controller support."
+          }
+        ],
+        "hasControllerSupport": true,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "One player picks Create Server, or everyone picks the same one",
+                "Friends join from the server browser"
+              ]
+            },
+            "virtualLan": {
+              "inGameSteps": [
+                "One player picks Create Server with LAN on",
+                "Friends join from the LAN tab"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 225840
+          },
+          "dedicatedServerPending": "The server is a free tool on Steam. PlayBound has no reviewed setup for it yet."
+        },
+        "hardwareRequirements": {
+          "min": {
+            "os": [
+              "windows",
+              "linux"
+            ],
+            "arch": [
+              "x86",
+              "x64"
+            ],
+            "cpuText": "1 GHz single core",
+            "gpuText": "64 MB card with OpenGL 2.1",
+            "ramMB": 512,
+            "storageMB": 2048
+          },
+          "recommended": {
+            "os": [
+              "windows",
+              "linux"
+            ],
+            "arch": [
+              "x86",
+              "x64"
+            ],
+            "cpuText": "2 GHz dual core",
+            "gpuText": "256 MB card with pixel shaders and OpenGL 2.1",
+            "ramMB": 2048,
+            "storageMB": 4096
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/225840/",
+            "verifiedAt": "2026-12-28"
+          }
+        },
+        "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/svencoop",
+        "communityLinks.officialDiscord.serverName": "Sven Co-op",
+        "communityLinks.officialDiscord.verified": true,
+        "communityLinks.officialDiscord.verifiedSourceUrl": "https://store.steampowered.com/app/225840/",
+        "communityLinks.officialDiscord.verifiedAt": "2026-12-28T00:00:00.000Z",
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "zombie-panic-source",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "communityLinks.officialDiscord.inviteUrl": null,
+        "communityLinks.officialDiscord.serverName": null,
+        "communityLinks.officialDiscord.verified": false,
+        "communityLinks.officialDiscord.verifiedSourceUrl": null,
+        "communityLinks.officialDiscord.verifiedAt": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Crouch",
+                "input": "Left Ctrl",
+                "group": "Movement"
+              },
+              {
+                "action": "Walk or zombie lunge",
+                "input": "Left Shift",
+                "group": "Movement"
+              },
+              {
+                "action": "Primary attack",
+                "input": "Left mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Secondary attack or push",
+                "input": "Right mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Reload or carrier roar",
+                "input": "R",
+                "group": "Combat"
+              },
+              {
+                "action": "Last weapon",
+                "input": "Q",
+                "group": "Combat"
+              },
+              {
+                "action": "Holster",
+                "input": "H",
+                "group": "Combat"
+              },
+              {
+                "action": "Panic",
+                "input": "P",
+                "group": "Combat"
+              },
+              {
+                "action": "Use",
+                "input": "E",
+                "group": "Interaction"
+              },
+              {
+                "action": "Flashlight or zombie vision",
+                "input": "F",
+                "group": "Interaction"
+              },
+              {
+                "action": "Phone",
+                "input": "J",
+                "group": "Interaction"
+              },
+              {
+                "action": "Drop weapon",
+                "input": "G",
+                "group": "Inventory"
+              },
+              {
+                "action": "Pick ammo to drop",
+                "input": "V",
+                "group": "Inventory"
+              },
+              {
+                "action": "Pick how much",
+                "input": "B",
+                "group": "Inventory"
+              },
+              {
+                "action": "Drop ammo",
+                "input": "T",
+                "group": "Inventory"
+              },
+              {
+                "action": "Drop unused ammo",
+                "input": "Left Alt",
+                "group": "Inventory"
+              },
+              {
+                "action": "Unload",
+                "input": "N",
+                "group": "Inventory"
+              },
+              {
+                "action": "Scores",
+                "input": "Tab",
+                "group": "Interface"
+              },
+              {
+                "action": "Objectives",
+                "input": "O",
+                "group": "Interface"
+              },
+              {
+                "action": "Vote",
+                "input": "K",
+                "group": "Interface"
+              },
+              {
+                "action": "Join survivors",
+                "input": "F1",
+                "group": "Interface"
+              },
+              {
+                "action": "Join zombies",
+                "input": "F2",
+                "group": "Interface"
+              },
+              {
+                "action": "Voice chat",
+                "input": "Middle mouse button",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Chat",
+                "input": "Y",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Team chat",
+                "input": "U",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Voice menus",
+                "input": "X / C",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Taunt",
+                "input": "Z",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://steamcommunity.com/sharedfiles/filedetails/?id=1355699253",
+            "sourceLabel": "Zombie Panic! Source manual"
+          },
+          {
+            "scheme": "controller",
+            "supported": false,
+            "bindings": [],
+            "notes": "The store page lists no controller support.",
+            "sourceUrl": "https://store.steampowered.com/app/17500/"
+          }
+        ],
+        "hasControllerSupport": false,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Pick the same server in the server browser",
+                "Vote or wait for the next round"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 17500
+          },
+          "dedicatedServerPending": "The server is a free tool on Steam. PlayBound has no reviewed setup for it yet."
+        },
+        "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/zps",
+        "communityLinks.officialDiscord.serverName": "Zombie Panic! Source",
+        "communityLinks.officialDiscord.verified": true,
+        "communityLinks.officialDiscord.verifiedSourceUrl": "https://store.steampowered.com/app/17500/",
+        "communityLinks.officialDiscord.verifiedAt": "2026-12-28T00:00:00.000Z",
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "srb2",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "launcherInstall.urlLinux": null,
+        "launcherInstall.urlMac": null,
+        "status": "watchlist"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Spin or dash",
+                "input": "Left Shift",
+                "group": "Movement"
+              },
+              {
+                "action": "Look",
+                "input": "Mouse / Arrow keys",
+                "group": "Camera"
+              },
+              {
+                "action": "Center the view",
+                "input": "Left Ctrl",
+                "group": "Camera"
+              },
+              {
+                "action": "First or third person",
+                "input": "V",
+                "group": "Camera"
+              },
+              {
+                "action": "Reset the camera",
+                "input": "R",
+                "group": "Camera"
+              },
+              {
+                "action": "Fire",
+                "input": "Left mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Fire normal ring",
+                "input": "Right mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Next or previous weapon",
+                "input": "Mouse wheel",
+                "group": "Combat"
+              },
+              {
+                "action": "Weapon slots",
+                "input": "1 to 0",
+                "group": "Combat"
+              },
+              {
+                "action": "Toss the flag",
+                "input": "Apostrophe",
+                "group": "Combat"
+              },
+              {
+                "action": "Scores",
+                "input": "Tab",
+                "group": "Interface"
+              },
+              {
+                "action": "Pause",
+                "input": "P",
+                "group": "Interface"
+              },
+              {
+                "action": "Screenshot",
+                "input": "F8",
+                "group": "Interface"
+              },
+              {
+                "action": "Chat",
+                "input": "T",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Team chat",
+                "input": "Y",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Watch the next player",
+                "input": "F12",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://github.com/STJr/SRB2/blob/next/src/g_input.c",
+            "sourceLabel": "SRB2 source code"
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "Left stick",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "A",
+                "group": "Movement"
+              },
+              {
+                "action": "Spin or dash",
+                "input": "X",
+                "group": "Movement"
+              },
+              {
+                "action": "Look",
+                "input": "Right stick",
+                "group": "Camera"
+              },
+              {
+                "action": "First or third person",
+                "input": "LB",
+                "group": "Camera"
+              },
+              {
+                "action": "Center the view",
+                "input": "RB",
+                "group": "Camera"
+              },
+              {
+                "action": "Previous weapon",
+                "input": "D-pad left",
+                "group": "Combat"
+              },
+              {
+                "action": "Next weapon",
+                "input": "D-pad right",
+                "group": "Combat"
+              },
+              {
+                "action": "Toss the flag",
+                "input": "D-pad up",
+                "group": "Combat"
+              },
+              {
+                "action": "Menu",
+                "input": "Menu",
+                "group": "Interface"
+              },
+              {
+                "action": "Scores",
+                "input": "D-pad down",
+                "group": "Interface"
+              }
+            ],
+            "sourceUrl": "https://github.com/STJr/SRB2/blob/next/src/g_input.c",
+            "sourceLabel": "SRB2 source code"
+          }
+        ],
+        "hasControllerSupport": true,
+        "integrations": {
+          "dedicatedServerPending": "The game can run as a server. PlayBound has no reviewed setup for it yet."
+        },
+        "launcherInstall.urlLinux": "https://dl.flathub.org/repo/appstream/org.srb2.SRB2.flatpakref",
+        "launcherInstall.urlMac": "https://github.com/STJr/SRB2/releases/download/SRB2_release_2.2.15/SRB2-2.2.15-macOS-Installer.dmg",
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "unreal-tournament-2004",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "launcherInstall.fixes": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Crouch",
+                "input": "Shift / C",
+                "group": "Movement"
+              },
+              {
+                "action": "Dodge",
+                "input": "Double-tap a direction",
+                "group": "Movement"
+              },
+              {
+                "action": "Fire",
+                "input": "Left mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Second fire",
+                "input": "Right mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Change weapon",
+                "input": "Mouse wheel",
+                "group": "Combat"
+              },
+              {
+                "action": "Weapon slots",
+                "input": "1 to 0",
+                "group": "Combat"
+              },
+              {
+                "action": "Best weapon",
+                "input": "G",
+                "group": "Combat"
+              },
+              {
+                "action": "Last weapon",
+                "input": "B",
+                "group": "Combat"
+              },
+              {
+                "action": "Translocator",
+                "input": "Q",
+                "group": "Combat"
+              },
+              {
+                "action": "Drop weapon",
+                "input": "Backslash",
+                "group": "Combat"
+              },
+              {
+                "action": "Use or enter a vehicle",
+                "input": "E / Enter",
+                "group": "Interaction"
+              },
+              {
+                "action": "Third person",
+                "input": "F4",
+                "group": "Camera"
+              },
+              {
+                "action": "Scores",
+                "input": "F1",
+                "group": "Interface"
+              },
+              {
+                "action": "Statistics",
+                "input": "F3",
+                "group": "Interface"
+              },
+              {
+                "action": "Map",
+                "input": "F12",
+                "group": "Interface"
+              },
+              {
+                "action": "Menu",
+                "input": "Esc",
+                "group": "Interface"
+              },
+              {
+                "action": "Console",
+                "input": "~",
+                "group": "Interface"
+              },
+              {
+                "action": "Chat",
+                "input": "T",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Team chat",
+                "input": "R",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Voice menu",
+                "input": "V",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Talk",
+                "input": "F",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Vote",
+                "input": "X",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Taunt",
+                "input": "J K L",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://github.com/mattrobenolt/UT2k4-Mods/blob/master/System/DefUser.ini",
+            "sourceLabel": "UT2004 default settings file"
+          },
+          {
+            "scheme": "controller",
+            "supported": false,
+            "bindings": [],
+            "notes": "Joysticks can be turned on in the input settings. There is no gamepad layout."
+          }
+        ],
+        "hasControllerSupport": false,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "direct-ip",
+            "tier": "tier1_improved",
+            "protocol": "custom",
+            "client": {
+              "launchArguments": [
+                "{host}:{port}"
+              ]
+            },
+            "selfHost": {
+              "port": 7777,
+              "protocol": "udp",
+              "verified": true,
+              "inGameSteps": [
+                "Host: Host Game, pick a mode and start",
+                "Friends join when the match is running"
+              ]
+            },
+            "virtualLan": {
+              "inGameSteps": [
+                "Host: Host Game, pick a mode and start",
+                "Friends join when the match is running"
+              ]
+            },
+            "notes": "The game opens a server address given on its command line."
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "dedicatedServerPending": "The community patch includes a server. PlayBound has no reviewed setup for it yet."
+        },
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "System/UT2004.exe",
+                  "child": "Saves",
+                  "maxParents": 1
+                },
+                "files": [
+                  "*.uvx",
+                  "*.usa"
+                ]
+              },
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "linux": false,
+            "darwin": false
+          }
+        },
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "clone-hero",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "launcherInstall.fixes": null,
+        "launcherInstall.urlLinux": null,
+        "androidStoreUrl": null,
+        "iosStoreUrl": null,
+        "screenshots": [
+          "https://wiki.clonehero.net/uploads/images/gallery/2023-05/s2gimage.png",
+          "https://clonehero.net/assets/images/embed-banner.png"
+        ],
+        "communityLinks.officialDiscord.inviteUrl": null,
+        "communityLinks.officialDiscord.serverName": null,
+        "communityLinks.officialDiscord.verified": false,
+        "communityLinks.officialDiscord.verifiedSourceUrl": null,
+        "communityLinks.officialDiscord.verifiedAt": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Green",
+                "input": "A",
+                "group": "Other"
+              },
+              {
+                "action": "Red",
+                "input": "S",
+                "group": "Other"
+              },
+              {
+                "action": "Yellow",
+                "input": "J",
+                "group": "Other"
+              },
+              {
+                "action": "Blue",
+                "input": "K",
+                "group": "Other"
+              },
+              {
+                "action": "Orange",
+                "input": "L",
+                "group": "Other"
+              },
+              {
+                "action": "Strum",
+                "input": "Up / down arrow",
+                "group": "Other"
+              },
+              {
+                "action": "Star power",
+                "input": "H",
+                "group": "Other"
+              },
+              {
+                "action": "Whammy",
+                "input": ";",
+                "group": "Other"
+              },
+              {
+                "action": "Start or pause",
+                "input": "Enter",
+                "group": "Interface"
+              },
+              {
+                "action": "Change the controls",
+                "input": "Space (main menu)",
+                "group": "Interface"
+              }
+            ],
+            "sourceUrl": "https://wiki.clonehero.net/books/clone-hero-manual/page/controls",
+            "sourceLabel": "Clone Hero manual"
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Green",
+                "input": "LT",
+                "group": "Other"
+              },
+              {
+                "action": "Red",
+                "input": "LB",
+                "group": "Other"
+              },
+              {
+                "action": "Yellow",
+                "input": "RB",
+                "group": "Other"
+              },
+              {
+                "action": "Blue",
+                "input": "RT",
+                "group": "Other"
+              },
+              {
+                "action": "Orange",
+                "input": "A",
+                "group": "Other"
+              },
+              {
+                "action": "Open note",
+                "input": "X",
+                "group": "Other"
+              }
+            ],
+            "sourceUrl": "https://wiki.clonehero.net/books/clone-hero-manual/page/controls",
+            "sourceLabel": "Clone Hero manual",
+            "notes": "The manual's suggested gamepad layout, with Gamepad Mode on in your profile. Guitar and drum controllers get their own mapping."
+          }
+        ],
+        "hasControllerSupport": true,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "One player opens Online and creates a lobby",
+                "Friends join the lobby and pick songs everyone has"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "couch": {
+            "mode": "local"
+          },
+          "originalMultiplayer": "online"
+        },
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/AppData/LocalLow/srylain Inc_/Clone Hero",
+                "files": [
+                  "scores.bin",
+                  "profiles.ini"
+                ]
+              },
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "linux": {
+              "path": {
+                "directory": "%HOME%/.config/unity3d/srylain Inc_/Clone Hero",
+                "files": [
+                  "scores.bin",
+                  "profiles.ini"
+                ]
+              },
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/com.srylain.CloneHero",
+                "files": [
+                  "scores.bin",
+                  "profiles.ini"
+                ]
+              },
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            }
+          }
+        },
+        "launcherInstall.urlLinux": "https://dl.flathub.org/repo/appstream/net.clonehero.CloneHero.flatpakref",
+        "androidStoreUrl": "https://clonehero.net/releases/v1.1.0.6169",
+        "iosStoreUrl": "https://testflight.apple.com/join/XAAG82hb",
+        "screenshots": [
+          "https://dl.flathub.org/media/net/clonehero/CloneHero/09cf73ad81f473ad3998e609feb9c680/screenshots/image-1_orig.png",
+          "https://dl.flathub.org/media/net/clonehero/CloneHero/09cf73ad81f473ad3998e609feb9c680/screenshots/image-2_orig.png",
+          "https://dl.flathub.org/media/net/clonehero/CloneHero/09cf73ad81f473ad3998e609feb9c680/screenshots/image-3_orig.png",
+          "https://wiki.clonehero.net/uploads/images/gallery/2023-05/s2gimage.png"
+        ],
+        "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/Hsn4Cgu",
+        "communityLinks.officialDiscord.serverName": "Clone Hero",
+        "communityLinks.officialDiscord.verified": true,
+        "communityLinks.officialDiscord.verifiedSourceUrl": "https://clonehero.net/",
+        "communityLinks.officialDiscord.verifiedAt": "2026-12-28T00:00:00.000Z",
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "urban-terror",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "launcherInstall.urlMac": null,
+        "communityLinks.officialDiscord.inviteUrl": null,
+        "communityLinks.officialDiscord.serverName": null,
+        "communityLinks.officialDiscord.verified": false,
+        "communityLinks.officialDiscord.verifiedSourceUrl": null,
+        "communityLinks.officialDiscord.verifiedAt": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump or climb a wall",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Crouch",
+                "input": "C",
+                "group": "Movement"
+              },
+              {
+                "action": "Walk",
+                "input": "Shift",
+                "group": "Movement"
+              },
+              {
+                "action": "Sprint",
+                "input": "E",
+                "group": "Movement"
+              },
+              {
+                "action": "Fire",
+                "input": "Left mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Zoom",
+                "input": "Right mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Stop zooming",
+                "input": "Middle mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Reload",
+                "input": "R",
+                "group": "Combat"
+              },
+              {
+                "action": "Fire mode",
+                "input": "N",
+                "group": "Combat"
+              },
+              {
+                "action": "Knife",
+                "input": "1",
+                "group": "Combat"
+              },
+              {
+                "action": "Grenade",
+                "input": "2",
+                "group": "Combat"
+              },
+              {
+                "action": "Sidearm",
+                "input": "3",
+                "group": "Combat"
+              },
+              {
+                "action": "Second weapon",
+                "input": "4",
+                "group": "Combat"
+              },
+              {
+                "action": "Main weapon",
+                "input": "5",
+                "group": "Combat"
+              },
+              {
+                "action": "Bomb",
+                "input": "6",
+                "group": "Combat"
+              },
+              {
+                "action": "Drop weapon",
+                "input": "-",
+                "group": "Combat"
+              },
+              {
+                "action": "Bandage or heal",
+                "input": "Q",
+                "group": "Interaction"
+              },
+              {
+                "action": "Use or open a door",
+                "input": "Ctrl",
+                "group": "Interaction"
+              },
+              {
+                "action": "Use an item",
+                "input": "P",
+                "group": "Interaction"
+              },
+              {
+                "action": "Change item",
+                "input": "[ / ]",
+                "group": "Interaction"
+              },
+              {
+                "action": "Map",
+                "input": "M",
+                "group": "Interface"
+              },
+              {
+                "action": "Scores",
+                "input": "Tab",
+                "group": "Interface"
+              },
+              {
+                "action": "Vote yes",
+                "input": "F1",
+                "group": "Interface"
+              },
+              {
+                "action": "Vote no",
+                "input": "F2",
+                "group": "Interface"
+              },
+              {
+                "action": "Console",
+                "input": "~",
+                "group": "Interface"
+              },
+              {
+                "action": "Chat",
+                "input": "T",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Team chat",
+                "input": "Y",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Radio",
+                "input": "U",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Call a medic",
+                "input": "F5",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Enemy spotted",
+                "input": "F6",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://github.com/FrozenSand/UrbanTerror4/blob/master/configs/default.cfg",
+            "sourceLabel": "Urban Terror default settings file"
+          },
+          {
+            "scheme": "controller",
+            "supported": false,
+            "bindings": [],
+            "notes": "Built for mouse and keyboard. The game has no gamepad layout."
+          }
+        ],
+        "hasControllerSupport": false,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "direct-ip",
+            "tier": "tier1_improved",
+            "protocol": "quake",
+            "client": {
+              "launchArguments": [
+                "+connect",
+                "{host}:{port}"
+              ]
+            },
+            "selfHost": {
+              "port": 27960,
+              "protocol": "udp",
+              "verified": true,
+              "inGameSteps": [
+                "Host: Start Server, pick a map and start",
+                "Friends join when the match is running"
+              ]
+            },
+            "virtualLan": {
+              "inGameSteps": [
+                "Host: Start Server, pick a map and start",
+                "Friends join when the match is running"
+              ]
+            },
+            "notes": "ioquake3 +connect argument."
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "dedicatedServerPending": "The free download includes a server. PlayBound has no reviewed setup for it yet."
+        },
+        "launcherInstall.urlMac": "https://mirror2.urbanterror.info/UrbanTerror434_full.zip",
+        "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/ez4v5bv",
+        "communityLinks.officialDiscord.serverName": "Urban Terror - Official",
+        "communityLinks.officialDiscord.verified": true,
+        "communityLinks.officialDiscord.verifiedSourceUrl": "https://www.urbanterror.info/",
+        "communityLinks.officialDiscord.verifiedAt": "2026-12-28T00:00:00.000Z",
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "cube-2-sauerbraten",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "launcherInstall.urlLinux": null,
+        "launcherInstall.urlMac": null,
+        "hardwareRequirements": null,
+        "status": "watchlist"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "Space / Right mouse button",
+                "group": "Movement"
+              },
+              {
+                "action": "Fire",
+                "input": "Left mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Next weapon",
+                "input": "Middle mouse button",
+                "group": "Combat"
+              },
+              {
+                "action": "Change weapon",
+                "input": "Mouse wheel",
+                "group": "Combat"
+              },
+              {
+                "action": "Shotgun",
+                "input": "1",
+                "group": "Combat"
+              },
+              {
+                "action": "Chaingun",
+                "input": "2",
+                "group": "Combat"
+              },
+              {
+                "action": "Rocket launcher",
+                "input": "3",
+                "group": "Combat"
+              },
+              {
+                "action": "Rifle",
+                "input": "4",
+                "group": "Combat"
+              },
+              {
+                "action": "Grenade launcher",
+                "input": "5",
+                "group": "Combat"
+              },
+              {
+                "action": "Pistol",
+                "input": "6",
+                "group": "Combat"
+              },
+              {
+                "action": "Chainsaw",
+                "input": "7",
+                "group": "Combat"
+              },
+              {
+                "action": "Zoom",
+                "input": "G / Z",
+                "group": "Combat"
+              },
+              {
+                "action": "Drop the flag",
+                "input": "R",
+                "group": "Combat"
+              },
+              {
+                "action": "Edit mode",
+                "input": "E",
+                "group": "Building"
+              },
+              {
+                "action": "Menu",
+                "input": "Esc",
+                "group": "Interface"
+              },
+              {
+                "action": "Scores",
+                "input": "Tab",
+                "group": "Interface"
+              },
+              {
+                "action": "Third person",
+                "input": "9",
+                "group": "Interface"
+              },
+              {
+                "action": "Screenshot",
+                "input": "F12",
+                "group": "Interface"
+              },
+              {
+                "action": "Chat",
+                "input": "T",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Team chat",
+                "input": "Y",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Taunt",
+                "input": "I",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Add a bot",
+                "input": "Insert",
+                "group": "Multiplayer"
+              },
+              {
+                "action": "Remove a bot",
+                "input": "Delete",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://sourceforge.net/p/sauerbraten/code/HEAD/tree/data/defaults.cfg",
+            "sourceLabel": "Sauerbraten default binds"
+          },
+          {
+            "scheme": "controller",
+            "supported": false,
+            "bindings": [],
+            "notes": "Built for mouse and keyboard. The game has no gamepad layout."
+          }
+        ],
+        "hasControllerSupport": false,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "direct-ip",
+            "tier": "tier1_improved",
+            "protocol": "enet",
+            "client": {
+              "launchArguments": [
+                "-xconnect {host} {port}"
+              ]
+            },
+            "selfHost": {
+              "port": 28785,
+              "protocol": "udp",
+              "verified": true,
+              "inGameSteps": [
+                "Host: open the console and enter /startlistenserver",
+                "Friends join when the server is running"
+              ]
+            },
+            "virtualLan": {
+              "inGameSteps": [
+                "Host: open the console and enter /startlistenserver",
+                "Friends join when the server is running"
+              ]
+            },
+            "notes": "The -x argument runs a connect command at start."
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "dedicatedServerPending": "The free download includes a server. PlayBound has no reviewed setup for it yet."
+        },
+        "launcherInstall.urlLinux": "https://dl.flathub.org/repo/appstream/org.sauerbraten.Sauerbraten.flatpakref",
+        "launcherInstall.urlMac": "https://sourceforge.net/projects/sauerbraten/files/sauerbraten/2020_11_29/sauerbraten_2020_12_21_macos.dmg/download",
+        "hardwareRequirements": {
+          "min": {
+            "os": [
+              "windows",
+              "linux",
+              "macos"
+            ],
+            "arch": [
+              "x86",
+              "x64"
+            ],
+            "gpuText": "Any card with OpenGL 2.0 and GLSL 1.20",
+            "storageMB": 1100,
+            "notes": "The developers publish no CPU or memory figures. The graphics floor is the check the game makes when it starts."
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://sourceforge.net/p/sauerbraten/code/HEAD/tree/src/engine/rendergl.cpp",
+            "verifiedAt": "2026-12-28"
+          }
+        },
+        "status": "testing"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dr-robotniks-ring-racers",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null,
+        "integrations": null,
+        "launcherInstall.fixes": null,
+        "launcherInstall.urlLinux": null,
+        "status": "draft"
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Steer",
+                "input": "Left / right arrow",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Accelerate",
+                "input": "A",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Drift",
+                "input": "S",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Use an item or ring",
+                "input": "Space",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Brake",
+                "input": "D",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Spindash",
+                "input": "Q",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Look back",
+                "input": "Left Shift",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Menu",
+                "input": "Esc",
+                "group": "Interface"
+              },
+              {
+                "action": "Rankings",
+                "input": "Tab",
+                "group": "Interface"
+              },
+              {
+                "action": "Screenshot",
+                "input": "F8",
+                "group": "Interface"
+              },
+              {
+                "action": "Chat",
+                "input": "T",
+                "group": "Multiplayer"
+              }
+            ],
+            "sourceUrl": "https://github.com/KartKrewDev/RingRacers/blob/master/src/g_input.c",
+            "sourceLabel": "Ring Racers source code",
+            "notes": "The game asks you to set up a profile first. You can change every key there."
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Steer",
+                "input": "Left stick / D-pad",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Accelerate",
+                "input": "A",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Look back",
+                "input": "B",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Brake",
+                "input": "X",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Spindash",
+                "input": "Y",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Use an item or ring",
+                "input": "LT",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Drift",
+                "input": "RT",
+                "group": "Vehicle"
+              },
+              {
+                "action": "Menu",
+                "input": "Menu",
+                "group": "Interface"
+              }
+            ],
+            "sourceUrl": "https://github.com/KartKrewDev/RingRacers/blob/master/src/g_input.c",
+            "sourceLabel": "Ring Racers source code"
+          }
+        ],
+        "hasControllerSupport": true,
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "direct-ip",
+            "tier": "tier1_improved",
+            "protocol": "custom",
+            "client": {
+              "launchArguments": [
+                "-connect",
+                "{host}:{port}"
+              ]
+            },
+            "selfHost": {
+              "port": 5029,
+              "protocol": "udp",
+              "verified": true,
+              "inGameSteps": [
+                "Host: Play, Online, Host a game",
+                "Friends join when the room is open"
+              ]
+            },
+            "virtualLan": {
+              "inGameSteps": [
+                "Host: Play, Online, Host a game",
+                "Friends join when the room is open"
+              ]
+            },
+            "notes": "Same -connect argument as SRB2Kart."
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "couch": {
+            "mode": "local"
+          },
+          "dedicatedServerPending": "The game can run as a server. PlayBound has no reviewed setup for it yet."
+        },
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}",
+                "files": [
+                  "ringdata.dat",
+                  "ringprofiles.prf"
+                ]
+              },
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "linux": {
+              "path": {
+                "directory": "%HOME%/.var/app/org.kartkrew.RingRacers/.ringracers",
+                "files": [
+                  "ringdata.dat",
+                  "ringprofiles.prf"
+                ]
+              },
+              "verified": "Location reviewed in the Ludusavi manifest and the store's cloud rules; not restored in the game yet."
+            },
+            "darwin": false
+          }
+        },
+        "launcherInstall.urlLinux": "https://dl.flathub.org/repo/appstream/org.kartkrew.RingRacers.flatpakref",
+        "status": "testing"
+      }
+    }
+  ]
 }

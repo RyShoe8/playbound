@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { launchFixesSchema } from "../src/lib/launchFixes";
-import { originalMultiplayerSchema, playerCounterConfigSchema } from "../src/lib/integrations/catalogConfig";
+import { gameControlsSchema } from "../src/lib/controls/schema";
+import { catalogIntegrationsSchema, originalMultiplayerSchema, playerCounterConfigSchema } from "../src/lib/integrations/catalogConfig";
 
 type Kind = "game" | "edition" | "mod";
 type Fields = Record<string, unknown>;
@@ -19,6 +20,17 @@ const FORBIDDEN_FIELDS = new Set([
 
 /** A slug is identity, so changing one is named here on purpose, not left to a wave file. */
 const SLUG_RENAMES = new Set(["edition:team-fortress-2/tf2-classic"]);
+
+/**
+ * The two status moves a wave may make. Both stay out of the public catalog:
+ * an unpublished game becomes visible to admins and testers, and a hidden
+ * edition becomes installable for them. Publishing sends announcements, so it
+ * stays in the admin.
+ */
+function isTestingMove(kind: unknown, from: unknown, to: unknown): boolean {
+  return kind === "game" ? (from === "draft" || from === "watchlist") && to === "testing"
+    : kind === "edition" && from === "coming_soon" && to === "active";
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -116,6 +128,12 @@ export function parseWave(raw: unknown): Wave {
         if (op.expected[field] === op.set[field]) throw new Error(`${identity}: ${field} has no change`);
         continue;
       }
+      if (field === "status") {
+        if (!isTestingMove(op.kind, op.expected.status, op.set.status)) {
+          throw new Error(`${identity}: forbidden status change`);
+        }
+        continue;
+      }
       const parts = field.split(".");
       if (parts.some((part) => !/^[A-Za-z][A-Za-z0-9_]*$/.test(part)) ||
         (parts.some((part) => FORBIDDEN_FIELDS.has(part)) && !(field === "slug" && SLUG_RENAMES.has(identity)))) {
@@ -136,9 +154,10 @@ export function parseWave(raw: unknown): Wave {
 }
 
 export function filterFor(op: Operation) {
+  const moves = "status" in op.set;
   return op.kind === "edition"
-    ? { gameSlug: op.key.split("/")[0], slug: op.key.split("/")[1] }
-    : { slug: op.key, ...(op.requireStatus ? { status: op.requireStatus } : {}) };
+    ? { gameSlug: op.key.split("/")[0], slug: op.key.split("/")[1], ...(moves ? { visibility: "hidden" } : {}) }
+    : { slug: op.key, ...(op.requireStatus ? { status: op.requireStatus } : {}), ...(moves ? { published: { $ne: true } } : {}) };
 }
 
 /** Validate only reviewed fields, offline, before any record can be written. */
@@ -163,6 +182,10 @@ export async function validateWaveValues(wave: Wave): Promise<void> {
         // unrelated multiplayer, save, and party integrations.
         if (playerCounter && op.set[field] !== null) playerCounterConfigSchema.parse(op.set[field]);
         if (originalMultiplayer && op.set[field] !== null) originalMultiplayerSchema.parse(op.set[field]);
+        // A stored block that fails its schema is dropped whole when read, so
+        // one typo would silently switch off every integration on the game.
+        if (op.kind === "game" && field === "integrations" && op.set[field] !== null) catalogIntegrationsSchema.parse(op.set[field]);
+        if (op.kind === "game" && field === "controls.schemes") gameControlsSchema.parse({ schemes: op.set[field] });
         // Mongoose Mixed paths cannot validate the launcher's operation schema.
         // Check supplied fixes explicitly without hydrating or replacing any
         // untouched catalog fields. Unknown save capabilities must fail here.
@@ -325,7 +348,9 @@ async function main() {
 
   for (const { op, current } of pending) {
     const filter = { ...filterFor(op), ...expectedFilter(op.expected, current) };
-    const update = catalogFieldUpdate(op.set);
+    // The admin's status control stamps this too, so its lists sort the same.
+    const update = catalogFieldUpdate(op.kind === "game" && "status" in op.set
+      ? { ...op.set, adminUpdatedAt: new Date() } : op.set);
     const options = { upsert: false, runValidators: true, timestamps: false };
     const result = op.kind === "game"
       ? await CatalogGame.updateOne(filter, update, options)

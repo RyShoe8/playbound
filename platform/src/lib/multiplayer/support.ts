@@ -147,7 +147,10 @@ export function supportsMultiplayer(game: MultiplayerInput | null | undefined): 
 const UNPARTYABLE_KINDS = new Set(["external"]);
 
 type LauncherPartyInput = MultiplayerInput & {
-  integrations?: { party?: { enabled?: boolean } } | null;
+  integrations?: {
+    party?: { enabled?: boolean };
+    multiplayer?: { adapterType?: string; client?: { inGameSteps?: string[] }; virtualLan?: { inGameSteps?: string[] } };
+  } | null;
   launcherInstall?: { enabled?: boolean; kind?: string; url?: string | null; knownExePaths?: string[]; steamAppId?: string | null; fixes?: LaunchFixes | null } | null;
   browserPlayable?: boolean;
   website?: string;
@@ -217,9 +220,14 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
     // still cannot establish an install or launch a player into a party.
     if (game.slug && guidedPartySlugs.has(game.slug) && isPartyAdapterSlug(game.slug) &&
         install.knownExePaths?.some(p => p.trim())) return true;
+    // The same guided lobby, set up in the catalog instead of the list above:
+    // Start Party on, in-game steps to follow, and a client to find.
+    const cfg = catalogIntegrations(game.slug) ?? game.integrations;
+    if (cfg?.party?.enabled && cfg.multiplayer?.adapterType === "official" &&
+        cfg.multiplayer.client?.inGameSteps?.length &&
+        install.knownExePaths?.some(p => p.trim())) return true;
     // After purchase, Connect can start a detected GOG client
     // and the players still have to select the same LAN lobby.
-    const cfg = catalogIntegrations(game.slug);
     if (cfg?.party?.enabled && cfg.multiplayer?.adapterType === "virtual-lan" &&
         cfg.multiplayer.virtualLan?.inGameSteps?.length &&
         /^https:\/\/www\.gog\.com\/en\/game\/[\w-]+\/?$/i.test(install.url || "") &&
