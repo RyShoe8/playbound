@@ -5,7 +5,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import type { Game } from "@/lib/data/types";
 import type { Edition } from "@/lib/editionTypes";
-import { SystemRequirements } from "./SystemRequirements";
+import type { CatalogModPublic } from "@/lib/mods";
+import { modOverview } from "@/lib/modOverview";
+import { GameSoundtrack } from "../GameSoundtrack";
+import { SystemRequirements, PerformancePanel } from "./SystemRequirements";
 
 vi.mock("next-auth/react", () => ({useSession: () => ({ status: "loading" })}));
 vi.mock("@/lib/telemetry", () => ({useTelemetry: () => ({ track: vi.fn() })}));
@@ -88,4 +91,41 @@ it("escapes authored specs and driver names and retains real warnings", () => {
   expect(html).toContain("SSD required");
   expect(html).toContain("6 GB short");
   expect(html).toContain("Below minimum");
+});
+
+const pack = { slug: "map-pack", title: "Map pack", baseGameSlug: game.slug } as CatalogModPublic;
+const score = { composers: ["Example Composer"], links: [], summary: null, includedWithGame: null, includedNote: null };
+
+it("labels the parent game's PC result and score when a mod supplies neither", () => {
+  const overview = modOverview({ ...game, soundtrack: score }, pack)!;
+  const html = renderToStaticMarkup(<>
+    <PerformancePanel gameSlug={game.slug} {...overview} />
+    <GameSoundtrack {...overview.soundtrack!} />
+  </>);
+  expect(html).toContain("Checks Example only");
+  expect(html).toContain("Base game · Example");
+  expect(html).toContain("Example Composer");
+  expect(overview.modSlugs).toBeUndefined();
+  expect(modOverview(game, pack)?.soundtrack).toBeNull();
+});
+
+it("prefers an edition score and avoids substituting an unrelated game", () => {
+  const scoped = { ...pack, editionSlug: "conversion" };
+  const parent = { ...game, soundtrack: score };
+  const edition = { slug: "conversion", name: "Conversion", installMethod: "external_installer",
+    installConfig: { external_installer: { requiredGameSlug: "another-game" } } } as Edition;
+  expect(modOverview(parent, scoped)).toBeNull();
+  expect(modOverview(parent, scoped, edition)?.soundtrack).toBeNull();
+  expect(modOverview(parent, scoped, { ...edition, soundtrack: score })?.soundtrack)
+    .toMatchObject({ title: "Conversion", source: "Edition" });
+});
+
+it("keeps the game storage floor when the mod raises RAM over a text-only game", () => {
+  const overview = modOverview({ ...game, hardwareRequirements: undefined }, {
+    ...pack, hardwareRequirements: { additional: { ramMB: 8192 } }
+  })!;
+  const html = renderToStaticMarkup(<PerformancePanel gameSlug={game.slug} {...overview} />);
+  expect(html).toContain("8 GB RAM");
+  expect(html).not.toContain("2 GB RAM");
+  expect(html).toContain("1 GB of free space");
 });

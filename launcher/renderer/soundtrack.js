@@ -29,7 +29,7 @@ function isWebUrl(url) {
 }
 
 /** The website's Soundtrack panel (platform/src/components/GameSoundtrack.tsx); empty without data. */
-export function soundtrackHtml(title, soundtrack) {
+export function soundtrackHtml(title, soundtrack, source) {
   if (!soundtrack) return "";
   const composers = (soundtrack.composers || []).filter(Boolean);
   const links = (soundtrack.links || []).filter((link) => link?.label && isWebUrl(link.url));
@@ -72,6 +72,7 @@ export function soundtrackHtml(title, soundtrack) {
         <span class="soundtrack-mark" aria-hidden="true">${uiIcon("music")}</span>
         <div>
           <h2>Soundtrack</h2>
+          ${source ? `<p class="soundtrack-included">${escapeHtml(source)} · ${escapeHtml(title)}</p>` : ""}
           ${status || note ? `<p class="soundtrack-included"${included === false ? ' data-included="no"' : ""}>${status}${note ? `<span>${escapeHtml(note)}</span>` : ""}</p>` : ""}
         </div>
       </div>

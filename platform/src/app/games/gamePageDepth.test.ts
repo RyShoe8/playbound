@@ -48,8 +48,8 @@ describe("the hero is the only gallery (Ryan, Dec 23 2026)", () => {
     expect(related).toBeGreaterThan(side);
     const story = page.slice(main, side);
     const tools = page.slice(side, related);
-    for (const name of ["OverviewDescription", "ModsTab", "ReviewedAnswers", "GameSoundtrack"]) expect(story).toContain("<" + name);
-    for (const name of ["GameCircle", "CompletionTimes", "SystemRequirements", "GameSaves"]) {
+    for (const name of ["OverviewDescription", "ModsTab", "ReviewedAnswers"]) expect(story).toContain("<" + name);
+    for (const name of ["GameCircle", "CompletionTimes", "SystemRequirements", "GameSaves", "GameSoundtrack"]) {
       expect(tools).toContain("<" + name);
       expect(story).not.toContain("<" + name);
     }
@@ -112,15 +112,15 @@ describe("the hero is the only gallery (Ryan, Dec 23 2026)", () => {
 describe("what sits beside the story (Ryan, Dec 23 2026)", () => {
   it("keeps benefits and player fit in the story and groups the lobby with actions", () => {
     const tab = overviewTab();
-    const order = ["{summary}", "<OverviewDescription", 'id="player-fit"', "<GameEnhancementsSection", "<GameCircle", "<GameMultiplayerSection", "<GameCommerceSection"]
+    const order = ["<GameEnhancementsSection", 'id="player-fit"', "<GameEditionsBlock", "<ModsTab", "<OverviewDescription", "{summary}", "<GameCircle", "<GameMultiplayerSection", "<GameCommerceSection"]
       .map((marker) => tab.indexOf(marker));
     expect(tab).not.toContain("<GameCommunityAside");
     expect(order.every((at) => at > 0)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
-  it("keeps features in the story and only one multiplayer card", () => {
-    expect(overviewTab()).toContain('aria-label="Game features"');
+  it("keeps features with the game actions and only one multiplayer card", () => {
+    expect(PAGE.slice(PAGE.indexOf("const summary ="), PAGE.indexOf("<TelemetryOnce"))).toContain('aria-label="Game features"');
     expect(PAGE).not.toMatch(/GameActivityAside|GameLiveProvider|PlayTogetherPanel|About the game/);
     expect(overviewTab()).toContain("text={game.longDescription || game.description}");
     expect(overviewTab()).not.toContain("whyWePickedIt");

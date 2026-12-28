@@ -15,7 +15,7 @@ const METER = [34, 58, 82, 46, 94, 68, 38, 74, 100, 56, 80, 42, 64, 30];
  * Composer credits, whether the music comes with the game, and official places
  * to get it. The launcher draws the same panel in launcher/renderer/soundtrack.js.
  */
-export function GameSoundtrack({ title, soundtrack }: { title: string; soundtrack?: Soundtrack | null }) {
+export function GameSoundtrack({ title, soundtrack, source }: { title: string; source?: "Base game" | "Edition"; soundtrack?: Soundtrack | null }) {
   if (!soundtrack) return null;
   const groups = GROUPS.map((group) => ({
     ...group,
@@ -33,6 +33,7 @@ export function GameSoundtrack({ title, soundtrack }: { title: string; soundtrac
           <span className="soundtrack-mark" aria-hidden><Music /></span>
           <div>
             <h2>Soundtrack</h2>
+            {source && <p className="soundtrack-included">{source} · {title}</p>}
             {(typeof included === "boolean" || soundtrack.includedNote) && (
               <p className="soundtrack-included" data-included={included === false ? "no" : undefined}>
                 {included === true && <><CheckCircle2 /><strong>Included with the game</strong></>}

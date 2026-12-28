@@ -2,6 +2,9 @@ import { modSourceNotice } from "@/lib/modSourceReview";
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 import { getMod } from "@/lib/mods";
+import { modOverview } from "@/lib/modOverview";
+import { listPublicEditionsForGame } from "@/lib/editions";
+import { editionForMod } from "@/lib/publicFacts";
 import { getGame } from "@/lib/catalog";
 import { absoluteMediaUrl, sizeLabelFromMB } from "@/lib/launcherInstall";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
@@ -18,8 +21,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
 
     const baseGame = await getGame(mod.baseGameSlug, { includeTesting });
 
+    const edition = baseGame && mod.editionSlug
+      ? editionForMod(mod, baseGame, await listPublicEditionsForGame(baseGame))
+      : undefined;
     return NextResponse.json(
       {
+        overview: baseGame ? modOverview(baseGame, mod, edition) : null,
         slug: mod.slug,
         title: mod.title,
         tagline: mod.tagline,

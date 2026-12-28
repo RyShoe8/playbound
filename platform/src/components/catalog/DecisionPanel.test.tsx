@@ -6,6 +6,8 @@ import type { CatalogModPublic } from "@/lib/mods";
 import { checkedDate, comparison, editionForMod, factsEnabled, modFacts, platformFacts, technicalFacts } from "@/lib/publicFacts";
 import { gameOptions, editionOptions, modOptions } from "@/lib/publicFacts/readiness";
 import { GameDecision, EditionDecision, ModDecision } from "./DecisionPanel";
+import { modOverview } from "@/lib/modOverview";
+import { pcCheckHtml } from "../../../public/library-owned/pcCheck.mjs";
 import { InstallHealthNotice } from "../InstallHealthNotice";
 
 const save = { path: "%APPDATA%/Example/Saves", verified: "internal check notes" };
@@ -159,9 +161,13 @@ describe("public catalog facts", () => {
   it("keeps the game, edition and mod linked", () => {
     const page = renderToStaticMarkup(<EditionDecision game={game} edition={edition} siblings={[base]} />);
     expect(page).toContain("/games/example#edition-comparison");
-    const html = renderToStaticMarkup(<ModDecision game={game} editions={[edition]} mod={{ ...mod,
-      hardwareRequirements: { additional: { ramMB: 4096 } } }} />);
-    expect(html).toContain("4 GB");
+    const pack = { ...mod, hardwareRequirements: { additional: { ramMB: 4096 } } };
+    const html = renderToStaticMarkup(<ModDecision game={game} editions={[edition]} mod={pack} />);
+    const overview = modOverview(game, pack, edition)!;
+    expect(overview.editionSlug).toBe("community");
+    expect(overview.modSlugs).toEqual(["maps"]);
+    expect(pcCheckHtml(overview.listing)).toContain("4 GB");
+    expect(html).not.toContain("4 GB");
     expect(html).toContain("/games/example/editions/community");
     expect(html).toContain("We haven’t confirmed which versions");
   });

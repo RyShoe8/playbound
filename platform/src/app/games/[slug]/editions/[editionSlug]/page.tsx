@@ -418,7 +418,7 @@ async function EditionContent({
   );
 
   return (
-    <div className="new-game-page game-studio play-desk pb-polished">
+    <div className="new-game-page game-studio play-desk">
       <TelemetryOnce event="edition_view" properties={telemetryProps} />
       <JsonLd
         data={graph(
@@ -484,7 +484,7 @@ async function EditionContent({
               : t === "overview" ? pageBase : `${pageBase}?tab=${t}`,
             count: count ? <span className="ml-auto text-xs text-muted-foreground">{count}</span> : null,
           };
-        }), ...(edition.soundtrack ? [{key: "soundtrack", href: pageBase + "#soundtrack"}] : [])]} />
+        }), ...(edition.soundtrack || (!ownMediaOnly && game.soundtrack) ? [{key: "soundtrack", href: pageBase + "#soundtrack"}] : [])]} />
 
       <div className="game-content">
         {tab === "overview" && (
@@ -630,13 +630,11 @@ function OverviewTab({
   // The base game is still compared against, but it is not another edition.
   const otherEditions = siblings.filter(isAlternateEdition);
 
+  const score = edition.soundtrack ?? (externalPrerequisite(edition) || hasIndependentInstaller(edition) ? null : game.soundtrack);
   return (
     <div className="new-game-overview grid">
-      <div className="pb-lead">
-        {media}
-        <div className="pb-summary">{summary}</div>
-      </div>
       <div className="game-main">
+        {media}
         <div className="game-story min-w-0">
           <OverviewDescription
             title={edition.name}
@@ -644,8 +642,8 @@ function OverviewTab({
             summaries={[edition.shortDescription]}
           >
             <div className="pb-story-links">
-              <a href="#system-requirements">System requirements</a>
-              {edition.soundtrack && <a href="#soundtrack">Soundtrack</a>}
+              <a href="#system-requirements">Performance on your PC</a>
+              {score && <a href="#soundtrack">Soundtrack</a>}
             </div>
           </OverviewDescription>
 
@@ -712,11 +710,11 @@ function OverviewTab({
               </ul>
             </section>
           )}
-          <GameSoundtrack title={edition.name} soundtrack={edition.soundtrack} />
           <ModsTab game={game} userId={userId} edition={edition} includeTesting={includeTesting} compact />
         </div>
       </div>
       <div className="game-side">
+        {summary}
         <GameCircle key={game.slug+":"+edition.slug} slug={game.slug} edition={edition.slug} name={edition.name} online={editionSupportsPartyPlay(edition)} party={editionSupportsPartyPlay(edition)} directory={process.env.PLAYBOUND_ROOMS_READ==="1"&&process.env.PLAYBOUND_ROOMS_WEB==="1"} />
         <CompletionTimes gameSlug={game.slug} editionSlug={edition.slug} />
 
@@ -785,6 +783,7 @@ function OverviewTab({
           </div>
           <GameEnhancementsSection game={game} edition={edition} editions={[edition,...siblings]} />
         <GameSaves game={game} edition={edition} />
+        <GameSoundtrack title={edition.soundtrack ? edition.name : game.title} soundtrack={score} source={edition.soundtrack ? undefined : "Base game"} />
           {!panels && edition.languages.length > 0 && (
             <section>
               <SectionHeader title="Supported Languages" />

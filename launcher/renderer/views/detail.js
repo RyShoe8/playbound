@@ -335,7 +335,7 @@ function mountDetailSaves(id, game, edition) {
   const facts = parent.parentElement.querySelector(":scope > .detail-sidebar-card:not(.game-completion)");
   (facts || parent).after(block);
 }
-async function fillGameHardwareCompat(slug, targetId = "detail-hw-compat-body", editionSlug, listing) {
+async function fillGameHardwareCompat(slug, targetId = "detail-hw-compat-body", editionSlug, listing, modSlugs) {
   const body = document.getElementById(targetId);
   if (!body) return;
   if (!state.accountState.connected) {
@@ -347,7 +347,7 @@ async function fillGameHardwareCompat(slug, targetId = "detail-hw-compat-body", 
     return;
   }
   try {
-    const data = await window.playbound.getHardwareCompatibility?.(slug, { editionSlug });
+    const data = await window.playbound.getHardwareCompatibility?.(slug, { editionSlug, modSlugs });
     if (!data || data.error) {
       body.textContent = data?.error || "Couldn’t check compatibility.";
       return;
@@ -360,12 +360,12 @@ async function fillGameHardwareCompat(slug, targetId = "detail-hw-compat-body", 
             data.result?.summary ||
               "Sync your hardware from Settings (Your Gaming PC) to see whether this game will run well."
           )}</p></div>
-          <button type="button" class="btn-secondary btn-sm" id="detail-hw-sync">Sync now</button>
+          <button type="button" class="btn-secondary btn-sm" data-hw-sync>Sync now</button>
         </div>`;
-      document.getElementById("detail-hw-sync")?.addEventListener("click", async () => {
+      body.querySelector("[data-hw-sync]")?.addEventListener("click", async () => {
         body.textContent = "Syncing…";
         await window.playbound.syncHardwareProfile?.();
-        if (body.isConnected) api.fillGameHardwareCompat(slug, targetId, editionSlug, listing);
+        if (body.isConnected) api.fillGameHardwareCompat(slug, targetId, editionSlug, listing, modSlugs);
       });
       return;
     }
@@ -501,9 +501,10 @@ function audienceHtml(detail) {
       : "");
 }
 
-function hardwareHtml(prefix, listing) {
+function hardwareHtml(prefix, listing, scope) {
   return `<section class="detail-section detail-about-card game-specs" id="${prefix}-hw-compat">
     <h2 class="detail-section-title">Will this game run?</h2>
+    ${scope ? `<p class="pc-scope">${escapeHtml(scope)}</p>` : ""}
     <div class="pc-check" id="${prefix}-hw-compat-body">Checking your PC…</div>
     <div class="pc-check pc-fallback">${pcCheckHtml(listing)}</div>
   </section>`;
@@ -533,6 +534,7 @@ function buildOverviewSidebarHtml(detail, slug, activity, listing, commerceHtml 
       <div id="detail-activity-slot">${multiplayerActivityHtml(activity, slug)}</div>
       <div data-play-stats></div>
       ${hardwareHtml("detail", listing)}
+      ${soundtrackHtml(detail.title, detail.soundtrack)}
       <div class="detail-sidebar-card">
         <div class="detail-sidebar-title">
           ${uiIcon("info", "", 18)}
@@ -1341,10 +1343,10 @@ async function renderGameDetailView(slug, opts = {}) {
         <div class="detail-overview-grid">
           <div class="detail-overview-main">
             ${thatOneThingHtml}
-            ${catalogStoryHtml(detail.title, longRead, [detail.blurb, detail.tagline, detail.thatOneThing, ...verdict])}
-            ${verdictHtml}
             ${audienceHtml(detail)}
             <div data-game-shelves></div>
+            ${catalogStoryHtml(detail.title, longRead, [detail.blurb, detail.tagline, detail.thatOneThing, ...verdict])}
+            ${verdictHtml}
             ${
               detail.masterCopy
                 ? `<details class="detail-section game-unlocks" id="detail-unlocks-sec">
@@ -1354,7 +1356,6 @@ async function renderGameDetailView(slug, opts = {}) {
                 : ""
             }
 
-            ${soundtrackHtml(detail.title, detail.soundtrack)}
             <section class="detail-section detail-about-card" id="detail-setup" hidden></section>
             <section class="detail-section detail-about-card" id="detail-graphics" hidden></section>
             <section class="detail-section detail-about-card" id="detail-tuning" hidden></section>
@@ -2369,6 +2370,8 @@ async function renderModDetailView(slug) {
 
   const external = detail.downloadKind === "external";
   const sourceNotice = detail.installUnavailableReason;
+  const overview = detail.overview;
+  const score = overview?.soundtrack;
   const baseTitle = detail.baseGame?.title || detail.baseGame?.slug || "";
 
   discardTrailers(container);
@@ -2417,6 +2420,8 @@ async function renderModDetailView(slug) {
         }
           </div>
           <aside class="detail-overview-sidebar">
+            ${overview ? hardwareHtml("mod", overview.listing, overview.scope) : ""}
+            ${score ? soundtrackHtml(score.title, score.soundtrack, score.source) : ""}
             <section class="detail-section"><h2 class="detail-section-title">Mod details</h2>
               <p>${escapeHtml([detail.developerName, detail.releaseYear, detail.approxSize].filter(Boolean).join(" · "))}</p>
               <p>${escapeHtml(baseTitle ? "For "+baseTitle : "See installation requirements")}</p>
@@ -2457,6 +2462,10 @@ async function renderModDetailView(slug) {
   mountGamePage(container, detail, detail.baseGame);
   const back = document.getElementById("mod-back-game");
   const parentSlug = detail.baseGameSlug || detail.baseGame?.slug;
+  if (overview && parentSlug) {
+    void fillGameHardwareCompat(parentSlug, "mod-hw-compat-body", overview.editionSlug, overview.listing, overview.modSlugs);
+    bindSoundtrack(container, window.playbound.openExternal, { campaign: "launcher_soundtrack", content: slug });
+  }
   if (back && parentSlug) back.onclick=()=>api.openGameDetail(parentSlug, "modDetail");
   else back?.remove();
   void (async () => {
@@ -2855,7 +2864,6 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
                 : ""
             }
 
-            ${soundtrackHtml(edition.editionName, edition.soundtrack)}
           </div>
 
           <aside class="detail-overview-sidebar">
@@ -2863,6 +2871,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
             <div id="edition-activity-slot">${liveStats ? buildActivityPanelHtml(liveStats, "Edition Activity") : ""}</div>
             <div data-play-stats></div>
             ${hardwareHtml("edition", listing)}
+            ${edition.soundtrack ? soundtrackHtml(edition.editionName, edition.soundtrack)
+              : ownMediaOnly ? "" : soundtrackHtml(gameDetail?.title, gameDetail?.soundtrack, "Base game")}
 
             <div class="detail-sidebar-card">
               <div class="detail-sidebar-title">

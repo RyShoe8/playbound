@@ -293,20 +293,7 @@ async function GamePageFrame({
   const summary = (
     <>
       <div className="game-summary">
-        <p className="game-kicker">{[developer?.name, game.releaseYear].filter(Boolean).join(" / ")}</p>
         <p className="game-lead">{game.tagline}</p>
-        <div className="game-tags">
-          <LaunchBadge game={game} />
-          <Suspense fallback={null}>
-            <GameHeroInLibraryBadge slug={game.slug} />
-          </Suspense>
-          {game.genres.map((g) => (
-            <Link key={g} href={`/discover?genre=${encodeURIComponent(g)}`}>
-              <Badge tone="outline">{g}</Badge>
-            </Link>
-          ))}
-          {game.platforms.map((platform) => <Badge key={platform} tone="outline">{platform}</Badge>)}
-        </div>
         <div className="game-meta">
           <Suspense fallback={null}>
             <GameHeroRatings slug={game.slug} />
@@ -325,6 +312,27 @@ async function GamePageFrame({
           {panels && game.launcherInstall?.versionCheckStatus === "broken" &&
             <div className="game-actions-note"><InstallHealthNotice game={game} /></div>}
         </div>
+        <details className="desk-specs"><summary>Features &amp; platforms</summary>
+        <div className="game-tags">
+          <LaunchBadge game={game} />
+          <Suspense fallback={null}>
+            <GameHeroInLibraryBadge slug={game.slug} />
+          </Suspense>
+          {game.genres.map((g) => (
+            <Link key={g} href={`/discover?genre=${encodeURIComponent(g)}`}>
+              <Badge tone="outline">{g}</Badge>
+            </Link>
+          ))}
+          {game.platforms.map((platform) => <Badge key={platform} tone="outline">{platform}</Badge>)}
+        </div>
+        {tab === "overview" && game.features.length > 0 && (
+          <ul className="game-features" aria-label="Game features">
+            {game.features.map((feature) => (
+              <li key={feature}><GameFeatureIcon feature={feature} /> {feature}</li>
+            ))}
+          </ul>
+        )}
+        </details>
         {(activeOffer || historicalOffers.length > 0) && (
           <FreeOfferBanner activeOffer={activeOffer} historicalOffers={historicalOffers} />
         )}
@@ -336,7 +344,7 @@ async function GamePageFrame({
   );
 
   return (
-    <div className="new-game-page game-studio play-desk pb-polished">
+    <div className="new-game-page game-studio play-desk">
       <TelemetryOnce
         event="game_viewed"
         properties={{ gameSlug: game.slug, gameTitle: game.title }}
@@ -580,59 +588,9 @@ async function OverviewTab({
     <div className="new-game-overview grid">
       {/* An accepted invite lands here. Shows nothing itself. */}
       <Suspense fallback={null}><AcceptPlayInviteEffect gameSlug={game.slug} /></Suspense>
-      <div className="pb-lead">
-        {media}
-        <div className="pb-summary">{summary}</div>
-      </div>
       <div className="game-main">
+        {media}
         <div className="game-story min-w-0">
-          <GameEditorial
-            game={game}
-            weeklyLink={<Suspense fallback={null}><GameWhyIssueLink gameSlug={game.slug} /></Suspense>}
-          >
-            <OverviewDescription
-              title={game.title}
-              text={game.longDescription || game.description}
-              summaries={[game.tagline, game.thatOneThing, game.qualityBar?.verdict, game.verdictHighlight]}
-            >
-              {game.features.length > 0 && (
-                <ul className="game-features" aria-label="Game features">
-                  {game.features.map((feature) => (
-                    <li key={feature}><GameFeatureIcon feature={feature} /> {feature}</li>
-                  ))}
-                </ul>
-              )}
-              <div className="pb-story-links">
-                <a href="#system-requirements">System requirements</a>
-                <Link href={guideHref(game, "install")}>How to play</Link>
-                {(hasControls(game.controls) || (game.controls?.unlistedControllerSource && game.controls.notes?.trim())) &&
-                  <Link href={guideHref(game, "controls")}>Controls</Link>}
-                {game.soundtrack && <a href="#soundtrack">Soundtrack</a>}
-              </div>
-            </OverviewDescription>
-          </GameEditorial>
-          {(!!game.bestFor?.length || !!game.notFor?.length) && (
-            <section id="player-fit" className="game-panel game-fit scroll-mt-24">
-              <h2>Who it’s for</h2>
-              {game.bestFor?.length ? (
-                <>
-                  <p className="game-kicker">Great if you want</p>
-                  <ul>{game.bestFor.map((item) => <li key={item}>{item}</li>)}</ul>
-                </>
-              ) : null}
-              {game.notFor?.length ? (
-                <>
-                  <p className="game-kicker">Look elsewhere if</p>
-                  <ul>{game.notFor.map((item) => <li key={item}>{item}</li>)}</ul>
-                </>
-              ) : null}
-            </section>
-          )}
-          <Suspense fallback={<EditionsSectionFallback game={game} editions={editions} />}>
-            <GameEditionsBlock game={game} editions={editions} />
-          </Suspense>
-          <Suspense fallback={null}><ModsTab game={game} mods={mods} userId={userId} compact /></Suspense>
-          {unlocks ? <MasterCopyUnlocks game={game} unlocks={unlocks} affiliates={affiliates} /> : null}
           {/* What the launcher adds to this game: cloud saves, Connect, fixes,
               controller setup. Each claim comes from the data the launcher acts
               on (see lib/launcherEnhancements.ts); renders nothing when the
@@ -640,6 +598,46 @@ async function OverviewTab({
           <Suspense fallback={null}>
             <GameEnhancementsSection game={game} editions={editions} />
           </Suspense>
+          <GameEditorial
+            game={game}
+            weeklyLink={<Suspense fallback={null}><GameWhyIssueLink gameSlug={game.slug} /></Suspense>}
+          >
+            {(!!game.bestFor?.length || !!game.notFor?.length) && (
+              <section id="player-fit" className="game-panel game-fit scroll-mt-24">
+                <h2>Who it’s for</h2>
+                {game.bestFor?.length ? (
+                  <>
+                    <p className="game-kicker">Great if you want</p>
+                    <ul>{game.bestFor.map((item) => <li key={item}>{item}</li>)}</ul>
+                  </>
+                ) : null}
+                {game.notFor?.length ? (
+                  <>
+                    <p className="game-kicker">Look elsewhere if</p>
+                    <ul>{game.notFor.map((item) => <li key={item}>{item}</li>)}</ul>
+                  </>
+                ) : null}
+              </section>
+            )}
+            <Suspense fallback={<EditionsSectionFallback game={game} editions={editions} />}>
+              <GameEditionsBlock game={game} editions={editions} />
+            </Suspense>
+            <Suspense fallback={null}><ModsTab game={game} mods={mods} userId={userId} compact /></Suspense>
+            <OverviewDescription
+              title={game.title}
+              text={game.longDescription || game.description}
+              summaries={[game.tagline, game.thatOneThing, game.qualityBar?.verdict, game.verdictHighlight]}
+            >
+              <div className="pb-story-links">
+                <a href="#system-requirements">Performance on your PC</a>
+                <Link href={guideHref(game, "install")}>How to play</Link>
+                {(hasControls(game.controls) || (game.controls?.unlistedControllerSource && game.controls.notes?.trim())) &&
+                  <Link href={guideHref(game, "controls")}>Controls</Link>}
+                {game.soundtrack && <a href="#soundtrack">Soundtrack</a>}
+              </div>
+            </OverviewDescription>
+          </GameEditorial>
+          {unlocks ? <MasterCopyUnlocks game={game} unlocks={unlocks} affiliates={affiliates} /> : null}
           <ReviewedAnswers game={game} editions={editions} />
           {/* Question-shaped headings that mirror real queries. Paired with
               FAQPage schema, this is the highest-yield block for AI citation. */}
@@ -661,7 +659,6 @@ async function OverviewTab({
             </section>
           ) : null}
 
-          <GameSoundtrack title={game.title} soundtrack={game.soundtrack} />
           {comparableToLinks.length > 0 && (
             <section>
               <h2 className="text-lg font-bold">Similar to</h2>
@@ -722,6 +719,7 @@ async function OverviewTab({
         </div>
       </div>
       <div className="game-side">
+        {summary}
         <GameCircle key={game.slug} slug={game.slug} name={game.title} online={!!game.partyLaunchable || supportsMultiplayer(game) || hasServerBrowser(game.slug)} party={!!game.partyLaunchable} directory={process.env.PLAYBOUND_ROOMS_READ==="1"&&process.env.PLAYBOUND_ROOMS_WEB==="1"}>
           {supportsMultiplayer(game) && <GameMultiplayerSection gameSlug={game.slug} compact roomOffers={process.env.PLAYBOUND_ROOM_OFFERS === "1"} />}
         </GameCircle>
@@ -759,6 +757,7 @@ async function OverviewTab({
           </div>
           {panels && <GameDecision game={game} editions={editions} />}
           <GameSaves game={game} />
+          <GameSoundtrack title={game.title} soundtrack={game.soundtrack} />
           {developer && (
             <Link
               href={`/developers/${developer.slug}`}

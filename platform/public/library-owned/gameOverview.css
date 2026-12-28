@@ -1,73 +1,5 @@
-/* PlayBound-Polished · Game details. The same rail, lead and story rhythm
-   are used in the web and desktop shells. Keep mod pages independent. */
-:is(html body, #app #content) .game-studio.play-desk.pb-polished {
-  --overview-surface: linear-gradient(145deg,#172230,#121d2a);
-  --overview-shadow: inset 0 1px #ffffff04,0 5px 15px #0001;
-  .desk-backdrop,.highlight-art { display:none }
-  .game-heading .desk-crumbs,.game-heading .game-kicker,
-  .pb-lead .game-kicker,.game-highlight .game-kicker,.detail-one-thing-card .game-kicker {
-    display:block; position:static; width:auto; height:auto; clip-path:none;
-    color:#70cdff; text-transform:uppercase; font-size:11px; line-height:1.5;
-    font-weight:750; letter-spacing:.09em; word-spacing:3px; margin:0 0 7px;
-  }
-  &:has(.pb-lead) .game-heading .desk-meta { display:none }
-  .game-heading h1 { text-shadow:none; line-height:1.12; font-weight:760; letter-spacing:-.04em }
-  > nav[data-surface] > div, .detail-tabs .game-tab-row {
-    display:flex; align-items:stretch; flex-wrap:wrap; gap:5px; padding:5px;
-    background:#0a121c!important; border:1px solid #2c4053; border-radius:14px;
-    box-shadow:inset 0 2px 6px #0003;
-  }
-  .detail-tabs:is(nav,#detail-tabs) { border:0; margin:10px 0 18px }
-  > nav[data-surface] { margin-block:10px 18px }
-  > nav[data-surface] > div > details { flex:1 1 110px; min-width:0 }
-  > nav[data-surface] > div > a[data-tab], > nav[data-surface] > div > details > summary,
-  .detail-tabs:is(nav,#detail-tabs) .game-tab-row > .detail-tab {
-    display:flex; flex:1 1 110px; align-items:center; justify-content:center; gap:7px;
-    margin:0; padding:9px 12px; min-height:39px; min-width:0;
-    border-radius:9px; border:1px solid #2a3b4e; background:#172230;
-    color:#dbe8f6; font-size:13px; font-weight:650; line-height:1.35;
-    white-space:normal; overflow-wrap:anywhere; box-shadow:none;
-    &:is(:hover,:focus-visible) { background:#20364a; color:#fff; border-color:#527493 }
-    &:is([aria-current],.active,[data-active="true"],.game-tab-more[data-active]) {
-      color:#e6f8ff; border-color:#3684ae; background:linear-gradient(135deg,#194565,#173850);
-      box-shadow:inset 0 -2px #4ac9ff,0 2px 8px #0003;
-    }
-  }
-  > nav[data-surface] > div > details > summary { height:100%; box-sizing:border-box; width:100%!important }
-  .new-game-overview,.detail-overview-grid { gap:20px; align-items:start }
-  .pb-lead {
-    grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1.68fr) minmax(318px,1fr);
-    gap:18px; min-width:0; align-items:start;
-  }
-  .pb-lead > * { min-width:0; margin:0; padding:0 }
-  .pb-summary:only-child { grid-column:1/-1 }
-  .pb-summary { display:grid; gap:12px; grid-template-columns:minmax(0,1fr) }
-  .game-story,.game-side,.game-aside,.detail-overview-main,.detail-overview-sidebar { gap:14px }
-  :is(.game-panel, .detail-section, .detail-sidebar-card, .game-summary, .detail-hero-inner):not(.soundtrack,:has(> .detail-one-thing-card)) {
-    padding:19px; border-radius:15px; border:1px solid #2a3b4e;
-    background:var(--overview-surface); box-shadow:var(--overview-shadow);
-  }
-  .pb-lead :is(.game-summary,.detail-hero-inner) { display:flex; flex-direction:column; gap:12px; padding:clamp(16px,2cqi,24px); width:100%; box-sizing:border-box }
-  .pb-lead .game-kicker { margin:0; order:-3 }
-  .pb-lead :is(.game-lead,.detail-hero-sub) { font-size:clamp(17px,1.76cqi,22px); font-weight:620; letter-spacing:-.02em; line-height:1.42; color:#f1f6fb; order:-2; margin:0 }
-  .pb-lead :is(.game-tags,.chip-row) { display:flex; flex-wrap:wrap; gap:5px; order:-1 }
-  .pb-lead :is(.game-meta,.desk-ratings) { order:0 }
-  .pb-lead :is(.game-tags,.chip-row,.desk-ratings,.game-kicker):empty { display:none }
-  .pb-lead :is(.game-actions,.detail-hero-actions) { border-top:1px solid #2a3b4e; padding-top:14px; margin:0 }
-  .pb-lead .game-media:not(:fullscreen) .game-media-bar {
-    position:static; inset:auto; margin:0; justify-content:flex-start; pointer-events:auto; gap:6px;
-  }
-  .pb-lead .game-media:not(:fullscreen) .game-media-bar > * { order:0; margin:0 }
-  .pb-lead .game-media:not(:fullscreen) .game-media-bar .game-media-count {
-    position:static; width:auto; height:auto; clip-path:none; flex:1; font-size:13px; color:#cbd8e6;
-  }
-  .game-story > .game-highlight,.detail-tab-panel .detail-one-thing-card {
-    background:linear-gradient(120deg,#192741,#211e39); border:1px solid #3b4767; padding:21px; border-radius:14px;
-  }
-  :is(.game-highlight,.detail-one-thing-card) p { margin:0; color:#f1f6fb; font-size:17px; line-height:1.55; font-weight:500; max-width:none; text-shadow:none }
-  :is(.game-panel,.detail-section) > h2:not(.game-kicker) { font-size:19px; font-weight:700; line-height:1.3; letter-spacing:-.025em; color:#f1f6fb }
-  .catalog-story { font-size:15px; line-height:1.72; color:#d5e0ed }
-  .catalog-story p { max-width:none; margin-top:10px }
+/* Shared overview shortcuts for games, editions and mods. */
+.game-studio.play-desk {
   .pb-story-links { display:flex; flex-wrap:wrap; gap:7px; margin-top:14px }
   .pb-story-links > :is(a,button) {
     display:inline-flex; align-items:center; padding:9px 12px; cursor:pointer;
@@ -75,18 +7,9 @@
     background:#1e2b3b; border:1px solid #304559; border-radius:8px; text-decoration:none;
   }
   .pb-story-links > :is(a,button):is(:hover,:focus-visible) { background:#283e52; border-color:#70cdff }
-  .catalog-story .game-features { padding:0; list-style:none; gap:6px; font-size:12px; line-height:1.35; max-width:none }
-  .catalog-story .game-features li { display:flex; align-items:center; gap:5px; margin:0; padding:5px 7px; border:1px solid #2a3b4e; border-radius:6px; background:#1e2b3b }
   .game-story > :empty { display:none }
-  @container (min-width: 960px) {
-    .new-game-overview,.detail-overview-grid { grid-template-columns:minmax(0,1.85fr) minmax(280px,1fr) }
+  @container (max-width: 845px) {
+    .desk-mod-summary ~ :is(.game-specs,.soundtrack) { order:3 }
   }
-  @container (max-width: 860px) {
-    .pb-lead { grid-template-columns:minmax(0,1fr); gap:12px }
-    .new-game-overview,.detail-overview-grid { gap:14px }
-  }
-  @container (max-width: 540px) {
-    > nav[data-surface] > div > :is(details,a[data-tab]), .game-tab-row > .detail-tab { flex-basis:28% }
-    > nav[data-surface] > div > :is(a[data-tab],details > summary), .detail-tabs .game-tab-row > .detail-tab { padding-inline:4px; gap:4px; font-size:12px }
-  }
+  .pc-scope { margin: 0 0 12px; color: #afc2d6; font-size: 14px; line-height: 1.5; }
 }

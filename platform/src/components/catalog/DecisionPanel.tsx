@@ -32,15 +32,6 @@ function Evidence() {
   </Link>;
 }
 
-function Hardware({ facts }: { facts: ReturnType<typeof hardwareFacts> }) {
-  if (!facts.length) return null;
-  return <details className="border-t border-border px-5" id="hardware-evidence">
-    <summary className="cursor-pointer py-4 text-sm font-semibold">What does my computer need?</summary>
-    <dl>{facts.filter(([key, value]) => key !== "Recommended" || !facts.some(([k, v]) => k === "Minimum" && v === value)).map(([label,value]) => <Fact key={label} label={label}>{value}</Fact>)}</dl>
-    <p className={muted + " pb-4"}>These requirements cover the game and any extras listed here. Your frame rate depends on your computer, settings and game version.</p>
-  </details>;
-}
-
 function Setup({ game, edition }: { game: Game; edition?: Edition }) {
   const { saves, setup } = technicalFacts(game, edition);
   if (!saves.length && !setup.length) return null;
@@ -149,7 +140,6 @@ export function ModDecision({ mod, game, editions }: { mod: CatalogModPublic; ga
           "This mod needs a specific edition. Ask the creator which one to install."}</Fact>}
         {rows.map(([label, value]) => <Fact key={label} label={label}>{value}</Fact>)}
       </dl>
-      <Hardware facts={hardware} />
       <Evidence />
     </section>
   </FactInteractions>;

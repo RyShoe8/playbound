@@ -147,7 +147,9 @@ const handlers = {
     }
     return {released:['smoke-fixture'],popular:['smoke-fixture'],editions:[{gameSlug:'smoke-fixture',edition:{slug:'fixture-edition',name:'Fixture Edition'}}],mods:[{slug:'fixture-mod',title:'Fixture Mod',baseGameSlug:'smoke-fixture'}]};
   },
-  'get-hardware-compatibility': (_event, _slug, opts) => opts?.editionSlug
+  'get-hardware-compatibility': (_event, slug, opts) => opts?.modSlugs?.[0] === "fixture-mod" && slug === "smoke-fixture" && opts.editionSlug === "community"
+    ? {hasProfile:true,result:{display:{label:"Meets minimum",device:["Mod fixture graphics"],notes:[],bars:[]}}}
+    : opts?.editionSlug
     ? { hasProfile:false }
     : { hasProfile:true, result:{display:{
         label:"Some checks incomplete", device:["Fixture graphics"],

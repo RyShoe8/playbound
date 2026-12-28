@@ -17,24 +17,24 @@ it("shows the selected secondary tab and its count in the compact menu", () => {
   for (const item of items) expect(html.split(`href="${item.href}"`)).toHaveLength(2);
   expect(html.match(/aria-current="page"/g)).toHaveLength(1);
   const [tabs, menu] = html.split("<details");
-  for (const key of ["overview", "mods", "media", "controls"]) expect(tabs).toContain(`data-tab="${key}"`);
-  for (const key of ["discussion", "saves-guide", "news", "guides", "reviews"]) expect(menu).toContain(`data-tab="${key}"`);
+  for (const key of ["overview", "mods", "media", "controls", "guides", "reviews"]) expect(tabs).toContain(`data-tab="${key}"`);
+  for (const key of ["discussion", "saves-guide", "news"]) expect(menu).toContain(`data-tab="${key}"`);
   expect(menu).toContain('aria-label="More, discussion"');
   expect(menu).toContain("<span>32</span>");
   expect(html.match(/<summary/g)).toHaveLength(1);
 });
 
-it("keeps guides and reviews accessible through More", () => {
+it("keeps guides and reviews visible even without preview flags", () => {
   vi.mocked(inPreview).mockReturnValue(false);
   const html = renderToStaticMarkup(<CatalogNav surface="Game" active="reviews" items={items.map(item => ({ ...item, count: item.key === "reviews" ? <span>32</span> : null }))} />);
   for (const item of items) expect(html.split(`href="${item.href}"`)).toHaveLength(2);
   expect(html.match(/aria-current="page"/g)).toHaveLength(1);
   const [tabs, menu] = html.split("<details");
-  for (const key of ["overview", "mods", "media", "controls"]) {
+  for (const key of ["overview", "mods", "media", "controls", "reviews", "guides"]) {
     expect(tabs).toContain(`data-tab="${key}"`);
   }
-  expect(menu).toContain("<span>32</span>");
-  expect(menu).toContain('aria-label="More, reviews"');
+  expect(tabs).toContain("<span>32</span>");
+  expect(menu).toContain('aria-label="More"');
   expect(menu).toContain('data-tab="saves-guide"');
   expect(menu).toContain('data-tab="news"');
   expect(html.match(/<summary/g)).toHaveLength(1);

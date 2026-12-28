@@ -4,6 +4,9 @@ import { ReviewedAnswers } from "@/components/catalog/ReviewedAnswers";
 import { listPublicEditionsForGame, listStoredPublicEditionChips } from "@/lib/editions";
 import { canonicalCatalogGameSlug } from "@/lib/catalogGameAliases";
 import { matchingEdition } from "@/lib/modEditions";
+import { GameSoundtrack } from "@/components/GameSoundtrack";
+import { PerformancePanel } from "@/components/catalog/SystemRequirements";
+import { modOverview } from "@/lib/modOverview";
 import { modOptions } from "@/lib/publicFacts/readiness";
 import { editionForMod, factsEnabled } from "@/lib/publicFacts";
 import { ModDecision } from "@/components/catalog/DecisionPanel";
@@ -136,8 +139,9 @@ export default async function ModPage({
   const session = await getServerSession(authOptions);
   const baseGame = await getGame(mod.baseGameSlug, { includeTesting });
   const showFacts = factsEnabled(mod.baseGameSlug) && Boolean(baseGame) && modOptions(mod).ready;
-  const editions = showFacts && baseGame && mod.editionSlug ? await listPublicEditionsForGame(baseGame) : [];
-  const requiredEdition = showFacts && baseGame ? editionForMod(mod, baseGame, editions) : undefined;
+  const editions = baseGame && mod.editionSlug ? await listPublicEditionsForGame(baseGame) : [];
+  const requiredEdition = baseGame ? editionForMod(mod, baseGame, editions) : undefined;
+  const overview = baseGame ? modOverview(baseGame, mod, requiredEdition) : null;
   const canOneClickBase = baseGame ? isLauncherInstallable(baseGame) : false;
 
   let modInstalled = false;
@@ -287,7 +291,12 @@ export default async function ModPage({
                 title={mod.title}
                 text={mod.longDescription || mod.description}
                 summaries={[mod.tagline, mod.whatItChanges]}
-              />
+              >
+                {overview && <div className="pb-story-links">
+                  <a href="#system-requirements">Performance on your PC</a>
+                  {overview.soundtrack && <a href="#soundtrack">Soundtrack</a>}
+                </div>}
+              </OverviewDescription>
 
               {showFacts && baseGame && <ModDecision mod={mod} game={baseGame} editions={editions} />}
               {!showFacts && mod.compatibility && (
@@ -434,6 +443,10 @@ export default async function ModPage({
                 </div>
               </div>
 
+
+              {overview && <PerformancePanel gameSlug={mod.baseGameSlug} listing={overview.listing}
+                editionSlug={overview.editionSlug} modSlugs={overview.modSlugs} scope={overview.scope} />}
+              {overview?.soundtrack && <GameSoundtrack {...overview.soundtrack} />}
 
               <section className="game-panel space-y-3">
                 <h2>Mod details</h2>

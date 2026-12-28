@@ -24,7 +24,7 @@ const icons: Record<string, IconType> = {
   requirements: Monitor, launch: SlidersHorizontal,
 };
 
-const primary = ["overview", "editions", "mods", "controls", "achievements", "servers", "media"];
+const primary = ["overview", "editions", "mods", "achievements", "servers", "controls", "guides", "reviews", "media"];
 
 const compactWidth = "(max-width: 540px)";
 function watchWidth(update: () => void) {
@@ -106,8 +106,8 @@ export function CatalogNav({ surface, active, items, grouped = true }: {
   }
 
   const main = surface === "Edition"
-    ? ["overview", "servers", "install", "controls", "mods", "achievements", "media"]
-    : surface === "Mod" ? [...primary, "guides", "reviews"] : primary;
+    ? ["overview", "servers", "install", "controls", "mods", "achievements", "guides", "reviews", "media"]
+    : primary;
   const compact = useSyncExternalStore(watchWidth, () => window.matchMedia(compactWidth).matches, () => false);
   const ordered = surface === "Mod" && !grouped ? items
     : main.flatMap(key => items.filter(item => item.key === key));

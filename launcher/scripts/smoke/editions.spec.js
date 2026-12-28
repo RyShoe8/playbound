@@ -34,7 +34,7 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await expect(editionPage.locator('.detail-overview-main .catalog-story')).toContainText('An alternative campaign.');
   await expect(editionPage.locator('.detail-overview-sidebar #edition-hw-compat')).toBeVisible();
   await expect(editionPage.locator('.detail-overview-sidebar .game-specs')).toContainText('8 GB RAM');
-  await expect(page.locator('#view-edition-detail .play-desk .pb-lead')).toBeVisible();
+  await expect(page.locator('#view-edition-detail .play-desk .game-heading .desk-meta')).toBeVisible();
   expect(await shellBounds()).toEqual(homeBounds);
   if (process.env.PLAYBOUND_DESK_CAPTURE) await page.screenshot({path:path.join(os.tmpdir(),'pb-electron-edition.png')});
   await expect(editionTimes).toContainText('45 min');
@@ -67,10 +67,10 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await gamePage.locator('.game-heading').scrollIntoViewIfNeeded();
   await expect(gameTimes).toContainText('23 h');
   await expect(gameTimes).toContainText('333 player reports');
-  await expect(gamePage.locator('.pb-lead > .detail-hero-inner #detail-actions')).toBeVisible();
-  await expect(gamePage.locator('.play-desk .pb-lead')).toBeVisible();
+  await expect(gamePage.locator('.detail-overview-sidebar > .detail-hero-inner #detail-actions')).toBeVisible();
+  await expect(gamePage.locator('.play-desk .game-heading .desk-meta')).toBeVisible();
   expect(await shellBounds()).toEqual(homeBounds);
-  await expect(gamePage.locator('.play-desk [data-tab="overview"]')).toHaveCSS('border-bottom-color','rgb(54, 132, 174)');
+  await expect(gamePage.locator('.play-desk [data-tab="overview"]')).toHaveCSS('border-bottom-color','rgb(98, 214, 255)');
   if (process.env.PLAYBOUND_DESK_CAPTURE) await page.screenshot({path:path.join(os.tmpdir(),'pb-electron-game.png')});
   await expect(gamePage.locator('[data-tab="achievements"] svg')).toBeHidden();
   const more = gamePage.locator('.game-tab-more');
@@ -84,7 +84,7 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await expect(menu).toBeHidden();
   await more.click();
   await menu.getByRole("button", {name:"Soundtrack"}).click();
-  await expect(gamePage.locator(".detail-overview-main .soundtrack")).toBeInViewport();
+  await expect(gamePage.locator(".detail-overview-sidebar .soundtrack")).toBeInViewport();
   await expect(gamePage.locator(".soundtrack")).toContainText("Fixture composer");
   await expect(gamePage.getByText("Why we picked it")).toHaveCount(0);
   await gamePage.locator(".game-heading").scrollIntoViewIfNeeded();
@@ -95,7 +95,7 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   for (const [tab,body] of [['guides','Full guide <text>'],['discussion','Full topic text']]) {
-    await gamePage.locator('.game-tab-more').click();
+    if(tab==='discussion') await gamePage.locator('.game-tab-more').click();
     await page.locator('#view-game-detail [data-tab="'+tab+'"]:visible').first().click();
     await expect(menu).toBeHidden();
     await expect(gamePage.locator('.detail-hero')).toBeHidden();
@@ -106,7 +106,23 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
     await expect(panel.locator('.community-body')).toHaveText(body);
   }
   await gamePage.locator('[data-tab="overview"]').click();
-  await expect(gamePage.locator('.pb-lead > .detail-hero-inner #detail-actions')).toBeVisible();
+  await expect(gamePage.locator('.detail-overview-sidebar > .detail-hero-inner #detail-actions')).toBeVisible();
+  await app.evaluate(({ ipcMain }) => {
+    ipcMain.removeHandler("get-mod-detail");
+    ipcMain.handle("get-mod-detail", () => ({
+      slug:"fixture-mod", title:"Fixture Mod", description:"A new map for the game.", baseGame:{slug:"smoke-fixture",title:"Fixture"},
+      overview:{scope:"Checks Community with Fixture Mod.",editionSlug:"community",modSlugs:["fixture-mod"],
+        listing:{levels:[{label:"Minimum",value:"8 GB RAM",inherited:false}]},
+        soundtrack:{title:"Fixture",source:"Base game",soundtrack:{composers:["Fixture composer"],links:[]}}},
+    }));
+  });
+  await page.evaluate(async () => (await import("./boot.js")).openModDetail("fixture-mod"));
+  const mod = page.locator("#view-mod-detail");
+  await expect(mod.locator(".game-specs")).toContainText("Mod fixture graphics");
+  await expect(mod.locator(".game-specs")).toContainText("8 GB RAM");
+  await expect(mod.locator(".soundtrack")).toContainText("Base game · Fixture");
+  await mod.locator(".pb-story-links").getByText("Soundtrack").click();
+  await expect(mod.locator(".soundtrack")).toBeInViewport();
   await expect(page.locator('[id$="-open-site"],[id^="btn-open-"][id$="web"],[data-home-web],#sidebar-link-playbound')).toHaveCount(0);
  } finally {if(app)await app.close(); fs.rmSync(root,{recursive:true,force:true,maxRetries:5,retryDelay:200});}
 });
