@@ -1,4 +1,116 @@
 {
-  "id": null,
-  "operations": []
+  "id": "opend2k-desktop-packages-20261227",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "dune-2000/opend2k",
+      "expected": {
+        "platforms": [
+          "Windows"
+        ],
+        "version": "0.0.7",
+        "links.website": "https://github.com/OpenD2K/opend2k/releases/tag/v0.0.7",
+        "description": "OpenD2K is a community engine for the 1998 PC game. It can use the original presentation, enhanced 2D or a rotating 3D view. The stable 0.0.7 release includes a map editor, multiplayer and co-op. Bring your own Dune 2000 data. Dune II and Dune Legacy files are incompatible.",
+        "longDescription": "The most disorienting thing about seeing Arrakis in three dimensions might be turning the camera. There’s the refinery you know, there’s the harvester coming home and there’s the ridge you’ve spent years looking at from exactly one angle. Give the map a turn and it takes a moment to recognize your own base.\n\nOpenD2K rebuilds the engine of Dune 2000. You supply the Westwood game data and decide how far you want to take the renovation. Original mode keeps the familiar graphics and menus, right down to the campaign map and briefings. Enhanced 2D gives you a useful middle ground if you’d like a wider view and new lighting while keeping the shape of the old battlefield. The 3D view brings in terrain relief, shadows and a camera you can tilt and rotate.\n\nThere’s a separate download for the redesigned artwork. Get the original data recognized first, play a short skirmish and then try the new art. That way you have a reference point for what changed. On a computer that struggles with the 3D renderer, the two-dimensional options are still there.\n\nStart a campaign and you have the three familiar houses to choose from. There’s also an invitation to see the conflict from a different seat. The Hidden Hand gives the Emperor a campaign of his own, with nine missions to work through. For returning players who can draw the original maps from memory, that’s a particularly good reason to look beyond the graphics settings.\n\nThe other big draw for us is the prospect of playing a campaign with a friend. OpenD2K supports cooperative missions as well as skirmishes and competitive games. Agree on the same version before you try to meet up. Everyone in a 0.0.7 game needs that build, and each player needs their own copy of the original data. A Dune Legacy installation uses files from another game entirely.\n\nIf you’re the person who always wanted to move a starting position or give the other side a little more room, open the map editor. Version 0.0.7 lets you start with an existing map, paint the terrain, lay out a symmetrical battlefield and test the result. There’s a particular satisfaction in inviting someone to play a map you’ve made and discovering the very obvious shortcut you missed.\n\nFor a first visit from PlayBound, start small. Find the folder that contains the original data directory, let OpenD2K load it and send a harvester out onto the sand. You can decide how you want the place to look once the first load of spice is coming in.",
+        "faq": [
+          {
+            "q": "Does this include Dune 2000?",
+            "a": "No. You need the original PC game data from a copy you own."
+          },
+          {
+            "q": "Can I keep the old graphics?",
+            "a": "Yes. Choose Original in the graphics options, or try Enhanced 2D or 3D. The redesigned artwork is available separately."
+          },
+          {
+            "q": "Can we play the campaign together?",
+            "a": "OpenD2K supports campaign co-op. Match the client version and mission data before hosting."
+          },
+          {
+            "q": "Which release should we install?",
+            "a": "Use stable 0.0.7 for this entry. The Android 0.0.8 test builds are a separate channel."
+          }
+        ],
+        "requirements.notes": "Requires original Dune 2000 game data. The Windows x64 archive is about 90 MiB before extraction, macOS about 101 MiB and Linux about 94 MiB. Additional artwork and original game files need separate space.",
+        "verificationNote": "Reviewed 0.0.7 release and desktop package metadata. No hands-on launch, multiplayer, replay result or dedicated hosting test.",
+        "installConfig.playbound_installer.assetPattern": "^OpenD2K-[0-9]+\\.[0-9]+\\.[0-9]+-(windows-x64\\.zip|macos-universal\\.zip|linux-x86_64\\.tar\\.gz)$",
+        "installConfig.playbound_installer.assetPatternMac": null,
+        "installConfig.playbound_installer.assetPatternLinux": null,
+        "installConfig.playbound_installer.fileName": "OpenD2K-0.0.7-windows-x64.zip",
+        "installConfig.playbound_installer.fileNameMac": "OpenD2K-0.0.7-macos-universal.zip",
+        "installConfig.playbound_installer.fileNameLinux": "OpenD2K-0.0.7-linux-x86_64.tar.gz",
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "platforms": [
+          "Windows",
+          "macOS",
+          "Linux"
+        ],
+        "version": "0.0.8",
+        "links.website": "https://github.com/OpenD2K/opend2k/releases",
+        "description": "Play Dune 2000 with the original graphics, a wider 2D view or a camera you can swing around your refinery. Invite a friend to a mission by room code or play together in split screen. You’ll need your own Dune 2000 files.",
+        "longDescription": "The most disorienting thing about seeing Arrakis in three dimensions might be turning the camera. There’s the refinery you know, there’s the harvester coming home and there’s the ridge you’ve spent years looking at from exactly one angle. Give the map a turn and it takes a moment to recognize your own base.\n\nOpenD2K rebuilds the engine of Dune 2000. You supply the Westwood game data and decide how far you want to take the renovation. Original mode keeps the familiar graphics and menus, right down to the campaign map and briefings. Enhanced 2D gives you a useful middle ground if you’d like a wider view and new lighting while keeping the shape of the old battlefield. The 3D view brings in terrain relief, shadows and a camera you can tilt and rotate.\n\nThere’s a separate download for the redesigned artwork. Get the original data recognized first, play a short skirmish and then try the new art. That way you have a reference point for what changed. On a computer that struggles with the 3D renderer, the two-dimensional options are still there.\n\nStart a campaign and you have the three familiar houses to choose from. There’s also an invitation to see the conflict from a different seat. The Hidden Hand gives the Emperor a campaign of his own, with nine missions to work through. For returning players who can draw the original maps from memory, that’s a particularly good reason to look beyond the graphics settings.\n\nThe other big draw for us is the prospect of playing a campaign with a friend. OpenD2K supports cooperative missions as well as skirmishes and competitive games. Agree on the same version before you try to meet up. For an online game, choose Multiplayer, then Internet. Host a private game and send the room code to your friend. Each player needs their own copy of the original data. On one computer, choose Split screen and pick a co-op mission. A Dune Legacy installation uses files from another game entirely.\n\nIf you’re the person who always wanted to move a starting position or give the other side a little more room, open the map editor. You can start with an existing map, paint the terrain, lay out a symmetrical battlefield and test the result. There’s a particular satisfaction in inviting someone to play a map you’ve made and discovering the very obvious shortcut you missed.\n\nFor a first visit from PlayBound, start small. Find the folder that contains the original data directory, let OpenD2K load it and send a harvester out onto the sand. You can decide how you want the place to look once the first load of spice is coming in.",
+        "faq": [
+          {
+            "q": "Does this include Dune 2000?",
+            "a": "No. You need the original PC game data from a copy you own."
+          },
+          {
+            "q": "Can I keep the old graphics?",
+            "a": "Yes. Choose Original in the graphics options, or try Enhanced 2D or 3D. The redesigned artwork is available separately."
+          },
+          {
+            "q": "Can we play the campaign together?",
+            "a": "OpenD2K supports campaign co-op. Match the client version and mission data before hosting."
+          },
+          {
+            "q": "Which release should we install?",
+            "a": "Use the same stable OpenD2K release on every computer. PlayBound picks the full desktop package. If your friend has a different version, update before sharing the room code."
+          }
+        ],
+        "requirements.notes": "Bring your original Dune 2000 game files. Allow about 100 MB for the desktop download, plus space for extraction, game data and any extra art packs.",
+        "verificationNote": "OpenD2K 0.0.8. Verified publisher SHA-256 and client selection for Windows x64, macOS universal and Linux x64. Gameplay, network sessions and replay results still need testing with original Dune 2000 data.",
+        "installConfig.playbound_installer.assetPattern": "^OpenD2K-[0-9]+\\.[0-9]+\\.[0-9]+-windows-x64\\.zip$",
+        "installConfig.playbound_installer.assetPatternMac": "^OpenD2K-[0-9]+\\.[0-9]+\\.[0-9]+-macos-universal\\.zip$",
+        "installConfig.playbound_installer.assetPatternLinux": "^OpenD2K-[0-9]+\\.[0-9]+\\.[0-9]+-linux-x86_64\\.tar\\.gz$",
+        "installConfig.playbound_installer.fileName": "OpenD2K-0.0.8-windows-x64.zip",
+        "installConfig.playbound_installer.fileNameMac": "OpenD2K-0.0.8-macos-universal.zip",
+        "installConfig.playbound_installer.fileNameLinux": "OpenD2K-0.0.8-linux-x86_64.tar.gz",
+        "installConfig.playbound_installer.fixes": {
+          "exeHint": {
+            "win32": "OpenD2K.exe",
+            "linux": "d2k",
+            "darwin": "OpenD2K.app"
+          },
+          "preferExe": [
+            {
+              "names": [
+                "d2k"
+              ],
+              "whenLaunchMatches": "^opend2k-server$",
+              "platforms": [
+                "linux"
+              ],
+              "editions": [
+                "opend2k"
+              ],
+              "ensureExecutable": true
+            },
+            {
+              "names": [
+                "OpenD2K.exe"
+              ],
+              "whenLaunchMatches": "^(opend2k-server|d2k)\\.exe$",
+              "platforms": [
+                "win32"
+              ],
+              "editions": [
+                "opend2k"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
 }

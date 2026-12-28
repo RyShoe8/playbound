@@ -16,6 +16,18 @@ const game = {
 } as Game;
 
 describe("catalog party eligibility", () => {
+  it("keeps OpenD2K room codes separate from the original Dune 2000 lobby", () => {
+    const slug = "dune-2000";
+    const edition = partyLaunchEdition(slug, "opend2k");
+    expect(edition).toBe("opend2k");
+    const instructions = getOfficialPartySteps(slug, null, edition).join(" ");
+    expect(instructions).toContain("Host private game");
+    expect(instructions).toContain("room code");
+    expect(instructions).not.toContain("CnCNet");
+    expect(getOfficialPartySteps(slug, null, "official").join(" ")).toContain("CnCNet");
+    expect(getOfficialPartySteps(slug, null)).toEqual(getOfficialPartySteps(slug, null, "official"));
+  });
+
   it.each(["chris-sawyers-locomotion", "gemrb"])("does not assign unsupported host commands to %s", slug => {
     const check = catalogParty({ ...game, slug, features: ["Singleplayer"] });
     expect(check).toMatchObject({ state: "solo", launchable: false, multiplayer: false, modes: [] });

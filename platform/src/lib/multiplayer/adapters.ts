@@ -3463,6 +3463,11 @@ export function usesEditionLobby(gameSlug: string, editionSlug?: string | null):
 }
 
 export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode | null, editionSlug?: string | null): string[] {
+  if (gameSlug === "dune-2000" && editionSlug === "opend2k") return [
+    "Everyone needs the same OpenD2K version and their own Dune 2000 files. Open Multiplayer, then Internet.",
+    "The host chooses a mode and map, selects Host private game and shares the room code in party chat.",
+    "Paste the room code on the Internet tab, choose your house and select Ready.",
+  ];
   if (hostMode !== null) return [];
   if (usesRebellionLobby(gameSlug, editionSlug)) return [
     "Both players open Rebellion 2 on the same version. In Multiplayer, one player selects Host Game.",
