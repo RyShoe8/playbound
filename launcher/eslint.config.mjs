@@ -104,6 +104,25 @@ export default [
     rules: { "no-undef": "error" },
   },
   {
+    // The shared voice page runs as a browser document. Scope its WebRTC and
+    // media APIs to the generated client, including LiveKit's guarded native
+    // runtime checks. Keep no-undef enabled on both files after sync:ui.
+    files: ["renderer/library-owned/voice/media-v1.mjs"],
+    languageOptions: {
+      globals: Object.fromEntries([
+        "AsyncIterator", "atob", "AudioContext", "btoa", "CompressionStream",
+        "CountQueuingStrategy", "DecompressionStream", "EventTarget", "global",
+        "HTMLAudioElement", "HTMLVideoElement", "MediaRecorder", "MediaStreamTrack",
+        "RTCErrorEvent", "RTCIceCandidate", "RTCPeerConnectionIceErrorEvent",
+        "RTCRtpReceiver", "RTCRtpScriptTransform", "RTCRtpSender", "RTCSessionDescription",
+      ].map((name) => [name, "readonly"])),
+    },
+  },
+  {
+    files: ["renderer/library-owned/voice/voice.mjs"],
+    languageOptions: { globals: { parent: "readonly" } },
+  },
+  {
     // Renderer: ES modules in a browser context.
     files: ["renderer/**/*.js", "renderer/**/*.mjs"],
     languageOptions: {
