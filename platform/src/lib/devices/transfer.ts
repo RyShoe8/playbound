@@ -1,3 +1,4 @@
+import { supportsReceiver } from "./receiverOS";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import PlatformSession from "@/lib/models/PlatformSession";
@@ -12,6 +13,7 @@ const slug = z.string().regex(/^[a-z0-9][a-z0-9-]{0,119}$/);
 const key = z.string().uuid();
 export const destination = z.union([
   z.object({ gameSlug: slug, editionSlug: slug.optional(), intent: z.literal("install").optional() }).strict(),
+  z.object({ gameSlug:slug, editionSlug:slug.optional(), eventId:id, eventStartsAt:z.string().datetime() }).strict(),
   z.object({ partyId: id, selection: z.string().regex(/^[a-f0-9]{64}$/) }).strict(),
 ]);
 export const browserRequest = z.discriminatedUnion("action", [
@@ -49,8 +51,17 @@ export async function partyTarget(userId: string, target: Extract<Target,{partyI
 export async function queueTransfer(userId: string, device: string, target: Target, title: string, now = new Date()) {
   const transfer = { id: randomUUID(), phase: "waiting", title: title.slice(0,160),
     expiresAt: new Date(+now + lifetime), ...target };
+  let os: string | undefined;
+  if ("eventId" in target) {
+    const {confirmPreparation} = await import("@/lib/events/partyPreparation");
+    const [plan, receiver] = await Promise.all([confirmPreparation(userId,target,now),
+      PlatformSession.findOne({ ...live(userId,now), _id:device }).select("os").lean()]);
+    if (!plan || !receiver?.os || !supportsReceiver(plan.platforms,receiver.os)) return null;
+    os = receiver.os;
+    transfer.title = plan.title.slice(0,160);
+  }
   const result = await PlatformSession.updateOne({
-    ...live(userId, now), _id: device,
+    ...live(userId, now), _id: device, ...(os && {os}),
     $or: [{ "transfer.phase": { $nin: pending } }, { "transfer.expiresAt": { $lte: now } }],
   }, { $set: { transfer } });
   if (!result.matchedCount) return null;
@@ -73,9 +84,17 @@ export async function advanceTransfer(userId: string, req: DeviceRequest, now = 
   const to = { receive:"received", accept:"opening", opened:"opened", dismiss:"dismissed", fail:"failed" };
   const filter = { ...live(userId, now), sessionId: req.sessionId, "transfer.id": req.id,
     "transfer.phase": { $in: from[req.action] }, "transfer.expiresAt": { $gt: now } };
-  const session = await PlatformSession.findOne(filter).select("transfer").lean();
+  const session = await PlatformSession.findOne(filter).select("transfer os").lean();
   const target = session?.transfer;
   if (!target) return null;
+  if (target.eventId && ["receive","accept","opened"].includes(req.action)) {
+    const {confirmPreparation} = await import("@/lib/events/partyPreparation");
+    const plan = await confirmPreparation(userId,{...target,eventId:target.eventId},now);
+    if (!plan || !supportsReceiver(plan.platforms,session?.os)) {
+      await PlatformSession.updateOne(filter, { $set: { "transfer.phase": "changed" } });
+      return null;
+    }
+  }
   if (target.partyId && ["receive","accept","opened"].includes(req.action) &&
       !await partyTarget(userId, {partyId: target.partyId, selection: target.selection})) {
     await PlatformSession.updateOne(filter, { $set: { "transfer.phase": "changed" } });

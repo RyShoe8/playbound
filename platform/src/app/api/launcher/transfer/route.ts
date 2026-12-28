@@ -41,8 +41,12 @@ export async function POST(request: Request) {
   if (data.action !== "send") return reply(await transferStatus(viewer.id,data.device,data.id,data.action === "cancel"));
 
   const target = data.target;
-  if (authorized && ("partyId" in target || target.intent !== "install")) return reply({error:"Select a game to install."},400);
+  if (authorized && (!("intent" in target) || target.intent !== "install")) return reply({error:"Select a game to install."},400);
   let title: string;
+  if ("eventId" in target) {
+    const result = await queueTransfer(viewer.id,data.device,target,"");
+    return result ? reply(result,201) : reply({error:"Check the latest plan and choose an available, compatible PC."},409);
+  }
   if ("partyId" in target) {
     const party = await partyTarget(viewer.id, target);
     if (!party) return reply({error:"The party changed. Review it and try again."},409);

@@ -1,3 +1,4 @@
+import { nextCommitment } from "@/lib/events/partyPreparation";
 import { publicAvailability } from "./publicAvailability";
 import { activityGameSlugs, friendActivity } from "./friendActivity";
 import Presence from "@/lib/models/Presence";
@@ -46,7 +47,8 @@ export async function availabilityForFriends(userId: string) {
   // Friends can also be public matches. Read each library once for the union,
   // then use the original, privacy-filtered groups when building the response.
   const sharedIds = [...new Set([...ids, ...candidates.map(user => String(user._id))])];
-  const [users, records, shared, presence] = await Promise.all([
+  const [nextParty, users, records, shared, presence] = await Promise.all([
+    nextCommitment(userId).catch(() => null),
     User.find({ _id: { $in: ids }, disabled: { $ne: true }, "preferences.appearOffline": { $ne: true }, "preferences.hideActivityFromFriends": { $ne: true } }).select("username").lean(),
     PlayAvailability.find({ userId: { $in: [userId, ...ids] } }).lean(),
     listSharedLibraryByFriend(userId, sharedIds, true),
@@ -63,5 +65,5 @@ export async function availabilityForFriends(userId: string) {
     ? (await CatalogGame.find({ ...mongoVisibleFilter(), slug: { $in: activitySlugs } }).select("slug title").lean<{ slug: string; title: string }[]>()).map(game => [game.slug, game.title])
     : []);
   const recent = await recentGamesForUsers([userId, ...users.map(user => String(user._id))]);
-  return { matchCandidates, preferences: prefs.get(userId), recentGames: recent.get(userId) ?? [], availability: byId.get(userId) || emptyAvailability(), friends: users.map(user => ({ id: String(user._id), username: String(user.username), online: online.has(String(user._id)), ...friendActivity(fresh.get(String(user._id)), prefs.get(String(user._id)), activityTitles), preferences: prefs.get(String(user._id)), recentGames: recent.get(String(user._id)) ?? [], availability: byId.get(String(user._id)) || emptyAvailability(), sharedGames: shared[String(user._id)] || [] })).sort((a, b) => a.username.localeCompare(b.username)) };
+  return { nextParty, matchCandidates, preferences: prefs.get(userId), recentGames: recent.get(userId) ?? [], availability: byId.get(userId) || emptyAvailability(), friends: users.map(user => ({ id: String(user._id), username: String(user.username), online: online.has(String(user._id)), ...friendActivity(fresh.get(String(user._id)), prefs.get(String(user._id)), activityTitles), preferences: prefs.get(String(user._id)), recentGames: recent.get(String(user._id)) ?? [], availability: byId.get(String(user._id)) || emptyAvailability(), sharedGames: shared[String(user._id)] || [] })).sort((a, b) => a.username.localeCompare(b.username)) };
 }

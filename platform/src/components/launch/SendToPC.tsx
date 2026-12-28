@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, Laptop, Loader2, Monitor, Send, X } from "@/components/icons";
+import { supportsReceiver } from "@/lib/devices/receiverOS";
 import { inPreview } from "@/lib/preview";
 
-type Target = { gameSlug: string; editionSlug?: string } | { partyId: string; selection: string };
+type Target = { gameSlug: string; editionSlug?: string; eventId?:string; eventStartsAt?:string } | { partyId: string; selection: string };
 type Receiver = { device: string; name: string; os: string };
 type Ticket = { id: string; device: string; name: string; expiresAt: string };
 const copy = {
@@ -26,9 +27,15 @@ async function send(data: object) {
   return result;
 }
 
-export function SendToPC({target, title, install = true}: {target: Target; title: string; install?: boolean}) {
+export function SendToPC({target, title, install = true, platforms}: {target: Target; title: string; install?: boolean; platforms?:string[]}) {
+  // A new destination owns a new dialog, timer and ticket even if React reuses the parent.
+  return <TransferRequest key={JSON.stringify([target,install])} target={target} title={title} install={install} platforms={platforms}/>;
+}
+
+function TransferRequest({target, title, install, platforms}: {target: Target; title: string; install:boolean; platforms?:string[]}) {
   const party = "partyId" in target;
-  const installing = !party && install;
+  const preparing = !party && !!target.eventId;
+  const installing = !party && !preparing && install;
   const [devices,setDevices] = useState<Receiver[]>([]);
   const [loading,setLoading] = useState(false);
   const [issue,setIssue] = useState("");
@@ -37,12 +44,11 @@ export function SendToPC({target, title, install = true}: {target: Target; title
   const dialog = useRef<HTMLDialogElement>(null);
   const revision = useRef(0);
   const titleId = useId();
-  const targetKey = JSON.stringify([target,installing]);
   const pending = ticket && ["waiting","received","opening"].includes(phase);
   useEffect(() => {
     const node = dialog.current;
-    return () => { revision.current++; node?.close(); };
-  }, [targetKey]);
+    return () => node?.close();
+  }, []);
 
   useEffect(() => {
     if (!ticket || !pending) return;
@@ -68,14 +74,15 @@ export function SendToPC({target, title, install = true}: {target: Target; title
   if (!inPreview("navigation")) return null;
   async function perform(operation: () => Promise<() => void>) {
     const current = ++revision.current;
+    const active = () => current === revision.current && dialog.current?.isConnected;
     setLoading(true); setIssue("");
     try {
       const finish = await operation();
-      if (current === revision.current) finish();
+      if (active()) finish();
     } catch (err) {
-      if (current === revision.current) setIssue(err instanceof Error ? err.message : "Try again.");
+      if (active()) setIssue(err instanceof Error ? err.message : "Try again.");
     } finally {
-      if (current === revision.current) setLoading(false);
+      if (active()) setLoading(false);
     }
   }
   function list() {
@@ -83,7 +90,12 @@ export function SendToPC({target, title, install = true}: {target: Target; title
     if (!dialog.current?.open) dialog.current?.showModal();
     void perform(async () => {
       const response = await send({action:"devices"});
-      return () => setDevices(response.devices);
+      return () => {
+        const compatible = (response.devices as Receiver[]).filter(pc => !preparing || supportsReceiver(platforms || [],pc.os));
+        setDevices(compatible);
+        if (preparing && !compatible.length && response.devices.length)
+          setIssue("No compatible PC online. Open PlayBound on a "+platforms?.join(" or ")+" computer and refresh.");
+      };
     });
   }
   function choose(pc: Receiver) {
@@ -103,7 +115,7 @@ export function SendToPC({target, title, install = true}: {target: Target; title
   const heading = ticket ? ticket.name : "Choose a device";
   return <>
     <button type="button" className="new-button inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-secondary px-4 text-sm font-bold" onClick={()=>pending || loading ? dialog.current?.showModal() : list()}>
-      <Send className="size-4" aria-hidden /> {pending ? "View request" : installing ? "Install on device" : party ? "Open party on device" : "Open on device"}
+      <Send className="size-4" aria-hidden /> {pending ? "View request" : preparing ? "Prepare on PC" : installing ? "Install on device" : party ? "Open party on device" : "Open on device"}
     </button>
     <dialog ref={dialog} aria-labelledby={titleId}
       className="fixed inset-0 m-auto max-h-[85dvh] w-[min(25rem,calc(100vw-1.5rem))] overflow-auto rounded-2xl border border-border bg-card p-0 text-foreground shadow-2xl backdrop:bg-black/75">
@@ -115,13 +127,13 @@ export function SendToPC({target, title, install = true}: {target: Target; title
         <div className="flex items-start gap-3 rounded-xl bg-background/70 p-3">
           <Monitor className="mt-1 size-5 shrink-0 text-primary"/>
           <div className="min-w-0 [overflow-wrap:anywhere]"><strong>{title}</strong>
-            <p className="text-xs text-muted-foreground">{"partyId" in target ? "Review the party and join on your PC." : installing ? "Choose a device, then confirm Install in PlayBound there. Some games require a store or edition choice." : "Open this game on your other device."}</p>
+            <p className="text-xs text-muted-foreground">{preparing ? "Choose your PC, then confirm there to review setup. This request expires in two minutes. Nothing installs automatically." : "partyId" in target ? "Review the party and join on your PC." : installing ? "Choose a device, then confirm Install in PlayBound there. Some games require a store or edition choice." : "Open this game on your other device."}</p>
           </div>
         </div>
         <div role="status" className="flex items-center gap-2">
           {(loading || pending) && <Loader2 className="size-4 shrink-0 animate-spin text-primary motion-reduce:animate-none" />}
           {ticket && phase==="opened" && <Check className="size-5 text-emerald-400"/>}
-          {ticket ? <span>{installing && phase==="opened" ? "Opened in PlayBound. Check the device for installation options or store prompts." : copy[phase]}{phase==="received" && <> Select <strong>{openLabel}</strong> in PlayBound on that PC.</>}</span> : loading ? "Checking for launchers…" : devices.length || issue ? null :
+          {ticket ? <span>{preparing && phase==="changed" ? "The plan or your access changed. Review the event before trying again." : preparing && phase==="opened" ? "Opened on your PC. Review the edition and any setup steps there." : installing && phase==="opened" ? "Opened in PlayBound. Check the device for installation options or store prompts." : copy[phase]}{phase==="received" && <> Select <strong>{openLabel}</strong> in PlayBound on that PC.</>}</span> : loading ? "Checking for launchers…" : devices.length || issue ? null :
             "No devices online. Open PlayBound on the computer you want to use and sign in with this account."}
         </div>
         {issue && <p role="alert" className="text-amber-300">{issue}</p>}

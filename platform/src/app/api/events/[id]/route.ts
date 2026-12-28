@@ -1,3 +1,4 @@
+import { preparationFor } from "@/lib/events/partyPreparation";
 import {eventUsesPartyVoice} from "@/lib/playTogether/mediaConfig";
 import { includesValorant, valorantSetupProblem } from "@/lib/events/tournamentRules";
 import { competitionView } from "@/lib/events/competition";
@@ -18,6 +19,8 @@ import dbConnect from "@/lib/db";
 import {syncEventBooking} from "@/lib/events/hosting";
 import PlatformEvent from "@/lib/models/PlatformEvent";
 import EventRsvp from "@/lib/models/EventRsvp";
+import Notification from "@/lib/models/Notification";
+import Friend from "@/lib/models/Friend";
 import User from "@/lib/models/User";
 import { userFromLauncherBearer } from "@/lib/library";
 import { getGame } from "@/lib/catalog";
@@ -71,12 +74,21 @@ export async function GET(_req: Request, ctx: Ctx) {
         viewer &&
         (String(event.organizerId || event.createdBy) === viewer);
       if (!isAdmin && !isOrg) {
-        // Allow if user has RSVP
-        const rsvp = viewer
-          ? await EventRsvp.findOne({ eventId: event._id, userId: viewer })
-          : null;
+        if (!viewer) return NextResponse.json({ error: "Not found" }, { status: 404 });
+        // An invited launcher player must be able to see the plan before
+        // deciding whether to RSVP. This does not grant lobby or PC access.
+        const rsvp = await EventRsvp.exists({ eventId: event._id, userId: viewer });
         if (!rsvp) {
-          return NextResponse.json({ error: "Not found" }, { status: 404 });
+          const sender = String(event.organizerId || event.createdBy);
+          const invited = event.eventType === "party" && await Notification.exists({
+            userId: viewer, type: "friend_message", "meta.senderId": sender,
+            dedupeKey: `planned-party:${event._id}`, href: `/events/${event._id}`,
+          });
+          if (!invited || await Friend.exists({ status: "blocked", $or: [
+            { requesterId: sender, recipientId: viewer }, { requesterId: viewer, recipientId: sender },
+          ] })) {
+            return NextResponse.json({ error: "Not found" }, { status: 404 });
+          }
         }
       }
     }
@@ -169,6 +181,7 @@ export async function GET(_req: Request, ctx: Ctx) {
     return NextResponse.json({
       event: serializeEvent(event, counts, game?.coverImage || null),
       partyVoice:eventUsesPartyVoice(event.eventType),
+      preparation:await preparationFor(event,viewer,myRsvp==="going",game).catch(()=>null),
       ...(story && summary && {campaign:summary,
         campaignArt:campaignArtwork(summary.template,game?.screenshots,game?.coverImage),
         canEditStory:!!viewer && viewer===story.organizerId && String(orgId)===viewer && event.status!=="cancelled",sampleCampaign:story.source==="local-demo"}),

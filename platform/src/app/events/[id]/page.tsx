@@ -1,3 +1,5 @@
+import { preparationFor } from "@/lib/events/partyPreparation";
+import { SendToPC } from "@/components/launch/SendToPC";
 import {eventUsesPartyVoice} from "@/lib/playTogether/mediaConfig";
 import { Suspense } from "react";
 import { competitionView } from "@/lib/events/competition";
@@ -139,6 +141,7 @@ async function EventDetails({ params, searchParams }: Props) {
   if (eventDoc.campaign?.id && session?.user?.id && (await currentCampaign(eventDoc.campaign.id))?.players.some(p => p.id === session.user.id))
     redirect("/events/" + eventDoc.campaign.id);
 
+  const preparation = await preparationFor(eventDoc, session?.user?.id, myRsvp==="going",game).catch(()=>null);
   let organizerName: string | null = null;
   const orgId = eventDoc.organizerId || eventDoc.createdBy;
   if (orgId) {
@@ -348,10 +351,10 @@ async function EventDetails({ params, searchParams }: Props) {
         </h1>
         {game ? (
           <p className="text-lg font-semibold">
-            <Link href={`/games/${game.slug}`} className="text-primary hover:underline">
-              {game.title}
+            <Link href={preparation?.target.editionSlug ? `/games/${game.slug}/editions/${preparation.target.editionSlug}` : `/games/${game.slug}`} className="text-primary hover:underline">
+              {preparation?.title || game.title}
             </Link>
-            {event.editionSlug ? (
+            {event.editionSlug && !preparation ? (
               <span className="text-muted-foreground"> · {event.editionSlug}</span>
             ) : null}
           </p>
@@ -381,6 +384,7 @@ async function EventDetails({ params, searchParams }: Props) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
+        {preparation && !rosterLocked && <SendToPC {...preparation} install={false} />}
         {canOpenParty && !rosterLocked && <ScheduledPartyAction editionSlug={eventDoc.editionSlug} eventId={event.id} gameSlug={event.gameSlug} organizer={String(orgId) === session?.user?.id} roomId={eventParty ? String(eventParty._id) : null} />}
         <EventActionBar
           partyVoice={eventUsesPartyVoice(event.eventType)}

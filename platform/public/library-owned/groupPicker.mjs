@@ -20,6 +20,42 @@ export function groupPicker(friends, api) {
     status = node("p"),
     tools = node("div");
   const selected = new Set();
+  const timing = node("p");
+  let when = 0,
+    availability = [],
+    revision = 0;
+  function describeTime() {
+    timing.hidden = !when || !selected.size;
+    if (timing.hidden) return;
+    const available = [...selected].filter((id) => availability.includes(id)).length;
+    const start = new Date(when).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+    timing.textContent =
+      start +
+      " · " +
+      available +
+      " of " +
+      selected.size +
+      " friends marked free at the start. Invite to an unlisted two-hour party.";
+  }
+  root.setTime = (next, freeIds = []) => {
+    availability = freeIds;
+    if (next !== when) {
+      revision++;
+      when = next;
+      // An expired planned invitation must never become an immediate one.
+      if (!when) {
+        games = [];
+        result.replaceChildren();
+        status.textContent = "";
+      } else if (games.length) show();
+      else {
+        result.replaceChildren();
+        status.textContent = "";
+      }
+    }
+    describeTime();
+    update();
+  };
   status.setAttribute("role", "status");
   roster.className = "pb-group-list";
   tools.className = "pb-group-actions";
@@ -35,13 +71,14 @@ export function groupPicker(friends, api) {
     find.textContent = selected.size ? "Find games for " + (selected.size + 1) : "Find games";
   }
   async function run(work) {
+    const start = revision;
     if (busy) return;
     busy = true;
     update();
     try {
       await work();
     } catch (error) {
-      status.textContent = error.message || "Try again.";
+      if (start === revision) status.textContent = error.message || "Try again.";
     } finally {
       busy = false;
       update();
@@ -76,26 +113,66 @@ export function groupPicker(friends, api) {
     const actions = node("div");
     actions.className = "pb-group-actions";
     actions.append(
-      button("Invite " + selected.size, () =>
+      button((when ? "Schedule & invite " : "Invite ") + selected.size, () =>
         run(async () => {
           const ids = [...selected];
+          const start = revision;
+          const current = () => start === revision && root.isConnected;
           status.textContent = "Checking your group…";
           const fresh = await api.find(ids);
-          if (!root.isConnected) return;
+          if (!current()) return;
           if (!fresh.games.some((g) => g.slug === game.slug && g.editionSlug === game.editionSlug)) {
+            games = [];
             result.replaceChildren();
             throw Error("The group’s options changed. Find games again.");
           }
+          if (when) {
+            const draft = await api.planner.plan(
+              when,
+              {
+                gameSlug: game.slug,
+                editionSlug: game.editionSlug,
+                title: game.title + " · " + game.edition,
+              },
+              ids,
+            );
+            if (!current()) return;
+            await Promise.allSettled(ids.map((id) => api.planner.invite(draft, id)));
+            if (!current()) return;
+            const sent = ids.filter((id) => draft.sent.has(id)).length;
+            const complete = sent === ids.length;
+            status.textContent = complete
+              ? "Invited " + sent + " to " + game.title + "."
+              : sent + " of " + ids.length + " invited. Review the plan or retry the remaining invitations.";
+            if (complete) {
+              games = [];
+              result.replaceChildren(card);
+            } else actions.querySelector("button").textContent = "Retry remaining";
+            result.querySelector("[data-open-group-plan]")?.remove();
+            const open = button("Open plan", () => api.openPlan(draft.id));
+            open.dataset.openGroupPlan = "";
+            open.className = "pb-plan-link";
+            result.append(open);
+            return;
+          }
           const party = await api.party(game);
-          if (!root.isConnected) return;
+          if (!current()) return;
           assertPartyChoice(party, game.slug, game.editionSlug);
           if (!party.selection) throw Error("Refresh the party before inviting.");
           const { results } = await api.invite(party, ids);
-          const sent = results.filter((r) => [200, 201].includes(r.status)).length;
+          if (!current()) return;
+          games = [];
+          const present = results.filter((r) => r.alreadyMember).length;
+          const sent = results.filter((r) => r.status === 201).length;
           status.textContent =
-            sent === ids.length
-              ? "Invited to " + game.title + ". Open your party to check setup."
-              : sent + " of " + ids.length + " invited. Check the remaining invites in your party.";
+            present === ids.length
+              ? "Everyone you selected is already in your party."
+              : sent + present === ids.length
+                ? "Invited to " + game.title + ". Open your party to check setup."
+                : sent +
+                  " of " +
+                  (ids.length - present) +
+                  " invited. Check the remaining invites in your party.";
           result.replaceChildren();
         }),
       ),
@@ -130,6 +207,7 @@ export function groupPicker(friends, api) {
       if (input.checked) selected.add(friend.id);
       else selected.delete(friend.id);
       games = [];
+      describeTime();
       result.replaceChildren();
       status.textContent = "";
       update();
@@ -141,7 +219,11 @@ export function groupPicker(friends, api) {
     run(async () => {
       status.textContent = "Checking shared editions…";
       result.replaceChildren();
-      games = (await api.find([...selected])).games;
+      games = [];
+      const start = revision;
+      const fresh = await api.find([...selected]);
+      if (start !== revision || !root.isConnected) return;
+      games = fresh.games;
       previous = undefined;
       index = 0;
       if (!games.length)
@@ -152,12 +234,14 @@ export function groupPicker(friends, api) {
   tools.append(find);
   root.append(
     node("summary", "Find a game for the group"),
-    node("p", "Choose up to three friends. No invitations are sent until you choose Invite."),
+    node("p", "Choose up to three friends. Browse shared games before you invite anyone."),
     roster,
+    timing,
     tools,
     result,
     status,
   );
+  describeTime();
   update();
   return root;
 }

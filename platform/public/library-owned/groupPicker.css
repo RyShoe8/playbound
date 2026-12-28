@@ -75,3 +75,78 @@
   outline: 2px solid #ffdb86;
   outline-offset: 2px;
 }
+.pb-group-picker [hidden] {
+  display: none;
+}
+.pb-plan-link {
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 8px 0;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* The same commitment sits above the availability controls in both clients. */
+.pb-next-party {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid #ffdb8659;
+  border-radius: 13px;
+  background: linear-gradient(110deg, #ffdb861a, #ffdb8604);
+  color: inherit;
+  text-decoration: none;
+  font: inherit;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.pb-next-party:is(:focus-visible, :hover) {
+  border-color: #ffdb86;
+  background-color: #ffdb860c;
+}
+.pb-next-party:focus-visible {
+  outline: 2px solid #ffdb86;
+  outline-offset: 2px;
+}
+.pb-next-party > span:first-child {
+  display: grid;
+  gap: 3px;
+}
+.pb-next-party strong {
+  font-size: 16px;
+  line-height: 1.25;
+}
+.pb-next-party small {
+  color: inherit;
+  font-size: 12px;
+  line-height: 1.35;
+  opacity: 0.85;
+}
+.pb-next-party b {
+  font-size: 11px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.pb-next-party b::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffdb86;
+  margin-right: 6px;
+}
+.pb-next-party > span:last-child {
+  max-width: 95px;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
+}

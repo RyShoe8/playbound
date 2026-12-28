@@ -23,7 +23,8 @@ export async function GET(req: Request) {
   const id = await getFriendsUserId(req);
   if (!id) return NextResponse.json({ error: "Sign in required" }, { status: 401, headers });
   const snapshot = await availabilityForFriends(id);
-  return NextResponse.json({ ...snapshot, groupGamesEnabled: experienceRollout().groupGames }, { headers });
+  const rollout = experienceRollout();
+  return NextResponse.json({ ...snapshot, groupGamesEnabled: rollout.groupGames, partyPlansEnabled: rollout.plans }, { headers });
 }
 export async function PUT(req: Request) {
   const id = await getFriendsUserId(req);

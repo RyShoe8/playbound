@@ -54,9 +54,26 @@ async function run() {
         { slug: "demo", title: "Demo", editionSlug: "blue", edition: "Blue Edition" },
         { slug: "other", title: "Other", edition: "Official" },
       ];
+      const { partyPlanner } = await import("./library-owned/partyChoice.mjs");
       window.invites = [];
+      window.created = [];
+      window.delivered = [];
+      const planner = partyPlanner(
+        async (data) => {
+          window.created.push(data);
+          return { event: { ...data, id: "plan-one" } };
+        },
+        async (data) => {
+          window.delivered.push(data);
+          if (data.friendId === "1" && window.failOne) throw Error("Try again");
+        },
+      );
       document.body.append(
         groupPicker(friends, {
+          planner,
+          openPlan: (id) => {
+            window.opened = id;
+          },
           find: async () => ({ games: window.changed ? [] : games }),
           party: async () => ({
             gameSlug: "demo",
@@ -95,6 +112,33 @@ async function run() {
     await click("Invite 3");
     await page.getByText(/Invited to Demo/).waitFor();
     assert.deepEqual(await page.evaluate(() => window.invites), [["blue", ["0", "1", "2"]]]);
+    await page.evaluate(() => {
+      window.failOne = true;
+      document.querySelector(".pb-group-picker").setTime(Date.now() + 3600000, ["0", "2"]);
+    });
+    await page.getByText(/2 of 3 friends marked free/).waitFor();
+    await click("Find games for 4");
+    assert.equal(await page.evaluate(() => window.created.length), 0);
+    await click("Schedule & invite 3");
+    await page.getByText(/2 of 3 invited/).waitFor();
+    await page.evaluate(() => {
+      window.failOne = false;
+    });
+    await click("Retry remaining");
+    await page.getByText(/Invited 3 to Demo/).waitFor();
+    await click("Open plan");
+    assert.equal(await page.evaluate(() => window.opened), "plan-one");
+    const [plans, deliveries] = await page.evaluate(() => [window.created, window.delivered]);
+    assert.equal(plans.length, 1);
+    assert.equal(plans[0].editionSlug, "blue");
+    assert.equal(plans[0].visibility, "unlisted");
+    assert.deepEqual(
+      deliveries.map((item) => item.friendId),
+      ["0", "1", "2", "1"],
+    );
+    assert.ok(deliveries.every((item) => item.plan.editionSlug === "blue" && item.eventId === "plan-one"));
+    assert.equal(await page.evaluate(() => window.invites.length), 1);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.setViewportSize({ width: 1280, height: 720 });
     const prepare = (paths) =>
       page.evaluate(

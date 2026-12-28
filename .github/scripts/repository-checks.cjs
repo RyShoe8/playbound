@@ -6,6 +6,10 @@ const { appendFileSync } = require("node:fs");
 // alongside the routing tests when introducing a new shared contract.
 const launcherInputs = [
   "platform/src/lib/experienceRollout", "platform/src/app/api/friends/availability/",
+  "platform/src/app/api/events/", "platform/src/app/api/friends/message/",
+  "platform/src/lib/events/friendPlan", "platform/src/lib/events/partyPreparation", "platform/src/lib/events/service",
+  "platform/src/lib/devices/receiverOS", "platform/src/lib/devices/transfer", "platform/src/lib/models/PlatformSession",
+  "platform/src/lib/entitlements/pool", "platform/src/lib/friends/availabilityService", "platform/scripts/smoke-party-plans.cjs",
   "platform/src/lib/friends/groupGames", "platform/src/lib/friends/commonEdition",
   "platform/src/app/api/friends/group-games/", "platform/src/app/api/parties/", "platform/src/lib/playTogether/media",
   "platform/src/components/DiscoverFilters.tsx", "platform/src/components/ModsFilters.tsx",

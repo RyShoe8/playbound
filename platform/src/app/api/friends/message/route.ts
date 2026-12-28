@@ -1,3 +1,4 @@
+import { currentPlan, planSnapshot } from "@/lib/events/friendPlan";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getFriendsUserId } from "@/lib/friendsAuth";
@@ -8,7 +9,7 @@ import PlatformEvent from "@/lib/models/PlatformEvent";
 import { checkInviteRecipient } from "@/lib/playTogether/invites";
 import { checkRateLimit } from "@/lib/discussion/rateLimit";
 
-const schema = z.object({ recommendation: z.string().regex(/^\/games\/[a-z0-9_-]+(?:\/editions\/[a-z0-9_-]+)?$/i).max(315).optional(), friendId: z.string().regex(/^[a-f0-9]{24}$/i), message: z.string().trim().min(1).max(500), eventId: z.string().regex(/^[a-f0-9]{24}$/i).optional() });
+const schema = z.object({ plan: planSnapshot.optional(), recommendation: z.string().regex(/^\/games\/[a-z0-9_-]+(?:\/editions\/[a-z0-9_-]+)?$/i).max(315).optional(), friendId: z.string().regex(/^[a-f0-9]{24}$/i), message: z.string().trim().min(1).max(500), eventId: z.string().regex(/^[a-f0-9]{24}$/i).optional() });
 export async function POST(req: Request) {
   const sender = await getFriendsUserId(req);
   if (!sender) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
@@ -18,7 +19,15 @@ export async function POST(req: Request) {
   const { friendId, message, eventId } = result.data;
   const allowed = await checkInviteRecipient(sender, friendId);
   if ("error" in allowed) return NextResponse.json(allowed, { status: allowed.status });
-  if (eventId && !await PlatformEvent.exists({ _id: eventId, createdBy: sender })) return NextResponse.json({ error: "Event unavailable" }, {status:404});
+  const { plan } = result.data;
+  if (plan) {
+    if (!eventId || Date.parse(plan.startsAt) <= Date.now() ||
+        !await PlatformEvent.exists({ _id: eventId, ...currentPlan(sender, plan) })) {
+      return NextResponse.json({ error: "The party plan changed. Review it before inviting." }, {status:409});
+    }
+  } else if (eventId && !await PlatformEvent.exists({ _id: eventId, createdBy: sender })) {
+    return NextResponse.json({ error: "Event unavailable" }, {status:404});
+  }
   const quota = await checkRateLimit(`friend-message:${sender}`, { max: 30, windowMs: 3600000 });
   if (!quota.ok) return NextResponse.json({ error: "Try sending again later." }, { status: 429 });
   const user = await User.findById(sender).select("username").lean();
