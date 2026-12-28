@@ -6,6 +6,7 @@ const path = require("node:path");
 // The renderer loads the local copy first, even in a source checkout. Refresh
 // the same files before Playwright and packaging so a prior build can't win.
 const files = [
+  "discoveryPick.mjs", "discoveryPick.css",
   "partyChoice.mjs","groupPicker.mjs","groupPicker.css",
   "editionChoices.mjs",
   "catalogStory.mjs", "catalogStory.css", "pcCheck.mjs", "pcCheck.css", "gameOverview.css", "cardRow.mjs", "cardRow.css",

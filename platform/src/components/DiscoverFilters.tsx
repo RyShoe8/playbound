@@ -10,6 +10,8 @@ import { PremiumSelect } from "@/components/ui/PremiumSelect";
 import { Checkbox } from "@/components/ui/Checkbox";
 import type { Genre } from "@/lib/data/types";
 import type { DiscoverListingGame } from "@/lib/discoverListing";
+import { DiscoveryPick } from "./DiscoveryPick";
+import { fitsGroup, groupSizes } from "../../public/library-owned/discoveryPick.mjs";
 import { CatalogHeading } from "./CatalogHeading";
 import { catalogCount, matchesPerformance, performanceLabel, performanceOptions, profileHint, ratingError } from "../../public/library-owned/catalogControls.mjs";
 import { useTelemetry } from "@/lib/telemetry";
@@ -120,16 +122,31 @@ export function DiscoverFilters({
     const controller = new AbortController();
     fetch("/api/library", { signal: controller.signal })
       .then((response) => { if (!response.ok) throw new Error("Library unavailable"); return response.json(); })
-      .then((data) => { setLibrarySlugs({ userId, slugs: data.entries.map((entry: { gameSlug: string }) => entry.gameSlug) }); setLibraryError(false); })
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        const slugs = data.entries.map((entry: { gameSlug: string }) => entry.gameSlug);
+        for (const builds of [data.savedEditionsByGame, data.installedEditionsByGame]) {
+          for (const [game, editions] of Object.entries(builds || {})) {
+            if (Array.isArray(editions)) for (const edition of editions) slugs.push(game + "/editions/" + edition);
+          }
+        }
+        setLibrarySlugs({ userId, slugs });
+        setLibraryError(false);
+      })
       .catch(() => { if (!controller.signal.aborted) setLibraryError(true); });
     return () => controller.abort();
   }, [session?.user?.id, excludeLibrary]);
-  const [pickedSort, setSort] = useState<SortOption>();
+  const requestedSort = searchParams.get("sort");
+  const pickedSort = requestedSort === "players" || requestedSort === "name" ||
+    (requestedSort === "popular" && popular.length) ? requestedSort : undefined;
+  const groupSize = redesign && noun === "game" && groupSizes.includes(Number(searchParams.get("players")))
+    ? Number(searchParams.get("players")) : 0;
+  const controllerOnly = redesign && searchParams.get("controller") === "1";
   const phone = device.isMobile;
   const sort: SortOption = pickedSort ?? (phone && popular.length ? "popular" : "name");
-  const [multiplayerOnly, setMultiplayerOnly] = useState(false);
+  const multiplayerOnly = searchParams.get("multiplayer") === "1";
   /** Only games with someone in them right now, per the shared live snapshot. */
-  const [hasPlayersOnly, setHasPlayersOnly] = useState(false);
+  const hasPlayersOnly = searchParams.get("active") === "1";
   const catalog = noun === "edition" ? "editions" : "games";
   const [hwFilter, setHwFilter] = useState("");
   const [ratingData, setRatingData] = useState<{ key: string; ratings: Ratings } | null>(null);
@@ -190,6 +207,9 @@ export function DiscoverFilters({
       const owned = new Set(librarySlugs.slugs);
       list = list.filter((game) => !owned.has(game.slug));
     }
+
+    if (controllerOnly) list = list.filter(game => game.hasControllerSupport);
+    if (groupSize) list = list.filter(game => fitsGroup(game,groupSize));
 
     // Each group narrows the previous group. Within it the selected alternatives are peers.
     if (selectedFeatures.length > 0) {
@@ -253,6 +273,8 @@ export function DiscoverFilters({
     return list;
   }, [
     games,
+    controllerOnly,
+    groupSize,
     excludeLibrary,
     librarySlugs,
     libraryError,
@@ -322,7 +344,7 @@ export function DiscoverFilters({
   }, [baseFiltered, selectedFeatures]);
 
   const syncUrl = useCallback(
-    (updates: { genre?: string; tags?: string[]; features?: string[] }) => {
+    (updates: { genre?: string; tags?: string[]; features?: string[]; quick?: Record<string,string | number | boolean> }) => {
       const g = updates.genre !== undefined ? updates.genre : selectedGenre;
       const t = updates.tags !== undefined ? updates.tags : selectedTags;
       const f = updates.features !== undefined ? updates.features : selectedFeatures;
@@ -350,10 +372,14 @@ export function DiscoverFilters({
         params.delete("features");
       }
 
+      for (const [name,value] of Object.entries(updates.quick || {})) {
+        if (value) params.set(name, value === true ? "1" : String(value));
+        else params.delete(name);
+      }
       const qs = params.toString();
       const nextUrl = qs ? `${pathname}?${qs}` : pathname;
       if (typeof window !== "undefined") {
-        window.history.replaceState(null, "", nextUrl);
+        window.history.replaceState(null, "", nextUrl + window.location.hash);
       }
     },
     [pathname, selectedGenre, selectedTags, selectedFeatures]
@@ -490,9 +516,27 @@ export function DiscoverFilters({
     resetKey: animKey,
   });
 
-  const chosen = [...activeGenres,...selectedTags,...selectedFeatures];
-  if (activeHwFilter) chosen.push(performanceOptions.find(([value]) => value === activeHwFilter)?.[1] || activeHwFilter);
-  const plain = !chosen.length && !multiplayerOnly && !hasPlayersOnly && !excludeLibrary;
+  const clearHardware = () => { setHwFilter(""); setRatingMessage(""); };
+  const chosen = [
+    ...activeGenres.map(name => ({ label: name, remove: () => handleSelectGenre(name) })),
+    ...selectedTags.map(name => ({ label: name, remove: () => toggleTag(name) })),
+    ...selectedFeatures.map(name => ({ label: name, remove: () => toggleFeature(name) })),
+  ];
+  if (activeHwFilter) chosen.push({label: performanceOptions.find(([value]) => value === activeHwFilter)?.[1] || activeHwFilter, remove:clearHardware});
+  if (groupSize) chosen.push({label: groupSize + " players",remove:()=>syncUrl({quick:{players:0}})});
+  if (controllerOnly) chosen.push({label:"Controller",remove:()=>syncUrl({quick:{controller:false}})});
+  if (multiplayerOnly) chosen.push({label:"Multiplayer",remove:()=>syncUrl({quick:{multiplayer:false}})});
+  if (hasPlayersOnly) chosen.push({label:"Has players",remove:()=>syncUrl({quick:{active:false}})});
+  if (excludeLibrary) chosen.push({label:"Exclude my library",remove:()=>setExcludeLibrary(false)});
+  const plain = !chosen.length;
+  // Rows can repeat across genres. Keep the global sort and include the
+  // entire result set, including sections that have not scrolled into view.
+  const eligible = useMemo(() => {
+    const visible = new Set(genreSections.flatMap(section=>section.games.map(game=>game.slug)));
+    return baseFiltered.filter(row=>visible.has(row.slug));
+  }, [baseFiltered,genreSections]);
+  const waiting = needsRatings || (excludeLibrary && (!session?.user || librarySlugs?.userId !== session.user.id || libraryError));
+  const focusFilters = () => document.querySelector<HTMLButtonElement>(".pb-refine-bar button")?.focus({preventScroll:true});
   const shown = new Map(baseFiltered.map(game => [game.slug, game]));
   const pick = (slugs: string[]) => slugs.flatMap(slug => shown.get(slug) ?? []).slice(0, 12);
   const playable = mode === "all" ? baseFiltered.filter(game => isGameCompatible(game, device.type)) : [];
@@ -513,11 +557,18 @@ export function DiscoverFilters({
           <SlidersHorizontal size={17} />
           Filters{chosen.length ? " ("+chosen.length+")" : ""}
         </button>
-        <span>{chosen.length ? chosen.join(" · ") : phone ? "Genres, sorting and more" : "Genres, tags and features"}</span>
+        <span>{chosen.length ? totalDisplayCount + " matching " + (totalDisplayCount === 1 ? noun : noun + "s") : phone ? "Genres, sorting and more" : "Genres, tags and features"}</span>
         {!!chosen.length && <button type="button" onClick={()=>{
-          setSelectedGenre("");setSelectedTags([]);setSelectedFeatures([]);setHwFilter("");setRatingMessage("");
-          syncUrl({genre:"",tags:[],features:[]});
+          setSelectedGenre("");setSelectedTags([]);setSelectedFeatures([]);clearHardware();setExcludeLibrary(false);
+          syncUrl({genre:"",tags:[],features:[],quick:{players:0,controller:false,multiplayer:false,active:false}});
+          focusFilters();
         }}>Clear filters</button>}
+        <DiscoveryPick games={waiting ? [] : eligible} groupSize={groupSize} playing={playingNowBySlug}
+          scope={JSON.stringify([catalog,sort,searchParams.toString(),activeHwFilter,excludeLibrary,session?.user?.id,mode,discoveryMode])}/>
+      </div>}
+      {redesign && chosen.length > 0 && <div className="pb-active-filters" role="group" aria-label="Active filters">
+        {chosen.map(({label,remove},i)=><button type="button" key={label+i} aria-label={"Remove "+label}
+          onClick={()=>{remove();focusFilters();}}>{label}</button>)}
       </div>}
       <div id="pb-refine" className="space-y-4" hidden={redesign && !refine}>
       {/* ── 1. Genre Quick-Select Buttons (Pills with count below) ──── */}
@@ -667,7 +718,7 @@ export function DiscoverFilters({
               </span>
               <PremiumSelect
                 value={sort}
-                onChange={(e) => setSort(e.target.value as SortOption)}
+                onChange={(e) => syncUrl({quick:{sort:e.target.value}})}
                 className="!w-auto h-9 min-w-[130px] rounded-lg border border-border/80 bg-secondary/50 px-2.5 text-sm font-semibold outline-none transition-colors hover:border-border focus:border-ring md:h-8 md:text-xs"
               >
                 {popular.length > 0 && <option value="popular">Popular First</option>}
@@ -697,18 +748,31 @@ export function DiscoverFilters({
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-t border-border/40 pt-2 pl-0.5">
           <Checkbox
             checked={multiplayerOnly}
-            onCheckedChange={setMultiplayerOnly}
+            onCheckedChange={value=>syncUrl({quick:{multiplayer:value}})}
             label="Multiplayer"
           />
           <Checkbox
             checked={hasPlayersOnly}
-            onCheckedChange={setHasPlayersOnly}
+            onCheckedChange={value=>syncUrl({quick:{active:value}})}
             label="Has Players"
           />
+          {redesign && <Checkbox checked={controllerOnly} label="Controller" onCheckedChange={value=>syncUrl({quick:{controller:value}})} />}
+          {redesign && noun==="game" && <div className="flex items-center gap-2 text-xs font-bold">
+            <span>Party size</span>
+            <PremiumSelect aria-label="Party size" value={String(groupSize)} onChange={e=>syncUrl({quick:{players:Number(e.target.value)}})}
+              className="h-9 rounded-lg border border-border bg-secondary px-2">
+              <option value="0">Any size</option>
+              {groupSizes.map(n=><option key={n} value={n}>{n} players</option>)}
+            </PremiumSelect>
+          </div>}
           <div className="preview-only">
             <Checkbox
               checked={excludeLibrary}
-              onCheckedChange={setExcludeLibrary}
+              onCheckedChange={checked => {
+                setLibrarySlugs(null);
+                setLibraryError(false);
+                setExcludeLibrary(checked);
+              }}
               disabled={!session?.user}
               label="Exclude my library"
               description={!session?.user ? "Sign in to use this filter." : undefined}

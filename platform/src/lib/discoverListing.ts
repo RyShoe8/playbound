@@ -1,3 +1,4 @@
+import { supportsController } from "@/lib/controller/support";
 import type { Game } from "@/lib/data/types";
 
 /** Fields consumed by the Discover filters and game cards. */
@@ -6,8 +7,8 @@ export type DiscoverListingGame = Pick<Game,
   | "launchMethods" | "art" | "coverImage" | "browserPlayable"
   | "steamDeck" | "platforms" | "access"
   | "status" | "website" | "multiPassExclusive"
-  | "hasControllerSupport" | "partyLaunchable"
-> & { parentGameSlug?: string; parentGameTitle?: string; editionSlug?: string; editionParty?: boolean; standaloneParty?: boolean; multiplayer?: boolean; isMultiplayer?: boolean };
+  | "hasControllerSupport" | "partyLaunchable" | "maxPlayers"
+> & { pickArt?: string; parentGameSlug?: string; parentGameTitle?: string; editionSlug?: string; editionParty?: boolean; standaloneParty?: boolean; multiplayer?: boolean; isMultiplayer?: boolean };
 
 export function toDiscoverListingGame(game: Game): DiscoverListingGame {
   const multiplayer = game as Game & { multiplayer?: boolean; isMultiplayer?: boolean };
@@ -29,7 +30,8 @@ export function toDiscoverListingGame(game: Game): DiscoverListingGame {
     ...(game.multiPassExclusive?{multiPassExclusive:true}:{}),
     status: game.status,
     website: game.website,
-    hasControllerSupport: game.hasControllerSupport,
+    maxPlayers: game.maxPlayers,
+    hasControllerSupport: supportsController(game),
     multiplayer: multiplayer.multiplayer,
     isMultiplayer: multiplayer.isMultiplayer,
   };

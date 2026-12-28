@@ -326,3 +326,7 @@ html[data-pb~="catalog"] .detail-tab-panel :is(.detail-section,.detail-sidebar-c
 .pb-launcher-scenario .pb-dispatch :is(.pb-map-picker,.pb-squad-picker) button{margin:0;min-height:40px;color:#c7d6e7;font-weight:700;cursor:pointer}
 .pb-launcher-scenario .pb-dispatch :is(.pb-map-picker,.pb-squad-picker) button[aria-pressed=true]{background:var(--campaign-tone,#43c8f6);color:#0a1321}
 .pb-launcher-scenario .pb-dispatch button:hover{border-color:var(--campaign-tone,#43c8f6)}
+
+.catalog-tools .pb-discovery-pick:not([hidden]),#search-pick:not([hidden]){margin-block:12px}
+.catalog-install-status:not(:empty){margin-top:10px;color:var(--text-dim);font-size:13px}
+.catalog-selections [data-quick-off]{border:1px solid #30607e;border-radius:999px}

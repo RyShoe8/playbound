@@ -1,3 +1,4 @@
+import { showDiscoveryPick } from "../discoveryPick.js";
 import { uiIcon } from "../uiIcons.js";
 import {enabled as previewEnabled} from "../preview.js";
 import { libraryShortcuts, loadOwnedStoreGames } from "./library.js";
@@ -235,6 +236,7 @@ function ensureSearchShell() {
     <section id="pb-search-more"></section>
     <section id="search-games-section" class="search-result-section">
       <h2 class="search-section-title" id="search-games-title">Games</h2>
+      <div id="search-pick" class="pb-discovery-pick" hidden></div>
       <div id="search-games-grid" class="game-grid search-card-grid"></div>
     </section>
     <section id="search-editions-section" class="search-result-section hidden">
@@ -303,6 +305,8 @@ let searchRevision=0;
 // still render immediately. Never apply an old response after A → B → A.
 api.onSearchInput = (composing=false) => {
   if(!previewEnabled("catalog"))return paintSearchResults(state.catalogCache);
+  const previous = document.getElementById("search-pick");
+  if (previous) previous.hidden = true;
   clearTimeout(inputTimer);
   clearTimeout(searchBatch);
   clearTimeout(siteTimer);
@@ -514,6 +518,9 @@ export function paintSearchResults(catalog = state.catalogCache) {
   paintSection("developers", developers, dev => developerCard(dev, catalog));
   paintSection("collections", collections, collection => collectionCard(collection, catalog));
   const total = list.length + editions.length + developers.length + collections.length;
+  if (previewEnabled("catalog")) showDiscoveryPick(document.getElementById("search-pick"), list, {
+    scope: [q, state.searchFilters], playing: searchPlayingNow,
+  });
   const gamesTitle = document.getElementById("search-games-title");
   if (gamesTitle) gamesTitle.textContent = `Games (${list.length})`;
   document.getElementById("search-games-section")?.classList.toggle("hidden", list.length === 0);

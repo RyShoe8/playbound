@@ -29,7 +29,9 @@ test("shared contracts keep their consumers covered", () => {
   assert.deepEqual(jobs("launcher/services/saveLocations.js"), ["platform", "launcher"]);
   for (const path of ["src/app/api/events/[id]/route.ts", "src/app/api/friends/message/route.ts",
     "src/lib/events/partyPreparation.ts", "src/lib/events/friendPlan.ts", "src/lib/devices/transfer.ts",
-    "src/lib/entitlements/pool.ts", "src/lib/friends/availabilityService.ts", "scripts/smoke-party-plans.cjs"]) {
+    "src/lib/entitlements/pool.ts", "src/lib/friends/availabilityService.ts", "scripts/smoke-party-plans.cjs",
+    "src/lib/discoverListing.ts", "src/lib/editionListing.ts", "src/components/DiscoveryPick.tsx",
+    "src/components/SearchGameResults.tsx", "scripts/smoke-discovery-pick.cjs"]) {
     assert.deepEqual(jobs("platform/" + path), ["platform", "launcher"], path);
   }
   assert.deepEqual(jobs("platform/public/library-owned/storeModel.mjs"), ["platform", "launcher"]);

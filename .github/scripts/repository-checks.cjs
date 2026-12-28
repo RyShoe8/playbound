@@ -12,6 +12,8 @@ const launcherInputs = [
   "platform/src/lib/entitlements/pool", "platform/src/lib/friends/availabilityService", "platform/scripts/smoke-party-plans.cjs",
   "platform/src/lib/friends/groupGames", "platform/src/lib/friends/commonEdition",
   "platform/src/app/api/friends/group-games/", "platform/src/app/api/parties/", "platform/src/lib/playTogether/media",
+  "platform/src/lib/discoverListing", "platform/src/lib/editionListing", "platform/src/components/DiscoveryPick.tsx",
+  "platform/src/components/SearchGameResults.tsx", "platform/scripts/smoke-discovery-pick.cjs",
   "platform/src/components/DiscoverFilters.tsx", "platform/src/components/ModsFilters.tsx",
   "platform/src/components/CatalogHeading.tsx", "platform/src/lib/hardware/runRating.ts",
   "platform/src/app/api/hardware/catalog/",

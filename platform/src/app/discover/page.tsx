@@ -1,3 +1,5 @@
+import { experienceRollout } from "@/lib/experienceRollout";
+import { isAlternateEdition } from "@/lib/editionTypes";
 import { withPartyEligibility } from "@/lib/multiplayer/catalogParty";
 import { partyEditionsForGames } from "@/lib/multiplayer/partyEditions.server";
 import { countGames } from "@/lib/catalogCounts";
@@ -28,6 +30,7 @@ export default async function DiscoverPage() {
     catalog, catalog.then(partyEditionsForGames), weeklyRanks(), listGamesNewestFirst(),
   ]);
   // Even testers should only see published titles in the public rankings.
+  const wideArt = experienceRollout().wideArt;
   const popular = resolvePopular(ranks, new Map(newest.map(game => [game.slug, game])), editions);
 
   return (
@@ -57,7 +60,15 @@ export default async function DiscoverPage() {
       <Suspense fallback={<DiscoverLoading />}>
         <DiscoverFilters intro={<p className="phone-hide mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             Got an hour to yourself? Four friends waiting for you to pick something? Start with a genre, set your budget and see what runs on your computer. Look for That One Thing on each game page. It’s the reason we’d talk you into playing it.
-          </p>} games={games.map(game => toDiscoverListingGame(withPartyEligibility(game, editions.get(game.slug))))}
+          </p>} games={games.map(game => {
+            const builds = editions.get(game.slug);
+            const row = toDiscoverListingGame(withPartyEligibility(game, builds));
+            if (wideArt) {
+              const base = builds?.find(e => e.status === "active" && e.visibility === "public" && !isAlternateEdition(e));
+              row.pickArt = base?.branding.heroImage || base?.branding.screenshots?.[0] || game.screenshots?.[0];
+            }
+            return row;
+          })}
           popular={[...new Set(popular.map(({ game }) => game.slug))]} newest={newest.slice(0, 30).map(game => game.slug)} />
       </Suspense>
 

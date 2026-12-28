@@ -144,6 +144,20 @@ describe("library editions", () => {
     expect(updateMany).not.toHaveBeenCalled();
   });
 
+  it("lists confirmed named installs across devices, including legacy single-edition rows", async () => {
+    getServerSession.mockResolvedValue({user:{id:"viewer"}});
+    const record = {gameSlug:"cove", installed:true, addedAt:new Date("2026-10-01")};
+    find.mockResolvedValue([
+      {...record, platform:"desktop", editionSlug:"blue", installedEditions:["blue","green"]},
+      {...record, platform:"android", editionSlug:"classic"},
+      {...record, platform:"ios", source:"store_redirect", editionSlug:"gold"},
+      {...record, gameSlug:"forest", platform:"desktop"},
+      {...record, gameSlug:"sea", platform:"desktop", installed:false, saved:true, editionSlug:"old"},
+    ]);
+    const response = await GET(request("http://localhost/api/library", {}));
+    expect((await response.json()).installedEditionsByGame).toEqual({cove:["blue","green","classic"]});
+  });
+
   it("lists saved editions by game for the launcher", async () => {
     getServerSession.mockResolvedValue(null);
     userFromLauncherBearer.mockResolvedValue({ _id: "launcher-user" });
