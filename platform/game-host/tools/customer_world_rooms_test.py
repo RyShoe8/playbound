@@ -95,7 +95,7 @@ class WorldTests(unittest.TestCase):
                 (home/config/'Game.ini').write_text(own)
             _,home,_ = self.start(slug,{'difficulty':'official','XPMultiplier':'3','breeding':'10'},before)
             user = (home/config/'GameUserSettings.ini').read_text().splitlines()
-            for line in ('ServerPassword=ExampleOnly123','OverrideOfficialDifficulty=5.0','DifficultyOffset=1.0','XPMultiplier=3'):
+            for line in ('ServerPassword=ExampleOnly123','OverrideOfficialDifficulty=5.0','DifficultyOffset=1.0','XPMultiplier=3','[/Script/ShooterGame.ShooterGameUserSettings]','Version=5'):
                 self.assertIn(line,user)
             self.assertEqual((home/config/'Game.ini').read_text(),
                 '[/Script/ShooterGame.ShooterGameMode]\nEggHatchSpeedMultiplier=10\nBabyMatureSpeedMultiplier=10\nConfigOverrideItemMaxQuantity=(A="b")\n[Other]\nEggHatchSpeedMultiplier=9\n')

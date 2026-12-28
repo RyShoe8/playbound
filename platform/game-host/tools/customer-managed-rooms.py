@@ -50,10 +50,7 @@ RULES = {
     "fof_sv_weaponmenu": [1, 0]
   },
   "no-more-room-in-hell": {
-    "sv_difficulty": ["classic", "casual", "nightmare"],
-    "sv_wave_max": [0, 5, 10, 15, 20],
-    "sv_wave_cooldown": [15, 5, 30, 60],
-    "sv_wave_skip_count": [5, 1, 3, 10]
+    "sv_difficulty": ["classic", "casual", "nightmare"]
   },
   "valheim": {
     "combat": ["veryeasy", "easy", "hard", "veryhard"],
@@ -160,8 +157,11 @@ def ark_settings(saved, platform, password, rules):
     options = {k:v for k,v in rules.items() if k not in ('difficulty','breeding')}
     if rules.get('difficulty') == 'official':
         options.update(DifficultyOffset='1.0', OverrideOfficialDifficulty='5.0')
+    # Without this version the game takes the file for an outdated one and resets
+    # all of it at start, the join password included.
     (config/'GameUserSettings.ini').write_text('[ServerSettings]\nServerPassword='+password+'\nRCONEnabled=False\n'
-        + ''.join(f'{k}={v}\n' for k,v in options.items()))
+        + ''.join(f'{k}={v}\n' for k,v in options.items())
+        + '\n[/Script/ShooterGame.ShooterGameUserSettings]\nVersion=5\n')
     if 'breeding' in rules:
         # Owners can keep their own lines in this file, so change only these two.
         target = config/'Game.ini'

@@ -477,6 +477,7 @@ os.execv('/usr/bin/python3', ['/usr/bin/python3', '-I', *sys.argv[1:]])''',
                 config = world / 'Config/LinuxServer/GameUserSettings.ini'
                 password = self.call(port, 'status')[1]['joinPassword']
                 self.assertIn(f'ServerPassword={password}\n', config.read_text())
+                self.assertIn('[/Script/ShooterGame.ShooterGameUserSettings]\nVersion=5\n', config.read_text())
                 self.assertNotIn(password, joined)
                 config.write_text(config.read_text() + 'MessageOfTheDay=\u0416\n', 'utf-16')
             if game == 'ark-survival-ascended':
