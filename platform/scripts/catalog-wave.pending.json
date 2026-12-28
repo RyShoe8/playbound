@@ -5,9 +5,7 @@
       "kind": "edition",
       "key": "dune-2000/opend2k",
       "expected": {
-        "platforms": [
-          "Windows"
-        ],
+        "platforms": [],
         "version": "0.0.7",
         "links.website": "https://github.com/OpenD2K/opend2k/releases/tag/v0.0.7",
         "description": "OpenD2K is a community engine for the 1998 PC game. It can use the original presentation, enhanced 2D or a rotating 3D view. The stable 0.0.7 release includes a map editor, multiplayer and co-op. Bring your own Dune 2000 data. Dune II and Dune Legacy files are incompatible.",
