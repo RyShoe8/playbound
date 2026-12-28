@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   INSTALL_PLATFORM_LABELS,
   INTEGRATION_SYSTEMS,
@@ -38,6 +39,20 @@ export function GameIntegrationStatus({ report }: { report: GameIntegrationRepor
                 <span><IntegrationStatusBadge status={entry.status} /></span>
                 <span className="text-muted-foreground">
                   {entry.detail}
+                  {s === "editions" && !!report.editionIssues?.length && (
+                    <details id="edition-checks" open className="mt-2 scroll-mt-24">
+                      <summary className="cursor-pointer font-medium text-primary">Review editions ({report.editionIssues.length})</summary>
+                      <ul className="mt-1 divide-y divide-border">
+                        {report.editionIssues.map(item => (
+                          <li key={item.id} className="flex flex-wrap gap-x-2 py-2">
+                            <Link prefetch={false} className="font-medium text-primary underline" href={`/admin/games/${report.slug}/editions/${item.id}/edit`}>{item.name}</Link>
+                            {item.gaps.length > 0 && <span>Check install for {item.gaps.join(", ")}</span>}
+                            {item.pending && <span>Awaiting verification</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
                   {s === "campaigns" && report.campaignReview && <span className="block text-xs">
                     {report.campaignReview.queued && <strong className="block">Queued for implementation</strong>}
                     {report.campaignReview.finding&&<span className="block">{report.campaignReview.finding}</span>}

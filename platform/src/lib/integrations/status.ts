@@ -17,7 +17,7 @@ import { supportsController } from "@/lib/controller/support";
  * can swap a registry for catalog data without touching these rules.
  */
 import type { Game } from "@/lib/data/types";
-import type { Edition } from "@/lib/editionTypes";
+import { isAlternateEdition, isReachable, verificationPending, type Edition } from "@/lib/editionTypes";
 import { editorialReadiness, ensureDerivedGameFields } from "@/lib/enrich";
 import { saveExclusion, saveReviewNote } from "./saveApplicability";
 import { hasControls } from "@/lib/controls/types";
@@ -79,6 +79,41 @@ function words(text: string | null | undefined): number {
 function isDesktopInstallGame(game: Game): boolean {
   const desktop = (game.platforms ?? []).some((p) => /windows|macos|linux/i.test(p));
   return desktop && !(game.browserPlayable && !(game.launchMethods ?? []).includes("install"));
+}
+
+function reviewGameEditions(slug: string, editions: Edition[], basePlatforms: string[]) {
+  // A default choice can itself be an alternate release. Check what players can
+  // actually open, including unlisted links, without counting the base twice.
+  const checks = editions
+    .filter(ed => (!ed.status || ed.status === "active") && isReachable(ed) &&
+      !ed.virtual && (!ed.gameSlug || ed.gameSlug === slug))
+    .map(edition => ({ edition, ...editionReview([edition], basePlatforms) }));
+  const alternates = checks.filter(({ edition }) => isAlternateEdition(edition));
+  const editionIssues = alternates
+    .map(({ edition, gaps }) => ({
+      id: edition.id, name: edition.name || edition.slug, pending: verificationPending(edition), gaps,
+    }))
+    .filter(item => item.pending || item.gaps.length);
+  const pending = editionIssues.filter(item => item.pending);
+  const missing = editionIssues.flatMap(item => item.gaps);
+  const preview = (names: string[]) => names.slice(0, 3).join(", ") + (names.length > 3 ? "…" : "");
+  const editionSummary = [
+    `${editionIssues.length} of ${alternates.length} to review`,
+    missing.length && "Check install for " + preview(missing),
+    pending.length && `${pending.length} awaiting verification · ` + preview(pending.map(item => item.name)),
+  ].filter(Boolean).join(" · ");
+  const status = editionIssues.length
+    ? e("todo", editionSummary, "editions")
+    : alternates.length
+      ? e("live", `${alternates.length} active edition${alternates.length === 1 ? "" : "s"} · ` +
+        preview(alternates.map(({ edition }) => edition.name || edition.slug)), "editions")
+      : e("na", "No active editions", "editions");
+  return {
+    status,
+    editionIssues,
+    hasStore: checks.some(check => check.steam || check.epic),
+    gaps: checks.flatMap(check => check.gaps),
+  };
 }
 
 export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLookups): GameIntegrationReport {
@@ -434,10 +469,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
         : e("na", "No public player count source");
 
   // Editions and mods
-  const extraEditions = editions.filter((ed) => !ed.isDefault && !ed.virtual);
-  systems.editions = extraEditions.length
-    ? e("live", `${extraEditions.length} edition${extraEditions.length === 1 ? "" : "s"}: ${extraEditions.slice(0, 3).map((ed) => ed.name).join(", ")}${extraEditions.length > 3 ? "…" : ""}`, "editions")
-    : e("na", "No editions", "editions");
+  const reviewedEditions = reviewGameEditions(slug, editions, game.platforms ?? []);
+  systems.editions = reviewedEditions.status;
   systems.mods = modCount > 0
     ? e("live", `${modCount} mod${modCount === 1 ? "" : "s"}`, "mods")
     : e("na", "No mods", "mods");
@@ -498,7 +531,6 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     }
   }
 
-  const review=editionReview(editions,game.platforms??[]);
   const done = INTEGRATION_SYSTEMS.filter((s) => isDoneStatus(systems[s].status)).length;
   return {
     slug,
@@ -507,6 +539,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     partyCheck,
     systems,
     campaignReview: campaignReview(slug, systems.campaigns),
+    editionIssues: reviewedEditions.editionIssues,
     artworkReview:[
       !game.coverImage&&"Cover",!game.screenshots?.some(Boolean)&&"Screenshots",!game.videos?.some(Boolean)&&"Video",
       ...editions.filter(e=>!e.virtual&&e.status!=="archived"&&e.status!=="deprecated").flatMap(e=>{
@@ -517,11 +550,11 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     ].filter((s):s is string=>typeof s==="string"),
     experience: reviewExperience({
       systems, desktop, multiplayer, windows: installPlatforms.some(p=>p.platform==="windows"),
-      store: Boolean(game.steamAppId||recipe?.steamAppId||review.steam||review.epic), client: Boolean(verifiedClient),
+      store: Boolean(game.steamAppId || recipe?.steamAppId || reviewedEditions.hasStore), client: Boolean(verifiedClient),
       hasArt: Boolean(game.coverImage || game.screenshots?.some(Boolean)),
       options: enhancementKeys.has("hardware_defaults") || enhancementKeys.has("graphics_wrapper") || enhancementKeys.has("game_options"),
       pulse: enhancements.find(item => item.key === "pulse"),
-      editionGaps: review.gaps,
+      editionGaps: reviewedEditions.gaps,
     }),
     installPlatforms,
     done,

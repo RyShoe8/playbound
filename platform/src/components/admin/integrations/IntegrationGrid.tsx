@@ -203,11 +203,19 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
                   </td>
                 </> : INTEGRATION_SYSTEMS.map((s) => (
                   <td key={s} className="px-1 py-1.5 text-center">
-                    <IntegrationStatusBadge
+                    {s === "editions" && !!r.editionIssues?.length ? (
+                      <Link prefetch={false} href={`/admin/games/${r.slug}/status#edition-checks`}
+                        className="inline-flex items-center gap-1 rounded px-1 font-semibold hover:bg-secondary"
+                        title={r.systems.editions.detail}
+                        aria-label={`${r.title} editions. ${r.systems.editions.detail}`}>
+                        <IntegrationStatusBadge compact status={r.systems.editions.status} title={r.systems.editions.detail} />
+                        {r.editionIssues.length}
+                      </Link>
+                    ) : <IntegrationStatusBadge
                       compact
                       status={r.systems[s].status}
                       title={`${INTEGRATION_SYSTEM_LABELS[s]}: ${INTEGRATION_STATUS_LABELS[r.systems[s].status]}. ${r.systems[s].detail}`}
-                    />
+                    />}
                   </td>
                 ))}
               </tr>

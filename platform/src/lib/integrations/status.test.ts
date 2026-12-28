@@ -104,7 +104,49 @@ describe("computeGameIntegrations", () => {
     const alt={name:"Alt",slug:"alt",installMethod:"steam",installConfig:{}} as Edition;
     const report=computeGameIntegrations({game:game({}),editions:[alt],modCount:0},none);
     expect(report.artworkReview).toContain("Alt · banner");
+    expect(report.systems.editions).toMatchObject({status:"todo",detail:expect.stringContaining("Check install for Alt")});
     expect(report.experience).toContainEqual(expect.objectContaining({label:"Launch preparation",status:"review",detail:expect.stringContaining("Alt")}));
+  });
+
+  it("counts affected editions once, including the selected default, and identifies missing platforms", () => {
+    const active = {
+      id: "a", slug: "classic", name: "Classic", status: "active", visibility: "public",
+      verified: true, verificationLevel: "playbound_verified", gameSlug: "demo",
+      isDefault: true, platforms: ["Windows", "macOS"], installMethod: "official_download",
+      installConfig: { official_download: { url: "https://example.org/client.exe" } },
+    } as Edition;
+    const check = (editions: Edition[]) => computeGameIntegrations({ game: game(), editions, modCount: 0 }, none);
+    const ready = { ...active, platforms: ["Windows"] } as Edition;
+    const second = { ...ready, id: "b", name: "Online", slug: "online", isDefault: false, visibility: "unlisted" } as Edition;
+    const complete = check([ready, second]);
+    expect(complete.systems.editions.status).toBe("live");
+    expect(check([active]).editionIssues).toEqual([{ id: "a", name: "Classic", gaps: ["Classic (macos)"], pending: false }]);
+    const report = check([{ ...active, verified: false }, { ...second, verified: false }]);
+    expect(report.editionIssues).toHaveLength(2);
+    expect(report.systems.editions.detail).toContain("2 of 2 to review");
+    expect(report.systems.editions.detail).toContain("2 awaiting verification");
+    expect(report.done).toBe(complete.done - 1);
+    expect(check([{ ...ready, verified: false }]).systems.editions.status).toBe("todo");
+    expect(check([{ ...ready, verified: false }]).experience).toContainEqual(
+      expect.objectContaining({label:"Download queue",status:"configured"}));
+  });
+
+  it("excludes the base, hidden and future editions from player readiness and respects pipeline failures", () => {
+    const draft = { gameSlug: "demo", name: "Alt", slug: "alt", status: "active", visibility: "public",
+      installMethod: "steam", installConfig: {}, verified: false } as Edition;
+    const editions: Edition[] = [
+      { ...draft, virtual: true }, { ...draft, slug: "official" }, { ...draft, visibility: "hidden" },
+      { ...draft, status: "coming_soon" }, { ...draft, status: "archived" }, { ...draft, status: "deprecated" },
+      { ...draft, gameSlug: "other" },
+    ];
+    const report = computeGameIntegrations({game:game(), editions, modCount:0}, none);
+    expect(report.systems.editions.status).toBe("na");
+    expect(report.editionIssues).toEqual([]);
+    const failed = computeGameIntegrations({game:{...game(),integrations:{status:{
+      editions:{status:"failed",detail:"Edition import failed"},
+    }}}, editions:[draft], modCount:0}, none);
+    expect(failed.systems.editions).toMatchObject({status:"failed",source:"pipeline"});
+    expect(failed.editionIssues).toHaveLength(1);
   });
   it("reviews every launcher feature without awarding a gameplay test", () => {
     const report = computeGameIntegrations({game:game({coverImage:undefined,screenshots:[],steamAppId:"123"}),editions:[],modCount:0},none);
