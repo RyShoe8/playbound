@@ -762,6 +762,39 @@ html[data-pb] :is(.pb-shelf,#pb-refine) :focus-visible {outline:2px solid #77dff
 .pb-campaign .pb-briefing[data-mural="trial-total-annihilation-commander-pack"],.pb-mission-list article[data-operation="series-total-annihilation-commander-pack"],.pb-camp-mural[data-art="series-total-annihilation-commander-pack"]{background-image:url("./trial-total-annihilation-commander-pack.svg");--tone:#ef9b5a}
 .pb-route[data-route="series-minecraft"] {background-image:url("./trial-minecraft-route.svg")}
 .pb-campaign .pb-briefing[data-mural="trial-minecraft"],.pb-mission-list article[data-operation="series-minecraft"],.pb-camp-mural[data-art="series-minecraft"]{background-image:url("./trial-minecraft.svg");--tone:#5fe3c6}
+/* Each illustrated campaign uses a single landscape image. The earlier
+   headers use stacked frames with one image for each mission. */
+.pb-campaign .pb-briefing[data-mural^="trial-"] {
+  --campaign-tone:var(--tone);
+  background-color:#081322;
+  background-size:70cqi auto;
+  background-position:right center;
+}
+.pb-campaign .pb-briefing[data-mural^="trial-"]::after {
+  background:linear-gradient(90deg,#081322 30%,#081322bb 55%,transparent 77%);
+}
+.pb-campaign .pb-briefing[data-mural^="trial-"] > div {max-width:66%}
+@container campaign (max-width:639px) {
+  .pb-campaign .pb-briefing[data-mural^="trial-"] {
+    background-size:172px auto;
+    background-position:right -4px top -7px;
+  }
+  .pb-campaign .pb-briefing[data-mural^="trial-"]::after {
+    background:linear-gradient(0deg,#081322 calc(100% - 90px),transparent calc(100% - 50px));
+  }
+  .pb-campaign .pb-briefing[data-mural^="trial-"] > div {max-width:100%}
+  .pb-campaign .pb-briefing[data-mural^="trial-"] span:first-child {display:block;padding-right:68px;min-height:38px}
+}
+.pb-camp-art .pb-camp-mural:is(
+  [data-art="series-dayz"],
+  [data-art="series-goldeneye-source"],
+  [data-art="series-sonic-robo-blast-2-kart"],
+  [data-art="series-unreal-tournament"],
+  [data-art="series-swat-4-gold-edition"],
+  [data-art="series-star-wars-jedi-knight-jedi-academy"],
+  [data-art="series-total-annihilation-commander-pack"],
+  [data-art="series-minecraft"]
+) {background-color:#081322;background-size:auto 115%;background-position:right center}
 .pb-route[data-route^="series-"] button span{max-width:31cqi;white-space:normal;text-align:center;width:max-content}
 .pb-trial{--accent:#80deff;margin:1rem 0;padding:clamp(16px,2.5vw,28px);border:1px solid #345575;border-radius:16px;background:#0b192b;color:#f3f8ff;font:inherit;line-height:1.45}
 .pb-trial small{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.06em;text-transform:uppercase}

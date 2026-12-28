@@ -30,7 +30,7 @@ export function trialPreview(card:MissionCard) {
     sides:names.map((recipient,seat)=>({
       recipient,chapter:i+1,title:name,sender:game.sender,art:"trial-"+card.slug,
       lead:(game.versus?"Against ":"With ")+names[1-seat],
-      story:briefing+"\n\n"+game.steps[i],rule:game.setup,note:undefined,voice:undefined,
+      story:briefing,rule:game.setup,note:undefined,voice:undefined,
       orders:[{team:game.versus?sides[seat]:"Crew",role:game.mode,goal:game.steps[i],
         steps:[game.join,game.steps[i],"Compare the final result with your party before the leader records it."] as [string,string,string],tip:game.tips[i]}],
     })),
