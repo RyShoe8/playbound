@@ -158,6 +158,10 @@ ConvertTo-Json -InputObject @($certs | Select-Object -Property Thumbprint, Subje
   //     and keeps the committed copy when platform/ is not in the checkout.
   run("Syncing poll cadences", path.join(__dirname, "sync-cadence.js"), [], env);
 
+  // 4c. Copy the shared site modules the renderer imports. This mirrors the
+  //     `pretest` hook, since the tests below run without npm.
+  run("Syncing shared UI", path.join(__dirname, "sync-shared-ui.js"), [], env);
+
   // 5. Refuse to package JavaScript that Electron cannot parse. A malformed
   //    main.js otherwise produces a valid-looking installer that replaces the
   //    working app and then fails before the first window can open.
