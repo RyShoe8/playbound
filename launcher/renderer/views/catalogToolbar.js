@@ -98,7 +98,8 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
     if (key === "base") return [row.baseGameSlug || row.parentGameSlug].filter(Boolean);
     if (key === "download") return [row.downloadKind].filter(Boolean);
     if (key === "genres" && mods) return games.get(row.baseGameSlug)?.genres || [];
-    return Array.isArray(row[key]) ? row[key] : [];
+    const entries = Array.isArray(row[key]) ? row[key] : [];
+    return key === "tags" && !mods ? entries.filter(controls.isCatalogTag) : entries;
   }
 
   function label(key, value) {

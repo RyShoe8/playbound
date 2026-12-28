@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { catalogCount, formatCount, performanceOptions, matchesPerformance } from "../../platform/public/library-owned/catalogControls.mjs";
+import { isCatalogTag, catalogCount, formatCount, performanceOptions, matchesPerformance } from "../../platform/public/library-owned/catalogControls.mjs";
 
 const source = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -10,6 +10,11 @@ test("the launcher packages the website's catalog controls and uses the same rat
   assert.match(source("./catalogControls.js"), /library-owned\/catalogControls\.mjs/);
   assert.match(source("../main.js"), /\/api\/hardware\/catalog\?/);
   assert.match(source("../../platform/src/components/DiscoverFilters.tsx"), /\/api\/hardware\/catalog\?/);
+});
+
+test("old offline catalogs keep descriptive tags without mod and price filters", () => {
+  const cached = ["Mods", "  free to play", "Free To Play", "Free-to-play", "Classic", "Mod Support"];
+  assert.deepEqual(cached.filter(isCatalogTag), ["Classic"]);
 });
 
 test("two builds of the same game count separately and duplicate rows count once", () => {

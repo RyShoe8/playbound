@@ -759,7 +759,7 @@ function seedGameWithInstall(g: Game): Game {
   const seed = seedBySlug.get(g.slug);
   return repairControllerClaims(
     repairBrowserOnlyFromSeed(
-      attachLauncherInstall(repairMorrowindMultiplayerFromSeed({ ...g, engine: gameEngine(g.slug, g.engine) }, seed || g))
+      attachLauncherInstall(repairMorrowindMultiplayerFromSeed({ ...g, tags: sanitizeTags(g.tags ?? []), engine: gameEngine(g.slug, g.engine) }, seed || g))
     )
   );
 }

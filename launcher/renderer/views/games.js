@@ -199,7 +199,10 @@ function syncTagOptions(catalog) {
   function countsFor(field, selected) {
     const counts = new Map();
     for (const g of base) {
-      for (const value of g[field] || []) counts.set(value, (counts.get(value) || 0) + 1);
+      for (const value of g[field] || []) {
+        if (field === "tags" && !controls.isCatalogTag(value)) continue;
+        counts.set(value, (counts.get(value) || 0) + 1);
+      }
     }
     for (const v of selected) if (!counts.has(v)) counts.set(v, 0);
     return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
@@ -230,7 +233,7 @@ function syncTagOptions(catalog) {
     `;
   }
 
-  const selectedTags = Array.isArray(filters.tags) ? filters.tags : [];
+  const selectedTags = Array.isArray(filters.tags) ? filters.tags.filter(controls.isCatalogTag) : [];
   const selectedFeatures = Array.isArray(filters.features) ? filters.features : [];
   const sections = [
     sectionHtml({
@@ -368,7 +371,7 @@ function legacyResults(catalog) {
    * Every selected tag must match. Tags describe what a game is, so a second
    * one is meant to narrow — matching any would widen the results instead.
    */
-  const selectedTags = Array.isArray(state.gamesFilters.tags) ? state.gamesFilters.tags : [];
+  const selectedTags = Array.isArray(state.gamesFilters.tags) ? state.gamesFilters.tags.filter(controls.isCatalogTag) : [];
   if (selectedTags.length > 0) {
     const wanted = selectedTags.map((t) => t.toLowerCase());
     list = list.filter((game) => {

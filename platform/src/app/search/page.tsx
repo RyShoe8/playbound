@@ -1,3 +1,4 @@
+import { normalizeTags } from "@/lib/gamePayload";
 import { countGames } from "@/lib/catalogCounts";
 import {MoreMatches} from "@/components/MoreMatches";
 import { StoreMatches } from "@/components/StoreMatches";
@@ -57,7 +58,7 @@ export default async function SearchPage({
   };
 
   const genres = toArray(params.genre);
-  const tags = toArray(params.tag);
+  const tags = normalizeTags(toArray(params.tag));
   const platforms = toArray(params.platform);
   const features = toArray(params.feature);
   const sort = (params.sort ?? (q ? "relevance" : "title")) as GameFilter["sort"];

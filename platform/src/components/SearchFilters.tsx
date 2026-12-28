@@ -14,7 +14,7 @@ import {
   Tag,
   X,
 } from "@/components/icons";
-import { GENRES, TAGS, PLATFORMS, FEATURES } from "@/lib/gamePayload";
+import { GENRES, TAGS, PLATFORMS, FEATURES, normalizeTags } from "@/lib/gamePayload";
 import type { DiscoveryMode } from "@/lib/access/discoveryMode";
 import { useTelemetry } from "@/lib/telemetry";
 import { cn } from "@/lib/utils";
@@ -117,7 +117,7 @@ export function SearchFilters({
 
   const q = sp.get("q") ?? query;
   const genres = useMemo(() => sp.getAll("genre"), [sp]);
-  const tags = useMemo(() => sp.getAll("tag"), [sp]);
+  const tags = useMemo(() => normalizeTags(sp.getAll("tag")), [sp]);
   const platforms = useMemo(() => sp.getAll("platform"), [sp]);
   const features = useMemo(() => sp.getAll("feature"), [sp]);
   const defaultSort = q.trim() ? "relevance" : "title";

@@ -1,3 +1,4 @@
+import { normalizeTags } from "./gamePayload";
 import { editionArtwork } from "./artwork/linked";
 import {unmech3Fixes} from "./data/unmech3Fixes";
 import {needsPcDisc} from "./access/discOnly";
@@ -70,7 +71,7 @@ function seedToEdition(seed: EditionSeed): Edition {
     hardwareRequirements: seed.hardwareRequirements,
     platforms: seed.platforms,
     features: seed.features ?? [],
-    tags: seed.tags ?? [],
+    tags: normalizeTags(seed.tags ?? []),
     hasControllerSupport: seed.hasControllerSupport,
     hasFlightstickSupport: seed.hasFlightstickSupport,
     aliases: seed.aliases ?? [],
@@ -348,7 +349,7 @@ export function toEdition(doc: LeanEdition): Edition {
         ? (doc.platforms as string[])
         : seedMatch?.platforms,
     features: useCuratedFreedoomMetadata ? seedMatch!.features ?? [] : (doc.features as string[]) ?? [],
-    tags: useCuratedFreedoomMetadata ? seedMatch!.tags ?? [] : (doc.tags as string[]) ?? [],
+    tags: normalizeTags(useCuratedFreedoomMetadata ? seedMatch!.tags ?? [] : (doc.tags as string[]) ?? []),
     hasControllerSupport: doc.hasControllerSupport == null ? seedMatch?.hasControllerSupport : Boolean(doc.hasControllerSupport),
     hasFlightstickSupport: doc.hasFlightstickSupport == null ? seedMatch?.hasFlightstickSupport : Boolean(doc.hasFlightstickSupport),
     aliases: useCuratedFreedoomMetadata ? seedMatch!.aliases ?? [] : (doc.aliases as string[]) ?? [],
@@ -553,7 +554,7 @@ export function deriveVirtualEdition(game: Game): Edition {
       : undefined,
     platforms: game.platforms,
     features: game.features ?? [],
-    tags: game.tags ?? [],
+    tags: normalizeTags(game.tags ?? []),
     hasControllerSupport: game.hasControllerSupport,
     hasFlightstickSupport: game.hasFlightstickSupport,
     aliases: game.aliases ?? [],

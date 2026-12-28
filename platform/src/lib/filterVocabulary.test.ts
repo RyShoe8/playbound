@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TAGS, FEATURES } from "@/lib/gamePayload";
+import { TAGS, FEATURES, normalizeTags } from "@/lib/gamePayload";
 import { games } from "@/lib/data/games";
 
 /**
@@ -39,6 +39,14 @@ describe("filter vocabulary", () => {
     // not a choice — this is why "Controller Support" stayed a feature only.
     const overlap = TAGS.filter((t) => (FEATURES as readonly string[]).includes(t));
     expect(overlap).toEqual([]);
+  });
+
+  it("keeps mod support in features and pricing out of tags, including legacy spellings", () => {
+    expect(FEATURES).toContain("Mod Support");
+    expect(normalizeTags(TAGS)).toEqual(TAGS);
+    expect(normalizeTags(["Mods", "MODS ", "Mod Support", "Free to Play", "Free To Play",
+      " free-to-play ", "FREE   TO PLAY", "Classic", "Custom Mods"])).toEqual(["Classic", "Custom Mods"]);
+    expect(normalizeTags([null, "Mods"])).toEqual([null]);
   });
 
   it("is covered by the catalog the seed can vouch for", () => {

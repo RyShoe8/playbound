@@ -1,3 +1,4 @@
+import { controls as catalogControls } from "../catalogControls.js";
 import { playNavigation } from "../playNavigation.js";
 import { attachPartyScorecard } from "../campaign.js";
 import { uiIcon } from "../uiIcons.js";
@@ -1580,7 +1581,7 @@ async function initAddFriendsPanel() {
       opt.textContent = game.title;
       gameSelect.appendChild(opt);
     }
-    const genres = [...new Set(gamesList.flatMap((game) => game.tags || []))].sort();
+    const genres = [...new Set(gamesList.flatMap((game) => game.tags || []).filter(catalogControls.isCatalogTag))].sort();
     for (const genre of genres) {
       const opt = document.createElement("option");
       opt.value = genre;

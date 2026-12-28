@@ -1,3 +1,4 @@
+import { isCatalogTag } from "../../public/library-owned/catalogControls.mjs";
 import { optionalLaunchFixes } from "@/lib/launchFixes";
 import { z } from "zod";
 import type { Genre, QualityBar } from "@/lib/data/types";
@@ -304,7 +305,6 @@ export const TAGS = [
   "Classic",
   "Competitive",
   "LAN",
-  "Mods",
   "Open World",
   "Sandbox",
   "Sci-Fi",
@@ -330,7 +330,6 @@ export const TAGS = [
   "Open Source",
   "Cross-Platform",
   "Fangame",
-  "Free To Play",
   "Historical",
   "Neo Geo",
   "Party",
@@ -339,31 +338,12 @@ export const TAGS = [
   "Tactical",
 ] as const;
 
-/** Play modes belong in FEATURES. Strip them if they linger on tags. */
-const PLAY_MODE_TAG_NAMES = new Set(["Multiplayer", "Singleplayer"]);
-
-/** Tags retired from filters and admin pickers — stripped on read and save. */
-const RETIRED_TAGS = new Set([
-  "Deck Building",
-  "C++",
-  "Free to Play",
-  "Doom Engine",
-  "Pirate",
-  "Freeware",
-]);
-
-function dropPlayModeTags(value: unknown): unknown {
-  if (!Array.isArray(value)) return value;
-  return value.filter((v) => typeof v !== "string" || !PLAY_MODE_TAG_NAMES.has(v));
-}
-
-function dropRetiredTags(value: unknown): unknown {
-  if (!Array.isArray(value)) return value;
-  return value.filter((v) => typeof v !== "string" || !RETIRED_TAGS.has(v));
-}
-
+export function normalizeTags(value: readonly string[]): string[];
+export function normalizeTags(value: unknown): unknown;
 export function normalizeTags(value: unknown): unknown {
-  return dropRetiredTags(dropPlayModeTags(value));
+  if (!Array.isArray(value)) return value;
+  // Preserve invalid inputs for the schema to reject.
+  return value.filter(v => typeof v !== "string" || isCatalogTag(v));
 }
 
 const ART_BY_GENRE: Record<string, { from: string; to: string; icon: string }> = {
