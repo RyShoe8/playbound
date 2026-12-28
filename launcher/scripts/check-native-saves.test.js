@@ -83,12 +83,31 @@ test("an already synced profile or a missing control is not clean evidence",asyn
   const {target,check}=await prepare(t);
   await fs.unlink(path.join(target.game,"controls.ini"));
   await assert.rejects(check("clean"),/Set a control/);
+  await target.write("controls.ini","different binding");
+  await assert.rejects(check("clean"),/different from the source/);
   await target.write("controls.ini","personal");
   await target.write("slots/old.sav","changed slot");
+  await assert.rejects(check("clean"),/already has/);
   await target.write("slots/score.dat","new high score");
   await assert.rejects(check("clean"),/already has/);
 });
 
+test("rejects nested profiles and clean evidence from a partial store sync",async t=>{
+  const {source,target,check}=await prepare(t);
+  await assert.rejects(compare("clean",path.join(source.game,"slots"),source.work),/outside the first/);
+  await check("clean");
+  const file=path.join(source.work,"clean.json");
+  const clean=JSON.parse(await fs.readFile(file,"utf8"));
+  const saved=JSON.parse(await fs.readFile(path.join(source.work,"progress.json"),"utf8"));
+  clean.files.push(saved.files.find(([name])=>name==="slots/score.dat"));
+  await fs.writeFile(file,JSON.stringify(clean));
+  await target.write("slots/score.dat","new high score");
+  await target.write("slots/old.sav","changed slot");
+  await assert.rejects(check("restored"),/already has/);
+  clean.files.push(clean.files[0]);
+  await fs.writeFile(file,JSON.stringify(clean));
+  await assert.rejects(check("restored"),/Duplicate/);
+});
 test("the restored reading is bound to the second profile",async t=>{
   const {source,check}=await prepare(t);
   const different=await fixture(t);

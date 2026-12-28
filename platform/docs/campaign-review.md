@@ -123,4 +123,15 @@ Start with the example above and use the official edition. Replace the entire re
 
 For Jedi Academy choose the base game, `record.kind: "log"` and a private OpenJK team round. Use the contiguous [LogExit](https://github.com/JACoders/OpenJK/blob/master/codemp/game/g_main.c) block from Exit through the final player, without connection logs. Map slots to reserved GUIDs in `connections`, with `red` and `blue` sides. Do not infer identity from names. The log caps scores at 32 clients. Keep the server under that limit and use a separate account binding before any live credit.
 
+### Review private CTF and co-op reports
+
+Choose edition `official`. Capture the server clock window and an independent JSON object mapping player slot numbers to reserved account strings. Names cannot establish who played. Keep the raw reports private, especially SWAT reports containing IP addresses and service identifiers. The checker only prints a summary.
+
+```sh
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$START_MS" "$END_MS" "$REPORT" "$SLOTS_JSON"
+```
+
+- **Unreal Tournament** uses build `469`, stock CTF and sides `0` and `1`. Use the complete local [ngLog](https://github.com/Slipyx/UT99/blob/master/Engine/StatLog.uc) file for one map, for example `CTF-Face`. Record the header's exact `Absolute_Time` as the match ID at startup. Linux UTF-32LE and UTF-8 logs are accepted. The [capture event](https://github.com/Slipyx/UT99/blob/master/Botpack/CTFGame.uc) identifies the stolen flag. The captor earns the point. Bots, roster changes, draws and administrator map changes cannot advance a chapter.
+- **SWAT 4 Gold** uses the original game on build `1.1`. Save the [Julia form body](https://github.com/sergeii/swat4stats/blob/master/apps/tracker/schema.py) for a single co-op round. Bind the tag in field 0 to a unique match, use the full map name and place all human officers on one side. Stop if the tag is reused. Set `goal.objective` to `mission` for a mission win or `rescue-civilians` to also require completed objective 26. The expansion and Elite Force need separate checks.
+
 Protocol references include [prdemos](https://github.com/bonvious/prdemos), [Dune spawner](https://github.com/CnCNet/d2k-patches/blob/HEAD/src/spawner/stats-func.c), [Dune scoring](https://github.com/CnCNet/cncnet-ladder-api/blob/HEAD/cncnet-api/app/Http/Services/DuneGameService.php) and [Source extraction events](https://wiki.alliedmods.net/No_More_Room_in_Hell_Events).

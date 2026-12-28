@@ -6,6 +6,7 @@ import { readCaptureFiles, readRecording, writeRescueOrder } from "../../../scri
 import { logRound } from "./campaignLogs";
 import { captureRound } from "./campaignCaptures.server";
 import { demo, report, rescue } from "./campaignCaptureFixtures";
+import { flagLog, swatReport, utMatch } from "./campaignLogFixtures";
 
 let folder:string;
 function dir(){
@@ -21,6 +22,60 @@ const accounts=["76561198000000001","76561198000000002"];
 const roster=accounts.map((account,i)=>({id:"p"+i,account,side:"crew",team:"crew",bot:false}));
 const binding={game:"no-more-room-in-hell",edition:"official",attempt,match:attempt,build:"1.1.5.0",map:"nmo_broadway",
   startedAfter:start,endedBy:end,goal:{objective:"extract"},roster};
+
+it("decodes a Linux UT log, credits the captor's side, and rejects unsafe or partial rounds",()=>{
+  const b={...binding,game:"unreal-tournament",map:"CTF-Face",build:"469",match:utMatch,
+    roster:roster.map((p,i)=>({...p,side:String(i),team:"team-"+i}))};
+  const file=join(dir(),"ctf.log"),slots=join(dir(),"slots.json");
+  writeFileSync(slots,JSON.stringify({0:accounts[0],1:accounts[1]}));
+  const parse=()=>{
+    const record=readRecording(b,[String(start),String(end),file,slots]);
+    if(record.kind!=="log")throw Error("No log");
+    return logRound(b.game,b,record);
+  };
+  const log=flagLog();
+  const bytes=Buffer.alloc(log.length*4);
+  for(let i=0;i<log.length;i++)bytes.writeUInt32LE(log.charCodeAt(i),4*i);
+  writeFileSync(file,bytes);
+  expect(parse().result).toEqual({kind:"teams",winner:"0"});
+  expect(parse().players.map(p=>p.score)).toEqual([1,0]);
+  writeFileSync(file,bytes.subarray(0,-1));
+  expect(parse).toThrow("Truncated");
+  for(const broken of [log.replace("Face","Coret"),log.replace("teamscorelimit","serverquit"),
+    log.replace(utMatch,utMatch+"1"),log.replace("IsABot\t0\tFalse","IsABot\t0\tTrue"),
+    log.replace("captured\t0","captured\t1"),log.slice(0,log.indexOf("5.00")),log+log,
+    log.replace("game_start","game_start\n3.00\tplayer\tDisconnect\t0")]){
+    writeFileSync(file,broken);
+    expect(parse).toThrow();
+  }
+  writeFileSync(file,log.replace("captured\t0\t1","captured\t1\t0"));
+  expect(parse().result).toEqual({kind:"teams",winner:"1"});
+  writeFileSync(slots,JSON.stringify({0:accounts[1],1:accounts[0]}));
+  expect(parse).toThrow("linked human");
+});
+
+it("checks SWAT objectives independently of round success and requires the complete crew",()=>{
+  const b={...binding,game:"swat-4-gold-edition",map:"A-Bomb Nightclub",build:"1.1",
+    match:"entry-a",goal:{objective:"rescue-civilians"}};
+  const file=join(dir(),"coop.form"),slots=join(dir(),"slots.json");
+  writeFileSync(slots,JSON.stringify({0:accounts[0],1:accounts[1]}));
+  const run=(body:string)=>{
+    writeFileSync(file,body);
+    const record=readRecording(b,[String(start),String(end),file,slots]);
+    if(record.kind!=="log")throw Error("No log");
+    return logRound(b.game,b,record).result;
+  };
+  expect(run(swatReport())).toMatchObject({cleared:true});
+  expect(run(swatReport({"5":"0","8":"3","9":"0"}).replace(/(2[57])\.(\d+)\.(\d+)/g,"$1[$2][$3]"))).toMatchObject({cleared:true});
+  expect(run(swatReport({"22":"11"}))).toMatchObject({cleared:false});
+  expect(run(swatReport({"25.0.1":"2"}))).toMatchObject({cleared:false});
+  for(const [field,value] of Object.entries({"0":"other","5":"1","6":"1.0","9":"1","11":"3","15":"61","22":"1",
+    "25.0.0":"27","27.1.2":"1","27.1.0":"0","27.0.7":"1","27.1.38":"1","27.1.6":"1","25[0][1]":"1"})){
+    expect(()=>run(swatReport({[field]:value})),field).toThrow();
+  }
+  b.goal.objective="mission";
+  expect(run(swatReport({"25.0.1":"2"}))).toMatchObject({cleared:true});
+});
 
 it("selects the bound advancement only and rejects partial, recycled or mixed-version snapshots",()=>{
   const world="survival-17",objective="minecraft:story/mine_stone";

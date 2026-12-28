@@ -1,4 +1,5 @@
 import { hasOperation } from "./campaignOperations";
+import { reviewStory } from "./campaignReviewStories";
 import { duelPlan } from "./campaignDuels";
 import audit from "./campaignAudit.json";
 import { seriesTemplates } from "./campaignFormats";
@@ -13,6 +14,8 @@ export function resultCapture(slug:string) {
   if(slug==="minecraft")return "Java advancement snapshots";
   if(slug==="total-annihilation-commander-pack")return "Open Annihilation commander replay";
   if(slug==="star-wars-jedi-knight-jedi-academy")return "OpenJK team score log";
+  if(slug==="unreal-tournament")return "UT 469 flag captures";
+  if(slug==="swat-4-gold-edition")return "SWAT 4 mission and civilian rescue outcomes";
   if(slug==="valorant")return "Riot Sign On and match API";
   if(["dota-2","league-of-legends"].includes(slug))return "Match API";
   if(slug==="red-eclipse")return "Match history file";
@@ -46,7 +49,7 @@ export function campaignReview(slug: string, entry: IntegrationEntry): CampaignR
     const reviewed = entry.source === "Technical review " + row.reviewed && entry.detail.startsWith("Unsupported · Online · ");
     if (!scoped && !reviewed) return undefined;
   }
-  const story = hasOperation(slug) ? seriesTemplates.find(t=>t.gameSlug===slug) : undefined;
+  const story = hasOperation(slug) || reviewStory(slug) ? seriesTemplates.find(t=>t.gameSlug===slug) : undefined;
   return {
     ...row,
     ...(story ? {preview:{name:story.name,summary:story.summary,chapters:story.chapters}} : {}),

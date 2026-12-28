@@ -153,7 +153,7 @@ const parts = {
   match: {one:"match", many:"matches", title:"Match"},
 };
 const races = ["librecorsa","re-volt-rvgl","supertuxkart"];
-const matches = ["dota-2","league-of-legends","valorant","red-eclipse","team-fortress-2","counter-strike-source","openarena","xonotic","luanti","0ad","star-wars-jedi-knight-jedi-academy"];
+const matches = ["dota-2","league-of-legends","valorant","red-eclipse","team-fortress-2","counter-strike-source","openarena","xonotic","luanti","0ad","star-wars-jedi-knight-jedi-academy","unreal-tournament"];
 
 export function campaignPart(slug) {
   return parts[races.includes(slug) ? "race" : matches.includes(slug) ? "match" : "mission"];

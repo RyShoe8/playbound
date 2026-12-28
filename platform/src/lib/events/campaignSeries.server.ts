@@ -32,6 +32,12 @@ export function campaignSeries(table:mongo.Collection<CampaignDocument>,
       if(!t||!input.players.some(p=>p.id===input.organizerId&&!p.bot))throw Error("Unsupported series or organizer");
       if(input.gameSlug==="no-more-room-in-hell" && input.schedule.some(s=>!/^nmo_[a-z0-9_-]+$/i.test(s.mapId) || (s.goal && s.goal.objective!=="extract")))
         throw Error("Choose objective maps with extraction for this series");
+      if(input.gameSlug==="unreal-tournament" && (input.build!=="469" || input.players.some(p=>p.bot) ||
+        input.players.length>16 || input.schedule.some(s=>!/^CTF-[a-z0-9_\[\]-]+$/i.test(s.mapId))))
+        throw Error("Choose UT 469 flag maps and up to 16 human players");
+      if(input.gameSlug==="swat-4-gold-edition" && (input.build!=="1.1" || input.players.some(p=>p.bot) ||
+        input.schedule.some(s=>s.goal?.objective!=="mission" && s.goal?.objective!=="rescue-civilians")))
+        throw Error("Choose a SWAT 4 mission or civilian rescue on the original 1.1 build");
       const reader=descriptor(input);
       const c=planFromTemplate({...input,source:reader.source,template:{key:t.key,version:t.version}},reader);
       await table.insertOne({_id:c.eventId,campaign:c,series:{goals:input.schedule.map(s=>s.goal??(input.gameSlug==="no-more-room-in-hell"?{objective:"extract"}:null))}});

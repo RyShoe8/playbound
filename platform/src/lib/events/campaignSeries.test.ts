@@ -1,4 +1,5 @@
 import { demo,report,rescue } from "./campaignCaptureFixtures";
+import { flagLog, swatReport, utMatch } from "./campaignLogFixtures";
 import { hasOperation } from "./campaignOperations";
 import { afterAll,beforeAll,it,expect,vi } from "vitest";
 import { mongo } from "mongoose";
@@ -55,7 +56,41 @@ it("keeps the catalog audit separate from live proof",()=>{
     if("reference" in r)expect(new URL(r.reference).protocol).toBe("https:");
   }
 });
-it.each(seriesGames.filter(game=>!hasOperation(game) && game!=="total-annihilation-commander-pack" && game!=="star-wars-jedi-knight-jedi-academy"))("stores an attributed result and refuses a reused match for %s",async game=>{
+it.each(["unreal-tournament","swat-4-gold-edition","minecraft","total-annihilation-commander-pack","star-wars-jedi-knight-jedi-academy"] as const)(
+  "shows three distinct chapters in the %s review without granting verification",game=>{
+    const review=campaignReview(game,{status:"todo",source:"Campaign setup",detail:"Online · Review"});
+    expect(review?.preview?.chapters).toHaveLength(3);
+    expect(new Set(review!.preview!.chapters.map(c=>c.name)).size).toBe(3);
+    expect(review!.preview!.chapters.every(c=>c.briefing.length>65)).toBe(true);
+    expect(review?.level).not.toBe("Verified");
+    expect(hasOperation(game)).toBe(false);
+  });
+it.each(["unreal-tournament","swat-4-gold-edition"] as const)("requires linked server evidence to finish %s",async game=>{
+  const ut=game==="unreal-tournament", series=campaignSeries(table);
+  const {input,reservation,body}=fixture(game,game,ut?["0","1"]:["crew","crew"]);
+  input.build=reservation.build=ut?"469":"1.1";
+  reservation.match=ut?utMatch:"entry-a";
+  await expect(series.create(input)).rejects.toThrow(ut?"flag maps":"civilian rescue");
+  reservation.map=ut?"CTF-Face":"A-Bomb Nightclub";
+  for(const chapter of input.schedule){
+    chapter.mapId=reservation.map;
+    chapter.goal={...goal,objective:"rescue-civilians"};
+  }
+  await series.create(input);
+  await series.reserve(game,0,reservation);
+  await expect(series.finish(game,reservation.attempt,async()=>({kind:"export",body}))).rejects.toThrow("closed");
+  const connections=new Map([["0","1"],["1","2"]]);
+  const next=await series.finish(game,reservation.attempt,async()=>({
+    kind:"log",...reservation,started:start,ended:start+5000,connections,body:ut?flagLog():swatReport(),
+  }));
+  expect(next.next).toBe(1);
+  const first=campaignSummary(next).chapters[0];
+  expect(first.winner).toBe(ut?"team-0":"team-crew");
+  if(!ut)expect(first.objective).toMatchObject({name:"rescue-civilians",met:true});
+  expect(JSON.stringify(next)).not.toContain("Pilot");
+  await expect(series.reserve(game,2,{...reservation,attempt:"next",startedAfter:start+15000})).rejects.toThrow("reservation");
+});
+it.each(seriesGames.filter(game=>!hasOperation(game) && !["total-annihilation-commander-pack","star-wars-jedi-knight-jedi-academy","unreal-tournament","swat-4-gold-edition"].includes(game)))("stores an attributed result and refuses a reused match for %s",async game=>{
   const series=campaignSeries(table);
   const {input,reservation,body}=fixture(game,game,sharedObjective(game)?["red","red"]:["red","blue"]);
   const kind=seriesDefinition(game)![0];

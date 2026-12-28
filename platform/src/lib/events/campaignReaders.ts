@@ -87,10 +87,14 @@ export function seriesReader(c:Campaign,b:Binding,read:(match:string)=>Promise<R
     teams.size!==new Set(teams.values()).size||b.roster.some(p=>teams.get(p.side)!==p.team||
       !c.players.some(m=>m.id===p.id&&m.team===p.team&&!!m.bot===p.bot)))throw Error("Unbound roster");
   if(c.gameSlug==="project-reality-bf2" && (!teams.has("1") || !teams.has("2") || !/^[a-z0-9_-]+:gpm_cq:[1-9]\d*$/i.test(b.map)) ||
+     c.gameSlug==="unreal-tournament" && (teams.size!==2 || !teams.has("0") || !teams.has("1")) ||
+     c.gameSlug==="swat-4-gold-edition" && teams.size!==1 ||
      c.gameSlug==="no-more-room-in-hell" && !/^nmo_[a-z0-9_-]+$/i.test(b.map))throw Error("Unexpected campaign mode or side");
   return {gameSlug:c.gameSlug,editionSlug:c.editionSlug,source:c.source,build:c.build,async readFinal(attempt:string):Promise<Evidence>{
     if(attempt!==b.attempt||attempt!==c.chapters[c.next]?.attempts.at(-1))throw Error("Wrong attempt");
     const record=await read(b.match);
+    if(c.gameSlug==="unreal-tournament" && record.kind!=="log")throw Error("Expected a closed UT capture the flag log");
+    if(c.gameSlug==="swat-4-gold-edition" && record.kind!=="log")throw Error("Expected a closed SWAT co-op report");
     if(c.gameSlug==="star-wars-jedi-knight-jedi-academy" && record.kind!=="log")
       throw Error("Expected a closed OpenJK team log");
     if((hasOperation(c.gameSlug) || c.gameSlug==="total-annihilation-commander-pack") && record.kind!=="capture")

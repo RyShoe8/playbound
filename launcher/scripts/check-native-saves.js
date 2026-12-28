@@ -14,6 +14,17 @@ const limit = maxSnapshotMb * 1024 * 1024;
 const sha = value => createHash("sha256").update(value).digest("hex");
 const skip = /\.(?:exe|dll|sys|msi|pak|zip|7z|rom|iso|chd|srm|state\d*|log|tmp|bak|dmp|pdb|mp[34]|ogg|wav)$/i;
 const preference = /(?:^|\/)(?:settings|preferences|bindings|keyboard|controller|options|config|controls)(?:[._-]|$)/i;
+const folderHash = root => sha(process.platform === "win32" ? root.toLowerCase() : root);
+
+function checkCleanProfile(baseline, controls, candidates, clean) {
+  const changed = [...controls].filter(([name,hash])=>baseline.get(name)!==hash);
+  if (!changed.some(([name,hash])=>clean.has(name) && clean.get(name)!==hash))
+    throw Error("Set a control or preference different from the source on the second profile first");
+  // If even one candidate already matches, an incomplete restore could appear
+  // successful. Check this again when using a previously recorded clean phase.
+  if ([...candidates].some(([name,hash])=>clean.get(name)===hash))
+    throw Error("The second profile already has at least one matching progress file");
+}
 
 async function directory(dir) {
   const stat = await fs.lstat(dir);
@@ -40,7 +51,10 @@ async function observe(root) {
       bytes += stat.size;
       if (bytes > limit) throw Error("Save candidates exceed 100 MB");
       const content = await fs.readFile(file);
-      if (content.length !== stat.size) throw Error("Close the game before taking a reading");
+      const after = await fs.lstat(file);
+      if (!after.isFile() || after.nlink !== 1 || after.dev !== stat.dev || after.ino !== stat.ino ||
+          content.length !== stat.size || after.size !== stat.size || after.mtimeMs !== stat.mtimeMs ||
+          after.ctimeMs !== stat.ctimeMs) throw Error("Close the game before taking a reading");
       hashes.set(relative, sha(content));
     }
   }
@@ -57,7 +71,7 @@ async function compare(phase, source, workspace) {
     if (!relative || (!relative.startsWith(".." + path.sep) && relative !== ".." && !path.isAbsolute(relative)))
       throw Error("Keep evidence and temporary files outside the game's folder");
   }
-  const fingerprint = sha(process.platform === "win32" ? root.toLowerCase() : root);
+  const fingerprint = folderHash(root);
   async function save(files) {
     const reading = JSON.stringify({root:fingerprint,phase,files:[...files]});
     await fs.writeFile(path.join(work, phase+".json"), reading, {flag:"wx",mode:0o600});
@@ -72,27 +86,29 @@ async function compare(phase, source, workspace) {
     if (!Array.isArray(previous.files) || previous.files.length > 512 ||
         previous.files.some(pair => !Array.isArray(pair) || pair.length !== 2 ||
           typeof pair[0] !== "string" || !/^[a-f0-9]{64}$/.test(pair[1]))) throw Error("Invalid reading");
-    return {root:previous.root,files:new Map(previous.files)};
+    const files = new Map(previous.files);
+    if (files.size !== previous.files.length) throw Error("Duplicate file in reading");
+    return {root:previous.root,files};
   }
   // The comparison profile belongs to the operator. Only read it, even when
   // the restore is incomplete or settings were inadvertently overwritten.
   if (phase === "clean" || phase === "restored") {
     const progress = await read("progress", null);
-    if (progress.root === fingerprint) throw Error("Use a second disposable profile for the restore");
+    for (let dir=root;dir!==path.dirname(dir);dir=path.dirname(dir)) {
+      if (progress.root === folderHash(dir)) throw Error("Use a second disposable profile outside the first one for the restore");
+    }
     const candidates = progress.files;
     if (!candidates.size) throw Error("Missing progress evidence");
     const baseline = (await read("baseline",progress.root)).files;
     const controls = (await read("settings",progress.root)).files;
     const current = await observe(root);
     if (phase === "clean") {
-      if (![...controls.keys()].some(name => baseline.get(name)!==controls.get(name) && current.has(name)))
-        throw Error("Set a control or preference on the second profile first");
-      if ([...candidates].every(([name,hash]) => current.get(name)===hash))
-        throw Error("The second profile already has this progress");
+      checkCleanProfile(baseline,controls,candidates,current);
       await save(current);
       return {phase, files:current.size, verifiedInGame:false};
     }
     const clean = (await read("clean")).files;
+    checkCleanProfile(baseline,controls,candidates,clean);
     if ([...candidates].some(([name,hash]) => current.get(name)!==hash))
       throw Error("Restored progress is incomplete or differs from the source");
     for (const name of new Set([...clean.keys(), ...current.keys()])) {

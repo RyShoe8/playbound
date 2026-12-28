@@ -96,14 +96,39 @@ export function readCaptureFiles(b:Reservation,args:string[]) {
     {...meta,source:"cncnet",reports:files.map(path=>readPrivateFile(path,67500).toString("base64"))};
 }
 
+// Linux UCC 469 writes four-byte TCHAR values. A plain UTF-8 read loses the
+// field separators and masks the difference between a closed and a torn log.
+function tournamentText(file:string) {
+  const bytes=readPrivateFile(file,4*1024*1024);
+  if(bytes[1]!==0 || bytes[2]!==0 || bytes[3]!==0)
+    return new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+  if(bytes.length%4)throw Error("Truncated UT log");
+  const chunks:string[]=[];
+  for(let pos=0;pos<bytes.length;){
+    const codes:number[]=[];
+    while(codes.length<4096 && pos<bytes.length){
+      const c=bytes.readUInt32LE(pos);
+      if(!c || c>0x10ffff || (c>=0xd800 && c<=0xdfff))throw Error("Invalid UT character");
+      codes.push(c);
+      pos+=4;
+    }
+    chunks.push(String.fromCodePoint(...codes));
+  }
+  return chunks.join("").replace(/^\uFEFF/,"");
+}
+
 export function readRecording(b:Reservation,args:string[]):Recording {
-  if(b.game!=="star-wars-jedi-knight-jedi-academy")return {kind:"capture",body:readCaptureFiles(b,args)};
-  if(b.edition!=="official" || args.length!==4)throw Error("Provide the OpenJK Exit block and the independent slot map");
+  const ut=b.game==="unreal-tournament";
+  const swat=b.game==="swat-4-gold-edition";
+  if(!ut && !swat && b.game!=="star-wars-jedi-knight-jedi-academy")return {kind:"capture",body:readCaptureFiles(b,args)};
+  if(b.edition!=="official" || args.length!==4)throw Error("Provide a closed game log and the independent slot map");
   const meta=matchWindow(b,args);
   const slots=json(args[3],4096);
+  const linkedSlots = ut || swat;
+  const slot = linkedSlots ? /^(0|[1-9]\d{0,4})$/ : /^([0-9]|[12]\d|3[01])$/;
   if(!slots || typeof slots!=="object" || Array.isArray(slots) ||
-     Object.entries(slots).some(([key,value])=>!/^([0-9]|[12]\d|3[01])$/.test(key) ||
-       typeof value!=="string" || !/^[a-f0-9]{32}$/i.test(value)))throw Error("Invalid OpenJK slot map");
-  return {kind:"log",...meta,body:readPrivateFile(args[2],1024*1024).toString("utf8"),
+     Object.entries(slots).some(([key,value])=>!slot.test(key) || typeof value!=="string" ||
+       !(linkedSlots ? b.roster.some(p=>p.account===value) : /^[a-f0-9]{32}$/i.test(value))))throw Error("Invalid slot map");
+  return {kind:"log",...meta,body:ut?tournamentText(args[2]):readPrivateFile(args[2],1024*1024).toString("utf8"),
     connections:new Map(Object.entries<string>(slots))};
 }

@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { CampaignTemplate } from "./campaignTemplates";
 
 import { hasOperation, operations } from "./campaignOperations";
+import { reviewStory } from "./campaignReviewStories";
 
 const definitions = {
   "project-reality-bf2": ["territory","PR Tracker","Last Convoy"],
@@ -9,6 +10,8 @@ const definitions = {
   "no-more-room-in-hell": ["cooperative","Source extraction events","Emergency Frequency"],
   "total-annihilation-commander-pack": ["strategy","Open Annihilation replay","Last Commander"],
   "star-wars-jedi-knight-jedi-academy": ["teams","OpenJK","Trial by Fire"],
+  "unreal-tournament": ["teams","UT 469 CTF","Flag Run"],
+  "swat-4-gold-edition": ["cooperative","SWAT 4 co-op report","Entry Team"],
   "dota-2": ["teams","OpenDota","Ancient rivals"],
   "league-of-legends": ["teams","Match V5","Three cracks at the Nexus"],
   valorant: ["teams","VAL match","After the buy round"],
@@ -49,8 +52,10 @@ export const seriesTemplates: CampaignTemplate[] = seriesGames.map(gameSlug=>{
     key:"series-"+gameSlug,version:1,gameSlug,editions:[gameSlug==="re-volt-rvgl"?"rvgl-online":gameSlug==="minecraft"?"java":
       gameSlug==="total-annihilation-commander-pack"?"open-annihilation":"official"],name,
     ...(hasOperation(gameSlug)?operations[gameSlug]:{
-    summary:authored.join(" · "),
-    chapters:authored.map(stage=>({name:stage,briefing:stage})),
+    ...(reviewStory(gameSlug) ?? {
+      summary:authored.join(" · "),
+      chapters:authored.map(stage=>({name:stage,briefing:stage})),
+    }),
     presentation:{theme:"standard" as const,section:"Campaign",next:"Up next",log:"Results",stats:"Standings",art:"cover" as const},
     dispatch:(stage:string,winner:string|null)=>shared ? stage+(winner?" completed.":" missed.") :
       stage+(winner?" went to "+winner+".":" finished level."),

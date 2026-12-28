@@ -1,5 +1,7 @@
 import type { Binding } from "./campaignReaders";
 import type { Round } from "./campaignFormats";
+import { tournamentRound } from "./campaignTournament.server";
+import { swatRound } from "./campaignSwat.server";
 
 // Read one closed segment from a server collector. The collector binds
 // connection IDs to accounts during the match. Display names are never IDs.
@@ -8,6 +10,8 @@ export type LogSegment = {
   attempt:string; match:string; connections:ReadonlyMap<string,string>;
 };
 export function logRound(slug:string,b:Binding,segment:LogSegment):Round {
+  if(slug==="unreal-tournament")return tournamentRound(b,segment);
+  if(slug==="swat-4-gold-edition")return swatRound(b,segment);
   if(segment.body.length>1024*1024)throw Error("Oversized final segment");
   const rows=segment.body.trim().split(/\r?\n/);
   const scores=new Map<string,number>();
