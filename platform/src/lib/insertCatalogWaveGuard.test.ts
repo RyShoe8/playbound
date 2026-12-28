@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterFor, parseWave } from "../../scripts/insert-catalog-wave";
+import { filterFor, parseWave, validateWaveValues } from "../../scripts/insert-catalog-wave";
 
 const draftWave = {
   id: "draft-game-review",
@@ -26,3 +26,36 @@ describe("catalog wave draft guard", () => {
   });
 });
 
+describe("catalog wave status moves", () => {
+  const move = (kind: string, from: string, to: string) => parseWave({
+    id: "move-to-testing",
+    operations: [{ kind, key: kind === "edition" ? "example-game/expanded" : "example-game", expected: { status: from }, set: { status: to } }],
+  });
+
+  it("moves only unpublished games to Testing", () => {
+    for (const from of ["draft", "watchlist"]) {
+      expect(filterFor(move("game", from, "testing").operations[0])).toEqual({ slug: "example-game", published: { $ne: true } });
+    }
+  });
+
+  it("turns on only editions that stay hidden", () => {
+    expect(filterFor(move("edition", "coming_soon", "active").operations[0]))
+      .toEqual({ gameSlug: "example-game", slug: "expanded", visibility: "hidden" });
+  });
+
+  it("never publishes or takes anything out of the catalog", () => {
+    for (const [kind, from, to] of [
+      ["game", "draft", "published"], ["game", "testing", "published"], ["game", "testing", "ready"],
+      ["game", "published", "testing"], ["edition", "active", "coming_soon"], ["mod", "draft", "testing"],
+    ]) expect(() => move(kind, from, to)).toThrow("forbidden status");
+  });
+
+  it("rejects integrations and controls the site would ignore", async () => {
+    const patch = (field: string, value: unknown) => validateWaveValues(parseWave({
+      id: "wire-example-game", operations: [{ kind: "game", key: "example-game", expected: { [field]: null }, set: { [field]: value } }],
+    }));
+    await expect(patch("integrations", { party: { enabled: true } })).resolves.toBeUndefined();
+    await expect(patch("integrations", { party: { enabeld: true } })).rejects.toThrow("example-game");
+    await expect(patch("controls.schemes", [{ scheme: "keyboard", supported: true, bindings: [{ action: "Jump", input: "Space" }] }])).rejects.toThrow("source URL");
+  });
+});

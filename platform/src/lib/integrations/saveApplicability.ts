@@ -85,6 +85,10 @@ const accountProgress = new Set([
   "marvel-rivals",
   // Characters live on the realm servers. https://www.darkageofcamelot.com/
   "dark-age-of-camelot",
+  // Dinosaurs and their growth live on the server you play on.
+  // https://pathoftitans.com/ and https://mesozoicdawn.com/en/guides/faq
+  "path-of-titans",
+  "mesozoic-dawn",
   // Online-only MMO. https://store.steampowered.com/app/3779750/Medieval_Lands/
   "medieval-lands",
 ]);
@@ -109,7 +113,18 @@ const sessionOnly = new Set([
   "regular-human-basketball",
   "renegade-x",
   "firestorm",
-  "sport-animals"
+  "sport-animals",
+  // Match-based multiplayer, no campaign or character to carry over.
+  // https://store.steampowered.com/app/700330/
+  "scp-secret-laboratory",
+  // https://store.steampowered.com/app/736590/
+  "operation-harsh-doorstop",
+  // https://store.steampowered.com/app/17500/
+  "zombie-panic-source",
+  // https://store.steampowered.com/app/2994020/
+  "puck",
+  // https://www.urbanterror.info/
+  "urban-terror"
 ]);
 
 // These games still need work. Never use these notes to infer support or
@@ -139,6 +154,7 @@ const saveReviewNotes = new Map<string, string>([
   ["unfortunate-spacemen", "Rank and XP use Steam Stats. Match the local progression and loadout filenames to the signed-in player before syncing."],
   ["wings-of-dawn", "Verify the campaign filename and active FreeSpace Open pilot directory. Keep other campaigns and shared pilot settings local."],
   ["shock-troopers", "Identify the active UserDefault.xml and separate progression from preferences before enabling backups."],
+  ["sbox", "Each game made in s&box keeps its own data. Check which files hold progress in the most played ones before syncing anything."],
   ["earth-2140-trilogy", "Only the native Windows save folder is covered. Check for a disabled install recipe or an explicit override before enabling backups."],
 ]);
 
@@ -215,6 +231,8 @@ export function saveExclusion(slug: string): string | null {
   if (slug === "dr-langeskov-the-tiger-and-the-terribly-cursed-emerald-a-whirlwind-heist") return "Plan to play the heist in one sitting. The game has no save function. Its local settings do not resume the story.";
   // https://www.playtyr.com/dev-blog/685256480243319635
   if (slug === "tyr") return "Tyr tracks unlocks, tank progress and SLVR on its servers. Use the same account to keep playing. Local backups cannot undo a server wipe.";
+  // https://wiki.resonite.com/Inventory
+  if (slug === "resonite") return "Your inventory and saved worlds belong to your Resonite account. Sign in on another PC to find them there.";
   if (accountProgress.has(slug)) return "Progress belongs to the account or server. No client world to sync.";
   if (sessionOnly.has(slug)) return "No persistent player progress to back up.";
   return null;

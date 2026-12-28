@@ -159,6 +159,22 @@ describe("supportsLauncherParty", () => {
       if (supportsLauncherParty(c)) expect(supportsMultiplayer(c)).toBe(true);
     }
   });
+
+  it("offers a guided lobby set up in the catalog once the client can be found", () => {
+    const game = {
+      slug: "catalog-only-lobby",
+      features: ["Online multiplayer"],
+      launcherInstall: { enabled: true, kind: "external" as const, url: "https://example.com/download" },
+      integrations: {
+        party: { enabled: true },
+        multiplayer: { adapterType: "official" as const, client: { inGameSteps: ["Join the same server"] } },
+      },
+    } as Parameters<typeof supportsLauncherParty>[0] & object;
+    expect(supportsLauncherParty(game)).toBe(false);
+    const found = { ...game, launcherInstall: { ...game.launcherInstall!, knownExePaths: ["C:\\Games\\lobby.exe"] } };
+    expect(supportsLauncherParty(found)).toBe(true);
+    expect(supportsLauncherParty({ ...found, integrations: { ...found.integrations, party: { enabled: false } } })).toBe(false);
+  });
 });
 
 describe("editionSupportsPartyPlay", () => {
