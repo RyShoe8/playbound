@@ -7,7 +7,12 @@ import { readGamingProfile } from "./readProfile";
 import { sharedLaunches } from "./partyLaunches";
 import { saveEvent } from "../telemetry/server/saveEvent";
 vi.mock("@/lib/db", () => ({ default: async () => mongoose }));
-vi.mock("@/lib/catalog", () => ({ listGames: async () => [{ slug: "one", title: "One" }] }));
+vi.mock("@/lib/catalog", () => ({ listGames: async () => [{ slug: "one", title: "One", status: "published" }] }));
+vi.mock("@/lib/editions", () => ({
+  listEditionsForGames: async () => new Map([["one", [{
+    gameSlug: "one", slug: "remix", name: "Remix", status: "active", visibility: "public", virtual: false,
+  }]]]),
+}));
 import { display } from "./display";
 import { HOUR } from "./stats";
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
@@ -108,6 +113,12 @@ it("scopes progress to the account and game and ignores renderer, handoff, incom
   ).toContain("Partier");
   const profile = await readGamingProfile("a");
   expect(profile).toMatchObject({ games: 1, total: HOUR, sessions: 2, parties: 1 });
+  expect(profile).not.toHaveProperty("lastSession");
+  const owner = await readGamingProfile("a", 0, undefined, true);
+  expect(owner).toHaveProperty("lastSession", {
+    slug: "one", minutes: 60, shared: false, edition: null,
+    review: { editionSlug: "remix", name: "Remix" },
+  });
   expect(profile.medals.map(m => m.name).sort()).toEqual(
     display(a, "UTC").badges.filter(b => b.unlocked).map(b => b.name).sort(),
   );

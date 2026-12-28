@@ -4,6 +4,7 @@ import { createFreeOfferCard, createGameCard } from "../cards.js";
 import { mountBundledSoftware, SOFTWARE_SECTION_HTML } from "../bundledSoftware.js";
 import {
   DISCORD_INVITE,
+  resizedImageUrl,
   api,
   buildActivityPanelHtml,
   editionsContextSlug,
@@ -41,6 +42,8 @@ async function showStats(root) {
     request:change=>window.playbound.gamingProfile(change),
     recaps:change=>window.playbound.campaigns({action:"profile-recaps",change}),
     downloadExtension:()=>window.playbound.openExternal("https://playbound.club/library-owned/PlayBoundLibrary.pext"),
+    reviewGame:(slug,edition)=>edition ? api.openEditionDetail?.(slug,edition) : api.openGameDetail?.(slug,"settings"),
+    sessionImage:src=>{const url=resizedImageUrl(src,1080);return url!==src?url:undefined;},
     openGame:slug=>api.openGameDetail?.(slug,"settings"),
     openCampaign:()=>api.navigateTo("events"),
     openStores:()=>api.navigateTo("library",{section:"owned",view:"owned",force:true}),

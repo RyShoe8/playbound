@@ -1,4 +1,5 @@
-import { lastSession } from "./lastSession";
+import { listEditionsForGames } from "../editions";
+import { lastSession, reviewSession } from "./lastSession";
 import {routeTemplates} from "../events/campaignRoutes";
 import Library from "../models/OwnedStoreLibrary";
 import type {PlatformGame} from "./platformAchievements";
@@ -35,8 +36,8 @@ export async function platformGamesForTitle(userId:string, title:string) {
 // one activity, percentile, and ownership request per game.
 export async function readGamingProfile(userId:string, offset=0, catalog?:ProfileGame[], own=false) {
   await dbConnect();
-  const [games, plays, runs, shared] = await Promise.all([
-    catalog ?? listGames(),
+  const [current, plays, runs, shared] = await Promise.all([
+    catalog ? undefined : listGames(),
     TelemetryEvent.aggregate<ProfileEvent>([
       {$match:{userId, ...playerScope, "properties.gameSlug":{$type:"string"}, $or:[
         PLAY_START_MATCH, validEnd,
@@ -50,6 +51,21 @@ export async function readGamingProfile(userId:string, offset=0, catalog?:Profil
       {projection:{campaign:1}}).toArray()),
     sharedLaunches(userId),
   ]);
+  const games=catalog ?? current ?? [];
   const profile=buildProfile(games,plays,shared,runs.map(r=>r.campaign),userId,offset);
-  return own ? {...profile,lastSession:lastSession(games,plays,shared)} : profile;
+  if (!own) return profile;
+  const last = lastSession(games,plays,shared);
+  if (!last) return {...profile,lastSession:null};
+  const game = current?.find(row => row.slug===last.slug);
+  let review = null;
+  if (game?.status==="published") {
+    try {
+      const builds = await listEditionsForGames([game], { includeInactive:false, strictBatch:true });
+      review = reviewSession(game, last, builds.get(last.slug) || []);
+    } catch {
+      // Keep the receipt readable when the current edition lookup fails.
+    }
+  }
+  const {slug,minutes,edition,shared:group}=last;
+  return {...profile,lastSession:{slug,minutes,edition,shared:group,review}};
 }

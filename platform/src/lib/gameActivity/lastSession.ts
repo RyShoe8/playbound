@@ -30,6 +30,39 @@ export function lastSession(games: ProfileGame[], plays: ProfileEvent[], pairs: 
     slug: last.slug,
     minutes: Math.max(1, Math.round(last.duration! / 60000)),
     edition: last.name || null,
+    ...(last.edition != null && { editionSlug: last.edition }),
     shared: !!last.party && pairs.some((p) => p.slug === last.slug && p.party === last.party),
+  };
+}
+
+// A receipt is evidence of a past session, not permission to launch again.
+// Resolve against today's public releases. Never substitute another build for
+// a missing alternate or include party IDs, hosts or credentials in the result.
+export function reviewSession(
+  game: Pick<import("../data/types").Game, "slug" | "status" | "linkedArt">,
+  last: { slug: string; edition: string | null; editionSlug?: string },
+  releases: Pick<
+    import("../editionTypes").Edition,
+    "gameSlug" | "slug" | "status" | "visibility" | "virtual" | "linkedArt" | "name"
+  >[],
+) {
+  if (game.status !== "published" || game.slug !== last.slug) return null;
+  const slug = last.editionSlug;
+  if (slug === undefined && last.edition) return null;
+  if (slug !== undefined && (typeof slug !== "string" || !/^[a-z0-9_-]+$/i.test(slug))) return null;
+  const base = !slug || slug === "__base__" || slug === "official";
+  const release = releases.find(
+    (row) =>
+      row.gameSlug === game.slug &&
+      row.status === "active" &&
+      row.visibility === "public" &&
+      (base ? row.slug === "official" : !row.virtual && row.slug === slug),
+  );
+  if (!release) return null;
+  const art = release.linkedArt || (base ? game.linkedArt : undefined);
+  return {
+    editionSlug: base ? null : release.slug,
+    name: base ? null : release.name,
+    ...(art?.wide && { wide: art.wide }),
   };
 }

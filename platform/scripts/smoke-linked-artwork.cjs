@@ -1,0 +1,105 @@
+// Local fixtures exercise the real gallery and the shared private session UI.
+const { buildSync } = require("esbuild");
+const path = require("node:path");
+const { chromium } = require(
+  require.resolve("playwright", { paths: [path.resolve(__dirname, "../../launcher")] }),
+);
+const assert = require("node:assert/strict");
+process.chdir(path.resolve(__dirname, ".."));
+const bundle = buildSync({
+  stdin: {
+    contents: `
+    import {createRoot} from "react-dom/client";
+    import {GameHeroMedia} from "./src/components/GameHeroMedia";
+    import {mountGamingProfile} from "./public/library-owned/gamingProfile.mjs";
+    const picture = "https://app.test/picture.svg";
+    createRoot(document.getElementById("hero")).render(
+      <GameHeroMedia cover="https://app.test/old-cover.webp" wide="https://app.test/missing.webp" items={[{type:"image",src:picture}]} title="Test" />
+    );
+    window.showProfile=async({slug="blue",shared=false,web=true})=>{
+      window.calls=[];
+      const review=slug==="missing"?null:{name:slug?"Blue":null,editionSlug:slug,wide:picture};
+      const data={sharing:"private",stats:{
+        games:1,total:120000,sessions:1,best:1,parties:0,
+        tiers:{gold:0,platinum:0,bronze:0,silver:0},medals:[],style:null,
+        library:[{slug:"cove",title:"Cove",total:120000,sessions:1,earned:2,last:1}],
+        lastSession:{slug:"cove",edition:slug?"Blue":null,minutes:2,review},
+      }};
+      await mountGamingProfile(document.getElementById("profile"),{
+        icons:{},shared:shared?data:undefined,request:async()=>data,achievementLink:web,
+        reviewGame:(game,edition)=>window.calls.push([game,edition]),sessionImage:src=>src,
+        openGame:game=>window.calls.push([game,"detail"]),retro:()=>{},
+      });
+    };
+  `,
+    resolveDir: process.cwd(),
+    loader: "tsx",
+  },
+  bundle: true,
+  write: false,
+  format: "iife",
+  jsx: "automatic",
+  define: {
+    "process.env.NODE_ENV": '"development"',
+    "process.env": "{}",
+    "import.meta.url": '"https://app.test/fixture.mjs"',
+  },
+}).outputFiles[0].text;
+(async () => {
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_BIN });
+  try {
+    const page = await browser.newPage();
+    const errors = [];
+    const requests = [];
+    page.on("request", req=>requests.push(req.url()));
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.setDefaultTimeout(6000);
+    await page.route("**/*", (route) =>
+      route.request().url().endsWith("/picture.svg")
+        ? route.fulfill({
+            contentType: "image/svg+xml",
+            body: '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"/>',
+          })
+        : route.fulfill({ status: 404 }),
+    );
+    await page.setContent('<div id="hero"></div><div id="profile"></div>');
+    await page.addStyleTag({ path: "src/app/game-media.css" });
+    await page.addStyleTag({ path: "public/library-owned/profile.css" });
+    await page.addScriptTag({ content: bundle });
+    await page.waitForFunction(
+      () => document.querySelector('.game-media-stage img[src$="picture.svg"]')?.naturalWidth > 0,
+    );
+    await page.getByRole("button", { name: "Screenshot 1", exact: true }).click();
+    await page.getByRole("button", { name: "Artwork", exact: true }).click();
+    const card = page.locator(".gp-last-session");
+    const button = (name) => card.getByRole("button", { name, exact: true });
+    for (const web of [true, false]) {
+      await page.setViewportSize({ width: web ? 360 : 1050, height: 840 });
+      for (const slug of ["blue", null]) {
+        await page.evaluate((args) => window.showProfile(args), { slug, web });
+        await card.waitFor();
+        assert.deepEqual(await page.evaluate(() => window.calls), []);
+        assert(await card.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+        await button("Play again").click();
+        assert.deepEqual(await page.evaluate(() => window.calls), [["cove", slug]]);
+        await button("Dismiss").click();
+        assert.equal(await card.count(), 0);
+      }
+      await page.evaluate((args) => window.showProfile(args), { slug: "missing", web });
+      assert.equal(await button("Play again").count(), 0);
+      assert.equal(await button("View game").count(), 1);
+      await page.evaluate(() => window.showProfile({ shared: true }));
+      assert.equal(await card.count(), 0);
+    }
+    assert(!requests.some(url=>url.endsWith("/old-cover.webp")), "a working source keeps the old cover idle");
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS gallery fallback, screenshot numbering, owner-only session review, base and alternate routing, missing build and dismissal.",
+    );
+  } finally {
+    await browser.close();
+  }
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

@@ -106,11 +106,31 @@ function overview(root,stats,options) {
   const title=last && stats.library.find(game=>game.slug===last.slug);
   if(title){
     const summary=add(root,"section",null,"gp-panel gp-last-session");
-    add(summary,"small",last.shared?"Last group session":"Last session");
-    add(summary,"h3",title.title+(last.edition?" · "+last.edition:""));
-    add(summary,"p",number(last.minutes)+" min played · "+number(title.earned)+" achievements unlocked overall","gp-hint");
-    control(summary,"View game",()=>openGame(last.slug));
-    control(summary,"Dismiss",()=>summary.remove(),"gp-import");
+    const review=last.review;
+    const imageUrl=review?.wide && options.sessionImage?.(review.wide);
+    if(imageUrl) {
+      const image=add(summary,"img",null,"gp-session-image");
+      image.alt=""; image.referrerPolicy="no-referrer"; image.decoding="async";
+      image.onerror=()=>image.remove(); image.src=imageUrl;
+    }
+    const copy=add(summary,"div",null,"gp-session-copy");
+    add(copy,"small",last.shared?"Last group session":"Last session");
+    const edition=review?.name || last.edition;
+    add(copy,"h3",title.title+(edition?" · "+edition:""));
+    add(copy,"p",number(last.minutes)+" min played · "+number(title.earned)+" achievements unlocked overall","gp-hint");
+    const actions=add(copy,"div",null,"gp-session-actions");
+    if(review && options.reviewGame) {
+      const play=control(actions,"Play again",()=>options.reviewGame(last.slug,review.editionSlug));
+      play.title=review.editionSlug?"Review this edition before playing":"Review this game before playing";
+      add(copy,"span",play.title,"gp-hint");
+    } else if(review===null && (last.edition || last.editionSlug)){
+      add(copy,"span","This edition could not be verified. Check available builds on the game page.","gp-hint");
+      if(options.reviewGame && options.achievementLink)control(actions,"View game",()=>options.reviewGame(last.slug,null));
+    }
+    if(options.achievementLink || !review || review.editionSlug || !options.reviewGame) {
+      control(actions,options.achievementLink?"Achievements":"View game",()=>openGame(last.slug));
+    }
+    control(actions,"Dismiss",()=>summary.remove(),"gp-import");
   }
   const wall=add(root,"div",null,"gp-wall");
   const summary=add(wall,"section",null,"gp-summary");
