@@ -50,10 +50,7 @@ RULES = {
     "fof_sv_weaponmenu": [1, 0]
   },
   "no-more-room-in-hell": {
-    "sv_difficulty": ["classic", "casual", "nightmare"],
-    "sv_wave_max": [0, 5, 10, 15, 20],
-    "sv_wave_cooldown": [15, 5, 30, 60],
-    "sv_wave_skip_count": [5, 1, 3, 10]
+    "sv_difficulty": ["classic", "casual", "nightmare"]
   },
   "valheim": {
     "combat": ["veryeasy", "easy", "hard", "veryhard"],
@@ -99,7 +96,7 @@ RULES = {
     "DSAutoPause": ["True", "False"],
     "DSAutoSaveOnDisconnect": ["True", "False"],
     "AutosaveInterval": ["300", "600", "900", "1800"],
-    "DisableSeasonalEvents": ["False", "True"]
+    "EnableSeasonalEvents": ["True", "False"]
   },
   "ark-survival-evolved": {
     "difficulty": ["official"],
@@ -160,8 +157,11 @@ def ark_settings(saved, platform, password, rules):
     options = {k:v for k,v in rules.items() if k not in ('difficulty','breeding')}
     if rules.get('difficulty') == 'official':
         options.update(DifficultyOffset='1.0', OverrideOfficialDifficulty='5.0')
+    # Without this version the game takes the file for an outdated one and resets
+    # all of it at start, the join password included.
     (config/'GameUserSettings.ini').write_text('[ServerSettings]\nServerPassword='+password+'\nRCONEnabled=False\n'
-        + ''.join(f'{k}={v}\n' for k,v in options.items()))
+        + ''.join(f'{k}={v}\n' for k,v in options.items())
+        + '\n[/Script/ShooterGame.ShooterGameUserSettings]\nVersion=5\n')
     if 'breeding' in rules:
         # Owners can keep their own lines in this file, so change only these two.
         target = config/'Game.ini'
@@ -199,12 +199,14 @@ def zomboid_sandbox(directory, rules):
         if len(matches)!=1 or pos<start or not old or (table!='SandboxVars' and '}' in text[start:pos]):
             raise ValueError('Unsupported sandbox value: '+key)
         return text[:pos]+literal+text[pos+old.end():]
+    # The game's own numbers: DayLength 2 is 30 minutes, 3 is 1 hour, 5 is 2 hours,
+    # and a normal zombie population is 0.65.
     if 'dayLength' in rules:
-        text=update(text,'SandboxVars','DayLength',{'short':'1','normal':'2','long':'3'}[rules['dayLength']])
+        text=update(text,'SandboxVars','DayLength',{'short':'2','normal':'3','long':'5'}[rules['dayLength']])
     if 'population' in rules:
         if not re.search(r'(?m)^\s*ZombieConfig\s*=',text):
             text=update(text,'SandboxVars','ZombieConfig','{\n    }')
-        text=update(text,'ZombieConfig','PopulationMultiplier',{'low':'0.5','normal':'1.0','high':'2.0'}[rules['population']])
+        text=update(text,'ZombieConfig','PopulationMultiplier',{'low':'0.325','normal':'0.65','high':'1.3'}[rules['population']])
     temp=directory/('.sandbox-'+os.urandom(12).hex())
     with temp.open('x') as out:
         out.write(text)

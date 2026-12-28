@@ -27,7 +27,7 @@ for(const [game,fields] of Object.entries(ruleProfiles)){
 }
 test("forced weapons are configured before enabling restrictions",()=>{
   assert.deepEqual(sourceCommands("fistful-of-frags",{loadout:"weapon_coltnavy"}),["fof_sv_force_weapons_list weapon_coltnavy","fof_sv_force_weapons 1"]);
-  assert.deepEqual(sourceCommands("no-more-room-in-hell",{sv_wave_max:10}),["sv_wave_max 10"]);
+  assert.deepEqual(sourceCommands("no-more-room-in-hell",{sv_difficulty:"nightmare"}),["sv_difficulty nightmare"]);
 });
 test("Minecraft access settings protect the existing list and reject malformed identities",t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),"mc-rules-"));

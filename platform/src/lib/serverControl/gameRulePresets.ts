@@ -11,9 +11,9 @@ const presets:Record<string,Preset[]>={
     {name:"Balanced teamplay",values:{fof_sv_currentmode:2,loadout:"standard",fof_sv_weaponmenu:1,fof_sv_teambalance_allowed:1,fof_sv_weapon_drop:0}},
   ],
   "no-more-room-in-hell":[
-    {name:"Survival · short",values:{sv_difficulty:"casual",sv_wave_max:5,sv_wave_cooldown:30}},
-    {name:"Survival · endurance",values:{sv_difficulty:"nightmare",sv_wave_max:20,sv_wave_cooldown:5}},
-    {name:"Classic",values:{sv_difficulty:"classic",sv_wave_max:0,sv_wave_cooldown:15,sv_wave_skip_count:5}},
+    {name:"Casual",values:{sv_difficulty:"casual"}},
+    {name:"Nightmare",values:{sv_difficulty:"nightmare"}},
+    {name:"Classic",values:{sv_difficulty:"classic"}},
   ],
   "star-wars-jedi-knight-ii":[
     {name:"Sabers · no Force",values:{g_duelWeaponDisable:65531,g_weaponDisable:65531,g_saberLocking:1,g_forcePowerDisable:32767}},

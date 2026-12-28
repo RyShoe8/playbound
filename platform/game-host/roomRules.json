@@ -7,10 +7,7 @@
     {"key":"fof_sv_weaponmenu","label":"Weapon selection","options":[{"value":1,"label":"Enabled"},{"value":0,"label":"Disabled"}]}
   ],
   "no-more-room-in-hell": [
-    {"key":"sv_difficulty","label":"Difficulty preset","options":[{"value":"classic","label":"Classic"},{"value":"casual","label":"Casual"},{"value":"nightmare","label":"Nightmare"}]},
-    {"key":"sv_wave_max","label":"Survival wave limit","options":[{"value":0,"label":"Map default"},{"value":5,"label":"5 waves"},{"value":10,"label":"10 waves"},{"value":15,"label":"15 waves"},{"value":20,"label":"20 waves"}],"help":"Choose a Survival map (nms_) for wave controls."},
-    {"key":"sv_wave_cooldown","label":"Seconds between waves","options":[{"value":15,"label":"15 seconds"},{"value":5,"label":"5 seconds"},{"value":30,"label":"30 seconds"},{"value":60,"label":"60 seconds"}]},
-    {"key":"sv_wave_skip_count","label":"Remaining zombies to start skip timer","options":[{"value":5,"label":"5 zombies"},{"value":1,"label":"1 zombie"},{"value":3,"label":"3 zombies"},{"value":10,"label":"10 zombies"}]}
+    {"key":"sv_difficulty","label":"Difficulty preset","options":[{"value":"classic","label":"Classic"},{"value":"casual","label":"Casual"},{"value":"nightmare","label":"Nightmare"}]}
   ],
   "star-wars-jedi-knight-ii": [
     {"key":"g_weaponDisable","label":"Arena weapons","options":[{"value":0,"label":"All weapons"},{"value":65531,"label":"Sabers only"}]},
@@ -62,7 +59,7 @@
     {"key":"DSAutoPause","label":"Pause when empty","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"True","label":"Yes"},{"value":"False","label":"No"}]},
     {"key":"DSAutoSaveOnDisconnect","label":"Save when someone leaves","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"True","label":"Yes"},{"value":"False","label":"No"}]},
     {"key":"AutosaveInterval","label":"Save the factory every","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"300","label":"5 minutes"},{"value":"600","label":"10 minutes"},{"value":"900","label":"15 minutes"},{"value":"1800","label":"30 minutes"}],"help":"Big factories pause for a moment while they save."},
-    {"key":"DisableSeasonalEvents","label":"Holiday events","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"False","label":"On"},{"value":"True","label":"Off"}]}
+    {"key":"EnableSeasonalEvents","label":"Holiday events","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"True","label":"On"},{"value":"False","label":"Off"}]}
   ],
   "ark-survival-evolved": [
     {"key":"difficulty","label":"Wild creature levels","options":[{"value":"inherit","label":"Normal"},{"value":"official","label":"Up to level 150, like official servers"}],"help":"New levels appear as creatures respawn."},
