@@ -8,7 +8,8 @@ function walk(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) return walk(full);
-    return /\.tsx$/.test(entry.name) ? [full] : [];
+    // Escaping tests deliberately include raw HTML in strings, not rendered images.
+    return /\.tsx$/.test(entry.name) && !/\.(test|spec)\.tsx$/.test(entry.name) ? [full] : [];
   });
 }
 
