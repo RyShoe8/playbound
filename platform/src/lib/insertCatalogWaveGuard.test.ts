@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterFor, parseWave, validateWaveValues } from "../../scripts/insert-catalog-wave";
+import { communityLinksPatch, filterFor, parseWave, validateWaveValues } from "../../scripts/insert-catalog-wave";
 
 const draftWave = {
   id: "draft-game-review",
@@ -57,5 +57,24 @@ describe("catalog wave status moves", () => {
     await expect(patch("integrations", { party: { enabled: true } })).resolves.toBeUndefined();
     await expect(patch("integrations", { party: { enabeld: true } })).rejects.toThrow("example-game");
     await expect(patch("controls.schemes", [{ scheme: "keyboard", supported: true, bindings: [{ action: "Jump", input: "Space" }] }])).rejects.toThrow("source URL");
+  });
+});
+
+describe("catalog wave community links", () => {
+  const op = parseWave({ id: "add-discord-link", operations: [{
+    kind: "game", key: "example-game",
+    expected: { tagline: "Old", "communityLinks.officialDiscord.inviteUrl": null },
+    set: { tagline: "New", "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/example" },
+  }] }).operations[0];
+
+  it("creates the links object when an older game stores null", () => {
+    expect(communityLinksPatch(op, { communityLinks: null })).toMatchObject({
+      expected: { tagline: "Old", communityLinks: null },
+      set: { tagline: "New", communityLinks: { officialDiscord: { inviteUrl: "https://discord.gg/example" } } },
+    });
+  });
+
+  it("leaves other games' links alone", () => {
+    expect(communityLinksPatch(op, { communityLinks: { officialDiscord: { inviteUrl: null } } })).toBe(op);
   });
 });
