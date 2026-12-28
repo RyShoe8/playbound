@@ -230,6 +230,19 @@ it("reopens an online-only assessment for a new host and preserves trusted resul
   expect(reviewEntry("mass-effect-legendary-edition",entry).detail).toContain("ME-Coop");
 });
 
+it("requires a campaign result even when an edition has a debrief or a host plugin", () => {
+  for (const slug of ["freespace-2", "freelancer", "far-cry", "mechwarrior-2-mercenaries", "wing-commander-35th-anniversary-edition"]) {
+    const entry = reviewEntry(slug, {status:"todo", source:"Campaign setup", detail:"Online · Check result"});
+    expect(entry.status).toBe("todo");
+    expect(campaignReview(slug,entry)?.finding).toBeTruthy();
+  }
+  for (const slug of ["dark-age-of-camelot", "frontline-zero"]) {
+    const online = {status:"todo", source:"Campaign setup", detail:"Online · Check result"} as const;
+    expect(reviewEntry(slug,online).status).toBe("na");
+    expect(reviewEntry(slug,{...online,detail:"Dedicated, Online · Check result"}).status).toBe("todo");
+  }
+});
+
 it("keeps the campaign shortlist separate from technical verification", () => {
   const entry = { status: "todo", source: "Campaign setup", detail: "Online · Review" } as const;
   const picks = ["project-reality-bf2", "dune-2000", "no-more-room-in-hell"];
