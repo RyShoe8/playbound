@@ -1619,7 +1619,11 @@ async function flushLastCrashReport() {
     if (!fs.existsSync(file)) return;
     const original = fs.readFileSync(file, "utf8");
     const raw = JSON.parse(original);
-    if (raw.pending === false) return;
+    // Keep the local stack only until the next startup after delivery or queueing.
+    if (raw.pending === false) {
+      fs.unlinkSync(file);
+      return;
+    }
     // Older releases wrote raw local stacks. Rebuild their public fields, never
     // forward the file or its stack, and keep a failed retry available offline.
     const info = require("./services/crashDiagnostics").replayDetails(raw);
