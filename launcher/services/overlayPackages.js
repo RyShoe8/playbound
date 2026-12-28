@@ -12,7 +12,7 @@
 const fs = require("node:fs");
 const fsp = require("node:fs/promises");
 const path = require("node:path");
-const { spawn } = require("node:child_process");
+const { spawn } = require("./crashDiagnostics");
 const { isClickteamInstaller, extractClickteamInstaller } = require("./clickteamInstaller");
 
 const NSIS_MARKER = Buffer.from("efbeadde4e756c6c736f6674496e7374", "hex");

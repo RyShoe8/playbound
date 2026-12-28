@@ -6,7 +6,8 @@
  */
 
 const { app } = require("electron");
-const { spawn, execFile } = require("child_process");
+const { execFile } = require("child_process");
+const { spawn } = require("../crashDiagnostics");
 const fs = require("fs");
 const fsp = require("fs/promises");
 const path = require("path");
@@ -1197,7 +1198,6 @@ async function maybePrepareRenegadeX(info) {
     );
     if (!fs.existsSync(markerFile)) {
       try {
-        const { spawn } = require("child_process");
         const child = spawn(redistExe, ["/q", "/norestart"], {
           detached: true,
           stdio: "ignore",

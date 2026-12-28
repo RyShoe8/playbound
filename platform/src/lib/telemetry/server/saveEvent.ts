@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import dbConnect from "@/lib/db";
 import TelemetryEvent from "@/lib/models/TelemetryEvent";
 import { isBotUserAgent, launcherOsLabel, parseUserAgent } from "./parseUserAgent";
+import { parseLauncherDiagnostics } from "./launcherDiagnostics";
 import { maybeUpsertAutoBugFromTelemetry } from "@/lib/autoBugReport";
 import { UPDATE_FAILURE_EVENT, updateFailureReceipt } from "@/lib/gameHost/updateFailureReceipt";
 
@@ -79,6 +80,13 @@ export async function saveEvent(input: SaveTelemetryEventInput): Promise<void> {
   await dbConnect();
 
   const props = { ...(input.properties || {}) };
+  const launcherError = input.event === "error" && props.source === "launcher";
+  if (launcherError) {
+    if (props.platform === "win32") props.platform = "windows";
+    if (props.platform === "darwin") props.platform = "macos";
+    if (props.diagnostics) props.diagnostics = parseLauncherDiagnostics(props.diagnostics);
+    if (props.message === "spawn UNKNOWN" && props.code === "UNKNOWN") props.code = "SPAWN_UNKNOWN";
+  }
   const url =
     input.url ??
     (typeof props.url === "string" ? props.url : null) ??
@@ -142,7 +150,14 @@ export async function saveEvent(input: SaveTelemetryEventInput): Promise<void> {
 
   const updateReceipt = input.event === UPDATE_FAILURE_EVENT ? updateFailureReceipt(props.installationUpdateJobId) : null;
   const playId = props.gameplaySessionId;
-  if (["edition_launched", "game_started", "game_ended", "game_finished"].includes(input.event)
+  if (launcherError && typeof props.crashId === "string" &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(props.crashId)) {
+    // A lost HTTP acknowledgement or a startup replay can deliver the same
+    // incident twice. Only the first delivery should increment the Admin bug.
+    const _id = createHash("sha256").update("launcher-error:" + props.crashId).digest("hex").slice(0, 24);
+    const receipt = await TelemetryEvent.updateOne({ _id }, { $setOnInsert: document }, { upsert: true });
+    if (!receipt.upsertedCount) return;
+  } else if (["edition_launched", "game_started", "game_ended", "game_finished"].includes(input.event)
       && typeof playId === "string" && /^[a-f0-9-]{36}$/i.test(playId)) {
     // Retries, including offline delivery, share the same immutable Mongo receipt.
     // sessionId remains the launcher run identifier used by live presence.

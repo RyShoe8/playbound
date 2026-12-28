@@ -17,7 +17,7 @@ const fs = require("node:fs");
 const fsp = require("node:fs/promises");
 const path = require("node:path");
 const zlib = require("node:zlib");
-const { spawn } = require("node:child_process");
+const { spawn } = require("./crashDiagnostics");
 
 const SIGNATURE = Buffer.from("777767542948", "hex");
 const BLOCK_FILE_LIST = 0x143a;

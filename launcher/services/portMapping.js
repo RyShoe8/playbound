@@ -28,7 +28,8 @@
 const dgram = require("dgram");
 const http = require("http");
 const os = require("os");
-const { spawn, execFile } = require("child_process");
+const { execFile } = require("child_process");
+const { spawn } = require("./crashDiagnostics");
 const fs = require("fs");
 const { URL } = require("url");
 

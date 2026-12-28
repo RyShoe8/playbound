@@ -11,7 +11,7 @@ test('missing controller driver explains its purpose before requesting Windows i
     require: (name) => {
       if (name === 'path') return path;
       if (name === 'fs') return { existsSync: () => true };
-      if (name === 'child_process') return { spawn: () => { spawned = true; throw Error('must not install after cancel'); } };
+      if (name === 'child_process' || name === '../crashDiagnostics') return { spawn: () => { spawned = true; throw Error('must not install after cancel'); } };
       if (name === './VirtualControllerProvider') return { createProvider: () => ({ probe: async () => ({ ok: false }) }) };
       if (name === 'electron') return { dialog: { showMessageBox: async (options) => { prompt = options; return { response: 1 }; } } };
       throw Error('Unexpected dependency');

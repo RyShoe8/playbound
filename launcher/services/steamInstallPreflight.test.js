@@ -19,6 +19,7 @@ const base = "D:\\Games\\Steam";
 function launcher(response = 2) {
   const prompts = [], opened = [], phases = [];
   const context = vm.createContext({
+    telemetry: { note: action => assert.equal(action, "install_requested") },
     process: { platform: "win32", env: {} }, path, AbortController,
     require: name => require(name.replace("./services/", "./")),
     catalogEntry: () => game, catalogFixes, steamSetupPrompt, steamStoreRoute, selectDownloadUrl,
