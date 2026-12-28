@@ -63,6 +63,15 @@ async function contents() {
 }
 
 describe("insert-only waves", () => {
+  it("rejects a renamed copy of the base download before writing either record", async () => {
+    const before = await contents();
+    const copy = { ...newEdition, insert: { ...newEdition.insert,
+      installConfig: { playbound_installer: { kind: "direct-zip", url: newGame.insert.website } } } };
+    const batch = await prepareAdditions(parseAdditions({ ...example, operations: [newGame, copy] }));
+    await expect(insertAdditions(batch)).rejects.toThrow(/same game or store listing/);
+    expect(await contents()).toEqual(before);
+  });
+
   it("rejects publication, arbitrary fields, duplicate keys, orphan editions, unsafe data and mixed patches", async () => {
     for (const extra of [{ status: "published" }, { published: true }, { _id: "other" }, { ownerUserId: "other" }]) {
       expect(() => parseAdditions({ ...example, operations: [

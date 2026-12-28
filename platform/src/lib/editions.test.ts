@@ -10,6 +10,9 @@ import {
   toEdition,
 } from "./editions";
 import { editionToDraft } from "./editionDraft";
+import { baseInstalledFrom, baseReleaseSlugs, editionNeedsBase } from "./editionInstalled";
+import { editionPagePath, retiredEditionRedirect } from "./editionRedirects";
+import { getEditionChips } from "./data/editionChips";
 import type { Game } from "@/lib/data/types";
 import { games as seedGames } from "@/lib/data/games";
 import type { Edition } from "@/lib/editionTypes";
@@ -54,6 +57,19 @@ describe("admin edition badges", () => {
     editions: slugs.map(slug => ({ slug, gameSlug, name: slug } as Edition)),
   });
 
+  it("counts only OpenE2140 with both old database rows or with seed data alone", () => {
+    const snapshot = {
+      "wipeout-rewrite": bucket("wipeout-rewrite", "web-wasm", "phantom-edition"),
+      "earth-2140-trilogy": bucket("earth-2140-trilogy", "official", "opene2140"),
+    };
+    for (const counts of [adminEditionCounts(snapshot), adminEditionCounts({})]) {
+      expect(counts.get("wipeout-rewrite") ?? 0).toBe(0);
+      expect(counts.get("earth-2140-trilogy")).toBe(1);
+    }
+    expect(getEditionChips("wipeout-rewrite")).toEqual([]);
+    expect(getEditionChips("earth-2140-trilogy").map(e => e.slug)).toEqual(["opene2140"]);
+  });
+
   it("shows database-only editions without adding a virtual Official", () => {
     const counts = adminEditionCounts({
       "resident-evil": bucket("resident-evil", "shattered", "bio-crisis"),
@@ -72,6 +88,43 @@ describe("admin edition badges", () => {
     expect(adminEditionCounts({ holocure: deleted }).get("holocure") ?? 0).toBe(seeds - 1);
     const retired = adminEditionCounts({ openra: bucket("openra", "opene2140") });
     expect(retired.get("openra")).toBe(adminEditionCounts({}).get("openra"));
+  });
+});
+
+describe("duplicate base launch options", () => {
+  function withOldRow(slug: string, duplicate: string) {
+    const game = seedGames.find(g => g.slug === slug)!;
+    const old = toEdition({ gameSlug: slug, slug: duplicate, name: "Old listing" });
+    const stored = mergeStoredAndSeedEditions(slug, [old], new Set([duplicate]));
+    return listedEditionsFromStored(game, stored, { includeHidden: true });
+  }
+
+  it("opens wipEout from the game while keeping Tomb Raider's separate browser build", () => {
+    expect(withOldRow("wipeout-rewrite", "web-wasm")).toMatchObject([{
+      virtual: true, installMethod: "browser",
+      installConfig: { browser: { playUrl: "https://phoboslab.org/wipegame/" } },
+    }]);
+    expect(retiredEditionRedirect("wipeout-rewrite", "web-wasm")).toBe("/games/wipeout-rewrite");
+    expect(retiredEditionRedirect("tomb-raider-123", "web-wasm")).toBeNull();
+    expect(mergeStoredAndSeedEditions("tomb-raider-123", [], new Set()).some(e => e.slug === "web-wasm")).toBe(true);
+  });
+
+  it("keeps Earth's GOG purchase, installed base identity and default modern engine", () => {
+    const slug = "earth-2140-trilogy";
+    const rows = withOldRow(slug, "official");
+    const base = rows.find(e => e.slug === "official")!;
+    const modern = rows.find(e => e.slug === "opene2140")!;
+    expect(rows).toHaveLength(2);
+    expect(base).toMatchObject({
+      virtual: true, isDefault: false, installMethod: "external_installer",
+      installConfig: { external_installer: { url: "https://www.gog.com/en/game/earth_2140_trilogy" } },
+    });
+    expect(editionPagePath(slug, base)).toBe("/games/earth-2140-trilogy");
+    expect(retiredEditionRedirect(slug, "official")).toBe(editionPagePath(slug, base));
+    expect(baseInstalledFrom({ editionSlug: "official" }, baseReleaseSlugs(rows))).toBe(true);
+    expect(modern).toMatchObject({ isDefault: true, installMethod: "playbound_installer" });
+    expect(editionNeedsBase(modern)).toBe(true);
+    expect(editionPagePath(slug, modern)).toBe("/games/earth-2140-trilogy/editions/opene2140");
   });
 });
 

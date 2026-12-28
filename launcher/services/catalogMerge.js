@@ -14,10 +14,16 @@
  * So membership comes from one source, and the others only fill in fields.
  */
 
+const bundledAliases = require("node:path").join(__dirname, "../renderer/library-owned/baseEditionAliases.json");
+const baseEditionAliases = require("node:fs").existsSync(bundledAliases)
+  ? require(bundledAliases)
+  : require("../../platform/src/lib/data/baseEditionAliases.json");
+
 function filterRetiredEditionsFromEntry(entry) {
   if (!entry || !Array.isArray(entry.editions)) return entry;
   const filtered = entry.editions.filter((ed) => {
     if (!ed || !ed.slug) return false;
+    if (!ed.virtual && baseEditionAliases.includes(`${entry.slug}/${ed.slug}`)) return false;
     if (entry.slug === "privateer-gemini-gold" && ed.slug === "gemini-gold-unix") return false;
     if (entry.slug === "wolfenstein-enemy-territory" && ed.slug === "steam") return false;
     if (entry.slug === "wipeout-rewrite" && ed.slug === "phantom-edition") return false;

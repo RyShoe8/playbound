@@ -8,7 +8,8 @@ import CatalogGame from "@/lib/models/CatalogGame";
 import { editionUpdateSchema } from "@/lib/editionPayload";
 import { requireAdminSession } from "@/lib/requireAdmin";
 import { isNewGameAssignment, notifyCatalogItemAssigned, resolveGameOwnerUserId } from "@/lib/gameOwnerAssignment";
-import { getEditionById, isVirtualId, parseSeedEditionId } from "@/lib/editions";
+import { getEditionById, isVirtualId, parseSeedEditionId, toEdition } from "@/lib/editions";
+import { changesEditionChoice, editionConflict } from "@/lib/editionCreation";
 import { editionNeedsBase } from "@/lib/editionInstalled";
 import { resolveInstallAction } from "@/lib/editionInstall";
 import { getGame } from "@/lib/catalog";
@@ -94,6 +95,13 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
     if (!existing) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+
+    if (existing.isNew || changesEditionChoice(toEdition(existing.toObject()), body)) {
+      const parent = await getGame(body.gameSlug, { includeUnpublished: true });
+      if (!parent) return NextResponse.json({ error: "Unknown game slug: " + body.gameSlug }, { status: 400 });
+      const conflict = editionConflict(parent, body);
+      if (conflict) return NextResponse.json({ error: conflict }, { status: 400 });
     }
 
     // Slug is unique per game, and the game itself can be reassigned, so both

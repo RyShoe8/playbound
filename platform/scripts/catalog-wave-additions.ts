@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { z } from "zod";
 import { gamePayloadSchema, withDefaultArt } from "../src/lib/gamePayload";
 import { editionPayloadSchema } from "../src/lib/editionPayload";
+import { editionConflict } from "../src/lib/editionCreation";
 import { modPayloadSchema, withDefaultModArt } from "../src/lib/modPayload";
 import CatalogGame from "../src/lib/models/CatalogGame";
 import Edition from "../src/lib/models/Edition";
@@ -175,10 +176,11 @@ export async function insertAdditions({ games, editions, mods, existingParentTit
     }
   }
   return mongoose.connection.transaction(async session => {
-    // Only identity columns are needed to catch aliases, renamed games and alternate store routes.
+    // Include the base install destinations only when adding editions.
     const existingSlug = existingParentTitle ? editions[0].gameSlug : null;
     const previous = await CatalogGame.find(existingSlug ? { slug: existingSlug } : {},
-      "slug previousSlugs title aliases website gogStoreUrl androidStoreUrl steamAppId status published"
+      "slug previousSlugs title aliases website gogStoreUrl androidStoreUrl steamAppId status published" +
+      (editions.length ? " epicStoreUrl externalIds.steam launcherInstall.url launcherInstall.steamAppId access.offers.url" : "")
     ).session(session).lean();
     const existing = await Edition.find(existingSlug ? { gameSlug: existingSlug } : { gameSlug: { $in: games.map(g => g.slug) } },
       "gameSlug gameId slug name status visibility isStandalone verified isDefault links.github").session(session).lean();
@@ -226,6 +228,10 @@ export async function insertAdditions({ games, editions, mods, existingParentTit
       return false;
     });
     for (const row of newEditions) {
+      const parent = previous.find(g => g.slug === row.gameSlug) ?? games.find(g => g.slug === row.gameSlug);
+      if (!parent) throw new Error("Unknown parent for edition " + row.slug);
+      const conflict = editionConflict(parent, row);
+      if (conflict) throw new Error(row.gameSlug + "/" + row.slug + " — " + conflict);
       const parentId = already.get(row.gameSlug);
       if (parentId) row.gameId = parentId;
     }

@@ -1,3 +1,11 @@
+import baseEditionAliases from "./data/baseEditionAliases.json";
+
+// Rows that repeat the base game's own launch option. The launcher uses
+// the same list to discard stale choices when starting from an offline cache.
+export function repeatsBaseGame(gameSlug: string, editionSlug: string): boolean {
+  return baseEditionAliases.includes(`${gameSlug}/${editionSlug}`);
+}
+
 /**
  * Editions that were retired, and where their URLs now go.
  *
@@ -29,6 +37,7 @@ const RETIRED_EDITION_REDIRECTS: Readonly<Record<string, string>> = {
 
 /** The game-relative path a retired edition now lives at, or null if it was never retired. */
 export function retiredEditionRedirect(gameSlug: string, editionSlug: string): string | null {
+  if (repeatsBaseGame(gameSlug, editionSlug)) return `/games/${gameSlug}`;
   const target = RETIRED_EDITION_REDIRECTS[`${gameSlug}/${editionSlug}`];
   return target === undefined ? null : `/games/${gameSlug}${target}`;
 }

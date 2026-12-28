@@ -10,6 +10,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # The database is the source of truth for game content
 
+Default to **no extra edition**. Check the base game's Play, Buy and Install
+destinations first. Add an edition only when the player gets a distinct
+playable build or experience. Follow the edition check in
+`docs/new-game-checklist.md` for manual entries, imports and catalog waves.
+
 As of 2026-08-15 the production catalog in MongoDB is authoritative. Every
 published game's content is correct as it stands there. The seed files in
 `src/lib/data/` — `games.ts`, `editorial.ts`, `editions.ts` — are potentially
