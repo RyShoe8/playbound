@@ -78,6 +78,7 @@ import '@/lib/models/ModClassification';
 import '@/lib/models/ModeratorAuditLog';
 import '@/lib/models/AffiliateTransaction';
 import '@/lib/models/AffiliateSyncState';
+import '@/lib/models/MachineWorldCopy';
 import '@/lib/models/MultiplayerSession';
 import '@/lib/models/MultiplayerSignal';
 import '@/lib/models/NewsletterEmailTemplate';

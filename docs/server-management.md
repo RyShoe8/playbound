@@ -707,3 +707,21 @@ Reviewed/pinned distro packages, custom builds and games without an installation
 handler are explicitly review-required/coverage gaps. They are not silently
 upgraded to unreviewed binaries or repeatedly reinstalled. Extending an updater
 requires the dedicated-server checklist and compatibility/rollback validation.
+
+## Forge and Orbit machines
+
+These work on Ubuntu machines with an updated agent. Windows machines don't offer them yet.
+
+### Mods
+
+Luanti rooms can add free mods from Luanti's own library, ContentDB. The website searches it, and the machine downloads the mod with everything it needs, checks each file's checksum, and puts it in the world's `worldmods` folder. It picks the newest release that runs on the machine's Luanti version. The world must be stopped. A mod that another mod needs can't be removed first. Mods that the owner copied in by hand are never changed.
+
+Only games marked `"mods": true` in `launcher/services/selfHosted/games.json` offer this. Luanti runs mods in its sandbox. Most other games run them with full access to the machine, so a new game needs its own review.
+
+### Copying a world to another machine
+
+The first machine packs the stopped world, uploads it to private storage under `forge-worlds/`, and the second downloads it, checks it and puts it in place. A world that was there becomes the snapshot. Machines keep polling, so the copy finishes with the panel closed. Each link is made when a machine takes the step, works for one file, and is never stored. The file is deleted when the copy ends, and `/api/cron/saved-world-cleanup` removes any that are left. The limit is 2 GB compressed. Satisfactory is excluded because its world holds that machine's admin password.
+
+### Tested labels
+
+`platform/src/lib/dedicatedHosting/gameNeeds.js` says which servers have really run on Ubuntu and Windows, with the memory, disk and extra files each one needs. Mark a game as tested only after its real server has started, restarted, saved and stopped.

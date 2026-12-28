@@ -2786,6 +2786,180 @@ def mod_report(port, world):
                               for m in list(mods.values())[:MOD_LIMIT]]}
 
 
+# A copy of a stopped world travels through PlayBound's private storage, because two home
+# machines can rarely reach each other. The links work for one file and expire.
+COPY_HOST = 's3.rogly.net'
+COPY_PATH = '/playbound/forge-worlds/'
+COPY_BYTES = 2 * 1024**3
+COPY_WORLD = 8 * 1024**3
+COPY_FILES = 50000
+COPY_JOBS = {}
+
+
+class CopyError(ValueError):
+    """A reason that the owner's panel can explain."""
+
+
+def copy_link(url):
+    from urllib.parse import urlsplit
+    parts = urlsplit(url)
+    if (parts.scheme != 'https' or parts.netloc != COPY_HOST or not parts.path.startswith(COPY_PATH)
+            or '..' in parts.path or '%' in parts.path):
+        raise ValueError('Invalid storage link')
+    return parts.path + '?' + parts.query
+
+
+def copy_request(url, method, **options):
+    import http.client
+    path = copy_link(url)
+    client = http.client.HTTPSConnection(COPY_HOST, timeout=60)
+    client.request(method, path, **options)
+    reply = client.getresponse()
+    if reply.status != 200:
+        client.close()
+        raise OSError('Storage refused the request')
+    return reply
+
+
+def pack_world(world, target):
+    import stat
+    import tarfile
+    if not world_file(world).is_file():
+        raise CopyError('world')
+    total = 0
+    free = shutil.disk_usage(world.parent).free - 512 * 1024**2
+    with tarfile.open(target, 'w:gz', compresslevel=3) as archive:
+        for count, path in enumerate(world_entries(world)):
+            meta = path.lstat()
+            if stat.S_ISDIR(meta.st_mode):
+                continue
+            if not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1:
+                raise CopyError('files')
+            total += meta.st_size
+            if count >= COPY_FILES or total > COPY_WORLD:
+                raise CopyError('size')
+            item = tarfile.TarInfo(path.relative_to(world).as_posix())
+            item.size, item.mtime = meta.st_size, int(meta.st_mtime)
+            with open(path, 'rb', opener=lambda p, f: os.open(p, f | getattr(os, 'O_NOFOLLOW', 0))) as reader:
+                archive.addfile(item, reader)
+            packed = target.stat().st_size
+            if packed > COPY_BYTES:
+                raise CopyError('size')
+            if packed > free:
+                raise CopyError('disk')
+    if target.stat().st_size > COPY_BYTES:
+        raise CopyError('size')
+
+
+def send_world(url, source):
+    with source.open('rb') as stream:
+        copy_request(url, 'PUT', body=stream, headers={
+            'Content-Type': 'application/gzip', 'Content-Length': str(source.stat().st_size)}).close()
+
+
+def receive_world(url, digest, size, world):
+    """Check the whole file first. The world here now becomes the snapshot, so it can come back."""
+    import tarfile
+    archive = world.with_name('.copy.tar.gz')
+    stage = world.with_name('.copy.next')
+    if stage.is_symlink() or archive.is_symlink():
+        raise ValueError('Unsafe staging directory')
+    shutil.rmtree(stage, ignore_errors=True)
+    if not 0 < size <= COPY_BYTES:
+        raise CopyError('size')
+    if shutil.disk_usage(world.parent).free < size * 2 + 512 * 1024**2:
+        raise CopyError('disk')
+    with copy_request(url, 'GET') as reply, archive.open('wb') as out:
+        left = size
+        while chunk := reply.read(1024**2):
+            left -= len(chunk)
+            if left < 0:
+                raise CopyError('damaged')
+            out.write(chunk)
+    if left or checksum(archive) != digest:
+        raise CopyError('damaged')
+    stage.mkdir()
+    try:
+        budget = min(COPY_WORLD, shutil.disk_usage(world.parent).free - 512 * 1024**2)
+        with tarfile.open(archive, 'r:gz') as items:
+            for count, item in enumerate(items):
+                path = pathlib.PurePosixPath(item.name)
+                if not item.isreg() or path.is_absolute() or '..' in path.parts or count >= COPY_FILES:
+                    raise CopyError('files')
+                budget -= item.size
+                if budget < 0:
+                    raise CopyError('disk')
+                dest = stage.joinpath(*path.parts)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with items.extractfile(item) as reader, dest.open('xb') as writer:
+                    shutil.copyfileobj(reader, writer, 1024**2)
+                os.utime(dest, (item.mtime, item.mtime))
+        if not world_file(stage).is_file():
+            raise CopyError('world')
+        # A folder without a world in it is only what a first start left behind.
+        if world_file(world).is_file():
+            snapshot = world.with_name('snapshot')
+            old = world.with_name('.snapshot.previous')
+            shutil.rmtree(old, ignore_errors=True)
+            if snapshot.exists():
+                snapshot.rename(old)
+            world.rename(snapshot)
+            shutil.rmtree(old, ignore_errors=True)
+        elif world.exists():
+            shutil.rmtree(world)
+        stage.rename(world)
+    except tarfile.TarError:
+        raise CopyError('damaged') from None
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+
+
+def copy_busy(port, sending=True):
+    """Sending reads a finished archive, so the game may run again by then."""
+    job = COPY_JOBS.get(port)
+    return bool(job and job['thread'].is_alive() and (sending or job['state'] != 'sending'))
+
+
+def start_copy(port, request):
+    import threading
+    action = request['action']
+    ident = str(uuid.UUID(request['copy']))
+    world = ROOT / str(port) / 'world'
+    archive = world.with_name('.copy.tar.gz')
+    if world.parent.is_symlink() or world.is_symlink() or archive.is_symlink():
+        raise ValueError('Unsafe world directory')
+    world.parent.mkdir(exist_ok=True)
+    last = COPY_JOBS.get(port)
+    job = {'id': ident, 'state': {'pack-world': 'packing', 'send-world': 'sending', 'receive-world': 'arriving'}[action]}
+    if action == 'send-world':
+        if not last or last['id'] != ident or last['state'] != 'packed':
+            raise ValueError('Pack the world first')
+        job.update(bytes=last['bytes'], sha256=last['sha256'])
+    if action != 'pack-world':
+        copy_link(request['url'])
+    def work():
+        import http.client
+        try:
+            if action == 'pack-world':
+                pack_world(world, archive)
+                job.update(bytes=archive.stat().st_size, sha256=checksum(archive), state='packed')
+                return
+            if action == 'send-world':
+                send_world(request['url'], archive)
+                job['state'] = 'sent'
+            else:
+                receive_world(request['url'], request['sha256'], request['bytes'], world)
+                job['state'] = 'arrived'
+        except CopyError as error:
+            job.update(state='failed', error=str(error))
+        except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException):
+            job.update(state='failed', error='disk' if shutil.disk_usage(ROOT).free < 512 * 1024**2 else 'network')
+        archive.unlink(missing_ok=True)
+    job['thread'] = threading.Thread(target=work, daemon=True)
+    COPY_JOBS[port] = job
+    job['thread'].start()
+
+
 def apply(request):
     action = request['action']
     port = request.get('port', 27960)
@@ -2822,6 +2996,8 @@ def apply(request):
             raise ValueError('The world is still saving. Start it again once it has stopped.')
     if action not in ('status', 'stop') and mods_busy(port):
         raise ValueError('Wait for the mod to finish installing')
+    if action not in ('status', 'stop') and copy_busy(port, action in ('pack-world', 'send-world', 'receive-world')):
+        raise ValueError('Wait for the world copy')
     confirmed = None
     if action in ('add-mod', 'remove-mod'):
         ident = request.get('mod')
@@ -2836,6 +3012,13 @@ def apply(request):
             start_mod(port, ident)
         else:
             remove_mod(world, ident)
+    elif action in ('pack-world', 'send-world', 'receive-world'):
+        # Satisfactory keeps this machine's own admin password inside its world.
+        if not persistent or spec.get('steam', {}).get('adminPassword'):
+            raise ValueError('This world stays on its machine')
+        if running and action != 'send-world':
+            raise ValueError('Stop the world before copying it')
+        start_copy(port, request)
     elif action == 'kick':
         target = roster(port).get(request.get('player'))
         if not target:
@@ -2965,6 +3148,8 @@ def apply(request):
     extra = {'key': 'saved' if saved_key(port) else 'missing'} if spec.get('steam', {}).get('key') else {}
     if spec.get('mods'):
         extra.update(mod_report(port, world))
+    if port in COPY_JOBS:
+        extra['copy'] = {key: value for key, value in COPY_JOBS[port].items() if key != 'thread'}
     return {**extra, 'worldReady': persistent and world_file(world).is_file(), 'roster': members, 'limit': config['limit'], 'savedMap': config['map'],
             'backup': backed_up, 'held': held, 'rooms': rooms, 'maps': levels if game_for(port) == 'battlefield-1943:reborn' else MAPS, 'free': shutil.disk_usage(ROOT).free,
             'ip': (subprocess.check_output(['hostname', '-I'], text=True).split() or ['127.0.0.1'])[0]}
@@ -2987,7 +3172,7 @@ class Handler(socketserver.StreamRequestHandler):
     timeout = 10
     def handle(self):
         try:
-            request = json.loads(self.rfile.readline(1024))
+            request = json.loads(self.rfile.readline(4096))
             job = request.get('job')
             if request.get('action') == 'public-key':
                 self.wfile.write(json.dumps({'publicKey': public_key()}).encode())
@@ -2996,8 +3181,10 @@ class Handler(socketserver.StreamRequestHandler):
                 key = str(uuid.UUID(job))
                 ledger = ROOT / 'recent-jobs.json'
                 history = json.loads(ledger.read_text()) if ledger.exists() else {}
+                # A storage link is new each time and stays out of the ledger.
+                claim = {name: value for name, value in request.items() if name != 'url'}
                 if key in history:
-                    if history[key] != request:
+                    if history[key] != claim:
                         raise ValueError('Operation already claimed')
                     if request.get('action') == 'rvgl':
                         request = {**request, 'input':{'type':'preview'}}
@@ -3005,7 +3192,7 @@ class Handler(socketserver.StreamRequestHandler):
                         request = {'action': 'status', 'port': request.get('port', 27960), 'job': job}
                 else:
                     # Reserve before applying. A lost reply must never repeat a restart.
-                    history[key] = request
+                    history[key] = claim
                     pending = ROOT / 'jobs.tmp'
                     pending.write_text(json.dumps(dict(list(history.items())[-128:])))
                     pending.replace(ledger)
@@ -3041,7 +3228,7 @@ if __name__ == '__main__':
     else:
         with socket.socket(socket.AF_UNIX) as client:
             client.connect(SOCKET)
-            client.sendall(sys.stdin.buffer.read(1024) + b'\n')
+            client.sendall(sys.stdin.buffer.read(4096) + b'\n')
             print(client.makefile().read())
 
 

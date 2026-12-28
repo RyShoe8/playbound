@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { isIPv4 } from "node:net";
 import { z } from "zod";
 import dbConnect from "@/lib/db";
+import { latestCopy, startCopy, worldCopiesEnabled } from "@/lib/selfHosted/worldCopies";
 import { getFriendsUserId } from "@/lib/friendsAuth";
 import {
   issue,
@@ -58,6 +59,17 @@ const input = z.discriminatedUnion("op", [
   z.object({ op: z.literal("releaseCloud"), id, scope: z.string() }).strict(),
   z.object({ op: z.literal("enqueue"), id, action: operation, key: id }),
   z.object({ op: z.literal("result"), id, key: id }),
+  z.object({ op: z.literal("worldCopy") }).strict(),
+  z
+    .object({
+      op: z.literal("copyWorld"),
+      game: z.string().max(80),
+      from: id,
+      fromRoom: z.number().int().min(1).max(10),
+      to: id,
+      toRoom: z.number().int().min(1).max(10),
+    })
+    .strict(),
   z.object({ op: z.literal("mods"), words: z.string().trim().max(60) }).strict(),
 ]);
 export async function POST(req: Request) {
@@ -109,6 +121,7 @@ export async function POST(req: Request) {
       case "list":
         return respond({
           ...(await list(owner)),
+          ...(worldCopiesEnabled() ? { worldCopy: await latestCopy(owner) } : {}),
           forgeEnrollment: forgeEnrollment(),
           orbitEnrollment: orbitEnrollment(),
         });
@@ -163,6 +176,12 @@ export async function POST(req: Request) {
         const job = await enqueue(owner, x.id, x.action, x.key);
         return respond({ key: job.key, state: job.state });
       }
+      case "copyWorld": {
+        const { game, from, fromRoom, to, toRoom } = x;
+        return respond({ copy: await startCopy(owner, { game, from, fromRoom, to, toRoom }) });
+      }
+      case "worldCopy":
+        return respond({ copy: await latestCopy(owner) });
       case "mods": {
         await list(owner); // Only people with a machine plan can use the search.
         const { searchMods } = await import("@/lib/selfHosted/modLibrary");

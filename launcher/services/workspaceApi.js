@@ -38,7 +38,7 @@ function registerWorkspaceApi({ipcMain, apiFetch, getApiBase, launcherApiHeaders
   ipcMain.handle('workspace-request', async (_event, input = {}) => {
     const method = String(input.method || 'GET').toUpperCase();
     if (!isWorkspaceRequestAllowed(method, input.path)) return {error:'Unsupported workspace request'};
-    if(input.path==='/api/hosting/self-hosted' && !['list','enqueue','result','mods'].includes(input.body?.op))return {error:'Unsupported machine action'};
+    if(input.path==='/api/hosting/self-hosted' && !['list','enqueue','result','mods','copyWorld','worldCopy'].includes(input.body?.op))return {error:'Unsupported machine action'};
     try {
       const response = await apiFetch(`${getApiBase()}${input.path}`, {
         method,

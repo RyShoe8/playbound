@@ -1,4 +1,5 @@
 import { machineGames as hostGames, catalogId } from "./hostGames.js";
+import { mountNeeds, testedLine } from "./gameNeeds.js";
 /** Lock a game key so that only the machine with the matching private key can read it. */
 export async function lockKey(publicKey, value) {
   const algorithm = { name: "RSA-OAEP", hash: "SHA-256" };
@@ -444,6 +445,7 @@ export function mountMachines(
       room._syncCustomSelect?.();
     }
     const network = tag(panel, "small", "");
+    const tested = tag(panel, "small", "");
     const larger = caps?.system === "ubuntu"
       ? Object.keys(hostGames).filter((key) => hostGames[key].steam && !games.includes(key))
       : [];
@@ -451,10 +453,10 @@ export function mountMachines(
       tag(
         panel,
         "p",
-        "Not available on this machine: " +
-          larger.map((key) => titles[key] + " (" + hostGames[key].steam.memoryGB + " GB of memory)").join(", ") +
-          ". If it has enough memory, update Forge on it.",
+        larger.length + (larger.length === 1 ? " larger game isn’t" : " larger games aren’t") +
+          " available on this machine. The table below shows the memory each one needs. If this machine has enough, update Forge on it.",
       );
+    mountNeeds(panel, caps);
     const state = tag(panel, "p", "Check status to view game controls.");
     state.setAttribute("role", "status");
     const actions = tag(panel, "div", "");
@@ -700,6 +702,123 @@ export function mountMachines(
       };
     }
 
+    // A copy goes on by itself once it has started, so this only starts and follows it.
+    const copyBox = tag(panel, "section", "");
+    copyBox.className = "hp-mods";
+    copyBox.hidden = true;
+    const copyErrors = {
+      world: "There is no saved world to copy yet.",
+      files: "This world has files that can’t be copied.",
+      size: "This world is too large to copy. The limit is 2 GB once compressed.",
+      disk: "One of the machines needs more free disk space.",
+      network: "The transfer didn’t finish. Try again.",
+      damaged: "The copy arrived damaged and was discarded. Try again.",
+      stopped: "A machine stopped the copy. Check that the game is stopped on both, then try again.",
+      offline: "This machine isn’t answering. Check that it’s on, then try again.",
+      late: "The copy ran out of time. Check that both machines are on, then try again.",
+    };
+    let copyTurn = 0;
+    const movable = () =>
+      world() && caps?.worldsV1 && account.worldCopy !== undefined && !hostGames[game.value].steam?.adminPassword;
+    const targets = () =>
+      account.machines.filter(
+        (other) =>
+          other.id !== machine.id &&
+          other.pairedAt &&
+          other.capabilities?.worldsV1 &&
+          other.capabilities.games?.includes(game.value),
+      );
+    const nameOf = (id) => account.machines.find((other) => other.id === id)?.name ?? "the other machine";
+    function showCopy(ready) {
+      copyTurn++;
+      copyBox.replaceChildren();
+      const last = account.worldCopy;
+      const others = movable() ? targets() : [];
+      const mine = last && last.game === game.value && last.from === machine.id && last.fromRoom === Number(room.value);
+      const active = last && !["done", "failed"].includes(last.state);
+      copyBox.hidden = !movable() || (!others.length && !mine);
+      if (copyBox.hidden) return;
+      tag(copyBox, "h4", "Copy this world to another machine");
+      const note = tag(copyBox, "p", "");
+      note.setAttribute("role", "status");
+      if (mine || active) {
+        const step = {
+          packing: "Step 1 of 3: packing the world on " + nameOf(last.from),
+          sending: "Step 2 of 3: sending " + ((last.bytes ?? 0) / 1048576).toFixed(1) + " MB",
+          arriving: "Step 3 of 3: " + nameOf(last.to) + " is receiving it",
+        }[last.state];
+        note.textContent =
+          last.state === "done"
+            ? "Copied to " + nameOf(last.to) + ", server " + last.toRoom + ". Start it there when you’re ready. The world here hasn’t changed."
+            : last.state === "failed"
+              ? (copyErrors[last.error] ?? "The copy didn’t finish. Try again.")
+              : (mine ? "" : "Copying a " + titles[last.game] + " world. ") + step + "… You can close PlayBound and it will finish.";
+      }
+      if (active) return void followCopy();
+      if (!others.length) return;
+      if (!ready) {
+        if (!note.textContent) note.textContent = online ? "Stop the game to copy its world." : "Start the game once to create a world.";
+        return;
+      }
+      const form = tag(copyBox, "form", "");
+      const where = tag(form, "select", "");
+      where.setAttribute("aria-label", "Copy to machine");
+      for (const other of others) where.add(new window.Option(other.name, other.id));
+      const slot = tag(form, "select", "");
+      slot.setAttribute("aria-label", "Server number on that machine");
+      const slots = () => {
+        slot.replaceChildren();
+        const other = others.find((item) => item.id === where.value);
+        const most = Math.min(other?.capabilities.rooms ?? 1, hostGames[game.value].rooms ?? 10);
+        for (let i = 1; i <= most; i++) slot.add(new window.Option("Server " + i, String(i)));
+        slot._syncCustomSelect?.();
+      };
+      where.onchange = slots;
+      slots();
+      const go = tag(form, "button", "Copy world");
+      go.type = "submit";
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        if (busy) return;
+        const body = {
+          op: "copyWorld",
+          game: game.value,
+          from: machine.id,
+          fromRoom: Number(room.value),
+          to: where.value,
+          toRoom: Number(slot.value),
+        };
+        ask(
+          "Copy this world to " + nameOf(body.to) + ", server " + body.toRoom +
+            "? Stop that server first. The world here stays as it is. If that server already has a world, it becomes the snapshot there and replaces the older one.",
+          async () => {
+            prompt.hidden = true;
+            go.disabled = true;
+            note.textContent = "Starting…";
+            try {
+              account.worldCopy = (await request(body)).copy;
+              if (!copyBox.hidden) showCopy(true);
+            } catch {
+              go.disabled = false;
+              note.textContent = "Couldn’t start the copy. Another one may still be running.";
+            }
+          },
+        );
+      };
+    }
+    async function followCopy() {
+      const turn = copyTurn;
+      const waiting = () => host.isConnected && turn === copyTurn && !copyBox.hidden;
+      while (waiting()) {
+        await new Promise((resolve) => setTimeout(resolve, 4000));
+        if (!waiting()) return;
+        const next = await request({ op: "worldCopy" }).catch(() => null);
+        if (!next || !waiting() || next.copy?.state === account.worldCopy?.state) continue;
+        account.worldCopy = next.copy;
+        showCopy(!online);
+      }
+    }
+
     const usage = tag(panel, "p", "");
     const limit = tag(tools, "select", "");
     limit.setAttribute("aria-label", "Player limit");
@@ -794,7 +913,7 @@ export function mountMachines(
       keyBox.hidden = true;
       setRooms();
       updateLimits();
-      invite.hidden = tools.hidden = enter.hidden = mods.hidden = true;
+      invite.hidden = tools.hidden = enter.hidden = mods.hidden = copyBox.hidden = true;
       usage.textContent = "";
       players.replaceChildren();
       connection.textContent = "";
@@ -806,6 +925,7 @@ export function mountMachines(
         const [protocol, offset] = rule.split("+");
         return protocol.toUpperCase() + " " + (port + Number(offset || 0));
       }).join(", ");
+      tested.textContent = testedLine(game.value, caps?.system ?? "ubuntu");
       network.textContent = titles[game.value] + " · " +
         (access ? ports || "Join through the game service" :
           (hostGames[game.value].tcp ? "TCP " : hostGames[game.value].both ? "TCP + UDP " : "UDP ") + port) +
@@ -858,7 +978,7 @@ export function mountMachines(
       }
       prompt.hidden = keyBox.hidden = true;
       if (!viewing) {
-        invite.hidden = tools.hidden = enter.hidden = mods.hidden = true;
+        invite.hidden = tools.hidden = enter.hidden = mods.hidden = copyBox.hidden = true;
         usage.textContent = "";
         players.replaceChildren();
         connection.textContent = "";
@@ -1003,6 +1123,7 @@ export function mountMachines(
             }
           }
           showMods(result);
+          showCopy(!online && result.worldReady);
           const needsKey = result.key === "missing";
           if (!online) showKey(result.key, result.detail === "key");
           run.hidden = needsKey;
@@ -1053,7 +1174,8 @@ export function mountMachines(
         fields.forEach((btn) => (btn.disabled = false));
       }
     }
-    function review(action, description) {
+    const review = (action, description) => ask(description, () => send(action));
+    function ask(description, accept) {
       prompt.replaceChildren();
       prompt.hidden = false;
       tag(prompt, "p", description);
@@ -1064,7 +1186,7 @@ export function mountMachines(
       };
       const ok = tag(prompt, "button", "Confirm");
       ok.type = "button";
-      ok.onclick = () => send(action);
+      ok.onclick = accept;
       cancel.focus();
     }
     restart.onclick = () =>

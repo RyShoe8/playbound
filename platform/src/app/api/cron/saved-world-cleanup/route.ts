@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import { cronAuthorized } from "@/lib/cronAuth";
 import { getPlatformLimits } from "@/lib/entitlements/pool";
+import { clearOldCopies } from "@/lib/selfHosted/worldCopies";
 import { deleteUnusedSavedWorlds } from "@/lib/savedWorlds";
 
 export const maxDuration = 60;
@@ -19,7 +20,8 @@ export async function GET(req: Request) {
     await dbConnect();
     const limits = await getPlatformLimits();
     const deleted = await deleteUnusedSavedWorlds(limits.savedWorldRetentionDays);
-    return NextResponse.json({ deleted, retentionDays: limits.savedWorldRetentionDays });
+    const copies = await clearOldCopies();
+    return NextResponse.json({ deleted, copies, retentionDays: limits.savedWorldRetentionDays });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     console.error(`[saved-worlds] cleanup failed: ${message}`);

@@ -274,7 +274,7 @@ def capabilities():
     except (KeyError, ValueError, OSError):
         pass
     disk = shutil.disk_usage(STATE)
-    info = dict(system="ubuntu", cores=os.cpu_count() or 1, rosterV1=True, settingsV1=True, modsV1=True, games=games, rooms=10,
+    info = dict(system="ubuntu", cores=os.cpu_count() or 1, rosterV1=True, settingsV1=True, modsV1=True, worldsV1=True, games=games, rooms=10,
                 free=disk.free, diskTotal=disk.total)
     if bundled_game('re-volt-rvgl:rvgl-online'):
         info['rvglLobbyV1'] = True
@@ -313,7 +313,8 @@ def execute(job):
         port = GAMES[game]['port']
         data = local(dict(action=op, job=str(uuid.UUID(job['key'])), port=port, input=payload['input']))
         return dict(frame=data['frame'], free=data['free'], port=port, online=True, map=None, players=None, bots=None)
-    if op not in ('status', 'start', 'restart', 'stop', 'map', 'configure', 'backup', 'restore', 'kick', 'key', 'add-mod', 'remove-mod'):
+    if op not in ('status', 'start', 'restart', 'stop', 'map', 'configure', 'backup', 'restore', 'kick', 'key', 'add-mod', 'remove-mod',
+                  'pack-world', 'send-world', 'receive-world'):
         raise ValueError('Invalid operation')
     game = payload.get('game', 'openarena')
     slot = payload.get('room', 1)
@@ -341,6 +342,16 @@ def execute(job):
         if not GAMES[game].get('mods') or not re.fullmatch('[A-Za-z0-9_-][A-Za-z0-9._-]{0,59}/[a-z0-9_]{1,60}', payload.get('mod', '')):
             raise ValueError('Invalid mod')
         request['mod'] = payload['mod']
+    if op in ('pack-world', 'send-world', 'receive-world'):
+        if not GAMES[game].get('world'):
+            raise ValueError('This game keeps no world')
+        request['copy'] = str(uuid.UUID(payload['copy']))
+        if op != 'pack-world':
+            request['url'] = payload['url']
+        if op == 'receive-world':
+            if not re.fullmatch('[0-9a-f]{64}', payload['sha256']) or type(payload['bytes']) is not int:
+                raise ValueError('Invalid world copy')
+            request.update(sha256=payload['sha256'], bytes=payload['bytes'])
     if op == 'configure':
         request['limit'] = payload['limit']
     if 'map' in payload or op == 'map':
@@ -351,7 +362,7 @@ def execute(job):
     if data.get('error'):
         raise ValueError('Agent refused operation')
     room = next((room for room in data['rooms'] if room['port'] == port), {})
-    extra = {key: data[key] for key in ('backup', 'limit', 'savedMap', 'roster', 'worldReady', 'key', 'mods', 'installing', 'modError') if key in data}
+    extra = {key: data[key] for key in ('backup', 'limit', 'savedMap', 'roster', 'worldReady', 'key', 'mods', 'installing', 'modError', 'copy') if key in data}
     if GAMES[game].get('lobby'):
         extra = {}
     if room.get('state') in ('starting','failed','stopping'):

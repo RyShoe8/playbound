@@ -7,6 +7,7 @@ import {
   type InferSchemaType,
 } from "mongoose";
 import { z } from "zod";
+import { checkCopy, settleCopy, stepDetails } from "./worldCopies";
 
 export const plans = [
   { machines: 1, monthly: 499, yearly: 3500 },
@@ -32,6 +33,7 @@ export const capabilities = z
     rvglLobbyV1: z.literal(true).optional(),
     settingsV1: z.literal(true).optional(),
     modsV1: z.literal(true).optional(),
+    worldsV1: z.literal(true).optional(),
     games: z.array(game).min(1).max(Object.keys(hostGames).length),
     rooms: z.number().int().min(1).max(10),
     basePort: z.union([z.literal(27960), z.literal(27969)]).optional(),
@@ -141,6 +143,19 @@ export const operation = z
     if (!x.map) return true;
     return allowedMap(x.game ?? "openarena", x.map);
   }, "Select a supported map for this game.");
+/** Work that only PlayBound starts, while it carries a world between two machines. */
+const worldStep = z.object({
+  action: z.enum(["status", "pack-world", "send-world", "receive-world"]),
+  game,
+  room: z.number().int().min(1).max(10),
+  copy: z.string().uuid(),
+}).strict();
+export type WorldStep = z.infer<typeof worldStep>;
+/** A world that can move. Satisfactory keeps its machine's own admin password inside its world. */
+export function movableWorld(id: string) {
+  const spec = Object.hasOwn(hostGames, id) ? hostGames[id as Game] : null;
+  return Boolean(spec && "world" in spec && spec.world && !("steam" in spec && "adminPassword" in spec.steam));
+}
 const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
 const secret = () => randomBytes(32).toString("hex");
@@ -536,6 +551,14 @@ export async function enqueue(
     throw Error("Operation already assigned.");
   return job;
 }
+/** Queue one step of a world copy. The key makes a repeated call harmless. */
+export async function queueStep(owner: string, machineId: string, key: string, payload: WorldStep, expires: Date) {
+  await Jobs.updateOne(
+    { key, owner, machineId },
+    { $setOnInsert: { payload: worldStep.parse(payload), state: "queued", expires, purgeAt: new Date(+expires + 3600_000) } },
+    { upsert: true },
+  );
+}
 export class LicensePaused extends Error {}
 export async function pauseMachineJobs(owner: string) {
   await Jobs.updateMany(
@@ -577,15 +600,19 @@ export async function poll(
       throw new LicensePaused();
     throw Error("Machine is unavailable.");
   }
-  const head = await Jobs.findOne({
-    owner: account.owner,
-    machineId,
-    expires: { $gt: now },
-    state: { $in: ["queued", "leased"] },
-  })
-    .sort({ createdAt: 1, _id: 1 })
-    .select("_id")
-    .lean();
+  const next = () =>
+    Jobs.findOne({
+      owner: account.owner,
+      machineId,
+      expires: { $gt: now },
+      state: { $in: ["queued", "leased"] },
+    })
+      .sort({ createdAt: 1, _id: 1 })
+      .select("_id")
+      .lean();
+  // A world copy goes on by itself, so ask the machine about it between other work.
+  let head = await next();
+  if (!head && info?.worldsV1 && (await checkCopy(machineId, now))) head = await next();
   if (!head) return null;
   const job = await Jobs.findOneAndUpdate(
     {
@@ -605,6 +632,20 @@ export async function poll(
     { sort: { createdAt: 1 }, returnDocument: "after" },
   ).lean();
   if (!job) return null;
+  const step = worldStep.safeParse(job.payload);
+  if (step.success) {
+    const extra = info?.worldsV1 ? await stepDetails(machineId, step.data, now) : null;
+    if (extra) {
+      const { copy, ...rest } = step.data;
+      return {
+        key: job.key,
+        lease: job.lease,
+        payload: rest.action === "status" ? rest : { ...rest, copy, ...extra },
+      };
+    }
+    await complete(machineId, job.key, job.lease!, false, now);
+    return null;
+  }
   const payload = operation.parse(job.payload);
   if (
     (!managedHostAllowed(payload.game ?? "openarena", info?.system, payload.action, payload.map)) ||
@@ -646,6 +687,16 @@ export const report = z
       .max(40)
       .optional(),
     installing: modId.optional(),
+    copy: z
+      .object({
+        id: z.string().uuid(),
+        state: z.enum(["packing", "packed", "sending", "sent", "arriving", "arrived", "failed"]),
+        bytes: z.number().int().positive().max(2 * 1024 ** 3).optional(),
+        sha256: z.string().regex(/^[0-9a-f]{64}$/).optional(),
+        error: z.enum(["world", "files", "size", "disk", "network", "damaged"]).optional(),
+      })
+      .strict()
+      .optional(),
     modError: z.enum(["download", "size", "version", "unsafe", "needs", "limit", "clash", "disk"]).optional(),
     joinPassword: z.string().regex(/^[a-z]{8}$/).optional(),
     adminPassword: z.string().regex(/^[a-z]{12}$/).optional(),
@@ -770,7 +821,7 @@ export async function complete(
   now = new Date(),
   output?: z.infer<typeof report>,
 ) {
-  const result = await Jobs.updateOne(
+  const result = await Jobs.findOneAndUpdate(
     {
       machineId,
       key,
@@ -788,5 +839,7 @@ export async function complete(
       $unset: { lease: 1 },
     },
   );
-  if (!result.modifiedCount) throw Error("Operation is no longer active.");
+  if (!result) throw Error("Operation is no longer active.");
+  const step = worldStep.safeParse(result.payload);
+  if (step.success) await settleCopy(machineId, step.data, ok ? output?.copy : undefined, now);
 }

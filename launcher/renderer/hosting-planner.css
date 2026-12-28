@@ -649,9 +649,61 @@ dialog.pb-host-setup::backdrop {
   flex-wrap: wrap;
   gap: 10px;
 }
+.pb-machines .hp-mods form select {
+  flex: 1 1 160px;
+}
 .pb-machines .hp-mods input {
   flex: 1 1 200px;
   width: auto;
   min-width: 0;
   margin: 0;
+}
+
+.hp-needs-scroll {
+  max-height: 420px;
+  margin-top: 12px;
+  overflow: auto;
+  border: 1px solid var(--pbp-border);
+  border-radius: 10px;
+}
+.hp-needs table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.hp-needs th,
+.hp-needs td {
+  padding: 9px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--pbp-border);
+}
+.hp-needs thead th {
+  position: sticky;
+  top: 0;
+  background: var(--pbp-surface);
+  white-space: nowrap;
+}
+.hp-needs tbody th {
+  min-width: 150px;
+  font-weight: 600;
+}
+.hp-needs td {
+  min-width: 90px;
+}
+.hp-needs .hp-unconfirmed {
+  color: #f0b36a;
+}
+.hp-needs .hp-none {
+  opacity: 0.6;
+}
+/* A wide table scrolls inside its own frame instead of widening the page. */
+.pb-machines article,
+.pb-machines > div:not(:empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pb-machines article > *,
+.hp-needs {
+  min-width: 0;
+  max-width: 100%;
 }
