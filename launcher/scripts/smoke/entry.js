@@ -187,7 +187,9 @@ const handlers = {
   }),
   'patch-play-availability': (_event, patch) => patch.window !== undefined ? { window: patch.window } : { preferences: patch },
   'send-friend-message': () => ({ ok: true }),
-  'create-party': () => ({ party: { id: 'smoke-party' } }),
+  'create-party': (_event, { gameSlug, editionSlug, importedSlug } = {}) => ({
+    party: { id: 'smoke-party', gameSlug, editionSlug, importedSlug },
+  }),
   'invite-to-party': () => ({ results: [{ status: 201 }] }),
   'get-party-sync': () => ({ friends: [], incoming: [], outgoing: [], myParties: [], discoverable: [] }),
   'get-installed': () => installed() ? [detail()] : [],

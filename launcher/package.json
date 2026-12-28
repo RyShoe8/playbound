@@ -9,6 +9,7 @@
     "sync:ui": "node scripts/sync-shared-ui.js",
     "pretest": "npm run sync:ui",
     "test": "node scripts/run-tests.js",
+    "prelint": "npm run sync:ui",
     "lint": "eslint .",
     "test:resolve": "electron . --test-resolve",
     "test:deep-link": "electron . --test-deep-link",

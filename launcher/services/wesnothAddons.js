@@ -4,6 +4,7 @@ const fs = require("fs");
 const fsp = require("fs/promises");
 const path = require("path");
 const { execFile } = require("child_process");
+const { readableTar } = require("./tarBzip2");
 
 const HOST = "https://files.wesnoth.org/addons/1.18/";
 const MARK = ".playbound-addon.json";
@@ -44,8 +45,9 @@ async function installAddons(ids, { dir, download, fetchImpl = fetch, run = tar 
     try {
       const archive = path.join(work, id + ".tar.bz2");
       await download(url, archive);
-      if (!safeListing(id, await run(["-tf", archive]))) throw Error("The add-on " + id + " could not be checked.");
-      await run(["-xf", archive, "-C", work]);
+      const payload = await readableTar(archive);
+      if (!safeListing(id, await run(["-tf", payload]))) throw Error("The add-on " + id + " could not be checked.");
+      await run(["-xf", payload, "-C", work]);
       const fresh = path.join(work, id);
       if (!fs.existsSync(path.join(fresh, "_main.cfg"))) throw Error("The add-on " + id + " is incomplete.");
       await fsp.writeFile(path.join(fresh, MARK), JSON.stringify({ stamp }));

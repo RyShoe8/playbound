@@ -21,7 +21,9 @@ export function attachPerformanceFilter(container, mode, apply) {
   status.setAttribute("role", "status");
   group.append(label, select);
   // Outside the group, so a message never pushes the picker off its row.
-  container.append(group, status);
+  // Keep the picker with the other filters when the quick actions wrap.
+  container.insertBefore(group, container.querySelector(".catalog-quick"));
+  container.append(status);
   enhanceSelect(select);
   group.querySelector(".premium-select-btn")?.setAttribute("aria-label", controls.performanceLabel);
 

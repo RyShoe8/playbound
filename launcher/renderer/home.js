@@ -15,8 +15,11 @@ async function localHome(current, catalogReady){
   if(current!==generation)return;
   const recent=installed.filter(g=>!g.pending&&Date.parse(g.lastPlayed)).sort((a,b)=>Date.parse(b.lastPlayed)-Date.parse(a.lastPlayed)).slice(0,9);
   const rail=document.getElementById("pb-recent");
-  rail.replaceChildren();rail.hidden=!recent.length;
-  if(!recent.length)return;
+  if (!recent.length) {
+    rail.hidden = true;
+    rail.replaceChildren();
+    return;
+  }
   // The full library includes device setup, import and management code.
   // Only a recent install needs its play actions on Home.
   const { libraryShortcuts, recentArt } = await import("./views/library.js");
@@ -43,6 +46,8 @@ async function localHome(current, catalogReady){
     }
     copy.append(libraryShortcuts(game,entry));feature.append(copy);
   }
+  // Keep the current row scrollable until a background refresh is ready.
+  const cards = document.createDocumentFragment();
   for(const game of recent){
     const b=document.createElement("button");b.type="button";b.title=game.title;
     art(b,game,catalog.get(game.slug));
@@ -50,9 +55,11 @@ async function localHome(current, catalogReady){
     b.onclick=()=>show(game,b);
     for(const e of ["focus","pointerenter"])b.addEventListener(e,()=>{clearTimeout(delay);delay=setTimeout(()=>{if(b.isConnected)show(game,b);},180);});
     b.onpointerleave=b.onblur=()=>clearTimeout(delay);
-    rail.append(b);
+    cards.append(b);
     if(!selected)show(game,b);
   }
+  rail.replaceChildren(cards);
+  rail.hidden = false;
 }
 let generation = 0;
 let greetingStart = null;

@@ -101,6 +101,7 @@ html[data-pb~="navigation"] #content button:focus-visible{outline:2px solid var(
   .catalog-tools .catalog-trigger{padding:0 9px;font-size:13px;gap:5px}
 }
 @container launcher-content (max-width:990px){
+  .catalog-heading{margin-bottom:10px}
   .catalog-bar .catalog-trigger[data-filter] .ui-icon:first-child{display:none}
   .catalog-tools .catalog-trigger{min-height:35px}
   .catalog-tools .premium-select-btn{height:35px}
@@ -327,6 +328,7 @@ html[data-pb~="catalog"] .detail-tab-panel :is(.detail-section,.detail-sidebar-c
 .pb-launcher-scenario .pb-dispatch :is(.pb-map-picker,.pb-squad-picker) button[aria-pressed=true]{background:var(--campaign-tone,#43c8f6);color:#0a1321}
 .pb-launcher-scenario .pb-dispatch button:hover{border-color:var(--campaign-tone,#43c8f6)}
 
-.catalog-tools .pb-discovery-pick:not([hidden]),#search-pick:not([hidden]){margin-block:12px}
+.catalog-tools .pb-discovery-pick:not([hidden]){margin-block:10px 0}
+#search-pick:not([hidden]){margin-block:12px}
 .catalog-install-status:not(:empty){margin-top:10px;color:var(--text-dim);font-size:13px}
 .catalog-selections [data-quick-off]{border:1px solid #30607e;border-radius:999px}

@@ -13,7 +13,14 @@ test("add-ons are installed once, refreshed when newer, and a player's own copy 
     const dir = path.join(root, "add-ons");
     fs.mkdirSync(path.join(root, "src", "Two_Kings"), { recursive: true });
     fs.writeFileSync(path.join(root, "src", "Two_Kings", "_main.cfg"), "one");
-    const pack = () => execFileSync("tar", ["-cjf", path.join(root, "a.tar.bz2"), "-C", path.join(root, "src"), "Two_Kings"]);
+    const pack = () => {
+      const archive = path.join(root, "a.tar.bz2");
+      const files = ["-C", path.join(root, "src"), "Two_Kings"];
+      if (process.platform !== "win32") return execFileSync("tar", ["-cjf", archive, ...files]);
+      execFileSync("tar", ["-cf", path.join(root, "a.tar"), ...files]);
+      fs.rmSync(archive, { force: true });
+      execFileSync(require("7zip-bin").path7za, ["a", "-tbzip2", archive, "a.tar"], { cwd: root, windowsHide: true });
+    };
     pack();
     let stamp = "Mon", downloads = 0;
     const options = {
