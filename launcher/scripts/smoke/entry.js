@@ -440,7 +440,7 @@ if(process.env.PLAYBOUND_SMOKE_SHELF==="1"){
  };
  if(process.env.PLAYBOUND_SMOKE_LIBRARY_PARTY==="1"){
    const fixtureParty=require("./party-versions-fixture")(root,"servers")["get-party-sync"]().myParties[0];
-   handlers["create-party"]=(_event,body)=>({party:{...fixtureParty,gameSlug:body.gameSlug,capacity:{cap:4,poolAvailable:0}}});
+   handlers["create-party"]=(_event,body)=>({party:{...fixtureParty,gameSlug:body.gameSlug,capacity:{cap:4,poolAvailable:17,poolTotal:18}}});
    // The first poll can lag behind creation.
    handlers["get-party-sync"]=()=>({friends:[],incoming:[],outgoing:[],myParties:[],discoverable:[]});
  }

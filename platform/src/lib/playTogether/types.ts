@@ -233,6 +233,8 @@ export type PartyCapacity = {
   fromPool: number;
   /** Free seats left platform-wide, net of this party. */
   poolAvailable: number;
+  /** Platform-wide community seats, including seats in use. */
+  poolTotal?: number;
   /** True when the cap, not the pool, is what stops it growing. */
   atHardCap: boolean;
   cap: number;

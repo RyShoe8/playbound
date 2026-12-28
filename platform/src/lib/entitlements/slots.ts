@@ -50,6 +50,8 @@ export type SlotContext = {
    * memberCount, and their pool slots are not counted here too.
    */
   poolAvailable: number;
+  /** Shared pool snapshot before any adjustments for a potential joining member. */
+  pool?: { pool: number; available: number };
   /** Members already in the party, including the host. */
   memberCount: number;
   /** Base size of a party on free community hosting (admin setting). */
@@ -186,6 +188,7 @@ export function describeCapacity(ctx: SlotContext): {
   fromPool: number;
   multiPassSeats?: number;
   poolAvailable: number;
+  poolTotal?: number;
   atHardCap: boolean;
   cap: number;
   /** True when Party Boost would lift the cap if a subscriber were here. */
@@ -203,7 +206,8 @@ export function describeCapacity(ctx: SlotContext): {
     fromPlan,
     ...(ctx.multiPassSeats ? {multiPassSeats:ctx.multiPassSeats}:{}),
     fromPool: Math.max(0, capacity - fromPlan - safe(ctx.multiPassSeats)),
-    poolAvailable: safe(ctx.poolAvailable),
+    poolAvailable: safe(ctx.pool?.available ?? ctx.poolAvailable),
+    ...(ctx.pool ? { poolTotal: safe(ctx.pool.pool) } : {}),
     atHardCap: capacity >= cap,
     cap,
     capIsFreeLimit: boostState(ctx) === "none" && safe(ctx.boostSeats) > safe(ctx.multiPassSeats) && cap < safe(ctx.absoluteCap),

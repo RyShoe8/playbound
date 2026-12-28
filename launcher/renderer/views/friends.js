@@ -2504,7 +2504,7 @@ function buildPartyViewHtml(party) {
                 <span class="party-meta-count">${ICON.users} ${(party.members || []).length} / ${
                   party.capacity?.cap ?? (party.maxSize || 8)
                 }</span>
-                ${Number.isInteger(party.capacity?.poolAvailable) ? `<span>·</span><span>Community slots available: ${party.capacity.poolAvailable}</span>` : ""}
+                ${Number.isInteger(party.capacity?.poolAvailable) ? `<span>·</span><span>${party.capacity.poolAvailable}${Number.isInteger(party.capacity.poolTotal) ? "/" + party.capacity.poolTotal : ""} community slots free</span>` : ""}
               </p>
               <div class="party-invite-actions">
                 <button type="button" class="btn-primary btn-sm" data-action="show-party-invites" aria-expanded="false">Invite friends</button>
@@ -3337,6 +3337,7 @@ function partyAreaSignature(active, discoverable) {
       maxSize: active.maxSize,
       cap: active.capacity?.cap,
       poolAvailable: active.capacity?.poolAvailable,
+      poolTotal: active.capacity?.poolTotal,
       // Both, not just the pick: switching games changes which modes exist, and
       // the picker has to appear or disappear with them.
       hostMode: active.hostMode || null,

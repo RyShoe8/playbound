@@ -17,7 +17,7 @@ test("Library opens the created lobby and lets the host scroll filtered games",a
     await expect(page.locator("#view-library")).toBeVisible();
     await expect(page.locator("#mp-live-party #friends-party-area")).toHaveCount(1);
     await expect(panel).toBeFocused();
-    await expect(panel).toContainText("Community slots available: 0");
+    await expect(panel).toContainText("17/18 community slots free");
     await page.locator("#party-genre-select").selectOption("Action",{force:true});
     await page.locator("#party-game-input").click();
     const list=page.locator("#party-game-list");

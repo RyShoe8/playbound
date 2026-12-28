@@ -152,6 +152,17 @@ describe("seating one more", () => {
 });
 
 describe("what the party screen is told", () => {
+  it.each([[17, 18], [0, 18], [0, 0], [17, 25]])("shows %i free out of %i community slots independently of party limits", (available, pool) => {
+    const slots = ctx({ poolAvailable: available + 2, pool: { available, pool }, freeHardCap: 4 });
+    expect(describeCapacity(slots)).toMatchObject({ poolAvailable: available, poolTotal: pool, cap: 4 });
+  });
+
+  it("keeps the free count without inventing a total when there is no snapshot", () => {
+    const d = describeCapacity(ctx({ poolAvailable: 0 }));
+    expect(d.poolAvailable).toBe(0);
+    expect(d.poolTotal).toBeUndefined();
+  });
+
   it("reports base, boost and the upsell flag", () => {
     const d = describeCapacity(ctx({ memberCount: 8, boostState: "none" }));
     expect(d).toMatchObject({ baseSeats: 8, cap: 8, capIsFreeLimit: true, boost: { state: "none", seats: 4 } });

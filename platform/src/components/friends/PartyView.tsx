@@ -524,10 +524,12 @@ export function PartyView({
                 <Users className="size-3" />{" "}
                 {party.members.length} / {party.capacity?.cap ?? party.maxSize}
               </span>
-              {party.capacity ? (
+              {Number.isInteger(party.capacity?.poolAvailable) ? (
                 <>
                   <span>·</span>
-                  <span>Community slots available: {party.capacity.poolAvailable}</span>
+                  <span className="tabular-nums">
+                    {party.capacity.poolAvailable}{Number.isInteger(party.capacity.poolTotal) ? `/${party.capacity.poolTotal}` : ""} community slots free
+                  </span>
                 </>
               ) : null}
             </p>

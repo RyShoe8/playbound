@@ -176,7 +176,7 @@ async function snap(page,key){
      await page.locator("#library-list .pb-face").filter({hasText:"Xonotic"}).click();
      await page.locator("#library-list .pb-current .btn-lib-party").first().click();
      const lobby=page.locator("#friends-party-area");
-     await expect(lobby).toContainText("Community slots available: 0");
+     await expect(lobby).toContainText("17/18 community slots free");
      await snap(page,"created");
      await page.locator("#party-genre-select").selectOption("Action",{force:true});
      await page.locator("#party-game-input").click();
