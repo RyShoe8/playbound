@@ -17,6 +17,26 @@ const { reconcileCatalog, startupCatalog } = require("./catalogMerge");
 
 const g = (slug, extra = {}) => ({ slug, title: slug, ...extra });
 
+test("duplicate game listings stay out of offline and refreshed catalogs without losing real editions", () => {
+  const stale = [
+    g("wipeout-rewrite", { browserPlayable: true, editions: [{ slug: "web-wasm" }] }),
+    g("earth-2140-trilogy", { editions: [{ slug: "official" }, { slug: "opene2140", isDefault: true }] }),
+    g("tomb-raider-123", { editions: [{ slug: "web-wasm" }] }),
+    g("other", { editions: [{ slug: "official" }] }),
+  ];
+  for (const games of [
+    startupCatalog({ bundled: stale }),
+    startupCatalog({ cached: stale }),
+    reconcileCatalog({ remote: stale.map(e => g(e.slug)), cached: stale }).games,
+  ]) {
+    assert.equal(games[0].browserPlayable, true);
+    assert.deepEqual(games[0].editions, []);
+    assert.deepEqual(games[1].editions, [{ slug: "opene2140", isDefault: true }]);
+    assert.deepEqual(games[2].editions, [{ slug: "web-wasm" }]);
+    assert.deepEqual(games[3].editions, [{ slug: "official" }]);
+  }
+});
+
 test("a game removed upstream disappears", () => {
   const { games, removed } = reconcileCatalog({
     remote: [g("openra"), g("openttd")],

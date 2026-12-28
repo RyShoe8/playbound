@@ -3,7 +3,7 @@ import {unmech3Fixes} from "./data/unmech3Fixes";
 import {needsPcDisc} from "./access/discOnly";
 import { isAlternateEdition } from "./editionTypes";
 import { mapSoundtrack } from "@/lib/soundtrack";
-import { currentEditionSlug } from "@/lib/editionRedirects";
+import { currentEditionSlug, repeatsBaseGame } from "@/lib/editionRedirects";
 import { cache } from "react";
 import { instanceMemo } from "@/lib/instanceMemo";
 import { unstable_cache } from "next/cache";
@@ -574,6 +574,9 @@ export function deriveVirtualEdition(game: Game): Edition {
 
 /** Editions removed from seed but possibly still stored in Mongo. */
 export function filterRetiredEditions(gameSlug: string, editions: Edition[]): Edition[] {
+  // Exclude only stored duplicates. The generated Official launch option is
+  // still needed for the base game and for editions that require its files.
+  editions = editions.filter(e => e.virtual || !repeatsBaseGame(gameSlug, e.slug));
   if (
     gameSlug === "super-sidekicks" ||
     gameSlug === "baseball-stars-2" ||
@@ -1099,7 +1102,7 @@ export async function listAllEditions(includeHidden = true, options?: { strict?:
     const seeds = seedEditions
       .filter((s) => !occupied.has(`${s.gameSlug}:${s.slug}`))
       .map(seedToEdition);
-    return [...fromDb, ...seeds];
+    return [...fromDb, ...seeds].filter(e => !repeatsBaseGame(e.gameSlug, e.slug));
   } catch (err) {
     console.error("[editions] listAllEditions failed:", err);
     if (options?.strict) throw err;

@@ -15,6 +15,26 @@ Do this per game, not per batch. A session that adds three games and defers
 editorial/multiplayer/mods "for later" has added three unfinished rows, not
 three games.
 
+## Does this game need an edition?
+
+Start with the base game alone. Compare its Play, Buy and Install actions
+with each proposed edition and the existing editions. Check the actual
+browser destination, store product, files, engine and launch behavior.
+
+- Keep the original release, browser link, store offers, mirrors, operating
+  systems and processor architectures on the base game. PlayBound already
+  generates the base launch option. Never add a second copy under a new name.
+- Add an edition only if you can explain what the player can do differently
+  and verify how to launch it. Examples include a separate engine, a total
+  conversion, or a distinct multiplayer client. Ordinary add-ons belong in Mods.
+- wipEout Rewrite opens directly in the browser. It needs zero editions.
+  Earth 2140 Trilogy owns the GOG purchase and original install. OpenE2140
+  qualifies because it runs those assets in a separate multiplayer engine.
+- Verify the result on the game page and in the launcher. Zero editions is
+  a complete result when there is only one way to play.
+
+## Multiplayer checks
+
 Review **Campaign verification** in Integration Status for every game and multiplayer edition, including existing online services and direct IP. A dedicated server is optional.
 
 - Confirm a party can repeat or sequence objectives on known maps with stable player identities and team assignments. Document structural or data limitations as a blocked check.
@@ -129,7 +149,7 @@ Prefer a verified install for the player's platform, including free downloads an
   uncompressed size and any readme. Then set `knownExePaths`, `exeHint` and
   `unwrapSingleRoot` from what you saw, not from what is typical.
 - **Accurate install size**: Determine and record the real download / installed disk footprint in `sizeMB`. Do not leave placeholder or guessed sizes. Inspect the upstream package archives and extracted folder sizes so the launcher and game cards accurately reflect disk requirements to players.
-- **Multi-version & architecture wiring**: Ensure games are wired for all versions, architectures, and platforms they support (Windows 64-bit/32-bit, Linux, macOS). If distinct architectures or engine variations exist (such as legacy 32-bit Windows builds or community forks), create dedicated Editions (`src/lib/data/editions.ts`) or per-platform recipe URLs (`urlLinux`, `urlMac`, `urlMacX64`) so players on any supported configuration have a one-click install.
+- Cover supported platforms and architectures in the same recipe with the appropriate URLs or asset patterns (`urlLinux`, `urlMac`, `urlMacX64`). Apply the edition check above before adding a separate engine or community fork.
 - **Hardware requirements are mandatory for every supported platform.** Copy
   the developer's minimum and recommended CPU, RAM, graphics/API, OS and free
   space into `systemRequirements`; populate `hardwareRequirements` with only
@@ -286,14 +306,12 @@ is insufficient.
   reference pattern — separate editions of the same base game, each with
   their own install recipe.
 
-## 6. High-quality mods — add to the mods list, and consider an edition
+## 6. High-quality mods
 
 - Search for well-regarded, actively-maintained mods for the game and add
   the good ones via the Mods tab so they're actually findable.
-- If a mod is dramatically better than vanilla — an HD remaster, a
-  QoL/balance overhaul the community broadly recommends over the base game —
-  package it as its own Edition instead of leaving it buried as a mod entry
-  nobody browsing the game page will find.
+- Keep optional HD packs, fixes and balance tweaks in Mods. A separate,
+  launchable overhaul can qualify under the edition check above. List it once.
 
 ## 7. Field Correlation Reference & Schema Directory
 

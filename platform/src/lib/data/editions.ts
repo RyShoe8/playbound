@@ -3705,36 +3705,6 @@ One last suggestion. If you recruit an AI companion, agree on who’s giving the
     verificationLevel: "community_verified",
   },
   {
-    gameSlug: "wipeout-rewrite",
-    slug: "web-wasm",
-    name: "wipEout WebAssembly Browser Edition",
-    shortDescription: "Play wipEout instantly in any modern web browser via WebAssembly.",
-    description:
-      "The PhobosLab WebAssembly rewrite of wipEout running directly in your web browser. Features hardware-accelerated 3D rendering and instant browser play without local installation.",
-    type: "community",
-    status: "active",
-    visibility: "public",
-    isDefault: true,
-    sortOrder: 10,
-    links: {
-      website: "https://phoboslab.org/wipegame/",
-    },
-    installMethod: "browser",
-    installConfig: {
-      browser: {
-        playUrl: "https://phoboslab.org/wipegame/",
-      },
-    },
-    requirements: {
-      min: "Modern web browser (Chrome, Edge, Firefox, Safari) with WebGL support",
-    },
-    features: ["Singleplayer", "Browser Playable", "WebGL 3D"],
-    tags: ["Browser", "WebAssembly", "WebGL", "Retro"],
-    aliases: ["Wipeout Web", "Wipegame"],
-    version: "Web",
-    verificationLevel: "community_verified",
-  },
-  {
     gameSlug: "triplea",
     slug: "triplea-official",
     name: "TripleA (Official Windows Edition)",
@@ -4705,31 +4675,6 @@ One last suggestion. If you recruit an AI companion, agree on who’s giving the
     tags: ["Luanti", "Asuna", "RPG", "Adventure"],
     aliases: ["Asuna Luanti"],
     verificationLevel: "community_verified",
-  },
-  // --- Earth 2140 Trilogy ---
-  {
-    gameSlug: "earth-2140-trilogy",
-    slug: "official",
-    name: "Earth 2140 Trilogy — GOG Master",
-    shortDescription: "DRM-free GOG trilogy (Earth 2140 + mission packs).",
-    description:
-      "The licensed GOG Earth 2140 Trilogy. Required for OpenE2140, which copies .WD assets from this install on first launch.",
-    type: "official",
-    status: "active",
-    visibility: "public",
-    isDefault: false,
-    sortOrder: 20,
-    links: { website: "https://www.gog.com/en/game/earth_2140_trilogy" },
-    installMethod: "official_download",
-    installConfig: {
-      official_download: {
-        url: "https://www.gog.com/en/game/earth_2140_trilogy",
-      },
-    },
-    features: ["Singleplayer", "Multiplayer", "Story Campaign"],
-    tags: ["Classic", "RTS", "Sci-Fi"],
-    aliases: ["Earth 2140 GOG"],
-    verificationLevel: "official",
   },
   // --- Populous: The Beginning ---
   {

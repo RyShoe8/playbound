@@ -43,6 +43,11 @@ export default async function NewEditionPage({
           ← {game.title} editions
         </Link>
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight">New edition</h1>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+          Add an edition for a different way to play, like a new engine or a multiplayer conversion.
+          Keep browser links, store offers and platform downloads on the{" "}
+          <Link href={`/admin/games/${game.slug}/edit`} className="underline">base game</Link>.
+        </p>
       </div>
       <EditionEditorForm
         mode="create"

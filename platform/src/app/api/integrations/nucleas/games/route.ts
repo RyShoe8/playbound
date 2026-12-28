@@ -97,6 +97,7 @@ async function context(slug: string) {
         "Published games refuse every write.",
         "Write only facts you can point to; put the source in each step's evidence.",
         "Editions and mods are suggested as candidates; the admin creates them.",
+        "Default to zero editions. Suggest one only with evidence of a distinct playable experience and explain how it launches. Keep the original release, browser link, store offers, mirrors and platform variants on the base game. Check existing editions first.",
       ],
     },
   };

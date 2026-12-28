@@ -1,4 +1,4 @@
-import { isBaseGameEditionRow } from "@/lib/editionRedirects";
+import { editionConflict } from "@/lib/editionCreation";
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
@@ -50,13 +50,6 @@ export async function POST(req: Request) {
     const ownerUserId = await resolveGameOwnerUserId(body.ownerUserId ?? null);
     if (body.ownerUserId && !ownerUserId) return NextResponse.json({ error: "No user with that username or email" }, { status: 400 });
 
-    if (isBaseGameEditionRow(body)) {
-      return NextResponse.json(
-        { error: "The base game is listed automatically. Add an edition only for a genuinely different build." },
-        { status: 400 }
-      );
-    }
-
     // The parent game must exist, or the edition would be unreachable: every
     // edition URL is nested under a game page.
     const game = await getGame(body.gameSlug, { includeUnpublished: true });
@@ -64,7 +57,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: `Unknown game slug: ${body.gameSlug}` }, { status: 400 });
     }
 
-    await dbConnect();
+    const conflict = editionConflict(game, body);
+    if (conflict) return NextResponse.json({ error: conflict }, { status: 400 });
 
     const clash = await EditionModel.findOne({
       gameSlug: body.gameSlug,
