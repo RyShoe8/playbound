@@ -39,6 +39,14 @@ describe("edition version shown to players", () => {
   });
 });
 
+it("drops retired catalog tags when opening a saved edition and keeps its features", () => {
+  const edition = toEdition({ gameSlug: "test-game", slug: "coop", features: ["Mod Support"],
+    tags: ["Classic", "Free To Play", "Mods"] });
+  expect(edition.tags).toEqual(["Classic"]);
+  expect(editionToDraft(edition).tags).toEqual(["Classic"]);
+  expect(edition.features).toEqual(["Mod Support"]);
+});
+
 describe("edition verification in the admin editor", () => {
   const row = { gameSlug: "test-game", slug: "co-op", verificationLevel: "community_verified" };
   it("preserves an unchecked verification box when reopening an edition", () => {

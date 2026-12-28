@@ -1,7 +1,7 @@
 import dbConnect from "@/lib/db";
 import DeveloperModel from "@/lib/models/Developer";
 import { listAllDevelopers } from "@/lib/developers";
-import { FEATURES, GENRES, slugifyTitle } from "@/lib/gamePayload";
+import { FEATURES, GENRES, normalizeTags, slugifyTitle } from "@/lib/gamePayload";
 import { stripHtml } from "@/lib/pageMeta";
 
 export type ResolvedDeveloper = {
@@ -128,7 +128,7 @@ export function mapLabelsToGenresAndTags(labels: string[]): {
     }
     if (!tags.includes(label)) tags.push(label);
   }
-  return { genres: genres.slice(0, 8), tags: tags.slice(0, 16) };
+  return { genres: genres.slice(0, 8), tags: normalizeTags(tags).slice(0, 16) };
 }
 
 export function mapLabelsToFeatures(labels: string[]): string[] {

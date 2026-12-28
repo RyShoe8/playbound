@@ -191,6 +191,23 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // The two former game pages are now editions. Keep preview bookmarks
+      // usable without caching a permanent redirect while testing.
+      {
+        source: "/games/scp-containment-breach-multiplayer",
+        destination: "/games/scp-containment-breach/editions/multiplayer",
+        permanent: false,
+      },
+      {
+        source: "/games/scp-labrat",
+        destination: "/games/scp-containment-breach/editions/labrat",
+        permanent: false,
+      },
+      {
+        source: "/games/scp-containment-breach-multiplayer/editions/ultimate-edition-reborn",
+        destination: "/games/scp-containment-breach/editions/ultimate-edition-reborn",
+        permanent: false,
+      },
       {
         source: "/games/resident-evil-shattered",
         destination: "/games/resident-evil/editions/shattered",

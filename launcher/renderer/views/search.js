@@ -27,7 +27,10 @@ import {
  * scripts/sync-catalog.js from the same API response that refreshes
  * catalog.js, so the two surfaces cannot drift again.
  */
-import { TAGS, FEATURES } from "../vocabulary.js";
+import { TAGS as bundledTags, FEATURES } from "../vocabulary.js";
+import { controls } from "../catalogControls.js";
+// An offline build can still carry the previous catalog vocabulary.
+const TAGS = bundledTags.filter(controls.isCatalogTag);
 
 // The packaged launcher bundles the same matcher as the web catalog.
 const { rankGames } = await import("../library-owned/gameSearch.mjs")
@@ -351,7 +354,7 @@ export function paintSearchResults(catalog = state.catalogCache) {
 
   const q = (state.searchQuery || state.searchFilters.q || "").trim().toLowerCase();
   const genreSet = new Set(state.searchFilters.genres || []);
-  const tagSet = new Set(state.searchFilters.tags || []);
+  const tagSet = new Set((state.searchFilters.tags || []).filter(controls.isCatalogTag));
   const platformSet = new Set(state.searchFilters.platforms || []);
   const featureSet = new Set(state.searchFilters.features || []);
   const sort = !q && state.searchFilters.sort === "relevance" ? "title" : state.searchFilters.sort || "relevance";

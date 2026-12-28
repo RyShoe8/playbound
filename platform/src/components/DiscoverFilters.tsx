@@ -25,7 +25,7 @@ import { GenreGameRow } from "@/components/GenreGameRow";
 import { useProgressiveList } from "@/hooks/useProgressiveList";
 import { cn } from "@/lib/utils";
 import { supportsMultiplayer } from "@/lib/multiplayer/support";
-import { TAGS, FEATURES } from "@/lib/gamePayload";
+import { TAGS, FEATURES, normalizeTags } from "@/lib/gamePayload";
 import { ChevronRight, SlidersHorizontal } from "@/components/icons";
 
 /*
@@ -93,7 +93,7 @@ export function DiscoverFilters({
   const initialTags = useMemo(() => {
     const fromMultiple = searchParams.getAll("tag");
     const fromComma = searchParams.get("tags")?.split(",") || [];
-    const raw = [...fromMultiple, ...fromComma].map((t) => t.trim()).filter(Boolean);
+    const raw = normalizeTags([...fromMultiple, ...fromComma].map((t) => t.trim()).filter(Boolean));
     if (raw.length === 0) return [];
     return raw.map((t) => allCatalogTags.find((ct) => ct.toLowerCase() === t.toLowerCase()) || t);
   }, [searchParams, allCatalogTags]);
@@ -427,7 +427,7 @@ export function DiscoverFilters({
 
       const fromMultipleTags = sp.getAll("tag");
       const fromCommaTags = sp.get("tags")?.split(",") || [];
-      const rawTags = [...fromMultipleTags, ...fromCommaTags].map((t) => t.trim()).filter(Boolean);
+      const rawTags = normalizeTags([...fromMultipleTags, ...fromCommaTags].map((t) => t.trim()).filter(Boolean));
       const matchedTags = rawTags.map((t) => allCatalogTags.find((ct) => ct.toLowerCase() === t.toLowerCase()) || t);
       setSelectedTags(matchedTags);
       if (matchedTags.length > 0) setTagsOpen(true);

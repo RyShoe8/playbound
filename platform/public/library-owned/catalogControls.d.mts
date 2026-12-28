@@ -1,3 +1,4 @@
+export function isCatalogTag(value: unknown): value is string;
 export const catalogTitles: { games: string; editions: string; mods: string };
 export const ratingNames: readonly string[];
 export const storageRating: string;

@@ -1,5 +1,16 @@
 // These labels and predicates ship in both the web catalog and the Electron renderer.
 export const catalogTitles = { games: "Games", editions: "Editions", mods: "Mods" };
+// Feature and price labels can still arrive from old catalog rows, store
+// imports and bookmarked filters. Keep them out of the tag picker and payload.
+const retiredTags = new Set([
+  "multiplayer", "singleplayer", "mods", "mod support", "free to play",
+  "deck building", "c++", "doom engine", "pirate", "freeware",
+]);
+
+export function isCatalogTag(value) {
+  return typeof value === "string" && !retiredTags.has(value.trim().toLowerCase().replace(/[\s-]+/g, " "));
+}
+
 export const ratingNames = [
   "No Chance", "Long Shot", "Might Chug", "Clears the Bar",
   "Game On", "Smooth Sailing", "Absolute Overkill",
