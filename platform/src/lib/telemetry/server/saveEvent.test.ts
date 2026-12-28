@@ -109,3 +109,35 @@ it("stores browser location, referrer and device only once while retaining event
     url, referrer, userId: "server-user", device: "mobile", properties: { path: "/game" },
   }));
 });
+
+it("counts an acknowledged launcher crash once across startup replay and offline retries", async () => {
+  const { saveEvent } = await import("./saveEvent");
+  vi.clearAllMocks();
+  updateOne.mockResolvedValueOnce({ upsertedCount: 1 }).mockResolvedValueOnce({ upsertedCount: 0 });
+  const properties = {
+    source: "launcher", code: "SPAWN_UNKNOWN", platform: "win32", crashId: crypto.randomUUID(),
+    diagnostics: { errno: -4094, frames: ["main.js:91:7"], activity: ["3s ago  play_requested game"],
+      stack: "C:\\private", args: ["--secret"] },
+  };
+  await saveEvent({ event: "error", properties, sessionId: "first" });
+  await saveEvent({ event: "error", properties, sessionId: "replay" });
+  expect(updateOne.mock.calls[0][0]).toEqual(updateOne.mock.calls[1][0]);
+  expect(create).not.toHaveBeenCalled();
+  expect(maybeUpsertAutoBugFromTelemetry).toHaveBeenCalledTimes(1);
+  const saved = updateOne.mock.calls[0][1].$setOnInsert.properties;
+  expect(saved.platform).toBe("windows");
+  expect(saved.diagnostics).toEqual({ errno: -4094, frames: ["main.js:91:7"], activity: ["3s ago  play_requested game"] });
+  expect(JSON.stringify(saved)).not.toMatch(/private|secret/);
+});
+
+it("classifies legacy Windows spawn failures without collapsing independent failures", async () => {
+  const { saveEvent } = await import("./saveEvent");
+  vi.clearAllMocks();
+  const input = { event: "error", properties: {
+    source: "launcher", code: "UNKNOWN", message: "spawn UNKNOWN", platform: "win32",
+  } };
+  await saveEvent(input);
+  await saveEvent(input);
+  expect(create).toHaveBeenCalledTimes(2);
+  expect(create.mock.calls[0][0].properties).toMatchObject({ platform: "windows", code: "SPAWN_UNKNOWN" });
+});

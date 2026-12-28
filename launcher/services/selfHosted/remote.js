@@ -1,7 +1,7 @@
 "use strict";
 // Deployment to an explicitly authorized Ubuntu machine. No host,
 // user, script path, credential or SSH options come from the renderer.
-const { spawn } = require("node:child_process");
+const { spawn } = require("../crashDiagnostics");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { randomUUID } = require("node:crypto");

@@ -7,7 +7,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { spawn } = require("child_process");
+const { spawn } = require("../crashDiagnostics");
 const { emptyPadState } = require("./protocol");
 
 const HOST_PS1 = "PlayBound.VigemHost.ps1";

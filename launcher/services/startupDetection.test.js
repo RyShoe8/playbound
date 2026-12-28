@@ -9,8 +9,9 @@ const source = fs.readFileSync(path.join(__dirname, "../main.js"), "utf8");
 const scanCode = source.slice(source.indexOf("let activeInstallScan;"), source.indexOf("async function maybeResumePendingMod"));
 
 function sample(overrides = {}) {
-  const calls = { folders: new Set(), registry: 0, settings: 0, installs: [] };
+  const calls = { activity: [], folders: new Set(), registry: 0, settings: 0, installs: [] };
   const context = {
+    telemetry: { note: action => calls.activity.push(action) },
     catalog: ["first", "second", "firestorm"].map(slug => ({ slug, title:slug, knownExePaths:["default"] })),
     process: { platform: "win32" }, performance, setImmediate, win: null,
     console: { warn(...args) { assert.fail(args.join(" ")); } },
@@ -38,6 +39,7 @@ function sample(overrides = {}) {
 test("concurrent passive discovery shares its registry lookup, folder cache and settings", async () => {
   const {context, calls} = sample();
   await Promise.all([context.scanKnownInstalls(), context.scanKnownInstalls()]);
+  assert.deepEqual(calls.activity, ["install_scan"]);
   assert.equal(calls.registry, 1);
   assert.equal(calls.settings, 1);
   assert.equal(calls.folders.size, 1);

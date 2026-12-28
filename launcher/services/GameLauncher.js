@@ -1,4 +1,5 @@
-const { spawn, execFileSync } = require("child_process");
+const { execFileSync } = require("child_process");
+const { spawn } = require("./crashDiagnostics");
 const fs = require("fs");
 const path = require("path");
 const Platform = require("../platform");

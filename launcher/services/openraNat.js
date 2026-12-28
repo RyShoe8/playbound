@@ -4,7 +4,7 @@
  * PlayBound turns it on and, on Windows, asks the firewall to allow the client.
  */
 
-const { spawn } = require("child_process");
+const { spawn } = require("./crashDiagnostics");
 const fs = require("fs");
 const fsp = require("fs/promises");
 const os = require("os");

@@ -38,7 +38,9 @@ if (require("./services/preview").preview && (app.isPackaged || !process.env.PLA
 }
 
 const DEFAULT_API_BASE = "https://playbound.club";
-let crashReported = false;
+// Bootstrap is the sole owner of process errors, even after main has loaded.
+let runtime;
+const reported = new Set();
 
 function crashFilePath() {
   try {
@@ -92,19 +94,18 @@ async function postErrorTelemetry(payload) {
     const body = {
       event: "error",
       properties: {
-        code: payload.code,
-        message: payload.message,
+        ...payload,
         source: "launcher",
-        phase: payload.phase || "startup",
         launcherVersion: version,
-        platform: process.platform,
+        platform: ({ win32: "windows", darwin: "macos" })[process.platform] || process.platform,
+        osVersion: require("node:os").release(),
         architecture: process.arch,
       },
       timestamp: new Date().toISOString(),
       sessionId: `crash-${Date.now()}`,
       anonymousId: `crash-${process.pid}-${Date.now()}`,
     };
-    await fetch(`${readApiBase()}/api/telemetry`, {
+    const response = await fetch(`${readApiBase()}/api/telemetry`, {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -112,25 +113,47 @@ async function postErrorTelemetry(payload) {
         "user-agent": `playbound-launcher/${version} (${process.platform}; ${process.arch})`,
       },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(10000),
     });
+    return response;
   } catch {
     /* best effort */
   }
 }
 
 function reportCrash(err, phase = "startup") {
-  if (crashReported) return;
-  crashReported = true;
-  const { code, message } = classifyError(err);
-  const payload = {
-    code,
-    message,
-    phase,
+  console.error("[" + phase + "]", err);
+  if (reported.size >= 5) return;
+  let payload;
+  try {
+    payload = require("./services/crashDiagnostics").describeError(err, phase, {
+      packaged: app.isPackaged, activity: runtime?.recentActivity(),
+    });
+  } catch {
+    // Even a missing diagnostic module must not break the startup reporter.
+    payload = { code: classifyError(err).code, message: "Launcher error", phase };
+  }
+  const key = [phase, payload.code, payload.diagnostics?.frames[0], payload.message].join("|");
+  if (reported.has(key)) return;
+  reported.add(key);
+  const record = {
+    ...payload, at: new Date().toISOString(),
     stack: String(err?.stack || "").slice(0, 4000) || null,
-    at: new Date().toISOString(),
+    pending: true,
   };
-  writeLastCrash(payload);
-  void postErrorTelemetry(payload);
+  writeLastCrash(record);
+  // Only the sanitized payload goes on the wire. Main has the normal authenticated
+  // client and offline queue. A module-load failure still has a separate way out.
+  const delivery = runtime ? runtime.error(payload) : postErrorTelemetry(payload);
+  void delivery.then(result => {
+    if (!result?.ok && !result?.queued) return;
+    const file = crashFilePath();
+    if (!file) return;
+    const latest = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (latest.at === record.at && latest.crashId === record.crashId) {
+      writeLastCrash({ ...record, pending: false });
+    }
+  }).catch(() => { /* Leave the pending record for the next startup. */ });
 }
 
 process.on("uncaughtException", (err) => {
@@ -143,7 +166,7 @@ process.on("unhandledRejection", (reason) => {
 });
 
 try {
-  require("./main.js");
+  runtime = require("./main.js");
 } catch (err) {
   reportCrash(err, "startup");
   const { message } = classifyError(err);

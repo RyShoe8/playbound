@@ -24,7 +24,8 @@ const starcraftLutris = require("./services/starcraftLutris");
 const { selectDownloadUrl, isPortableArchive, steamStoreRoute } = require("./services/downloadSelection");
 const { sourceForgeRedirect } = require("./services/sourceForgeDownload");
 const flatpakInstall = require("./services/flatpakInstall");
-const { spawn, exec, execFile, execFileSync } = require("child_process");
+const { exec, execFile, execFileSync } = require("child_process");
+const { spawn } = require("./services/crashDiagnostics");
 const crypto = require("crypto");
 const fs = require("fs");
 const fsp = require("fs/promises");
@@ -736,6 +737,7 @@ function persistLauncherToken(token, { notify = true } = {}) {
   const trimmed = String(token || "").trim();
   // The saved name belongs to the previous token until the new one is checked.
   if (trimmed !== settings.launcherToken) {
+    telemetry.clearActivity();
     partyVoice.close();
     browserGames.close();
     delete settings.cachedUsername;
@@ -982,6 +984,7 @@ function clearLocalToken(message) {
   browserGames.close();
   void webPages.signOut();
   const settings = loadSettings();
+  telemetry.clearActivity();
   delete settings.launcherToken;
   delete settings.cachedUsername;
   saveSettings(settings);
@@ -1179,6 +1182,7 @@ async function syncLibraryNow({ quiet = false, force = false } = {}) {
 }
 
 async function startupLibrarySync() {
+  telemetry.note("library_sync");
   await syncLibraryNow({ quiet: true });
   void syncHardwareProfile({ quiet: true, force: false });
 }
@@ -1605,51 +1609,26 @@ const telemetry = createTelemetry({
   },
 });
 
-/** Avoid double-reporting crashes bootstrap already wrote. */
-let mainProcessErrorReported = false;
-
-function reportMainProcessError(err, phase = "main") {
-  if (mainProcessErrorReported) return;
-  mainProcessErrorReported = true;
-  const message = err?.message || String(err || "Unknown error");
-  const code =
-    err?.code === "MODULE_NOT_FOUND" || /Cannot find module/i.test(message)
-      ? "MODULE_NOT_FOUND"
-      : err?.code || "UNCAUGHT_EXCEPTION";
-  void telemetry.error({
-    code,
-    message: String(message).slice(0, 1000),
-    source: "launcher",
-    phase,
-  });
-}
-
-process.on("uncaughtException", (err) => {
-  console.error("[uncaughtException]", err);
-  reportMainProcessError(err, "uncaughtException");
-});
-
-process.on("unhandledRejection", (reason) => {
-  const err = reason instanceof Error ? reason : new Error(String(reason));
-  console.error("[unhandledRejection]", err);
-  reportMainProcessError(err, "unhandledRejection");
-});
+// Hand the normal transport to bootstrap once module initialization succeeds.
+module.exports = { error: telemetry.error, recentActivity: telemetry.recentActivity };
 
 /** Replay a crash that happened before telemetry was available (offline/startup). */
 async function flushLastCrashReport() {
   const file = path.join(app.getPath("userData"), "last-crash.json");
   try {
     if (!fs.existsSync(file)) return;
-    const raw = JSON.parse(fs.readFileSync(file, "utf8"));
-    const code = raw?.code || "UNCAUGHT_EXCEPTION";
-    const message = String(raw?.message || "Previous launcher crash").slice(0, 1000);
-    void telemetry.error({
-      code,
-      message,
-      source: "launcher",
-      phase: raw?.phase ? `replay:${raw.phase}` : "replay",
+    const original = fs.readFileSync(file, "utf8");
+    const raw = JSON.parse(original);
+    if (raw.pending === false) return;
+    // Older releases wrote raw local stacks. Rebuild their public fields, never
+    // forward the file or its stack, and keep a failed retry available offline.
+    const info = require("./services/crashDiagnostics").replayDetails(raw);
+    const result = await telemetry.error({
+      code: info.code, message: info.message, exeBasename: info.exeBasename,
+      crashId: info.crashId, diagnostics: info.diagnostics,
+      phase: raw.phase ? 'replay:' + raw.phase : "replay",
     });
-    fs.unlinkSync(file);
+    if ((result.ok || result.queued) && fs.readFileSync(file, "utf8") === original) fs.unlinkSync(file);
   } catch (err) {
     console.warn("[telemetry] flushLastCrashReport failed:", err?.message || err);
   }
@@ -2258,6 +2237,7 @@ async function runAutoUpdates() {
   if (isAppQuitting || experience.deferDuringPlay(runAutoUpdates)) return;
   if (!experience.transfer.canUpdate() || autoUpdateRunning || loadSettings().autoUpdates === false) return;
   autoUpdateRunning = true;
+  telemetry.note("game_updates");
   try {
     if (!(await remoteAutoUpdatesAllowed())) return;
     await autoUpdateInstalledEditions();
@@ -4565,6 +4545,7 @@ function periodicWindowsInstallScan() {
 let activeInstallScan;
 function scanKnownInstalls(defer) {
   if (!activeInstallScan) {
+    telemetry.note("install_scan");
     activeInstallScan = (async () => {
       const scan = await periodicWindowsInstallScan();
       const folders = new Map();
@@ -5654,6 +5635,7 @@ function assertEditionBase(edition, slug) {
 }
 
 async function installGame(slug, targetDir, editionSlug, selectedAddons, opts) {
+  telemetry.note("install_requested", slug, editionSlug);
   // Older library actions and deep links can still ask to install a web game.
   if (!editionSlug || editionSlug === DEFAULT_EDITION_SLUG) {
     const playUrl = browserPlayUrl(catalogEntry(slug));
@@ -8894,6 +8876,7 @@ async function installModInner(slug, baseDirOverride, edition) {
  * playGameInner tags errors it already reported so this doesn't double them.
  */
 async function playGame(slug, join = null, editionSlug = null, opts = null) {
+  telemetry.note("play_requested", slug, editionSlug);
   editionSlug = require("./services/editionAliases").currentEditionSlug(slug, editionSlug);
   // Refuse before the failure cleanup: an existing session must not be altered.
   const finishStarting = saveOperationGuard.beginLaunch(slug);
@@ -11171,6 +11154,8 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
       err?.code === "JAVA_MISSING" || /Java 17\+/i.test(String(err?.message || ""))
         ? err.message || GameLauncher.JAVA_MISSING_MSG
         : err?.message || String(err);
+    // Retain the original spawn site and executable for unhandled failures.
+    if (err instanceof Error && err.message === msg) throw err;
     const out = new Error(msg);
     // Keep the classification GameLauncher already made — playGame turns codes
     // like DOSBOX_MISSING into an explanation, and re-wrapping erased them.
@@ -14237,6 +14222,7 @@ ipcMain.handle("clear-launcher-token", async () => {
       /* offline / ignore */
     }
   }
+  telemetry.clearActivity();
   delete settings.launcherToken;
   delete settings.cachedUsername;
   saveSettings(settings);
@@ -17308,9 +17294,11 @@ function setupAutoUpdater() {
   };
   openingUpdater = openingUpdates({
     async check() {
+      telemetry.note("launcher_check");
       await refreshAdminUpdateChannel();
       applyUpdaterChannel();
       await checkWithHandledDownload(autoUpdater);
+      telemetry.note("launcher_check_complete");
     },
     busy: () => Boolean(isAppQuitting || !win || win.isDestroyed() || !win.isVisible() ||
       activeInstallTask || installQueue.length || modQueueJobs.size || activeLaunches.size ||
@@ -17318,6 +17306,7 @@ function setupAutoUpdater() {
     mayInstall: version => loadSettings().automaticRestartAttempt !== version,
     install(version, automatic) {
       if (automatic) saveSettings({...loadSettings(),automaticRestartAttempt:version});
+      telemetry.note("launcher_restart");
       autoUpdater.quitAndInstall(automatic,true);
     },
     onError: err => console.warn("update check failed:",safeUpdateError(err)),
@@ -17376,6 +17365,7 @@ function setupAutoUpdater() {
     emit({ phase: "downloading", percent: Math.round(p.percent || 0) })
   );
   autoUpdater.on("update-downloaded", (info) => {
+    telemetry.note("launcher_update_downloaded");
     pendingUpdate = info;
     reportedUpdateError = null;
     // A download that verified is the definition of recovery — forget the past.
@@ -18750,6 +18740,7 @@ if (process.platform === "win32") {
 
 if (gotLock) {
   app.whenReady().then(async () => {
+    telemetry.note("launcher_ready");
     if (process.argv.includes("--test-resolve")) return testResolve();
     if (process.platform === "win32" && app.isPackaged) {
       require("./services/taskbarIcon").repairLegacyPin(shell, app.getPath("appData"), process.execPath);
@@ -19077,6 +19068,7 @@ if (gotLock) {
     }
   });
   app.on("before-quit", () => {
+    telemetry.note("launcher_quit");
     gamepadBridge.deactivatePlayBoundControls();
     isAppQuitting = true;
     browserGames.close();
