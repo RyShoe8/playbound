@@ -16,6 +16,9 @@ export function resultCapture(slug:string) {
   if(slug==="star-wars-jedi-knight-jedi-academy")return "OpenJK team score log";
   if(slug==="unreal-tournament")return "UT 469 flag captures";
   if(slug==="swat-4-gold-edition")return "SWAT 4 mission and civilian rescue outcomes";
+  if(slug==="dayz")return "DayZ timed survival and squad positions";
+  if(slug==="sonic-robo-blast-2-kart")return "SRB2Kart 1.6 starting grid and finish times";
+  if(slug==="goldeneye-source")return "GoldenEye team rounds and final map result";
   if(slug==="valorant")return "Riot Sign On and match API";
   if(["dota-2","league-of-legends"].includes(slug))return "Match API";
   if(slug==="red-eclipse")return "Match history file";

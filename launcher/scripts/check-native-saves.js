@@ -26,6 +26,31 @@ function checkCleanProfile(baseline, controls, candidates, clean) {
     throw Error("The second profile already has at least one matching progress file");
 }
 
+function checkRestored(candidates, clean, restored) {
+  if ([...candidates].some(([name,hash]) => restored.get(name)!==hash))
+    throw Error("Restored progress is incomplete or differs from the source");
+  for (const name of new Set([...clean.keys(), ...restored.keys()])) {
+    if (!candidates.has(name) && clean.get(name)!==restored.get(name))
+      throw Error("The restore changed a setting or an unrelated file");
+  }
+}
+
+function checkReopened(baseline, controls, candidates, clean, current) {
+  // The game may legitimately update a play clock or slot after loading.
+  // Distinguish those writes from missing progress and a controls reset.
+  const rewritten = [];
+  for (const [name,hash] of candidates) {
+    if (!current.has(name) || current.get(name)===sha(""))
+      throw Error("Progress disappeared or became empty after relaunch. Keep native sync disabled.");
+    if (current.get(name)!==hash) rewritten.push(name);
+  }
+  for (const name of new Set([...clean.keys(), ...current.keys()])) {
+    if ((baseline.get(name)!==controls.get(name) || preference.test(name)) && clean.get(name)!==current.get(name))
+      throw Error("The game's controls or preferences changed after relaunch. Review the second profile.");
+  }
+  return rewritten;
+}
+
 async function directory(dir) {
   const stat = await fs.lstat(dir);
   if (!stat.isDirectory() || stat.isSymbolicLink()) throw Error("Choose an existing local directory");
@@ -63,8 +88,8 @@ async function observe(root) {
 }
 
 async function compare(phase, source, workspace) {
-  if (!["baseline", "settings", "progress", "clean", "restored"].includes(phase) || !source || !workspace)
-    throw Error("Usage: node scripts/check-native-saves.js baseline|settings|progress|clean|restored <private save folder> <separate existing evidence folder>");
+  if (!["baseline", "settings", "progress", "clean", "restored", "reopened"].includes(phase) || !source || !workspace)
+    throw Error("Usage: node scripts/check-native-saves.js baseline|settings|progress|clean|restored|reopened <private save folder> <separate existing evidence folder>");
   const root = await directory(source), work = await directory(workspace);
   for (const outside of [work,await fs.realpath(os.tmpdir())]) {
     const relative = path.relative(root, outside);
@@ -92,7 +117,7 @@ async function compare(phase, source, workspace) {
   }
   // The comparison profile belongs to the operator. Only read it, even when
   // the restore is incomplete or settings were inadvertently overwritten.
-  if (phase === "clean" || phase === "restored") {
+  if (phase === "clean" || phase === "restored" || phase === "reopened") {
     const progress = await read("progress", null);
     for (let dir=root;dir!==path.dirname(dir);dir=path.dirname(dir)) {
       if (progress.root === folderHash(dir)) throw Error("Use a second disposable profile outside the first one for the restore");
@@ -109,15 +134,17 @@ async function compare(phase, source, workspace) {
     }
     const clean = (await read("clean")).files;
     checkCleanProfile(baseline,controls,candidates,clean);
-    if ([...candidates].some(([name,hash]) => current.get(name)!==hash))
-      throw Error("Restored progress is incomplete or differs from the source");
-    for (const name of new Set([...clean.keys(), ...current.keys()])) {
-      if (!candidates.has(name) && clean.get(name)!==current.get(name))
-        throw Error("The restore changed a setting or an unrelated file");
+    if (phase === "reopened") {
+      checkRestored(candidates,clean,(await read("restored")).files);
+      const rewritten = checkReopened(baseline,controls,candidates,clean,current);
+      await save(current);
+      return {phase, rewritten, verifiedInGame:false,
+        next:"Record the checkpoint or score and controls you saw in the game. Review rewritten files before approval."};
     }
+    checkRestored(candidates,clean,current);
     await save(current);
     return {phase, restored:candidates.size, verifiedInGame:false,
-      next:"Launch the game and check both progress and controls before approving native sync."};
+      next:"Launch the game, check progress and controls, then close it and run reopened on this profile."};
   }
   const before = phase !== "baseline" && (await read("baseline")).files;
   const settings = phase === "progress" && (await read("settings")).files;

@@ -1,5 +1,5 @@
 // Offline evidence review. Deliberately imports no database or credit writer.
-import { readRecording, readPrivateFile, writeRescueOrder } from "./campaign-files";
+import { readRecording, readPrivateFile, writeGoldenEyeOrder, writeKartOrder, writeRescueOrder } from "./campaign-files";
 import { z } from "zod";
 import { beginChapter, planFromTemplate, applyFinal, type ResultReader } from "../src/lib/events/campaign";
 import { seriesReader, type Recording } from "../src/lib/events/campaignReaders";
@@ -23,9 +23,12 @@ const input=z.object({
 
 async function check(){
   const [, ,file,option,...rest]=process.argv;
-  if(!file || (option && !["--lookup","--capture","--prepare-rescue"].includes(option)) ||
-      (option==="--lookup" && rest.length) || (option==="--prepare-rescue" && rest.length!==1))
-    throw Error("Usage: tsx scripts/check-campaign-result.ts file.json [--lookup | --prepare-rescue directory | --capture files...]");
+  const prepare=new Map([
+    ["--prepare-kart",writeKartOrder],["--prepare-rescue",writeRescueOrder],["--prepare-goldeneye",writeGoldenEyeOrder],
+  ]).get(option);
+  if(!file || (option && !prepare && !["--lookup","--capture"].includes(option)) ||
+      (option==="--lookup" && rest.length) || (prepare && rest.length!==1))
+    throw Error("Usage: tsx scripts/check-campaign-result.ts file.json [--lookup | --prepare-rescue directory | --prepare-kart directory | --prepare-goldeneye directory | --capture files...]");
   const b=input.parse(JSON.parse(readPrivateFile(file,25*1024*1024).toString("utf8").replace(/^\uFEFF/,"")));
   if (!!b.record === !!option)throw Error("Choose exactly one input source");
   const t=seriesTemplates.find(t=>t.gameSlug===b.game&&t.editions.includes(b.edition));
@@ -39,8 +42,8 @@ async function check(){
     template:{key:t.key,version:t.version},players:b.roster.map((p,i)=>({id:p.id,name:"Seat "+(i+1),team:p.team,bot:p.bot})),
     schedule:t.chapters.map((_,i)=>({mapId:b.map,startsAt:new Date(b.startedAfter+i*60000).toISOString()}))
   },descriptor),b.attempt,descriptor);
-  if(option==="--prepare-rescue"){
-    writeRescueOrder(b,rest[0]);
+  if(prepare){
+    prepare(b,rest[0]);
     console.log(JSON.stringify({mode:"private staging",seats:b.roster.length,stored:false}));
     return;
   }

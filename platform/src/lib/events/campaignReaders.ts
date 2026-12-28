@@ -1,6 +1,9 @@
 import { hasOperation } from "./campaignOperations";
+import { kartOrder, kartSlug } from "./campaignKart.server";
+import { gesOrder, gesSlug } from "./campaignGoldenEye.server";
 import { captureRound } from "./campaignCaptures.server";
 import { logRound, type LogSegment } from "./campaignLogs";
+import { checkDayzBinding } from "./campaignDayZ.server";
 import { z } from "zod";
 import type { Campaign, Evidence, ResultReader } from "./campaign";
 import { completedRound, outcome, seriesDefinition, seriesTemplates, type Goal, type Round } from "./campaignFormats";
@@ -81,23 +84,32 @@ export function seriesReader(c:Campaign,b:Binding,read:(match:string)=>Promise<R
       b.build!==c.build||b.map!==c.chapters[c.next]?.mapId||!Number.isSafeInteger(b.startedAfter)||
       !Number.isSafeInteger(b.endedBy)||b.startedAfter<Date.parse(c.chapters[c.next].startsAt)||
       b.endedBy<=b.startedAfter||b.endedBy>Date.now()+30000) throw Error("Unbound campaign");
+  if(c.gameSlug===kartSlug)kartOrder(b);
+  if(c.gameSlug===gesSlug)gesOrder(b);
+  if(c.gameSlug==="dayz")checkDayzBinding(b);
   const seats=new Map(b.roster.map(p=>[p.account,p]));
   const teams=new Map(b.roster.map(p=>[p.side,p.team]));
   if(seats.size!==c.players.length||b.roster.length!==seats.size||new Set(b.roster.map(p=>p.id)).size!==seats.size||
     teams.size!==new Set(teams.values()).size||b.roster.some(p=>teams.get(p.side)!==p.team||
       !c.players.some(m=>m.id===p.id&&m.team===p.team&&!!m.bot===p.bot)))throw Error("Unbound roster");
   if(c.gameSlug==="project-reality-bf2" && (!teams.has("1") || !teams.has("2") || !/^[a-z0-9_-]+:gpm_cq:[1-9]\d*$/i.test(b.map)) ||
+     c.gameSlug==="star-wars-jedi-knight-jedi-academy" && (teams.size!==2 || !teams.has("red") || !teams.has("blue") ||
+       b.roster.some(p=>p.bot || !/^[a-f0-9]{32}$/i.test(p.account))) ||
+     c.gameSlug==="total-annihilation-commander-pack" && (teams.size!==2 || b.roster.length!==2 ||
+       b.roster.some(p=>p.bot || !/^[1-9]\d{0,2}$/.test(p.side) || Number(p.side)>255)) ||
      c.gameSlug==="unreal-tournament" && (teams.size!==2 || !teams.has("0") || !teams.has("1")) ||
      c.gameSlug==="swat-4-gold-edition" && teams.size!==1 ||
      c.gameSlug==="no-more-room-in-hell" && !/^nmo_[a-z0-9_-]+$/i.test(b.map))throw Error("Unexpected campaign mode or side");
   return {gameSlug:c.gameSlug,editionSlug:c.editionSlug,source:c.source,build:c.build,async readFinal(attempt:string):Promise<Evidence>{
     if(attempt!==b.attempt||attempt!==c.chapters[c.next]?.attempts.at(-1))throw Error("Wrong attempt");
     const record=await read(b.match);
+    if(c.gameSlug===kartSlug && record.kind!=="log")throw Error("Expected the dedicated SRB2Kart race log");
     if(c.gameSlug==="unreal-tournament" && record.kind!=="log")throw Error("Expected a closed UT capture the flag log");
     if(c.gameSlug==="swat-4-gold-edition" && record.kind!=="log")throw Error("Expected a closed SWAT co-op report");
+    if(c.gameSlug==="dayz" && record.kind!=="log")throw Error("Expected a closed DayZ admin log");
     if(c.gameSlug==="star-wars-jedi-knight-jedi-academy" && record.kind!=="log")
       throw Error("Expected a closed OpenJK team log");
-    if((hasOperation(c.gameSlug) || c.gameSlug==="total-annihilation-commander-pack") && record.kind!=="capture")
+    if((c.gameSlug==="minecraft" || hasOperation(c.gameSlug) || c.gameSlug===gesSlug || c.gameSlug==="total-annihilation-commander-pack") && record.kind!=="capture")
       throw Error("Expected a game-specific capture");
     const m=completedRound.parse(record.kind==="capture"?captureRound(c.gameSlug,b,record.body):record.kind==="log"?logRound(c.gameSlug,b,record):record.kind==="provider"?provider(c.gameSlug,b,record.body):record.body);
     if(m.match!==b.match||m.build!==b.build||m.map!==b.map||m.attempt!==attempt||m.result.kind!==def[0]||

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { CampaignRoom } from "@/components/events/NextMission";
+import { partyTrial } from "../../../public/library-owned/campaignSamples.mjs";
 import { PlayerPicture } from "@/components/ui/PlayerPicture";
 import { inPreview } from "@/lib/preview";
 import { useDevice } from "@/hooks/useDevice";
@@ -151,6 +152,7 @@ export function PartyView({
   const isReady = me?.ready ?? false;
   const readyCount = party.members.filter(member => member.ready).length;
   const hasGame = Boolean(party.gameSlug);
+  const playtest = partyTrial(party);
   /*
    * Online multiplayer for local-co-op: the game runs on the leader's PC and
    * everyone else joins by opening the controller link (pads ± game view).
@@ -484,6 +486,7 @@ export function PartyView({
     <div data-campaign={party.campaign ? "" : undefined} className="party-lobby rounded-xl border border-border bg-card overflow-hidden">
       {party.importedSlug && party.status !== "ended" && <a className="inline-flex rounded-lg bg-primary px-3 py-2 font-bold text-primary-foreground" href={`playbound://play/${encodeURIComponent(party.importedSlug)}`}>Launch my installed copy</a>}
       {party.campaign && party.status !== "ended" && <CampaignRoom party={party} userId={userId} isLeader={isLeader} />}
+      {playtest && <Link className="inline-flex m-3 rounded-lg bg-primary px-3 py-2 font-bold text-primary-foreground" href={`/events/campaigns/${playtest.key}`}>Open playtest scorecard</Link>}
       <div className="pb-ready">
         {catalogGame?.coverImage&&<Image width={44} height={62} unoptimized alt={(party.gameTitle || "Party game") + " cover art"} src={catalogGame.coverImage}/>}
         <div><small>Party lobby</small><strong>{party.gameTitle||"Choose a game"}</strong></div>

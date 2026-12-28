@@ -1,6 +1,7 @@
 import type { CampaignPreviewData } from "./campaignPreview";
 import { missionMap, recapSample, type MissionCard } from "../../../public/library-owned/campaignSamples.mjs";
 import { duelForKey } from "../../../public/library-owned/duelStories.mjs";
+import { isTrial } from "../../../public/library-owned/campaignTrials.mjs";
 import { coopStories } from "../../../public/library-owned/coopStories.mjs";
 
 export function campaignAssets(card: MissionCard, preview: CampaignPreviewData) {
@@ -21,7 +22,9 @@ export function campaignAssets(card: MissionCard, preview: CampaignPreviewData) 
   };
   const fields = {
     "Game, player count and premise": Boolean(card.slug && card.label && card.story && card.setup),
-    "Source, version and credits": Boolean(route?.url && route.author && route.version && route.capture && route.requires.length),
+    ...(isTrial(card)
+      ? {"Game and playtest instructions":Boolean(card.setup && card.story && card.sample && (!art?.startsWith("trial-") || card.joinSteps))}
+      : {"Source, version and credits": Boolean(route?.url && route.author && route.version && route.capture && route.requires.length)}),
     "Mission order and map pins": complete && map?.stops.length === card.chapters,
     "Story and player orders": complete && chapters.every(c => c.name && c.sides.length &&
       c.sides.every(s => s.recipient && s.story && s.rule && s.orders.length && s.orders.every(o => o.goal && o.steps.length && o.tip))),

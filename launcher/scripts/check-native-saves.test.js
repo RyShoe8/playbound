@@ -79,6 +79,52 @@ test("the second profile must receive the exact files and keep its own controls"
   await assert.rejects(check("restored"),/EEXIST/);
 });
 
+async function restoredFixture(t) {
+  const pair=await prepare(t);
+  await pair.check("clean");
+  await pair.target.write("slots/old.sav","changed slot");
+  await pair.target.write("slots/score.dat","new high score");
+  await pair.check("restored");
+  return pair;
+}
+
+test("reopening records modified slots without assuming a game loaded them",async t=>{
+  const {source,target,check}=await restoredFixture(t);
+  await target.write("slots/old.sav","updated play time");
+  await target.write("other.dat","last session");
+  const result=await check("reopened");
+  assert.deepEqual(result.rewritten,["slots/old.sav"]);
+  assert.equal(result.verifiedInGame,false);
+  const evidence=await fs.readFile(path.join(source.work,"reopened.json"),"utf8");
+  assert.doesNotMatch(evidence,/updated play time|new high score|last session|original/);
+  await assert.rejects(check("reopened"),/EEXIST/);
+});
+
+test("a second launch can lose a restored slot or reset controls",async t=>{
+  const {target,check}=await restoredFixture(t);
+  await target.write("controls.ini","reset after launch");
+  await assert.rejects(check("reopened"),/preferences changed/);
+  assert.equal(await fs.readFile(path.join(target.game,"controls.ini"),"utf8"),"reset after launch");
+  await target.write("controls.ini","original");
+  await target.write("slots/score.dat","");
+  await assert.rejects(check("reopened"),/became empty/);
+  await fs.unlink(path.join(target.game,"slots/score.dat"));
+  await assert.rejects(check("reopened"),/disappeared/);
+});
+
+test("reopened requires the same clean profile and intact restore evidence",async t=>{
+  const {source,check}=await restoredFixture(t);
+  const third=await fixture(t);
+  await assert.rejects(compare("reopened",third.game,source.work),/same game folder/);
+  const file=path.join(source.work,"restored.json");
+  const reading=JSON.parse(await fs.readFile(file,"utf8"));
+  reading.files=reading.files.filter(([key])=>key!=="slots/score.dat");
+  await fs.writeFile(file,JSON.stringify(reading));
+  await assert.rejects(check("reopened"),/incomplete/);
+  await fs.unlink(file);
+  await assert.rejects(check("reopened"),/ENOENT/);
+});
+
 test("an already synced profile or a missing control is not clean evidence",async t=>{
   const {target,check}=await prepare(t);
   await fs.unlink(path.join(target.game,"controls.ini"));

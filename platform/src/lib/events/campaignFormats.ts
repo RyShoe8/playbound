@@ -5,6 +5,7 @@ import { hasOperation, operations } from "./campaignOperations";
 import { reviewStory } from "./campaignReviewStories";
 
 const definitions = {
+  dayz: ["cooperative","DayZ server log","The Last Frequency"],
   "project-reality-bf2": ["territory","PR Tracker","Last Convoy"],
   "dune-2000": ["strategy","CnCNet","The Second Claim"],
   "no-more-room-in-hell": ["cooperative","Source extraction events","Emergency Frequency"],
@@ -12,6 +13,8 @@ const definitions = {
   "star-wars-jedi-knight-jedi-academy": ["teams","OpenJK","Trial by Fire"],
   "unreal-tournament": ["teams","UT 469 CTF","Flag Run"],
   "swat-4-gold-edition": ["cooperative","SWAT 4 co-op report","Entry Team"],
+  "sonic-robo-blast-2-kart": ["racing","SRB2Kart race clock","Three Wide"],
+  "goldeneye-source": ["teams","GE:S team rounds","The Spare Key"],
   "dota-2": ["teams","OpenDota","Ancient rivals"],
   "league-of-legends": ["teams","Match V5","Three cracks at the Nexus"],
   valorant: ["teams","VAL match","After the buy round"],

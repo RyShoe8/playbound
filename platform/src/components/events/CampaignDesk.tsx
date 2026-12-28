@@ -10,7 +10,7 @@ import { accessBadge, campaignAccess, campaignClip, campaignClosed, campaignRead
 import {launcherScheme} from "@/lib/preview";
 import {useEffect,useRef,useState} from "react";
 
-type List={enabled:boolean;solo?:string[];signIn?:boolean;routes?:string[];startable?:string[];valorant?:boolean;items?:{id:string;name:string;total:number;next:number;game:string}[]};
+type List={enabled:boolean;solo?:string[];signIn?:boolean;routes?:string[];trials?:string[];startable?:string[];valorant?:boolean;items?:{id:string;name:string;total:number;next:number;game:string}[]};
 type Progress={solo?:boolean;offerHighlights?:boolean;needsName?:boolean;online?:boolean;seatCode?:string;roomAddress?:string;next:number;starting:boolean;ready:boolean;needsProfile:boolean;available:boolean;scheduled:boolean;message?:string;arrived:string[];complete:boolean;
   route?:string;fullCrew?:boolean;sittingOut?:boolean;waiting?:string[];canInvite?:boolean;people?:number};
 async function send(body:object) {
@@ -77,6 +77,7 @@ export function CampaignDesk({showControls=true,compact=false,catalog}:{showCont
     writeFilters(value);
   }
   const actions=(m:MissionCard)=><>
+    {list?.trials?.includes(m.key)&&<Link href={"/events/campaigns/"+m.key} className="pb-camp-go">Playtest with your party</Link>}
     {!m.previewOnly&&list?.solo?.includes(m.slug)&&<PlayFirst card={m} guest={!!list.signIn}/>}
     {campaignReady(m,list)&&list?.enabled&&(m.collection||list.startable?.includes(m.slug))&&<button type="button" className="pb-camp-go" disabled={pending} onClick={()=>void start(m,region)}>Start with your party</button>}
     {!m.previewOnly&&list?.enabled&&list.startable?.includes(m.slug)&&m.slug!=="valorant"&&<button type="button" disabled={pending} onClick={()=>void find(m.slug)}>{campaignWait(m.slug).status.includes("opponent")?"Find an Opponent":"Find a Teammate"}</button>}
@@ -95,7 +96,7 @@ export function CampaignDesk({showControls=true,compact=false,catalog}:{showCont
         <label>Region <select aria-label="VALORANT region" value={region} onChange={e=>setRegion(e.target.value)}>
           {["na","eu","ap","kr","br","latam"].map(v=><option key={v} value={v}>{v.toUpperCase()}</option>)}</select></label></div>}
       <div className="pb-camp-actions">{actions(m)}
-        <Link className="pb-camp-open" href={"/events/campaigns/"+m.key} aria-label={"View campaign: "+m.title}>View campaign</Link></div>
+        {!list?.trials?.includes(m.key)&&<Link className="pb-camp-open" href={"/events/campaigns/"+m.key} aria-label={"View campaign: "+m.title}>View campaign</Link>}</div>
     </div>
   </article>;
   return <section ref={root} className="pb-campaign-desk pb-campaign-catalog" aria-label="Campaigns">

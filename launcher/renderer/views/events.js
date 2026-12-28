@@ -258,7 +258,8 @@ async function renderEventsView() {
   // Modal controls
   if(enabled("party"))void showMissionDesk(container.querySelector("#campaign-desk"),
     eventId=>api.navigateTo("eventDetail",{eventId,force:true}),enhanceSelect,slug=>api.openGameDetail(slug,"events"),state.accountState?.username,campaignLibrary,
-    ()=>container.querySelector('[data-event-filter="campaign"]').click());
+    ()=>container.querySelector('[data-event-filter="campaign"]').click(),
+    partyId=>api.navigateTo("friends",{partyId,force:true}));
   if(enabled("party")){
     const header=container.querySelector(".events-header-row");
     header.querySelector(".site-eyebrow").remove();

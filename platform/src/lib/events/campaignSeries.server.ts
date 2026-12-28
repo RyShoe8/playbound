@@ -4,6 +4,9 @@ import { campaignRepository, type CampaignDocument } from "./campaignRepository"
 import { seriesReader, type Binding, type Recording } from "./campaignReaders";
 import { seriesTemplates, type SeriesGame, type Goal } from "./campaignFormats";
 import { fetchSeriesMatch } from "./campaignProvider.server";
+import { kartSlug,kartTrack } from "./campaignKart.server";
+import { gesMap,gesSlug } from "./campaignGoldenEye.server";
+import { dayzMap,dayzGoals } from "./campaignDayZ.server";
 
 type Fixture = {mapId:string; startsAt:string; briefing?:string; goal?:Goal};
 type Series = {
@@ -30,14 +33,42 @@ export function campaignSeries(table:mongo.Collection<CampaignDocument>,
     async create(input:Series){
       const t=seriesTemplates.find(t=>t.gameSlug===input.gameSlug&&t.editions.includes(input.editionSlug));
       if(!t||!input.players.some(p=>p.id===input.organizerId&&!p.bot))throw Error("Unsupported series or organizer");
+      const humans=input.players.every(p=>!p.bot);
+      const teams=new Set(input.players.map(p=>p.team)).size;
+      if(input.gameSlug==="minecraft"){
+        const goals=["minecraft:story/mine_stone","minecraft:story/smelt_iron","minecraft:story/mine_diamond"];
+        const world=input.schedule[0]?.goal?.world;
+        if(!humans || teams!==1 || !world || input.schedule.length!==goals.length ||
+          input.schedule.some(({goal},i)=>goal?.world!==world || goal.objective!==goals[i] ||
+            goal.target!==input.players.length || !Number.isInteger(goal.baseline) ||
+            (goal.baseline??-1)<0 || (goal.baseline??-1)>=input.players.length))
+          throw Error("Choose three Java advancements in order on one world and include every miner in the target");
+      }
+      if(input.gameSlug==="total-annihilation-commander-pack" && (!humans || teams!==2 || input.players.length!==2))
+        throw Error("Choose two human commanders on opposing sides");
+      if(input.gameSlug==="star-wars-jedi-knight-jedi-academy" && (!humans || input.players.length>32 || teams!==2))
+        throw Error("Choose two human squads for OpenJK team play");
+      if(input.gameSlug==="dayz" && (input.players.some(p=>p.bot) || input.players.length>12 ||
+        new Set(input.players.map(p=>p.team)).size!==1 || input.schedule.length!==dayzGoals.length ||
+        input.schedule.some((s,i)=>s.mapId!==dayzMap || s.goal?.objective!==dayzGoals[i])))
+        throw Error("Choose one DayZ squad and the three timed Chernarus objectives in order");
+      if(input.gameSlug===kartSlug && (input.build!=="1.6" || input.players.length>16 || input.players.some(p=>p.bot) ||
+        new Set(input.players.map(p=>p.team)).size!==input.players.length || input.schedule.some(s=>!kartTrack.test(s.mapId))))
+        throw Error("Choose SRB2Kart 1.6 race tracks and a separate place for each driver");
       if(input.gameSlug==="no-more-room-in-hell" && input.schedule.some(s=>!/^nmo_[a-z0-9_-]+$/i.test(s.mapId) || (s.goal && s.goal.objective!=="extract")))
         throw Error("Choose objective maps with extraction for this series");
-      if(input.gameSlug==="unreal-tournament" && (input.build!=="469" || input.players.some(p=>p.bot) ||
+      if(input.gameSlug==="unreal-tournament" && (input.build!=="469" || teams!==2 || !humans ||
         input.players.length>16 || input.schedule.some(s=>!/^CTF-[a-z0-9_\[\]-]+$/i.test(s.mapId))))
         throw Error("Choose UT 469 flag maps and up to 16 human players");
-      if(input.gameSlug==="swat-4-gold-edition" && (input.build!=="1.1" || input.players.some(p=>p.bot) ||
-        input.schedule.some(s=>s.goal?.objective!=="mission" && s.goal?.objective!=="rescue-civilians")))
+      if(input.gameSlug==="swat-4-gold-edition" && (input.build!=="1.1" || teams!==1 || !humans ||
+        input.schedule.some((s,i)=>s.goal?.objective!==(i===2?"rescue-civilians":"mission"))))
         throw Error("Choose a SWAT 4 mission or civilian rescue on the original 1.1 build");
+      if(input.gameSlug===gesSlug) {
+        if(input.build!=="5.0.6" || input.players.length>32 || input.players.some(p=>p.bot) ||
+          input.schedule.some(s=>!gesMap.test(s.mapId)) || teams!==2 ||
+          input.players.filter(p=>p.team===input.players[0].team).length!==input.players.length/2)
+          throw Error("Choose GoldenEye team maps and two balanced teams");
+      }
       const reader=descriptor(input);
       const c=planFromTemplate({...input,source:reader.source,template:{key:t.key,version:t.version}},reader);
       await table.insertOne({_id:c.eventId,campaign:c,series:{goals:input.schedule.map(s=>s.goal??(input.gameSlug==="no-more-room-in-hell"?{objective:"extract"}:null))}});

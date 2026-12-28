@@ -1,6 +1,6 @@
 import type { MissionCard } from "./campaignSamples.mjs";
 export type CampaignShelf = { installed: string[]; owned: string[]; paid: string[] };
-export type CampaignRooms = { enabled?: boolean; signIn?: boolean; valorant?: boolean; routes?: string[]; startable?: string[]; solo?: string[] };
+export type CampaignRooms = { enabled?: boolean; signIn?: boolean; valorant?: boolean; routes?: string[]; trials?:string[]; startable?: string[]; solo?: string[] };
 export type CampaignFilters = { game: string; search: string; access: string; players: string; style: string; ready: boolean };
 export type CampaignAccess = "library" | "free" | "paid";
 type Shelf = CampaignShelf | undefined;

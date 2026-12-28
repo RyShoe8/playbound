@@ -14524,6 +14524,12 @@ ipcMain.handle("campaign-mission",async (_event,input)=>{
   if(input.action==="highlights" && /^[a-f0-9]{24}$/.test(input.id) && Number.isInteger(input.index)
     && input.index>=0 && input.index<5 && ["status","watch","remove"].includes(input.operation))
     return launcherJson("/api/campaigns/highlights",{method:"POST",body:{id:input.id,index:input.index,action:input.operation}});
+  if (input.action === "playtest") {
+    if(!/^series-[a-z0-9-]{1,90}$/.test(input.key) ||
+      !["status","party","begin","result","again"].includes(input.operation))throw Error("Unknown playtest");
+    const {action,key,operation,partyId,revision,winner}=input;
+    return launcherJson("/api/campaigns",{method:"POST",body:{action,key,operation,partyId,revision,winner}});
+  }
   if (input.action === "preview") {
     const {previewCards} = await import("./renderer/library-owned/campaignSamples.mjs")
       .catch(() => import("../platform/public/library-owned/campaignSamples.mjs"));

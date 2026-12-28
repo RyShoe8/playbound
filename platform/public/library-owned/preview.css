@@ -746,3 +746,34 @@ html[data-pb] :is(.pb-shelf,#pb-refine) :focus-visible {outline:2px solid #77dff
 .pb-route[data-collection="freedoom"] {background-image:url("./coop-freedoom-route.svg")}
 .pb-mission-list article[data-collection="mindustry"],.pb-campaign .pb-briefing[data-mural="coop-mindustry"] {background-image:url("./coop-mindustry.svg");--tone:#f8dc92}
 .pb-route[data-collection="mindustry"] {background-image:url("./coop-mindustry-route.svg")}
+.pb-route[data-route="series-dayz"] {background-image:url("./trial-dayz-route.svg")}
+.pb-campaign .pb-briefing[data-mural="trial-dayz"],.pb-mission-list article[data-operation="series-dayz"],.pb-camp-mural[data-art="series-dayz"]{background-image:url("./trial-dayz.svg");--tone:#8ce69b}
+.pb-route[data-route="series-goldeneye-source"] {background-image:url("./trial-goldeneye-source-route.svg")}
+.pb-campaign .pb-briefing[data-mural="trial-goldeneye-source"],.pb-mission-list article[data-operation="series-goldeneye-source"],.pb-camp-mural[data-art="series-goldeneye-source"]{background-image:url("./trial-goldeneye-source.svg");--tone:#f8cc6d}
+.pb-route[data-route="series-sonic-robo-blast-2-kart"] {background-image:url("./trial-sonic-robo-blast-2-kart-route.svg")}
+.pb-campaign .pb-briefing[data-mural="trial-sonic-robo-blast-2-kart"],.pb-mission-list article[data-operation="series-sonic-robo-blast-2-kart"],.pb-camp-mural[data-art="series-sonic-robo-blast-2-kart"]{background-image:url("./trial-sonic-robo-blast-2-kart.svg");--tone:#ffc450}
+.pb-route[data-route="series-unreal-tournament"] {background-image:url("./trial-unreal-tournament-route.svg")}
+.pb-campaign .pb-briefing[data-mural="trial-unreal-tournament"],.pb-mission-list article[data-operation="series-unreal-tournament"],.pb-camp-mural[data-art="series-unreal-tournament"]{background-image:url("./trial-unreal-tournament.svg");--tone:#61e6ff}
+.pb-route[data-route="series-swat-4-gold-edition"] {background-image:url("./trial-swat-4-gold-edition-route.svg")}
+.pb-campaign .pb-briefing[data-mural="trial-swat-4-gold-edition"],.pb-mission-list article[data-operation="series-swat-4-gold-edition"],.pb-camp-mural[data-art="series-swat-4-gold-edition"]{background-image:url("./trial-swat-4-gold-edition.svg");--tone:#66baff}
+.pb-route[data-route="series-star-wars-jedi-knight-jedi-academy"] {background-image:url("./trial-star-wars-jedi-knight-jedi-academy-route.svg")}
+.pb-campaign .pb-briefing[data-mural="trial-star-wars-jedi-knight-jedi-academy"],.pb-mission-list article[data-operation="series-star-wars-jedi-knight-jedi-academy"],.pb-camp-mural[data-art="series-star-wars-jedi-knight-jedi-academy"]{background-image:url("./trial-star-wars-jedi-knight-jedi-academy.svg");--tone:#a4ccff}
+.pb-route[data-route="series-total-annihilation-commander-pack"] {background-image:url("./trial-total-annihilation-commander-pack-route.svg")}
+.pb-campaign .pb-briefing[data-mural="trial-total-annihilation-commander-pack"],.pb-mission-list article[data-operation="series-total-annihilation-commander-pack"],.pb-camp-mural[data-art="series-total-annihilation-commander-pack"]{background-image:url("./trial-total-annihilation-commander-pack.svg");--tone:#ef9b5a}
+.pb-route[data-route="series-minecraft"] {background-image:url("./trial-minecraft-route.svg")}
+.pb-campaign .pb-briefing[data-mural="trial-minecraft"],.pb-mission-list article[data-operation="series-minecraft"],.pb-camp-mural[data-art="series-minecraft"]{background-image:url("./trial-minecraft.svg");--tone:#5fe3c6}
+.pb-route[data-route^="series-"] button span{max-width:31cqi;white-space:normal;text-align:center;width:max-content}
+.pb-trial{--accent:#80deff;margin:1rem 0;padding:clamp(16px,2.5vw,28px);border:1px solid #345575;border-radius:16px;background:#0b192b;color:#f3f8ff;font:inherit;line-height:1.45}
+.pb-trial small{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
+.pb-trial h2{font-size:clamp(20px,2vw,26px);font-weight:800;margin:5px 0}
+.pb-trial p{color:#c2d4e9;margin:.5rem 0;font-size:15px}
+.pb-trial div{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.pb-trial button,.pb-trial a{display:inline-flex;align-items:center;border:1px solid #446081;padding:9px 15px;border-radius:9px;color:white;font-weight:700;font-size:15px;background:#172c45;cursor:pointer;min-height:42px}
+.pb-trial .trial-primary{background:var(--accent);color:#061321;border-color:var(--accent)}
+.pb-trial button:hover,.pb-trial a:hover{filter:brightness(1.15)}
+.pb-trial[aria-busy=true],.pb-trial button:disabled{opacity:.63}
+.pb-trial ol{list-style:none;padding:0;margin:12px 0}
+.pb-trial li{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #2b4157;color:#c5d6e7}
+.pb-trial li button{background:none;border:none;padding:8px 0;text-align:left}
+.pb-trial li[aria-current] button{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.pb-trial li span{overflow-wrap:anywhere}

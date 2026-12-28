@@ -1,13 +1,28 @@
 "use client";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { useState } from "react";
+import { useState,useEffect,useRef } from "react";
+import { useRouter } from "next/navigation";
+import {isTrial,trialGameLink} from "../../../public/library-owned/campaignTrials.mjs";
+import {mountTrial} from "../../../public/library-owned/campaignScorecard.mjs";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import type { CampaignPreviewData } from "@/lib/events/campaignPreview";
 import { CampaignAchievements } from "../GamingProfile";
 import { campaignFacts, campaignPart, missionMap, recapSample } from "../../../public/library-owned/campaignSamples.mjs";
 import { MissionOrders } from "./MissionOrders";
 import { PlayFirstWhenOpen } from "./CampaignDesk";
+
+function Playtest({data,select}:{data:CampaignPreviewData;select:(i:number)=>void}){
+  const host=useRef<HTMLElement>(null);
+  const router=useRouter();
+  useEffect(()=>{
+    if(host.current)return mountTrial(host.current,data.card,data.chapters,async body=>{
+      const res=await fetch("/api/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      return res.json();
+    },id=>router.push("/party/"+id),select);
+  },[data,router,select]);
+  return <section ref={host} className="pb-trial" aria-live="polite">Loading your party…</section>;
+}
 
 function ExampleBoard({title,board}:{title:string;board:CampaignPreviewData["stats"]["total"]}) {
   return <div className="pb-example-board">
@@ -40,7 +55,7 @@ export function CampaignPreview({data}: {data:CampaignPreviewData}) {
     <div className="scenario-links">
       <Link href="/events?filter=campaign"><ChevronLeft size={16}/> Campaigns</Link>
       {card.slug==="valorant"&&<Link href="/events/riot">Riot account setup <ChevronRight size={16}/></Link>}
-      <Link href={"/games/"+card.slug}>View game <ChevronRight size={16}/></Link>
+      <Link href={trialGameLink(card)}>{card.edition && card.edition!=="official"?"View edition":"View game"} <ChevronRight size={16}/></Link>
     </div>
     <article data-campaign={theme} className="pb-campaign">
       <header className="pb-briefing" data-mural={mission.art} data-scene={mission.chapter}>
@@ -50,6 +65,8 @@ export function CampaignPreview({data}: {data:CampaignPreviewData}) {
           <p>{card.story}</p>
         </div>
       </header>
+      {isTrial(card) && (session?.user ? <Playtest data={data} select={select}/> :
+        <div className="pb-trial"><Link href={"/login?callbackUrl="+encodeURIComponent("/events/campaigns/"+card.key)}>Sign in to playtest with your party</Link></div>)}
       {(!card.previewOnly || card.collection) && <PlayFirstWhenOpen card={card}/>}
       <dl className="pb-campaign-facts">
         {campaignFacts(card).map(([label,text])=><div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}

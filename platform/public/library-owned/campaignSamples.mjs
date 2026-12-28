@@ -1,3 +1,4 @@
+import { isTrial, trialCards, trialStory, trialPins } from "./campaignTrials.mjs";
 import { coopStories } from "./coopStories.mjs";
 import { duelCards, duelForGame, duelForKey } from "./duelStories.mjs";
 
@@ -76,7 +77,7 @@ export const missions = [
   ...duelCards
 ];
 
-// Keep previews out of the startable catalog and admin activation controls.
+// Party playtests have a separate start path and cannot issue a hosted room.
 export const previewCards = [...missions, {
   "slug": "project-reality-bf2",
   "key": "series-project-reality-bf2",
@@ -114,7 +115,7 @@ export const previewCards = [...missions, {
   "sample": "Is anybody there?",
   "setup": "Work through the map objectives together. At least one player must escape before the rescue window closes.",
   "previewOnly": true
-}, ...coopStories.map(route => ({
+}, ...trialCards, ...coopStories.map(route => ({
   key: route.key,
   slug: route.slug,
   title: route.title,
@@ -138,6 +139,12 @@ export const previewCards = [...missions, {
   credit: route.author,
 }))];
 
+export { isTrial };
+export function partyTrial(party) {
+  if (!party?.name || party.status === "ended" || party.campaign || party.eventId || party.tournamentMatchId) return null;
+  return previewCards.find(card => isTrial(card) && card.slug === party.gameSlug &&
+    card.title === party.name && (party.editionSlug || "official") === (card.edition || "official")) ?? null;
+}
 export const campaignGames = [...new Set(previewCards.map(card => card.game))];
 
 export function matchesCampaign(card, game, search) {
@@ -152,8 +159,8 @@ const parts = {
   race: {one:"race", many:"races", title:"Race"},
   match: {one:"match", many:"matches", title:"Match"},
 };
-const races = ["librecorsa","re-volt-rvgl","supertuxkart"];
-const matches = ["dota-2","league-of-legends","valorant","red-eclipse","team-fortress-2","counter-strike-source","openarena","xonotic","luanti","0ad","star-wars-jedi-knight-jedi-academy","unreal-tournament"];
+const races = ["librecorsa","re-volt-rvgl","supertuxkart","sonic-robo-blast-2-kart"];
+const matches = ["dota-2","league-of-legends","valorant","red-eclipse","team-fortress-2","counter-strike-source","openarena","xonotic","luanti","0ad","star-wars-jedi-knight-jedi-academy","unreal-tournament","goldeneye-source"];
 
 export function campaignPart(slug) {
   return parts[races.includes(slug) ? "race" : matches.includes(slug) ? "match" : "mission"];
@@ -198,6 +205,7 @@ export function crewSetup(key, stage = 0) {
 
 export function campaignFacts(card) {
   if(card.collection)return [["What you need",card.requirements],["How to join",card.joinSteps],["Party play","The leader starts with a full party. Everyone must ready up for each mission."]];
+  if(isTrial(card))return [[countParts(card.slug,card.chapters),card.joinSteps||"Gather the players in a party and join the same match."],["How to win",card.setup],["Party playtest","The leader records results after each "+campaignPart(card.slug).one+". Test scores stay with the group."]];
   if(card.previewOnly)return [[countParts(card.slug,card.chapters),"Explore each mission on the map."],["How to win",card.setup],["Preview only","Read the orders and see example results. Signups are closed."]];
   return [
     [countParts(card.slug, card.chapters), "Play back to back or come back another night. Your party leader can add dates for individual " + campaignPart(card.slug).many + " if you want."],
@@ -242,6 +250,7 @@ const maps = {
 
 /** Mission names in play order, for screens that never load the briefings. */
 export function missionNames(card) {
+  if(trialStory(card.slug))return trialStory(card.slug).chapters.map(chapter=>chapter.name);
   if (card.collection) return coopStories.find(route => route.key === card.key).chapters.map(chapter => chapter.name);
   const duel = duelForKey(card.key);
   if (duel) return duel.chapters.map(chapter => chapter.name);
@@ -249,6 +258,10 @@ export function missionNames(card) {
 }
 
 export function missionMap(card, chapters) {
+  if(trialStory(card.slug))return {
+    caption:"Campaign route · Choose a stop for orders and example scores.",
+    stops:chapters.map(({name},i)=>({name,x:trialPins[i][0],y:trialPins[i][1]}))
+  };
   if (card.collection) {
     const positions = [[19,62],[50,27],[81,57]];
     return {

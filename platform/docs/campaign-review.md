@@ -2,6 +2,12 @@
 
 In [Integration status](https://playbound.club/admin/games/integrations), choose **Campaign verification**. The campaign view includes Published, Ready and Testing together. Filter by result source to work through games that share a reader. Open a game for the next check. The report reads the catalog and does not change publishing, hosting, sales or campaign creation permissions.
 
+## Party playtests
+
+On the [campaign page](https://playbound.club/events?filter=campaign), select **Playtest with your party**. Create a friends party or use an existing party on the exact game and edition. Invite the group and have the leader begin the playtest. For parties created here, **Open playtest scorecard** in the party takes you back. A renamed party can return through the campaign page.
+
+The leader confirms a winner, a clear or a retry at the end of each stage. To resume later, bring the same people back on the same edition. Switching a campaign off in Admin stops new runs and replays. Current groups can still finish. An unranked scorecard lives in `campaign_playtests`. Only trusted match reports count toward integration verification, ranked progress and awards.
+
 ## Next campaign integrations
 
 Choose **Queued for implementation** in the assessment filter. A queued game keeps its technical assessment until the evidence changes. Remove its `queued` flag from the audit once implemented.
@@ -118,10 +124,60 @@ Start with the example above and use the official edition. Replace the entire re
 | Project Reality | Use `source: "tracker"` and a base64-encoded zlib .PRdemo in `demo`. Name the exact layer, for example `black_gold:gpm_cq:64`. Use Tracker hashes as accounts and sides `1` and `2`. Only the two factions' reserved players count. Require the recorded start second and a terminal RoundEnd. The recording does not establish the PlayBound game build or the server reservation. |
 | Dune 2000 | Use `source: "cncnet"` and two base64-encoded stats.dmp files in `reports`. Collect one from each player before the next game starts. Reserve two distinct CnCNet account names on opposing sides. Compare reporter identity, both players, tick count, spectators, disconnects, defeat and reciprocal surrender. Check the map and game ID when present. Without an independent session witness these files cannot prove which private party played the match. |
 | No More Room in Hell | Use `source: "nmrih"` with 2–8 players on one side and an `nmo_` map. Set the outer `goal` to `{"objective":"extract"}`. Supply `connections` as an array of `{player_id,account}` from a stable server-side Steam binding. Supply ordered `events` containing only `{name:"nmrih_round_begin"}`, `{name:"extraction_begin"}`, zero or more `{name:"player_extracted",player_id:7}`, then `extraction_complete` after a rescue or `extraction_expire` without one. A missing or conflicting terminal event leaves the chapter pending. |
-| Minecraft Java | Choose edition `java`, a single team and a goal with a stable `world`, the full advancement key in `objective`, the initial number of players who have it in `baseline` and the desired total in `target`. Use `source: "java-advancements"`, the same world and objective, and one entry per bound UUID in `snapshots`. Each entry has `uuid`, `before` and `after`. Copy only that objective’s `{done,criteria}` from each server save. Use null when absent. Wait at least a second after the baseline before play. Do not use Bedrock achievements or copy entire player histories. |
+| Minecraft Java | Choose edition `java`, a single team and three objectives on the same `world`. Set `objective` to `minecraft:story/mine_stone`, `minecraft:story/smelt_iron` and `minecraft:story/mine_diamond` in order. Put the initial number of players with each advancement in `baseline` and the full human roster count in `target`. Use `source: "java-advancements"`, the same world and objective, and one entry per bound UUID in `snapshots`. Each entry has `uuid`, `before` and `after`. Copy only that objective’s `{done,criteria}` from each server save. Use null when absent. Wait at least a second after the baseline before play. Do not use Bedrock achievements or copy entire player histories. |
 | Total Annihilation — Open Annihilation | Choose edition `open-annihilation` and use the host’s [replay index](https://github.com/open-annihilation/open-annihilation/blob/v0.9.13/docs/replays.md). For offline review use the recording SHA-256 as `match`, the exact map and build, and each human player number as `side`. Use `source: "oa-replay"`, `meta` and `index` from the same recording. Only a clean two-player multiplayer finish with one commander lost qualifies. The recording ID is available after the match. A live service must also bind it to the pre-game reservation. |
 
 For Jedi Academy choose the base game, `record.kind: "log"` and a private OpenJK team round. Use the contiguous [LogExit](https://github.com/JACoders/OpenJK/blob/master/codemp/game/g_main.c) block from Exit through the final player, without connection logs. Map slots to reserved GUIDs in `connections`, with `red` and `blue` sides. Do not infer identity from names. The log caps scores at 32 clients. Keep the server under that limit and use a separate account binding before any live credit.
+
+### Review The Last Frequency
+
+Use an isolated vanilla DayZ server on UTC with `-adminlog` and `adminLogPlayerList = 1`. The private DayZ staging recipe already sets both. Follow [Bohemia’s server log format](https://community.bohemia.net/wiki/DayZ%3AAdministration_Logs). Reserve the exact build, map `dayzOffline.chernarusplus` and edition `official`. Use one squad of 2–12 humans for this test. Bind each account to its DayZ identity before the start. Never use display names. Keep the roster, chat and raw coordinates private.
+
+For each objective capture the complete interval from the first `##### PlayerList log` line through the last list’s closing `#####`. Save that interval as a separate `.ADM` file. Keep all intervening events, including deaths and reconnects. Supply the first and last sample times in Unix milliseconds from an independent witness. The reader checks the time of day against those times. A log segment alone cannot prove the date, host or build.
+
+| Chapter | `goal.objective` | Consecutive five-minute samples | To finish |
+| --- | --- | --- | --- |
+| Radio check | `stay-alive` | 2 | All survivors stay alive and connected. |
+| Out of range | `move-out` | 3 | Each survivor finishes at least 500 metres from their own start. |
+| Room in the truck | `regroup` | 4 | Meet the distance requirement and finish within 50 metres of every teammate. |
+
+```sh
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$START_MS" "$END_MS" "$SEGMENT_ADM"
+```
+
+A missed distance target returns an unmet objective. Missing players, a death, reconnect, teleport, unknown log event or interrupted sample invalidates the attempt. Review the unedited log and repeat on a fresh reservation. Live activation still requires a witnessed run and account verification.
+
+### Check SWAT 4 occupancy separately
+
+For a licensed original 1.1 server running in a private test environment, pass the actual game port, query port, configured slots, independently known connected player count and exact mode. For example, an empty VIP Escort room could use the following check.
+
+```sh
+node game-host/tools/swat-private-smoke.mjs 10480 10481 16 0 "VIP Escort"
+```
+
+Repeat with a player connected and test each supported mode separately. The checker queries loopback twice and requires the same map both times. It cannot authorize hosting or confirm a campaign result. Keep the game offline for customers until the licensed files and isolated startup are verified.
+
+### Review Three Wide and The Spare Key
+
+These collectors are for isolated, private tests. The checker does not grant credit. Use the base edition `official` and a fresh 32-character, lowercase hexadecimal ID as both `attempt` and `match`. Use a new private room directory every time. Keep account bindings and order files off public download paths.
+
+**SRB2Kart 1.6** uses the [race recorder](../game-host/tools/campaign-kart.lua). Start the dedicated server with a fresh `-home`, `+advertise 0` and the Lua script supplied with `-file`. Wait in a different map until 2–16 drivers have joined. Record their slots against independently verified account strings. Each driver needs their own team and side. Put the order under the server's `luafiles` directory, then load the designated race map, for example `MAP01`. On Windows the directory is under `srb2kart` inside the chosen home. On Linux look under `.srb2kart`.
+
+```sh
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --prepare-kart "$LUAFILES"
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$START_MS" "$END_MS" "$LUAFILES/pb-kart-result.txt" "$SLOTS_JSON"
+```
+
+Read the closed result after the race. The recorder uses [the game's race clock](https://github.com/STJr/Kart-Public/blob/v1.6/src/y_inter.c). A tie, timeout, roster change or reset leaves the race pending. A second intermission tick cannot settle a race twice. Retain the slot map separately. Local time-trial replays have no server seat binding.
+
+**GoldenEye: Source 5.0.6** uses [the team recorder](../game-host/tools/campaign-goldeneye.sp). Compile with SourceMod 1.12 and SDKTools includes. Use an isolated test server that can validate Steam accounts, with stock DeathMatch, teams on, bots disabled and a fresh map. Prepare the order before loading the recorder. Use two balanced teams of authenticated SteamID64 accounts with server sides `2` and `3`. Confirm these against the live teams before crediting any result. A LAN-only server may return pending IDs.
+
+```sh
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --prepare-goldeneye "$ROOM_DATA"
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$ROOM_DATA/pb_ge_$ATTEMPT.json"
+```
+
+The installed `gesource/resource/modevents.res` exposes the winning score only. Count one win per round. The map goes to the team with more round wins. A level total is a draw. The reader needs consecutive rounds starting at one, with a declared winner in each and `isfinal` on the last. Verify those assumptions on an isolated server. A player change or interrupted map invalidates the recording.
 
 ### Review private CTF and co-op reports
 
@@ -132,6 +188,6 @@ node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATIO
 ```
 
 - **Unreal Tournament** uses build `469`, stock CTF and sides `0` and `1`. Use the complete local [ngLog](https://github.com/Slipyx/UT99/blob/master/Engine/StatLog.uc) file for one map, for example `CTF-Face`. Record the header's exact `Absolute_Time` as the match ID at startup. Linux UTF-32LE and UTF-8 logs are accepted. The [capture event](https://github.com/Slipyx/UT99/blob/master/Botpack/CTFGame.uc) identifies the stolen flag. The captor earns the point. Bots, roster changes, draws and administrator map changes cannot advance a chapter.
-- **SWAT 4 Gold** uses the original game on build `1.1`. Save the [Julia form body](https://github.com/sergeii/swat4stats/blob/master/apps/tracker/schema.py) for a single co-op round. Bind the tag in field 0 to a unique match, use the full map name and place all human officers on one side. Stop if the tag is reused. Set `goal.objective` to `mission` for a mission win or `rescue-civilians` to also require completed objective 26. The expansion and Elite Force need separate checks.
+- **SWAT 4 Gold** uses the original game on build `1.1`. Save the [Julia form body](https://github.com/sergeii/swat4stats/blob/master/apps/tracker/schema.py) for a single co-op round. Bind the tag in field 0 to a unique match, use the full map name and place all human officers on one side. Stop if the tag is reused. Set `goal.objective` to `mission` for the first two mission wins. Use `rescue-civilians` for the third win, which also requires completed objective 26. The expansion and Elite Force need separate checks.
 
 Protocol references include [prdemos](https://github.com/bonvious/prdemos), [Dune spawner](https://github.com/CnCNet/d2k-patches/blob/HEAD/src/spawner/stats-func.c), [Dune scoring](https://github.com/CnCNet/cncnet-ladder-api/blob/HEAD/cncnet-api/app/Http/Services/DuneGameService.php) and [Source extraction events](https://wiki.alliedmods.net/No_More_Room_in_Hell_Events).

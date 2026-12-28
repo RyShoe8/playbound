@@ -1,5 +1,6 @@
 import { demo,report,rescue } from "./campaignCaptureFixtures";
-import { flagLog, swatReport, utMatch } from "./campaignLogFixtures";
+import { dayzIds, dayzReport, flagLog, swatReport, utMatch } from "./campaignLogFixtures";
+import { dayzGoals, dayzMap } from "./campaignDayZ.server";
 import { hasOperation } from "./campaignOperations";
 import { afterAll,beforeAll,it,expect,vi } from "vitest";
 import { mongo } from "mongoose";
@@ -56,7 +57,7 @@ it("keeps the catalog audit separate from live proof",()=>{
     if("reference" in r)expect(new URL(r.reference).protocol).toBe("https:");
   }
 });
-it.each(["unreal-tournament","swat-4-gold-edition","minecraft","total-annihilation-commander-pack","star-wars-jedi-knight-jedi-academy"] as const)(
+it.each(["unreal-tournament","swat-4-gold-edition","dayz","minecraft","total-annihilation-commander-pack","star-wars-jedi-knight-jedi-academy"] as const)(
   "shows three distinct chapters in the %s review without granting verification",game=>{
     const review=campaignReview(game,{status:"todo",source:"Campaign setup",detail:"Online · Review"});
     expect(review?.preview?.chapters).toHaveLength(3);
@@ -65,6 +66,28 @@ it.each(["unreal-tournament","swat-4-gold-edition","minecraft","total-annihilati
     expect(review?.level).not.toBe("Verified");
     expect(hasOperation(game)).toBe(false);
   });
+it("keeps DayZ position and name data out of the completed squad objective",async()=>{
+  const series=campaignSeries(table), game="dayz";
+  const {input,reservation,body}=fixture(game,game,["squad","squad"]);
+  await expect(series.create(input)).rejects.toThrow(/Chernarus/);
+  input.schedule.forEach((s,i)=>{
+    s.mapId=dayzMap;
+    s.goal={...goal,objective:dayzGoals[i]};
+    s.startsAt=new Date(start+i*1200000).toISOString();
+  });
+  reservation.map=dayzMap;
+  reservation.roster.forEach((p,i)=>p.account=dayzIds[i]);
+  await series.create(input);
+  await series.reserve(game,0,reservation);
+  await expect(series.finish(game,reservation.attempt,async()=>({kind:"export",body}))).rejects.toThrow(/closed DayZ/);
+  const next=await series.finish(game,reservation.attempt,async()=>({
+    kind:"log",...reservation,started:start,ended:start+300000,connections:new Map(),body:dayzReport(start,1),
+  }));
+  expect(next.next).toBe(1);
+  expect(campaignSummary(next).chapters[0].objective).toMatchObject({name:"stay-alive",met:true});
+  expect(JSON.stringify(next)).not.toMatch(/Survivor|4000\.2|AAAAAAA/);
+});
+
 it.each(["unreal-tournament","swat-4-gold-edition"] as const)("requires linked server evidence to finish %s",async game=>{
   const ut=game==="unreal-tournament", series=campaignSeries(table);
   const {input,reservation,body}=fixture(game,game,ut?["0","1"]:["crew","crew"]);
@@ -72,9 +95,9 @@ it.each(["unreal-tournament","swat-4-gold-edition"] as const)("requires linked s
   reservation.match=ut?utMatch:"entry-a";
   await expect(series.create(input)).rejects.toThrow(ut?"flag maps":"civilian rescue");
   reservation.map=ut?"CTF-Face":"A-Bomb Nightclub";
-  for(const chapter of input.schedule){
+  for(const [i,chapter] of input.schedule.entries()){
     chapter.mapId=reservation.map;
-    chapter.goal={...goal,objective:"rescue-civilians"};
+    chapter.goal={...goal,objective:i===2?"rescue-civilians":"mission"};
   }
   await series.create(input);
   await series.reserve(game,0,reservation);
@@ -86,11 +109,55 @@ it.each(["unreal-tournament","swat-4-gold-edition"] as const)("requires linked s
   expect(next.next).toBe(1);
   const first=campaignSummary(next).chapters[0];
   expect(first.winner).toBe(ut?"team-0":"team-crew");
-  if(!ut)expect(first.objective).toMatchObject({name:"rescue-civilians",met:true});
+  if(!ut)expect(first.objective).toMatchObject({name:"mission",met:true});
   expect(JSON.stringify(next)).not.toContain("Pilot");
   await expect(series.reserve(game,2,{...reservation,attempt:"next",startedAfter:start+15000})).rejects.toThrow("reservation");
 });
-it.each(seriesGames.filter(game=>!hasOperation(game) && !["total-annihilation-commander-pack","star-wars-jedi-knight-jedi-academy","unreal-tournament","swat-4-gold-edition"].includes(game)))("stores an attributed result and refuses a reused match for %s",async game=>{
+it("stores every driver's place once and refuses to credit a time trial or rematch",async()=>{
+  const game="sonic-robo-blast-2-kart", series=campaignSeries(table);
+  const {input,reservation}=fixture(game,game,["a","b","c"]);
+  input.build=reservation.build="1.6";
+  reservation.match=reservation.attempt="d".repeat(32);
+  reservation.map="MAP01";
+  for(const stage of input.schedule)stage.mapId=reservation.map;
+  await series.create(input);
+  await series.reserve(game,0,reservation);
+  await expect(series.finish(game,reservation.attempt,async()=>({kind:"export",body:{}}))).rejects.toThrow("race log");
+  const body=["KART 1.6 "+reservation.attempt+" MAP01 3","GRID 5","GRID 3","GRID 1",
+    "TIME 1 1400","TIME 3 1600","TIME 5 1200","END"].join("\n");
+  const read=async()=>({kind:"log" as const,...reservation,started:start,ended:start+60000,body,
+    connections:new Map([["1","1"],["3","2"],["5","3"]])});
+  const next=await series.finish(game,reservation.attempt,read);
+  const first=campaignSummary(next).chapters[0];
+  expect(first.winner).toBe("team-c");
+  expect(first.stats.map(p=>p.position).sort()).toEqual([1,2,3]);
+  expect((await series.finish(game,reservation.attempt,read)).revision).toBe(next.revision);
+  await expect(series.reserve(game,next.revision,{...reservation,attempt:"f".repeat(32),startedAfter:start+70000})).rejects.toThrow("reservation");
+});
+it("requires a final GoldenEye team map with matching Steam accounts",async()=>{
+  const game="goldeneye-source", series=campaignSeries(table);
+  const {input,reservation}=fixture(game,game,["2","3"]);
+  input.build=reservation.build="5.0.6";
+  reservation.match=reservation.attempt="b".repeat(32);
+  reservation.map="ge_archives";
+  for(const chapter of input.schedule)chapter.mapId=reservation.map;
+  const seats=reservation.roster.map((p,i)=>{
+    p.account="7656119800000000"+(i+1);
+    return {account:p.account,side:p.side};
+  });
+  await series.create(input);
+  await series.reserve(game,0,reservation);
+  await expect(series.finish(game,reservation.attempt,async()=>({kind:"export",body:{}}))).rejects.toThrow("specific capture");
+  const body={source:"ges-team",build:input.build,map:reservation.map,attempt:reservation.attempt,seats,
+    started:start,ended:start+60000,
+    rounds:["3","2","2"].map((team,i)=>({number:i+1,team,score:i===0?30:2,seconds:17,final:i===2}))};
+  const next=await series.finish(game,reservation.attempt,async()=>({kind:"capture",body}));
+  const first=campaignSummary(next).chapters[0];
+  expect(first.winner).toBe("team-2");
+  expect(next.next).toBe(1);
+  expect((await series.finish(game,reservation.attempt)).revision).toBe(next.revision);
+});
+it.each(seriesGames.filter(game=>!hasOperation(game) && !["total-annihilation-commander-pack","star-wars-jedi-knight-jedi-academy","unreal-tournament","swat-4-gold-edition","dayz","minecraft","sonic-robo-blast-2-kart","goldeneye-source"].includes(game)))("stores an attributed result and refuses a reused match for %s",async game=>{
   const series=campaignSeries(table);
   const {input,reservation,body}=fixture(game,game,sharedObjective(game)?["red","red"]:["red","blue"]);
   const kind=seriesDefinition(game)![0];
@@ -155,15 +222,22 @@ it("only resolves a completed Open Annihilation commander duel for the indexed r
 it("credits only new Java advancements earned by the reserved players in the bound world",async()=>{
   const event="java-advance", objective="minecraft:story/mine_stone", world="survival-17";
   const {input,reservation}=fixture("minecraft",event,["red","red"]);
-  input.schedule[0].goal={world,objective,baseline:0,target:1};
+  const goals=[objective,"minecraft:story/smelt_iron","minecraft:story/mine_diamond"];
+  input.schedule.forEach((s,i)=>s.goal={world,objective:goals[i],baseline:0,target:2});
   const {map,match,build,attempt,roster}=reservation;
   roster.forEach((p,i)=>p.account="56010ee0-fc0b-48a2-a44d-00000000000"+i);
   const earned={done:true,criteria:{stone:"2023-11-14 16:13:22 -0600"}};
-  const snapshots=[{uuid:roster[0].account,before:null,after:earned},{uuid:roster[1].account,before:null,after:null}];
+  const snapshots=roster.map(p=>({uuid:p.account,before:null,after:earned}));
   const body={source:"java-advancements",world,objective,attempt,match,map,build,started:start,ended:start+5000,snapshots};
   const series=campaignSeries(table);
+  for(const edit of [{target:1},{world:"different"},{objective:goals[2]}]){
+    const copy=structuredClone(input);
+    Object.assign(copy.schedule[1].goal,edit);
+    await expect(series.create(copy)).rejects.toThrow("every miner");
+  }
   await series.create(input);
   await series.reserve(event,0,reservation);
+  await expect(series.finish(event,attempt,async()=>({kind:"export",body}))).rejects.toThrow("capture");
   for(const invalid of [
     {world:"restored"},{objective:"minecraft:story/smelt_iron"},
     {snapshots:[snapshots[0],snapshots[0]]},
@@ -174,7 +248,22 @@ it("credits only new Java advancements earned by the reserved players in the bou
     })),
   ])await expect(series.finish(event,attempt,async()=>({kind:"capture",body:{...body,...invalid}}))).rejects.toThrow();
   const next=await series.finish(event,attempt,async()=>({kind:"capture",body}));
-  expect(campaignSummary(next).chapters[0].objective).toMatchObject({name:objective,before:0,after:1,target:1,met:true});
+  expect(campaignSummary(next).chapters[0].objective).toMatchObject({name:objective,before:0,after:2,target:2,met:true});
+});
+it.each([
+  ["unreal-tournament",["0","0"],"469","flag maps"],
+  ["swat-4-gold-edition",["red","blue"],"1.1","civilian rescue"],
+  ["star-wars-jedi-knight-jedi-academy",["red","red"],"1","two human squads"],
+  ["total-annihilation-commander-pack",["1","2","2"],"0.9.13","two human commanders"],
+] as const)("rejects an unscorable %s lineup before creating the series",async(game,sides,build,message)=>{
+  const {input}=fixture(game,"invalid-"+game,[...sides]);
+  input.build=build;
+  input.schedule.forEach((s,i)=>{
+    s.mapId="CTF-Face";
+    s.goal={...goal,objective:i===2?"rescue-civilians":"mission"};
+  });
+  await expect(campaignSeries(table).create(input)).rejects.toThrow(message);
+  expect(await table.findOne({_id:input.eventId})).toBeNull();
 });
 it("reads OpenJK team totals, rejects recycled slots and never decides a duel from team scores",async()=>{
   const series=campaignSeries(table),id="jka-team";
@@ -366,6 +455,7 @@ it("keeps the campaign shortlist separate from technical verification", () => {
   }
   for (const slug of ["sonic-robo-blast-2-kart", "goldeneye-source"]) {
     expect(campaignReview(slug, entry)?.queued).toBe(true);
+    expect(campaignReview(slug, entry)?.preview?.chapters).toHaveLength(3);
   }
   for (const slug of ["asherons-call", "bzflag", "cube-2-sauerbraten", "sven-co-op"]) {
     const assessment = campaignReview(slug, entry);

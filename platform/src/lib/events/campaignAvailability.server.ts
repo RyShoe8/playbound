@@ -3,13 +3,14 @@ import dbConnect from "@/lib/db";
 import { fetchGameHostHealth, getGameHostPublicIp, type GameHostHealth } from "@/lib/gameHost/client";
 import { inspectRecipe } from "@/lib/gameHost/readiness";
 import { inPreview } from "@/lib/preview";
+import { isTrial } from "../../../public/library-owned/campaignTrials.mjs";
 import { routeFor } from "./campaignRoutes";
 import { previewCards } from "../../../public/library-owned/campaignSamples.mjs";
 import { manifest } from "./campaignMissions";
 import { duelPlan } from "./campaignDuels";
 import { riotSetupIssue } from "./valorant.server";
 
-export const managedCampaigns = previewCards.filter(m=>!m.previewOnly || routeFor(m.key));
+export const managedCampaigns = previewCards.filter(m=>!m.previewOnly || routeFor(m.key) || isTrial(m));
 type Setting = { _id: string; active: boolean; updatedBy: string; updatedAt: Date };
 const soloGames = new Set(["mindustry"]);
 
@@ -25,10 +26,16 @@ export async function setCampaignActive(key: string, active: boolean, actor: str
   await (await settings()).updateOne({ _id: key }, {
     $set: { active, updatedBy: actor, updatedAt: new Date() },
   }, { upsert: true });
+  guestView = undefined;
 }
 
 export function siteRoomsEnabled() {
   return inPreview("party") && process.env.PLAYBOUND_CAMPAIGN_ROOMS === "1";
+}
+
+export async function trialActive(key:string) {
+  const card=managedCampaigns.find(row=>row.key===key);
+  return siteRoomsEnabled() && isTrial(card) && (await (await settings()).findOne({_id:key}))?.active!==false;
 }
 
 function roomIssue(slug: string, health?: GameHostHealth,key?:string) {
@@ -56,16 +63,17 @@ export async function campaignAvailability() {
   return managedCampaigns.map(({ key, slug, title, game }) => {
     // Campaigns are on until an admin turns one off. The checks above still decide what can start.
     const active = overrides.find(row => row._id === key)?.active ?? true;
-    const issue = site ? roomIssue(slug, host?.configured ? host.health : undefined,key) : "Rooms are off on the site";
+    const trial=isTrial({key,slug});
+    const issue = site ? trial ? null : roomIssue(slug, host?.configured ? host.health : undefined,key) : "Rooms are off on the site";
     const solo = !routeFor(key) && soloGames.has(slug) && !!host?.configured && host.health.campaignSolo === true;
-    return { key, slug, title, game, active, issue, solo };
+    return { key, slug, title, game, active, issue, solo, trial };
   });
 }
 
-export async function openCampaigns(): Promise<{ routes:string[]; startable: string[]; solo: string[] }> {
-  if (!siteRoomsEnabled()) return { routes:[], startable: [], solo: [] };
+export async function openCampaigns(): Promise<{ routes:string[]; startable: string[]; solo: string[]; trials:string[] }> {
+  if (!siteRoomsEnabled()) return { routes:[], startable: [], solo: [], trials:[] };
   const rows = (await campaignAvailability()).filter(row => row.active && !row.issue);
-  return { routes:rows.filter(row=>routeFor(row.key)).map(row=>row.key), startable: rows.filter(row=>!routeFor(row.key)).map(row => row.slug), solo: rows.filter(row => row.solo).map(row => row.slug) };
+  return { trials:rows.filter(row=>row.trial).map(row=>row.key), routes:rows.filter(row=>routeFor(row.key)).map(row=>row.key), startable: rows.filter(row=>!row.trial && !routeFor(row.key)).map(row => row.slug), solo: rows.filter(row => row.solo).map(row => row.slug) };
 }
 
 export async function startableGames() {
@@ -74,9 +82,12 @@ export async function startableGames() {
 
 // Signed-out visitors only need to know what they could play. One check a
 // minute is enough, however many of them open the page.
-let guestView: { at: number; solo: Promise<string[]> } | undefined;
-export function guestSoloGames(now = Date.now()) {
+let guestView: { at: number; data: Promise<{solo:string[]; trials:string[]}> } | undefined;
+export function guestCampaigns(now = Date.now()) {
   if (!guestView || now - guestView.at > 60_000)
-    guestView = { at: now, solo: openCampaigns().then(open => open.solo).catch(() => []) };
-  return guestView.solo;
+    guestView = { at: now, data: openCampaigns().then(({solo,trials})=>({solo,trials})).catch(() => ({solo:[],trials:[]})) };
+  return guestView.data;
+}
+export async function guestSoloGames(now = Date.now()) {
+  return (await guestCampaigns(now)).solo;
 }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { gesSlug, goldenEyeRound } from "./campaignGoldenEye.server";
 import { readTracker } from "./campaignTracker.server";
 import { duneWinner } from "./campaignDune.server";
 import { commanderDuel, javaProgress } from "./campaignProgress.server";
@@ -50,6 +51,7 @@ function extraction(capture:z.infer<typeof rescue>,b:Binding,accounts:Set<string
 }
 
 export function captureRound(game:string,b:Binding,body:unknown):Round {
+  if(game===gesSlug)return goldenEyeRound(b,body);
   if(game==="minecraft")return javaProgress(b,body);
   if(game==="total-annihilation-commander-pack")return commanderDuel(b,body);
   const accounts=new Set(b.roster.map(p=>p.account));

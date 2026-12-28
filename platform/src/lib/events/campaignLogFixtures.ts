@@ -1,4 +1,15 @@
 // Synthetic server output. The tests supply slot-to-account mappings separately.
+export const dayzIds=["A".repeat(43)+"=","B".repeat(43)+"="];
+export function dayzReport(start:number, intervals:number, step=520, gap=25){
+  const rows:string[]=[];
+  for(let i=0;i<=intervals;i++){
+    const prefix=new Date(start+i*300000).toISOString().slice(11,19)+" | ";
+    rows.push(prefix+"##### PlayerList log: 2 players");
+    dayzIds.forEach((id,j)=>rows.push(prefix+'Player "Survivor" (id='+id+' pos=<'+(1000+i*step)+', '+(4000+j*gap)+'.2, 23.0>)'));
+    rows.push(prefix+"#####");
+  }
+  return rows.join("\r\n")+"\r\n";
+}
 export const utMatch="2023.11.14.22.13.20.000.0.0";
 export function flagLog(){
   return [

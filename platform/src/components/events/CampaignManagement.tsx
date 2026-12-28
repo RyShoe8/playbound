@@ -38,7 +38,7 @@ export function CampaignManagement({ initial, canManage }: { initial: Rows; canM
       <h2 className="text-lg font-bold">Campaigns <span aria-live="polite" className="ml-2 text-sm font-normal text-muted-foreground">{open} open for new groups</span></h2>
       <Link className="text-sm font-semibold text-primary" href="/admin/analytics/campaigns">View analytics →</Link>
     </header>
-    <p className="pb-3 text-sm text-muted-foreground">Switch off a campaign to pause new starts. Groups already playing can finish.</p>
+    <p className="pb-3 text-sm text-muted-foreground">Switch off a campaign to pause new starts. Groups already playing can finish. Party playtests use a shared scorecard and do not award verified wins.</p>
     {sharedIssue && <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-500">
       <span>{sharedIssue}. Active campaigns will open when rooms are ready.</span>
       <Link className="font-semibold underline" href="/admin/connect/game-servers#capabilities">Check servers</Link>
@@ -49,7 +49,7 @@ export function CampaignManagement({ initial, canManage }: { initial: Rows; canM
       {rows.filter(row=>(row.game+" "+row.title).toLowerCase().includes(filter.trim().toLowerCase())).map(row => <li key={row.key} className="flex items-center justify-between gap-3 py-3">
         <div className="min-w-0">
           <Link className="font-semibold hover:underline" href={"/events/campaigns/" + row.key}>{row.title}</Link>
-          <span className="block text-xs text-muted-foreground sm:ml-2 sm:inline">{row.game}</span>
+          <span className="block text-xs text-muted-foreground sm:ml-2 sm:inline">{row.game}{row.trial?" · Party playtest":""}</span>
           {!sharedIssue && row.issue && <p className="text-xs text-amber-500">{row.issue} · {row.slug==="valorant"
             ? <Link className="underline" href="/events/riot">View account setup</Link>
             : <Link className="underline" href="/admin/connect/game-servers#capabilities">Check servers</Link>}</p>}

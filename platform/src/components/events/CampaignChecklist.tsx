@@ -1,6 +1,7 @@
 "use client";
 import {useEffect, useState} from "react";
 import Link from "next/link";
+import {isTrial} from "../../../public/library-owned/campaignTrials.mjs";
 import {campaignAssets, readerChecks} from "@/lib/events/campaignAssets";
 import type {CampaignPreviewData} from "@/lib/events/campaignPreview";
 import {previewCards, type MissionCard} from "../../../public/library-owned/campaignSamples.mjs";
@@ -34,7 +35,7 @@ function AssetReport({card}:{card:MissionCard}) {
   },[card]);
   return <div className="space-y-3 text-sm">
     <Link href={"/events/campaigns/"+card.key} className="font-bold text-primary">View {card.title} →</Link>
-    <p>{card.label} · {card.chapters} missions{card.previewOnly && !card.collection && " · Preview only"}</p>
+    <p>{card.label} · {card.chapters} missions{isTrial(card) ? " · Party playtest" : card.previewOnly && !card.collection && " · Preview only"}</p>
     {route && <p><a className="underline" href={route.url}>Source {route.version}</a> · {route.author} · {route.capture}</p>}
     {route && <p>Requires {route.requires.join(" · ")}</p>}
     {plan && <div className="rounded-lg border border-border p-3">

@@ -2,6 +2,8 @@ import { lstatSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import games from "../game-host/sourceRooms.json";
 import type { Binding, Recording } from "../src/lib/events/campaignReaders";
+import { kartOrder, kartSlug } from "../src/lib/events/campaignKart.server";
+import { gesOrder, gesSlug } from "../src/lib/events/campaignGoldenEye.server";
 
 type Reservation = Binding & { game:string; edition:string };
 
@@ -33,6 +35,23 @@ export function writeRescueOrder(b:Reservation, directory:string) {
   const order=rescueOrder(b);
   if(!lstatSync(directory).isDirectory())throw Error("Choose a private staging directory");
   writeFileSync(join(directory,"pb_rescue_order.txt"),order,{flag:"wx",mode:0o600});
+}
+
+export function writeGoldenEyeOrder(b:Reservation, directory:string) {
+  if(b.game!==gesSlug || b.edition!=="official" || b.endedBy<=b.startedAfter ||
+      !lstatSync(directory).isDirectory()) throw Error("Choose the private GoldenEye data directory");
+  const order=gesOrder(b);
+  if (lstatSync(join(directory,"pb_ge_"+b.attempt+".json"),{throwIfNoEntry:false}))
+    throw Error("GoldenEye attempt already recorded");
+  writeFileSync(join(directory,"pb_ge_order.txt"),order,{flag:"wx",mode:0o600});
+}
+
+export function writeKartOrder(b:Reservation, directory:string) {
+  if (b.game!==kartSlug || b.edition!=="official" || b.endedBy<=b.startedAfter ||
+      !lstatSync(directory).isDirectory()) throw Error("Choose a private SRB2Kart luafiles directory");
+  const order=kartOrder(b);
+  if (lstatSync(join(directory,"pb-kart-result.txt"),{throwIfNoEntry:false})) throw Error("Start with a fresh Kart home");
+  writeFileSync(join(directory,"pb-kart-order.txt"),order,{flag:"wx",mode:0o600});
 }
 
 function matchWindow(b:Reservation,[start,end]:string[]) {
@@ -79,6 +98,10 @@ function advancements(b:Reservation,files:string[]) {
 }
 
 export function readCaptureFiles(b:Reservation,args:string[]) {
+  if(b.game===gesSlug && b.edition==="official" && args.length===1) {
+    gesOrder(b);
+    return json(args[0],16384);
+  }
   if(b.game==="no-more-room-in-hell" && args.length===1) {
     rescueOrder(b);
     return json(args[0],8192);
@@ -120,15 +143,23 @@ function tournamentText(file:string) {
 export function readRecording(b:Reservation,args:string[]):Recording {
   const ut=b.game==="unreal-tournament";
   const swat=b.game==="swat-4-gold-edition";
-  if(!ut && !swat && b.game!=="star-wars-jedi-knight-jedi-academy")return {kind:"capture",body:readCaptureFiles(b,args)};
+  const kart=b.game===kartSlug;
+  if(b.game==="dayz"){
+    if(b.edition!=="official" || args.length!==3 || !/\.adm$/i.test(args[2]))
+      throw Error("Provide the start, end and one closed DayZ .ADM segment");
+    return {kind:"log",...matchWindow(b,args),body:new TextDecoder("utf-8",{fatal:true}).decode(readPrivateFile(args[2],1024*1024)),
+      connections:new Map<string,string>()};
+  }
+  if(!ut && !swat && !kart && b.game!=="star-wars-jedi-knight-jedi-academy")return {kind:"capture",body:readCaptureFiles(b,args)};
   if(b.edition!=="official" || args.length!==4)throw Error("Provide a closed game log and the independent slot map");
   const meta=matchWindow(b,args);
+  if(kart && /\.lmp$/i.test(args[2]))throw Error("Use the dedicated Kart results file. Client replays cannot verify a race.");
   const slots=json(args[3],4096);
-  const linkedSlots = ut || swat;
+  const linkedSlots = ut || swat || kart;
   const slot = linkedSlots ? /^(0|[1-9]\d{0,4})$/ : /^([0-9]|[12]\d|3[01])$/;
   if(!slots || typeof slots!=="object" || Array.isArray(slots) ||
      Object.entries(slots).some(([key,value])=>!slot.test(key) || typeof value!=="string" ||
        !(linkedSlots ? b.roster.some(p=>p.account===value) : /^[a-f0-9]{32}$/i.test(value))))throw Error("Invalid slot map");
-  return {kind:"log",...meta,body:ut?tournamentText(args[2]):readPrivateFile(args[2],1024*1024).toString("utf8"),
+  return {kind:"log",...meta,body:ut?tournamentText(args[2]):readPrivateFile(args[2],kart?2048:1024*1024).toString("utf8"),
     connections:new Map(Object.entries<string>(slots))};
 }

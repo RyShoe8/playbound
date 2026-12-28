@@ -9,7 +9,7 @@ const files = [
   "editionChoices.mjs",
   "catalogStory.mjs", "catalogStory.css", "pcCheck.mjs", "pcCheck.css", "gameOverview.css", "cardRow.mjs", "cardRow.css",
   "catalogControls.mjs", "friendDirectory.mjs", "friendDirectory.css", "campaignSamples.mjs",
-  "campaignBrowse.mjs",
+  "campaignBrowse.mjs", "campaignTrials.mjs", "campaignScorecard.mjs",
   "coopStories.mjs", "duelStories.mjs", "freedoom-COPYING.txt",
   "coop-freedoom.svg", "coop-mindustry.svg", "coop-battle-for-wesnoth.svg",
   "coop-freedoom-route.svg", "coop-mindustry-route.svg", "coop-battle-for-wesnoth-route.svg",
@@ -28,6 +28,14 @@ const files = [
   "duel-warzone-2100.webp", "duel-warzone-2100-route.svg",
   "duel-luanti.webp", "duel-luanti-route.svg", "duel-supertuxkart.webp", "duel-supertuxkart-route.svg",
   "duel-0ad.webp", "duel-0ad-route.svg",
+  "trial-dayz.svg", "trial-dayz-route.svg",
+  "trial-goldeneye-source.svg", "trial-goldeneye-source-route.svg",
+  "trial-sonic-robo-blast-2-kart.svg", "trial-sonic-robo-blast-2-kart-route.svg",
+  "trial-unreal-tournament.svg", "trial-unreal-tournament-route.svg",
+  "trial-swat-4-gold-edition.svg", "trial-swat-4-gold-edition-route.svg",
+  "trial-star-wars-jedi-knight-jedi-academy.svg", "trial-star-wars-jedi-knight-jedi-academy-route.svg",
+  "trial-total-annihilation-commander-pack.svg", "trial-total-annihilation-commander-pack-route.svg",
+  "trial-minecraft.svg", "trial-minecraft-route.svg",
 ];
 
 module.exports = async function syncSharedUI() {

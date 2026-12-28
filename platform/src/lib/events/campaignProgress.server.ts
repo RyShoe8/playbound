@@ -33,7 +33,7 @@ export function javaProgress(b:Binding,body:unknown):Round {
   const users=new Map(snapshots.map(s=>[s.uuid,s]));
   if (new Set(b.roster.map(p=>p.side)).size!==1 ||
       world!==b.goal?.world || objective!==b.goal.objective || b.goal.target===undefined ||
-      b.goal.target>users.size || users.size!==snapshots.length || users.size!==b.roster.length)
+      b.goal.target!==users.size || users.size!==snapshots.length || users.size!==b.roster.length)
     throw Error("Unbound advancement snapshots");
   let before=0, after=0;
   const players=b.roster.map(({account,side,bot})=>{

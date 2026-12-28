@@ -2,6 +2,8 @@ import { previewCards, matchesCampaign } from "./campaignSamples.mjs";
 
 // The order and filters of the campaign list, shared by the site and the launcher.
 // A shelf says what this player has: {installed, owned, paid}, each a list of game slugs.
+import {isTrial} from "./campaignTrials.mjs";
+
 export const noFilters = {game:"", search:"", access:"", players:"", style:"", ready:false};
 
 export const partySizes = [["","Any"],["1","Solo"],["2","2"],["3","3"],["4","4"],["5","5+"]];
@@ -29,6 +31,7 @@ export function accessBadge(card, shelf) {
 
 /** Can this player start it now? `rooms` is the /api/campaigns answer. */
 export function campaignReady(card, rooms) {
+  if (isTrial(card)) return Boolean(rooms?.enabled && rooms.trials?.includes(card.key));
   if (card.collection) return Boolean(rooms?.enabled && rooms.routes?.includes(card.key));
   if (card.previewOnly) return false;
   return Boolean((rooms?.enabled && rooms.startable?.includes(card.slug)) || rooms?.solo?.includes(card.slug));
@@ -36,6 +39,7 @@ export function campaignReady(card, rooms) {
 
 /** Why a campaign can only be read for now, or nothing when it is open or unknown. */
 export function campaignClosed(card, rooms) {
+  if (isTrial(card)) return Boolean(rooms && !rooms.signIn && !campaignReady(card,rooms));
   if (card.collection) return Boolean(rooms && !rooms.signIn && !campaignReady(card, rooms));
   return Boolean(card.previewOnly || (card.slug === "valorant" && !rooms?.valorant));
 }

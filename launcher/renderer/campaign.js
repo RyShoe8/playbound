@@ -377,7 +377,17 @@ export function showCampaign(host, data, changed, openGame, refresh) {
  * It can arrive late or not at all, and the list is still complete without it.
  * With data-compact on the host, only the spotlight shows.
  */
-export async function showMissionDesk(host,open,enhance,viewGame,username,library,seeAll){
+let pendingTrial;
+export async function attachPartyScorecard(button,party,navigate) {
+  if(!button || !party?.name)return;
+  const {partyTrial}=await campaignUI();
+  const card=partyTrial(party);
+  if(!button.isConnected || !card)return;
+  button.hidden=false;
+  button.onclick=()=>{pendingTrial=card; navigate()};
+}
+
+export async function showMissionDesk(host,open,enhance,viewGame,username,library,seeAll,visitParty){
   if(!host)return;
   const [ui,browse]=await Promise.all([campaignUI(),campaignBrowse()]);
   const {previewCards, missionMap, missionNames, recapSample, campaignFacts, campaignPart, campaignProgress, countParts, savedCampaignLabel, planWithGroup} = ui;
@@ -420,7 +430,7 @@ export async function showMissionDesk(host,open,enhance,viewGame,username,librar
       <button type="button" class="pb-camp-game" data-game="${card.slug}">${esc(card.game)}</button>
       <h3>${esc(card.title)}</h3><strong>${countParts(card.slug,card.chapters)} · ${esc(card.label)}</strong><p>${esc(card.story)}</p>
       ${card.slug==="valorant"&&rooms?.valorant?`<div class="pb-camp-riot"><button type="button" data-riot>Link Riot account</button><select aria-label="VALORANT region">${["na","eu","ap","kr","br","latam"].map(name=>`<option value="${name}"${name===region?" selected":""}>${name.toUpperCase()}</option>`).join("")}</select></div>`:""}
-      <div class="pb-camp-actions">${start(card)}<button type="button" class="pb-camp-open" data-preview="${card.key}">View campaign</button></div>
+      <div class="pb-camp-actions">${start(card)}<button type="button" class="pb-camp-open" data-preview="${card.key}">${rooms?.trials?.includes(card.key)?"Playtest with your party":"View campaign"}</button></div>
     </div></article>`;
   const count=change=>browse.countWith(change,filters,shelf,rooms,cards);
   const choices=(group,name,rows,counted)=>{
@@ -514,8 +524,8 @@ export async function showMissionDesk(host,open,enhance,viewGame,username,librar
     if(loading)return;
     loading=true;
     const button=host.querySelector(selector);
-    const label=button.textContent;
-    button.textContent="Loading…";
+    const label=button?.textContent;
+    if(button)button.textContent="Loading…";
     let view;
     try{
       const data=await window.playbound.campaigns({action:"preview",key:card.key});
@@ -525,7 +535,8 @@ export async function showMissionDesk(host,open,enhance,viewGame,username,librar
       view.className="pb-launcher-scenario";
       view.innerHTML='<button class="btn-secondary" type="button">← Campaigns</button><span>Campaign preview</span><article class="pb-campaign"></article>';
       const close=view.querySelector("button");
-      close.onclick=()=>{view.remove();refocus(selector);host.querySelector(selector)?.scrollIntoView({block:"nearest"});};
+      let disposeTrial;
+      close.onclick=()=>{disposeTrial?.();view.remove();refocus(selector);host.querySelector(selector)?.scrollIntoView({block:"nearest"});};
       if(card.collection&&start(card)){
         const play=document.createElement("button");
         play.className="btn-primary";
@@ -542,6 +553,17 @@ export async function showMissionDesk(host,open,enhance,viewGame,username,librar
         campaign:{name:card.title,next:0,chapters:data.chapters,achievements:data.achievements,
           template:{section:card.label,theme:data.theme,key:card.key}},
       },null,()=>viewGame(card.slug));
+      if(ui.isTrial(card) && rooms && !rooms.signIn && visitParty){
+        const {mountTrial}=await import("./library-owned/campaignScorecard.mjs")
+          .catch(()=>import("../../platform/public/library-owned/campaignScorecard.mjs"));
+        if(!view.isConnected)return;
+        const trial=document.createElement("section");
+        trial.className="pb-trial";
+        trial.setAttribute("aria-live","polite");
+        view.querySelector("article").before(trial);
+        disposeTrial=mountTrial(trial,card,data.chapters,body=>window.playbound.campaigns(body),
+          id=>visitParty(id),i=>view.querySelectorAll(".pb-map-picker button")[i]?.click());
+      }
       close.focus();
       view.scrollIntoView({block:"start"});
     }catch{
@@ -550,7 +572,7 @@ export async function showMissionDesk(host,open,enhance,viewGame,username,librar
       notice.scrollIntoView({block:"nearest"});
     }finally{
       loading=false;
-      if(button.isConnected)button.textContent=label;
+      if(button?.isConnected)button.textContent=label;
     }
   }
   host.onclick=event=>{
@@ -593,6 +615,12 @@ export async function showMissionDesk(host,open,enhance,viewGame,username,librar
     cards=previewCards.filter(card=>own.visible.includes(card.slug));
   }
   paint();
+  if(pendingTrial){
+    const card=pendingTrial;
+    pendingTrial=undefined;
+    seeAll?.();
+    void preview(card,'[data-preview="'+card.key+'"]');
+  }
   const items=[...(data?.items||[])].sort((a,b)=>Number(a.next>=a.total)-Number(b.next>=b.total));
   if(items.length){
     const saved=part("saved");
@@ -609,7 +637,7 @@ export async function showMissionDesk(host,open,enhance,viewGame,username,librar
       saved.lastElementChild.append(button);
     }
   }
-  notice.textContent=data?.enabled&&(data.startable?.length||data.routes?.length)
+  notice.textContent=data?.enabled&&(data.startable?.length||data.routes?.length||data.trials?.length)
     ?"Lead a party in the matching game to start a campaign."
     :"Campaign rooms are currently unavailable. Explore the games while you wait.";
 }

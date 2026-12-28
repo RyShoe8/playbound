@@ -1,4 +1,5 @@
 import { playNavigation } from "../playNavigation.js";
+import { attachPartyScorecard } from "../campaign.js";
 import { uiIcon } from "../uiIcons.js";
 import { enabled as previewEnabled } from "../preview.js";
 import {joinIntent,joinKey} from "../joinIntent.mjs";
@@ -2552,6 +2553,7 @@ function buildPartyViewHtml(party) {
         <div class="party-actions">
           <div class="party-actions-group">
             ${campaignHtml}
+            ${!party.campaign && !ended && party.name ? '<button type="button" id="btn-party-scorecard" class="party-btn btn-secondary" hidden>Open playtest scorecard</button>' : ""}
             ${readyHtml}
             ${joinGameHtml}
             ${(autoRequested||(!inFlight&&joinKey(party,userId)))?'<button type="button" class="btn-secondary party-btn" id="pb-next-join">'+(autoRequested?'Cancel automatic join':'Join when host starts · 15 min')+'</button>':""}
@@ -3771,6 +3773,7 @@ function wirePartyView(slot, party) {
     });
   });
 
+  void attachPartyScorecard(slot.querySelector("#btn-party-scorecard"),party,()=>api.navigateTo("events",{force:true}));
   slot.querySelector("#btn-party-campaign")?.addEventListener("click", async (event) => {
     const button = event.currentTarget;
     button.disabled = true;

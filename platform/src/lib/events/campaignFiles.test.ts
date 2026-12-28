@@ -2,11 +2,12 @@ import { afterEach, expect, it } from "vitest";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { readCaptureFiles, readRecording, writeRescueOrder } from "../../../scripts/campaign-files";
+import { readCaptureFiles, readRecording, writeGoldenEyeOrder, writeKartOrder, writeRescueOrder } from "../../../scripts/campaign-files";
 import { logRound } from "./campaignLogs";
 import { captureRound } from "./campaignCaptures.server";
 import { demo, report, rescue } from "./campaignCaptureFixtures";
-import { flagLog, swatReport, utMatch } from "./campaignLogFixtures";
+import { dayzIds, dayzReport, flagLog, swatReport, utMatch } from "./campaignLogFixtures";
+import { dayzGoals, dayzMap } from "./campaignDayZ.server";
 
 let folder:string;
 function dir(){
@@ -22,6 +23,89 @@ const accounts=["76561198000000001","76561198000000002"];
 const roster=accounts.map((account,i)=>({id:"p"+i,account,side:"crew",team:"crew",bot:false}));
 const binding={game:"no-more-room-in-hell",edition:"official",attempt,match:attempt,build:"1.1.5.0",map:"nmo_broadway",
   startedAfter:start,endedBy:end,goal:{objective:"extract"},roster};
+
+it("checks DayZ timed survival, displacement and final squad spacing over UTC midnight",()=>{
+  const time=Date.UTC(2026,0,1,23,56),file=join(dir(),"timed.ADM");
+  function run(stage:number,body:string){
+    const endedBy=time+(stage+1)*300000;
+    const b={...binding,game:"dayz",build:"test",startedAfter:time,endedBy,map:dayzMap,
+      goal:{objective:dayzGoals[stage]},roster:roster.map((seat,i)=>({...seat,account:dayzIds[i]}))};
+    writeFileSync(file,body);
+    const segment=readRecording(b,[String(time),String(endedBy),file]);
+    if(segment.kind!=="log")throw Error("Expected DayZ admin log");
+    return logRound(b.game,b,segment).result;
+  }
+  for(const [i,objective] of dayzGoals.entries())
+    expect(run(i,dayzReport(time,i+1))).toEqual({kind:"cooperative",objective,cleared:true});
+  expect(run(1,dayzReport(time,2,249))).toMatchObject({cleared:false});
+  expect(run(2,dayzReport(time,3,200,51))).toMatchObject({cleared:false});
+  expect(run(2,dayzReport(time,3,200,50))).toMatchObject({cleared:true});
+  const valid=dayzReport(time,1);
+  for(const change of [" (DEAD) died."," bled out"," killed by infected"," has been disconnected"," was teleported from: camp"]){
+    const death='23:58:00 | Player "Survivor" (id='+dayzIds[0]+' pos=<1000, 4000, 0>)'+change+'\r\n';
+    expect(()=>run(0,valid.replace("00:01:00",death+"00:01:00"))).toThrow(/continuity/);
+  }
+  for(const invalid of [
+    valid.replace(dayzIds[0],dayzIds[1]),valid.replace(dayzIds[1],"C".repeat(43)+"="),
+    valid.replace("2 players","1 players"),valid.replace(" (id="," (DEAD) (id="),
+    valid.replaceAll("00:01:00","00:00:58"),valid.slice(0,-7),dayzReport(time,2),
+  ])expect(()=>run(0,invalid)).toThrow();
+});
+
+it("binds the GE:S map to balanced Steam teams and every consecutive round",()=>{
+  const b={...binding,game:"goldeneye-source",map:"ge_archives",build:"5.0.6",
+    roster:roster.map((p,i)=>({...p,side:String(i+2),team:"team-"+i}))};
+  const file=join(dir(),"pb_ge_"+attempt+".json");
+  const prepare=()=>writeGoldenEyeOrder(b,dir());
+  expect(()=>writeGoldenEyeOrder({...b,roster:b.roster.map(p=>({...p,side:"2"}))},dir())).toThrow("balanced");
+  expect(()=>writeGoldenEyeOrder({...b,build:"5.0.5"},dir())).toThrow("5.0.6");
+  prepare();
+  expect(readFileSync(join(dir(),"pb_ge_order.txt"),"utf8")).toBe([attempt,b.map,2,accounts[0],2,accounts[1],3,""].join("\n"));
+  expect(prepare).toThrow("EEXIST");
+  const seats=b.roster.map(({side,account})=>({side,account}));
+  const rounds=["2","3","3"].map((team,i)=>({number:i+1,team,seconds:16,score:4,final:i===2}));
+  const parse=(fields:Record<string,unknown>={})=>{
+    writeFileSync(file,JSON.stringify({source:"ges-team",map:b.map,build:b.build,attempt,seats,rounds,started:start,ended:end,...fields}));
+    return captureRound(b.game,b,readCaptureFiles(b,[file])).result;
+  };
+  expect(parse()).toEqual({kind:"teams",winner:"3"});
+  expect(prepare).toThrow("already recorded");
+  expect(parse({rounds:[rounds[0],{...rounds[1],final:true}]})).toEqual({kind:"teams",winner:null});
+  for(const invalid of [{map:"ge_aztec"},{attempt:"b".repeat(32)},{ended:start+1000},{seats:[seats[1],seats[1]]},
+    {seats:[seats[0],{...seats[1],side:"2"}]},{rounds:rounds.slice(0,2)},{rounds:[rounds[0],rounds[2]]},
+    {rounds:[rounds[0],rounds[0],rounds[2]]},{rounds:rounds.map(r=>({...r,final:true}))},
+    {rounds:rounds.map(r=>({...r,team:"0"}))}]) expect(()=>parse(invalid)).toThrow();
+});
+
+it("imports a dedicated Kart heat only with a complete grid, unique finish times and an independent slot map",()=>{
+  const b={...binding,game:"sonic-robo-blast-2-kart",map:"MAP01",build:"1.6",
+    roster:roster.map((p,i)=>({...p,side:String(i),team:"driver-"+i}))};
+  const file=join(dir(),"pb-kart-result.txt"),slots=join(dir(),"links.json");
+  const prepare=()=>writeKartOrder(b,dir());
+  expect(()=>writeKartOrder({...b,roster:[b.roster[0]]},dir())).toThrow("distinct human");
+  expect(()=>writeKartOrder({...b,roster:b.roster.map(p=>({...p,bot:true}))},dir())).toThrow("distinct human");
+  prepare();
+  const order=readFileSync(join(dir(),"pb-kart-order.txt"),"utf8");
+  expect(order).toBe([attempt,"MAP01","2",""].join("\n"));
+  expect(prepare).toThrow("EEXIST");
+  writeFileSync(slots,JSON.stringify({1:accounts[0],2:accounts[1]}));
+  const run=(body:string)=>{
+    writeFileSync(file,body);
+    const r=readRecording(b,[String(start),String(end),file,slots]);
+    if(r.kind!=="log")throw Error("Expected a Kart log");
+    return logRound(b.game,b,r);
+  };
+  expect(()=>readRecording(b,[String(start),String(end),join(dir(),"solo.lmp"),slots])).toThrow("Client replays");
+  const body=["KART 1.6 "+attempt+" MAP01 2","GRID 1","GRID 2","TIME 1 1440","TIME 2 1380","END",""].join("\r\n");
+  expect(run(body).result).toEqual({kind:"racing",finish:[{account:accounts[1],position:1},{account:accounts[0],position:2}]});
+  expect(prepare).toThrow("fresh Kart");
+  for(const bad of [body+body,body.replace("MAP01","MAP02"),body.replace(attempt,"a".repeat(32)),
+    body.replace("GRID 1","GRID 2"),body.replace("TIME 1","TIME 2"),body.replace("END","CANCEL disconnect"),
+    body.replace("1440","1380"),body.replace("1440","999999"),body.replace("1380","0"),body.slice(0,-4)])
+    expect(()=>run(bad)).toThrow();
+  writeFileSync(slots,JSON.stringify({1:accounts[1],2:accounts[1]}));
+  expect(()=>run(body)).toThrow("Unlinked");
+});
 
 it("decodes a Linux UT log, credits the captor's side, and rejects unsafe or partial rounds",()=>{
   const b={...binding,game:"unreal-tournament",map:"CTF-Face",build:"469",match:utMatch,
@@ -79,7 +163,7 @@ it("checks SWAT objectives independently of round success and requires the compl
 
 it("selects the bound advancement only and rejects partial, recycled or mixed-version snapshots",()=>{
   const world="survival-17",objective="minecraft:story/mine_stone";
-  const b={...binding,game:"minecraft",edition:"java",goal:{world,objective,baseline:0,target:1},
+  const b={...binding,game:"minecraft",edition:"java",goal:{world,objective,baseline:0,target:2},
     roster:roster.map((p,i)=>({...p,account:"56010ee0-fc0b-48a2-a44d-00000000000"+i}))};
   const [before,after]=["before","after"].map(p=>join(dir(),p,world));
   const earned={done:true,criteria:{stone:"2023-11-14 16:13:22 -0600"}};

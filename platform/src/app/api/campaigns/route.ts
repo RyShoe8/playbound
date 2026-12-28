@@ -14,17 +14,19 @@ import {campaignTemplate} from "@/lib/events/campaignTemplates";
 import {newRunner} from "@/lib/events/campaignAutomation";
 import {syncMission} from "@/lib/events/campaignSession";
 
-import {guestSoloGames, openCampaigns, siteRoomsEnabled, startableGames} from "@/lib/events/campaignAvailability.server";
+import {guestCampaigns, guestSoloGames, openCampaigns, siteRoomsEnabled, startableGames} from "@/lib/events/campaignAvailability.server";
 import {linkedRoster,planValorant,riotConfigured,shard} from "@/lib/events/valorant.server";
 import {factoryName} from "@/lib/events/campaignCoop";
 import {startSolo} from "@/lib/events/campaignSolo.server";
 import {campaignInvite,enterCampaign} from "@/lib/events/campaignJoin.server";
 import {campaignNext,openRoom,openSearchRoom,planMission,planSearch,recordChoice} from "@/lib/events/campaignNext.server";
 import {validTimezone} from "@/lib/events/time";
+import { trialCommand,runTrial } from "@/lib/events/campaignTrial.server";
 const campaignId=z.string().regex(/^[0-9a-f]{24}$/);
 const game=z.enum(["wolfenstein-enemy-territory","openra","factorio","mindustry","valorant",...duelSlugs]);
 const usual=z.object({timezone:z.string().max(80).refine(validTimezone),day:z.number().int().min(0).max(6),startMinute:z.number().int().min(0).max(1439)}).strict().optional();
 const command=z.union([
+  trialCommand,
   z.object({action:z.literal("next"),id:campaignId}).strict(),
   z.object({action:z.literal("plan"),id:campaignId,startsAt:z.string().datetime(),usual}).strict(),
   z.object({action:z.literal("plan"),game,startsAt:z.string().datetime(),usual}).strict(),
@@ -49,12 +51,12 @@ export async function GET(req:Request){
   if(!inPreview("party"))return respond({enabled:false});
   const id=await getFriendsUserId(req);
   // Tell a guest that signing in is what is missing, not the rooms.
-  if(!id)return respond({enabled:false,signIn:siteRoomsEnabled(),solo:await guestSoloGames()});
+  if(!id)return respond({enabled:false,signIn:siteRoomsEnabled(),...await guestCampaigns()});
   const table=await campaignTable();
   const rows=await table.find({"campaign.players.id":id,$or:[{"runner.party":{$exists:true}},{"campaign.source":"local-demo"}]},
     {projection:{"campaign.name":1,"campaign.gameSlug":1,"campaign.next":1,"campaign.template.key":1,"campaign.chapters.mapId":1}}).sort({_id:-1}).limit(30).toArray();
-  const {startable,solo,routes=[]}=await openCampaigns();
-  return respond({enabled:startable.length+routes.length>0,routes,startable,solo,valorant:startable.includes("valorant"),items:rows.map(row=>({id:row._id,total:row.campaign.chapters.length,name:row.campaign.name+(row.campaign.template?.key==="northline-duel"?" · Duel":""),next:row.campaign.next,game:row.campaign.gameSlug}))});
+  const {startable,solo,routes=[],trials=[]}=await openCampaigns();
+  return respond({enabled:startable.length+routes.length+trials.length>0,trials,routes,startable,solo,valorant:startable.includes("valorant"),items:rows.map(row=>({id:row._id,total:row.campaign.chapters.length,name:row.campaign.name+(row.campaign.template?.key==="northline-duel"?" · Duel":""),next:row.campaign.next,game:row.campaign.gameSlug}))});
 }
 export async function POST(req:Request){
   if(!siteRoomsEnabled())return respond({error:"Campaign rooms are offline."},404);
@@ -64,6 +66,10 @@ export async function POST(req:Request){
   const parsed=command.safeParse(await req.json().catch(()=>null));
   if(!parsed.success)return respond({error:"Invalid mission request."},400);
   const input=parsed.data;
+  if(input.action==="playtest"){
+    const trial=await runTrial(id,input);
+    return respond(trial,"error" in trial?trial.status:200);
+  }
   const table=await campaignTable();
   if(input.action==="solo"){
     if(!(await openCampaigns()).solo.includes(input.game))
