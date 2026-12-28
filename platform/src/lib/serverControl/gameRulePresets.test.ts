@@ -4,7 +4,7 @@ import {gameRulePresets} from "./gameRulePresets";
 import {serverCommandChoices} from "./commandCatalog";
 
 describe("Game-specific presets",()=>{
-  for(const slug of ["fistful-of-frags","no-more-room-in-hell","star-wars-jedi-knight-ii","valheim","project-zomboid","minecraft-java","minecraft-bedrock"]){
+  for(const slug of ["fistful-of-frags","no-more-room-in-hell","star-wars-jedi-knight-ii","valheim","project-zomboid","rust","palworld","ark-survival-evolved","ark-survival-ascended","minecraft-java","minecraft-bedrock"]){
     it(slug+" accepts the full preset without touching identity or allocation",()=>{
       const entries=gameRulePresets(slug);
       expect(entries.length).toBeGreaterThan(0);

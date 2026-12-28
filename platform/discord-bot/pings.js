@@ -2,12 +2,14 @@
  * Forwards a person's own PlayBound notifications to them as a direct message.
  *
  * Only for people who turned it on (discordconnections.pings), and only for the
- * kinds below: someone is there to play with, or something is about to start.
+ * kinds below: someone is there to play with, something is about to start, or
+ * a server they rent needs them.
  */
 const TYPES = [
   "party_joined", "party_invite", "play_invite", "play_invite_accepted",
   "ltp_match_found", "ltp_party_ready",
   "event_reminder", "event_starting", "tournament_match_reminder",
+  "server_alert",
 ];
 /** Older than this, the moment has passed. */
 const FRESH_MS = 10 * 60_000;

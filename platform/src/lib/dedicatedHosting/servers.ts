@@ -25,6 +25,7 @@ import { availablePrivateWorkers, claimPrivateHostRoom, listManagedHostRooms, re
 import { allocateSlots, releaseSlots, RUNNABLE_STATUSES } from "./entitlement";
 import { authorizeServer, recordActivity } from "./access";
 import { applyLiveState } from "./liveControl";
+import { forgetPlayers } from "./playerHistory";
 import { validPark } from "./park";
 import { allowedSlotSizes, getTier, OPENRA_HOSTED_EDITIONS, slotCapEnforced, tierGame, type HostingTier } from "./tier";
 import { getHostableGame } from "@/lib/gameHost/catalog";
@@ -495,5 +496,6 @@ export async function deleteServer(userId: string, serverId: string) {
   const server = auth.server;
   if (server.desiredState === "running" || server.slotsHeld) return fail("Stop the server before deleting it.", 409);
   await CommunityServer.deleteOne({ _id: server._id, slotsHeld: { $ne: true } });
+  await forgetPlayers(server._id);
   return { ok: true as const, status: 200 as const };
 }

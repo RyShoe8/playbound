@@ -11,9 +11,9 @@ for(const [game,fields] of Object.entries(ruleProfiles)){
   test(game+" rules are bounded to declared choices",()=>{
     const recipe=managedRecipes("/opt/playbound-host/games")[game];
     for(const field of fields){
-      for(const {value} of field.options){
+      for(const value of field.pattern?["","AAAJABJAC"]:field.options.map(o=>o.value)){
         const settings={[field.key]:value};
-        const expected=value==="inherit"?{}:settings;
+        const expected=value==="inherit"||value===""?{}:settings;
         assert.deepEqual(roomRules(game,settings),expected);
         if(recipe){
           const ctx={identityProfile:game+"-unix-v1",managed:true,customerOwned:true,settings,rconPassword:"X".repeat(30)};

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getFriendsUserId } from "@/lib/friendsAuth";
-import { authorizeServer, grantAccess, listAccess, revokeAccess } from "@/lib/dedicatedHosting/access";
+import { authorizeServer, grantAccess, listAccess, revokeAccess, setRights } from "@/lib/dedicatedHosting/access";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -21,6 +21,17 @@ export async function POST(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const body = (await req.json().catch(() => null)) as { username?: string; role?: string } | null;
   const result = await grantAccess(id, userId, String(body?.username ?? ""), body?.role);
+  if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });
+  return NextResponse.json({ ok: true });
+}
+
+/** PATCH — { userId, rights: string[] | null }. Exactly what one person may do; null returns them to their role. */
+export async function PATCH(req: Request, ctx: Ctx) {
+  const userId = await getFriendsUserId(req);
+  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const { id } = await ctx.params;
+  const body = (await req.json().catch(() => null)) as { userId?: string; rights?: unknown } | null;
+  const result = await setRights(id, userId, String(body?.userId ?? ""), body?.rights === undefined ? "" : body.rights);
   if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });
   return NextResponse.json({ ok: true });
 }

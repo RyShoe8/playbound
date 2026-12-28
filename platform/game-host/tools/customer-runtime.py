@@ -1203,10 +1203,12 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
                 # privileges and grants no extra egress to the game sandbox.
                 client = pwd.getpwnam('nobody')
                 result = subprocess.run(['/usr/bin/python3','-I','-B','/usr/local/libexec/playbound-customer-managed-rooms','claim-factory'],
-                    input=json.dumps([port, account['uid'], settings['name'], settings['privateToken']]).encode(),
+                    input=json.dumps([port, account['uid'], settings['name'], settings['privateToken'], settings.get('rules',{})]).encode(),
                     user=client.pw_uid, group=client.pw_gid, extra_groups=[], env=ENV, cwd='/',
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=240)
-                if result.returncode or child.poll() is not None:
+                if result.returncode == 3:
+                    print('PlayBound: the factory did not accept the settings from the control panel', flush=True)
+                if result.returncode not in (0,3) or child.poll() is not None:
                     child.terminate()
                     raise ValueError('Factory administrator login was not confirmed')
                 binding = binding_read(server_id,pid,identity)

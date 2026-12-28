@@ -2,20 +2,22 @@
 import { FrontierHunters } from "./FrontierHunters";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import {companions,mountWorld,describeRuleChange} from "../../../public/library-owned/worldTools.mjs";
+import {mountInsights} from "../../../public/library-owned/insightsPanel.mjs";
+import {mountRights} from "../../../public/library-owned/accessRights.mjs";
+import {mountSchedule} from "../../../public/library-owned/schedulePanel.mjs";
 import {demoRequest} from "./demoSession";
 import { ServerTokenField, serverTokenName } from "./ServerTokenField";
 
 import Link from "next/link";
 import { pageHref } from "@/lib/designPreview";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Archive, Bot, Clock, Copy, Flag, Folder, Globe, History, Map as MapIcon, Monitor, RotateCw, ScrollText, ShieldCheck, SlidersHorizontal, Terminal, TriangleAlert, User } from "@/components/icons";
+import { Archive, BarChart3, Bot, Clock, Copy, Flag, Folder, Globe, History, Map as MapIcon, Monitor, RotateCw, ScrollText, ShieldCheck, SlidersHorizontal, Terminal, TriangleAlert, User } from "@/components/icons";
 import { SettingControl } from "@/components/friends/PartyServerSettings";
 import { InstallProgressBar } from "./InstallProgressBar";
 import { ServerFiles } from "./ServerFiles";
 import { ServerLogs } from "./ServerLogs";
 import {RoomProtection} from "./RoomProtection";
 import { RvglLobby } from "./RvglLobby";
-import { MAINTENANCE_DAYS } from "@/lib/dedicatedHosting/maintenancePolicy";
 import type { ServerSettingDefinition, ServerSettingValue, ServerSettingValues } from "@/lib/serverControl/settings";
 import type { ServerControlCapabilities, ServerRuntimeState } from "@/lib/serverControl/adapter";
 import type { ServerCommandChoice } from "@/lib/serverControl/commandCatalog";
@@ -42,6 +44,7 @@ type Server = {
 };
 type Control = {
   files?: boolean;
+  insights?: boolean;
   role: "owner" | "administrator" | "moderator";
   permissions: string[];
   capabilities: ServerControlCapabilities;
@@ -53,7 +56,7 @@ type Control = {
   values: ServerSettingValues;
 };
 type Player = { name: string; id?: string | null; pingMs?: number | null; score?: number | null };
-type Person = { userId: string; username: string | null; role: string };
+type Person = { userId: string; username: string | null; role: string; custom: boolean; rights: string[] };
 type Activity = { id: string; at: string; actor: string; actorKind: string; action: string; detail: string | null };
 
 const ACTION_LABELS: Record<string, string> = {
@@ -78,6 +81,8 @@ const ACTION_LABELS: Record<string, string> = {
   player_kicked: "kicked a player",
   console_command: "ran a console command",
   access_granted: "gave someone a role",
+  world_wiped: "started a new world",
+  access_rights: "changed someone's rights",
   access_revoked: "removed someone's role",
   access_left: "left the server",
   admin_stopped: "stopped the server",
@@ -111,7 +116,7 @@ function WorldPanel({slug,base}:{slug:string;base:string}){
 
 /** The same icons as the launcher's panel (serverManager.js). */
 const TAB_ICONS: Record<string, typeof Monitor> = {
-  Overview: Monitor, World: Globe, Files: Folder, Settings: SlidersHorizontal, Bots: Bot, Maps: MapIcon, Lobby: Flag, Players: User,
+  Overview: Monitor, World: Globe, Files: Folder, Settings: SlidersHorizontal, Bots: Bot, Maps: MapIcon, Lobby: Flag, Players: User, Insights: BarChart3,
   Console: Terminal, Logs: ScrollText, Backups: Archive, Maintenance: Clock, Access: ShieldCheck, Activity: History,
 };
 function TabIcon({ name, className }: { name: string; className: string }) {
@@ -212,6 +217,7 @@ function ServerWorkspace({ serverId }: { serverId: string }) {
     control.maps ? "Maps" : null,
     server.gameSlug === "re-volt-rvgl" ? "Lobby" : null,
     control.capabilities.players ? "Players" : null,
+    control.insights ? "Insights" : null,
     control.capabilities.console && may("server:console") ? "Console" : null,
     may("server:read_logs") ? "Logs" : null,
     may("server:create_backup") || may("server:restore_backup") ? "Backups" : null,
@@ -338,38 +344,36 @@ function ServerWorkspace({ serverId }: { serverId: string }) {
       {tab === "Activity" ? <ActivityTab base={base} /> : null}
       {tab === "World" && control.files && may("server:read_files") ? <WorldPanel key={base} slug={server.gameSlug} base={base}/> : null}
       {tab === "Files" ? <ServerFiles base={base} stopped={!server.online && control.status.status === "stopped"} canWrite={may("server:write_files")} onDirtyChange={setFileDirty} /> : null}
-      {tab === "Maintenance" ? <MaintenanceTab base={base} run={run} busy={busy} /> : null}
+      {tab === "Insights" ? <InsightsTab key={base} base={base} /> : null}
+      {tab === "Maintenance" ? <MaintenanceTab key={base} base={base} /> : null}
       </div>
     </div>
   );
 }
 
-function MaintenanceTab({ base, run, busy }: { base: string; run: (work: () => Promise<unknown>, done?: string) => Promise<void>; busy: boolean }) {
-  const [data, setData] = useState<{ enabled: boolean; action: "restart" | "configuration-backup"; hourUTC: number; daysUTC: number[]; lastDay: string | null; result: string | null; lastCheckedAt?: string | null; lastCheckResult?: string | null; nextWindow?: { start: string; end: string } | null } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const load = useCallback(async () => {
-    try { setData({ action: "restart", daysUTC: [0, 1, 2, 3, 4, 5, 6], ...await api(`${base}/maintenance`) }); setError(null); }
-    catch (error) { setError(error instanceof Error ? error.message : "Could not load maintenance"); }
-  }, [base]);
-  useEffect(() => { const timer = setTimeout(() => void load(), 0); return () => clearTimeout(timer); }, [load]);
-  if (!data) return <div><p role={error ? "alert" : "status"}>{error || "Loading maintenance…"}</p>{error ? <button type="button" onClick={() => void load()}>Retry</button> : null}</div>;
-  return <form className="max-w-xl space-y-4 rounded-xl border border-border bg-card p-4" onSubmit={(event) => {
-    event.preventDefault();
-    void run(async () => { await api(`${base}/maintenance`, { method: "PUT", body: JSON.stringify({ enabled: data.enabled, action: data.action, hourUTC: data.hourUTC, daysUTC: data.daysUTC }) }); await load(); }, "Maintenance saved.");
-  }}>
-    <h2 className="font-semibold">Scheduled maintenance</h2>
-    <p className="text-sm text-muted-foreground">Schedule a configuration restore point, or save one before restarting an empty server. These tasks do not update game files or back up the saved world.</p>
-    <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={data.enabled} disabled={busy} onChange={event => setData({ ...data, enabled: event.target.checked })} />Enable scheduled task</label>
-    <label className="block text-sm">Task<select className="mt-1 w-full rounded border border-border bg-background p-2" value={data.action} disabled={busy} onChange={event => setData({ ...data, action: event.target.value as "restart" | "configuration-backup" })}><option value="restart">Back up configuration and restart when empty</option><option value="configuration-backup">Back up configuration only (keep server state)</option></select></label>
-    <fieldset disabled={busy} className="space-y-2"><legend className="text-sm font-medium">Days (UTC)</legend><div className="flex flex-wrap gap-2">{MAINTENANCE_DAYS.map((label, day) => <label key={day} className="flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 text-sm"><input type="checkbox" className="h-4 w-4 accent-primary" checked={data.daysUTC.includes(day)} onChange={event => setData({ ...data, daysUTC: event.target.checked ? [...data.daysUTC, day] : data.daysUTC.filter(value => value !== day) })} />{label}</label>)}</div></fieldset>
-    <label className="block text-sm">Task window (UTC)<select className="mt-1 w-full rounded border border-border bg-background p-2" value={data.hourUTC} disabled={busy} onChange={event => setData({ ...data, hourUTC: Number(event.target.value) })}>{Array.from({ length: 24 }, (_, hour) => <option key={hour} value={hour}>{String(hour).padStart(2, "0")}:00–{String(hour).padStart(2, "0")}:59 UTC</option>)}</select></label>
-    <p className="text-xs text-muted-foreground">Checked every 15 minutes within the selected UTC days and hour. Restarts wait for a confirmed empty server; configuration backups also work while stopped or occupied. A missed window waits for the next selected day. Your browser&apos;s timezone: {Intl.DateTimeFormat().resolvedOptions().timeZone}.</p>
-    {data.nextWindow ? <p className="text-sm">Next saved window (your time): {new Date(data.nextWindow.start).toLocaleString()} – {new Date(data.nextWindow.end).toLocaleTimeString()}</p> : null}
-    {data.lastCheckedAt ? <p className="text-sm">Last check: {new Date(data.lastCheckedAt).toLocaleString()} · {data.lastCheckResult}</p> : null}
-    {data.lastDay ? <p className="text-sm">Last attempt: {data.lastDay} · {data.result || "Preparing maintenance"}</p> : null}
-    {!data.daysUTC.length ? <p role="alert" className="text-sm text-destructive">Select at least one day.</p> : null}
-    <button className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50" disabled={busy || !data.daysUTC.length}>Save maintenance</button>
-  </form>;
+function InsightsTab({ base }: { base: string }) {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => mountInsights(root.current!, (method, body) => api(`${base}/insights`, { method, ...(body ? { body: JSON.stringify(body) } : {}) })), [base]);
+  return <div ref={root} />;
+}
+
+function RightsEditor({ person, save }: { person: Person; save: (rights: string[] | null) => Promise<void> }) {
+  const root = useRef<HTMLDivElement>(null);
+  const latest = useRef(save);
+  useEffect(() => { latest.current = save; });
+  // Redrawn only when this person's rights change, so a refresh never clears unsaved ticks.
+  const key = JSON.stringify([person.username, person.role, person.custom, person.rights]);
+  useEffect(() => {
+    const [username, role, custom, rights] = JSON.parse(key);
+    mountRights(root.current!, { username, role, custom, rights }, (chosen) => latest.current(chosen));
+  }, [key]);
+  return <div ref={root} className="basis-full" />;
+}
+
+function MaintenanceTab({ base }: { base: string }) {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => mountSchedule(root.current!, (method, body) => api(`${base}/schedule`, { method, ...(body ? { body: JSON.stringify(body) } : {}) })), [base]);
+  return <div ref={root} />;
 }
 
 function Overview({ server, control, loadedAt }: { server: Server; control: Control; loadedAt: number }) {
@@ -959,7 +963,7 @@ function BackupsTab({
   );
 }
 
-type WorldBackupRow = { id: string; createdAt: string; bytes: number; files: number; kind: "manual" | "before-restore" };
+type WorldBackupRow = { id: string; createdAt: string; bytes: number; files: number; kind: "manual" | "automatic" | "before-restore" };
 
 function formatBytes(bytes: number) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -1002,7 +1006,7 @@ function WorldDataSection({
     <section className="space-y-3 border-t border-border pt-4">
       <h3 className="font-semibold">World data</h3>
       <p className="text-xs text-muted-foreground">
-        The host keeps up to {data.retention} backups of this world and its player data. Restoring saves a copy of the current world before replacing it.{" "}
+        Daily backups are set up in the Maintenance tab. The host keeps your newest {data.retention} and, separately, the newest {data.retention} automatic ones, each with the player data. Restoring saves a copy of the current world before replacing it.{" "}
         {data.requiresStop ? "Stop the server before creating or restoring a backup." : "Stop the server before restoring a backup."}
       </p>
       {canCreate ? (
@@ -1020,7 +1024,7 @@ function WorldDataSection({
           {data.backups.map((b) => (
             <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2 text-sm">
               <span>
-                <span className="font-medium">{b.kind === "before-restore" ? "Before a restore" : "World backup"}</span>{" "}
+                <span className="font-medium">{b.kind === "before-restore" ? "Before a restore" : b.kind === "automatic" ? "Daily or scheduled backup" : "World backup"}</span>{" "}
                 <span className="text-xs text-muted-foreground">{new Date(b.createdAt).toLocaleString()}</span>
                 <span className="block text-xs text-muted-foreground">{formatBytes(b.bytes)} · {b.files.toLocaleString()} files</span>
               </span>
@@ -1129,12 +1133,13 @@ function AccessTab({ base, canManage, run }: { base: string; canManage: boolean;
   return (
     <div className="space-y-4">
       <p className="text-xs text-muted-foreground">
-        Administrators can start, stop, configure and use the console. Moderators can change maps and kick players.
+        Administrators can start, stop, configure and use the console. Moderators can change maps, kick players and see player history.
+        You can change what any one person may do.
         Only the owner can manage access, billing or delete the server.
       </p>
       <ul className="divide-y divide-border rounded-xl border border-border bg-card">
         {(people || []).map((p) => (
-          <li key={p.userId} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
+          <li key={p.userId} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2 text-sm">
             <span>
               {p.username || "Unknown user"}<MultiPassBadge name={p.username}/> <span className="text-xs text-muted-foreground">{ROLE_LABELS[p.role] || p.role}</span>
             </span>
@@ -1149,6 +1154,12 @@ function AccessTab({ base, canManage, run }: { base: string; canManage: boolean;
               >
                 Remove
               </button>
+            ) : null}
+            {canManage && p.role !== "owner" ? (
+              <RightsEditor person={p} save={async (rights) => {
+                await api(`${base}/access`, { method: "PATCH", body: JSON.stringify({ userId: p.userId, rights }) });
+                await load();
+              }} />
             ) : null}
           </li>
         ))}

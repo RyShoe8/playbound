@@ -25,7 +25,7 @@ type ServerLike = {
   settings?: Record<string, unknown> | null;
   mapRotation?: string[];
   bans?: Array<{ name: string; address: string; at?: Date }>;
-  access?: Array<{ userId: unknown; role: string }>;
+  access?: Array<{ userId: unknown; role: string; permissions?: string[] | null }>;
   dedicatedSubscriptionId?: unknown;
   profileKey: string;
 };
@@ -39,7 +39,7 @@ export function snapshotOf(s: ServerLike) {
     settings: s.settings || {},
     mapRotation: [...(s.mapRotation || [])],
     bans: (s.bans || []).map((b) => ({ name: b.name, address: b.address, at: b.at ? new Date(b.at).toISOString() : null })),
-    access: (s.access || []).map((a) => ({ userId: String(a.userId), role: a.role })),
+    access: (s.access || []).map((a) => ({ userId: String(a.userId), role: a.role, ...(a.permissions ? { permissions: [...a.permissions] } : {}) })),
   };
 }
 
@@ -143,7 +143,7 @@ export async function restoreBackup(userId: string, serverId: string, backupId: 
   if (auth.role === "owner") {
     server.access = snap.access
       .filter((a) => Types.ObjectId.isValid(a.userId) && a.userId !== String(server.ownerId))
-      .map((a) => ({ userId: a.userId, role: a.role, grantedBy: userId, grantedAt: new Date() }));
+      .map((a) => ({ userId: a.userId, role: a.role, ...(a.permissions ? { permissions: a.permissions } : {}), grantedBy: userId, grantedAt: new Date() }));
   } else if (JSON.stringify(snap.access) !== JSON.stringify(snapshotOf(server).access)) {
     notes.push("Roles were left as they are: only the owner can restore who has access.");
   }

@@ -18,8 +18,9 @@ import { resolveServerCommand, serverCommandChoices } from "@/lib/serverControl/
 import {gameRulePresets} from "@/lib/serverControl/gameRulePresets";
 import { getServerSettingProfile, type ServerSettingValues } from "@/lib/serverControl/settings";
 import { ServerControlUnsupported } from "@/lib/serverControl/adapter";
-import { authorizeServer, recordActivity, ROLE_PERMISSIONS, type Fail } from "./access";
+import { authorizeServer, recordActivity, type Fail } from "./access";
 import { customerServerView } from "./view";
+import { countsPlayers } from "./playerHistory";
 import { hasWorldFileBrowser } from "./worldBackups";
 import { customerRuntimeAllocation } from "./runtimeAllocation";
 
@@ -74,28 +75,47 @@ async function adapterFor(server: {
   }), files: hasWorldFileBrowser(recipeSlug) };
 }
 
+/** The game's own "say to everyone" command, where its console has one. */
+function announcement(server: { gameSlug: string; editionSlug?: string | null }) {
+  const slug = getServerSettingProfile(server.gameSlug, server.editionSlug)?.slug;
+  return serverCommandChoices(customerConsoleChannel(server), slug).find((c) => c.input && (c.id === "say" || c.id === "broadcast")) || null;
+}
+
+export function canAnnounce(server: { gameSlug: string; editionSlug?: string | null }): boolean {
+  return Boolean(announcement(server));
+}
+
+/** Say something to everyone on a server. For PlayBound's own scheduled messages; it checks no permission. */
+export async function announce(server: Parameters<typeof adapterFor>[0], text: string): Promise<void> {
+  const choice = announcement(server);
+  if (!choice) throw new Error("PlayBound can't send chat messages in this game.");
+  await (await adapterFor(server)).sendCommand(resolveServerCommand(customerConsoleChannel(server), choice.id, text, getServerSettingProfile(server.gameSlug, server.editionSlug)?.slug));
+}
+
 /** Everything the Server Control page renders, for the caller's role. */
 export async function getControl(userId: string, serverId: string) {
   const auth = await authorizeServer(userId, serverId, "server:view");
   if ("error" in auth) return auth;
-  const { server, role } = auth;
+  const { server, role, permissions } = auth;
   const adapter = await adapterFor(server);
   const [status, view] = await Promise.all([adapter.getStatus(), adapter.getSettings()]);
   const locked = lockedKeys(server);
-  if(!ROLE_PERMISSIONS[role].includes("server:configure")) locked.add("allowedPlayers");
+  if(!permissions.includes("server:configure")) locked.add("allowedPlayers");
   const values = { ...view.values };
   for (const k of [...locked, "maxPlayers"]) delete values[k];
   return {
     server: customerServerView(server.toObject() as Record<string, unknown>),
     role,
-    permissions: [...ROLE_PERMISSIONS[role]],
+    permissions,
     capabilities: adapter.capabilities,
     rulePresets: gameRulePresets(view.gameSlug),
     commands: adapter.capabilities.console ? serverCommandChoices(customerConsoleChannel(server), getServerSettingProfile(server.gameSlug, server.editionSlug)?.slug) : [],
-    files: adapter.files && ROLE_PERMISSIONS[role].includes("server:read_files"),
+    files: adapter.files && permissions.includes("server:read_files"),
     /** A Maps tab: the game declares its maps and can change them over its live channel. */
     maps: Boolean(getServerSettingProfile(server.gameSlug, server.editionSlug)?.maps && adapter.capabilities.liveApply) ||
       Boolean(getServerSettingProfile(server.gameSlug, server.editionSlug)?.settings.some((d) => d.feature === "map")),
+    /** An Insights tab: the game can say how many people are on. */
+    insights: permissions.includes("server:view_insights") && await countsPlayers(server),
     status,
     definitions: view.definitions.filter((d) => !locked.has(d.key)),
     values,

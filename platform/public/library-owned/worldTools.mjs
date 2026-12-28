@@ -10,7 +10,7 @@ export function describeRuleChange(def,previous,next){
   return label(previous??def.default)+" → "+label(next);
 }
 
-const panelTheme=`
+export const panelTheme=`
   :host{
     --surface:var(--card,var(--bg-card));
     --field:var(--background,var(--bg-dark));

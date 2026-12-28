@@ -73,6 +73,7 @@ describe("direct messages", () => {
   it("skips reminders that are not about something starting", () => {
     expect(worthPinging({ type: "event_reminder", meta: { kind: "h1" } })).toBe(true);
     expect(worthPinging({ type: "event_reminder", meta: { kind: "h24" } })).toBe(false);
+    expect(worthPinging({ type: "server_alert" })).toBe(true);
     expect(worthPinging({ type: "friend_request" })).toBe(false);
   });
   it("only ever links to the site", () => {

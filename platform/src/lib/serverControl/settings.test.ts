@@ -260,6 +260,15 @@ describe("classifying what a game can be told to do", () => {
   });
 });
 
+describe("sandbox code", () => {
+  it("takes a pasted code and nothing that could break out of the config file", () => {
+    const ok = { SandboxCode: "AAAJABJACJADJARFBNC" };
+    expect(coerceSettingValues("7-days-to-die", ok)).toMatchObject({ values: ok, rejected: [] });
+    expect(coerceSettingValues("7-days-to-die", { SandboxCode: "" }).rejected).toEqual([]);
+    for (const SandboxCode of ['A"/><x', "A A", "A\n", "A".repeat(513)]) expect(coerceSettingValues("7-days-to-die", { SandboxCode }).rejected).toHaveLength(1);
+  });
+});
+
 describe("coverage of the games PlayBound hosts", () => {
   /*
    * Hostable games with no profile yet. Emptying this list is the goal; adding

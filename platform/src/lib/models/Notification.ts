@@ -27,6 +27,8 @@ export const NOTIFICATION_TYPES = [
   "room_suggestion",
   "ltp_match_found",
   "ltp_party_ready",
+  // Dedicated hosting: down, back online, backups failing
+  "server_alert",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

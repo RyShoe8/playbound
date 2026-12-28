@@ -30,5 +30,61 @@
     {"key":"PauseEmpty","label":"Pause when empty","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"true","label":"Yes"},{"value":"false","label":"No"}]},
     {"key":"Open","label":"Allow new accounts","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"true","label":"Yes"},{"value":"false","label":"No"}],"help":"Disabling new accounts restricts joining to existing accounts. The server password still applies."},
     {"key":"PlayerSafehouse","label":"Player safehouses","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"true","label":"Yes"},{"value":"false","label":"No"}]}
+  ],
+  "rust": [
+    {"key":"pve","label":"Players can hurt each other","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"false","label":"Yes"},{"value":"true","label":"No"}]},
+    {"key":"decay","label":"Building decay","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"1","label":"Normal"},{"value":"0.5","label":"Half speed"},{"value":"0.25","label":"Quarter speed"},{"value":"0","label":"Off"}]},
+    {"key":"teamSize","label":"Team size","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"8","label":"8 players"},{"value":"4","label":"4 players"},{"value":"3","label":"3 players"},{"value":"2","label":"2 players"},{"value":"0","label":"No teams"}]},
+    {"key":"radiation","label":"Radiation","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"true","label":"Yes"},{"value":"false","label":"No"}]},
+    {"key":"instantCraft","label":"Instant crafting","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"false","label":"No"},{"value":"true","label":"Yes"}]},
+    {"key":"mapChoice","label":"Map","options":[{"value":"inherit","label":"Map 1"},{"value":"20262","label":"Map 2"},{"value":"30263","label":"Map 3"},{"value":"40264","label":"Map 4"},{"value":"50265","label":"Map 5"}],"help":"Each map is its own world. Switching back returns to the old one until Rust's monthly update resets it."}
+  ],
+  "palworld": [
+    {"key":"ExpRate","label":"Experience","options":[{"value":"inherit","label":"Normal"},{"value":"0.5","label":"Half"},{"value":"2","label":"Double"},{"value":"3","label":"Triple"},{"value":"5","label":"5 times"}]},
+    {"key":"PalCaptureRate","label":"Catch rate","options":[{"value":"inherit","label":"Normal"},{"value":"0.5","label":"Half"},{"value":"1.5","label":"1.5 times"},{"value":"2","label":"Double"}]},
+    {"key":"PalSpawnNumRate","label":"Wild Pals","options":[{"value":"inherit","label":"Normal"},{"value":"0.5","label":"Half"},{"value":"1.5","label":"1.5 times"},{"value":"2","label":"Double"}],"help":"More Pals need more memory and can slow the server."},
+    {"key":"CollectionDropRate","label":"Resources from gathering","options":[{"value":"inherit","label":"Normal"},{"value":"0.5","label":"Half"},{"value":"2","label":"Double"},{"value":"3","label":"Triple"}]},
+    {"key":"EnemyDropItemRate","label":"Items dropped by Pals and enemies","options":[{"value":"inherit","label":"Normal"},{"value":"0.5","label":"Half"},{"value":"2","label":"Double"},{"value":"3","label":"Triple"}]},
+    {"key":"WorkSpeedRate","label":"Work speed","options":[{"value":"inherit","label":"Normal"},{"value":"0.5","label":"Half"},{"value":"2","label":"Double"},{"value":"3","label":"Triple"}]},
+    {"key":"DayTimeSpeedRate","label":"Day length","options":[{"value":"inherit","label":"Normal"},{"value":"0.5","label":"Twice as long"},{"value":"2","label":"Half as long"}]},
+    {"key":"NightTimeSpeedRate","label":"Night length","options":[{"value":"inherit","label":"Normal"},{"value":"0.5","label":"Twice as long"},{"value":"2","label":"Half as long"},{"value":"5","label":"A fifth as long"}]},
+    {"key":"PlayerStomachDecreaceRate","label":"Hunger","options":[{"value":"inherit","label":"Normal"},{"value":"0.5","label":"Half speed"},{"value":"0.1","label":"Very slow"}]},
+    {"key":"PalEggDefaultHatchingTime","label":"Longest egg hatching time","options":[{"value":"inherit","label":"Normal"},{"value":"24","label":"24 hours"},{"value":"6","label":"6 hours"},{"value":"1","label":"1 hour"},{"value":"0","label":"Instant"}]},
+    {"key":"DeathPenalty","label":"Lost when you die","options":[{"value":"inherit","label":"Normal"},{"value":"None","label":"Nothing"},{"value":"Item","label":"Items, but not equipment"},{"value":"ItemAndEquipment","label":"Items and equipment"},{"value":"All","label":"Items, equipment and team Pals"}]},
+    {"key":"bEnableInvaderEnemy","label":"Raids on bases","options":[{"value":"inherit","label":"Normal"},{"value":"False","label":"Off"}]},
+    {"key":"pvp","label":"Players can hurt each other","options":[{"value":"inherit","label":"No"},{"value":"on","label":"Yes"}]}
+  ],
+  "7-days-to-die": [
+    {"key":"SandboxCode","label":"Sandbox code","type":"text","pattern":"[A-Za-z0-9]{1,512}","maxLength":512,"help":"Since version 3 the game keeps difficulty, loot, blood moons and day length in one code. Make yours in the game's Sandbox Options menu and paste it here. Leave empty for the normal rules."},
+    {"key":"PlayerKillingMode","label":"Players can hurt","options":[{"value":"inherit","label":"Everyone"},{"value":"0","label":"Nobody"},{"value":"1","label":"Allies only"},{"value":"2","label":"Strangers only"}]}
+  ],
+  "satisfactory": [
+    {"key":"DSAutoPause","label":"Pause when empty","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"True","label":"Yes"},{"value":"False","label":"No"}]},
+    {"key":"DSAutoSaveOnDisconnect","label":"Save when someone leaves","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"True","label":"Yes"},{"value":"False","label":"No"}]},
+    {"key":"AutosaveInterval","label":"Save the factory every","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"300","label":"5 minutes"},{"value":"600","label":"10 minutes"},{"value":"900","label":"15 minutes"},{"value":"1800","label":"30 minutes"}],"help":"Big factories pause for a moment while they save."},
+    {"key":"DisableSeasonalEvents","label":"Holiday events","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"False","label":"On"},{"value":"True","label":"Off"}]}
+  ],
+  "ark-survival-evolved": [
+    {"key":"difficulty","label":"Wild creature levels","options":[{"value":"inherit","label":"Normal"},{"value":"official","label":"Up to level 150, like official servers"}],"help":"New levels appear as creatures respawn."},
+    {"key":"HarvestAmountMultiplier","label":"Resources from gathering","options":[{"value":"inherit","label":"Normal"},{"value":"0.5","label":"Half"},{"value":"2","label":"Double"},{"value":"3","label":"Triple"},{"value":"5","label":"5 times"}]},
+    {"key":"XPMultiplier","label":"Experience","options":[{"value":"inherit","label":"Normal"},{"value":"0.5","label":"Half"},{"value":"2","label":"Double"},{"value":"3","label":"Triple"},{"value":"5","label":"5 times"}]},
+    {"key":"TamingSpeedMultiplier","label":"Taming speed","options":[{"value":"inherit","label":"Normal"},{"value":"2","label":"Double"},{"value":"3","label":"Triple"},{"value":"5","label":"5 times"},{"value":"10","label":"10 times"}]},
+    {"key":"breeding","label":"Hatching and growing speed","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"1","label":"Normal"},{"value":"3","label":"Triple"},{"value":"10","label":"10 times"},{"value":"25","label":"25 times"}]},
+    {"key":"ServerPVE","label":"Players can hurt each other","options":[{"value":"inherit","label":"Yes"},{"value":"True","label":"No"}]},
+    {"key":"ShowMapPlayerLocation","label":"Show your position on the map","options":[{"value":"inherit","label":"Normal"},{"value":"True","label":"Yes"},{"value":"False","label":"No"}]},
+    {"key":"NightTimeSpeedScale","label":"Night length","options":[{"value":"inherit","label":"Normal"},{"value":"2","label":"Half as long"},{"value":"4","label":"Quarter as long"}]}
+  ],
+  "ark-survival-ascended": [
+    {"key":"difficulty","label":"Wild creature levels","options":[{"value":"inherit","label":"Normal"},{"value":"official","label":"Up to level 150, like official servers"}],"help":"New levels appear as creatures respawn."},
+    {"key":"HarvestAmountMultiplier","label":"Resources from gathering","options":[{"value":"inherit","label":"Normal"},{"value":"0.5","label":"Half"},{"value":"2","label":"Double"},{"value":"3","label":"Triple"},{"value":"5","label":"5 times"}]},
+    {"key":"XPMultiplier","label":"Experience","options":[{"value":"inherit","label":"Normal"},{"value":"0.5","label":"Half"},{"value":"2","label":"Double"},{"value":"3","label":"Triple"},{"value":"5","label":"5 times"}]},
+    {"key":"TamingSpeedMultiplier","label":"Taming speed","options":[{"value":"inherit","label":"Normal"},{"value":"2","label":"Double"},{"value":"3","label":"Triple"},{"value":"5","label":"5 times"},{"value":"10","label":"10 times"}]},
+    {"key":"breeding","label":"Hatching and growing speed","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"1","label":"Normal"},{"value":"3","label":"Triple"},{"value":"10","label":"10 times"},{"value":"25","label":"25 times"}]},
+    {"key":"ServerPVE","label":"Players can hurt each other","options":[{"value":"inherit","label":"Yes"},{"value":"True","label":"No"}]},
+    {"key":"ShowMapPlayerLocation","label":"Show your position on the map","options":[{"value":"inherit","label":"Normal"},{"value":"True","label":"Yes"},{"value":"False","label":"No"}]},
+    {"key":"NightTimeSpeedScale","label":"Night length","options":[{"value":"inherit","label":"Normal"},{"value":"2","label":"Half as long"},{"value":"4","label":"Quarter as long"}]}
+  ],
+  "enshrouded": [
+    {"key":"gameSettingsPreset","label":"Difficulty","options":[{"value":"inherit","label":"Default"},{"value":"Relaxed","label":"Relaxed"},{"value":"Hard","label":"Hard"},{"value":"Survival","label":"Survival"}]}
   ]
 }

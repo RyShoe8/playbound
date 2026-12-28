@@ -129,19 +129,29 @@ export function listWorldBackups(serverId, gameSlug, home = process.env.HOME || 
     }).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 }
 
-function prune(serverId, gameSlug, home, retention) {
-  for (const entry of listWorldBackups(serverId, gameSlug, home).slice(retention)) {
+/** Scheduled backups and the owner's own have separate limits, so one never pushes out the other. */
+function prune(serverId, gameSlug, home, retention, automatic) {
+  for (const entry of listWorldBackups(serverId, gameSlug, home).filter((row) => (row.kind === "automatic") === automatic).slice(retention)) {
     const { backupRoot } = paths(serverId, gameSlug, home);
     fs.rmSync(snapshotDir(backupRoot, entry.id), { recursive: true, force: false });
   }
 }
 
-export function createWorldBackup(serverId, gameSlug, retention = 3, home = process.env.HOME || "/var/lib/playbound-host") {
+function requireDiskSpace(folder, bytes) {
+  const space = fs.statfsSync(folder);
+  const reserve = Math.max(2 * 1024 ** 3, (space.blocks * space.bsize) / 10);
+  if (space.bavail * space.bsize - bytes < reserve) throw new Error("The host does not have enough free space for this backup");
+}
+
+export function createWorldBackup(serverId, gameSlug, retention = 3, home = process.env.HOME || "/var/lib/playbound-host", kind = "manual") {
+  if (kind !== "manual" && kind !== "automatic") throw new Error("Invalid backup kind");
   if (!Number.isInteger(retention) || retention < 1 || retention > 50) throw new Error("Invalid backup retention");
   const { source, backupRoot } = paths(serverId, gameSlug, home);
   if (!fs.existsSync(source) || !fs.statSync(source).isDirectory()) throw new Error("No saved world data exists for this server yet");
   const size = measure(source);
   fs.mkdirSync(backupRoot, { recursive: true, mode: 0o700 });
+  // Nobody watches a scheduled backup, so it must never be what fills the disk.
+  if (kind === "automatic") requireDiskSpace(backupRoot, size.bytes);
   const id = randomUUID();
   const temp = path.join(backupRoot, `.creating-${id}`);
   const dest = snapshotDir(backupRoot, id);
@@ -153,10 +163,10 @@ export function createWorldBackup(serverId, gameSlug, retention = 3, home = proc
     } });
     const copied = measure(path.join(temp, "data"));
     if (copied.bytes !== size.bytes || copied.files !== size.files) throw new Error("World data changed while the backup was being copied");
-    const info = { serverId, gameSlug, id, kind: "manual", createdAt: new Date().toISOString(), ...size };
+    const info = { serverId, gameSlug, id, kind, createdAt: new Date().toISOString(), ...size };
     fs.writeFileSync(path.join(temp, "metadata.json"), JSON.stringify(info), { mode: 0o600 });
     fs.renameSync(temp, dest);
-    prune(serverId, gameSlug, home, retention);
+    prune(serverId, gameSlug, home, retention, kind === "automatic");
     return info;
   } catch (error) {
     if (fs.existsSync(temp)) fs.rmSync(temp, { recursive: true, force: true });
@@ -197,7 +207,7 @@ export function restoreWorldBackup(serverId, gameSlug, backupId, retention = 3, 
       fs.renameSync(safety, path.join(beforeDir, "data"));
       fs.writeFileSync(path.join(beforeDir, "metadata.json"), JSON.stringify({ serverId, gameSlug, id: beforeId, kind: "before-restore", createdAt: new Date().toISOString(), ...before }), { mode: 0o600 });
     }
-    prune(serverId, gameSlug, home, retention);
+    prune(serverId, gameSlug, home, retention, false);
     return { restored: backupId, beforeRestoreSaved: hadSource };
   } finally {
     if (fs.existsSync(temp)) fs.rmSync(temp, { recursive: true, force: true });

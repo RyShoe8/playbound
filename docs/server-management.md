@@ -38,13 +38,8 @@ existing administration pages.
   backups. World support depends on an isolated, declared data directory.
 - Access: owner, administrator, and moderator roles, checked on every request.
 - Activity: recorded changes with actor and time.
-- Maintenance: choose UTC weekdays, an hour, and either configuration backup
-  only or backup followed by an empty-server restart. Backup-only tasks keep
-  running/stopped state unchanged and do not depend on a player query. The next
-  saved window is shown in your local time. For restarts, player-count
-  failures and occupied servers wait safely; the last check explains why.
-  Only one check snapshot is retained, with one restart claim per calendar day.
-  Existing daily schedules remain unchanged until their owner edits them.
+- Maintenance: scheduled tasks, daily world backups and the owner's alerts.
+  See "Schedule, daily world backups and alerts" below.
 - Console: advanced game commands and responses, restricted by the existing
   customer console guard. This is not a shell or a stream of process logs.
 
@@ -265,32 +260,88 @@ isolation: current recipes share the `playbound` account and host installations.
 Restricting upload extensions alone cannot isolate a plugin's filesystem,
 process, network, or secret access. This queue does not enable arbitrary plugins.
 
-## Daily maintenance
+## Schedule, daily world backups and alerts
 
-Daily maintenance is off by default. Owners/administrators may select a UTC
-hour and weekdays for a configuration backup or an empty-server restart. The
-existing VPS hosting timer checks every 15 minutes. Configuration-only tasks
-also include stopped servers with active subscriptions, require backup permission,
-claim the UTC date before writing, respect existing retention, and never launch,
-stop or restart the game. These are configuration restore points, not world-save
-backups or software updates. Arbitrary scheduled console/shell commands are not
-accepted. Restart maintenance:
+The Maintenance tab is one shared module, `public/library-owned/schedulePanel.mjs`,
+mounted by the website and the launcher. Its endpoint is
+`/api/hosting/servers/[id]/schedule`.
 
-1. Requires a running customer server and a successful zero-human-player query.
-2. Atomically claims the server's UTC date before dispatching side effects.
-3. Saves a configuration restore point using the subscription's retention.
-4. Queries occupancy again and rechecks desired state, runtime identity, and
-   the enable switch immediately before requesting a restart.
-5. Records the outcome in Maintenance and Activity.
+**Schedule.** Up to twelve tasks per server, each on chosen days at a quarter
+hour in the owner's time zone: restart, world backup, setup backup, or a chat
+message. Arbitrary console and shell commands are not accepted. Rules live in
+`schedulePolicy.ts`, work in `schedule.ts`.
 
-Occupied/unreachable servers wait within the hour. A missed window waits until
-the next day. A claimed attempt is not replayed that day after a worker crash
-or ambiguous response; recovery is handled by the existing hosting reconciler.
-This favors avoiding duplicate restarts. It cannot atomically prevent a player
-joining between the final game query and the restart request.
+- The VPS timer visits every 15 minutes. After reconcile answers, the same
+  request runs due work one job at a time (`runScheduledWork`) and starts
+  nothing new after 150 seconds, so a two-minute world copy fits.
+- A task claims its local date in the database before it does anything. A
+  crash loses that day's run; it is never replayed.
+- A task that takes the server offline waits for a confirmed empty server, for
+  up to three hours. Games with a console announcement can instead warn players
+  in chat and go ahead on the next visit. An unknown player count is never
+  treated as empty.
+- Servers that used the earlier single UTC window keep it until someone saves
+  the schedule, which replaces it. Older launchers are then told to update.
 
-Maintenance does not update binaries or save world files. Configuration
-backups are not substitutes for world backups.
+**Daily world backup.** On by default for games with isolated world data. It
+runs once a day, only if somebody played since the last one. Games whose world
+can only be copied while stopped (every isolated runtime) are stopped when
+confirmed empty, copied, and started again whether or not the copy worked.
+Automatic and manual backups have separate retention, so neither pushes out the
+other. The site does nothing until the agent reports `automatic: true` in its
+backup list; install the agent and `customer-world-backups.py` together.
+
+**Alerts.** The owner gets a notification and an email when a server that should
+be online has been down for about 15 minutes, when it is back, and when world
+backups fail. The Discord bot forwards the notification to owners who turned on
+Discord messages.
+
+**Frozen servers.** The agent asks each customer game for its player count every
+minute (`game-host/frozenRooms.js`). One that has answered before and then says
+nothing for five minutes is reported, and the site restarts it, at most once an
+hour. Most rooms falling silent together is treated as a host problem instead.
+
+## Player history and rights per person
+
+Player history (the Insights tab) is off until someone who can change settings
+turns it on. While on, the 15-minute maintenance pass stores the player count
+per hour in `ServerPlayerHour` and, where the game's status reply has names,
+one `ServerVisitor` row per name. Addresses and player ids are never stored.
+Rows expire after 90 days; turning history off or deleting the server deletes
+them at once. Numbers are estimates: a visit shorter than the gap between two
+passes can be missed, and names aren't identities.
+
+An owner can replace one person's role rights with an exact list
+(`access[].permissions`, `PATCH .../access` with `{userId, rights}`; `null`
+goes back to the role). Only the keys in `GRANTABLE` count, so deleting the
+server, the subscription and access itself always stay with the owner, even if
+another key were stored. Everyone with access can still open the panel.
+
+## Survival game settings and Rust wipes
+
+`game-host/roomRules.json` declares the choices for Rust, Palworld, 7 Days to
+Die, Satisfactory, both ARK games and Enshrouded, next to Valheim and Project
+Zomboid. The website draws the form from it, the agent checks it, and
+`tools/customer-managed-rooms.py` keeps its own copy (`RULES`) that a test holds
+equal. "Normal" writes nothing where the config file is rebuilt on each start.
+"Keep saved setting" is used where the game itself remembers a value.
+
+- 7 Days to Die 3.0 moved difficulty, loot, blood moons and day length into one
+  `SandboxCode`. Older properties are ignored by the game, so the panel takes
+  the code instead. A game version without that property logs a line.
+- Satisfactory options go through its server API after PlayBound signs in. If
+  the game refuses them the server still runs and the log says so.
+- ARK breeding speed lives in `Game.ini`; only those two lines are changed.
+
+Rust servers can start a new world from the Maintenance tab or a schedule. The
+order is stop, world backup, delete the map and its databases, start. Without a
+good backup nothing is deleted. Blueprints, identities and Rust+ pairing stay
+unless the owner also clears blueprints. By default the server moves to the next
+map choice. Rust's monthly update starts a new world by itself, because its save
+version changes.
+
+The setting names were checked against public documentation. None of this has
+run on a live game server yet.
 
 ## Scope of the comparison
 
@@ -303,7 +354,7 @@ The reference platforms' common management features informed these controls:
 [AMP](https://cubecoders.com/AMP).
 
 This is not complete feature parity with those platforms. FTP/SFTP,
-process-log streaming, a general task scheduler,
+process-log streaming,
 plugin/Workshop installation, database administration, and customer-triggered
 binary updates are not implemented by these changes. Shared binary updates
 are deliberately admin-only and limited to the twenty-three declared installation handlers. None
@@ -656,3 +707,21 @@ Reviewed/pinned distro packages, custom builds and games without an installation
 handler are explicitly review-required/coverage gaps. They are not silently
 upgraded to unreviewed binaries or repeatedly reinstalled. Extending an updater
 requires the dedicated-server checklist and compatibility/rollback validation.
+
+## Forge and Orbit machines
+
+These work on Ubuntu machines with an updated agent. Windows machines don't offer them yet.
+
+### Mods
+
+Luanti rooms can add free mods from Luanti's own library, ContentDB. The website searches it, and the machine downloads the mod with everything it needs, checks each file's checksum, and puts it in the world's `worldmods` folder. It picks the newest release that runs on the machine's Luanti version. The world must be stopped. A mod that another mod needs can't be removed first. Mods that the owner copied in by hand are never changed.
+
+Only games marked `"mods": true` in `launcher/services/selfHosted/games.json` offer this. Luanti runs mods in its sandbox. Most other games run them with full access to the machine, so a new game needs its own review.
+
+### Copying a world to another machine
+
+The first machine packs the stopped world, uploads it to private storage under `forge-worlds/`, and the second downloads it, checks it and puts it in place. A world that was there becomes the snapshot. Machines keep polling, so the copy finishes with the panel closed. Each link is made when a machine takes the step, works for one file, and is never stored. The file is deleted when the copy ends, and `/api/cron/saved-world-cleanup` removes any that are left. The limit is 2 GB compressed. Satisfactory is excluded because its world holds that machine's admin password.
+
+### Tested labels
+
+`platform/src/lib/dedicatedHosting/gameNeeds.js` says which servers have really run on Ubuntu and Windows, with the memory, disk and extra files each one needs. Mark a game as tested only after its real server has started, restarted, saved and stopped.

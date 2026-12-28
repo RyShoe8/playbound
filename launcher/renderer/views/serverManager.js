@@ -1,10 +1,13 @@
 const {companions,mountWorld,mountLogFilters,describeRuleChange}=await import("../library-owned/worldTools.mjs").catch(()=>import("../../../platform/public/library-owned/worldTools.mjs"));
+const {mountInsights}=await import("../library-owned/insightsPanel.mjs").catch(()=>import("../../../platform/public/library-owned/insightsPanel.mjs"));
+const {mountRights}=await import("../library-owned/accessRights.mjs").catch(()=>import("../../../platform/public/library-owned/accessRights.mjs"));
+const {mountSchedule}=await import("../library-owned/schedulePanel.mjs").catch(()=>import("../../../platform/public/library-owned/schedulePanel.mjs"));
 import {uiIcon} from "../uiIcons.js";
 import {rentalCredential} from "./rentalCredential.js";
 import {renderServerFiles} from './serverFiles.js';
 import {createLogFollower} from './serverLogFollow.mjs';
 
-const TAB_ICONS = {Overview:'monitor',World:'globe',Files:'folder',Settings:'sliders',Bots:'bot',Maps:'map',Players:'user',Console:'terminal',Logs:'scroll',Backups:'archive',Maintenance:'clock',Access:'shieldCheck',Activity:'history',Network:'network'};
+const TAB_ICONS = {Overview:'monitor',World:'globe',Files:'folder',Settings:'sliders',Bots:'bot',Maps:'map',Players:'user',Insights:'barChart',Console:'terminal',Logs:'scroll',Backups:'archive',Maintenance:'clock',Access:'shieldCheck',Activity:'history',Network:'network'};
 const sentence = text => { const words = String(text ?? '').replaceAll('_',' '); return words.charAt(0).toUpperCase() + words.slice(1); };
 
 /** Native hosting workspace. All writes use the existing server-scoped API. */
@@ -12,7 +15,7 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
   const base = `/api/hosting/servers/${encodeURIComponent(id)}`;
   let server, control, busy = false, selected = 'Overview', revision = 0, disposed = false;
   const consoleLines = [];
-  let filePanel = null;
+  let filePanel = null, people = [];
   let disposeLogs = () => {};
   const may = permission => control.permissions.includes(`server:${permission}`);
   const button = (label, action, data = '', disabled = false) => `<button type="button" class="btn-secondary" data-action="${action}" ${data} ${disabled ? 'disabled' : ''}>${e(label)}</button>`;
@@ -27,7 +30,7 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
     // Same order as the website's panel. Network only exists here.
     return ['Overview', control.files && may('read_files') && Object.hasOwn(companions,server.gameSlug) && 'World', control.files && may('read_files') && 'Files',
       may('configure') && 'Settings', may('configure') && control.definitions.some(d => d.feature === 'bots') && 'Bots', control.maps && 'Maps',
-      control.capabilities.players && 'Players', control.capabilities.console && may('console') && 'Console', may('read_logs') && 'Logs',
+      control.capabilities.players && 'Players', control.insights && 'Insights', control.capabilities.console && may('console') && 'Console', may('read_logs') && 'Logs',
       (may('create_backup') || may('restore_backup')) && 'Backups', may('configure') && may('restart') && 'Maintenance',
       !server.localTest && 'Access', !server.localTest && 'Activity', !id.startsWith('demo-') && 'Network'].filter(Boolean);
   }
@@ -125,11 +128,8 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
   }
   async function content(tab) {
     if (tab === 'Files') return '<div data-file-manager></div>';
-    if (tab === 'Maintenance') {
-      const data = await request(`${base}/maintenance`);
-      const days = data.daysUTC || [0,1,2,3,4,5,6];
-      return `<h2>Scheduled maintenance</h2><p>Schedule a configuration restore point, or save one before restarting an empty server. These tasks do not update game files or back up the saved world.</p><form class="workspace-form" data-form="maintenance"><label class="workspace-field"><input type="checkbox" name="enabled" ${data.enabled ? 'checked' : ''}> Enable scheduled task</label><label class="workspace-field">Task<select class="input-text" name="action"><option value="restart" ${data.action !== 'configuration-backup' ? 'selected' : ''}>Back up configuration and restart when empty</option><option value="configuration-backup" ${data.action === 'configuration-backup' ? 'selected' : ''}>Back up configuration only (keep server state)</option></select></label><fieldset><legend>Days (UTC)</legend><div class="workspace-actions">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((label,day)=>`<label class="btn-secondary" style="display:flex;align-items:center;gap:.5rem;min-height:44px"><input type="checkbox" name="daysUTC" value="${day}" ${days.includes(day) ? 'checked' : ''}>${label}</label>`).join('')}</div></fieldset><label class="workspace-field">Task window (UTC)<select class="input-text" name="hourUTC">${Array.from({length:24},(_,hour) => `<option value="${hour}" ${hour === data.hourUTC ? 'selected' : ''}>${String(hour).padStart(2,'0')}:00–${String(hour).padStart(2,'0')}:59 UTC</option>`).join('')}</select></label><p>Checked every 15 minutes within the selected UTC days and hour. Restarts wait for a confirmed empty server; configuration backups also work while stopped or occupied. Missed windows wait for the next selected day.</p>${data.nextWindow ? `<p>Next saved window (your time): ${e(when(data.nextWindow.start))} – ${e(new Date(data.nextWindow.end).toLocaleTimeString())}</p>` : ''}${data.lastCheckedAt ? `<p>Last check: ${e(when(data.lastCheckedAt))} · ${e(data.lastCheckResult || '')}</p>` : ''}${data.lastDay ? `<p>Last attempt: ${e(data.lastDay)} · ${e(data.result || 'Preparing maintenance')}</p>` : ''}<button class="btn-primary">Save maintenance</button></form>`;
-    }
+    if (tab === 'Insights') return '<div data-insights-panel></div>';
+    if (tab === 'Maintenance') return '<div data-schedule-panel></div>';
     if (tab === 'Network') {
       const t = await request(base+'/network');
       const status = t.at ? `<p>${e(t.level)} · ${t.active?'Temporary limits active':'Standard limits'} · ${e(when(t.at*1000))}</p>
@@ -171,11 +171,12 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
       // A world-data failure must not hide configuration restore points.
       const [data, worldResult] = await Promise.all([request(`${base}/backups`), request(`${base}/world-backups`).catch(error => ({ error: error.message }))]);
       return `<h2>Configuration restore points</h2><p>Saves settings, maps, bans, and roles; does not save world files. Daily automatic backups run when your setup changes. Keeps ${data.retention}.</p>${may('create_backup') ? `<form class="workspace-form" data-form="backup"><label class="workspace-field">Optional label<input class="input-text" name="label" maxlength="80"></label><button class="btn-primary">Save restore point</button></form>` : ''}${data.backups.map(b => `<div class="workspace-manager-row"><span>${e(b.label || b.kind)} · ${e(when(b.at))}<small>${e(b.summary)}</small></span><div class="workspace-actions">${may('restore_backup') ? button('Restore setup', 'restore', `data-id="${e(b.id)}"`, control.status.status !== 'stopped' || server.online) : ''}${may('create_backup') ? button('Delete', 'delete-backup', `data-id="${e(b.id)}"`) : ''}</div></div>`).join('') || '<p>No restore points.</p>'}
-        <h2>World and player data</h2>${worldResult.error ? `<p role="alert">${e(worldResult.error)} — refresh to retry.</p>` : !worldResult.supported ? '<p>This game does not support world backups through PlayBound.</p>' : `<p>Backs up this server’s saved world and player files. Stop the server first to create or restore a consistent backup. Keeps ${worldResult.retention}.</p>${may('create_backup') ? button('Back up world', 'world-create', '', control.status.status !== 'stopped' || server.online) : ''}${worldResult.backups.map(b => `<div class="workspace-manager-row"><span>${e(when(b.createdAt))} · ${(b.bytes / 1024 ** 2).toFixed(1)} MB</span>${may('restore_backup') ? button('Restore world', 'world-restore', `data-id="${e(b.id)}"`, control.status.status !== 'stopped' || server.online) : ''}</div>`).join('')}`}`;
+        <h2>World and player data</h2>${worldResult.error ? `<p role="alert">${e(worldResult.error)} — refresh to retry.</p>` : !worldResult.supported ? '<p>This game does not support world backups through PlayBound.</p>' : `<p>Backs up this server’s saved world and player files. ${worldResult.requiresStop ? 'Stop the server first to create or restore a backup.' : 'Stop the server first to restore a backup.'} Daily backups are set up in Maintenance. Keeps your newest ${worldResult.retention} and, separately, the newest ${worldResult.retention} automatic ones.</p>${may('create_backup') ? button('Back up world', 'world-create', '', worldResult.requiresStop && (control.status.status !== 'stopped' || server.online)) : ''}${worldResult.backups.map(b => `<div class="workspace-manager-row"><span>${b.kind === 'automatic' ? 'Automatic · ' : b.kind === 'before-restore' ? 'Before a restore · ' : ''}${e(when(b.createdAt))} · ${(b.bytes / 1024 ** 2).toFixed(1)} MB</span>${may('restore_backup') ? button('Restore world', 'world-restore', `data-id="${e(b.id)}"`, control.status.status !== 'stopped' || server.online) : ''}</div>`).join('')}`}`;
     }
     if (tab === 'Access') {
       const data = await request(`${base}/access`);
-      return `<h2>Team access</h2><p>Administrators manage the server. Moderators manage maps and players. Only the owner can manage roles, subscription, or deletion.</p>${data.people.map(p => `<div class="workspace-manager-row"><span>${e(p.username || 'PlayBound member')} · ${e(p.role)}</span>${may('manage_access') && p.role !== 'owner' ? button('Remove access', 'revoke', `data-id="${e(p.userId)}"`) : ''}</div>`).join('')}${may('manage_access') ? `<form class="workspace-form" data-form="access">${field('PlayBound username', 'username')}<label class="workspace-field">Role<select class="input-text" name="role"><option value="moderator">Moderator</option><option value="administrator">Administrator</option></select></label><button class="btn-primary">Share access</button></form>` : ''}`;
+      people = data.people;
+      return `<h2>Team access</h2><p>Administrators manage the server. Moderators manage maps and players. You can change what any one person may do. Only the owner can manage roles, subscription, or deletion.</p>${data.people.map(p => `<div class="workspace-manager-row"><span>${e(p.username || 'PlayBound member')} · ${e(p.role)}</span>${may('manage_access') && p.role !== 'owner' ? button('Remove access', 'revoke', `data-id="${e(p.userId)}"`) : ''}</div>${may('manage_access') && p.role !== 'owner' ? `<div data-rights-for="${e(p.userId)}"></div>` : ''}`).join('')}${may('manage_access') ? `<form class="workspace-form" data-form="access">${field('PlayBound username', 'username')}<label class="workspace-field">Role<select class="input-text" name="role"><option value="moderator">Moderator</option><option value="administrator">Administrator</option></select></label><button class="btn-primary">Share access</button></form>` : ''}`;
     }
     const data = await request(`${base}/activity`);
     return `<h2>Activity</h2>${data.activity.map(row => `<div class="workspace-manager-row"><span>${e(row.actor)} · ${e(row.action.replaceAll('_', ' '))}<small>${e(row.detail || '')}</small></span><time>${e(when(row.at))}</time></div>`).join('') || '<p>No activity yet.</p>'}`;
@@ -197,6 +198,13 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
       if (token === revision && host.isConnected) host.querySelector('[data-content]').innerHTML = html;
       if (token === revision && host.isConnected && (selected === 'Settings' || selected === 'Bots')) syncRulePresets();
       if(token===revision && host.isConnected && selected==="World")mountWorld(host.querySelector("[data-world]"),server.gameSlug,body=>request(base+"/files","POST",body));
+      if (token === revision && host.isConnected && selected === 'Insights') disposeLogs = mountInsights(host.querySelector('[data-insights-panel]'),(method,body)=>request(`${base}/insights`,method,body));
+      if (token === revision && host.isConnected && selected === 'Access') for (const node of host.querySelectorAll('[data-rights-for]')) {
+        const person = people.find(p => p.userId === node.dataset.rightsFor);
+        // An older website doesn't say what each person may do, so there is nothing to edit.
+        if (person?.rights) mountRights(node, person, async rights => { await request(`${base}/access`,'PATCH',{userId:person.userId,rights}); await render(); message('Rights saved.'); });
+      }
+      if (token === revision && host.isConnected && selected === 'Maintenance') disposeLogs = mountSchedule(host.querySelector('[data-schedule-panel]'),(method,body)=>request(`${base}/schedule`,method,body));
       if (token === revision && host.isConnected && selected === 'Files') filePanel = await renderServerFiles(host.querySelector('[data-file-manager]'), {request,base,escapeHtml:e,canWrite:may('write_files'),stopped:control.status.status === 'stopped' && !server.online});
       if (token === revision && host.isConnected && selected === 'Logs') {
         const output = host.querySelector('[data-log-output]'), toggle = host.querySelector('[data-log-follow]');
@@ -312,11 +320,6 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
       form.elements.token.value = '';
       void perform(() => request(base + '/token', 'POST', {token:data.token}), 'Server credential updated.');
       return;
-    }
-    if (name === 'maintenance') {
-      const daysUTC = [...form.querySelectorAll('[name="daysUTC"]:checked')].map(input => Number(input.value));
-      if (!daysUTC.length) { message('Select at least one day.', true); return; }
-      void perform(() => request(`${base}/maintenance`, 'PUT', { enabled: form.elements.enabled.checked, action: data.action, hourUTC: Number(data.hourUTC), daysUTC }), 'Maintenance saved.'); return;
     }
     if (name === 'identity') { void perform(() => request(base, 'PATCH', {...data,stopWhenEmpty:!!data.stopWhenEmpty}), result => result.restartNeeded ? 'Saved. Restart to show the new name in-game.' : 'Saved.'); return; }
     if (name === 'settings') {

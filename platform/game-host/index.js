@@ -62,6 +62,7 @@ import { createManagedConsoleInput, hasManagedConsole, consoleIdentity, writeMan
 import { processMetrics } from "./processMetrics.js";
 import { createPortReservations, isLinuxPortBound, startupReadyTimeout } from "./portReadiness.js";
 import { closeIdleRooms } from "./idleRooms.js";
+import { watchFrozenRooms } from "./frozenRooms.js";
 import { LOCAL_QUERY_GAMES, queryRoomOccupancy } from "./playerQueries.js";
 import { spawnRimworld, sendRimworldCommand, queryRimworldBrowser } from "./rimworldControl.js";
 import { validAnivEnvelope, spawnAniv, waitForAniv, anivStatus, queryAnivLogs, retainAnivLogs } from "./anivControl.js";
@@ -1733,6 +1734,8 @@ function publicRoom(room) {
     createdAt: room.createdAt,
     processStartedAt: room.processStartedAt,
     settings: room.settings || {},
+    // Set while a game that used to answer has stopped answering; the site restarts it.
+    unresponsiveSince: room.unresponsiveSince || null,
     pid: room.pid || null,
     // Whether this room can take live commands â€” not the password that does it.
     rcon: room.rcon || null,
@@ -2049,7 +2052,7 @@ const server = http.createServer(async (req, res) => {
           const activeId = byManaged.get(serverId);
           const active = activeId ? rooms.get(activeId) : null;
           if (active && active.customerOwned !== true) throw new Error("Only customer-owned server files can be managed");
-          if (["write", "delete", "restore", "mkdir", "upload-begin", "upload-chunk", "upload-commit"].includes(body.action) && (active || managedJobs.get(serverId)?.status === "pending")) throw new Error("Stop the server before changing its files");
+          if (["write", "delete", "restore", "mkdir", "upload-begin", "upload-chunk", "upload-commit", "rust-wipe"].includes(body.action) && (active || managedJobs.get(serverId)?.status === "pending")) throw new Error("Stop the server before changing its files");
           return managedJobs.get(serverId)?.identityProfile ? runIsolatedFileOperation(serverId, gameSlug, body) : manageDedicatedFiles(serverId, gameSlug, body);
         });
         json(res, 200, result);
@@ -2094,9 +2097,10 @@ const server = http.createServer(async (req, res) => {
       });
       try {
         if (body.action === "list") {
-          json(res, 200, { backups: await snapshot("listWorldBackups", [serverId, gameSlug]) });
+          // `automatic` tells the site this agent keeps scheduled backups apart from the owner's.
+          json(res, 200, { automatic: true, backups: await snapshot("listWorldBackups", [serverId, gameSlug]) });
         } else if (body.action === "create") {
-          json(res, 200, { backup: await snapshot("createWorldBackup", [serverId, gameSlug, retention]) });
+          json(res, 200, { backup: await snapshot("createWorldBackup", [serverId, gameSlug, retention, undefined, body.kind === "automatic" ? "automatic" : "manual"]) });
         } else if (body.action === "restore") {
           if (busy) {
             json(res, 409, { error: "Stop the server before restoring its world data." });
@@ -2551,7 +2555,24 @@ setInterval(() => {
       stopRoom(room);
     },
   }).catch(error => console.error("idle check failed", error));
+  void watchFrozenRooms(rooms, {
+    count: queryRoomOccupancy,
+    onFrozen: room => {
+      console.warn(`not answering ${room.roomId} ${room.gameSlug}:${room.port}`);
+      return askSiteToReconcile();
+    },
+  }).catch(error => console.error("frozen room check failed", error));
 }, 60_000).unref();
+
+/** Run the site's hosting pass now instead of waiting for its 15-minute timer. */
+async function askSiteToReconcile() {
+  // A private worker's rooms are reported, and acted on, through its fleet parent.
+  if (forgeMode || roomScope) return;
+  const site = (process.env.PLAYBOUND_SITE_URL || "https://playbound.club").replace(/\/+$/, "");
+  await fetch(`${site}/api/cron/community-hosting`, {
+    method: "POST", redirect: "error", headers: { authorization: `Bearer ${SECRET}` }, signal: AbortSignal.timeout(55_000),
+  }).catch(() => console.warn("Could not ask the site to check a room that stopped answering; its timer will"));
+}
 
 let retainingLogs = false;
 const retainLogs = async () => {

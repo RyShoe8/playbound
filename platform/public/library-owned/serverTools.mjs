@@ -38,19 +38,31 @@ export function createPanelDemo(id) {
   const server={id,gameSlug:"xonotic",gameTitle:"Xonotic",name:"Friday Night Arena",description:"Friends-only arena rotation",
     editionSlug:null,visibility:"unlisted",slots:8,online:true,host:"arena.example.invalid",port:26000,onlineSince:now()};
   let players=["Rook","Juniper","Sidewinder"].map((name,i)=>({id:String(i+1),name,pingMs:24+i*13,score:8-i}));
-  let bans=[],people=[{userId:"owner",username:"You",role:"owner"}],serial=10;
+  let bans=[],people=[{userId:"owner",username:"You",role:"owner",rights:[]}],serial=10;
+  const MOD=["change_map","kick_players","ban_players","view_insights"].map(k=>"server:"+k);
+  let history=true;
   const activity=[];
   const record=(action,detail="")=>activity.unshift({action,detail,actor:"You",actorKind:"user",at:now(),id:String(++serial)});
   const maps={current:"stormkeep",mode:"live",rotation:["stormkeep","darkzone","finalrage"],canNext:true,canRotate:true,
     options:["Stormkeep","Darkzone","Finalrage","Oilrig"].map(label=>({label,value:label.toLowerCase()}))};
   const values={fraglimit:30,timelimit:15};
-  const control={role:"owner",maps:true,files:false,permissions:"start stop restart change_map configure kick_players ban_players create_backup restore_backup console read_logs manage_access".split(" ").map(k=>"server:"+k),
+  const control={role:"owner",maps:true,insights:true,files:false,permissions:"start stop restart change_map configure kick_players ban_players create_backup restore_backup console read_logs manage_access".split(" ").map(k=>"server:"+k),
     capabilities:{players:true,console:true,liveApply:true},
     commands:[{id:"status",label:"Server status"},{id:"list",label:"List players"}],
     definitions:Object.keys(values).map(key=>({key,type:"number",label:key==="fraglimit"?"Frag limit":"Minutes per round",min:1,max:100,step:1,apply:"live",default:values[key]})),values};
   const backup=label=>({label,id:String(++serial),summary:"Game settings and map rotation",kind:"manual",at:now(),snapshot:structuredClone({values,maps,bans,people})});
   let backups=[backup("Before map changes")];
-  let maintenance={enabled:false,daysUTC:[0,6],hourUTC:5,action:"restart"};
+  const schedule={timeZone:null,actions:["restart","configuration-backup","message"],canWarn:true,countsPlayers:true,worldBackups:null,
+    alerts:{enabled:true,email:true,canEdit:true},tasks:[{id:"1",enabled:true,action:"restart",hour:4,minute:0,days:[1,2,3,4,5],whenBusy:"warn",message:""},
+      {id:"2",enabled:true,action:"message",hour:19,minute:45,days:[5],whenBusy:"wait",message:"Friday Night Arena starts in 15 minutes!"}]};
+  // Times in the demo are the visitor's own.
+  const nextRun=t=>{
+    for(let i=0;t.enabled&&i<8;i++){
+      const d=new Date();d.setDate(d.getDate()+i);d.setHours(t.hour,t.minute,0,0);
+      if(d>new Date()&&t.days.includes(d.getDay()))return d.toISOString();
+    }
+    return null;
+  };
   record("server_started");
   return async (path,method="GET",body={})=>{
     if(path!==base&&!path.startsWith(base+"/"))throw Error("Outside the demo server");
@@ -84,11 +96,28 @@ export function createPanelDemo(id) {
         if(body.action==="next")maps.rotation=[body.map,...maps.rotation.filter(m=>m!==body.map)];
         return structuredClone({...maps,running:server.online});
       case "/settings": Object.assign(values,body.settings);return {ok:true,applied:true};
-      case "/maintenance": if(write)maintenance={...maintenance,...body};return maintenance;
+      case "/schedule":
+        if(write&&body.tasks)Object.assign(schedule,{timeZone:body.timeZone,tasks:body.tasks.map(t=>({...t,id:t.id||String(++serial)}))});
+        if(write&&body.alerts)Object.assign(schedule.alerts,body.alerts);
+        return structuredClone({...schedule,tasks:schedule.tasks.map(t=>({...t,nextRun:nextRun(t)}))});
       case "/access":
-        if(method==="POST")people.push({userId:String(++serial),username:body.username,role:body.role});
+        if(method==="POST"){const rights=body.role==="moderator"?[...MOD]:control.permissions.filter(k=>k!=="server:manage_access");people.push({userId:String(++serial),username:body.username,role:body.role,custom:false,rights})}
+        if(method==="PATCH")people=people.map(p=>p.userId!==body.userId?p:{...p,custom:!!body.rights,rights:body.rights||(p.role==="moderator"?[...MOD]:control.permissions.filter(k=>k!=="server:manage_access"))});
         if(method==="DELETE")people=people.filter(p=>p.userId!==body.userId);
         return {people};
+      case "/insights":{
+        if(write)history=body.enabled;
+        // A made-up month: evenings, busier at the weekend.
+        const hours=[];
+        for(let d=29;history&&d>=0;d--)for(let h=18;h<23;h++){
+          const at=new Date();at.setDate(at.getDate()-d);at.setHours(h,0,0,0);
+          const peak=Math.max(0,[6,1,2,1,3,7,8][at.getDay()]-Math.abs(h-20)-(d*7%3));
+          if(peak&&at<new Date())hours.push({at:at.toISOString(),peak,minutes:peak*48});
+        }
+        const ago=d=>new Date(Date.now()-d*86400000).toISOString();
+        return {enabled:history,canEdit:true,days:30,startedAt:ago(40),names:true,hours,playerCount:3,newPlayers:1,
+          players:history?[["Rook",2460,19,38,0],["Juniper",1890,14,36,0],["Sidewinder",310,4,9,1]].map(([name,minutes,visits,first,last])=>({name,minutes,visits,firstSeen:ago(first),lastSeen:ago(last)})):[]};
+      }
       case "/activity":return {activity:[...activity]};
       case "/backups":
         if(body.action==="create")backups=[backup(body.label||"Manual backup"),...backups].slice(0,3);

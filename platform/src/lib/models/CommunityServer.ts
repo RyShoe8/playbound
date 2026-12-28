@@ -72,6 +72,59 @@ const CommunityServerSchema = new Schema({
     changedBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
     changedAt: { type: Date, default: null },
   },
+  /** Replaces `maintenance` once the owner saves it. Times are in `timeZone` (see schedulePolicy.ts). */
+  schedule: {
+    type: new Schema({
+      timeZone: { type: String, required: true },
+      tasks: [new Schema({
+        enabled: { type: Boolean, default: true },
+        action: { type: String, enum: ["restart", "world-backup", "configuration-backup", "message", "wipe"], required: true },
+        hour: { type: Number, min: 0, max: 23, required: true },
+        minute: { type: Number, min: 0, max: 59, default: 0 },
+        days: { type: [Number], required: true },
+        whenBusy: { type: String, enum: ["wait", "warn"], default: "wait" },
+        message: { type: String, default: "", maxlength: 140 },
+        changedAt: { type: Date, default: null },
+        /** Local date of the last run, claimed before the task starts. */
+        lastKey: { type: String, default: null },
+        lastRunAt: { type: Date, default: null },
+        result: { type: String, default: null },
+        warnedKey: { type: String, default: null },
+        warnedAt: { type: Date, default: null },
+      })],
+    }, { _id: false }),
+    default: undefined,
+  },
+  /** Daily world backup. On unless the owner turns it off. */
+  worldBackups: {
+    automatic: { type: Boolean, default: true },
+    lastAutomaticAt: { type: Date, default: null },
+    lastAttemptAt: { type: Date, default: null },
+    lastResult: { type: String, default: null },
+    failures: { type: Number, default: 0, min: 0 },
+  },
+  /** Rust only: the last time its world was replaced with a new one. */
+  wipe: {
+    /** Set while one runs, so two never overlap. */
+    startedAt: { type: Date, default: null },
+    lastAt: { type: Date, default: null },
+    result: { type: String, default: null },
+  },
+  /** Messages to the owner when the server needs them. */
+  alerts: {
+    enabled: { type: Boolean, default: true },
+    email: { type: Boolean, default: true },
+  },
+  /** Opt-in player history (see dedicatedHosting/playerHistory.ts). */
+  playerHistory: {
+    enabled: { type: Boolean, default: false },
+    startedAt: { type: Date, default: null },
+  },
+  /** Since when a server that should be online has not been, and when its owner was told. */
+  downSince: { type: Date, default: null },
+  downAlertedAt: { type: Date, default: null },
+  /** When PlayBound last restarted it for not answering. */
+  frozenRestartAt: { type: Date, default: null },
   /**
    * Bans PlayBound keeps for this server. Game servers forget their ban lists
    * when they restart, so these are re-applied to every new room (see
@@ -104,6 +157,8 @@ const CommunityServerSchema = new Schema({
         {
           userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
           role: { type: String, enum: ["administrator", "moderator"], required: true },
+          /** What this person may do, when the owner chose more or less than the role gives. */
+          permissions: { type: [String], default: undefined },
           grantedBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
           grantedAt: { type: Date, default: Date.now },
         },

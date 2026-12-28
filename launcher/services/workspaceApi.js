@@ -22,9 +22,10 @@ const ROUTES = [
   ['GET', /^\/api\/hosting\/servers\/[a-f0-9]{24}\/logs$/],
   ['GET|POST|DELETE', /^\/api\/hosting\/servers\/[a-f0-9]{24}\/backups$/],
   ['GET|POST', /^\/api\/hosting\/servers\/[a-f0-9]{24}\/world-backups$/],
-  ['GET|POST|DELETE', /^\/api\/hosting\/servers\/[a-f0-9]{24}\/access$/],
+  ['GET|POST|PATCH|DELETE', /^\/api\/hosting\/servers\/[a-f0-9]{24}\/access$/],
   ['GET', /^\/api\/hosting\/servers\/[a-f0-9]{24}\/activity$/],
-  ['GET|PUT', /^\/api\/hosting\/servers\/[a-f0-9]{24}\/maintenance$/],
+  ['GET|PUT', /^\/api\/hosting\/servers\/[a-f0-9]{24}\/insights$/],
+  ['GET|PUT|POST', /^\/api\/hosting\/servers\/[a-f0-9]{24}\/schedule$/],
   ['POST', /^\/api\/hosting\/servers\/[a-f0-9]{24}\/files$/],
   ['GET', /^\/api\/developer\/games$/],
   ['GET|PATCH', /^\/api\/developer\/games\/[a-z0-9-]+$/],
@@ -37,7 +38,7 @@ function registerWorkspaceApi({ipcMain, apiFetch, getApiBase, launcherApiHeaders
   ipcMain.handle('workspace-request', async (_event, input = {}) => {
     const method = String(input.method || 'GET').toUpperCase();
     if (!isWorkspaceRequestAllowed(method, input.path)) return {error:'Unsupported workspace request'};
-    if(input.path==='/api/hosting/self-hosted' && !['list','enqueue','result'].includes(input.body?.op))return {error:'Unsupported machine action'};
+    if(input.path==='/api/hosting/self-hosted' && !['list','enqueue','result','mods','copyWorld','worldCopy'].includes(input.body?.op))return {error:'Unsupported machine action'};
     try {
       const response = await apiFetch(`${getApiBase()}${input.path}`, {
         method,

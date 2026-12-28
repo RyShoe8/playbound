@@ -604,3 +604,106 @@ dialog.pb-host-setup::backdrop {
 .pb-machines section > .pbp-usage + p {
   margin-top: 10px;
 }
+
+.pb-machines .hp-mods:not([hidden]) {
+  display: grid;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--pbp-border);
+}
+.pb-machines .hp-mods h4,
+.pb-machines .hp-mods p {
+  margin: 0;
+}
+.pb-machines .hp-mods p:empty,
+.pb-machines .hp-mods ul:empty {
+  display: none;
+}
+.pb-machines .hp-mods ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pb-machines .hp-mods li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pb-machines .hp-mods li > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pb-machines .hp-mods li small {
+  opacity: 0.75;
+}
+.pb-machines .hp-mods li button {
+  flex: none;
+}
+.pb-machines .hp-mods form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pb-machines .hp-mods form select {
+  flex: 1 1 160px;
+}
+.pb-machines .hp-mods input {
+  flex: 1 1 200px;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.hp-needs-scroll {
+  max-height: 420px;
+  margin-top: 12px;
+  overflow: auto;
+  border: 1px solid var(--pbp-border);
+  border-radius: 10px;
+}
+.hp-needs table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.hp-needs th,
+.hp-needs td {
+  padding: 9px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--pbp-border);
+}
+.hp-needs thead th {
+  position: sticky;
+  top: 0;
+  background: var(--pbp-surface);
+  white-space: nowrap;
+}
+.hp-needs tbody th {
+  min-width: 150px;
+  font-weight: 600;
+}
+.hp-needs td {
+  min-width: 90px;
+}
+.hp-needs .hp-unconfirmed {
+  color: #f0b36a;
+}
+.hp-needs .hp-none {
+  opacity: 0.6;
+}
+/* A wide table scrolls inside its own frame instead of widening the page. */
+.pb-machines article,
+.pb-machines > div:not(:empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pb-machines article > *,
+.hp-needs {
+  min-width: 0;
+  max-width: 100%;
+}

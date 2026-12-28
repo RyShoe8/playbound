@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ ready: vi.fn(), community: vi.fn(), dedicated: vi.fn(), save: vi.fn(), authorized: vi.fn() }));
+const mocks = vi.hoisted(() => ({ ready: vi.fn(), community: vi.fn(), dedicated: vi.fn(), save: vi.fn(), scheduled: vi.fn(), authorized: vi.fn() }));
 vi.mock("@/lib/db", async (original) => ({
   ...await original<typeof import("@/lib/db")>(), ensureHostingDatabaseReady: mocks.ready,
 }));
 vi.mock("@/lib/communityHosting/reconcile", () => ({ reconcileCommunityHosting: mocks.community }));
 vi.mock("@/lib/dedicatedHosting/reconcile", () => ({ reconcileDedicatedServers: mocks.dedicated }));
+vi.mock("@/lib/dedicatedHosting/schedule", () => ({ runScheduledWork: mocks.scheduled }));
+vi.mock("next/server", async (original) => ({ ...await original<typeof import("next/server")>(), after: (work: () => unknown) => work() }));
 vi.mock("@/lib/telemetry/server/saveEvent", () => ({ saveEvent: mocks.save }));
 vi.mock("@/lib/cronAuth", () => ({ cronAuthorized: mocks.authorized }));
 import { GET, POST } from "./route";
@@ -14,6 +16,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   mocks.authorized.mockReturnValue(true);
   mocks.ready.mockResolvedValue(undefined);
+  mocks.scheduled.mockResolvedValue({ tasks: 0, postponed: false });
   mocks.dedicated.mockResolvedValue({ action: "idle" });
   mocks.community.mockResolvedValue({ action: "disabled" });
 });
@@ -27,6 +30,7 @@ describe("hosting scheduler database failures", () => {
     mocks.community.mockImplementation(async () => { order.push("community"); return { action: "disabled" }; });
     expect((await POST(request())).status).toBe(200);
     expect(order).toEqual(["ready", "dedicated", "community"]);
+    expect(mocks.scheduled).toHaveBeenCalledTimes(1);
   });
   it("does not dispatch work or write telemetry on failed readiness", async () => {
     mocks.ready.mockRejectedValue(new Error("Server selection timed out after 5000 ms"));
