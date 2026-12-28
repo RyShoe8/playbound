@@ -1990,6 +1990,27 @@ function PARTY_ICON(name) {
   return name && ICON[name] ? ICON[name] : "";
 }
 
+function partySeatDetails(cap) {
+  if (!cap) return "";
+  const lines = [];
+  if (cap.source === "subscription" && Number.isInteger(cap.baseSeats)) lines.push("Arena · " + cap.baseSeats + " subscription slots");
+  if (cap.multiPassSeats > 0 && Number.isInteger(cap.capacity)) lines.push("Multi Pass · " + Math.min(cap.capacity,cap.multiPassSeats) + " guaranteed party slots");
+  const crew = cap.boost;
+  const extra = crew?.extraSeats ?? Math.max(0,(crew?.seats ?? 0) - (cap.multiPassSeats ?? 0));
+  const friends = extra === 1 ? "friend" : "friends";
+  let message = "";
+  if (extra > 0 && Number.isInteger(extra)) {
+    if (crew?.state === "active") message = "Crew active · " + (crew.holderUsername || "A subscriber") + " raised the party limit by " + extra;
+    else if (crew?.state === "available") message = "Crew available · Bring up to " + extra + " more " + friends + " when community slots are free.";
+    else if (!cap.seatsRemaining && crew?.state === "busy") message = "Community hosting is busy. Crew can’t add slots right now.";
+    else if (!cap.seatsRemaining && crew?.state === "elsewhere") message = "Crew is already in use in another party on this hosting plan.";
+    else if (!cap.seatsRemaining && cap.capIsFreeLimit) message = "Arena subscribers can bring up to " + extra + " more " + friends + " with Crew when community slots are free.";
+  }
+  const info = lines.map(line=>`<span>${escapeHtml(line)}</span>`);
+  if (message) info.push(`<span><img src="./crew.svg" width="22" height="22" alt="">${escapeHtml(message)}</span>`);
+  return info.length ? `<div class="pb-party-seats">${info.join("")}</div>` : "";
+}
+
 function partyStatusLabel(status) {
   const text = String(status || "").replace("_", " ");
   return text ? text.charAt(0).toUpperCase() + text.slice(1) : "";
@@ -2506,6 +2527,7 @@ function buildPartyViewHtml(party) {
                 }</span>
                 ${Number.isInteger(party.capacity?.poolAvailable) ? `<span>·</span><span>${party.capacity.poolAvailable}${Number.isInteger(party.capacity.poolTotal) ? "/" + party.capacity.poolTotal : ""} community slots free</span>` : ""}
               </p>
+              ${partySeatDetails(party.capacity)}
               <div class="party-invite-actions">
                 <button type="button" class="btn-primary btn-sm" data-action="show-party-invites" aria-expanded="false">Invite friends</button>
                 <button type="button" class="copy-server-ip-btn" data-action="copy-party-link" data-party-id="${escapeHtml(party.id)}">Copy party link</button>
@@ -3338,6 +3360,11 @@ function partyAreaSignature(active, discoverable) {
       cap: active.capacity?.cap,
       poolAvailable: active.capacity?.poolAvailable,
       poolTotal: active.capacity?.poolTotal,
+      crew: active.capacity?.boost,
+      seatsRemaining: active.capacity?.seatsRemaining,
+      baseSeats: active.capacity?.baseSeats,
+      seatSource: active.capacity?.source,
+      passSeats: active.capacity?.multiPassSeats,
       // Both, not just the pick: switching games changes which modes exist, and
       // the picker has to appear or disappear with them.
       hostMode: active.hostMode || null,

@@ -15,7 +15,7 @@ import {
 import { poolAtBoostReserve } from "@/lib/entitlements/pool";
 
 /**
- * Party seats: a base size plus a flat Party Boost.
+ * Party seats: a base size plus the Crew benefit.
  *
  * Base is the free party size on community hosting, or the subscription
  * slots a party runs on. A hosting subscriber in the party adds 4 seats,
@@ -46,7 +46,7 @@ describe("the table from the plan", () => {
     expect(describeCapacity(ctx({ planSlots, boostState: "active" })).cap).toBe(boosted);
   });
 
-  it("the boost is the same 4 seats whatever the plan size", () => {
+  it("Crew adds the same 4 seats whatever the plan size", () => {
     expect(describeCapacity(ctx({ planSlots: 32, boostState: "active" })).cap).toBe(36);
   });
 
@@ -57,7 +57,7 @@ describe("the table from the plan", () => {
   });
 });
 
-describe("boost states that add no seats", () => {
+describe("Crew states that add no seats", () => {
   it.each(["off", "none", "elsewhere", "busy"] as const)("%s keeps the base size", (boostState) => {
     expect(describeCapacity(ctx({ boostState })).cap).toBe(8);
   });
@@ -84,13 +84,13 @@ describe("what a party costs the pool", () => {
     expect(seatsRemaining(c)).toBe(2);
   });
 
-  it("subscription seats still fill with a dry pool, boosted seats do not", () => {
+  it("subscription seats still fill with a dry pool, Crew seats do not", () => {
     const c = ctx({ planSlots: 8, memberCount: 3, poolAvailable: 0, boostState: "active" });
     expect(partyCapacity(c)).toBe(8);
   });
 });
 
-describe("claiming the boost", () => {
+describe("claiming Crew", () => {
   it("is needed only when the party is at its base size", () => {
     expect(joinNeedsBoost(ctx({ memberCount: 7, boostState: "available" }))).toBe(false);
     expect(joinNeedsBoost(ctx({ memberCount: 8, boostState: "available" }))).toBe(true);
@@ -111,20 +111,20 @@ describe("claiming the boost", () => {
 });
 
 describe("seating one more", () => {
-  it("allows the ninth player when a boost is available", () => {
+  it("allows the ninth player when Crew is available", () => {
     expect(canSeatAnother(ctx({ memberCount: 8, boostState: "available" })).ok).toBe(true);
   });
 
-  it("refuses at 12 even with a boost", () => {
+  it("refuses at 12 even with Crew", () => {
     const r = canSeatAnother(ctx({ memberCount: 12, boostState: "active" }));
     expect(r.ok).toBe(false);
     expect(r.reason).toMatch(/full at 12/);
   });
 
-  it("offers Party Boost to a full party with no subscriber", () => {
+  it("offers Crew to a full party with no subscriber", () => {
     const r = canSeatAnother(ctx({ memberCount: 8, boostState: "none" }));
     expect(r.ok).toBe(false);
-    expect(r.reason).toMatch(/Hosting subscribers can add 4 extra player slots with Party Boost/);
+    expect(r.reason).toMatch(/Arena subscribers can bring up to 4 more friends with Crew/);
   });
 
   it("explains a busy pool without an upsell", () => {
@@ -133,13 +133,13 @@ describe("seating one more", () => {
     expect(r.reason).not.toMatch(/subscri/i);
   });
 
-  it("explains a boost in use in another party on the plan", () => {
+  it("explains Crew in use in another party on the plan", () => {
     expect(canSeatAnother(ctx({ memberCount: 8, boostState: "elsewhere" })).reason).toMatch(/another party/);
   });
 
-  it("does not upsell when boosts are turned off", () => {
+  it("does not upsell when Crew is off", () => {
     const r = canSeatAnother(ctx({ memberCount: 8, boostState: "off" }));
-    expect(r.reason).not.toMatch(/Party Boost/);
+    expect(r.reason).not.toMatch(/Crew/);
   });
 
   it("refuses when the pool is dry under the cap", () => {
@@ -152,6 +152,11 @@ describe("seating one more", () => {
 });
 
 describe("what the party screen is told", () => {
+  it("uses the same Crew badge in the launcher and on the web", () => {
+    const badge = readFileSync(path.resolve("public/crew.svg"), "utf8").replace(/\r/g, "").trim();
+    expect(badge).toContain("PlayBound Crew");
+    expect(readFileSync(path.resolve("../launcher/renderer/crew.svg"), "utf8").replace(/\r/g, "").trim()).toBe(badge);
+  });
   it.each([[17, 18], [0, 18], [0, 0], [17, 25]])("shows %i free out of %i community slots independently of party limits", (available, pool) => {
     const slots = ctx({ poolAvailable: available + 2, pool: { available, pool }, freeHardCap: 4 });
     expect(describeCapacity(slots)).toMatchObject({ poolAvailable: available, poolTotal: pool, cap: 4 });
@@ -163,18 +168,31 @@ describe("what the party screen is told", () => {
     expect(d.poolTotal).toBeUndefined();
   });
 
-  it("reports base, boost and the upsell flag", () => {
+  it("counts occupied Crew seats against the community pool, even when the party has a plan", () => {
+    const used = poolSlotsUsed(5, 4);
+    const d = describeCapacity(ctx({ planSlots: 4, memberCount: 5, boostState: "active", poolAvailable: 18 - used, pool: { pool: 18, available: 18 - used } }));
+    expect(d).toMatchObject({ poolAvailable: 17, poolTotal: 18, cap: 8, seatsRemaining: 3, boost: { extraSeats: 4 } });
+  });
+
+  it("counts only Crew slots beyond Multi Pass and within the game limit", () => {
+    const d = describeCapacity(ctx({ freeHardCap: 4, multiPassSeats: 2, absoluteCap: 7, boostState: "available" }));
+    expect(d).toMatchObject({ cap: 7, boost: { extraSeats: 1 } });
+    expect(describeCapacity(ctx({ multiPassSeats: 4, boostState: "available" })).boost.extraSeats).toBe(0);
+    expect(describeCapacity(ctx({ boostState: "off" })).boost.extraSeats).toBe(0);
+  });
+
+  it("reports base, Crew and the upsell flag", () => {
     const d = describeCapacity(ctx({ memberCount: 8, boostState: "none" }));
     expect(d).toMatchObject({ baseSeats: 8, cap: 8, capIsFreeLimit: true, boost: { state: "none", seats: 4 } });
   });
 
-  it("no upsell flag when a boost is active", () => {
+  it("no upsell flag when Crew is active", () => {
     expect(describeCapacity(ctx({ memberCount: 9, boostState: "active" })).capIsFreeLimit).toBe(false);
   });
 });
 
 describe("the free pool reserve", () => {
-  it("blocks a new boost at or under 20% of the pool", () => {
+  it("pauses new Crew activations at or under 20% of the pool", () => {
     expect(poolAtBoostReserve({ pool: 200, available: 40 }, 20)).toBe(true);
     expect(poolAtBoostReserve({ pool: 200, available: 41 }, 20)).toBe(false);
   });
@@ -200,7 +218,7 @@ describe("numbers that should not crash it", () => {
 describe("settings live in the admin document", () => {
   const read = (...p: string[]) => readFileSync(path.join(process.cwd(), ...p), "utf8");
 
-  it("Party Boost is configurable without a deploy", () => {
+  it("Crew is configurable without a deploy", () => {
     const model = read("src", "lib", "models", "PlatformLimits.ts");
     for (const field of ["freePartySlotPool", "maxFreePartySize", "partyBoostEnabled", "partyBoostSeats", "partyBoostPoolReservePercent"]) {
       expect(model).toMatch(new RegExp(`${field}: \\{ type:`));

@@ -445,7 +445,7 @@ export async function joinParty(
   if (!seat.ok) return { error: seat.reason || "Party is full", status: 403 };
 
   /*
-   * Party Boost is claimed only when this join needs one of its seats, and in
+   * Crew is claimed only when this join needs one of its seats, and in
    * its own conditional write before the member is pushed: the push below
    * tests the party's maxSize, which the claim raises.
    */

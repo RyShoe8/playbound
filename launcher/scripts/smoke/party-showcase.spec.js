@@ -21,7 +21,10 @@ for(const mode of ['servers','showcase'])test('launcher party '+mode,async()=>{
       expect(await rows.evaluateAll(list=>list.every((row,i)=>row.scrollHeight<=row.clientHeight+1&&(!i||row.getBoundingClientRect().top>=list[i-1].getBoundingClientRect().bottom)))).toBe(true);
       return;
     }
-    await page.addStyleTag({content:"#launcher-topbar{visibility:hidden!important} .party-panel{animation:none!important}"});
+    await expect(party).toContainText("15/18 community slots free");
+    await expect(party).toContainText("Crew available · Bring up to 4 more friends");
+    await expect.poll(()=>party.locator(".pb-party-seats img").evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+    await page.addStyleTag({content:"#launcher-topbar,#launcher-topbar *{opacity:0!important;visibility:hidden!important} .party-panel{animation:none!important}"});
     await party.evaluate(el=>{el.style.scrollMarginTop='0px';el.scrollIntoView({block:'start',behavior:'instant'})});
     const box=await party.boundingBox(), bottom=await party.locator('.party-actions').boundingBox();
     if(process.env.PB_CAPTURE_PARTY==='1') await page.screenshot({clip:{...box,height:bottom.y+bottom.height-box.y},path:path.resolve(__dirname,'../../../platform/public/hosting-party.png')});

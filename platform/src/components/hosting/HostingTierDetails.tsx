@@ -65,7 +65,7 @@ export async function HostingTierDetails({ tierKey }: { tierKey: HostingTierKey 
 
         <p className="text-lg text-muted-foreground">{copy.intro}</p>
         <p className="text-sm text-muted-foreground">Dedicated servers, one for every eight slots, rounded up. {tier.salesEnabled ? "" : "Sales are currently closed."}</p>
-        <p className="text-sm font-semibold"><a href="#dedicated-games" className="hover:underline">{gameCount} games · {options} server options</a> · <a href="#party-games" className="text-primary hover:underline">{marketing.partyGameCount} party games{marketing.boost.enabled && " with Party Boost"}</a></p>
+        <p className="text-sm font-semibold"><a href="#dedicated-games" className="hover:underline">{gameCount} games · {options} server options</a> · <a href="#party-games" className="text-primary hover:underline">{marketing.partyGameCount} party games{marketing.boost.enabled && " with Crew"}</a></p>
       </div>
     </header>
 

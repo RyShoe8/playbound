@@ -302,7 +302,7 @@
 .hf .hf-box-title { display: flex; align-items: center; gap: 10px 12px; }
 .hf .hf-icon { flex: none; width: 34px; height: 34px; }
 .hf .hf-party { background: linear-gradient(135deg, #1c2546, #172230 60%); }
-.hf .hf-boost { border-color: #5b4a94; background: linear-gradient(120deg, #2b2152, #1b2440); }
+.hf .hf-crew { border-color: #267897; background: linear-gradient(120deg, #112c4c, #0d343c); }
 .hf .hf-plus { flex: none; padding: 3px 12px; border-radius: 99px; background: #b39aff; color: #160f33; font-size: 0.9rem; font-weight: 800; }
 .hf .hf-mini { display: flex; gap: 7px; }
 .hf .hf-verdict, .hf .hf-review { display: grid; gap: 12px; align-content: start; min-width: 0; }

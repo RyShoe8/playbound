@@ -343,7 +343,7 @@ const PartySchema = new Schema(
     keepWorld: { type: Boolean, default: false },
 
     /*
-     * Party Boost held by this party. Claimed only when a join needs one of its
+     * Crew held by this party. Claimed only when a join needs one of its
      * seats; one per subscription across live parties (index below).
      */
     boost: {
@@ -419,7 +419,7 @@ PartySchema.index(
   { unique: true, partialFilterExpression: { status: { $in: ["forming", "ready", "launching", "playing"] } } }
 );
 
-// One Party Boost in use per hosting subscription, across live parties.
+// Each hosting subscription can use Crew in one live party at a time.
 PartySchema.index(
   { "boost.subscriptionId": 1 },
   {

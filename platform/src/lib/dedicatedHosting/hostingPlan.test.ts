@@ -61,6 +61,8 @@ it("checks games against a machine without guessing", () => {
 it("answers ten Arena questions and names the games that don't stay on", () => {
   const questions = planQuestions("arena", { data, boost: { enabled: true, seats: 4 } });
   expect(questions).toHaveLength(10);
+  expect(questions.flat().join(" ")).toContain("Crew lets you bring up to 4 more friends");
+  expect(planQuestions("arena", {data, boost: { enabled: false, seats: 4 }}).flat().join(" ")).not.toContain("Crew");
   expect(questions[1][1]).toContain("30 minutes");
   expect(questions[1][1]).toContain("openra");
   expect(planQuestions("forge", { data, boost: null, name: "Forge" })[0][1]).toContain("private pilot");

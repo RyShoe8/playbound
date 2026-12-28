@@ -238,7 +238,7 @@ export type PartyCapacity = {
   /** True when the cap, not the pool, is what stops it growing. */
   atHardCap: boolean;
   cap: number;
-  /** True when Party Boost would lift the cap if a hosting subscriber joined. */
+  /** True when Crew would lift the cap if a hosting subscriber joined. */
   capIsFreeLimit: boolean;
   /** Seats before any boost: the free size, or the subscription slots held. */
   baseSeats: number;
@@ -246,10 +246,12 @@ export type PartyCapacity = {
   source?: "community" | "subscription";
   boost: {
     state: "off" | "none" | "available" | "active" | "elsewhere" | "busy";
-    /** Seats one boost adds. */
+    /** Configured Crew slots. */
     seats: number;
     /** Who added it, when active. */
     holderUsername?: string | null;
+    /** Increase beyond Multi Pass, clipped to the game limit. */
+    extraSeats?: number;
   };
   /** Saved worlds nobody plays for this many days are deleted. */
   savedWorldRetentionDays?: number;

@@ -82,7 +82,7 @@ export async function GET(req: Request) {
 }
 
 /**
- * Parties holding this plan's slots, and where its one Party Boost is.
+ * Parties holding this plan’s slots and the party currently using Crew.
  * Shown beside the servers so the slot bar adds up.
  */
 async function planPartyUsage(subscriptionId: string) {

@@ -3,6 +3,7 @@ import { countGames } from "@/lib/catalogCounts";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { CrewMark } from "./CrewMark";
 import Link from "next/link";
 import { GameArt } from "@/components/GameArt";
 import { NavIcon } from "@/components/shell/NavIcon";
@@ -78,10 +79,10 @@ export function HostingCatalogs({ games: lineup, art, partyGames, boost, plan, p
       </div>
       <p className="max-w-3xl text-muted-foreground">Every dedicated server game is a party game. You can also play together through virtual LAN, remote couch co-op and the game’s own online modes. Each player still needs access to the game where required.</p>
       {boost.enabled && <div className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/30 bg-background/70 p-4">
-        <div className="min-w-[min(100%,16rem)] flex-1 p-2"><h4 className="text-xl font-bold text-primary">Party Boost</h4>
-          <p className="mt-2">Get up to {boost.seats} extra slots for any party you join, even when every server slot is in use.</p>
-          <p className="mt-2 text-sm text-muted-foreground">One boost per party, one party at a time. Game limits and available capacity apply.</p></div>
-        <Image width={1349} height={698} src="/hosting-party.png" alt="Three friends getting ready for Xonotic in a PlayBound party" loading="lazy" className="w-full rounded-xl md:w-1/2"/>
+        <div className="min-w-[min(100%,16rem)] flex-1 p-2"><h4 className="flex items-center gap-2 text-xl font-bold text-primary"><CrewMark className="size-9" />Bring your Crew</h4>
+          <p className="mt-2">When the party fills up, Crew gives your friends up to {boost.seats} extra slots from the shared community pool.</p>
+          <p className="mt-2 text-sm text-muted-foreground">You and your Arena admins share Crew across one party at a time. Game limits and available community slots apply.</p></div>
+        <Image width={1349} height={765} src="/hosting-party.png" alt="Three friends getting ready for Xonotic with Crew available in the PlayBound party lobby" loading="lazy" className="w-full rounded-xl md:w-1/2"/>
       </div>}
       <div className="flex flex-wrap gap-2">
         <input aria-label="Search party games and editions" type="search" placeholder="Search party games and editions" value={search} onChange={e => setSearch(e.target.value)} className="min-w-[min(100%,16rem)] flex-1 rounded-full border border-border bg-background px-4 py-2.5 text-sm" />

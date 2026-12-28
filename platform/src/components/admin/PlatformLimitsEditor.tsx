@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { CrewMark } from "@/components/hosting/CrewMark";
 
 /**
- * The numbers that govern parties and Party Boost, edited against live usage.
+ * The numbers that govern parties and Crew, edited against live usage.
  *
  * Usage sits beside the inputs rather than on another screen: the only way to
  * judge whether a shared budget is the right size is to see how much of it is
@@ -117,7 +118,7 @@ export function PlatformLimitsEditor({
 
         <Field
           label="Max free party size"
-          hint="Base size of a party on free community hosting. Party Boost adds its seats on top when a hosting subscriber is in the party; a party on a subscription's slots uses those slots as its base instead."
+          hint="Base size of a party on free community hosting. Crew can raise this limit. A party hosted on a subscription starts with the slots reserved from that plan."
         >
           <input
             type="number"
@@ -129,8 +130,8 @@ export function PlatformLimitsEditor({
         </Field>
 
         <Field
-          label="Party Boost"
-          hint="Any hosting subscriber in a party adds extra seats to it. One boost per party, and one boost in use per subscription at a time (owner and admins share it). Never applies to dedicated servers."
+          label="Crew"
+          hint="Arena subscribers and their admins can bring more friends into one party at a time. Crew uses community slots and leaves dedicated server limits unchanged."
         >
           <label className="flex items-center gap-2 text-sm">
             <input
@@ -138,11 +139,11 @@ export function PlatformLimitsEditor({
               checked={limits.partyBoostEnabled === true}
               onChange={(e) => set("partyBoostEnabled", e.target.checked)}
             />
-            Party Boost on
+            <CrewMark className="size-5" /> Enable Crew
           </label>
         </Field>
 
-        <Field label="Party Boost seats" hint="Seats one boost adds, whatever the subscriber's plan size.">
+        <Field label="Extra Crew slots" hint="Maximum extra slots per party. If a member has Multi Pass, the larger benefit applies.">
           <input
             type="number"
             min={0}
@@ -154,8 +155,8 @@ export function PlatformLimitsEditor({
         </Field>
 
         <Field
-          label="Free seats reserved for free players (%)"
-          hint="A new boost is refused while fewer than this share of the free pool is available. Boosts already in use are never taken back."
+          label="Community pool reserve (%)"
+          hint="When the free share of the pool falls to this percentage or below, new Crew activations pause. Parties already using Crew keep it."
         >
           <input
             type="number"

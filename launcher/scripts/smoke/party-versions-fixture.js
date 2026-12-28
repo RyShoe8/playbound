@@ -33,7 +33,9 @@ module.exports = (root, mode) => {
       return { friends: [], incoming: [], outgoing: [], discoverable: [], myParties: [{
         id: 'version-party', name: mode==='showcase'?'Friday Night Arena':'Version test party', gameSlug: 'smoke-fixture', gameTitle: mode==='showcase'?'Xonotic':'Smoke Fixture Game',
         status: 'forming', visibility: 'private', leaderId: mode==='servers'?'smoke-user':'smoke-host', leaderUsername: members[0].username,
-        maxSize: mode==='showcase'?8:4, members, editionSlug: 'official', hostMode: mode==='servers'?'public':'self', voiceEnabled: false,
+        maxSize: mode==='showcase'?12:4, members, editionSlug: 'official', hostMode: mode==='servers'?'public':'self', voiceEnabled: false,
+        ...(mode === 'showcase' ? {capacity:{cap:12,capacity:12,baseSeats:8,seatsRemaining:9,poolAvailable:15,poolTotal:18,
+          source:"community",boost:{state:"available",seats:4,extraSeats:4}}} : {}),
         actions: ['servers','showcase'].includes(mode) ? {ready:{enabled:true,visible:true,label:'Ready up',icon:'check',tone:'primary'},notes:[]} : undefined,
         configSync: { allInSync: true, hostUserId: 'smoke-host', hostUsername: members[0].username, referenceSource: 'host',
           editionSlug: 'official', modSlugs: mode==='showcase'?[]:['fixture-mod'], members: members.map(member => ({

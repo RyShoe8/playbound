@@ -18,7 +18,8 @@ import { SavedWorldPicker } from "@/components/friends/SavedWorldPicker";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { Users, Crown, LogOut, X, Phone, HardDriveDownload, Zap } from "@/components/icons";
+import { Users, Crown, LogOut, X, Phone, HardDriveDownload } from "@/components/icons";
+import { CrewMark } from "@/components/hosting/CrewMark";
 import { usePartyStore } from "@/stores/partyStore";
 import { computePartyActions } from "@/lib/playTogether/partyActions";
 import { PartyActionIconView, partyButtonClass, partyNoteClass } from "./partyActionStyle";
@@ -1189,7 +1190,7 @@ export function PartyView({
 }
 
 /**
- * Why this party can or cannot grow, and where Party Boost stands.
+ * Why this party can or cannot grow, and where Crew stands.
  *
  * "Full" means different things: the party may be at its size, a subscriber's
  * boost may be in use elsewhere, or everyone else may simply be playing right
@@ -1201,6 +1202,8 @@ function PartyCapacityNote({ party }: { party: PartyPayload }) {
   // Older payloads in a client store predate this field; say nothing.
   if (!cap) return null;
   const boost = cap.boost;
+  const extra = boost?.extraSeats ?? Math.max(0, (boost?.seats ?? 0) - (cap.multiPassSeats ?? 0));
+  const friends = extra === 1 ? "friend" : "friends";
   const lines: React.ReactNode[] = [];
 
   if (cap.source === "subscription") {
@@ -1216,41 +1219,41 @@ function PartyCapacityNote({ party }: { party: PartyPayload }) {
   } else if (multiPassPublic && !cap.seatsRemaining && cap.source !== "subscription") {
     lines.push(<a key="pass" href="/multi-pass" className="text-xs underline">Need more seats? Explore Multi Pass</a>);
   }
-  if (boost?.state === "active" && boost.seats>(cap.multiPassSeats??0)) {
+  if (boost?.state === "active" && extra > 0) {
     lines.push(
       <p key="boost" className="flex items-center gap-1 text-xs font-semibold text-primary">
-        <Zap className="size-3" aria-hidden /> Party Boost active
+        <CrewMark className="size-5 shrink-0" /> Crew active
         <span className="font-normal text-muted-foreground">
-          · {boost.holderUsername || "A subscriber"}<MultiPassBadge name={boost.holderUsername}/> added {boost.seats} extra player slots
+          · {boost.holderUsername || "A subscriber"}<MultiPassBadge name={boost.holderUsername}/> raised the party limit by {extra}
         </span>
       </p>
     );
-  } else if (boost?.state === "available") {
+  } else if (boost?.state === "available" && extra > 0) {
     lines.push(
       <p key="boost" className="flex items-center gap-1 text-xs text-primary">
-        <Zap className="size-3" aria-hidden /> Party Boost available · {boost.seats} extra slots when you need them
+        <CrewMark className="size-5 shrink-0" /> Crew available · Bring up to {extra} more {friends} when community slots are free.
       </p>
     );
   }
 
   if (cap.seatsRemaining <= 0) {
-    if (boost?.state === "busy") {
+    if (boost?.state === "busy" && extra > 0) {
       lines.push(
         <p key="full" className="text-xs text-amber-600 dark:text-amber-500">
-          Community hosting is busy, so Party Boost can&apos;t add slots right now. Host on your PC, find a server, or try
+          Community hosting is busy, so Crew can&apos;t add slots right now. Host on your PC, find a server, or try
           again shortly.
         </p>
       );
-    } else if (boost?.state === "elsewhere") {
+    } else if (boost?.state === "elsewhere" && extra > 0) {
       lines.push(
         <p key="full" className="text-xs text-muted-foreground">
-          Party full. Party Boost is already in use in another party on this hosting plan.
+          Party full. Crew is already in use in another party on this hosting plan.
         </p>
       );
     } else if (cap.atHardCap && cap.capIsFreeLimit) {
       lines.push(
         <p key="full" className="text-xs text-muted-foreground">
-          Party full? Hosting subscribers can add {boost.seats} extra player slots with Party Boost.{" "}
+          Party full. Arena subscribers can bring up to {extra} more {friends} with Crew when community slots are free.{" "}
           <Link href="/hosting" className="font-semibold text-primary hover:underline">
             Explore Hosting
           </Link>

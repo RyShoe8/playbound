@@ -5,7 +5,7 @@ import { capacitySource, getPartySlotContext, LIVE_STATUSES } from "@/lib/entitl
 import { baseSeats } from "@/lib/entitlements/slots";
 
 /**
- * Party Boost claims and releases.
+ * Crew claims and releases.
  *
  * A boost is held on the party document. Taking one is a conditional update
  * (the party must not already hold one), backed by a unique partial index on
@@ -61,7 +61,7 @@ export async function claimBoost(
     return { ok: false, reason: "Party is not accepting members" };
   } catch (err) {
     if (isDuplicateKey(err)) {
-      return { ok: false, reason: "Party full. Party Boost is already in use in another party on this hosting plan." };
+      return { ok: false, reason: "Party full. Crew is already in use in another party on this hosting plan." };
     }
     throw err;
   }

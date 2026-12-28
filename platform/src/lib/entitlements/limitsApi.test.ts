@@ -42,10 +42,10 @@ describe("the route", () => {
     expect(ROUTE).toMatch(/maxFreePartySize: z\.number\(\)\.int\(\)\.min\(2\)/);
   });
 
-  it("exposes the free pool, Party Boost and party-server settings, and no more", () => {
+  it("exposes the free pool, Crew and party-server settings, and no more", () => {
     /*
-     * Free seats, free party size, the launcher update switch, and the Party
-     * Boost / party-server knobs that keep hosting economics adjustable
+     * Free seats, free party size, the launcher update switch, and the
+     * Crew and party server settings that keep hosting economics adjustable
      * without a deploy.
      */
     const fields = (ROUTE.match(/^\s{4}\w+: z\./gm) || []).length;
@@ -107,9 +107,11 @@ describe("the screen", () => {
     expect(EDITOR).toMatch(/Nobody will be\s+removed/);
   });
 
-  it("says the free size is a base that Party Boost adds to", () => {
+  it("says the community party size is the starting limit for Crew", () => {
     expect(EDITOR).toMatch(/Base size of a party on free community hosting/);
-    expect(EDITOR).toMatch(/Party Boost adds its seats on top/);
+    expect(EDITOR).toMatch(/Crew can raise this limit/);
+    expect(EDITOR).toContain("Enable Crew");
+    expect(EDITOR).toContain("Extra Crew slots");
   });
 
   it("says how to turn free parties off, without a separate switch for it", () => {

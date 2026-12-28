@@ -453,7 +453,7 @@ export const PLAN_COPY: Record<HostingTierKey, PlanCopy> = {
       { q: "What is the catch?", a: "Weight. Games that keep a processor busy or fill a lot of memory live on Pro and Extreme, because on Basic they would run badly. If your game is on this page, it is not a cut-down version." },
       { q: "Is one large server better than two small ones?", a: "It is up to you. You can run one server for every eight slots, rounded up, and split your slots between them however you like." },
       { q: "What if we outgrow it?", a: "Everything on Basic is also on Pro and Extreme, so moving up never costs you a game." },
-      { q: "Does Party Boost come with it?", a: "Yes. It adds extra seats to a party that a member of your plan is in. It works beside your servers and does not use their slots." },
+      { q: "What does Crew do?", a: "Crew lets you bring more friends into a full party using available community slots. You and your admins share it across one party at a time. Your dedicated server keeps its full capacity." },
     ],
   },
   pro: {

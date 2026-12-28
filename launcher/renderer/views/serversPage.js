@@ -233,9 +233,9 @@ export function mountServers(root, first, config) {
     list.length > 0 && h("ul", { class: "sv-servers" }, list.map((p) => h("li", { class: "sv-server" }, p.gameSlug ? cover(p.gameSlug) : h("span", { class: "sv-cover" }, icon("friends")),
       h("div", { class: "sv-server-copy" }, h("h3", {}, p.name), h("p", {}, plural(p.slots, "slot") + " · " + plural(p.members, "player") + ". The slots come back when the party ends.")),
       h("div", { class: "sv-actions" }, h("button", { class: "sv-second", onclick: () => config.openParty(p.id) }, "Open party"))))),
-    boost?.enabled && h("p", { class: "sv-boost" }, icon("zap"), boost.inUse
-      ? h("span", {}, "Party Boost is in use by " + boost.inUse.holderUsername + ". ", h("button", { class: "sv-text", onclick: () => config.openParty(boost.inUse.partyId) }, "Open the party"))
-      : h("span", {}, `Party Boost is ready. It adds ${boost.seats} spots to any party you or your admins join.`)),
+    boost?.enabled && h("p", { class: "sv-crew" }, h("img", {src:config.crewIcon || "/crew.svg", alt:"", width:30, height:30}), boost.inUse
+      ? h("span", {}, "Crew is active in " + boost.inUse.holderUsername + "’s party. ", h("button", { class: "sv-text", onclick: () => config.openParty(boost.inUse.partyId) }, "Open the party"))
+      : h("span", {}, `Crew is ready. You or an admin can bring up to ${boost.seats} more friends into a party when community slots are free.`)),
   ].filter(Boolean));
 
   // Creating a server and starting a party. These keep what someone has typed

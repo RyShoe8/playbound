@@ -19,6 +19,8 @@ test('My Servers plans Arena by tier, Forge by machine and Orbit by cloud size',
     const players=n=>side.getByRole('button',{name:new RegExp('^'+n+' ')}).click();
     await expect(tab('Arena')).toHaveAttribute('aria-selected','true');
     await expect(flow).toContainText('2 games to choose from');
+    await expect(tab('Arena')).toContainText("Bring your Crew for up to 4 extra party slots");
+    await expect.poll(()=>tab('Arena').locator('img[src="./crew.svg"]').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
 for (const [name, games] of [['Arena', /dedicated server games/], ['Forge', /on Windows, \d+ on Ubuntu/], ['Orbit', /Amazon bills you separately/]])
       await expect(tab(name)).toContainText(games);
     // Below the plans: the control panel, questions and support, as on the website.

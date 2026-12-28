@@ -14,7 +14,7 @@ Sell software management per connected machine. Customers supply computing power
 | 3 | $9.99 | $70 | 41.6% |
 | 10 | $24.99 | $175 | 41.6% |
 
-Annual prices follow the monthly price ratios rounded to whole dollars. One customer machine means one registered OS instance, physical or virtual. Count offline machines until explicitly disconnected. Allow replacement without double billing. No PlayBound player or instance quotas on customer hardware. Enforce engine limits, host resources and game-specific prerequisites. Include every compatible dedicated game and edition across managed tiers. Self-Hosted alone never grants managed compute, Party Boost capacity, paid game files, unlimited traffic relays or hosted backups.
+Annual prices follow the monthly price ratios rounded to whole dollars. One customer machine means one registered OS instance, physical or virtual. Count offline machines until explicitly disconnected. Allow replacement without double billing. No PlayBound player or instance quotas on customer hardware. Enforce engine limits, host resources and game-specific prerequisites. Include every compatible dedicated game and edition across managed tiers. Self-Hosted alone never grants managed compute, Crew capacity, paid game files, unlimited traffic relays or hosted backups.
 
 Proposed defaults for review: one 14-day trial per verified account, one machine, no card, no automatic charge. Start on first successful pairing. Require explicit checkout to continue. Allow one managed subscription and one Self-Hosted subscription per owner. Keep support inside the existing hosting support flow. PlayBound supports the agent, recipes and platform. Customers manage their OS, infrastructure bill, firewall and backup storage.
 

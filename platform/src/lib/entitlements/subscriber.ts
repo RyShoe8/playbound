@@ -7,7 +7,7 @@ import DedicatedSubscription from "@/lib/models/DedicatedSubscription";
  *
  * A user "holds" a subscription when they own it or are one of its admins.
  * Usable means active, or past due and still inside its payment grace window;
- * the same people who can start servers can use Party Boost and host parties
+ * the same people who can start servers can use Crew and host parties
  * on the plan's slots.
  */
 

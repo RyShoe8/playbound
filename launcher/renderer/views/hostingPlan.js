@@ -376,7 +376,7 @@ export function planQuestions(option, { data, boost, name = "" }) {
       ["How do I get support?", "Open a request in My Servers, or ask in the hosting support room on our Discord. Both are linked from this page."],
       ["How many servers can I run at once?", "One for every eight players on your plan, rounded up. A plan for 16 players runs two servers at the same time, and you split the players between them. You can save up to 10 servers and swap which ones are running."],
       ["Can I switch games later?", "Yes, as often as you like and at no charge. Stop one server and start another. You can play every game on your plan level, not just the ones you picked here."],
-      ["Do my friends need to pay or sign up for a plan?", "No. Only the person renting the servers needs a plan. Everyone still needs their own copy of the game."],
+      ["Do my friends need to pay or sign up for a plan?", "No. Only the person renting the servers needs a plan. Everyone still needs their own copy of the game." + (boost?.enabled ? " Crew lets you bring up to " + boost.seats + " more friends into one party when community slots are free. It leaves your server size unchanged." : "")],
       ["How do my friends join?", "Send them the address from My Servers. Most servers are also listed on PlayBound’s Multiplayer page, where they can join in one click."],
       ["What can I control?", "Start, stop and restart servers, change settings and maps, manage players, and make backups, all from My Servers on the website or in the launcher. You can add up to three people as admins. The controls vary by game."],
       ["Are my worlds and settings saved?", "Yes. Stopped servers keep their files, and you can keep 3 backups per server on games that support them. If you end your plan, we hold your files for 14 days."],
@@ -400,7 +400,7 @@ export function planQuestions(option, { data, boost, name = "" }) {
     ["How long does setup take?", "It depends on your connection and the games you pick, because each game downloads to " + (forge ? "your machine" : "your cloud server") + " first. My Servers shows the progress."],
     ["Can I use one license for Forge and Orbit?", "No. Choose Forge for machines you manage, or Orbit for Amazon Lightsail. All machines on your license use the same product."],
     ["Can I switch games later?", "Yes. Add, stop and swap games on " + own + " whenever you like."],
-    ["Is Party Boost included?", boost?.enabled ? "No. Party Boost comes with Arena plans. You can still use parties with " + name + "." : "No. You can still use parties with " + name + "."],
+    ["Is Crew included?", boost?.enabled ? "Crew is included with Arena. You can still start and join parties with " + name + "." : "No. You can still use parties with " + name + "."],
     ["How do I get support?", "Open My Servers, or ask in the hosting support room on our Discord."],
   ].slice(0, 10);
 }

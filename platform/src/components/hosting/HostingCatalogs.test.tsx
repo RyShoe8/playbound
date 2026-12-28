@@ -24,6 +24,8 @@ it("renders the entire rental and party lists separately with every package", ()
   expect(servers).not.toContain("Base game");
   expect(servers).not.toContain("Party title");
   expect(parties).toContain("Party title 172");
+  expect(parties).toContain("Bring your Crew");
+  expect(parties).toContain("/crew.svg");
   expect(parties).toContain("4 extra slots");
   expect(parties).not.toContain("Rental 53");
 });

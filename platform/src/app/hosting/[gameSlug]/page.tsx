@@ -8,7 +8,8 @@ import { hostingChoices } from "@/lib/dedicatedHosting/publicLineup";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, Network, Server, Users, Zap } from "@/components/icons";
+import { Check, Network, Server, Users } from "@/components/icons";
+import { CrewMark } from "@/components/hosting/CrewMark";
 import { GameArt } from "@/components/GameArt";
 import { canUseDedicated } from "@/lib/multiplayer/hostModes";
 import { loadHostingMarketing } from "@/lib/dedicatedHosting/marketing";
@@ -127,7 +128,7 @@ export default async function GameHostingPage({ params }: Props) {
     // A page with its own text says what the server does in its own words.
     ...(copy ? [] : [{ icon: Server, title: "Always-on server", text: canyon ? "Host a match on CNC-Canyon. Start or stop the room from My Servers and share its address with your players." : `A ${game.title} server that runs all week on your slots, with backups, settings and admin tools.` }]),
     { icon: Users, title: "Play with your party", text: automaticRoom ? `Start a ${game.title} party on your spare slots. It runs while you play and hands the slots back when you're done.` : `Invite your party to your ${game.title} server. Share the server address with your group so everyone joins the same match.` },
-    ...(boost.enabled ? [{ icon: Zap, title: "Party Boost", text: `Add up to ${boost.seats} slots to any ${game.title} party you join, even when every slot is busy.` }] : []),
+    ...(boost.enabled ? [{ icon: CrewMark, title: "Bring your Crew", text: `Invite up to ${boost.seats} more friends to your ${game.title} party when the game and community pool have room.` }] : []),
 
   ];
 
@@ -193,7 +194,7 @@ export default async function GameHostingPage({ params }: Props) {
         {copy ? <p className="mt-2 text-sm">{copy.size}</p> : null}
         <p className="mt-2 text-sm text-muted-foreground">
           A {exampleSize}-player dedicated server uses {exampleSize} rental slots while running. Stopping it returns those slots to your plan.
-          {boost.enabled && " Party Boost adds slots to parties only. It does not increase rental capacity."}
+          {boost.enabled && " Crew uses shared community slots. Your rented server keeps the same player limit."}
         </p>
       </section>
 

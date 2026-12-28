@@ -1,12 +1,12 @@
 /**
  * Party seat arithmetic.
  *
- * Every party has a base size and may get a Party Boost on top:
+ * Every party has a base size that Crew can increase.
  *
  *   base seats   — what the party runs on. A party on free community hosting
  *                  gets the admin's free size (8 by default). A party running
  *                  on a hosting subscription's slots gets the slots it holds.
- *   Party Boost  — a fixed number of extra seats (4 by default) that any
+ *   Crew        — a fixed number of extra seats (4 by default) that any
  *                  hosting subscriber in the party adds. One boost per party,
  *                  and one boost in use per subscription at a time.
  *
@@ -24,7 +24,7 @@
  */
 
 /**
- * Where this party stands with Party Boost.
+ * Where this party stands with Crew.
  *
  *   off        — boosts are turned off platform-wide.
  *   none       — nobody in the party has a hosting subscription.
@@ -62,7 +62,7 @@ export type SlotContext = {
    * Structural, not policy: Party validates members.length against it.
    */
   absoluteCap: number;
-  /** Seats a Party Boost adds (admin setting, 4 by default). */
+  /** Seats Crew can add (admin setting, 4 by default). */
   boostSeats?: number;
   multiPassSeats?: number;
   /** This party's boost standing. Absent reads as "off". */
@@ -111,6 +111,13 @@ function funded(ctx:SlotContext){
   return safe(ctx.planSlots)+safe(ctx.multiPassSeats);
 }
 
+/** Crew and Multi Pass overlap. Show only the increase still possible under the game limit. */
+function crewSlots(ctx: SlotContext) {
+  if (boostState(ctx) === "off") return 0;
+  const limit = Math.min(safe(ctx.absoluteCap), baseSeats(ctx) + safe(ctx.boostSeats));
+  return Math.max(0, limit - baseSeats(ctx) - safe(ctx.multiPassSeats));
+}
+
 export function partySizeLimit(maxSize:number,ctx:SlotContext){
   const base=baseSeats(ctx);
   return Math.min(ctx.absoluteCap,maxSize<base||!ctx.multiPassSeats?maxSize:effectiveCap(ctx),effectiveCap(ctx));
@@ -154,20 +161,20 @@ export function canSeatAnother(ctx: SlotContext): { ok: boolean; reason?: string
     if (members >= safe(ctx.absoluteCap)) {
       return { ok: false, reason: `Parties cannot exceed ${safe(ctx.absoluteCap)} players` };
     }
-    if (state === "busy") {
+    if (state === "busy" && crewSlots(ctx) > 0) {
       return {
         ok: false,
         reason:
-          "Community hosting is busy, so Party Boost can't add seats right now. Host on your PC, find a server, or try again shortly.",
+          "Community hosting is busy, so Crew can't add seats right now. Host on your PC, find a server, or try again shortly.",
       };
     }
-    if (state === "elsewhere") {
-      return { ok: false, reason: "Party full. Party Boost is already in use in another party on this hosting plan." };
+    if (state === "elsewhere" && crewSlots(ctx) > 0) {
+      return { ok: false, reason: "Party full. Crew is already in use in another party on this hosting plan." };
     }
-    if (state === "none") {
+    if (state === "none" && crewSlots(ctx) > 0) {
       return {
         ok: false,
-        reason: `Party full? Hosting subscribers can add ${safe(ctx.boostSeats)} extra player slots with Party Boost.`,
+        reason: `Party full. Arena subscribers can bring up to ${crewSlots(ctx)} more ${crewSlots(ctx) === 1 ? "friend" : "friends"} with Crew when community slots are free.`,
       };
     }
     return { ok: false, reason: `This party is full at ${cap} players` };
@@ -191,10 +198,10 @@ export function describeCapacity(ctx: SlotContext): {
   poolTotal?: number;
   atHardCap: boolean;
   cap: number;
-  /** True when Party Boost would lift the cap if a subscriber were here. */
+  /** True when Crew would lift the cap if a subscriber were here. */
   capIsFreeLimit: boolean;
   baseSeats: number;
-  boost: { state: BoostState; seats: number };
+  boost: { state: BoostState; seats: number; extraSeats: number };
 } {
   const members = safe(ctx.memberCount);
   const capacity = partyCapacity(ctx);
@@ -210,9 +217,9 @@ export function describeCapacity(ctx: SlotContext): {
     ...(ctx.pool ? { poolTotal: safe(ctx.pool.pool) } : {}),
     atHardCap: capacity >= cap,
     cap,
-    capIsFreeLimit: boostState(ctx) === "none" && safe(ctx.boostSeats) > safe(ctx.multiPassSeats) && cap < safe(ctx.absoluteCap),
+    capIsFreeLimit: boostState(ctx) === "none" && crewSlots(ctx) > 0,
     baseSeats: baseSeats(ctx),
-    boost: { state: boostState(ctx), seats: safe(ctx.boostSeats) },
+    boost: { state: boostState(ctx), seats: safe(ctx.boostSeats), extraSeats: crewSlots(ctx) },
   };
 }
 

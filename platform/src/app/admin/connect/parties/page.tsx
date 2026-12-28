@@ -53,10 +53,9 @@ export default async function ConnectPartiesPage() {
         <div>
           <h2 className="text-xl font-bold tracking-tight">Free slot limits</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Free party seats are a shared pool: every member a hosting subscription&apos;s slots do
-            not cover draws on it, so how many are free depends on who is playing right now.
-            Party Boost adds a fixed number of seats when a subscriber is in the party. A dedicated
-            party room follows these roster limits; the pool counts people, not VPS processes.
+            Players use community slots once the party has filled its subscription and Multi Pass seats.
+            Crew lets an Arena subscriber or admin bring more friends into one party at a time.
+            Each extra player uses a community slot when they join.
           </p>
         </div>
         <PlatformLimitsEditor

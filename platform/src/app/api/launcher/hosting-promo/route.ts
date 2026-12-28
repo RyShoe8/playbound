@@ -43,7 +43,7 @@ export async function GET(req: Request) {
       region:region?.label||"Region pending",regionKey:region?.key||"",
       packages:tier.packages.filter(p=>p.enabled!==false).sort((a,b)=>a.order-b.order).map(({slots,priceCents})=>({slots,priceCents})),
       features:[...FEATURES,`Keep ${tier.backupRetention} backups per server`,"All party games included",
-        ...(marketing.boost.enabled?[`Party Boost adds up to ${marketing.boost.seats} extra slots to any party you join`]:[])],
+        ...(marketing.boost.enabled?[`Bring your Crew for up to ${marketing.boost.seats} extra party slots when the community pool has room`]:[])],
       ...lineupCounts(games),
       hero:featuredServers(games).map(({gameSlug:slug,title:name})=>({slug,name,cover:absolute(art[slug]?.coverImage)})).filter(g=>g.cover),
       games:games.map(game=>({slug:game.gameSlug,title:game.title,editions:game.editions,choices:hostingChoices(game),

@@ -46,7 +46,7 @@ export function passQuestions({ free, boost, exclusives }: { free: number; boost
     ["Can I use it in two parties at once?", "No. Your pass works in one party at a time. Join another party and it moves with you."],
     ["Can every game hold a bigger party?", "No. Game limits still apply. A four-player game holds four even with a larger pass. Multi Pass covers PlayBound party slots and cannot reserve space on a third-party server."],
     ["Do my friends need their own copy of the game?", "Usually, yes. Free games are free for everyone. For paid games, each person needs their own copy."],
-    ["Is this the same as renting a server?", "No. A pass makes your parties bigger. If you want your own server that stays on when you log off, look at PlayBound hosting." + (boost.enabled ? " Arena plans come with Party Boost, which adds " + boost.seats + " spots. It doesn’t add to a pass. The larger one counts." : "")],
+    ["Is this the same as renting a server?", "No. A pass makes your parties bigger. If you want your own server that stays on when you log off, look at PlayBound hosting." + (boost.enabled ? " Arena includes Crew for up to " + boost.seats + " extra party slots when the community pool has room. Crew and Multi Pass use whichever raises your limit more." : "")],
     ["Can I change or cancel?", "Yes, any time. A bigger pass starts right away and you pay the difference. A smaller pass or a cancellation starts when your current month ends."],
     ["What happens to my party if my pass ends?", "Nobody gets removed. New people can’t join until the party is back to its normal size."],
     ["What do I keep if I cancel?", "Your saves, progress and any games you bought." + (exclusives ? " Games that came with the pass leave your library." : "")],

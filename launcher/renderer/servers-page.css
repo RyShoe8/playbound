@@ -152,8 +152,8 @@ button.sv-card:hover:not(:disabled) { border-color: var(--ink); }
 .sv-card > span:last-child { display: grid; gap: 3px; min-width: 0; }
 .sv-card strong { font-size: 1.08rem; }
 .sv-party { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; }
-.sv .sv-boost { display: flex; align-items: center; gap: 10px; color: #d5dfeb; }
-.sv-boost .sv-icon { width: 28px; height: 28px; }
+.sv .sv-crew { display: flex; align-items: center; gap: 10px; color: #d5dfeb; }
+.sv-crew img { flex: none; }
 .sv-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; padding: clamp(16px, 3cqi, 24px); border: 1px solid var(--line); border-radius: 18px; background: #101b28; }
 .sv-form > :is(h2, .sv-wide, .sv-extra, .sv-actions) { grid-column: 1 / -1; }
 .sv-field, .sv-extra .workspace-field { display: grid; align-content: start; gap: 6px; color: var(--bright); font-size: 0.92rem; font-weight: 640; }

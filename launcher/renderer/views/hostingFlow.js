@@ -354,7 +354,7 @@ export function mountHostingFlow(root, data, config = {}) {
         split: LEVELS.map((tier) => [gameList(data, "arena").filter((g) => LEVELS.indexOf(g.support) <= LEVELS.indexOf(tier)).length, tier]).filter(([, tier]) => data.plans.some((p) => p.tier === tier)).map(([n, tier]) => n + " on " + levelName(tier)).join(", "),
         copy: "We run the servers on our own hardware and keep them on around the clock. You pick games and invite people.",
         price: packages.length ? ["From " + money(Math.min(...packages.map((p) => p.price))), "a month"] : ["Check back soon", ""],
-        features: ["Always on, even when your PC is off", "Swap games any time at no extra cost", boost ? "Party Boost adds " + config.boost.seats + " spots to your parties" : "The full party system is included", "Share control with up to three admins"],
+        features: ["Always on, even when your PC is off", "Swap games any time at no extra cost", boost ? { crew: "Bring your Crew for up to " + config.boost.seats + " extra party slots" } : "The full party system is included", "Share control with up to three admins"],
         limits: packages.length ? [least + " to " + most + " players at once", "One server for every 8 players, up to " + serversAtOnce(most), "A few games stop after 30 minutes with nobody on"] : [],
       };
     if (key === "forge")
@@ -377,7 +377,9 @@ export function mountHostingFlow(root, data, config = {}) {
   }
   function cardDetails(key) {
     const facts = cardFacts(key);
-    const list = (items, style) => h("span", { class: "hf-facts " + style }, items.map((text) => h("span", {}, style === "hf-gets" ? tick() : dot(), h("span", {}, text))));
+    const list = (items, style) => h("span", { class: "hf-facts " + style }, items.map(item =>
+      h("span", {}, item.crew ? h("img", {class:"hf-mark",src:config.crewIcon || "/crew.svg", alt:"", width:20, height:20})
+        : style === "hf-gets" ? tick() : dot(), h("span", {}, item.crew ?? item))));
     return [
       h("span", { class: "hf-tab-copy" }, facts.copy),
       h("span", { class: "hf-tab-games" }, h("strong", {}, String(facts.games)), h("span", {}, "dedicated server games", h("small", {}, facts.split))),
@@ -1133,10 +1135,10 @@ export function mountHostingFlow(root, data, config = {}) {
     });
     const count = (key) => lists.arena.filter((g) => LEVELS.indexOf(g.support) <= LEVELS.indexOf(key)).length;
     const boost = config.boost?.enabled
-      ? h("section", { class: "hf-box hf-boost" },
-          h("div", { class: "hf-box-title" }, icon("multiplayer"), h("h3", {}, "Your Party Boost"), h("span", { class: "hf-plus" }, "+" + config.boost.seats + " spots")),
-          h("p", {}, "Join any party and it can grow by " + config.boost.seats + " extra spots, even when every spot on your servers is taken. It’s included in your plan."),
-          h("p", { class: "hf-fine" }, "One boost per party, and one party at a time. Your admins share it. Game limits and available capacity apply, and it doesn’t change the size of your dedicated servers."))
+      ? h("section", { class: "hf-box hf-crew" },
+          h("div", { class: "hf-box-title" }, h("img", {src:config.crewIcon || "/crew.svg", alt:"", width:36, height:36}), h("h3", {}, "Bring your Crew"), h("span", { class: "hf-plus" }, "+" + config.boost.seats + " spots")),
+          h("p", {}, "When your party fills up, Crew can make room for up to " + config.boost.seats + " more friends. The extra slots come from the community pool."),
+          h("p", { class: "hf-fine" }, "You and your admins share Crew across one party at a time. Game limits apply. Your rented server keeps the same number of slots."))
       : null;
 
     review.dataset.level = level;
@@ -1171,7 +1173,7 @@ export function mountHostingFlow(root, data, config = {}) {
     side.append(...[
       h("dl", { class: "hf-details" }, row("Players", pkg.slots + " at once"), row("Servers", serversAtOnce(pkg.slots) + " at once"),
         row("Location", h("button", { class: "hf-change", onclick: () => go("place"), "aria-label": "Change location, currently " + at.label }, at.label)),
-        config.boost?.enabled && row("Party Boost", "+" + config.boost.seats + " spots")),
+        config.boost?.enabled && row("Crew", "Up to " + config.boost.seats + " extra party slots")),
       total(pkg),
       buyButton(),
       full(pkg.slots) && h("p", { class: "hf-fine" }, "This size is full in " + at.label + " right now. Try another size or level."),
@@ -1231,7 +1233,7 @@ export function mountHostingFlow(root, data, config = {}) {
           : config.signIn ? h("button", { class: "hf-primary hf-buy", onclick: () => config.signIn() }, "Sign in to continue", arrow())
             : null;
     const boost = config.boost?.enabled
-      ? h("section", { class: "hf-box hf-boost" }, h("div", { class: "hf-box-title" }, icon("multiplayer"), h("h3", {}, "Party Boost comes with Arena")), h("p", {}, "Arena plans add " + config.boost.seats + " extra spots to any party you join. " + name + " doesn’t include it, but your parties work the same."), h("button", { class: "hf-second", onclick: toArena }, "Compare with Arena"))
+      ? h("section", { class: "hf-box hf-crew" }, h("div", { class: "hf-box-title" }, h("img", {src:config.crewIcon || "/crew.svg", alt:"", width:36, height:36}), h("h3", {}, "Crew comes with Arena")), h("p", {}, "Bring up to " + config.boost.seats + " more friends when community slots are free. " + name + " includes regular parties."), h("button", { class: "hf-second", onclick: toArena }, "Compare with Arena"))
       : null;
     review.dataset.level = "";
     review.replaceChildren(...[

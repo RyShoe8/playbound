@@ -108,7 +108,7 @@ function wireHostingPromo(root, promo, account = {}) {
   const shared = account.shared || [];
   if (shared.length) mountShared(page.querySelector('[data-shared-servers]'),shared,{openServer:renderServer,covers:coversOf(promo)});
   if (state.accountState?.connected) mountSupport(page.querySelector('[data-support]'),()=>shared,{request,openDiscord});
-  return mountHostingFlow(page.querySelector('[data-hosting-flow]'), promo.planner || {games:[],plans:[],online:false}, {
+  return mountHostingFlow(page.querySelector('[data-hosting-flow]'), promo.planner || {games:[],plans:[],online:false}, { crewIcon:"./crew.svg",
     ...plannerServices(),
     popular: (promo.plans || [promo]).flatMap(p => (p.games || []).map(g => g.slug)),
     boost: promo.boost,
@@ -216,7 +216,7 @@ async function fillMyServers(host) {
       host.innerHTML = '<div data-servers></div>';
       const promo = await window.playbound.getHostingPromo?.().catch(()=>null);
       const openParty = async id => { await api.navigateTo('friends'); await api.refreshFriendsData({partyId:id}); };
-      mountServers(host.querySelector('[data-servers]'),data,{
+      mountServers(host.querySelector('[data-servers]'),data,{crewIcon:'./crew.svg',
         request, openDiscord, openParty,
         icon: uiIcon,
         covers: coversOf(promo),

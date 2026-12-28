@@ -188,6 +188,10 @@ body:has(#tabs) .xp .pb-widgets button:last-child:nth-child(odd){grid-column:1/-
 
 .pb-party-summary .pb-ready-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#8be1ff}
 .pb-party-summary progress{margin:0;height:10px}
+.party-header-main .party-meta{flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.pb-party-seats{display:grid;gap:4px;grid-column:1/-1;color:#8be1ff;font-size:14px;line-height:1.45}
+.pb-party-seats span{display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+.pb-party-seats img{flex:none}
 .party-panel .party-invite-actions{gap:8px;align-items:center}
 .party-panel .party-invite-actions button{border-radius:10px;min-height:40px;padding:8px 13px}
 

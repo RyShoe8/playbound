@@ -6,7 +6,7 @@ import mongoose, { Schema, Document, Model } from "mongoose";
  * A singleton, the same shape as MirrorSettings: one document keyed by
  * `singletonKey`, unique so a second cannot be created by accident.
  *
- * The free pool and free party size, plus the Party Boost and party-server
+ * The free pool and free party size, plus the Crew and party-server
  * knobs, so every limit in the hosting economics can change without a deploy.
  */
 export interface IPlatformLimits extends Document {
@@ -23,9 +23,9 @@ export interface IPlatformLimits extends Document {
   maxFreePartySize: number;
   /** Off stops every launcher's automatic game and mod updates. */
   launcherAutoUpdates: boolean;
-  /** Party Boost: hosting subscribers add extra seats to any party they are in. */
+  /** Crew: hosting subscribers add extra seats to any party they are in. */
   partyBoostEnabled: boolean;
-  /** Seats one Party Boost adds. */
+  /** Extra slots available through Crew. */
   partyBoostSeats: number;
   /**
    * Percent of the free pool kept for free players. A new boost is refused
