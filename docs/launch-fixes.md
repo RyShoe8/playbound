@@ -308,6 +308,19 @@ set `saves: false` for an explicit rollback. Dynamic version-directory lookup
 and older entries not present in the public launcher catalog remain in the
 legacy registry until their catalog records can be verified.
 
+### Check native save candidates before rollout
+
+Use [the local checker](../launcher/scripts/check-native-saves.js) on a disposable, game-specific profile. Pick a small folder containing the candidate saves and a separate empty folder for the readings. Keep both private. Repeat for each game build, edition, operating system and store. Close the game before every reading.
+
+1. Start a fresh profile. Run `node launcher/scripts/check-native-saves.js baseline "<profile>" "<evidence>"`.
+2. Change only a setting or controller binding and quit. Run the same command with `settings` in place of `baseline`.
+3. Reach a new checkpoint or earn a score and quit. Repeat with `progress`. The checker compares file hashes and tests candidate files through PlayBound’s filtered backup and restore in a temporary folder. Review each candidate. If progress shares a file with settings, review a field-specific selector first.
+4. Create a second disposable profile on the same build with different controls and no store sync. Close the game. Run `node launcher/scripts/check-native-saves.js clean "<second profile>" "<evidence>"` with the original evidence folder.
+5. Restore only the reviewed candidates to that second profile. Before starting the game, repeat step 4 with `restored`. The checker compares the restored bytes to the first profile and checks the other observed files against the second profile’s own readings.
+6. Relaunch the game. Confirm the checkpoint or score loads and the second profile retains its controls. Record the build and visible result for review. A file match alone leaves `verifiedInGame` false. Keep all five readings out of Git. Each reading contains relative filenames and hashes. Repeating a trial requires a fresh evidence folder.
+
+The checker never uploads files or changes a player's saves. Passing its byte comparison alone cannot verify an in-game restore. Keep cloud sync disabled until the game itself has loaded the restored data. Follow the catalog workflow above for approved locations.
+
 For versioned save directories, `path` may be a selector:
 `{ "parents": "%DOCUMENTS%/My Games", "newestChildMatching": "^Wesnoth[\\d.]+$", "child": "saves" }`.
 The case-insensitive expression matches immediate directory names only. The

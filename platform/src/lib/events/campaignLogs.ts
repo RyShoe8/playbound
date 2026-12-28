@@ -19,7 +19,25 @@ export function logRound(slug:string,b:Binding,segment:LogSegment):Round {
     if(!seat||seats.has(seat.account)||(side&&side!==seat.side))throw Error("Unbound log seat");
     seats.set(seat.account,{account:seat.account,side:seat.side,bot:seat.bot,score});
   }
-  if(slug==="xonotic"){
+  if(slug==="star-wars-jedi-knight-jedi-academy"){
+    // OpenJK codemp/game/g_main.c LogExit emits one contiguous block and
+    // stops at 32 clients. Each slot must still have its original GUID.
+    const lines=rows.map(row=>row.replace(/^\s*\d+:[0-5]\d\s+/,""));
+    const total=/^red:(-?\d{1,9})\s+blue:(-?\d{1,9})$/.exec(lines[1]??"");
+    if(!/^Exit: (?:Capturelimit|Timelimit|Kill limit) hit\.$/.test(lines[0]) || !total ||
+      b.roster.some(p=>p.bot) || b.roster.length>32 || segment.connections.size!==b.roster.length ||
+      lines.length!==b.roster.length+2)throw Error("Incomplete OpenJK team result");
+    scores.set("red",Number(total[1]));
+    scores.set("blue",Number(total[2]));
+    const used=new Set<string>();
+    for(const line of lines.slice(2)){
+      const seat=/^\((RED|BLUE)\) score: (-?\d{1,9})\s+ping: \d{1,3}\s+client: \[([a-f0-9]{32})\] ([0-9]|[12]\d|3[01]) ".*\^7"$/i.exec(line);
+      if(!seat || used.has(seat[4]) || segment.connections.get(seat[4])!==seat[3])
+        throw Error("Unbound OpenJK player");
+      used.add(seat[4]);
+      add(seat[4],seat[1].toLowerCase(),Number(seat[2])>=0?Number(seat[2]):undefined);
+    }
+  }else if(slug==="xonotic"){
     // Only the final event log carries connection IDs and team sort keys.
     // A printstats snapshot or a nickname-only score file is insufficient.
     const header=/^:scores:(?:ctf|tdm)_([^:]+):[1-9]\d*$/.exec(rows[0]);

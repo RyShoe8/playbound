@@ -28,9 +28,10 @@ export function readConfig(file = configFile) {
 export function roomPlan(key, config) {
   if (!Object.hasOwn(forgeGames, key) || !Object.hasOwn(config, key))
     throw Error("Unknown private room");
-  const { recipe: gameSlug, title } = forgeGames[key];
-  const { players, resourceLimits, sealedToken } = config[key];
-  if (!Number.isInteger(players) || players < 2 || players > 16) throw Error("Invalid player allocation");
+  const { recipe: gameSlug, title, max = 16 } = forgeGames[key];
+  const { players: allocation, resourceLimits, sealedToken } = config[key];
+  if (!Number.isInteger(allocation) || allocation < 2 || allocation > 16) throw Error("Invalid player allocation");
+  const players = Math.min(allocation, max);
   const settings = gameSlug === "re-volt-rvgl" ? {} : { maxPlayers: players };
   if (gameSlug === "renegade-x") settings.map = "CNC-Canyon";
   return {

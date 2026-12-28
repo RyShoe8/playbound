@@ -1,0 +1,109 @@
+import { lstatSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import games from "../game-host/sourceRooms.json";
+import type { Binding, Recording } from "../src/lib/events/campaignReaders";
+
+type Reservation = Binding & { game:string; edition:string };
+
+// The recording belongs to the server. The reservation is an independent
+// witness. Do not infer a seat, team, window or match ID from a player's file.
+export function readPrivateFile(file:string, limit:number) {
+  const stat=lstatSync(file);
+  if(!stat.isFile() || !stat.size || stat.size>limit)throw Error("Expected a nonempty recording within the size limit");
+  const bytes=readFileSync(file);
+  if(bytes.length!==stat.size)throw Error("Recording changed while reading");
+  return bytes;
+}
+
+function rescueOrder(b:Reservation) {
+  const ids=b.roster.map(p=>p.account);
+  if(b.game!=="no-more-room-in-hell" || b.edition!=="official" || b.build!=="1.1.5.0" ||
+      !/^[a-f0-9]{32}$/.test(b.attempt) || b.match!==b.attempt ||
+      !b.map.startsWith("nmo_") || !games["no-more-room-in-hell"].maps.includes(b.map) ||
+      b.goal?.objective!=="extract" || b.endedBy<=b.startedAfter ||
+      ids.length<2 || ids.length>8 || new Set(ids).size!==ids.length ||
+      new Set(b.roster.map(p=>p.id)).size!==ids.length ||
+      b.roster.some(p=>p.bot || !/^7656\d{13}$/.test(p.account) ||
+        p.team!==b.roster[0].team || p.side!==b.roster[0].side))
+    throw Error("Use a private NMO map, a fresh match and 2–8 distinct Steam accounts on one side");
+  return [b.attempt,b.map,ids.length,...ids].join("\n")+"\n";
+}
+
+export function writeRescueOrder(b:Reservation, directory:string) {
+  const order=rescueOrder(b);
+  if(!lstatSync(directory).isDirectory())throw Error("Choose a private staging directory");
+  writeFileSync(join(directory,"pb_rescue_order.txt"),order,{flag:"wx",mode:0o600});
+}
+
+function matchWindow(b:Reservation,[start,end]:string[]) {
+  if (!/^\d+$/.test(start) || !/^\d+$/.test(end)) throw Error("Provide witnessed Unix milliseconds");
+  const started=Number(start), ended=Number(end);
+  if(!Number.isSafeInteger(started)||!Number.isSafeInteger(ended)||started<b.startedAfter||ended>b.endedBy||started>=ended)
+    throw Error("Expected the witnessed match times in Unix milliseconds within the reservation");
+  return {attempt:b.attempt,match:b.match,map:b.map,build:b.build,started,ended};
+}
+
+function json(file:string,limit:number) {
+  return JSON.parse(readPrivateFile(file,limit).toString("utf8").replace(/^\uFEFF/,""));
+}
+
+function advancements(b:Reservation,files:string[]) {
+  const {world,objective}=b.goal??{};
+  if(!world || !objective || !/^minecraft:[a-z0-9_/-]+$/.test(objective))
+    throw Error("Choose a specific Java advancement and world");
+  const [before,after]=files.map(folder=>{
+    const root=realpathSync(folder);
+    if(!lstatSync(folder).isDirectory() || basename(root)!==world ||
+        !lstatSync(join(root,"advancements")).isDirectory())throw Error("Wrong world folder");
+    return join(root,"advancements");
+  });
+  if(before===after)throw Error("Provide independent world snapshots");
+  const key=objective;
+  let dataVersion:number|undefined;
+  function select(root:string,uuid:string) {
+    // A missing objective in a real file means no progress. An absent player
+    // file could be an incomplete backup and must not erase the baseline.
+    const record=json(join(root,uuid+".json"),2*1024*1024);
+    if(!record || typeof record!=="object" || Array.isArray(record) || !Number.isSafeInteger(record.DataVersion) ||
+       record.DataVersion<=0 || (Object.hasOwn(record,key) && !record[key]))
+      throw Error("Expected a complete Java advancement file");
+    dataVersion??=record.DataVersion;
+    if(record.DataVersion!==dataVersion)throw Error("Java snapshot versions differ");
+    return Object.hasOwn(record,key) ? record[key] : null;
+  }
+  const snapshots=b.roster.map(({account:uuid,bot})=>{
+    if(bot || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(uuid))throw Error("Expected a Java player UUID");
+    return {uuid,before:select(before,uuid),after:select(after,uuid)};
+  });
+  return {world,objective,snapshots};
+}
+
+export function readCaptureFiles(b:Reservation,args:string[]) {
+  if(b.game==="no-more-room-in-hell" && args.length===1) {
+    rescueOrder(b);
+    return json(args[0],8192);
+  }
+  const files=args.slice(2);
+  const meta=matchWindow(b,args);
+  if(b.game==="minecraft" && b.edition==="java" && files.length===2)
+    return {...meta,source:"java-advancements",...advancements(b,files)};
+  if(b.game==="total-annihilation-commander-pack" && b.edition==="open-annihilation" && files.length===2)
+    return {...meta,source:"oa-replay",meta:json(files[0],1024*1024),index:json(files[1],16*1024*1024)};
+  const pr=b.game==="project-reality-bf2";
+  if(b.edition!=="official" || (!pr && b.game!=="dune-2000") || files.length!==(pr?1:2))
+    throw Error("Unexpected recording files for this game or edition");
+  return pr ? {...meta,source:"tracker",demo:readPrivateFile(files[0],18*1024*1024).toString("base64")} :
+    {...meta,source:"cncnet",reports:files.map(path=>readPrivateFile(path,67500).toString("base64"))};
+}
+
+export function readRecording(b:Reservation,args:string[]):Recording {
+  if(b.game!=="star-wars-jedi-knight-jedi-academy")return {kind:"capture",body:readCaptureFiles(b,args)};
+  if(b.edition!=="official" || args.length!==4)throw Error("Provide the OpenJK Exit block and the independent slot map");
+  const meta=matchWindow(b,args);
+  const slots=json(args[3],4096);
+  if(!slots || typeof slots!=="object" || Array.isArray(slots) ||
+     Object.entries(slots).some(([key,value])=>!/^([0-9]|[12]\d|3[01])$/.test(key) ||
+       typeof value!=="string" || !/^[a-f0-9]{32}$/i.test(value)))throw Error("Invalid OpenJK slot map");
+  return {kind:"log",...meta,body:readPrivateFile(args[2],1024*1024).toString("utf8"),
+    connections:new Map(Object.entries<string>(slots))};
+}

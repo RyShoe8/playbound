@@ -42,7 +42,15 @@ test("the recipe's ports match the public lease range", () => {
 
 test("a room is ready only once it answers the player query", async () => {
   const child = { exitCode: null, signalCode: null };
-  assert.equal(await recipes[slug].waitReady({}, child, 5000, async () => ({ players: 0 })), true);
+  assert.equal(await recipes[slug].waitReady({}, child, 5000, async () => ({ players: 0, maxPlayers: 16 })), true);
+  const room = {settings:{maxPlayers:6}};
+  assert.equal(await recipes[slug].waitReady(room, child, 5000, async () => ({players:0,maxPlayers:6})), true);
+  assert.equal(await recipes[slug].waitReady(room, child, 1, async () => ({players:0,maxPlayers:12})), false);
+  const closing = {...child};
+  assert.equal(await recipes[slug].waitReady(room, closing, 5000, async () => {
+    closing.signalCode = "SIGINT";
+    return {players:0,maxPlayers:6};
+  }), false);
   assert.equal(await recipes[slug].waitReady({}, { ...child, exitCode: 1 }, 5000, async () => null), false);
   assert.equal(await recipes[slug].waitReady({}, child, 1, async () => null), false);
 });

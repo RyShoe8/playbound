@@ -1,9 +1,28 @@
+import json
 import uuid
 import unittest
 from unittest.mock import patch
 import connector
 import agent
 
+
+class MissionLimits(unittest.TestCase):
+    def test_fixed_mission_limits_preserve_saved_room_settings(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as temp, patch.object(agent, 'ROOT', Path(temp)):
+            port = agent.GAMES['arma-3']['port']
+            original = agent.settings(port)
+            self.assertEqual(original['limit'],10)
+            saved = Path(temp) / (str(port)+'.settings')
+            for old, expected in [(16,10), (11,10), (8,8)]:
+                contents = json.dumps(dict(original, limit=old))
+                saved.write_text(contents)
+                self.assertEqual(agent.settings(port)['limit'],expected)
+                self.assertEqual(saved.read_text(),contents)
+            saved.write_text(json.dumps(dict(original,limit=17)))
+            with self.assertRaises(ValueError):
+                agent.settings(port)
 
 class Mods(unittest.TestCase):
     """The library is stubbed. Every other step is the one that a machine runs."""

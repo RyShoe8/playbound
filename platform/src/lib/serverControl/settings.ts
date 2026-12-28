@@ -1783,7 +1783,7 @@ export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfi
           { value: "MP_COOP_m03.Altis", label: "Escape From Altis · 10 players" },
           { value: "MP_COOP_m04.Stratis", label: "Defend Kamino · Stratis · 10 players + 1 Zeus" },
           { value: "MP_Warlords_01.Altis", label: "Warlords · Altis · 32 players" },
-        ], apply: "restart", backend: "config-file", help: "Each mission shows its maximum. Your server’s slot limit still applies. Changing missions restarts the session." },
+        ], apply: "restart", backend: "config-file", help: "The room uses the lower of your slot limit and the mission’s player count. Switching missions restarts the session and keeps your slot setting." },
       { key: "password", label: "Join password", feature: "password", type: "string", default: "", maxLength: 64, apply: "restart", backend: "config-file" },
       { key: "maxPlayers", label: "Player slots", feature: "slots", type: "number", default: 8, min: 2, max: 32, apply: "restart", backend: "config-file" },
     ],

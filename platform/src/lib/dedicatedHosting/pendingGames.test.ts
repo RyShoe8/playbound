@@ -6,7 +6,7 @@ import type { HostingTier } from "./tier";
 describe("planned Dedicated games", () => {
   it("shows all blocked games with a requirement and excludes Witchbrook", () => {
     expect(PENDING_DEDICATED_GAMES.map((game) => game.gameSlug)).toEqual([
-      "dayz", "swat-4-gold-edition", "mechwarrior-living-legends",
+      "freelancer", "dayz", "swat-4-gold-edition", "mechwarrior-living-legends",
       "project-reality-bf2", "star-wars-jedi-knight-jedi-academy", "monster-hunter-frontier", "s-t-a-l-k-e-r-call-of-pripyat", "s-t-a-l-k-e-r-shadow-of-chernobyl",
       "return-to-castle-wolfenstein", "starbound", "stardew-valley",
     ]);

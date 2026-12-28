@@ -91,7 +91,10 @@ export function seriesReader(c:Campaign,b:Binding,read:(match:string)=>Promise<R
   return {gameSlug:c.gameSlug,editionSlug:c.editionSlug,source:c.source,build:c.build,async readFinal(attempt:string):Promise<Evidence>{
     if(attempt!==b.attempt||attempt!==c.chapters[c.next]?.attempts.at(-1))throw Error("Wrong attempt");
     const record=await read(b.match);
-    if(hasOperation(c.gameSlug) && record.kind!=="capture")throw Error("Expected a game-specific capture");
+    if(c.gameSlug==="star-wars-jedi-knight-jedi-academy" && record.kind!=="log")
+      throw Error("Expected a closed OpenJK team log");
+    if((hasOperation(c.gameSlug) || c.gameSlug==="total-annihilation-commander-pack") && record.kind!=="capture")
+      throw Error("Expected a game-specific capture");
     const m=completedRound.parse(record.kind==="capture"?captureRound(c.gameSlug,b,record.body):record.kind==="log"?logRound(c.gameSlug,b,record):record.kind==="provider"?provider(c.gameSlug,b,record.body):record.body);
     if(m.match!==b.match||m.build!==b.build||m.map!==b.map||m.attempt!==attempt||m.result.kind!==def[0]||
       m.started<b.startedAfter||m.ended>b.endedBy||m.ended<=m.started||m.players.length!==seats.size||

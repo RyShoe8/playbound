@@ -1684,8 +1684,9 @@ export const forgeGames = {
     "slow": true,
     "ubuntuBundle": true,
     "requiresData": true,
-    "max": 16,
-    "ubuntuImport": "Copy a clean Linux Arma 3 Dedicated Server (Steam tool 233780) to /opt/playbound-import/arma-3. Run Forge maintenance. Base game only, no Workshop mods."
+    "max": 10,
+    "ubuntuImport": "Copy a clean Linux Arma 3 Dedicated Server (Steam tool 233780) to /opt/playbound-import/arma-3. Run Forge maintenance. Base game only, no Workshop mods.",
+    "previousMax": 16
   }
 };
 export const machineGames = { ...hostGames, ...forgeGames };

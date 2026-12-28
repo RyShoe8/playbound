@@ -56,8 +56,12 @@ export function readTracker(file:Buffer, accounts:ReadonlySet<string>){
   if(engine.bytesWritten!==file.length)throw Error("Unexpected trailing Tracker data");
   const stream=new Cursor(buffer);
   const slots=new Map<number,Soldier>();
+  // The demo identifies a seat by slot until the next leave packet. A
+  // returning soldier may be on a different faction and has fresh counters.
+  const seen = new Set<string>();
   let map="", started=0, closed=false;
   const tickets=[0,0];
+  let ticketUpdate=false;
   while(stream.remaining){
     const c=new Cursor(stream.take(stream.word()));
     const type=c.byte();
@@ -82,18 +86,22 @@ export function readTracker(file:Buffer, accounts:ReadonlySet<string>){
           const account=c.text();
           c.text();
           if(slots.has(slot))throw Error("Tracker slot already occupied");
-          if(accounts.has(account))slots.set(slot,{account,side:"",bot:false});
+          if(accounts.has(account)){
+            if(seen.has(account))throw Error("Repeated Tracker participant");
+            seen.add(account);
+            slots.set(slot,{account,side:"",bot:false});
+          }
         }
         break;
       case 0x12: while(c.remaining)slots.delete(c.byte());break;
       case 0x10: update(c,slots);break;
-      case 0x52: case 0x53: tickets[type-0x52]=c.signed();break;
+      case 0x52: case 0x53: tickets[type-0x52]=c.signed();ticketUpdate=true;break;
       case 0xf0:closed=true;break;
       default:continue;
     }
     if(c.remaining)throw Error("Unexpected Tracker message length");
   }
-  if(!closed || !started || tickets.some(n=>n<0))throw Error("Incomplete Tracker result");
+  if(!closed || !started || !ticketUpdate || tickets.some(n=>n<0))throw Error("Incomplete Tracker result");
   const players=Array.from(slots.values());
   if(players.length!==accounts.size || new Set(players.map(p=>p.account)).size!==accounts.size ||
       players.some(p=>!p.side))throw Error("Missing or ambiguous Tracker participants");

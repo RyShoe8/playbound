@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import dgram from "node:dgram";
-import { createArma3Recipe } from "./arma3.js";
+import { createArma3Recipe, privateArmaSettings } from "./arma3.js";
 import { queryRoomOccupancy } from "./playerQueries.js";
 
 test("Arma 3 isolates rooms, caps slots and refuses absent CWR dependencies", t => {
@@ -27,9 +27,11 @@ test("Arma 3 isolates rooms, caps slots and refuses absent CWR dependencies", t 
   assert.throws(() => recipe.prepareSpawn(2402, {...ctx, settings:{mission:"../other"}}), /Unsupported/);
   recipe.prepareSpawn(2402, {...ctx, settings:{mission:"MP_COOP_m02.Stratis"}});
   assert.match(fs.readFileSync(config, "utf8"), /MP_COOP_m02.Stratis/);
+  assert.match(fs.readFileSync(config, "utf8"), /maxPlayers=7;/);
   fs.writeFileSync(path.join(root, "arma-3", "addons", "missions_f_warlords.pbo"), "fixture");
   recipe.prepareSpawn(2402, {...ctx, settings:{mission:"MP_Warlords_01.Altis"}});
   assert.ok(fs.readFileSync(config, "utf8").includes('template="MP_Warlords_official_01.Altis";'));
+  assert.match(fs.readFileSync(config, "utf8"), /maxPlayers=8;/);
   if (process.platform !== "win32") assert.equal(fs.statSync(config).mode & 0o777, 0o600);
   assert.equal(recipe.args(2402, ctx).join(" ").includes("private"), false);
   assert.throws(() => recipe.prepareSpawn(2402, { ...ctx, editionSlug: "cold-war-rearmed-iii" }));
@@ -53,6 +55,58 @@ test("Arma 3 waits for the query port and subtracts bots", async t => {
   assert.deepEqual(await queryRoomOccupancy(room), { players: 3, maxPlayers: 12, bots: 2 });
   packet.writeUInt16LE(730, packet.length - 5);
   assert.equal(await queryRoomOccupancy(room), null);
+});
+
+test("each base mission respects both available roles and the original rental allocation", () => {
+  for (const [mission, slots] of [["MP_COOP_m01.Stratis",10],["MP_COOP_m02.Stratis",7],
+    ["MP_COOP_m03.Altis",10],["MP_COOP_m04.Stratis",11],["MP_Warlords_01.Altis",32]]) {
+    const settings = {mission, maxPlayers:32};
+    const ctx = {identityProfile:"arma-3-unix-v1", settings};
+    assert.equal(privateArmaSettings(2402,ctx).maxPlayers,slots);
+    assert.equal(settings.maxPlayers,32);
+    settings.maxPlayers = 3;
+    assert.equal(privateArmaSettings(2402,ctx).maxPlayers,3);
+  }
+});
+
+test("CWR requires all six prepared add-ons, server keys and a separately selected private mission", t => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "pb-cwr-")));
+  t.after(() => fs.rmSync(root, {recursive:true,force:true}));
+  const base = path.join(root,"arma-3");
+  const recipe = createArma3Recipe({gamesRoot:root,homeRoot:root,playerLimit:()=>16,onDemand:()=>false});
+  const ctx = {partyId:"private",editionSlug:"cold-war-rearmed-iii",settings:{maxPlayers:12}};
+  function write(file, value="fixture") {
+    const target = path.join(base,file);
+    fs.mkdirSync(path.dirname(target),{recursive:true});
+    fs.writeFileSync(target,value,{mode:0o700});
+  }
+  write("arma3server_x64");
+  write("addons/missions_f.pbo");
+  write("keys/readme.txt");
+  const start = (extra={}) => recipe.prepareSpawn(2402,{...ctx,...extra});
+  assert.throws(()=>start(),/keys/);
+  write("keys/staging.bikey");
+  for (const id of ["450814997","497660133","497661914","541888371","583496184","2316343124"]) {
+    const file = "workshop/"+id+"/addons/content.pbo";
+    write(file,"");
+    assert.throws(()=>start(),new RegExp(id));
+    write(file);
+  }
+  assert.throws(()=>start(),/reviewed/);
+  const preset = (template,slots) => write("playbound-cwr.json", JSON.stringify({template,slots}));
+  for (const pair of [["../file.test",8], ["mp_coop_m01.stratis",10], ["rescue.cain",33], ["rescue.cain",6]]) {
+    preset(...pair);
+    assert.throws(()=>start(),/mission/);
+  }
+  write("mpmissions/rescue.cain.pbo");
+  assert.throws(()=>start({managed:true}),/private staging/);
+  assert.throws(()=>start({settings:{mission:"MP_COOP_m01.Stratis"}}),/mission/);
+  assert.equal(fs.existsSync(path.join(base,"private","server.cfg")),false);
+  start();
+  const cfg = fs.readFileSync(path.join(base,"private","server.cfg"),"utf8");
+  assert.match(cfg,/maxPlayers=6;/);
+  assert.match(cfg,/template="rescue.cain";/);
+  assert.doesNotMatch(cfg,/MP_COOP/);
 });
 
 test("the Workshop preset is ordered and readiness requires a live query", async () => {

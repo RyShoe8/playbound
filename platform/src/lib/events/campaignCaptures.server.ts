@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { readTracker } from "./campaignTracker.server";
 import { duneWinner } from "./campaignDune.server";
+import { commanderDuel, javaProgress } from "./campaignProgress.server";
 import type { Binding } from "./campaignReaders";
 import type { Round } from "./campaignFormats";
 
@@ -21,7 +22,9 @@ const rescue=metadata.extend({
   connections:z.array(z.object({player_id:seat,account:key}).strict()).min(2).max(8),
   events:z.array(z.discriminatedUnion("name",[
     z.object({name:z.enum(["nmrih_round_begin","extraction_begin","extraction_complete","extraction_expire"])}).strict(),
-    z.object({name:z.literal("player_extracted"),player_id:seat}).strict(),
+    // Source 1.1.5.0 includes this flag on the actual extraction event.
+    // Entering the zone by itself still earns no credit.
+    z.object({name:z.literal("player_extracted"),player_id:seat,from_zone:z.boolean().optional()}).strict(),
   ])).min(3).max(11),
 }).strict();
 
@@ -30,7 +33,7 @@ function extraction(capture:z.infer<typeof rescue>,b:Binding,accounts:Set<string
   const ids=new Map(connections.map(c=>[c.player_id,c.account]));
   const end=events.at(-1)!.name;
   if(!/^nmo_[a-z0-9_-]+$/i.test(meta.map) || b.goal?.objective!=="extract" ||
-      connections.length!==accounts.size || ids.size!==accounts.size ||
+      b.roster.some(p=>p.bot) || connections.length!==accounts.size || ids.size!==accounts.size ||
       new Set(ids.values()).size!==accounts.size || connections.some(p=>!accounts.has(p.account)) ||
       events[0].name!=="nmrih_round_begin" || events[1].name!=="extraction_begin" ||
       (end!=="extraction_complete" && end!=="extraction_expire"))throw Error("Incomplete extraction recording");
@@ -47,6 +50,8 @@ function extraction(capture:z.infer<typeof rescue>,b:Binding,accounts:Set<string
 }
 
 export function captureRound(game:string,b:Binding,body:unknown):Round {
+  if(game==="minecraft")return javaProgress(b,body);
+  if(game==="total-annihilation-commander-pack")return commanderDuel(b,body);
   const accounts=new Set(b.roster.map(p=>p.account));
   if(game==="project-reality-bf2"){
     const {demo,...meta}=tracker.parse(body);
@@ -55,6 +60,7 @@ export function captureRound(game:string,b:Binding,body:unknown):Round {
     return {...meta,players:round.players,result:round.result};
   }
   if(game==="dune-2000"){
+    if(b.roster.some(p=>p.bot) || new Set(b.roster.map(p=>p.side)).size!==2)throw Error("Expected two opposing human players");
     const {reports,...meta}=dune.parse(body);
     const winner=duneWinner(reports,accounts,meta.map,meta.match);
     return {...meta,players:b.roster.map(({account,side,bot})=>({account,side,bot})),

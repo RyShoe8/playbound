@@ -56,12 +56,14 @@ export function mwllRecipe({ root, home, bootstrap = BOOTSTRAP }) {
     async waitReady(room, child, timeout, query) {
       const deadline = Date.now() + timeout;
       while (child.exitCode == null && !child.signalCode && Date.now() < deadline) {
-        if (await query(room)) return true;
+        const reply = await query(room);
+        if (child.exitCode != null || child.signalCode) return false;
+        if (reply && reply.maxPlayers === mwllConfig(room).maxPlayers) return true;
         await new Promise(resolve => setTimeout(resolve, 1500));
       }
       return false;
     },
-    readinessRequirement: "answer the player count query",
+    readinessRequirement: "answer the player count query with the configured slot limit",
     // Wine closes all its helpers on SIGINT. SIGTERM leaves some behind.
     shutdownSignal: "SIGINT", shutdownSignalGraceMs: 10_000,
   };

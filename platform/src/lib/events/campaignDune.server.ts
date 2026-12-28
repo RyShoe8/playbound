@@ -24,7 +24,7 @@ function fields(file:Buffer){
 function duel(file:Buffer,accounts:Set<string>,map:string,match:string){
   const f=fields(file);
   const reporter=f.get("ACCN"), end=f.get("ENDS"), tick=f.get("TICK");
-  if(typeof reporter!=="string" || !accounts.has(reporter) || f.get("NUMP")!==2 || f.get("AIPL")!==0 ||
+  if(typeof reporter!=="string" || !accounts.has(reporter) || f.get("NUMP")!==2 || f.get("AIPL")!==0 || f.get("FINI")===0 ||
      typeof tick!=="number" || !tick || (end!==0 && end!==1 && end!==2) ||
      (f.has("SCEN") && f.get("SCEN")!==map) || (f.has("GID ") && String(f.get("GID "))!==match))
     throw Error("Unrelated or unfinished Dune duel");
@@ -47,13 +47,15 @@ function duel(file:Buffer,accounts:Set<string>,map:string,match:string){
     const surrendered=end===1?reporter:[...people].find(p=>p!==reporter);
     if(loser && loser!==surrendered)throw Error("Conflicting Dune surrender");
     loser=surrendered;
-  }else if(f.get("FINI")===0 || !loser)throw Error("No completed Dune result");
-  return {reporter,loser,end,tick};
+  }else if(!loser)throw Error("No completed Dune result");
+  return {reporter,loser,end,tick,map:f.get("SCEN"),gameId:f.get("GID ")};
 }
 
 export function duneWinner(files:Buffer[],accounts:Set<string>,map:string,match:string){
+  if(files.length!==2 || accounts.size!==2)throw Error("Expected a pair of Dune reports");
   const [a,b]=files.map(file=>duel(file,accounts,map,match));
   if(a.reporter===b.reporter || a.loser!==b.loser || a.tick!==b.tick ||
+      a.map!==b.map || a.gameId!==b.gameId ||
       !((!a.end && !b.end) || a.end+b.end===3))throw Error("Dune reports disagree");
   return a.loser===a.reporter?b.reporter:a.reporter;
 }

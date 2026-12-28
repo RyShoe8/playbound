@@ -64,6 +64,17 @@ class LivingLegends(unittest.TestCase):
             (self.work / "games").rmdir()
         self.assertEqual(list(public.iterdir()), [])
 
+    def test_revision_preflight_is_read_only(self):
+        check = STAGE["check_revision"]
+        self.assertRaises(ValueError, check, self.root)
+        marker = self.root / "Mods/MWLL/MWLL-Revision.txt"
+        for value in ("26031601", "0.20.2", "26110801 extra", "x" * 512):
+            marker.write_text(value)
+            self.assertRaises(ValueError, check, self.root)
+            self.assertEqual(marker.read_text(), value)
+        marker.write_bytes(b"26110801\r\n")
+        self.assertEqual(check(self.root), "26110801")
+
     def test_package_takes_server_files_only(self):
         rows = [f"/Bin64/a b.dll:{MD5}:5", f"/Bin32/a.dll:{MD5}:5", f"/Mods/MWLL/MWLLLauncher.exe:{MD5}:5"]
         self.assertEqual(STAGE["select"]("\n".join(rows) + "\n"), {"Bin64/a b.dll": ("a" * 32, 5)})

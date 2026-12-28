@@ -6,6 +6,11 @@ import { catalogIntegrations } from "@/lib/integrations/overlay";
  * These are informational listings, never tier profiles or server choices. */
 const planned = [
   {
+    gameSlug: "freelancer",
+    title: "Freelancer",
+    requirement: "Direct IP parties can use a player’s server. Managed hosting needs a licensed FLServer installation, isolated character saves and a verified human player count.",
+  },
+  {
     gameSlug: "dayz",
     title: "DayZ",
     requirement: "Provide an authorized install of DayZ Server (Steam tool 223350), then verify startup, ports and player counts.",
@@ -68,7 +73,7 @@ export const pendingEditions: ReadonlyMap<string, string> = new Map([
   ["grand-theft-auto-v:fivem", "Requires FXServer, a private Cfx.re server registration key, and confirmation of commercial hosting rights before offering rentals."],
   ["minecraft:java", "Java 26.4.1 passed private startup, player count, world upgrade, restore and rollback checks. Customer hosting still needs approval."],
   ["minecraft:bedrock", "Bedrock passed private signaling, console player count, world restore and agent restart checks. Customer hosting still needs approval."],
-  ["arma-3:cold-war-rearmed-iii", "Validate a private room with the Cold War Rearmed III mod and its missions. The base server check only covers unmodded Arma 3."],
+  ["arma-3:cold-war-rearmed-iii", "The mod prohibits commercial use. Keep rentals disabled without separate permission. Validate a private room with all six Workshop packages, matching keys and a separate mission. The base server check only covers unmodded Arma 3."],
 ]);
 
 // Existing agent and legacy identifiers for pending catalog editions.

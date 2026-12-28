@@ -7,6 +7,8 @@ const definitions = {
   "project-reality-bf2": ["territory","PR Tracker","Last Convoy"],
   "dune-2000": ["strategy","CnCNet","The Second Claim"],
   "no-more-room-in-hell": ["cooperative","Source extraction events","Emergency Frequency"],
+  "total-annihilation-commander-pack": ["strategy","Open Annihilation replay","Last Commander"],
+  "star-wars-jedi-knight-jedi-academy": ["teams","OpenJK","Trial by Fire"],
   "dota-2": ["teams","OpenDota","Ancient rivals"],
   "league-of-legends": ["teams","Match V5","Three cracks at the Nexus"],
   valorant: ["teams","VAL match","After the buy round"],
@@ -44,7 +46,8 @@ export const seriesTemplates: CampaignTemplate[] = seriesGames.map(gameSlug=>{
   const shared=format==="cooperative"||format==="world";
   const authored=gameSlug==="factorio"?["Copper line","Night shift","Foundry"]:gameSlug==="mindustry"?["Fork","Maze","Fortress"]:gameSlug==="valorant"?["Ascent","Bind","Haven"]:stages[format];
   return {
-    key:"series-"+gameSlug,version:1,gameSlug,editions:[gameSlug==="re-volt-rvgl"?"rvgl-online":gameSlug==="minecraft"?"java":"official"],name,
+    key:"series-"+gameSlug,version:1,gameSlug,editions:[gameSlug==="re-volt-rvgl"?"rvgl-online":gameSlug==="minecraft"?"java":
+      gameSlug==="total-annihilation-commander-pack"?"open-annihilation":"official"],name,
     ...(hasOperation(gameSlug)?operations[gameSlug]:{
     summary:authored.join(" · "),
     chapters:authored.map(stage=>({name:stage,briefing:stage})),

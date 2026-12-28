@@ -10,6 +10,9 @@ export function resultCapture(slug:string) {
   if(slug==="project-reality-bf2")return "Tracker replay";
   if(slug==="dune-2000")return "Paired CnCNet reports";
   if(slug==="no-more-room-in-hell")return "Source extraction events";
+  if(slug==="minecraft")return "Java advancement snapshots";
+  if(slug==="total-annihilation-commander-pack")return "Open Annihilation commander replay";
+  if(slug==="star-wars-jedi-knight-jedi-academy")return "OpenJK team score log";
   if(slug==="valorant")return "Riot Sign On and match API";
   if(["dota-2","league-of-legends"].includes(slug))return "Match API";
   if(slug==="red-eclipse")return "Match history file";

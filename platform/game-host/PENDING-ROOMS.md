@@ -47,11 +47,17 @@ The team's launcher updates the game file by file from mechlivinglegends.net, an
 
     python3 -I stage-mechwarrior-living-legends.py "$MWLL_STAGE"
 
+Check an existing client or server root before attempting a join. The check reads the revision file locally and changes nothing. The 0.20.2 staging package uses revision 26110801.
+
+    python3 -IB stage-mechwarrior-living-legends.py --check-revision "$CRYSIS_WARS_ROOT"
+
 Party and community rooms read it from /opt/playbound-host/games/mechwarrior-living-legends. Rooms never write there. mwllRoom.py starts each room under Wine 9.0 with its own configuration, logs and Wine prefix, a private Xvfb display, and one UDP port from 28560 to 28569. The game port also answers the player query. The web and remote consoles stay off because they listen on every address.
 
 In a cloud container without a game client, all 39 shipped maps loaded with 0.20.2 and answered the query. Two rooms ran side by side. An idle room used about 540 MB of memory and a tenth of a core. A first start took about 30 seconds and later starts about 15. SIGINT closed the room and every Wine helper within four seconds. SIGTERM left helpers behind. One start in the first map sweep never opened its port and left its display running, and the cause was not found. Helpers now end with the room, and the next 66 starts all worked.
 
-The game stays in PENDING_DEDICATED_GAMES and out of the website's lists of hosted games. Before opening it, install it on the live host, check the port lease, and have a player join from the real client on the same release. Then add its ports to DEDICATED_ONLY_GAMES in catalog.ts, and to PARTY_DEDICATED_GAMES for parties. Rentals also need an isolated customer runtime, which does not exist yet.
+On December 27, 2026, the US Central installation matched all 360 files in the staged profile (9,817,861,617 bytes). The host recorded successful startup on UDP 28560 on December 25. The available Windows client had revision 26031601, so a matching-client join remains unverified.
+
+Keep the game in PENDING_DEDICATED_GAMES until the matching client and isolated customer runtime have been tested. Check the port lease, start separate six- and twelve-slot rooms, and verify that each query reports its own limit and returns to zero after disconnect. Enable the verified routes in the hosting catalog only after the applicable checks pass.
 
 ## Monster Hunter Frontier
 

@@ -71,6 +71,17 @@ it("classifies all current agent recipes without mistaking inherited object keys
   expect(rows.find((row) => row.id === "constructor")).toMatchObject({ name: "Constructor", category: "review" });
 });
 
+it("explains missing installations without making a game eligible or inventing an updater", () => {
+  const rows = buildInstallationCoverage({targets:[],jobs:[],gameSlugs:["dayz","freelancer"]});
+  for(const [slug, requirement] of [["freelancer","FLServer"],["dayz","223350"],["swat-4-gold-edition","licensed"],
+    ["star-wars-jedi-knight-jedi-academy","assets0.pk3"],["project-reality-bf2","license"]]){
+    const matches=rows.filter(row=>row.id===slug);
+    expect(matches).toHaveLength(1);
+    expect(matches[0]).toMatchObject({category:"review",reason:expect.stringContaining(requirement)});
+    expect(matches[0].installationKey).toBeUndefined();
+  }
+});
+
 it("never silently omits an agent-only recipe or creates an action for it", () => {
   const rows = buildInstallationCoverage({ targets: [], jobs: [], gameSlugs: ["aneurism-iv", "future-game", "cs2", "0-ad", "0ad"] });
   expect(rows.find((row) => row.id === "aneurism-iv")).toMatchObject({ name: "ANEURISM IV", category: "review" });

@@ -49,7 +49,7 @@ Keep one research record per catalog slug in [campaignAudit.json](../src/lib/eve
 - **Provider records** cover [OpenDota](https://docs.opendota.com/), [League](https://developer.riotgames.com/docs/lol) and [VALORANT](https://developer.riotgames.com/docs/valorant). Keep approved provider keys on the server in RIOT_LOL_API_KEY or RIOT_VAL_API_KEY. Red Eclipse takes a completed match history record from the server. Never infer player identity from a display name.
 - **Normalized exports** are required for Battlefield 1942, LibreCorsa, RVGL online, Minecraft Java and Wesnoth. [campaignFormats.ts](../src/lib/events/campaignFormats.ts) describes the expected data. These templates still need game-specific collection.
 
-The general [series service](../src/lib/events/campaignSeries.server.ts) can test all 19 three-stage templates. A custom callback can evaluate recordings but cannot grant verification. The party flow uses dedicated room reports for Mindustry and Factorio and a separate Riot reader for VALORANT. Confirm each game’s build, edition and template against the stored results. A successful server boot is a smoke test only.
+The general [series service](../src/lib/events/campaignSeries.server.ts) can test the three-stage templates in the [series registry](../src/lib/events/campaignFormats.ts). A custom callback can evaluate recordings but cannot grant verification. The party flow uses dedicated room reports for Mindustry and Factorio and a separate Riot reader for VALORANT. Confirm each game’s build, edition and template against the stored results. A successful server boot is a smoke test only.
 
 ## Rollout and VALORANT
 
@@ -72,6 +72,45 @@ Use a private copy of [the example](campaign-review-example.json) for other game
 
 In Campaign verification, expand the preview in a game's row to read the chapters. These campaigns remain in technical review. Their stories and readers work offline. Public starts require trusted collectors and live validation. A supplied capture can never grant verification.
 
+#### Use original files
+
+From the platform directory, copy the example into a private directory, remove `record`, and enter the independently witnessed build, map, human seats, account IDs, match and reservation window. Use the actual start and end in milliseconds. Do not derive the reservation or players from the replay. Each Dune player must supply their own file. The reader checks the files against the same reservation and rejects duplicates.
+
+```sh
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$START_MS" "$END_MS" "$TRACKER_FILE"
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$START_MS" "$END_MS" "$ATREIDES_REPORT" "$ORDOS_REPORT"
+```
+
+#### Record a private Emergency Frequency test
+
+Use an isolated test copy of NMRiH 1.1.5.0 with its own SourceMod data directory. Keep production masters and shared add-ons unchanged. Compile [the recorder](../game-host/tools/campaign-rescue.sp) with the [SourceMod 1.12 compiler](https://www.sourcemod.net/downloads.php) and its include directory. Put the resulting SMX only in the test room's SourceMod plugins directory.
+
+Use a fresh 32-character lowercase hex value for both `attempt` and `match`. Give two to eight players their distinct SteamID64 strings, one shared side and team, and the extraction goal. Use a stock objective map such as `nmo_broadway`. Keep the private data directory accessible only to the operator and that test room.
+
+```sh
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --prepare-rescue "$ROOM_DATA"
+# Start the private room, gather the whole party, then play one objective round.
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$ROOM_DATA/pb_rescue_$ATTEMPT.json"
+```
+
+The first round that starts with all reserved humans alive binds their Steam accounts to client slots and connection serials. A disconnect, replacement, restart, map change or contradictory pickup invalidates that attempt. Complete an evacuation and separately let the pickup expire in a fresh room. Compare each summary with the actual survivors. The order and recording contain private Steam IDs. Keep them out of source control and remove them after review. Compiling the plugin or passing simulated events through it cannot establish a live result.
+
+#### Review world snapshots, replays and server logs
+
+Use the same private reservation format and independently recorded times. Run only the command for the game being tested.
+
+```sh
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$START_MS" "$END_MS" "$BEFORE_WORLD" "$AFTER_WORLD"
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$START_MS" "$END_MS" "$META_JSON" "$REPLAY_INDEX_JSON"
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$START_MS" "$END_MS" "$EXIT_BLOCK" "$SLOTS_JSON"
+```
+
+- **Minecraft Java** uses two separate copies of the same world folder. Both folder names must match `goal.world`. Each reserved UUID needs an `advancements/<uuid>.json` in both copies. Make sure the game has written those files before starting. The reader checks the data version and selects only `goal.objective`. A missing player file cannot establish a baseline.
+- **Open Annihilation** uses the host's `meta.json` and timeline index from the same finished replay. Use its recording hash as the match ID and the two player numbers as sides. Compare the winner with the commander loss on the replay.
+- **Jedi Academy** uses the final contiguous Exit block and a separate JSON object mapping client slot numbers to the GUIDs observed at connection time. Do not reconstruct the mapping from the final scoreboard. Discard the test if a slot changes hands.
+
+#### Review a JSON capture
+
 Start with the example above and use the official edition. Replace the entire record with `{"kind":"capture","body":{...}}`. The body must contain the reservation's `attempt`, `match`, `map`, `build`, the recorded `started` and `ended` in Unix milliseconds, and the fields below. The outer roster must contain only the reserved human accounts. Keep private files local. The review file limit is 25 MiB.
 
 | Game | Capture fields and binding |
@@ -79,5 +118,9 @@ Start with the example above and use the official edition. Replace the entire re
 | Project Reality | Use `source: "tracker"` and a base64-encoded zlib .PRdemo in `demo`. Name the exact layer, for example `black_gold:gpm_cq:64`. Use Tracker hashes as accounts and sides `1` and `2`. Only the two factions' reserved players count. Require the recorded start second and a terminal RoundEnd. The recording does not establish the PlayBound game build or the server reservation. |
 | Dune 2000 | Use `source: "cncnet"` and two base64-encoded stats.dmp files in `reports`. Collect one from each player before the next game starts. Reserve two distinct CnCNet account names on opposing sides. Compare reporter identity, both players, tick count, spectators, disconnects, defeat and reciprocal surrender. Check the map and game ID when present. Without an independent session witness these files cannot prove which private party played the match. |
 | No More Room in Hell | Use `source: "nmrih"` with 2–8 players on one side and an `nmo_` map. Set the outer `goal` to `{"objective":"extract"}`. Supply `connections` as an array of `{player_id,account}` from a stable server-side Steam binding. Supply ordered `events` containing only `{name:"nmrih_round_begin"}`, `{name:"extraction_begin"}`, zero or more `{name:"player_extracted",player_id:7}`, then `extraction_complete` after a rescue or `extraction_expire` without one. A missing or conflicting terminal event leaves the chapter pending. |
+| Minecraft Java | Choose edition `java`, a single team and a goal with a stable `world`, the full advancement key in `objective`, the initial number of players who have it in `baseline` and the desired total in `target`. Use `source: "java-advancements"`, the same world and objective, and one entry per bound UUID in `snapshots`. Each entry has `uuid`, `before` and `after`. Copy only that objective’s `{done,criteria}` from each server save. Use null when absent. Wait at least a second after the baseline before play. Do not use Bedrock achievements or copy entire player histories. |
+| Total Annihilation — Open Annihilation | Choose edition `open-annihilation` and use the host’s [replay index](https://github.com/open-annihilation/open-annihilation/blob/v0.9.13/docs/replays.md). For offline review use the recording SHA-256 as `match`, the exact map and build, and each human player number as `side`. Use `source: "oa-replay"`, `meta` and `index` from the same recording. Only a clean two-player multiplayer finish with one commander lost qualifies. The recording ID is available after the match. A live service must also bind it to the pre-game reservation. |
+
+For Jedi Academy choose the base game, `record.kind: "log"` and a private OpenJK team round. Use the contiguous [LogExit](https://github.com/JACoders/OpenJK/blob/master/codemp/game/g_main.c) block from Exit through the final player, without connection logs. Map slots to reserved GUIDs in `connections`, with `red` and `blue` sides. Do not infer identity from names. The log caps scores at 32 clients. Keep the server under that limit and use a separate account binding before any live credit.
 
 Protocol references include [prdemos](https://github.com/bonvious/prdemos), [Dune spawner](https://github.com/CnCNet/d2k-patches/blob/HEAD/src/spawner/stats-func.c), [Dune scoring](https://github.com/CnCNet/cncnet-ladder-api/blob/HEAD/cncnet-api/app/Http/Services/DuneGameService.php) and [Source extraction events](https://wiki.alliedmods.net/No_More_Room_in_Hell_Events).

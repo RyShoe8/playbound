@@ -17,6 +17,9 @@ import urllib.request
 
 VERSION = "0.20.2"
 MANIFEST_SHA256 = "a72e9c097fdbe62749a918d88918c20bd636c4dc589cd6089fdeafc93a9c1e22"
+# MWLL-Revision.txt from the same verified 0.20.2 package. Do not rely on
+# info.xml's display version. Different revisions can have the same label.
+REVISION = "26110801"
 ORIGIN = "https://mechlivinglegends.net/content/game"
 # Only the 64-bit engine runs a room. The 32-bit engine, editor, launcher,
 # manuals and redistributables are for players' computers.
@@ -58,6 +61,18 @@ def select(manifest):
     return chosen
 
 
+def check_revision(root):
+    marker = root / "Mods/MWLL/MWLL-Revision.txt"
+    if not marker.is_file() or marker.stat().st_size > 32 or marker.resolve() != root.resolve() / "Mods/MWLL/MWLL-Revision.txt":
+        raise ValueError("Missing or invalid Living Legends revision file")
+    revision = marker.read_text(encoding="ascii").strip()
+    if not re.fullmatch(r"[0-9]{8}", revision):
+        raise ValueError("Invalid Living Legends revision")
+    if revision != REVISION:
+        raise ValueError(f"Installed revision {revision} differs from server revision {REVISION}. Update through the MWLL launcher before testing a join.")
+    return revision
+
+
 def stage(destination, workers=6):
     destination = destination.absolute()
     if destination.exists():
@@ -82,6 +97,7 @@ def stage(destination, workers=6):
 
         with ThreadPoolExecutor(workers) as pool:
             rows = sorted(pool.map(member, select(manifest.read_text("ascii")).items()), key=lambda row: row["path"])
+        check_revision(root)
         (root / "profile.json").write_text(json.dumps(dict(game="mechwarrior-living-legends", files=rows), sort_keys=True))
         os.replace(root, destination)
     return rows
@@ -89,8 +105,17 @@ def stage(destination, workers=6):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("destination", type=Path)
-    rows = stage(parser.parse_args().destination)
+    parser.add_argument("destination", type=Path, help="New staging directory or existing game root for --check-revision")
+    parser.add_argument("--check-revision", action="store_true", help="Read a client or server revision without downloading or changing files")
+    args = parser.parse_args()
+    if args.check_revision:
+        try:
+            revision = check_revision(args.destination)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        print(json.dumps(dict(version=VERSION, revision=revision)))
+        return
+    rows = stage(args.destination)
     print(json.dumps(dict(version=VERSION, files=len(rows), bytes=sum(row["bytes"] for row in rows))))
 
 

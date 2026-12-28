@@ -11,9 +11,9 @@ sealed partial class StrategyRoom {
             try { action(); } catch(InvalidDataException){return;} catch(IOException){return;}
             throw new InvalidDataException(reason);
         }
-        static byte[] Reply(string map,string folder,string mode,ushort app,bool locked=true){
+        static byte[] Reply(string map,string folder,string mode,ushort app,bool locked=true,byte slots=16){
             return [255,255,255,255,73,17,..Encoding.UTF8.GetBytes($"PlayBound\0{map}\0{folder}\0{mode}\0"),
-                ..BitConverter.GetBytes(app),0,16,0,(byte)'d',(byte)'w',locked?(byte)1:(byte)0,0];
+                ..BitConverter.GetBytes(app),0,slots,0,(byte)'d',(byte)'w',locked?(byte)1:(byte)0,0];
         }
         Check(Strategy.Owned.All(g=>g.slug!="aneurism-iv"),"A Linux server cannot be handed to the Windows agent.");
         foreach(string mod in new[]{"factorio","arma3","cs2","asa"}){
@@ -46,10 +46,12 @@ sealed partial class StrategyRoom {
                 }
                 if(mod=="arma3"){
                     var cfg=File.ReadAllText(Path.Combine(room.World,"server.cfg"));
+                    Check(cfg.Contains("maxPlayers=10;"),"Escape From Stratis player limit");
                     Check(cfg.Contains("MP_COOP_m01.Stratis") && cfg.Contains("BattlEye=1") && cfg.Contains("verifySignatures=2") && cfg.Contains(password),"Arma 3 settings");
-                    Check(room.AcceptGameQuery(Reply("","Arma3","Waiting",0),"Stratis",true),"Waiting lobby");
-                    Check(room.AcceptGameQuery(Reply("Stratis","arma3","Coop",0),"Stratis",true),"Stratis lobby");
-                    Check(!room.AcceptGameQuery(Reply("","other","Waiting",0),"Stratis",true),"Unrelated lobby");
+                    Check(room.AcceptGameQuery(Reply("","Arma3","Waiting",0,slots:10),"Stratis",true),"Waiting lobby");
+                    Check(room.AcceptGameQuery(Reply("Stratis","arma3","Coop",0,slots:10),"Stratis",true),"Stratis lobby");
+                    Check(!room.AcceptGameQuery(Reply("","Arma3","Waiting",0,slots:16),"Stratis",true),"Stale Stratis capacity");
+                    Check(!room.AcceptGameQuery(Reply("","other","Waiting",0,slots:10),"Stratis",true),"Unrelated lobby");
                     Check(!room.AcceptGameQuery([1,2],"Stratis",true),"Truncated query");
                 }
                 if(mod=="factorio"){

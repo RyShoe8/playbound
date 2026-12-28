@@ -55,7 +55,7 @@ it("keeps the catalog audit separate from live proof",()=>{
     if("reference" in r)expect(new URL(r.reference).protocol).toBe("https:");
   }
 });
-it.each(seriesGames.filter(game=>!hasOperation(game)))("stores an attributed result and refuses a reused match for %s",async game=>{
+it.each(seriesGames.filter(game=>!hasOperation(game) && game!=="total-annihilation-commander-pack" && game!=="star-wars-jedi-knight-jedi-academy"))("stores an attributed result and refuses a reused match for %s",async game=>{
   const series=campaignSeries(table);
   const {input,reservation,body}=fixture(game,game,sharedObjective(game)?["red","red"]:["red","blue"]);
   const kind=seriesDefinition(game)![0];
@@ -81,6 +81,84 @@ it.each(seriesGames.filter(game=>!hasOperation(game)))("stores an attributed res
     if(game==="factorio"||game==="mindustry"||game==="battle-for-wesnoth"||duelPlan(game))expect(result?.status).toBe("blocked");
     else expect(result).toBeUndefined();
   }
+});
+it("only resolves a completed Open Annihilation commander duel for the indexed recording",async()=>{
+  const game="total-annihilation-commander-pack", event="oa-duel";
+  const {input,reservation}=fixture(game,event,["1","2"]);
+  input.build=reservation.build="0.9.13";
+  reservation.match="a".repeat(64);
+  const {map,match,build,attempt}=reservation;
+  const body={source:"oa-replay",map,match,build,attempt,started:start,ended:start+15000,
+    meta:{oademo:1,recording:{sha256:match},recorded:{by:"open-annihilation "+build,how:"multiplayer",after_crash:false},
+      game:{kind:"multiplayer",ended:"finished",length_ticks:450},map:{name:map},
+      players:[1,2].map(number=>({number,kind:"human"}))},
+    index:{oademo_timeline:1,length:{ticks:450},ended:{how:"finished",tick:450},
+      verdict:{finished:true,clean:true,paced:true,content_differs:false,errors:0},result:{by:"commanders",winners:[1]},
+      players:[1,2].map(number=>({number,watcher:false,final:{kills:3,losses:2,commanders_lost:number-1}}))}};
+  const series=campaignSeries(table);
+  await series.create(input);
+  await series.reserve(event,0,reservation);
+  await expect(series.finish(event,attempt,async()=>({kind:"export",body}))).rejects.toThrow("capture");
+  for(const change of [
+    (r:typeof body)=>r.meta.game.ended="left",
+    (r:typeof body)=>r.meta.recording.sha256="b".repeat(64),
+    (r:typeof body)=>r.meta.recorded.after_crash=true,
+    (r:typeof body)=>r.index.result.winners=[2],
+    (r:typeof body)=>r.index.verdict.content_differs=true,
+    (r:typeof body)=>r.index.players[0].watcher=true,
+    (r:typeof body)=>r.index.players[1].number=1,
+    (r:typeof body)=>r.meta.players[1].kind="computer",
+  ]){
+    const broken=structuredClone(body);
+    change(broken);
+    await expect(series.finish(event,attempt,async()=>({kind:"capture",body:broken}))).rejects.toThrow();
+  }
+  const next=await series.finish(event,attempt,async()=>({kind:"capture",body}));
+  expect(campaignSummary(next).chapters[0].winner).toBe("team-1");
+  await expect(series.reserve(event,2,{...reservation,attempt:"again",startedAfter:start+20000})).rejects.toThrow("reservation");
+});
+it("credits only new Java advancements earned by the reserved players in the bound world",async()=>{
+  const event="java-advance", objective="minecraft:story/mine_stone", world="survival-17";
+  const {input,reservation}=fixture("minecraft",event,["red","red"]);
+  input.schedule[0].goal={world,objective,baseline:0,target:1};
+  const {map,match,build,attempt,roster}=reservation;
+  roster.forEach((p,i)=>p.account="56010ee0-fc0b-48a2-a44d-00000000000"+i);
+  const earned={done:true,criteria:{stone:"2023-11-14 16:13:22 -0600"}};
+  const snapshots=[{uuid:roster[0].account,before:null,after:earned},{uuid:roster[1].account,before:null,after:null}];
+  const body={source:"java-advancements",world,objective,attempt,match,map,build,started:start,ended:start+5000,snapshots};
+  const series=campaignSeries(table);
+  await series.create(input);
+  await series.reserve(event,0,reservation);
+  for(const invalid of [
+    {world:"restored"},{objective:"minecraft:story/smelt_iron"},
+    {snapshots:[snapshots[0],snapshots[0]]},
+    {snapshots:[{...snapshots[0],before:earned,after:null},snapshots[1]]},
+    {snapshots:[{...snapshots[0],after:{done:true,criteria:{}}},snapshots[1]]},
+    ...["16:13:19","16:13:20","16:13:26","16:13:99"].map(t=>({
+      snapshots:[{...snapshots[0],after:{done:true,criteria:{stone:"2023-11-14 "+t+" -0600"}}},snapshots[1]]
+    })),
+  ])await expect(series.finish(event,attempt,async()=>({kind:"capture",body:{...body,...invalid}}))).rejects.toThrow();
+  const next=await series.finish(event,attempt,async()=>({kind:"capture",body}));
+  expect(campaignSummary(next).chapters[0].objective).toMatchObject({name:objective,before:0,after:1,target:1,met:true});
+});
+it("reads OpenJK team totals, rejects recycled slots and never decides a duel from team scores",async()=>{
+  const series=campaignSeries(table),id="jka-team";
+  const {input,reservation,body}=fixture("star-wars-jedi-knight-jedi-academy",id);
+  const red="a".repeat(32),blue="b".repeat(32);
+  reservation.roster[0].account=red;
+  reservation.roster[1].account=blue;
+  await series.create(input);
+  await series.reserve(id,0,reservation);
+  const log=["10:00 Exit: Capturelimit hit.","10:00 red:2  blue:3",
+    '10:00 (RED) score: 6  ping: 30  client: ['+red+'] 1 "Same^7"',
+    '10:00 (BLUE) score: 4  ping: 40  client: ['+blue+'] 3 "Same^7"'].join("\n");
+  const read=(text:string)=>series.finish(id,reservation.attempt,async()=>({...body,kind:"log",body:text,connections:new Map([["1",red],["3",blue]])}));
+  for(const invalid of [log.replace("Capturelimit hit","Duel forfeit"),log.replace(red,"BOT"),log.replace(blue,"NOGUID"),
+      log.replace(red,blue),log.replace("(RED)","(BLUE)"),log.replace("] 3","] 1"),log+"\nExit: Timelimit hit."])
+    await expect(read(invalid)).rejects.toThrow();
+  const result=(await read(log)).chapters[0].evidence!;
+  expect(result.winner).toBe("team-blue");
+  expect(result.players.map(p=>p.score)).toEqual([6,4]);
 });
 it.each(["openarena","team-fortress-2","counter-strike-source"] as const)("consumes the closed %s score log only",async game=>{
   const oa=game==="openarena";

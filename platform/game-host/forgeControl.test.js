@@ -16,6 +16,14 @@ const require = createRequire(import.meta.url);
 const policy = require("./network/room-ports.json");
 const native = require("../../launcher/services/selfHosted/games.json");
 
+test("Forge never offers more places than the fixed Stratis mission supports", () => {
+  const plan = players => roomPlan("arma-3", {"arma-3": {players}});
+  assert.equal(plan(16).settings.maxPlayers,10);
+  assert.equal(plan(6).settings.maxPlayers,6);
+  assert.throws(() => plan(17),/allocation/);
+  assert.equal(plan(16).settings.maxPlayers, require("../../launcher/services/selfHosted/forgeGames.json")["arma-3"].max);
+});
+
 function fixture(qualification = false) {
   const config = Object.fromEntries(Object.keys(forgeGames).map(key => [key, {players:6,approved:true}]));
   const rooms = new Map(), launches = [];

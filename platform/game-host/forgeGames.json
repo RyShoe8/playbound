@@ -158,6 +158,8 @@
   "arma-3": {
     "title": "Arma 3",
     "recipe": "arma-3",
+    "max": 10,
+    "previousMax": 16,
     "port": 2402,
     "span": 6,
     "protocol": "udp"

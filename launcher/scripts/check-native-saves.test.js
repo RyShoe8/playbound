@@ -1,0 +1,121 @@
+"use strict";
+
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const os = require("node:os");
+const path = require("node:path");
+const { compare } = require("./check-native-saves");
+
+async function fixture(t) {
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),"pb-save-fixture-"));
+  t.after(()=>fs.rm(root,{recursive:true,force:true}));
+  const game=path.join(root,"game"), work=path.join(root,"work");
+  await fs.mkdir(work);
+  await fs.mkdir(path.join(game,"slots"),{recursive:true});
+  const write=(name,content)=>fs.writeFile(path.join(game,name),content);
+  const run=step=>compare(step,game,work);
+  await write("controls.ini","original");
+  await write("other.dat","unchanged");
+  await write("slots/old.sav","old");
+  return {game,work,write,run};
+}
+
+test("clean restore uses only progress deltas and leaves the original profile intact",async t=>{
+  const {game,work,write,run}=await fixture(t);
+  await run("baseline");
+  await write("controls.ini","new");
+  await write("mixed.dat","key binding");
+  await run("settings");
+  await write("slots/old.sav","new progress");
+  await write("slots/new.sav","chapter two");
+  await write("mixed.dat","score plus controls");
+  await write("settings.ini","volume");
+  await write("samsho4.srm","emulator");
+  await write("native.exe","game");
+  await write("empty.dat","");
+  const result=await run("progress");
+  assert.deepEqual(result.candidates.sort(),["slots/new.sav","slots/old.sav"]);
+  assert.equal(result.verifiedInGame,false);
+  assert.equal(result.restored,2);
+  assert.equal(await fs.readFile(path.join(game,"controls.ini"),"utf8"),"new");
+  assert.equal(await fs.readFile(path.join(game,"slots/old.sav"),"utf8"),"new progress");
+  assert.deepEqual((await fs.readdir(work)).sort(),["baseline.json","progress.json","settings.json"]);
+  assert.doesNotMatch(await fs.readFile(path.join(work,"settings.json"),"utf8"),/key binding|original|unchanged/);
+});
+
+async function prepare(t) {
+  const source = await fixture(t), target = await fixture(t);
+  await source.run("baseline");
+  await source.write("controls.ini","different binding");
+  await source.run("settings");
+  await source.write("slots/score.dat","new high score");
+  await source.write("slots/old.sav","changed slot");
+  await source.run("progress");
+  const check = phase => compare(phase,target.game,source.work);
+  return {source, target, check};
+}
+
+test("the second profile must receive the exact files and keep its own controls", async t=>{
+  const {source, target, check}=await prepare(t);
+  await assert.rejects(source.run("clean"),/second disposable/);
+  await check("clean");
+  await target.write("slots/score.dat","new high score");
+  await assert.rejects(check("restored"),/incomplete/);
+  await target.write("slots/old.sav","changed slot");
+  await target.write("controls.ini","overwritten binding");
+  await assert.rejects(check("restored"),/unrelated/);
+  await target.write("controls.ini","original");
+  await target.write("extra.cfg","added by mistake");
+  await assert.rejects(check("restored"),/unrelated/);
+  await fs.unlink(path.join(target.game,"extra.cfg"));
+  const result=await check("restored");
+  assert.equal(result.restored,2);
+  assert.equal(result.verifiedInGame,false);
+  assert.equal(await fs.readFile(path.join(target.game,"controls.ini"),"utf8"),"original");
+  for (const name of ["progress","clean","restored"])
+    assert.doesNotMatch(await fs.readFile(path.join(source.work,name+".json"),"utf8"),
+      /original|changed slot|new high score|different binding/);
+  await assert.rejects(check("restored"),/EEXIST/);
+});
+
+test("an already synced profile or a missing control is not clean evidence",async t=>{
+  const {target,check}=await prepare(t);
+  await fs.unlink(path.join(target.game,"controls.ini"));
+  await assert.rejects(check("clean"),/Set a control/);
+  await target.write("controls.ini","personal");
+  await target.write("slots/old.sav","changed slot");
+  await target.write("slots/score.dat","new high score");
+  await assert.rejects(check("clean"),/already has/);
+});
+
+test("the restored reading is bound to the second profile",async t=>{
+  const {source,check}=await prepare(t);
+  const different=await fixture(t);
+  await check("clean");
+  await assert.rejects(compare("restored",different.game,source.work),/same game folder/);
+});
+
+test("rejects mixed profiles, overwrites, missing controls and settings-only changes",async t=>{
+  const {game,work,write,run}=await fixture(t);
+  await assert.rejects(compare("baseline",game,game),/outside/);
+  await assert.rejects(run("settings"),/ENOENT/);
+  await run("baseline");
+  await assert.rejects(run("baseline"),/EEXIST/);
+  await assert.rejects(compare("settings",path.join(game,"slots"),work),/same game folder/);
+  await run("settings");
+  await write("score.dat","new");
+  await assert.rejects(run("progress"),/No settings change/);
+  const other=await fixture(t);
+  await other.run("baseline");
+  await other.write("controls.ini","changed");
+  await other.run("settings");
+  await other.write("controls.ini","again");
+  await assert.rejects(other.run("progress"),/No independent progress/);
+});
+
+test("a linked file cannot become a save candidate",async t=>{
+  const {game,work,run}=await fixture(t);
+  await fs.link(path.join(game,"controls.ini"),path.join(work,"other"));
+  await assert.rejects(run("baseline"),/linked files/);
+});

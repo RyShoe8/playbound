@@ -1,5 +1,5 @@
 import { DEDICATED_ONLY_GAMES, HOSTABLE_GAMES, HOSTABLE_SLUG_ALIASES } from "./catalog";
-import { pendingEditions, pendingRuntimeEditions as runtimeEditions } from "../dedicatedHosting/pendingGames";
+import { PENDING_DEDICATED_GAMES, pendingEditions, pendingRuntimeEditions as runtimeEditions } from "../dedicatedHosting/pendingGames";
 import { INSTALLATION_UPDATE_KEYS } from "./installationKeys";
 import type { InstallationCoverageRow, InstallationUpdateSnapshot } from "./installationTypes";
 
@@ -56,13 +56,17 @@ const title = (slug: string) => slug === "aneurism-iv" ? "ANEURISM IV" : slug.re
 /** Read-only operational inventory. It never changes catalog content or eligibility. */
 export function buildInstallationCoverage(snapshot: InstallationUpdateSnapshot): InstallationCoverageRow[] {
   const games = { ...HOSTABLE_GAMES, ...DEDICATED_ONLY_GAMES };
-  const slugs = new Set([...Object.keys(games), ...INSTALLATION_UPDATE_KEYS, ...(snapshot.gameSlugs || []), ...snapshot.targets.map((target) => target.key)].map(normalize));
+  const pending = new Map<string, typeof PENDING_DEDICATED_GAMES[number]>(PENDING_DEDICATED_GAMES.map(g => [g.gameSlug, g]));
+  const slugs = new Set([...Object.keys(games), ...INSTALLATION_UPDATE_KEYS, ...(snapshot.gameSlugs || []), ...snapshot.targets.map((target) => target.key), ...pending.keys()].map(normalize));
   const keys = new Set<string>(INSTALLATION_UPDATE_KEYS);
   const editionKeys = new Set(EDITIONS.map(edition => edition.installationKey));
   return [...slugs].filter((slug) => !editionKeys.has(slug) && !awaitingRuntime.some((row) => row.id === slug)).map((slug): InstallationCoverageRow => {
     const key = slug === "deus-ex-goty-edition" ? "deus-ex" : slug === "medal-of-honor-allied-assault" ? "openmohaa" : slug;
     const target = snapshot.targets.find((entry) => entry.key === key);
-    const name = (Object.hasOwn(games, slug) ? games[slug].title : undefined) || target?.name || title(slug);
+    const candidate = pending.get(slug);
+    const name = (Object.hasOwn(games, slug) ? games[slug].title : undefined) || target?.name || candidate?.title || title(slug);
+    if (candidate && !target && !Object.hasOwn(GAPS, slug))
+      return { id: slug, name, category: "review", reason: candidate.requirement };
     if (keys.has(key) && target) return { id: slug, name, category: "supported", installationKey: key, reason: target.blockedReason || (target.installed ? "Coordinated update and rollback handler available." : "Handler available; installation missing, modified or incomplete. Verify the installation before queueing an update.") };
     if (keys.has(key)) return { id: slug, name, category: "review", reason: "The current agent does not expose this update handler. Check agent deployment before queueing an update." };
     return { id: slug, name, ...(Object.hasOwn(GAPS, slug) ? GAPS[slug] : { category: "review", reason: "No reviewed update handler is declared for this recipe. Review its distribution, runtime dependencies, saves and rollback before enabling updates." }) };
