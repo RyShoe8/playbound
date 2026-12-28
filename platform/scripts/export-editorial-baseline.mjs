@@ -38,11 +38,14 @@ try {
   }
   // Named games whose next catalog wave needs their stored editorial fields.
   // Drafts are listed by slug only, so unannounced games never reach this public file.
-  const reviewSlugs = ['parking-garage-rally-circuit'];
+  const reviewSlugs = ['cube-2-sauerbraten', 'srb2', 'sven-co-op'];
   const review = await db.collection('cataloggames').find({ slug: { $in: reviewSlugs } },
     { projection: { _id: 0, slug: 1, status: 1, tagline: 1, description: 1, verdictHighlight: 1, qualityBar: 1,
       longDescription: 1, whyWePickedIt: 1, thatOneThing: 1, bestFor: 1, notFor: 1, comparableTo: 1, soundtrack: 1,
-      installSteps: 1, firstPlaySteps: 1, multiplayerGamingSteps: 1, faq: 1 } }).sort({ slug: 1 }).toArray();
+      installSteps: 1, firstPlaySteps: 1, multiplayerGamingSteps: 1, faq: 1,
+      title: 1, published: 1, complete: 1, website: 1, aliases: 1, genres: 1, tags: 1, features: 1, platforms: 1,
+      maxPlayers: 1, releaseYear: 1, sizeMB: 1, license: 1, engine: 1, steamAppId: 1, coverImage: 1, screenshots: 1,
+      videos: 1, systemRequirements: 1, 'launcherInstall.kind': 1, 'launcherInstall.enabled': 1 } }).sort({ slug: 1 }).toArray();
   await writeFile('../docs/catalog-reviews/editorial-review.json', JSON.stringify(review, null, 2) + '\n');
   await writeFile('../docs/catalog-reviews/hosting-editorial.json', JSON.stringify({hosting, variants}, null, 2) + '\n');
   await writeFile('../docs/catalog-reviews/editorial-baseline-20261204.json',
