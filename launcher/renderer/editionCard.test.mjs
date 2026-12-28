@@ -26,3 +26,10 @@ test("missing details leave no empty rows", () => {
   const html = editionCardHtml({ editionName: "Plain" });
   assert.doesNotMatch(html, /edition-about|game-features|edition-note|edition-game|Version|undefined/);
 });
+
+test("uses only a resized edition-specific link for a build card", () => {
+  const base = { coverImage: "original.webp", linkedArt: {wide:"https://images.gog-statics.com/wrong.png"} };
+  const ed = {editionName:"Mod",linkedArt:{wide:"https://shared.fastly.steamstatic.com/blue.jpg"}};
+  assert.match(editionCardHtml(ed,{game:base}), /_next\/image.*blue.jpg/);
+  assert.match(editionCardHtml({...ed,linkedArt:undefined},{game:base}), /src="original.webp"/);
+});

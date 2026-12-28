@@ -16,7 +16,7 @@ export async function GET() {
   const popular = resolvePopular(ranks, shelves.bySlug, editionsByGame);
   const editions = shelves.editions.map(({game, item: e}) => ({
     gameSlug: game.slug,
-    edition: { id: e.id, slug: e.slug, name: e.name, virtual: e.virtual, type: e.type,
+    edition: { linkedArt: e.linkedArt, id: e.id, slug: e.slug, name: e.name, virtual: e.virtual, type: e.type,
       shortDescription: e.shortDescription, platforms: e.platforms, createdAt: e.createdAt,
       coverImage: e.branding.heroImage || e.branding.logo || game.coverImage },
   }));
@@ -30,6 +30,7 @@ export async function GET() {
       edition: edition ? {
         slug: edition.slug,
         name: edition.name,
+        linkedArt: edition.linkedArt,
         coverImage: edition.branding.heroImage || edition.branding.logo || game.coverImage,
       } : null,
     })),

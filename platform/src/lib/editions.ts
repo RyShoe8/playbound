@@ -1,3 +1,4 @@
+import { editionArtwork } from "./artwork/linked";
 import {unmech3Fixes} from "./data/unmech3Fixes";
 import {needsPcDisc} from "./access/discOnly";
 import { isAlternateEdition } from "./editionTypes";
@@ -516,6 +517,7 @@ export function deriveVirtualEdition(game: Game): Edition {
   const { method, config } = deriveInstallMethod(game);
   return {
     id: `${VIRTUAL_PREFIX}${game.slug}`,
+    ...(game.linkedArt && { linkedArt: game.linkedArt }),
     gameSlug: game.slug,
     slug: "official",
     name: game.slug === "quake-ii-enhanced" ? "Quake II Enhanced (2023)" : "Official",
@@ -834,7 +836,10 @@ export function listedEditionsFromStored(
   if (!sorted.some((e) => e.isDefault) && sorted[0]) {
     sorted[0] = { ...sorted[0], isDefault: true };
   }
-  return sorted;
+  return sorted.map(edition => {
+    const linkedArt = editionArtwork(game, edition);
+    return linkedArt ? { ...edition, linkedArt } : edition;
+  });
 }
 
 export async function listEditionsForGame(

@@ -1,14 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
-  artworkCheck,
+  artworkCsv,
+  repeatedArtwork,
+  canMeasure,
+  rowArtworkCheck,
   reviewBatch,
   type ArtworkRow,
   type Measurement,
   type Measurements,
 } from "@/lib/admin/artwork";
+import { ArtworkPreview } from "./ArtworkPreview";
 
 type Report = { rows: ArtworkRow[]; asOf: string };
 const control =
@@ -42,19 +46,26 @@ function save(report: Report, sizes: Measurements) {
     usageRights: "Not assessed. Confirm permission before replacing artwork.",
     rows: report.rows.map((row) => ({
       ...row,
-      wideCheck: artworkCheck(row.wide, "wide", sizes),
-      posterCheck: artworkCheck(row.cover, "cover", sizes),
+      wideCheck: rowArtworkCheck(row, "wide", sizes),
+      posterCheck: rowArtworkCheck(row, "cover", sizes),
     })),
     measurements: sizes,
   };
+  download(report.asOf, JSON.stringify(data, null, 2), "json");
+}
+
+function download(asOf: string, text: string, format: "csv" | "json") {
   const anchor = document.createElement("a");
-  anchor.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
-  anchor.download = "playbound-artwork-" + report.asOf.slice(0, 10) + ".json";
+  anchor.href = URL.createObjectURL(
+    new Blob([text], { type: format === "csv" ? "text/csv;charset=utf-8" : "application/json" }),
+  );
+  anchor.download = "playbound-artwork-" + asOf.slice(0, 10) + "." + format;
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
 }
 
 export function ArtworkInventory() {
+  const [preview, setPreview] = useState<{ row: ArtworkRow; role: "wide" | "cover"; url: string }>();
   const [report, setReport] = useState<Report>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -76,6 +87,7 @@ export function ArtworkInventory() {
       const result = await response.json();
       if (!Array.isArray(result.rows)) throw Error();
       if (!task.signal.aborted) {
+        setPreview(undefined);
         setReport(result);
         setSizes({});
         setLimit(25);
@@ -89,8 +101,7 @@ export function ArtworkInventory() {
 
   const rows = report?.rows || [];
   const published = rows.filter((r) => r.public);
-  const duplicate = new Map<string, number>();
-  for (const row of published) if (row.wide) duplicate.set(row.wide, (duplicate.get(row.wide) || 0) + 1);
+  const duplicate = repeatedArtwork(published);
   const matches = rows.filter((row) => {
     if (row.public !== (filter !== "Other records")) return false;
     if (
@@ -100,16 +111,18 @@ export function ArtworkInventory() {
         .includes(query.trim().toLowerCase())
     )
       return false;
+    if (filter === "Linked") return !!row.linked;
+    if (filter === "No linked wide art") return !row.linked?.wide;
     if (filter === "Inherited") return row.source === "Inherited";
-    if (filter === "Shared URL") return !!row.wide && (duplicate.get(row.wide) || 0) > 1;
+    if (filter === "Shared URL")
+      return [row.wide, row.cover].some((src) => src && (duplicate.get(src) || 0) > 1);
     if (filter === "Missing") return !row.cover || !row.wide;
-    if (filter === "Below 1080p")
-      return ["Below 720p", "720p"].includes(artworkCheck(row.wide, "wide", sizes));
-    if (filter === "Small posters") return artworkCheck(row.cover, "cover", sizes) === "Below poster target";
+    if (filter === "Below 1080p") return ["Below 720p", "720p"].includes(rowArtworkCheck(row, "wide", sizes));
+    if (filter === "Small posters") return rowArtworkCheck(row, "cover", sizes) === "Below poster target";
     if (filter === "Manual review")
       return (
-        artworkCheck(row.wide, "wide", sizes) === "Manual review" ||
-        artworkCheck(row.cover, "cover", sizes) === "Manual review"
+        rowArtworkCheck(row, "wide", sizes) === "Manual review" ||
+        rowArtworkCheck(row, "cover", sizes) === "Manual review"
       );
     if (filter === "Catalog fallback")
       return row.source === "Catalog fallback" || row.kind === "Fallback edition";
@@ -132,7 +145,10 @@ export function ArtworkInventory() {
       setBusy(false);
     }
   }
-  function dimensions(url: string | null, role: "wide" | "cover") {
+  function dimensions(row: ArtworkRow, role: "wide" | "cover") {
+    const url = row[role];
+    const original = role === "wide" ? row.linked?.wide : row.linked?.poster;
+    const active = preview?.row === row && preview.role === role;
     const value = url && Object.hasOwn(sizes, url) && sizes[url];
     return (
       <>
@@ -141,7 +157,31 @@ export function ArtworkInventory() {
             {value.width} × {value.height}
           </span>
         )}
-        {artworkCheck(url, role, sizes)}
+        {!value && original && original.url === url && (
+          <a href={original.url} target="_blank" rel="noreferrer" className="block underline tabular-nums">
+            {original.width} × {original.height} at review
+          </a>
+        )}
+        <span>{rowArtworkCheck(row, role, sizes)}</span>
+        {row.public && url && (duplicate.get(url) || 0) > 1 && (
+          <span className="block text-muted-foreground">Used by {duplicate.get(url)} entries</span>
+        )}
+        {url && canMeasure(url, original?.url === url) && (
+          <button
+            type="button"
+            className="block py-1 font-semibold text-primary underline"
+            aria-expanded={active}
+            aria-label={
+              (active ? "Close preview" : "Preview") +
+              (role === "wide" ? " wide" : " poster") +
+              " art for " +
+              row.title
+            }
+            onClick={() => setPreview(active ? undefined : { row, role, url })}
+          >
+            {active ? "Close preview" : "Preview"}
+          </button>
+        )}
       </>
     );
   }
@@ -151,7 +191,10 @@ export function ArtworkInventory() {
       className="rounded-xl border border-border bg-card/60 p-4"
       onToggle={(event) => {
         if (event.currentTarget.open && !report && !busy) void load();
-        if (!event.currentTarget.open) current.current?.abort();
+        if (!event.currentTarget.open) {
+          current.current?.abort();
+          setPreview(undefined);
+        }
       }}
     >
       <summary className="cursor-pointer font-bold">Game and edition artwork</summary>
@@ -178,6 +221,8 @@ export function ArtworkInventory() {
           <div className="flex flex-wrap gap-2">
             {[
               "Published",
+              "Linked",
+              "No linked wide art",
               "Inherited",
               "Shared URL",
               "Missing",
@@ -194,6 +239,7 @@ export function ArtworkInventory() {
                 aria-pressed={filter === name}
                 className={control + " aria-pressed:border-primary aria-pressed:text-primary"}
                 onClick={() => {
+                  setPreview(undefined);
                   setFilter(name);
                   setLimit(25);
                 }}
@@ -209,6 +255,7 @@ export function ArtworkInventory() {
               className="w-full rounded-lg border border-border bg-background px-3 py-2 sm:max-w-xs"
               value={query}
               onChange={(e) => {
+                setPreview(undefined);
                 setQuery(e.target.value);
                 setLimit(25);
               }}
@@ -229,17 +276,26 @@ export function ArtworkInventory() {
             <button className={control} disabled={busy} onClick={load}>
               Refresh inventory
             </button>
+            <button
+              className={control}
+              disabled={busy || !matches.length}
+              onClick={() => download(report.asOf, artworkCsv(matches, sizes), "csv")}
+            >
+              Export matches as CSV
+            </button>
             <button className={control} disabled={busy} onClick={() => save(report, sizes)}>
               Export all as JSON
             </button>
           </div>
           <p role="status">
-            {published.length} published entries · {rows.length - published.length} other records ·{" "}
-            {matches.length} matching · {Object.keys(sizes).length} distinct images checked
+            {published.length} published entries · {published.filter((r) => r.linked).length} linked ·{" "}
+            {rows.length - published.length} other records · {matches.length} matching ·{" "}
+            {Object.keys(sizes).length} distinct images checked
           </p>
           <p className="text-xs text-muted-foreground">
-            Checks load original images one at a time. Other hosts and signed links need manual review.
-            Results stay in this tab until refresh. The report includes all rows and their current references.
+            Review dimensions come from the last source check. Checks load original images one at a time.
+            Other hosts and signed links need manual review. Results stay in this tab until refresh. CSV
+            includes all matches. The JSON report includes all records and their current references.
           </p>
           <div className="overflow-auto max-h-96">
             <table aria-label="Catalog artwork review" className="w-full min-w-[660px] text-left text-xs">
@@ -254,22 +310,38 @@ export function ArtworkInventory() {
               </thead>
               <tbody>
                 {matches.slice(0, limit).map((r) => (
-                  <tr className="border-t border-border" key={r.editor + "|" + r.kind + "|" + r.editionSlug}>
-                    <td className="max-w-xs p-2">
-                      <strong>{r.title}</strong>
-                      <p className="text-muted-foreground">
-                        {r.kind} · {r.status}
-                      </p>
-                    </td>
-                    <td className="p-2">{r.source}</td>
-                    <td className="p-2">{dimensions(r.wide, "wide")}</td>
-                    <td className="p-2">{dimensions(r.cover, "cover")}</td>
-                    <td className="p-2">
-                      <Link prefetch={false} className="text-primary underline" href={r.editor}>
-                        Review<span className="sr-only"> {r.title}</span>
-                      </Link>
-                    </td>
-                  </tr>
+                  <Fragment key={r.editor + "|" + r.kind + "|" + r.editionSlug}>
+                    <tr className="border-t border-border">
+                      <td className="max-w-xs p-2">
+                        <strong>{r.title}</strong>
+                        <p className="text-muted-foreground">
+                          {r.kind} · {r.status}
+                        </p>
+                      </td>
+                      <td className="p-2">
+                        {r.source}
+                        {r.linked && (
+                          <span className="block text-muted-foreground">
+                            {r.linked.source} {r.linked.product}
+                          </span>
+                        )}
+                      </td>
+                      <td className="p-2">{dimensions(r, "wide")}</td>
+                      <td className="p-2">{dimensions(r, "cover")}</td>
+                      <td className="p-2">
+                        <Link prefetch={false} className="text-primary underline" href={r.editor}>
+                          Review<span className="sr-only"> {r.title}</span>
+                        </Link>
+                      </td>
+                    </tr>
+                    {preview?.row === r && (
+                      <tr>
+                        <td colSpan={5}>
+                          <ArtworkPreview key={preview.url} src={preview.url} />
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
                 ))}
               </tbody>
             </table>

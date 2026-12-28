@@ -131,6 +131,7 @@ export async function GET(req: Request) {
           pickEligible: (game.status ?? "published") === "published" && isPublicPartyEdition(edition),
           // Unlike coverImage, a pick must never inherit unrelated parent art.
           ...(includeArt && {
+            ...(edition.linkedArt && { linkedArt: edition.linkedArt }),
             pickArt: absoluteMediaUrl(edition.branding.heroImage || edition.branding.screenshots?.[0], origin),
           }),
           coverImage: absoluteMediaUrl(

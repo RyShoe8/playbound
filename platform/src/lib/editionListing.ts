@@ -21,6 +21,7 @@ export function toEditionListing(game: Game, editions: Edition[]): DiscoverListi
     editionParty: editionSupportsPartyPlay(e),
     standaloneParty: !!e.isStandalone && !isBaseRelease(e) && !editionNeedsBase(e) && !["steam","gog","epic"].includes(e.installMethod),
     title: e.name,
+    linkedArt: e.linkedArt,
     coverImage: e.branding.heroImage || game.coverImage,
     ...(experienceRollout().wideArt && {pickArt: e.branding.heroImage || e.branding.screenshots?.[0]}),
     platforms: e.platforms?.length ? e.platforms : game.platforms,

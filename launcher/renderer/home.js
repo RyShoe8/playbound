@@ -115,7 +115,18 @@ function paintFeature(game) {
   if(featuredLocal)return;
   const host = document.getElementById('home-feature'); host.replaceChildren();
   if (!game) { host.innerHTML = '<h2>Find your next game</h2><p>Explore the Games tab to discover something new.</p>'; return; }
-  if (game.coverImage) { const image = document.createElement('img'); image.src = game.coverImage; image.alt = ''; image.className = 'site-feature-art'; host.append(image); }
+  if (game.linkedArt?.wide || game.coverImage) {
+    const image = document.createElement('img');
+    image.alt = '';
+    image.className = 'site-feature-art';
+    image.onerror = () => {
+      image.onerror = null;
+      if (game.coverImage && game.linkedArt?.wide) image.src = game.coverImage;
+      else image.remove();
+    };
+    image.src = game.linkedArt?.wide || game.coverImage;
+    host.append(image);
+  }
   const copy = document.createElement('div'); copy.className = 'site-feature-copy';
   copy.innerHTML = `<p class="site-eyebrow">Latest release</p><h2>${escapeHtml(game.title)}</h2><p>${escapeHtml(game.tagline || game.blurb || game.description || '')}</p><button class="btn-primary">Explore game →</button>`;
   copy.querySelector('button').addEventListener('click', () => api.openGameDetail?.(game.slug, 'home')); host.append(copy);
@@ -163,6 +174,7 @@ export function homeEditionCard({ game, edition }) {
     parentGameSlug: game.slug,
     parentGameTitle: game.title,
     editionSlug: edition.slug,
+    linkedArt: edition.linkedArt,
     title: edition.name || game.title,
     coverImage: edition.coverImage || edition.branding?.heroImage || game.coverImage,
     editions: [],

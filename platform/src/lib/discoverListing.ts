@@ -4,7 +4,7 @@ import type { Game } from "@/lib/data/types";
 /** Fields consumed by the Discover filters and game cards. */
 export type DiscoverListingGame = Pick<Game,
   | "slug" | "title" | "genres" | "tags" | "features" | "sizeMB"
-  | "launchMethods" | "art" | "coverImage" | "browserPlayable"
+  | "launchMethods" | "art" | "linkedArt" | "coverImage" | "browserPlayable"
   | "steamDeck" | "platforms" | "access"
   | "status" | "website" | "multiPassExclusive"
   | "hasControllerSupport" | "partyLaunchable" | "maxPlayers"
@@ -22,6 +22,7 @@ export function toDiscoverListingGame(game: Game): DiscoverListingGame {
     sizeMB: game.sizeMB,
     launchMethods: game.launchMethods,
     art: game.art,
+    ...(game.linkedArt && { linkedArt: game.linkedArt }),
     coverImage: game.coverImage,
     browserPlayable: game.browserPlayable,
     steamDeck: game.steamDeck,

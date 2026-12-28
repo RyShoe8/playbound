@@ -11,7 +11,6 @@ import {
   stripHtml,
   tryFetchPageMeta,
 } from "@/lib/pageMeta";
-import { rehostImageToBlob } from "@/lib/fetchGameMedia";
 import {
   dedupeProductImages,
   isAmazonProductUrl,
@@ -215,33 +214,6 @@ async function tryFetchHtml(url: string): Promise<string | null> {
   }
 }
 
-/**
- * Rehost the full unique gallery. Cover = first; screenshots = rest.
- * candidateImages uses the same ordered URLs (rehosted when possible).
- */
-async function rehostGallery(
-  urls: string[],
-  slug: string
-): Promise<{ cover: string | null; shots: string[]; candidates: string[] }> {
-  const clean = dedupeProductImages(urls, MAX_GALLERY_IMAGES);
-  if (!clean.length) return { cover: null, shots: [], candidates: [] };
-
-  const gearSlug = `gear-${slug || "import"}`.slice(0, 80);
-  const hosted: string[] = [];
-
-  for (let i = 0; i < clean.length; i++) {
-    const src = clean[i];
-    const kind = i === 0 ? "cover" : `shot-${i - 1}`;
-    const url =
-      (await rehostImageToBlob({ sourceUrl: src, slug: gearSlug, kind })) || src;
-    if (url && !hosted.includes(url)) hosted.push(url);
-  }
-
-  const cover = hosted[0] || null;
-  const shots = hosted.slice(1);
-  return { cover, shots, candidates: hosted };
-}
-
 function mergeUniqueUrls(...lists: string[][]): string[] {
   const out: string[] = [];
   for (const list of lists) {
@@ -342,8 +314,9 @@ export async function importGearFromUrl(rawUrl: string): Promise<GearImportResul
 
   const slug = slugifyTitle(title).slice(0, 80) || "gear-item";
   const retailer = detectRetailer(url, siteName);
-  const uniqueImages = dedupeProductImages(images, MAX_GALLERY_IMAGES);
-  const { cover, shots, candidates } = await rehostGallery(uniqueImages, slug);
+  const candidates = dedupeProductImages(images, MAX_GALLERY_IMAGES);
+  const cover = candidates[0] || null;
+  const shots = candidates.slice(1);
 
   if (!price) warnings.push("No price found on the page — you can enter it manually.");
   if (!cover && candidates.length === 0) warnings.push("No product image found.");

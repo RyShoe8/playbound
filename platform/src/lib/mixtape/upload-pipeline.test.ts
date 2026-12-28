@@ -59,3 +59,7 @@ it("waits while another request holds the copy lease", async () => {
   expect((await (await POST(request({ action: "status", name }))).json()).state).toBe("promoting");
   expect(mocks.transfer).not.toHaveBeenCalled();
 });
+it("keeps covers out of the audio staging service", async () => {
+  expect((await POST(request({filename:"art.jpg",size:3,sha256}))).status).toBe(400);
+  expect(mocks.create).not.toHaveBeenCalled();
+});

@@ -44,3 +44,14 @@ test('the website and launcher share one media panel stylesheet', () => {
   assert.equal(read('gameMedia.css'), read('../../platform/src/app/game-media.css'));
   assert.match(read('index.html'), /<link rel="stylesheet" href="gameMedia.css" \/>/);
 });
+
+test("linked gallery artwork preserves the screenshot order and cover fallback", () => {
+  const detail={linkedArt:{wide:"hero.jpg"},coverImage:"cover.jpg",screenshots:["shot.jpg"]};
+  const items=heroMediaItems(detail,classify,()=>true);
+  assert.deepEqual(items.map(x=>x.label),["Artwork","Screenshot 1"]);
+  assert.deepEqual(items[0].stills,["hero.jpg","shot.jpg","cover.jpg"]);
+  assert.deepEqual(items[1].stills,["shot.jpg","cover.jpg"]);
+  const withVideo=heroMediaItems({...detail,videos:["https://x.test/a.mp4"]},classify,()=>true);
+  assert.deepEqual(withVideo.map(x=>x.label),["Video 1","Screenshot 1"]);
+  assert.deepEqual(withVideo[0].stills,["hero.jpg","shot.jpg","cover.jpg"]);
+});

@@ -2,7 +2,7 @@
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 
 import { useEffect, useMemo, useState, useRef } from "react";
-import { upload } from "@vercel/blob/client";
+import { uploadAdminMediaFile } from "@/lib/adminUploadHelper";
 import { AdminCollapsibleSection } from "@/components/admin/AdminCollapsibleSection";
 import {
   buildNewsletterHtml,
@@ -139,12 +139,7 @@ export function WeeklyNewsletterBuilder({
     if (!file) return;
     try {
       const slug = featuredSlug || "newsletter";
-      const pathname = `games/${slug}/newsletter-${Date.now()}.${file.name.split('.').pop()}`;
-      const blob = await upload(pathname, file, {
-        access: "public",
-        handleUploadUrl: "/api/admin/games/upload/client",
-      });
-      callback(blob.url);
+      callback(await uploadAdminMediaFile(file, { slug, kind: "newsletter" }));
     } catch (err) {
       console.error(err);
       alert("Image upload failed");
@@ -276,7 +271,7 @@ export function WeeklyNewsletterBuilder({
                     const data = await res.json();
                     if (res.ok) setEpicGame(index, { ...game, title: data.title || game.title, description: data.description || game.description, imageUrl: data.imageUrl || game.imageUrl, storeUrl: url });
                     else alert("Scrape failed: " + data.error);
-                  } catch (e) { alert("Scrape failed"); }
+                  } catch { alert("Scrape failed"); }
                 }}
                 onRemove={() =>
                   update({

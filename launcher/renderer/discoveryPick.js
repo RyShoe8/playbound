@@ -30,6 +30,8 @@ export function showDiscoveryPick(root, list, { scope, playing, groupSize, local
         const sources = game.editionSlug
           ? [game.pickArt]
           : [game.baseHeroImage, game.screenshots?.[0], game.coverImage];
+        const wide = game.linkedArt?.wide;
+        if (wide && resizedImageUrl(wide, 384) !== wide) sources.unshift(wide);
         return sources.filter(Boolean).map((src) => resizedImageUrl(src, 384));
       },
     });

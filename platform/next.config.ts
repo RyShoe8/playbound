@@ -155,8 +155,6 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "**.public.blob.vercel-storage.com" },
-      { protocol: "https", hostname: "cdn.cloudflare.steamstatic.com" },
-      { protocol: "https", hostname: "shared.akamai.steamstatic.com" },
       { protocol: "https", hostname: "steamcdn-a.akamaihd.net" },
       { protocol: "https", hostname: "opengraph.githubassets.com" },
       ...catalogImagePaths.map(rule => ({ protocol: "https" as const, ...rule })),
@@ -184,9 +182,7 @@ const nextConfig: NextConfig = {
        * silently shipping blank cards.
        */
       { protocol: "https", hostname: "cdn1.epicgames.com" },
-      { protocol: "https", hostname: "cdn2.unrealengine.com" },
       { protocol: "https", hostname: "**.unrealengine.com" },
-      { protocol: "https", hostname: "images.gog-statics.com" },
       // Prime Gaming: Amazon's media CDN, e.g. /images/I/<id>._FMwebp_.jpg
       { protocol: "https", hostname: "m.media-amazon.com" },
       // Alienware Arena: /media/<hash>.jpg?fit=crop&width=…&quality=…
@@ -195,10 +191,8 @@ const nextConfig: NextConfig = {
        * Store discount and aggregator deal imagery (Steam, GamersGate, CheapShark, GreenManGaming, Ubisoft).
        */
       { protocol: "https", hostname: "**.steamstatic.com" },
-      { protocol: "https", hostname: "shared.fastly.steamstatic.com" },
       { protocol: "https", hostname: "sttc.gamersgate.com" },
       { protocol: "https", hostname: "images.greenmangaming.com" },
-      { protocol: "https", hostname: "store.ubisoft.com" },
       { protocol: "https", hostname: "**.ubisoft.com" },
       { protocol: "https", hostname: "**.cheapshark.com" },
       { protocol: "https", hostname: "images.2game.com" },

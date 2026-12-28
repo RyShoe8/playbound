@@ -55,7 +55,7 @@ export default async function NewHomePage() {
   const newestEditions = editions.map(({ game, item: edition }) => ({
       game: toHomeCardGame(game),
       edition: {
-        id: edition.id, slug: edition.slug, virtual: edition.virtual, name: edition.name, shortDescription: edition.shortDescription,
+        linkedArt: edition.linkedArt, id: edition.id, slug: edition.slug, virtual: edition.virtual, name: edition.name, shortDescription: edition.shortDescription,
         platforms: edition.platforms, branding: { heroImage: edition.branding.heroImage, logo: edition.branding.logo },
       },
     }));
@@ -81,7 +81,7 @@ export default async function NewHomePage() {
     const base = editionsByGame.get(gameSlug)?.find(e=>e.slug==="official" && e.visibility==="public" && e.status==="active");
     const wide = (edition || base)?.branding;
     return [{ slug: gameSlug, title: game.title, editionSlug, editionName: edition ? edition.name : "",
-      wide: experienceRollout().wideArt ? [wide?.heroImage,wide?.screenshots?.[0],game.screenshots?.[0],game.coverImage].filter((src):src is string=>!!src) : undefined,
+      wide: experienceRollout().wideArt ? [edition ? edition.linkedArt?.wide : game.linkedArt?.wide,wide?.heroImage,wide?.screenshots?.[0],game.screenshots?.[0],game.coverImage].filter((src):src is string=>!!src) : undefined,
       cover: (edition && edition.branding.heroImage) || game.coverImage || "", tagline: game.tagline,
       platforms: (edition && edition.platforms?.length ? edition.platforms : game.platforms) }];
   }).slice(0, 9);

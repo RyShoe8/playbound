@@ -1,3 +1,4 @@
+import { gameArtwork } from "./artwork/linked";
 import { visibleCatalogGames } from "./catalogCounts";
 import { rankCatalog } from "./catalogSearch";
 import { gameEngine } from "./gameEngines";
@@ -690,6 +691,8 @@ export function toGame(doc: LeanGame): Game {
     gogStoreUrl: (doc.gogStoreUrl as string) || undefined,
     externalIds: (doc.externalIds as Game["externalIds"]) || undefined,
   };
+  const linkedArt = gameArtwork(base);
+  if (linkedArt) base.linkedArt = linkedArt;
   return withAccurateMultiplayerFaq(
     repairControllerClaims(
       repairBrowserOnlyFromSeed(attachLauncherInstall(repairMorrowindMultiplayerFromSeed(base, seed), doc))

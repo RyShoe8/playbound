@@ -6,13 +6,21 @@ function launchArtwork(meta, local, edition, resolve) {
   const selected = meta?.editions?.find((candidate) => candidate.slug === edition);
   const official = !edition || ["official", "default", "__base__"].includes(edition);
   const installed = local?.editions?.[edition];
+  const steamId = /^custom-steam-([1-9]\d{0,9})$/.exec(local?.slug || meta?.slug)?.[1];
+  const store = steamId && official && "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/" + steamId;
   const choices = [
+    selected?.linkedArt?.wide,
+    official && meta?.linkedArt?.wide,
     selected?.heroImage,
     selected?.coverImage,
     installed?.heroImage,
     installed?.coverImage,
     official && meta?.baseHeroImage,
+    store && store + "/library_hero_2x.jpg",
+    store && store + "/library_hero.jpg",
     meta?.screenshots?.[0],
+    selected?.linkedArt?.poster,
+    official && meta?.linkedArt?.poster,
     meta?.coverImage,
     local?.coverImage,
   ];

@@ -10,7 +10,9 @@ export type ArtworkRow = {
   editor: string;
   cover: string | null;
   wide: string | null;
-  source: "Edition art" | "Game cover" | "Screenshot" | "Inherited" | "Missing" | "Catalog fallback";
+  source:
+    "Linked art" | "Edition art" | "Game cover" | "Screenshot" | "Inherited" | "Missing" | "Catalog fallback";
+  linked?: ReturnType<typeof import("../artwork/linked").linkEvidence>;
   storedCover: string | null;
   firstShot: string | null;
   installs: number;
@@ -35,7 +37,7 @@ export function cropQuality(width: number, height: number) {
   };
 }
 
-export function canMeasure(src: string) {
+export function canMeasure(src: string, linked = false) {
   // Keep third-party sites, API paths and signed URLs out of automatic batches.
   try {
     if (!src || /[\\\s]/.test(src)) return false;
@@ -44,7 +46,7 @@ export function canMeasure(src: string) {
       return false;
     if (src.startsWith("/") && !src.startsWith("//"))
       return /^\/(games|editions|images|uploads|media)\//.test(url.pathname);
-    return /^https:\/\//i.test(src) && canOptimizeImage(src);
+    return /^https:\/\//i.test(src) && (linked || canOptimizeImage(src));
   } catch {
     return false;
   }
@@ -61,13 +63,104 @@ export function artworkCheck(src: string | null, role: "wide" | "cover", sizes: 
   return lines >= 1440 ? "Wide target" : quality;
 }
 
+// The offline review gives the inventory a baseline. A live measurement
+// (including a failed load) always takes precedence for the current URL.
+function measurement(row: ArtworkRow, role: "wide" | "cover", sizes: Measurements) {
+  const src = row[role];
+  if (!src) return;
+  if (Object.hasOwn(sizes, src)) return sizes[src];
+  const original = role === "wide" ? row.linked?.wide : row.linked?.poster;
+  return original?.url === src ? original : undefined;
+}
+
+export function rowArtworkCheck(row: ArtworkRow, role: "wide" | "cover", sizes: Measurements) {
+  const src = row[role];
+  const value = measurement(row, role, sizes);
+  return artworkCheck(src, role, src && value ? { [src]: value } : sizes);
+}
+
 export function reviewBatch(rows: ArtworkRow[], sizes: Measurements) {
   const urls = new Set<string>();
   for (const row of rows) {
     for (const src of [row.wide, row.cover]) {
-      if (src && !Object.hasOwn(sizes, src) && canMeasure(src)) urls.add(src);
+      if (
+        src &&
+        !Object.hasOwn(sizes, src) &&
+        canMeasure(src, row.linked?.wide?.url === src || row.linked?.poster?.url === src)
+      )
+        urls.add(src);
       if (urls.size === 8) return [...urls];
     }
   }
   return [...urls];
+}
+
+// Count rows, not slots. A single row using its own cover for both roles is
+// not a duplicate, and hidden entries should not affect the public count.
+export function repeatedArtwork(rows: ArtworkRow[]) {
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    if (!row.public) continue;
+    for (const src of new Set([row.wide, row.cover])) {
+      if (src) counts.set(src, (counts.get(src) || 0) + 1);
+    }
+  }
+  return counts;
+}
+
+function csvCell(value: string | number | undefined | null) {
+  let text = String(value ?? "");
+  if (/^\s*[=+@\-]/.test(text)) text = "'" + text;
+  return '"' + text.replaceAll('"', '""') + '"';
+}
+
+// Use the same review baseline and live overrides as the on-screen filters.
+export function artworkCsv(rows: ArtworkRow[], sizes: Measurements) {
+  const header = [
+    "Game slug",
+    "Edition slug",
+    "Title",
+    "Kind",
+    "Status",
+    "Game installs",
+    "Source",
+    "Product",
+    "Wide check",
+    "Wide width",
+    "Wide height",
+    "16x9 crop height",
+    "Wide URL",
+    "Poster check",
+    "Cover width",
+    "Cover height",
+    "Cover URL",
+    "Review path",
+  ];
+  const body = rows.map((row) => {
+    const wide = measurement(row, "wide", sizes);
+    const cover = measurement(row, "cover", sizes);
+    const w = wide && "width" in wide ? wide : undefined;
+    const c = cover && "width" in cover ? cover : undefined;
+    return [
+      row.gameSlug,
+      row.editionSlug,
+      row.title,
+      row.kind,
+      row.status,
+      row.installs,
+      row.linked?.source || row.source,
+      row.linked?.product,
+      rowArtworkCheck(row, "wide", sizes),
+      w?.width,
+      w?.height,
+      w && cropQuality(w.width, w.height).lines,
+      row.wide,
+      rowArtworkCheck(row, "cover", sizes),
+      c?.width,
+      c?.height,
+      row.cover,
+      row.editor,
+    ];
+  });
+  return "\uFEFF" + [header, ...body].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }

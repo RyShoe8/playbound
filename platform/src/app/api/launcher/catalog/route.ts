@@ -57,12 +57,14 @@ export async function GET(req: Request) {
         const baseHeroImage = wideArt(publicActiveEditions.find(e=>!isAlternateEdition(e)));
         const firstShot = absoluteMediaUrl(g.screenshots?.find(Boolean),origin);
         const artwork = includeArt ? {
+          ...(g.linkedArt && { linkedArt:g.linkedArt }),
           ...(baseHeroImage ? {baseHeroImage} : {}),
           ...(firstShot ? {screenshots:[firstShot]} : {}),
         } : {};
         const displayEditions = gameEditions.map((e, i) => ({
           slug: e.slug,
           name: editionNames[i],
+          ...(includeArt && e.linkedArt && { linkedArt:e.linkedArt }),
           heroImage: includeArt ? wideArt(e) ?? undefined : undefined,
           type: e.type,
           isDefault: e.isDefault,

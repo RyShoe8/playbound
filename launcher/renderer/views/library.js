@@ -1400,7 +1400,7 @@ function isMeaningfulEditionName(name) {
   return !/^(official|default|standard|base|vanilla)\b/i.test(trimmed);
 }
 
-function buildLibraryThumb(game) {
+function buildLibraryThumb(game, catalogEntry) {
   const thumb = document.createElement("div");
   thumb.className = "library-thumb";
   const grad =
@@ -1410,10 +1410,14 @@ function buildLibraryThumb(game) {
   thumb.style.background = grad;
   thumb.textContent = (game.title || "?").charAt(0);
 
-  if (game.coverImage) {
+  const linked = game.editionSlug && !["official", "default", "__base__"].includes(game.editionSlug)
+    ? catalogEntry?.editions?.find(e => e.slug === game.editionSlug)?.linkedArt
+    : catalogEntry?.linkedArt;
+  const poster = linked?.poster;
+  if (game.coverImage || poster) {
     const img = document.createElement("img");
     const original = game.coverImage;
-    const sources = [...new Set([resizedImageUrl(original, 256), original, ...(game.covers || [])].filter(Boolean))];
+    const sources = [...new Set([poster && resizedImageUrl(poster, 256), resizedImageUrl(original, 256), original, ...(game.covers || [])].filter(Boolean))];
     thumb.dataset.sources = JSON.stringify(sources);
     const steamId = /^custom-steam-([1-9]\d{0,9})$/.exec(game.slug)?.[1];
     if (steamId) thumb.dataset.steamAppId = steamId;
@@ -1478,7 +1482,7 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
 
   const head = document.createElement("div");
   head.className = "library-card-head";
-  head.appendChild(buildLibraryThumb(game));
+  head.appendChild(buildLibraryThumb(game, opts.catalogEntry));
 
   const copy = document.createElement("div");
   copy.className = "library-card-copy";

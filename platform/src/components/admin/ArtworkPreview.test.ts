@@ -1,5 +1,14 @@
 import { it, expect } from "vitest";
-import { artworkCheck, canMeasure, cropSize, reviewBatch, type ArtworkRow } from "@/lib/admin/artwork";
+import {
+  artworkCsv,
+  repeatedArtwork,
+  artworkCheck,
+  rowArtworkCheck,
+  canMeasure,
+  cropSize,
+  reviewBatch,
+  type ArtworkRow,
+} from "@/lib/admin/artwork";
 import { cropQuality } from "./ArtworkPreview";
 it("measures the usable crop instead of just the longest edge", () => {
   expect(cropSize(1920, 1080, 2, 3)).toEqual({ width: 720, height: 1080 });
@@ -47,4 +56,33 @@ it("reports missing, failed, manual and unmeasured sources separately from crop 
   expect(artworkCheck(src, "wide", poster)).toBe("Below 720p");
   expect(artworkCheck(src, "cover", poster)).toBe("Poster size");
   expect(artworkCheck(src, "wide", { [src]: { width: 2560, height: 1440 } })).toBe("Wide target");
+});
+
+it("uses verified measurements for filters and export until the live URL is checked", () => {
+  const wide = "https://project.example/scene.jpg";
+  const row = {
+    wide,
+    linked: { source: "Project", wide: { url: wide, width: 1920, height: 1080 } },
+  } as ArtworkRow;
+  expect(rowArtworkCheck(row, "wide", {})).toBe("Full HD");
+  expect(reviewBatch([row], {})).toEqual([wide]);
+  expect(rowArtworkCheck(row, "wide", { [wide]: { error: "Load failed" } })).toBe("Load failed");
+  expect(rowArtworkCheck({ ...row, wide: wide + "x" }, "wide", {})).toBe("Manual review");
+  expect(reviewBatch([{ ...row, wide: wide + "x" }], {})).toEqual([]);
+});
+
+it("counts shared posters once per public entry and exports the matching crop with escaped titles", () => {
+  const row = {
+    gameSlug: "one",
+    title: '=SUM(1,2) "Blue"',
+    public: true,
+    wide: "/games/x",
+    cover: "/games/x",
+  } as ArtworkRow;
+  const rows = [row, { ...row, wide: null, gameSlug: "two" }, { ...row, public: false }];
+  expect(repeatedArtwork(rows).get("/games/x")).toBe(2);
+  const csv = artworkCsv([row], { "/games/x": { width: 3840, height: 1240 } });
+  expect(csv).toContain(`"'=SUM(1,2) ""Blue"""`);
+  expect(csv).toContain('"Full HD","3840","1240","1240"');
+  expect(csv).not.toContain("two");
 });

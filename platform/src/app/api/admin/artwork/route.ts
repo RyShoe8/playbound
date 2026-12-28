@@ -1,3 +1,4 @@
+import { linkEvidence } from "@/lib/artwork/linked";
 import { NextResponse } from "next/server";
 import { requireAdminViewSession } from "@/lib/requireAdmin";
 import dbConnect from "@/lib/db";
@@ -83,7 +84,8 @@ export async function GET() {
       const first = shot(game.screenshots);
       const common = { gameSlug: game.slug, installs: doc.installCount || 0 };
       const editor = "/admin/games/" + encodeURIComponent(game.slug);
-      const wide = baseArt || first || cover;
+      const linked = published ? linkEvidence(game.slug, undefined, game.linkedArt) : undefined;
+      const wide = linked?.wide?.url || baseArt || first || cover;
       rows.push({
         ...common,
         kind: "Game",
@@ -93,19 +95,22 @@ export async function GET() {
         editor: editor + "/edit",
         storedCover: image(doc.coverImage),
         firstShot: shot(doc.screenshots),
-        cover,
+        linked,
+        cover: linked?.poster?.url || cover,
         wide,
-        source: !wide
-          ? "Missing"
-          : baseArt && !base?.virtual
-            ? base?.id.startsWith("seed:")
-              ? "Catalog fallback"
-              : "Edition art"
-            : wide === shot(doc.screenshots)
-              ? "Screenshot"
-              : wide === image(doc.coverImage)
-                ? "Game cover"
-                : "Catalog fallback",
+        source: linked?.wide
+          ? "Linked art"
+          : !wide
+            ? "Missing"
+            : baseArt && !base?.virtual
+              ? base?.id.startsWith("seed:")
+                ? "Catalog fallback"
+                : "Edition art"
+              : wide === shot(doc.screenshots)
+                ? "Screenshot"
+                : wide === image(doc.coverImage)
+                  ? "Game cover"
+                  : "Catalog fallback",
       });
       for (const edition of live) {
         const actual = byId.get(edition.id);
@@ -114,7 +119,8 @@ export async function GET() {
         const hero = image(edition.branding.heroImage);
         const screenshot = shot(edition.branding.screenshots);
         const own = !edition.virtual && (hero || screenshot);
-        const selected = edition.virtual ? wide : own || first || cover;
+        const buildLink = published ? linkEvidence(game.slug, edition.slug, edition.linkedArt) : undefined;
+        const selected = buildLink?.wide?.url || (edition.virtual ? wide : own || first || cover);
         rows.push({
           ...common,
           kind,
@@ -125,19 +131,24 @@ export async function GET() {
           editor: editor + "/editions" + (actual ? "/" + edition.id + "/edit" : ""),
           storedCover: image(actual?.branding?.heroImage),
           firstShot: shot(actual?.branding?.screenshots),
-          cover: hero || cover,
+          linked: buildLink,
+          cover: buildLink?.poster?.url || hero || cover,
           wide: selected,
           // Editors may deliberately reuse a parent URL. Keep explicit
           // references distinct from the fallback used by an empty field.
-          source: !selected
-            ? "Missing"
-            : !own
-              ? "Inherited"
-              : !actual
-                ? "Catalog fallback"
-                : hero
-                  ? "Edition art"
-                  : "Screenshot",
+          source: buildLink?.wide
+            ? isAlternateEdition(edition)
+              ? "Linked art"
+              : "Inherited"
+            : !selected
+              ? "Missing"
+              : !own
+                ? "Inherited"
+                : !actual
+                  ? "Catalog fallback"
+                  : hero
+                    ? "Edition art"
+                    : "Screenshot",
         });
       }
     }

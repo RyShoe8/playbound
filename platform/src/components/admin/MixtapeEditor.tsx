@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { uploadAdminMediaFile } from "@/lib/adminUploadHelper";
 import { upload } from "@vercel/blob/client";
 
 type Track = { tapeId: string; title: string; artist: string; album: string; genre: string; bio: string; audioUrl: string; coverUrl: string; website: string; bandcamp: string; spotify: string; discountCode: string; discountPercent: string | number; year: string | number; starter: boolean; enabled: boolean };
@@ -33,6 +34,12 @@ export function MixtapeEditor() {
     if (!file || busy) return; setBusy(true); setMessage("Checking file…");
     let name = "";
     try {
+      if (key === "coverUrl") {
+        const coverUrl = await uploadAdminMediaFile(file, { slug: form.tapeId || "mixtape", kind: "cover" });
+        setForm(prev => ({ ...prev, coverUrl }));
+        setMessage("Cover uploaded. Save the tape to update its artwork.");
+        return;
+      }
       const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
       const sha256 = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
       const prepare = await fetch("/api/admin/mixtape/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ filename: file.name, size: file.size, sha256 }) });

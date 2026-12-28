@@ -24,6 +24,7 @@ export async function POST(req: Request) {
     const body = await req.json(), userId = session!.user.id;
     if (!body.action) {
       const { extension, contentType, size } = validateUpload(body);
+      if (!contentType.startsWith("audio/")) throw new Error("Upload cover images through the artwork editor");
       if (!/^[a-f0-9]{64}$/.test(String(body.sha256))) throw new Error("File checksum required");
       const name = `${crypto.randomUUID()}.${extension}`;
       await MixtapeUpload.create({ name, userId, size, contentType, sha256: body.sha256 });

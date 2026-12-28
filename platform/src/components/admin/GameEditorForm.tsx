@@ -496,10 +496,7 @@ export function GameEditorForm({
           (!hadCover || replaceCover) && nextCover && nextCover !== form.coverImage
             ? "updated cover, "
             : "";
-        const rehostBit =
-          stats && (stats.rehosted || stats.keptRemote)
-            ? `rehosted ${stats.rehosted ?? 0}, kept remote ${stats.keptRemote ?? 0}. `
-            : "";
+        const linkNote = stats?.keptRemote ? `Linked ${stats.keptRemote} source images. ` : "";
         const junkBit =
           removedJunk > 0
             ? `Removed ${removedJunk} non-screenshot image${removedJunk === 1 ? "" : "s"}. `
@@ -513,7 +510,7 @@ export function GameEditorForm({
         setMediaNote(
           `Refresh done — ${steamBit}${coverBit}${junkBit}added ${addedShots} screenshot${
             addedShots === 1 ? "" : "s"
-          }, ${addedVideos} video${addedVideos === 1 ? "" : "s"}. ${rehostBit}Save to persist.${trailerBit}${galleryBit}`
+          }, ${addedVideos} video${addedVideos === 1 ? "" : "s"}. ${linkNote}Save to persist.${trailerBit}${galleryBit}`
         );
       }
 

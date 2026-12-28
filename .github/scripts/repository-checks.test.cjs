@@ -23,6 +23,7 @@ test("changes select only the affected jobs, including both sides of moves", () 
 });
 
 test("shared contracts keep their consumers covered", () => {
+  assert.deepEqual(jobs("platform/src/lib/artwork/links.json"), ["platform", "launcher"]);
   assert.deepEqual(jobs("platform/game-host/dedicatedRecipes.js"), ["platform", "host"]);
   assert.deepEqual(jobs("platform/game-host/recipes.js"), ["platform", "launcher", "host"]);
   assert.deepEqual(jobs("launcher/services/selfHosted/games.json"), ["platform", "launcher", "host"]);

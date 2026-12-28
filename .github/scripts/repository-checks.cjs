@@ -5,6 +5,7 @@ const { appendFileSync } = require("node:fs");
 // Files consumed or checked outside their own component. Keep these paths
 // alongside the routing tests when introducing a new shared contract.
 const launcherInputs = [
+  "platform/src/lib/artwork/", "platform/src/lib/gameActivity/lastSession",
   "platform/src/lib/experienceRollout", "platform/src/app/api/friends/availability/",
   "platform/src/app/api/events/", "platform/src/app/api/friends/message/",
   "platform/src/lib/events/friendPlan", "platform/src/lib/events/partyPreparation", "platform/src/lib/events/service",

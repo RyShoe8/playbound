@@ -23,18 +23,22 @@ export function autoplayEmbedUrl(embedUrl) {
 export function heroMediaItems(detail, classifyVideo, playableVideo) {
   const shots = (detail.screenshots || []).filter(Boolean);
   const cover = detail.coverImage;
+  const wide = detail.linkedArt?.wide;
   const videos = (detail.videos || []).filter(playableVideo).map((url, position) => {
     const media = classifyVideo(url);
     const id = media.kind === 'youtube' ? new URL(media.embedUrl).pathname.split('/').at(-1) : '';
     return {
       type: 'video', ...media,
       label: `Video ${position + 1}`, tag: String(position + 1),
-      stills: [shots[position % (shots.length || 1)], id && `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, cover].filter(Boolean),
+      stills: [position === 0 && wide, shots[position % (shots.length || 1)], id && `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, cover].filter(Boolean),
     };
   });
   const images = shots.map((src, position) => ({
-    type: 'image', src, label: `Screenshot ${position + 1}`, tag: `Photo ${position + 1}`, stills: [src],
+    type: 'image', src, label: `Screenshot ${position + 1}`, tag: `Photo ${position + 1}`, stills: wide && cover && cover !== src ? [src,cover] : [src],
   }));
+  if (wide && !videos.length && !shots.includes(wide)) {
+    images.unshift({ type: 'image', src: wide, label: 'Artwork', tag: 'Art', stills: [wide, shots[0], cover].filter(Boolean) });
+  }
   if (!videos.length && !images.length && cover) images.push({ type: 'image', src: cover, label: 'Artwork', tag: '', stills: [cover] });
   return [...videos, ...images];
 }
@@ -102,7 +106,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
   panel.setAttribute('aria-label', `${title} media`);
   const stage = document.createElement('div');
   stage.className = 'game-media-stage';
-  if (detail.coverImage) stage.style.backgroundImage = `url(${JSON.stringify(detail.coverImage)})`;
+  if (detail.coverImage && !detail.linkedArt?.wide) stage.style.backgroundImage = `url(${JSON.stringify(detail.coverImage)})`;
   const bar = document.createElement('div');
   bar.className = 'game-media-bar';
   const strip = document.createElement('div');

@@ -12,6 +12,7 @@ export function editionBrowseEntries(editions = [], catalog = []) {
     return {
       ...parent,
       ...ed,
+      linkedArt: ed.linkedArt,
       slug: ed.gameSlug + "/editions/" + ed.editionSlug,
       parentGameSlug: ed.gameSlug,
       parentGameTitle: ed.gameTitle || parent?.title,

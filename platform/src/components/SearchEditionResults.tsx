@@ -38,7 +38,7 @@ export function SearchEditionResults({ hits }: { hits: EditionSearchHit[] }) {
             <div className="new-card-art relative w-full shrink-0 overflow-hidden">
               {/* The edition's own art when it has some, otherwise its game's. */}
               <GameArt
-                game={{ ...game, title: edition.name, coverImage: edition.branding?.heroImage || edition.branding?.screenshots?.[0] || game.coverImage }}
+                game={{ ...game, linkedArt: edition.linkedArt, title: edition.name, coverImage: edition.branding?.heroImage || edition.branding?.screenshots?.[0] || game.coverImage }}
                 className="size-full"
                 showTitle={false}
               />

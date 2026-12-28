@@ -177,10 +177,15 @@ async function run() {
           await page.getByText("Load failed", { exact: true }).waitFor();
           assert.deepEqual(images, ["https://app.test/games/cove.svg", "https://app.test/games/broken.png"]);
           await button("Below 1080p").click();
-          await page.getByText("Below 720p").waitFor();
+          await page.getByText("Below 720p").first().waitFor();
           assert.equal(await page.locator("tbody tr").count(), 1);
           await button("Load issues").click();
           await page.getByRole("cell", { name: "Manual review", exact: true }).waitFor();
+          const [csv] = await Promise.all([page.waitForEvent("download"),button("Export matches as CSV").click()]);
+          const contents=readFileSync(await csv.path(),"utf8");
+          assert.match(contents,/Blue edition/);
+          assert.match(contents,/Load failed/);
+          assert.doesNotMatch(contents,/Private|"Cove"/);
           await button("Other records").click();
           await page.locator("tbody strong", { hasText: "Private" }).waitFor();
           const [download] = await Promise.all([
@@ -194,6 +199,12 @@ async function run() {
           assert.equal(report.rows[2].public, false);
           assert.equal(Object.keys(report.measurements).length, 2);
           await button("Published").click();
+          await button("Preview wide art for Cove").click();
+          await page.getByAltText("Ultrawide crop").waitFor();
+          assert.equal(await page.locator("tbody figure").count(), 6);
+          await button("Close preview wide art for Cove").click();
+          assert.equal(await page.locator("tbody figure").count(), 0);
+          const afterPreview = images.length;
           await button("Refresh inventory").click();
           await batch.waitFor();
           // Hold the first image until Stop to test cancellation without a timer.
@@ -203,7 +214,7 @@ async function run() {
           await button("Stop").click();
           await held.abort().catch(() => {});
           await batch.waitFor();
-          assert.equal(images.length, 2);
+          assert.equal(images.length, afterPreview);
           assert.match(await page.getByRole("status").innerText(), /0 distinct images checked/);
           assert.deepEqual(errors, []);
           console.log("admin artwork checks and export passed");

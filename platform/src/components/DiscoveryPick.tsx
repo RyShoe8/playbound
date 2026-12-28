@@ -57,7 +57,11 @@ export function DiscoveryPick({
       // An alternate build should never be illustrated with the base game's
       // art just because the edition image failed to load.
       art: (game) =>
-        game.editionSlug ? [thumbnail(game.pickArt)] : [thumbnail(game.pickArt), thumbnail(game.coverImage)],
+        [
+          canOptimizeImage(game.linkedArt?.wide) ? thumbnail(game.linkedArt?.wide) : undefined,
+          thumbnail(game.pickArt),
+          game.editionSlug ? undefined : thumbnail(game.coverImage),
+        ],
     });
     picker.current = instance;
     return () => {

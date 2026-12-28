@@ -51,7 +51,8 @@ export async function recentArt(games, coverWidth = 256) {
     const src=game.coverImage||entry?.coverImage;
     const edition = entry?.editions?.find(e=>e.slug===game.editionSlug);
     const wide = edition?.heroImage || (!game.editionSlug || game.editionSlug==="official" ? entry?.baseHeroImage : null);
-    const choices=[hero && wide,hero && entry?.screenshots?.[0],src && !hero && resizedImageUrl(src,coverWidth),
+    const linked = edition?.linkedArt || (!game.editionSlug || ["official","default","__base__"].includes(game.editionSlug) ? entry?.linkedArt : null);
+    const choices=[hero && linked?.wide, !hero && linked?.poster && resizedImageUrl(linked.poster, coverWidth), hero && wide,hero && entry?.screenshots?.[0],src && !hero && resizedImageUrl(src,coverWidth),
       src,entry?.coverImage,game.coverUrl,...(bySlug.get(game.slug)||[]),entry?.screenshots?.[0]];
     const sources=[...new Set(choices.filter(s=>typeof s==="string" && s))];
     if(!sources.length)return;
