@@ -45,7 +45,7 @@ try {
       installSteps: 1, firstPlaySteps: 1, multiplayerGamingSteps: 1, faq: 1,
       title: 1, published: 1, complete: 1, website: 1, aliases: 1, genres: 1, tags: 1, features: 1, platforms: 1,
       maxPlayers: 1, releaseYear: 1, sizeMB: 1, license: 1, engine: 1, steamAppId: 1, coverImage: 1, screenshots: 1,
-      videos: 1, systemRequirements: 1, 'launcherInstall.kind': 1, 'launcherInstall.enabled': 1 } }).sort({ slug: 1 }).toArray();
+      videos: 1, systemRequirements: 1, launcherInstall: 1 } }).sort({ slug: 1 }).toArray();
   await writeFile('../docs/catalog-reviews/editorial-review.json', JSON.stringify(review, null, 2) + '\n');
   await writeFile('../docs/catalog-reviews/hosting-editorial.json', JSON.stringify({hosting, variants}, null, 2) + '\n');
   await writeFile('../docs/catalog-reviews/editorial-baseline-20261204.json',
