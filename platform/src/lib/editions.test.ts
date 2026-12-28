@@ -14,6 +14,28 @@ import type { Game } from "@/lib/data/types";
 import { games as seedGames } from "@/lib/data/games";
 import type { Edition } from "@/lib/editionTypes";
 
+describe("edition version shown to players", () => {
+  const source = (kind: string, detectedVersion: string) => ({
+    gameSlug: "test-game", slug: "co-op", installMethod: "playbound_installer",
+    version: "1.0", detectedVersion,
+    installConfig: { playbound_installer: { kind, versionLabel: "v1.1" } },
+  });
+
+  it("shows the same release that the latest GitHub installer will download", () => {
+    const stored = source("github-zip", "v1.2");
+    const edition = toEdition(stored);
+    expect(edition.version).toBe("1.2");
+    expect(edition.installConfig.playbound_installer?.versionLabel).toBe("v1.2");
+    expect(stored.installConfig.playbound_installer.versionLabel).toBe("v1.1");
+  });
+
+  it("keeps pinned downloads and unrecognized tags on the configured version", () => {
+    expect(toEdition(source("direct-zip", "v1.2")).version).toBe("1.1");
+    expect(toEdition(source("github-zip", "unknown")).version).toBe("1.1");
+    expect(toEdition({ ...source("manual", ""), installConfig: {} }).version).toBe("1.0");
+  });
+});
+
 describe("edition verification in the admin editor", () => {
   const row = { gameSlug: "test-game", slug: "co-op", verificationLevel: "community_verified" };
   it("preserves an unchecked verification box when reopening an edition", () => {

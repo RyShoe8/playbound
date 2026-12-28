@@ -149,6 +149,7 @@ export function toEdition(doc: LeanEdition): Edition {
 
     let installMethod = (doc.installMethod as InstallMethod) ?? "manual";
     let installConfig = (doc.installConfig as EditionInstallConfig) ?? {};
+    let releaseLabel = installConfig.playbound_installer?.versionLabel;
     const hasStoredInstallerFixes = Object.prototype.hasOwnProperty.call(
       installConfig.playbound_installer ?? {}, "fixes"
     );
@@ -275,6 +276,7 @@ export function toEdition(doc: LeanEdition): Edition {
     const probedTag = typeof doc.detectedVersion === "string" ? doc.detectedVersion : "";
     if (pbi && /^github-/.test(String(pbi.kind || "")) && /\d/.test(probedTag)) {
       installConfig = { ...installConfig, playbound_installer: { ...pbi, versionLabel: probedTag } };
+      releaseLabel = probedTag;
     }
 
     // Detection/legacy installer fallbacks are derived presentation, not the
@@ -366,9 +368,10 @@ export function toEdition(doc: LeanEdition): Edition {
 
     detectedVersion: typeof doc.detectedVersion === "string" ? doc.detectedVersion : undefined,
     versionCheckStatus: typeof doc.versionCheckStatus === "string" ? doc.versionCheckStatus : undefined,
-    // The daily check keeps the install recipe current, so a label on it is what actually installs.
+    // Use the same release as the installer. GitHub probes can advance its
+    // label without rewriting the stored recipe. Direct downloads stay pinned.
     version:
-      String((doc.installConfig as { playbound_installer?: { versionLabel?: string } } | null)?.playbound_installer?.versionLabel || "").replace(/^v/i, "") ||
+      String(releaseLabel || "").replace(/^v/i, "") ||
       (doc.version as string) ||
       undefined,
     firstPlaySteps:
