@@ -16,7 +16,7 @@ export type Sub = { id: string; owner: string; product: string; endedAt: number 
 export type Term = { sub: string; at: number; plan: string; annualMinor: number; capacity: number };
 export type Renewal = { sub: string; finalizedAt: number; paidAt: number | null };
 /** Amounts exclude tax. */
-export type Money = { sub: string; at: number; amountMinor: number; taxMinor: number };
+export type Money = { sub: string; at: number; amountMinor: number; taxMinor: number; chargeFeeMinor?: number | null };
 /** `at`: when what the customer currently has was fully refunded. */
 export type Stop = { sub: string; at: number };
 export type History = {
@@ -27,6 +27,8 @@ export type Row = {
   date: string; product: string | null; plan: string | null;
   accounts: number; subscriptions: number; annualizedMinor: number; capacity: number;
   atRiskAccounts: number; atRiskAnnualizedMinor: number;
+  /** Only requested by admin. Null means a payment could not be matched. */
+  chargeFeeMinor?: number | null;
   collectedMinor: number; refundedMinor: number; taxMinor: number; disputedMinor: number;
   newAccounts: number; returnedAccounts: number; lostAccounts: number;
   valueIncreases: number; valueDecreases: number; failedRenewals: number;
@@ -138,7 +140,12 @@ export function dailyRows(history: History, from: string, to: string): Row[] {
         for (const b of [at(null, null), at(sub.product, null), at(sub.product, plan)]) add(b, row);
       }
     };
-    money(history.payments, (b, r) => { b.collectedMinor += r.amountMinor; b.taxMinor += r.taxMinor; });
+    money(history.payments, (b, r) => {
+      b.collectedMinor += r.amountMinor;
+      b.taxMinor += r.taxMinor;
+      if (r.chargeFeeMinor !== undefined)
+        b.chargeFeeMinor = r.chargeFeeMinor === null || b.chargeFeeMinor === null ? null : (b.chargeFeeMinor ?? 0) + r.chargeFeeMinor;
+    });
     money(history.refunds, (b, r) => { b.refundedMinor += r.amountMinor; b.taxMinor -= r.taxMinor; });
     money(history.disputes, (b, r) => { b.disputedMinor += r.amountMinor; });
 

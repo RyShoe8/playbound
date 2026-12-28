@@ -67,7 +67,7 @@ function currentLine(invoice: Stripe.Invoice) {
     .sort((a, b) => Number(proration(a)) - Number(proration(b)) || b.period.start - a.period.start || b.amount - a.amount)[0];
 }
 
-export function toHistory(raw: RawBilling) {
+export function toHistory(raw: RawBilling, feeFor?: (id: string, amount: number) => number | null) {
   const warnings: string[] = [];
   const plans = new Map<string, PlanInfo>();
   const history: History = { subs: [], terms: [], renewals: [], stops: [], payments: [], refunds: [], disputes: [] };
@@ -127,7 +127,8 @@ export function toHistory(raw: RawBilling) {
     const id = paidWith(p);
     if (!id) { outOfBand++; continue; }
     byPayment.set(id, invoice);
-    history.payments.push({ sub: invoiceSubscription(invoice)!, at: ms(p.status_transitions.paid_at), ...split(invoice, p.amount_paid) });
+    history.payments.push({ sub: invoiceSubscription(invoice)!, at: ms(p.status_transitions.paid_at), ...split(invoice, p.amount_paid),
+      ...(feeFor ? { chargeFeeMinor: feeFor(id, p.amount_paid) } : {}) });
   }
   if (outOfBand) warnings.push(`${outOfBand} ${outOfBand === 1 ? "payment was" : "payments were"} recorded outside Stripe and left out of collections.`);
 

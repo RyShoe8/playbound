@@ -20,12 +20,12 @@ export type NextSteps = {
 
 /** What people pick after a mission, and whether anyone turns up. */
 export async function campaignNextSteps(from: Date | null, now: Date): Promise<NextSteps> {
-  const since = from ? { $gte: from } : { $exists: true };
+  const since = { ...(from ? { $gte: from } : {}), $lte: now };
   const table = await campaignTable();
   const [choices, planned, rooms] = await Promise.all([
     table.aggregate<{ _id: "time" | "room" | "go"; count: number }>([
       { $match: { choices: { $exists: true }, "campaign.source": { $ne: "local-demo" },
-        ...(from ? { "campaign.chapters.0.startsAt": { $gte: from.toISOString() } } : {}) } },
+        "campaign.chapters.0.startsAt": { ...(from ? { $gte: from.toISOString() } : {}), $lte: now.toISOString() } } },
       { $project: { mission: { $objectToArray: "$choices" } } }, { $unwind: "$mission" },
       { $project: { pick: { $objectToArray: "$mission.v" } } }, { $unwind: "$pick" },
       { $group: { _id: "$pick.v", count: { $sum: 1 } } },
@@ -54,14 +54,14 @@ export async function campaignNextSteps(from: Date | null, now: Date): Promise<N
 
 // A cohort is defined by its first scheduled chapter. All chapters of those
 // runs stay together, even when the group returns outside the selected dates.
-export async function campaignAnalytics(from: Date | null, now: Date) {
+export async function campaignAnalytics(from: Date | null, now: Date, cohortThrough = now) {
   const table = await campaignTable();
   const today = now.toISOString();
   const [counts] = await table.aggregate<Counts>([
     { $match: {
       "runner.party": { $type: "string", $ne: "" },
       "campaign.source": { $ne: "local-demo" },
-      "campaign.chapters.0.startsAt": { ...(from ? { $gte: from.toISOString() } : {}), $lte: today },
+      "campaign.chapters.0.startsAt": { ...(from ? { $gte: from.toISOString() } : {}), $lte: cohortThrough.toISOString() },
     } },
     { $project: {
       // Keep legacy rows keyed by game. New stories can share a game and chapter number.

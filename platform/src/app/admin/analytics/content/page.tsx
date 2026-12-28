@@ -1,4 +1,5 @@
 import { AnalyticsReport, type Options } from "@/components/admin/AnalyticsReport";
+import { AnalyticsRange } from "@/components/admin/AnalyticsTrend";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { periods } from "@/lib/admin/analyticsReport";
@@ -11,9 +12,14 @@ import { SectionHeader } from "@/components/ui/bits";
 async function loadContentAnalytics(days: number, tz: string) {
   await dbConnect();
   const now = new Date();
-  const createdAt = { $gte: zonedDaysAgo(days, now, tz), $lt: zonedDaysAgo(0, now, tz) };
+  const split = zonedDaysAgo(days, now, tz);
+  const createdAt = { $gte: zonedDaysAgo(days*2, now, tz), $lt: zonedDaysAgo(0, now, tz) };
+  const totals = {
+    count: { $sum: { $cond: [{ $gte: ["$createdAt",split] },1,0] } },
+    previous: { $sum: { $cond: [{ $lt: ["$createdAt",split] },1,0] } },
+  };
   const [topPaths, topGuides] = await Promise.all([
-    TelemetryEvent.aggregate<{ _id: string; count: number }>([
+    TelemetryEvent.aggregate<{ _id: string; count: number; previous: number }>([
       {
         $match: {
           event: "page_view",
@@ -22,6 +28,7 @@ async function loadContentAnalytics(days: number, tz: string) {
       },
       {
         $project: {
+          createdAt: 1,
           path: {
             $let: {
               vars: {
@@ -46,7 +53,8 @@ async function loadContentAnalytics(days: number, tz: string) {
           },
         },
       },
-      { $group: { _id: "$path", count: { $sum: 1 } } },
+      { $group: { _id: "$path", ...totals } },
+      { $match: {count: {$gt:0}} },
       { $sort: { count: -1 } },
       { $limit: 15 },
     ]).option({ maxTimeMS: 15000 }),
@@ -55,6 +63,7 @@ async function loadContentAnalytics(days: number, tz: string) {
       guideId: string | null;
       gameSlug: string | null;
       count: number;
+      previous: number;
     }>([
       {
         $match: {
@@ -72,15 +81,16 @@ async function loadContentAnalytics(days: number, tz: string) {
           },
           guideId: { $first: "$properties.guideId" },
           gameSlug: { $first: "$properties.gameSlug" },
-          count: { $sum: 1 },
+          ...totals,
         },
       },
+      { $match: {count: {$gt:0}} },
       { $sort: { count: -1 } },
       { $limit: 15 },
     ]).option({ maxTimeMS: 15000 }),
   ]);
 
-  return { topPaths, topGuides };
+  return { topPaths, topGuides, expired: +createdAt.$gte < +now - 180 * 86400000 };
 }
 
 export default async function ContentAnalyticsPage({ searchParams }: { searchParams: Promise<Options & { detail?: string }> }) {
@@ -108,7 +118,8 @@ export default async function ContentAnalyticsPage({ searchParams }: { searchPar
       <div>
         <Link className="text-sm font-semibold text-primary" href={"/admin/analytics/content?days=" + days}>← Diagnostics</Link>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight">Content</h1>
-        <p className="mt-1 text-muted-foreground">Last {days} complete days · {tz} · Known bots excluded</p>
+        <p className="mt-1 text-muted-foreground">Last {days} complete days · {tz} · Known bots excluded · Previous totals appear below current ones.</p>
+        <AnalyticsRange view="diagnostics" days={days} tz={tz} />
       </div>
 
       {loadError || !data ? (
@@ -136,7 +147,7 @@ export default async function ContentAnalyticsPage({ searchParams }: { searchPar
                         }}
                       />
                     </div>
-                    <span className="w-10 shrink-0 text-right font-semibold">{row.count}</span>
+                    <span className="w-10 shrink-0 text-right font-semibold">{row.count}<small className="block text-muted-foreground">{data.expired ? "—" : row.previous}</small></span>
                   </li>
                 ))}
               </ul>
@@ -165,7 +176,7 @@ export default async function ContentAnalyticsPage({ searchParams }: { searchPar
                           }}
                         />
                       </div>
-                      <span className="w-10 shrink-0 text-right font-semibold">{row.count}</span>
+                      <span className="w-10 shrink-0 text-right font-semibold">{row.count}<small className="block text-muted-foreground">{row.previous}</small></span>
                     </li>
                   );
                 })}

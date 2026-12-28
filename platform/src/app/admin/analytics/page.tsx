@@ -289,7 +289,7 @@ export default async function AdminAnalyticsPage({
                           {pathFromEvent(doc)}
                         </td>
                         <td className="px-4 py-2.5 font-mono text-xs">
-                          {doc.username || doc.userId || "—"}
+                          {doc.userId && doc.username ? <Link prefetch={false} className="font-semibold text-primary" href={"/admin/analytics/people?user=" + encodeURIComponent(doc.userId) + "&tz=" + encodeURIComponent(tz) + "&days=" + (sp.days ?? 28) + (!sp.from && !sp.to ? "&window=today" : "")}>{doc.username}</Link> : doc.userId || "—"}
                         </td>
                         <td className="px-4 py-2.5">{doc.country || "—"}</td>
                         <td className="px-4 py-2.5 text-muted-foreground">

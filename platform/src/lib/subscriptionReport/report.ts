@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { chargeFees } from "./processingFees";
 import dbConnect from "@/lib/db";
 import DedicatedCapacityHold from "@/lib/models/DedicatedCapacityHold";
 import DedicatedSubscription from "@/lib/models/DedicatedSubscription";
@@ -62,12 +63,30 @@ async function complimentary(paying: Map<string, Set<string>>, now: Date) {
   return PRODUCTS.map(({ id }) => ({ product: id, accounts: new Set(owners[id].filter((o) => !paying.get(id)?.has(o))).size }));
 }
 
-export async function subscriptionReport(from: string, to: string, now = new Date()) {
+export async function subscriptionReport(from: string, to: string, now = new Date(), includeChargeFees = false) {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) throw new Error("Stripe is not configured");
   await dbConnect();
-  const raw = await readBilling(new Stripe(key, { timeout: 15_000, maxNetworkRetries: 2 }));
-  const { history, plans, warnings } = toHistory(raw);
+  const api = new Stripe(key, { timeout: 15_000, maxNetworkRetries: 2 });
+  const raw = await readBilling(api);
+  const fromSeconds = Date.parse(from) / 1000, untilSeconds = Date.parse(to) / 1000 + 86400;
+  let fees: ReturnType<typeof chargeFees> | undefined;
+  if (includeChargeFees) {
+    fees = chargeFees([]);
+    if (raw.invoicePayments.some(p => (p.status_transitions.paid_at ?? 0) >= fromSeconds)) {
+      try {
+        // A charge can precede payment allocation. Older or unavailable
+        // matches stay unknown. Do not issue a request per invoice.
+        fees = chargeFees(await all(api.charges.list({ limit: 100, expand: ["data.balance_transaction"],
+          created: { gte: fromSeconds - 7 * 86400, lt: untilSeconds } }), "charges"));
+      } catch {
+        // Missing access to charges must not mask the rest of billing.
+      }
+    }
+  }
+  const { history, plans, warnings } = toHistory(raw, fees);
+  if (fees && history.payments.some(p => p.at >= fromSeconds*1000 && p.at < untilSeconds*1000 && p.chargeFeeMinor === null))
+    warnings.push("Some payments have no matching USD charge fee. Affected fee and after-fee totals are unavailable.");
 
   const read = stateReader(history);
   const live = new Map(raw.subscriptions.map((s) => [s.id, s]));

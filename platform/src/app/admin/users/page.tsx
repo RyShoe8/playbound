@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { avatarUrl } from "@/lib/avatarUrl";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import type { Metadata } from "next";
@@ -75,6 +76,7 @@ export default async function AdminUsersPage() {
                     </a>
                   )}
                   <p className="font-semibold">{u.username}<MultiPassBadge name={u.username}/></p>
+                  {session?.user?.role === "admin" && <Link prefetch={false} className="text-xs font-semibold text-primary" href={"/admin/analytics/people?user=" + u.id}>View journey →</Link>}
                   <p className="text-xs text-muted-foreground">{u.email}</p>
                 </td>
                 <td className="px-4 py-2.5">

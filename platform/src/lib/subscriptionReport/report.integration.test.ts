@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { subscriptionReport } from "./report";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import DedicatedCapacityHold from "@/lib/models/DedicatedCapacityHold";
@@ -6,11 +7,11 @@ import DedicatedSubscription from "@/lib/models/DedicatedSubscription";
 import { Passes } from "@/lib/multiPass/store";
 import { Accounts } from "@/lib/selfHosted/registry";
 
-const lists = vi.hoisted(() => ({ subscriptions: [] as unknown[], invoices: [] as unknown[], payments: [] as unknown[] }));
+const lists = vi.hoisted(() => ({ subscriptions: [] as unknown[], invoices: [] as unknown[], payments: [] as unknown[], charges: [] as unknown[] }));
 vi.mock("@/lib/db", () => ({ default: async () => mongoose }));
 vi.mock("stripe", () => {
   const list = (key?: keyof typeof lists) => ({ list: () => (async function* () { if (key) yield* lists[key]; })() });
-  return { default: class { subscriptions = list("subscriptions"); invoices = list("invoices"); invoicePayments = list("payments"); refunds = list(); disputes = list(); prices = { retrieve: async () => { throw Error("unexpected"); } }; } };
+  return { default: class { subscriptions = list("subscriptions"); invoices = list("invoices"); invoicePayments = list("payments"); charges = list("charges"); refunds = list(); disputes = list(); prices = { retrieve: async () => { throw Error("unexpected"); } }; } };
 });
 import { GET } from "@/app/api/integrations/nucleas/subscriptions/v1/daily/route";
 
@@ -46,6 +47,16 @@ it("joins stores to Stripe, separates complimentary access, and exposes no custo
   const res = await call(`from=${day}&to=${today}`);
   expect(res.status).toBe(200);
   const text = await res.text(), body = JSON.parse(text);
+  expect(text).not.toContain("chargeFeeMinor");
+  lists.charges = [{ id:"ch", payment_intent:"pi_secret", captured:true, status:"succeeded", currency:"usd",
+    amount_captured:1300, balance_transaction:{amount:1300, currency:"usd", fee:68} }];
+  const admin = await subscriptionReport(day,today,new Date(),true);
+  expect(admin.rows.filter(row => row.date === day).map(row => row.chargeFeeMinor)).toEqual([68,68,68]);
+  expect(JSON.stringify(admin)).not.toContain("pi_secret");
+  lists.charges = [];
+  const incomplete = await subscriptionReport(day,today,new Date(),true);
+  expect(incomplete.rows[0].chargeFeeMinor).toBeNull();
+  expect(incomplete.warnings.join(" ")).toContain("charge fee");
   expect(body.source.environment).toBe("live");
   expect(body.coverage.to < today).toBe(true);
   expect(body.warnings).toEqual([]);

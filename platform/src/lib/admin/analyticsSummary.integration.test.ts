@@ -1,10 +1,11 @@
+import { findPeople, loadPerson } from "./analyticsPeople";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import TelemetryEvent from "@/lib/models/TelemetryEvent";
 import { daysAgo, periodDocumentCounts } from "./analyticsPeriods";
 import User from "@/lib/models/User";
-import { computeEngagement, computeDiagnostics, loadActiveMembers } from "./analyticsSummary";
+import { computeEngagement, computeDiagnostics, loadActiveMembers, computeActivity, loadCampaignStarts } from "./analyticsSummary";
 import { refreshTelemetryDaySummaries } from "@/lib/telemetry/dailyCounts";
 
 vi.mock("@/lib/db", () => ({ default: async () => undefined }));
@@ -80,7 +81,9 @@ it("deduplicates accounts, keeps inactive visitors out and splits first and retu
   ]);
   const report = await computeEngagement(7, "America/New_York", end);
   expect(await loadActiveMembers("America/New_York", end)).toEqual({current: 5, previous: 0});
-  expect(report.overview.map(m => m.totals[1])).toEqual([5, 0, 3, 1]);
+  expect(Object.fromEntries(report.overview.map(m => [m.key, m.totals[1]]))).toMatchObject({
+    active: 5, accounts: 0, players: 3, hours: 1, total: 2, plays: 5, session: 60, sessions: 1,
+  });
   expect(report.overview[0].daily.slice(-7)).toEqual([1, 2, 1, 1, 0, 0, 0]);
   expect(report.breakdown.find(b => b.label.includes("party"))?.value).toBe(1);
   expect(report.journey.map(m => m.totals[1])).toEqual([0, 5, 100, 100]);
@@ -112,4 +115,72 @@ it("keeps diagnostics separate and honors bot flags, source, surface and install
   expect(values.get("Signed-in share of launches")).toBeCloseTo(200 / 3);
   expect(values.get("Launch failure rate")).toBe(25);
   expect(values.get("Posts and replies")).toBe(2);
+});
+
+it("separates completed installs, outbound attempts, and library sync, and pools rates", async () => {
+  const receipt = (event: string, properties = {}, d = 5) => ({ event, properties, createdAt: new Date(Date.UTC(2026, 6, d, 12)) });
+  await TelemetryEvent.collection.insertMany([
+    receipt("edition_installed"), receipt("game_installed", {installMethod:"launcher"}),
+    receipt("game_installed",{installMethod:"mobile_store"}), receipt("game_installed",{installMethod:"manual_claim"}),
+    receipt("game_download_clicked"), receipt("official_download_clicked",{surface:"download_choice"}),
+    receipt("official_download_clicked",{surface:"mobile_cta"}), { ...receipt("edition_installed"), isBot:true },
+    { ...receipt("launcher_install"), anonymousId:"test" }, { ...receipt("launcher_install",{},6), anonymousId:"test" },
+    receipt("party_created"), receipt("party_joined"), receipt("party_created",{},1),
+    { ...receipt("edition_launched"), userId:"example" }, receipt("edition_launched",{},6), receipt("edition_launched",{},6),
+    receipt("launch_failed",{source:"launcher"}), receipt("launch_failed",{source:"website"}),
+  ]);
+  const activity = await computeActivity(7, "UTC", "2026-07-11");
+  const counts = Object.fromEntries(activity.map(m => [m.key, m.totals]));
+  expect(counts).toMatchObject({ launcher:[0,1], installs:[0,1], manual:[0,4], clicks:[0,3], claims:[0,1],
+    outbound:[0,1], parties:[1,1], failureRate:[null,25] });
+  expect(counts.signed[1]).toBeCloseTo(100/3);
+});
+
+it("includes browser play exactly once, weights session durations, and compares game ranks", async () => {
+  const row = (event:string, day:number, durationMs?:number, platform="browser") => ({
+    event, createdAt:new Date(Date.UTC(2026,8,day)), properties:{ gameSlug:"example-game", durationMs, platform },
+  });
+  await TelemetryEvent.collection.insertMany([
+    row("game_started",3), row("game_finished",3,3600000), { ...row("game_started",10), userId:"browser" },
+    row("game_finished",10,3600000), { ...row("game_started",10,0,"launcher"), userId:"duplicate" }, row("game_finished",10,3600000,"launcher"),
+    row("edition_launched",11), row("game_ended",11,1800000), row("game_ended",11,1800000),
+    row("game_ended",12,-1), row("game_ended",15,3600000),
+  ]);
+  const data = await computeEngagement(7, "UTC","2026-09-15");
+  expect(Object.fromEntries(data.overview.map(m => [m.key,m.totals]))).toMatchObject({
+    active:[0,1], session:[60,40], hours:[1,2], plays:[1,2], sessions:[1,3],
+  });
+  expect(data.games[0]).toMatchObject({ previousHours:1, previousLaunches:1, hours:2, launches:2 });
+});
+
+it("counts campaign runs at local midnight and excludes previews and the partial day", async () => {
+  const run = (startsAt:string, source="live") => ({ runner:{party:"abc"}, campaign:{source,chapters:[{startsAt}]} });
+  await mongoose.connection.db!.collection("event_campaigns").insertMany([
+    run("2026-03-07T04:59:59.000Z"), run("2026-03-07T05:00:00.000Z"), run("2026-03-08T05:00:00.000Z","local-demo"),
+    run("2026-03-14T03:59:59.999Z"), run("2026-03-14T04:00:00.000Z"),
+  ]);
+  expect((await loadCampaignStarts(7, "America/New_York","2026-03-14")).totals).toEqual([1,2]);
+});
+
+it("limits journeys to one signed-in person and pages equal timestamps without leaking private fields", async () => {
+  const id = new mongoose.Types.ObjectId(), userId = String(id);
+  await User.collection.insertOne({ _id:id, email:"hidden@example.test", username:"Delta", usernameNormalized:"delta" });
+  expect(await findPeople("DEL")).toEqual([{id:userId,name:"Delta"}]);
+  expect(await findPeople(".*")).toEqual([]);
+  const event = { userId, event:"page_view", createdAt:new Date("2026-05-18T00:00Z"), properties:{path:"/games/openra?secret=hidden", message:"hidden"} };
+  await TelemetryEvent.collection.insertMany([
+    ...Array.from({length:51},() => ({...event})), {...event,userId:"another"}, {...event,isBot:true},
+    {...event,createdAt:new Date("2026-05-11T00:00Z")}, {...event,createdAt:new Date("2026-05-25T00:00Z")},
+    {...event,event:"game_started",properties:{platform:"launcher"}}, {...event,event:"party_chat_failed"},
+  ]);
+  const end = new Date("2026-05-25T00:00Z");
+  const person = await loadPerson(userId,7,"UTC",end,"current");
+  expect(person?.counts[0]).toEqual({label:"Pages",current:51,previous:1});
+  expect(person?.rows).toHaveLength(50);
+  expect(person?.rows[0].detail).toBe("/games/openra");
+  expect(JSON.stringify(person)).not.toContain("hidden");
+  expect((await loadPerson(userId,7,"UTC",end,"current","Pages",person!.next!))?.rows).toHaveLength(1);
+  expect((await loadPerson(userId,7,"UTC",end,"previous"))?.rows).toHaveLength(1);
+  expect((await loadPerson(userId,7,"UTC",end,"today"))?.rows).toHaveLength(1);
+  expect(await loadPerson("not-an-id",7,"UTC",end,"previous")).toBeNull();
 });

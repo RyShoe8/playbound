@@ -5,7 +5,7 @@ import { init, use as registerCharts, graphic } from "echarts/core";
 import { LineChart } from "echarts/charts";
 import { GridComponent, TooltipComponent } from "echarts/components";
 import { SVGRenderer } from "echarts/renderers";
-import type { Metric, Point } from "@/lib/admin/analyticsReport";
+import { formatValue, type Metric, type Point } from "@/lib/admin/analyticsReport";
 
 registerCharts([LineChart, GridComponent, TooltipComponent, SVGRenderer]);
 
@@ -46,8 +46,8 @@ export default function AnalyticsChart({ metric, dates, compare }: {
           axisLine: { show: false }, axisTick: { show: false },
         },
         yAxis: {
-          type: "value", min: 0, minInterval: metric.rate || metric.key === "hours" ? undefined : 1, splitNumber: 4,
-          axisLabel: { color: muted, fontSize: 11, formatter: (v: number) => metric.rate ? v + "%" : v.toLocaleString("en-US", { notation: "compact" }) },
+          type: "value", min: (extent: { min: number }) => Math.min(0, extent.min), minInterval: metric.rate || metric.unit ? undefined : 1, splitNumber: 4,
+          axisLabel: { color: muted, fontSize: 11, formatter: (v: number) => metric.rate ? v + "%" : (metric.unit === "usd" ? "$" : "") + v.toLocaleString("en-US", { notation: "compact" }) + (metric.unit === "minutes" ? "m" : metric.unit === "hours" ? "h" : "") },
           splitLine: { lineStyle: { color: token("border") } },
         },
         tooltip: {
@@ -58,7 +58,7 @@ export default function AnalyticsChart({ metric, dates, compare }: {
             const i = items[0].dataIndex;
             const row = (j: number) => {
               const value: Point = metric.daily[j];
-              const formatted = value == null ? "—" : value.toLocaleString("en-US", { maximumFractionDigits: 1 }) + (metric.rate ? "%" : "");
+              const formatted = formatValue(value, metric);
               return dates[j] + " &nbsp; <b>" + formatted + "</b>";
             };
             return row(i + n) + (compare ? "<br>" + row(i) : "");

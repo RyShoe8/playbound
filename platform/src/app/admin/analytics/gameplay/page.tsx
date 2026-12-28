@@ -290,9 +290,9 @@ export default async function GameplayAnalyticsPage({
                           <td className="px-4 py-2.5 text-xs">
                             {doc.userId ? (
                               data.usernamesById[String(doc.userId)] ? (
-                                <span className="font-semibold">
+                                <Link prefetch={false} className="font-semibold text-primary" href={"/admin/analytics/people?user=" + encodeURIComponent(String(doc.userId)) + "&tz=" + encodeURIComponent(tz) + "&days=" + (sp.days ?? 28)}>
                                   {data.usernamesById[String(doc.userId)]}<MultiPassBadge name={data.usernamesById[String(doc.userId)]}/>
-                                </span>
+                                </Link>
                               ) : (
                                 <span
                                   className="font-mono text-muted-foreground"
