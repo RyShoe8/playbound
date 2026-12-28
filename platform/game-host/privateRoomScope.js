@@ -29,6 +29,9 @@ export function privateRoomScope(env) {
       if (method === "GET") return (game === "valheim" && pathname === room + "/join-password") || pathname === room + "/players" || pathname === room + "/logs";
       return method === "POST" && pathname === room + "/world-backups";
     },
+    matchesWorld(serverId, gameSlug) {
+      return serverId === id && gameSlug === game;
+    },
     start(body) {
       return body?.communityServerId === id && body.gameSlug === game && body.customerOwned === true &&
         matchesIdentity(body.identityProfile) && matchesEdition(body.editionSlug) && !body.mod;

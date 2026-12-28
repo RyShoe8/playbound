@@ -2081,6 +2081,10 @@ const server = http.createServer(async (req, res) => {
       const serverId = worldBackupMatch[1].toLowerCase();
       const body = await readBody(req);
       const gameSlug = String(body.gameSlug || "");
+      if (roomScope && !roomScope.matchesWorld(serverId, body.gameSlug)) {
+        json(res, 403, { error: "Private world assignment mismatch" });
+        return;
+      }
       if (!isWorldBackupGame(gameSlug)) {
         json(res, 400, { error: "This game has no world-data backups" });
         return;

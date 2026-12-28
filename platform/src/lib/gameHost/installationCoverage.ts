@@ -14,7 +14,7 @@ const GAPS: Record<string, Gap> = {
   "monster-hunter-frontier": { category: "private-runtime", reason: "Pin Erupe, schema and quest data together and verify database recovery before promotion." },
   "renegade-x": { category: "private-runtime", reason: "Verify the Totem Arts manifest, Wine Mono and DirectX dependencies before promoting a new read-only server package." },
   firestorm: { category: "private-runtime", reason: "Pin and stage a new Totem Arts server release together with Wine Mono, and match it to the current client version, before promoting it." },
-  "mechwarrior-living-legends": { category: "private-runtime", reason: "Pin and stage each new release from the game's own file list. Players must run the same version as the server." },
+  "mechwarrior-living-legends": { category: "private-runtime", reason: "Two isolated staging rooms passed concurrent player queries and shutdown. Customer hosting still needs its own isolated runtime. Pin each new release and match the client revision to the server." },
   "arma-3": { category: "private-runtime", reason: "Update the Linux dedicated tool 233780 with an authorized Steam account. Verify mission archives, executable permissions and the Rogly profile before promotion." },
   "arma-cold-war-assault-remastered": { category: "private-runtime", reason: "Manual updates: the licensed Remastered engine and retail assets must be updated together from the owner's GOG/Steam installation. Verify the client protocol and each selected mod before replacing the server. No anonymous retail download or automatic mod upgrade is configured." },
   "vintage-story": ARCHIVE,

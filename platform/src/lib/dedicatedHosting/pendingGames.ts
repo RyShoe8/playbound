@@ -18,7 +18,7 @@ const planned = [
   {
     gameSlug: "mechwarrior-living-legends",
     title: "MechWarrior Living Legends",
-    requirement: "Release 0.20.2 passed a private test with a temporary user, read-only game files, player counts and clean shutdown. Verify a matching client can join and validate isolation between customer rooms before rentals.",
+    requirement: "Two private rooms on release 0.20.2 reported independent 6- and 12-player limits and stopped cleanly. Check a matching client and run the same test through the customer hosting service before rentals.",
   },
   {
     gameSlug: "project-reality-bf2",

@@ -26,6 +26,17 @@ test("private agent has exactly one managed game and cannot reach fleet endpoint
   assert.ok(room.route("DELETE", "/managed/"+id));
 });
 
+test("backup actions are bound to both the assigned room and its exact game", () => {
+  for (const game of ["minecraft-java", "minecraft-bedrock", "rust"]) {
+    const scope = privateRoomScope({ ...env, PLAYBOUND_PRIVATE_ROOM_GAME: game });
+    assert.equal(scope.matchesWorld(id, game), true);
+    assert.equal(scope.matchesWorld("b".repeat(24), game), false);
+    for (const other of [undefined, "", [game], "minecraft", "minecraft-java", "minecraft-bedrock", "rust"]) {
+      if (other !== game) assert.equal(scope.matchesWorld(id, other), false);
+    }
+  }
+});
+
 test("only the active CS2 room accepts console commands", () => {
   const room = privateRoomScope({...env, PLAYBOUND_PRIVATE_ROOM_GAME:"counter-strike-2"});
   const url = "/rooms/active/rcon";
