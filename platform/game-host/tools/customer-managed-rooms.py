@@ -99,7 +99,7 @@ RULES = {
     "DSAutoPause": ["True", "False"],
     "DSAutoSaveOnDisconnect": ["True", "False"],
     "AutosaveInterval": ["300", "600", "900", "1800"],
-    "DisableSeasonalEvents": ["False", "True"]
+    "EnableSeasonalEvents": ["True", "False"]
   },
   "ark-survival-evolved": {
     "difficulty": ["official"],
@@ -199,12 +199,14 @@ def zomboid_sandbox(directory, rules):
         if len(matches)!=1 or pos<start or not old or (table!='SandboxVars' and '}' in text[start:pos]):
             raise ValueError('Unsupported sandbox value: '+key)
         return text[:pos]+literal+text[pos+old.end():]
+    # The game's own numbers: DayLength 2 is 30 minutes, 3 is 1 hour, 5 is 2 hours,
+    # and a normal zombie population is 0.65.
     if 'dayLength' in rules:
-        text=update(text,'SandboxVars','DayLength',{'short':'1','normal':'2','long':'3'}[rules['dayLength']])
+        text=update(text,'SandboxVars','DayLength',{'short':'2','normal':'3','long':'5'}[rules['dayLength']])
     if 'population' in rules:
         if not re.search(r'(?m)^\s*ZombieConfig\s*=',text):
             text=update(text,'SandboxVars','ZombieConfig','{\n    }')
-        text=update(text,'ZombieConfig','PopulationMultiplier',{'low':'0.5','normal':'1.0','high':'2.0'}[rules['population']])
+        text=update(text,'ZombieConfig','PopulationMultiplier',{'low':'0.325','normal':'0.65','high':'1.3'}[rules['population']])
     temp=directory/('.sandbox-'+os.urandom(12).hex())
     with temp.open('x') as out:
         out.write(text)

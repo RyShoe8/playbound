@@ -62,7 +62,7 @@
     {"key":"DSAutoPause","label":"Pause when empty","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"True","label":"Yes"},{"value":"False","label":"No"}]},
     {"key":"DSAutoSaveOnDisconnect","label":"Save when someone leaves","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"True","label":"Yes"},{"value":"False","label":"No"}]},
     {"key":"AutosaveInterval","label":"Save the factory every","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"300","label":"5 minutes"},{"value":"600","label":"10 minutes"},{"value":"900","label":"15 minutes"},{"value":"1800","label":"30 minutes"}],"help":"Big factories pause for a moment while they save."},
-    {"key":"DisableSeasonalEvents","label":"Holiday events","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"False","label":"On"},{"value":"True","label":"Off"}]}
+    {"key":"EnableSeasonalEvents","label":"Holiday events","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"True","label":"On"},{"value":"False","label":"Off"}]}
   ],
   "ark-survival-evolved": [
     {"key":"difficulty","label":"Wild creature levels","options":[{"value":"inherit","label":"Normal"},{"value":"official","label":"Up to level 150, like official servers"}],"help":"New levels appear as creatures respawn."},
