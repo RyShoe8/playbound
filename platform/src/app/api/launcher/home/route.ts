@@ -1,3 +1,4 @@
+import { editionIdentifier } from "@/lib/editionIdentifier";
 import { NextResponse } from "next/server";
 import { listGamesNewestFirst } from "@/lib/catalog";
 import { weeklyRanks, resolvePopular } from "@/lib/weeklyPopular";
@@ -17,7 +18,8 @@ export async function GET() {
   const editions = shelves.editions.map(({game, item: e}) => ({
     gameSlug: game.slug,
     edition: { linkedArt: e.linkedArt, id: e.id, slug: e.slug, name: e.name, virtual: e.virtual, type: e.type,
-      shortDescription: e.shortDescription, platforms: e.platforms, createdAt: e.createdAt,
+      shortLabel: editionIdentifier(e), shortDescription: e.shortDescription, platforms: e.platforms, createdAt: e.createdAt,
+      releaseYear: e.releaseYear, features: e.features,
       coverImage: e.branding.heroImage || e.branding.logo || game.coverImage },
   }));
   // Keep publication order: latest released on PlayBound, not original release year.
@@ -29,8 +31,8 @@ export async function GET() {
       gameSlug: game.slug,
       edition: edition ? {
         slug: edition.slug,
-        name: edition.name,
-        linkedArt: edition.linkedArt,
+        name: edition.name, shortLabel: editionIdentifier(edition), shortDescription: edition.shortDescription,
+        releaseYear: edition.releaseYear, features: edition.features, platforms: edition.platforms, linkedArt: edition.linkedArt,
         coverImage: edition.branding.heroImage || edition.branding.logo || game.coverImage,
       } : null,
     })),

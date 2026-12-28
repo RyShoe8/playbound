@@ -3,6 +3,7 @@
  * row as the website's EditionCard.tsx. Styles: gamePage.css, `.edition-list`.
  */
 import { escapeHtml, resizedImageUrl } from "./shared.js";
+import { addCardInfo } from "./cardInfo.js";
 
 const TYPES = {
   official: "Official", community: "Community", private: "Private server",
@@ -36,6 +37,7 @@ export function editionCardHtml(ed, { game = {}, gameTitle = "", needsBase = fal
   return `
     <div class="edition-art">${art ? `<img src="${escapeHtml(art)}" alt="" loading="lazy" />` : ""}</div>
     <div class="edition-info">
+      ${ed.shortLabel ? `<span class="pb-edition-id">${escapeHtml(ed.shortLabel)}</span>` : ""}
       <h3>${escapeHtml(ed.editionName)}</h3>
       ${gameTitle ? `<p class="edition-game">${escapeHtml(gameTitle)}</p>` : ""}
       <div class="edition-facts">
@@ -55,6 +57,9 @@ export function editionCard(ed, options, open) {
   const card = document.createElement("article");
   card.className = "edition-card";
   card.innerHTML = editionCardHtml(ed, options);
+  addCardInfo(card, { title: ed.editionName, kind: ed.shortLabel || "Edition",
+    parent: ed.gameTitle || options?.game?.title || options?.gameTitle, about: ed.shortDescription || ed.description,
+    year: ed.releaseYear, platforms: ed.platforms, features: ed.features, details: [options?.needsBase && "Base game required"] });
   const img = card.querySelector("img");
   if (img) {
     const { src, fallback } = cardImage(ed, options?.game);

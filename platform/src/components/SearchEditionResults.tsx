@@ -1,5 +1,7 @@
 "use client";
 
+import { editionIdentifier } from "@/lib/editionIdentifier";
+import { cardInfo, InfoButton } from "./catalog/CardInfo";
 import Link from "next/link";
 import type { EditionSearchHit } from "@/lib/catalog";
 import { GameArt } from "@/components/GameArt";
@@ -30,11 +32,14 @@ export function SearchEditionResults({ hits }: { hits: EditionSearchHit[] }) {
       <SectionHeader title={`Editions (${visible.length})`} />
       <div className="pb-card-grid search-card-grid">
         {visible.map(({ edition, game }) => (
-          <Link
+          <article
             key={edition.id}
-            href={editionPagePath(game.slug, edition)}
+            data-pb-info={cardInfo({ title: edition.name, kind: editionIdentifier(edition), parent: game.title,
+              about: edition.shortDescription, year: edition.releaseYear, platforms: edition.platforms, features: edition.features })}
             className="new-game-card flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/40"
           >
+            <InfoButton title={edition.name} />
+            <Link className="flex flex-1 flex-col" href={editionPagePath(game.slug, edition)}>
             <div className="new-card-art relative w-full shrink-0 overflow-hidden">
               {/* The edition's own art when it has some, otherwise its game's. */}
               <GameArt
@@ -44,6 +49,7 @@ export function SearchEditionResults({ hits }: { hits: EditionSearchHit[] }) {
               />
             </div>
             <div className="flex flex-1 flex-col gap-1.5 border-t border-border/70 bg-card/90 px-2.5 py-2">
+              <span className="pb-edition-id">{editionIdentifier(edition)}</span>
               <h3 className="new-card-title">{edition.name}</h3>
               <p className="truncate text-xs font-semibold text-muted-foreground">{game.title}</p>
               {edition.shortDescription && (
@@ -54,7 +60,8 @@ export function SearchEditionResults({ hits }: { hits: EditionSearchHit[] }) {
                 <VerificationBadge level={edition.verificationLevel} verified={edition.verified} showLabel={false} />
               </div>
             </div>
-          </Link>
+            </Link>
+          </article>
         ))}
       </div>
     </section>

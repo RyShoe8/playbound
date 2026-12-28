@@ -1,4 +1,5 @@
 import { restorePartyArea } from "./partyWorkspace.js";
+import { mountCardInfo, sectionInfo } from "./library-owned/cardInfo.mjs";
 import { readyAction } from "./readyAction.mjs";
 import { mountGameActivity } from "./gameActivity.js";
 import { discardTrailers } from "./hlsVideo.js";
@@ -494,6 +495,11 @@ function wireShell() {
   bindViews();
   mountSiteShell();
   setUpPreview();
+  mountCardInfo();
+  for (const button of document.querySelectorAll("#sidebar [data-view]")) {
+    const help = sectionInfo(button.dataset.view);
+    if (help) button.dataset.pbInfo = help;
+  }
   wireEnhanceSelect();
 
   document.querySelectorAll(".nav-btn").forEach((btn) => {

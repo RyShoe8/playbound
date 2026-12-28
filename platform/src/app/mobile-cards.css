@@ -6,7 +6,7 @@
  * All card art is 16:9, so covers line up from one section to the next.
  */
 @media (max-width:640px) {
-  :root { --pb-card:clamp(230px,71.3vw,287.5px); }
+  :root { --pb-gap:12px; --pb-card:clamp(230px,71.3vw,287.5px); }
   html[data-warm-preview] { --phone-gutter:14px; }
 
   /* Shelves */

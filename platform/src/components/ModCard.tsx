@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { ModCardMod } from "@/lib/mods";
 import { cn } from "@/lib/utils";
 import { ModArt } from "@/components/ModArt";
+import { cardInfo, InfoButton } from "./catalog/CardInfo";
 
 type BaseGameInfo = {
   slug?: string;
@@ -65,20 +66,11 @@ export function ModCard({
     className
   );
 
-  if (actions) {
-    return (
-      <div className={shellClass}>
-        <Link href={link} className="flex min-h-0 flex-1 flex-col">
-          {body}
-        </Link>
-        <div className="mod-card-actions flex flex-wrap items-start gap-2 border-t border-border px-4 py-3">{actions}</div>
-      </div>
-    );
-  }
-
   return (
-    <Link href={link} className={shellClass}>
-      {body}
-    </Link>
+    <div className={shellClass} data-pb-info={cardInfo({ kind: "Mod", title: mod.title, about: mod.tagline, parent: footer })}>
+      <InfoButton title={mod.title} />
+      <Link href={link} className="flex min-h-0 flex-1 flex-col">{body}</Link>
+      {actions && <div className="mod-card-actions flex flex-wrap items-start gap-2 border-t border-border px-4 py-3">{actions}</div>}
+    </div>
   );
 }

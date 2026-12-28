@@ -296,6 +296,7 @@ export function toEdition(doc: LeanEdition): Edition {
       slug: editionSlugStr,
       name: useCuratedFreedoomMetadata ? seedMatch!.name
         : editionSlugStr === doc.slug ? str(doc.name) : str(doc.name).replace(/ — PlayBound Edition$/i, ""),
+      shortLabel: str(doc.shortLabel) || undefined,
       shortDescription: useCuratedFreedoomMetadata
         ? seedMatch!.shortDescription
         : str(doc.shortDescription),

@@ -107,6 +107,7 @@ const EditionSchema = new Schema(
     name: { type: String, required: true },
     soundtrack: { type: SoundtrackSchema, default: null },
     shortDescription: { type: String, default: "" },
+    shortLabel: { type: String, trim: true, maxlength: 36 },
     description: { type: String, default: "" },
 
     type: { type: String, enum: EDITION_TYPES, default: "community", index: true },

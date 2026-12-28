@@ -9,6 +9,7 @@ import { openPlayboundDeepLink } from "@/lib/openPlayboundDeepLink";
 import { useCompatibilityFilter } from "@/hooks/useCompatibilityFilter";
 import { isGameCompatible } from "@/lib/compatibility/compatibility";
 import { NewHomeFeature } from "./NewHomeCatalog";
+import { cardInfo } from "@/components/catalog/CardInfo";
 import { CatalogShelf } from "@/components/catalog/CatalogShelf";
 
 type Resume = {
@@ -66,7 +67,8 @@ export function HomeFeature({ games, resume, children }: {
     {recent.length > 1 && <CatalogShelf label="recently played games" trackClassName="home-recent phone-shelf"
       heading={<h2>Recently played</h2>} hideHeadingWhenFit>
       {recent.map(game => <button key={game.slug+"/"+game.editionSlug} type="button" aria-pressed={game === current}
-        onClick={()=>setSelected(game.slug+"/"+game.editionSlug)} title={game.editionName || game.title}>
+        onClick={()=>setSelected(game.slug+"/"+game.editionSlug)} data-pb-info={cardInfo({ title: game.editionName || game.title, kind: "Recently played",
+          parent: game.title, about: game.tagline, platforms: game.platforms })}>
         <span style={game.cover ? {backgroundImage:"url("+JSON.stringify(game.cover)+")"} : undefined}/>
         <strong>{game.editionName || game.title}</strong>
       </button>)}

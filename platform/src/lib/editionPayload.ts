@@ -218,6 +218,7 @@ export const editionPayloadSchema = z
       .regex(SLUG, "Slug may only contain lowercase letters, numbers and hyphens"),
     name: z.string().trim().min(2).max(120),
     shortDescription: z.string().trim().max(300).default(""),
+    shortLabel: z.string().trim().max(36).optional(),
     description: z.string().trim().max(20000).default(""),
 
     type: z.enum(EDITION_TYPES).default("community"),

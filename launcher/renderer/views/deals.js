@@ -1,3 +1,4 @@
+import { addCardInfo } from "../cardInfo.js";
 import { uiIcon } from "../uiIcons.js";
 import { enabled } from "../preview.js";
 import { dealGenres, matchesDealFilters } from "../dealFilters.js";
@@ -39,6 +40,7 @@ function formatCents(cents, currency = "USD") {
   const symbol = currency === "USD" ? "$" : "";
   return `${symbol}${(n / 100).toFixed(2)}`;
 }
+
 
 function createDiscountCard(game) {
   const card = document.createElement("div");
@@ -97,6 +99,8 @@ function createDiscountCard(game) {
   footer.className = "card-meta";
   const current = formatCents(game.currentPriceCents, game.currency);
   const regular = formatCents(game.regularPriceCents, game.currency);
+  addCardInfo(card, { title: game.title, kind: "Game deal", parent: game.storeName,
+    genres: game.genres, details: [current, pct > 0 && pct + "% off"] });
   footer.innerHTML = `
     <div class="card-tags">
       ${

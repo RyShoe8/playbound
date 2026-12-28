@@ -17,6 +17,7 @@ import { HomeFeature } from "./HomeFeature";
 import { listPublicEvents } from "@/lib/events/service";
 import { getCatalogLiveStats, playingNowBySlug } from "@/lib/liveActivity";
 import { catalogFeatures } from "@/lib/catalogFeatures";
+import { editionIdentifier } from "@/lib/editionIdentifier";
 import { NewHomeEditions } from "@/components/new/NewHomeEditions";
 import { hasLinkedLauncher } from "@/lib/library";
 import { FreeGamesSection, FreeGamesSectionFallback } from "@/components/FreeGamesSection";
@@ -55,7 +56,7 @@ export default async function NewHomePage() {
   const newestEditions = editions.map(({ game, item: edition }) => ({
       game: toHomeCardGame(game),
       edition: {
-        linkedArt: edition.linkedArt, id: edition.id, slug: edition.slug, virtual: edition.virtual, name: edition.name, shortDescription: edition.shortDescription,
+        linkedArt: edition.linkedArt, id: edition.id, slug: edition.slug, virtual: edition.virtual, name: edition.name, shortLabel: editionIdentifier(edition), shortDescription: edition.shortDescription, releaseYear: edition.releaseYear, features: edition.features,
         platforms: edition.platforms, branding: { heroImage: edition.branding.heroImage, logo: edition.branding.logo },
       },
     }));
@@ -95,8 +96,8 @@ export default async function NewHomePage() {
       <div className="new-main-stack">
         <NewHomeEditions title="Most Popular" candidates={popularHomeEntries(popular).map(({ game, edition }) => ({
           game: toHomeCardGame(game),
-          edition: edition ? { id: edition.id, slug: edition.slug, virtual: edition.virtual, name: edition.name, shortDescription: edition.shortDescription, platforms: edition.platforms, branding: {heroImage: edition.branding.heroImage, logo: edition.branding.logo} }
-            : { id: game.slug, slug: "", virtual: true, name: game.title, shortDescription: game.tagline || "", platforms: game.platforms, branding: {} },
+          edition: edition ? { id: edition.id, slug: edition.slug, virtual: edition.virtual, name: edition.name, shortLabel: editionIdentifier(edition), shortDescription: edition.shortDescription, releaseYear: edition.releaseYear, features: edition.features, platforms: edition.platforms, branding: {heroImage: edition.branding.heroImage, logo: edition.branding.logo} }
+            : { id: game.slug, slug: "", virtual: true, name: game.title, shortDescription: game.tagline || "", features: game.features, platforms: game.platforms, branding: {} },
         }))} />
         <section className="new-home-event"><div className="new-section-heading"><h2>Up next</h2><Link href="/events">Full schedule →</Link></div>{upcoming ? <EventCard event={upcoming} gameTitle={upcoming.gameSlug ? bySlug.get(upcoming.gameSlug)?.title : null} /> : <div className="new-panel new-pad"><h3>Start a tournament</h3><p>Gather your friends around a game you love.</p><Link className="new-button primary" href="/events/create">Create event</Link></div>}</section>
         <div id="this-week"><Suspense fallback={<FreeGamesSectionFallback />}><FreeGamesSection diversifyStores /></Suspense></div>

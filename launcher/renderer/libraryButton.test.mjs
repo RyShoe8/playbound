@@ -136,6 +136,26 @@ test('add to library: a scan miss can still add it to the account library', asyn
   assert.equal(button.textContent, 'In Library');
 });
 
+test('an edition can add the base game without changing the selected edition', async () => {
+  const button = fakeButton();
+  button.hasAttribute = key => key === 'data-add-base';
+  const saves = [];
+  bindAddToLibraryButton(button, {
+    slug: 'parent', name: 'Base game', connected: true,
+    bridge: {
+      locateExe: async () => ({ status: 'not-found' }),
+      setLibrarySaved: async p => { saves.push(p); return { ok: true }; },
+    },
+    prompt: async () => ({ response: 1 }),
+  });
+  assert.equal(button.textContent, 'Add base game');
+  await button.click();
+  assert.deepEqual(saves, [{ slug: 'parent', editionSlug: null, saved: true }]);
+  assert.equal(button.textContent, 'Locate base game');
+  await button.click();
+  assert.equal(saves.length, 1, 'locating a base game cannot remove its library entry');
+});
+
 test('add to library: signed out only offers the folder picker', async () => {
   const button = fakeButton();
   let spec;

@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { games } from "./data/games";
 import type { Edition } from "./editionTypes";
 import { baseInstalledFrom, baseReleaseSlugs, editionDetection, editionNeedsBase } from "./editionInstalled";
+import { editionIdentifier } from "./editionIdentifier";
 import { toEditionListing } from "./editionListing";
 import { editionPayloadSchema } from "./editionPayload";
 import { downloadSize } from "./downloadSize";
@@ -16,6 +17,18 @@ describe("edition browse listing", () => {
  });
  const game = games[0];
  const edition: Edition = {id:"fixture",gameSlug:game.slug,shortDescription:"",description:"",type:"community",sortOrder:1,isDefault:false,links:{},aliases:[],languages:[],patchNotes:[],faq:[],verified:false,verificationLevel:"playbound_verified",slug:"community",name:"Community Build",status:"active",visibility:"public",virtual:false,branding:{heroImage:"/edition.jpg",screenshots:[],videos:[]},platforms:["Linux"],features:["Co-op"],tags:[],installMethod:"official_download",installConfig:{official_download:{sizeMB:123}}};
+ it("keeps a short identifier separate from the title and original release year", () => {
+   expect(editionIdentifier({ ...edition, gameSlug: "rimworld", slug: "rimworld-together" })).toBe("RimWorld MMO");
+   expect(editionIdentifier({ ...edition, gameSlug: "star-wars-knights-of-the-old-republic", slug: "kjk-co-op" })).toBe("KOTOR co-op");
+   const kotor2 = { ...edition, gameSlug: "star-wars-knights-of-the-old-republic-ii-the-sith-lords", slug: "kjk-co-op" };
+   expect(editionIdentifier(kotor2)).toBe("KOTOR II co-op");
+   expect(editionIdentifier({ ...kotor2, shortLabel: "Squad co-op" })).toBe("Squad co-op");
+   expect(editionIdentifier(edition)).toBe("Co-op");
+   const shortLabel = editionPayloadSchema.shape.shortLabel.parse("  Story overhaul  ");
+   const [row] = toEditionListing({ ...game, releaseYear: 2002 }, [{ ...edition, shortLabel }]);
+   expect(row).toMatchObject({ title: edition.name, shortLabel: "Story overhaul" });
+   expect(row.releaseYear).toBeUndefined();
+ });
  it("checks multiplayer and installation requirements individually for each edition", () => {
    const online = { ...edition, features: ["Online Multiplayer"] };
    const [solo, hosted, addon, standalone, store] = toEditionListing(game, [

@@ -1,3 +1,4 @@
+import { editionIdentifier } from "@/lib/editionIdentifier";
 import { supportsController } from "@/lib/controller/support";
 import { experienceRollout } from "./experienceRollout";
 import type { Game } from "@/lib/data/types";
@@ -21,6 +22,9 @@ export function toEditionListing(game: Game, editions: Edition[]): DiscoverListi
     editionParty: editionSupportsPartyPlay(e),
     standaloneParty: !!e.isStandalone && !isBaseRelease(e) && !editionNeedsBase(e) && !["steam","gog","epic"].includes(e.installMethod),
     title: e.name,
+    shortLabel: editionIdentifier(e),
+    releaseYear: e.releaseYear,
+    tagline: e.shortDescription,
     linkedArt: e.linkedArt,
     coverImage: e.branding.heroImage || game.coverImage,
     ...(experienceRollout().wideArt && {pickArt: e.branding.heroImage || e.branding.screenshots?.[0]}),

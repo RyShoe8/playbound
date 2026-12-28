@@ -1,4 +1,5 @@
 "use client";
+import { cardInfo, InfoButton } from "./catalog/CardInfo";
 
 import { useState } from "react";
 import Image from "next/image";
@@ -87,12 +88,15 @@ export function FreeGameCard({
 
   return (
     <div
+      data-pb-info={cardInfo({ kind: typeLabel, title: displayTitle, parent: storeShortName(offer.store), genres,
+        details: [expiry, ...remaining.map(({label,count}) => `${label} · ${count} keys`)] })}
       className={cn(
         "free-game-card group flex h-full shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.7)]",
         className
       )}
     >
       {/* ── Cover art ─────────────────────────────────────────── */}
+      <InfoButton title={displayTitle} />
       <div className="free-game-art relative w-full shrink-0 overflow-hidden bg-secondary">
         {coverImage && !imgFailed ? (
           <Image

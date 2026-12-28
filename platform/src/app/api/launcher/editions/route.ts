@@ -4,6 +4,7 @@ import { catalogParty, isPublicPartyEdition } from "@/lib/multiplayer/catalogPar
 import { editionServerCapacity } from "@/lib/gameHost/serverCapacity";
 import {privateRecipe} from "@/lib/multiPass/recipe";
 import { completionTimes } from "@/lib/completionTimes";
+import { editionIdentifier } from "@/lib/editionIdentifier";
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 import { getGame, listGames } from "@/lib/catalog";
@@ -71,6 +72,7 @@ export async function GET(req: Request) {
           editionId: edition.id,
           editionSlug: edition.slug,
           editionName: edition.name,
+          shortLabel: editionIdentifier(edition),
           serverCapacity: editionServerCapacity(game.slug, edition.slug),
           completionTimes: completionTimes(game.slug, edition.virtual ? undefined : edition.slug),
           editionType: edition.type,

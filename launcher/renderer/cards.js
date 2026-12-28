@@ -1,3 +1,4 @@
+import { addCardInfo } from "./cardInfo.js";
 import { uiIcon } from "./uiIcons.js";
 import {partyAllowed,watchPartyAccess} from "./passAccess.mjs";
 import { downloadSize } from "./downloadSize.mjs";
@@ -154,10 +155,15 @@ function bindCardFocus(card, title) {
     card.click();
   });
 }
+
 export function createGameCard(game, playingNow) {
   const card = document.createElement("div");
   card.className = "game-card catalog-game-card";
   bindCardFocus(card, game.title);
+  addCardInfo(card, { title: game.title, kind: game.shortLabel || (game.editionSlug ? "Edition" : "Game"),
+    parent: game.parentGameTitle, about: game.blurb || game.tagline, year: game.releaseYear,
+    platforms: game.platforms, genres: game.genres, features: game.features, playing: playingNow,
+    maxPlayers: game.editionSlug ? undefined : game.maxPlayers, details: [game.approxSize] });
 
   const bgGrad =
     Array.isArray(game.art) && game.art.length >= 2
@@ -226,6 +232,7 @@ export function createGameCard(game, playingNow) {
     : `<p class="card-price${owned ? " card-price-in-library" : ""}" ${priceAttrs}>${escapeHtml(priceText)}</p>`;
   footer.innerHTML = `
     <div class="card-meta-copy">
+      ${game.editionSlug && game.shortLabel ? `<span class="pb-edition-id">${escapeHtml(game.shortLabel)}</span>` : ""}
       ${game.editionSlug && game.parentGameTitle ? `<p class="edition-base-title">${escapeHtml(game.parentGameTitle)}</p>` : ""}
       ${priceHtml}
       ${categoryChipsHtml(game, { controller: itemSupportsController(game) })}
@@ -345,6 +352,7 @@ export function createModCard(mod) {
     <div class="card-tags">${tags.map((t) => `<span class="chip">${escapeHtml(t)}</span>`).join("")}</div>
   `;
   body.appendChild(footer);
+  addCardInfo(card, { title: mod.title || mod.name || mod.slug, kind: "Mod", parent: baseTitle, about: fixesText, details: [sizeLabel] });
   card.appendChild(body);
 
   card.addEventListener(
@@ -409,6 +417,7 @@ export function createFreeOfferCard(offer) {
   const storeName = storeDisplayName(offer.store);
   const typeLabel = offerTypeBadgeLabel(offer.offerType, offer.store);
   const expiry = formatOfferExpiration(offer.endDate);
+  addCardInfo(card, { title: displayTitle, kind: typeLabel, parent: storeName, genres: offer.genres, details: [expiry] });
   const keyCounts = offer.store === "alienware_arena" ? offer.metadata?.remainingKeysByRegion : null;
   const regions = [["US", "US"], ["CA", "CA"], ["GB", "UK"]].filter(([region]) => keyCounts &&
     Number.isSafeInteger(keyCounts[region]) && keyCounts[region] >= 0

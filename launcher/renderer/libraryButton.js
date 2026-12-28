@@ -120,12 +120,13 @@ export function bindAddToLibraryButton(button, { slug, editionSlug = null, name,
   loadCloudLibrary, invalidate, report, prompt, onLocated, onChanged } = {}) {
   if (!button) return;
   const label = name || slug;
+  const base = button.hasAttribute?.("data-add-base");
   let state = { saved: false, locked: false };
   let busy = false;
 
   const paint = () => {
     button.setAttribute?.("aria-pressed", String(state.saved));
-    button.textContent = busy ? "Looking…" : state.saved ? "In Library" : "Add to Library";
+    button.textContent = busy ? "Looking…" : base ? (state.saved ? "Locate base game" : "Add base game") : state.saved ? "In Library" : "Add to Library";
     if (state.saved && !busy) button.insertAdjacentHTML?.("afterbegin", `${uiIcon("check")} `);
     button.title = state.saved
       ? `${label} is in your library. Click to find it on this PC.`
@@ -178,7 +179,7 @@ export function bindAddToLibraryButton(button, { slug, editionSlug = null, name,
       if (located(await bridge.locateExe(slug, { scanOnly: true }))) return;
 
       const buttons = [{ label: "Select game folder", style: "primary", key: "folder" }];
-      if (connected && !state.locked) {
+      if (connected && !state.locked && !(base && state.saved)) {
         buttons.push(state.saved
           ? { label: "Remove from Library", style: "ghost", key: "remove" }
           : { label: "Add without installing", style: "secondary", key: "save" });

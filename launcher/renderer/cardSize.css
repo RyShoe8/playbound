@@ -23,10 +23,8 @@
 
 #content :is(.game-grid, .unlocks-game-grid, .dev-game-grid, .edition-list:not(.pb-slide)) {
   display: grid; grid-template-columns: repeat(auto-fill, min(100%, var(--pb-card)));
-  justify-content: space-between; gap: var(--pb-gap);
+  justify-content: start; gap: var(--pb-gap);
 }
-/* Inside a game page the section is narrower than the screen, so cards start at the left. */
-#content .game-studio :is(.game-grid, .unlocks-game-grid, .edition-list:not(.pb-slide)) { justify-content: start; }
 #content .pb-slide { grid-auto-columns: min(100%, var(--pb-card)); gap: var(--pb-gap); }
 #content :is(.game-grid, .unlocks-game-grid) .game-card { min-width: 0; }
 #content :is(.card-art, .mod-card-banner, .dev-game-art, .edition-art) {
@@ -46,7 +44,7 @@
 #view-home .section-header:has(.pb-row-nav) > h2 { flex: 1; }
 #view-home .pb-recent-row { min-width: 0; }
 #view-home .pb-recent-row:has(#pb-recent[hidden]) { display: none; }
-/* Distribute extra scrollbar space just as the full-width grids do. */
+/* Keep partial rows aligned with full rows when the sidebar changes width. */
 #content #pb-recent:not([hidden]), #content #view-home .home-card-row {
-  column-gap: max(var(--pb-gap), (100% - var(--pb-cols) * var(--pb-card)) / max(1, var(--pb-cols) - 1));
+  column-gap: var(--pb-gap);
 }

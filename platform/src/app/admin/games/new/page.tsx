@@ -61,6 +61,8 @@ export default async function AdminNewGamePage({
     };
   }
 
+  // Ask for the original release year instead of silently using the year this record was added.
+  initial.releaseYear = 0;
   const developers = developersList.map((d: { slug: string; name: string }) => ({
     slug: d.slug,
     name: d.name,

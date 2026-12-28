@@ -846,7 +846,10 @@ export function editionsContextSlug() {
 
 export function updateGamesFamilyNav() {
   const editionsBtn = document.getElementById("nav-editions");
-  const showEditions = document.documentElement.dataset.pb?.includes("navigation") || GAMES_FAMILY_VIEWS.has(state.currentView);
+  const detail = state.currentView === "gameDetail" || state.currentView === "editionDetail";
+  const showEditions = !detail && (document.documentElement.dataset.pb?.includes("navigation") || GAMES_FAMILY_VIEWS.has(state.currentView));
+  const nested = editionsBtn?.closest(".nav-sub");
+  if (nested) nested.hidden = detail;
   if (editionsBtn) {
     editionsBtn.hidden = !showEditions;
     editionsBtn.setAttribute("aria-hidden", showEditions ? "false" : "true");

@@ -1,0 +1,37 @@
+#pb-card-info {
+  position: fixed;
+  z-index: 1100;
+  box-sizing: border-box;
+  inline-size: min(320px, 100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 17px;
+  color: #eef6ff;
+  background: #101d2b;
+  border: 1px solid #38546c;
+  border-radius: 14px;
+  box-shadow: 0 16px 40px #02091280;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#pb-card-info[hidden], [data-pb-info] > button.pb-info-button { display: none; }
+#pb-card-info strong { display: block; font-size: 19px; line-height: 1.2; margin: 4px 0; }
+#pb-card-info small, .pb-edition-id { color: #77d6ff; font-size: 13px; line-height: 1.4; font-weight: 700; }
+#pb-card-info p { color: #d5e3f1; margin: 9px 0 0; }
+#pb-card-info ul { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; margin: 13px 0 0; }
+#pb-card-info li { color: #c5e3f7; border-radius: 6px; background: #1e3348; padding: 4px 8px; font-size: 13px; }
+@media (any-pointer: coarse), (hover: none) {
+  [data-pb-info]:has(> .pb-info-button) { position: relative; }
+  [data-pb-info]:not([data-pb-info=""]) > button.pb-info-button {
+    position: absolute; top: 7px; right: 7px; z-index: 25; cursor: pointer;
+    display: grid; place-items: center; color: white; background: #091522ec;
+    width: 34px; height: 34px; border: 1px solid #8eb7d3; border-radius: 50%;
+    font: italic bold 18px Georgia, serif;
+  }
+  /* Leave the top-right Play, download and offer badges usable on touchscreens. */
+  [data-pb-info]:has(.pb-card-launch, .card-launch-badge-slot) > button.pb-info-button { top: 41px; }
+  [data-pb-info]:has(> .pb-info-button) .free-offer-badge { top: auto; bottom: 8px; }
+  [data-pb-info] > button.pb-info-button[aria-expanded=true] { background: #15608a; }
+}

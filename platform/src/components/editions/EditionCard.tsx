@@ -1,3 +1,5 @@
+import { editionIdentifier } from "@/lib/editionIdentifier";
+import { cardInfo, InfoButton } from "@/components/catalog/CardInfo";
 import { launcherPlayUrl, launcherUninstallUrl } from "@/lib/launcher";
 import { editionSupportsPartyPlay } from "@/lib/multiplayer/support";
 import { CoverImage } from "@/components/CoverImage";
@@ -56,7 +58,10 @@ export function EditionCard({
   const installable = !needsBase && !action.unavailableReason && action.kind !== "instructions";
 
   return (
-    <article className="edition-card">
+    <article className="edition-card" data-pb-info={cardInfo({ title: edition.name, kind: editionIdentifier(edition),
+      about, parent: game.title, year: edition.releaseYear, platforms: edition.platforms, features: added,
+      playing: playingNow, details: [needsBase && "Base game required", edition.isStandalone && "Standalone"] })}>
+      <InfoButton title={edition.name} />
       <Link href={href} className="edition-art" tabIndex={-1} aria-hidden>
         {art ? (
           <CoverImage src={art} fallback={fallback} alt={`${game.title}: ${edition.name} artwork`} sizes="(max-width: 640px) 100vw, 216px" />
@@ -66,6 +71,7 @@ export function EditionCard({
       </Link>
 
       <div className="edition-info">
+        <span className="pb-edition-id">{editionIdentifier(edition)}</span>
         <h3><Link href={href}>{edition.name}</Link></h3>
         {showGame && <p className="edition-game">{game.title}</p>}
         <div className="edition-facts">

@@ -185,6 +185,7 @@ body {
   gap: 2px;
 }
 
+.nav-group > .nav-sub[hidden] { display: none !important; }
 .nav-sub {
   display: flex;
   flex-direction: column;

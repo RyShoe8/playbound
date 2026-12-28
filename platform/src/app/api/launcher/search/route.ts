@@ -1,3 +1,4 @@
+import { editionIdentifier } from "@/lib/editionIdentifier";
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 import { searchAll } from "@/lib/catalog";
@@ -20,6 +21,7 @@ export async function GET(req: Request) {
         editions: editions.map(({ edition, game }) => ({
           slug: edition.slug,
           name: edition.name,
+          shortLabel: editionIdentifier(edition),
           shortDescription: edition.shortDescription ?? null,
           gameSlug: game.slug,
           gameTitle: game.title,

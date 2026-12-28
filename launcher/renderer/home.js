@@ -1,3 +1,4 @@
+import { cardInfo } from "./library-owned/cardInfo.mjs";
 import { uiIcon } from "./uiIcons.js";
 import { addRowNavigation } from "./cardRow.js";
 import { enabled } from "./preview.js";
@@ -49,7 +50,10 @@ async function localHome(current, catalogReady){
   // Keep the current row scrollable until a background refresh is ready.
   const cards = document.createDocumentFragment();
   for(const game of recent){
-    const b=document.createElement("button");b.type="button";b.title=game.title;
+    const b=document.createElement("button");b.type="button";
+    const entry = catalog.get(game.slug);
+    b.dataset.pbInfo = cardInfo({ title: game.title, kind: "Recently played", about: entry?.blurb,
+      genres: entry?.genres, platforms: entry?.platforms, details: ["Last played " + new Date(game.lastPlayed).toLocaleDateString()] });
     art(b,game,catalog.get(game.slug));
     const name=document.createElement("span");name.textContent=game.title;b.append(name);
     b.onclick=()=>show(game,b);
@@ -181,6 +185,13 @@ export function homeEditionCard({ game, edition }) {
     parentGameSlug: game.slug,
     parentGameTitle: game.title,
     editionSlug: edition.slug,
+    shortLabel: edition.shortLabel,
+    blurb: edition.shortDescription,
+    tagline: edition.shortDescription,
+    features: edition.features?.length ? edition.features : game.features,
+    platforms: edition.platforms?.length ? edition.platforms : game.platforms,
+    approxSize: edition.approxSize,
+    releaseYear: edition.releaseYear,
     linkedArt: edition.linkedArt,
     title: edition.name || game.title,
     coverImage: edition.coverImage || edition.branding?.heroImage || game.coverImage,

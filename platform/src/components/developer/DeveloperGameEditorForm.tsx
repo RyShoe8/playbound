@@ -50,7 +50,7 @@ export function DeveloperGameEditorForm({ game }: { game: InitialGame }) {
     tags: game.tags || [],
     aliases: game.aliases || [],
     license: game.license || "Proprietary",
-    releaseYear: game.releaseYear || new Date().getFullYear(),
+    releaseYear: game.releaseYear || 0,
     sizeMB: game.sizeMB || 0,
     platforms: game.platforms || ["Windows"],
     features: game.features || [],
@@ -437,13 +437,14 @@ export function DeveloperGameEditorForm({ game }: { game: InitialGame }) {
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="block text-xs font-semibold text-muted-foreground">Release Year</label>
+              <label className="block text-xs font-semibold text-muted-foreground">Original game release year</label>
               <input
                 type="number"
                 min={1970}
                 max={2100}
-                value={form.releaseYear}
-                onChange={(e) => setForm({ ...form, releaseYear: Number(e.target.value) || 2024 })}
+                required
+                value={form.releaseYear || ""}
+                onChange={(e) => setForm({ ...form, releaseYear: Number(e.target.value) })}
                 className="mt-1 w-full rounded-lg border border-border bg-secondary/60 px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
               />
             </div>

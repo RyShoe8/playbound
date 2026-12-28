@@ -26,6 +26,7 @@ export interface EditionDraft {
   name: string;
   soundtrack?: GameSoundtrack | null;
   shortDescription: string;
+  shortLabel: string;
   description: string;
   type: string;
   status: string;
@@ -78,6 +79,7 @@ export function emptyEditionDraft(gameSlug: string): EditionDraft {
     name: "",
     soundtrack: null,
     shortDescription: "",
+    shortLabel: "",
     description: "",
     type: "community",
     status: "active",
@@ -129,6 +131,7 @@ export function editionToDraft(edition: Edition): EditionDraft {
     name: edition.name,
     soundtrack: edition.soundtrack ?? null,
     shortDescription: edition.shortDescription,
+    shortLabel: edition.shortLabel ?? "",
     description: edition.description,
     type: edition.type,
     status: edition.status,

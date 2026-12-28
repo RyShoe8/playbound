@@ -1,4 +1,5 @@
 "use client";
+import { sectionInfo } from "@/components/catalog/CardInfo";
 import { AccountAvatar, accountName } from "@/components/shell/AccountAvatar";
 import { SiteSearch } from "@/components/shell/SiteSearch";
 import { multiPassPublic } from "@/lib/multiPass/visibility";
@@ -36,13 +37,14 @@ export function NewSiteShell() {
  const {data:session,status}=useSession();
  const name=accountName(session?.user);
  const avatar=<AccountAvatar user={session?.user}/>;
- const gamesOpen = pathname === "/discover" || pathname === "/editions" || pathname.startsWith("/games/");
- const nav=(href:string,label:string,icon:NavIconName,active = href==="/"?pathname==="/":pathname.startsWith(href))=><Link key={href} href={href} aria-current={active?"page":undefined}><NavIcon name={icon} size={21}/><span>{label}</span></Link>;
  const preview = inPreview("navigation");
+ const gamePage = pathname.startsWith("/games/");
+ const gamesOpen = !gamePage && (preview || pathname === "/discover" || pathname === "/editions");
+ const nav=(href:string,label:string,icon:NavIconName,active = href==="/"?pathname==="/":pathname.startsWith(href))=><Link key={href} href={href} data-pb-info={sectionInfo(href.slice(1))} aria-current={active?"page":undefined}><NavIcon name={icon} size={21}/><span>{label}</span></Link>;
  const feedback = nav("/feedback","Feedback","feedback");
  const workspaceLinks = <>{multiPassPublic && nav("/multi-pass","Multi Pass","multiPass")}{nav("/hosting/servers","My Servers","servers")}{preview && nav("/devices","Devices","devices",pathname==="/devices" || (pathname==="/profile" && section==="devices"))}{nav("/developer","Developer Tools","developer")}{canViewAdmin(session?.user?.role)&&nav("/admin","Administration","admin")}</>;
  const mainLinks = (preview ? primaryLinks : links).map(([href,label,icon]) => {
-   if (href === "/discover") return <div key={href}>{nav(href,label,icon)}{(gamesOpen || preview) && <div className="pl-6">{nav("/editions","Editions","editions")}{preview && <>{nav("/mods","Mods","mods")}{nav("/deals","Game Deals","deals")}</>}</div>}</div>;
+   if (href === "/discover") return <div key={href}>{nav(href,label,icon,gamePage || pathname === href)}{gamesOpen && <div className="pl-6">{nav("/editions","Editions","editions")}{preview && <>{nav("/mods","Mods","mods")}{nav("/deals","Game Deals","deals")}</>}</div>}</div>;
    if (href === "/library" && pathname === href) return <div key={href}>{nav(href,label,icon,false)}
      <div className="pl-6">{nav("/library","Installed","installed",!owned&&scope!=="favorites"&&scope!=="collections")}{nav("/library?view=owned","Owned","owned",owned)}{nav("/library?view=favorites","Favorites","favorites",scope==="favorites")}</div>
    </div>;

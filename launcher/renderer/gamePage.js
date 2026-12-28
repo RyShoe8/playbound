@@ -30,7 +30,7 @@ function mountTitle(container, nav, detail, parent) {
   }
   const meta=document.createElement("div");
   meta.className="desk-meta";
-  const items=edition||mod?[edition?"Edition":"Mod", detail.developerName, parent?.title||detail.gameTitle]:
+  const items=edition||mod?[edition?(detail.shortLabel || "Edition"):"Mod", detail.developerName, parent?.title||detail.gameTitle]:
     [detail.developerName||detail.developer,detail.releaseYear,...(detail.genres||[]).slice(0,2)];
   for(const value of items.filter(Boolean)){
     const item=document.createElement("span");

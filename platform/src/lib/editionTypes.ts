@@ -392,6 +392,7 @@ export interface Edition {
   gameSlug: string;
   slug: string;
   name: string;
+  shortLabel?: string;
   /** Only edition-specific music; omitted when it shares the base soundtrack. */
   soundtrack?: GameSoundtrack | null;
   shortDescription: string;

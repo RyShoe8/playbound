@@ -145,6 +145,82 @@ FunctionEnd
 !macroend
 !endif
 
+!ifdef BUILD_UNINSTALLER
+; Mark only this installation while NSIS asks PlayBound to quit. Otherwise
+; electron-updater can start a pending installation during Windows removal.
+; The OS closes the handle and deletes the marker even on Cancel or a crash.
+; Defining customCheckAppRunning opts out of these two builder declarations.
+!include "getProcessInfo.nsh"
+Var pid
+Var pbRemovalHandle
+!macro customCheckAppRunning
+  ${IfNot} ${isUpdated}
+    ; CREATE_NEW, FILE_FLAG_DELETE_ON_CLOSE. Never open an existing file.
+    System::Call 'kernel32::CreateFileW(w "$INSTDIR\.pb-removing", i 0x40000000, i 7, p 0, i 1, i 0x04000000, p 0) p.r0'
+    StrCpy $pbRemovalHandle $0
+  ${EndIf}
+  !insertmacro _CHECK_APP_RUNNING
+!macroend
+
+; electron-builder normally removes the Programs entry even if RMDir fails.
+; Keep the entry and the uninstaller usable while the launcher is locked.
+!macro customRemoveFiles
+  ${If} ${isUpdated}
+    ; Preserve electron-builder's transactional replacement and rollback.
+    CreateDirectory "$PLUGINSDIR\old-install"
+    Push ""
+    Call un.atomicRMDir
+    Pop $R0
+    ${If} $R0 != 0
+      DetailPrint "File is busy, aborting: $R0"
+      Push ""
+      Call un.restoreFiles
+      Pop $R0
+      Abort "Could not move the old installation. Close PlayBound and retry."
+    ${EndIf}
+  ${Else}
+    ${If} $pbRemovalHandle != ""
+    ${AndIf} $pbRemovalHandle != -1
+      StrCpy $0 $pbRemovalHandle
+      System::Call 'kernel32::CloseHandle(p r0)'
+    ${EndIf}
+    !insertmacro pbRemoveLauncher
+  ${EndIf}
+  RMDir /r "$INSTDIR"
+!macroend
+
+!macro pbRemoveLauncher
+  pb_remove_retry:
+    IfFileExists "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0 pb_remove_done
+    ClearErrors
+    Delete "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+    IfErrors pb_remove_busy
+    IfFileExists "$INSTDIR\${APP_EXECUTABLE_FILENAME}" pb_remove_busy pb_remove_done
+  pb_remove_busy:
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Windows could not remove $INSTDIR\${APP_EXECUTABLE_FILENAME}.$\r$\n$\r$\nClose PlayBound in the system tray and on any other signed-in accounts, then retry. If it is still locked, restart Windows and uninstall again." /SD IDCANCEL IDRETRY pb_remove_retry
+    SetErrorLevel 1
+    Abort "PlayBound is still installed. Close the launcher and try again."
+  pb_remove_done:
+!macroend
+
+!macro customUnInstall
+  ${IfNot} ${isUpdated}
+    ; Windows can have separate per-user and all-users installations.
+    ; Never remove the other scope or another user's files.
+    ${If} $installMode == "all"
+      ReadRegStr $R0 HKCU "${INSTALL_REGISTRY_KEY}" InstallLocation
+    ${Else}
+      ReadRegStr $R0 HKLM "${INSTALL_REGISTRY_KEY}" InstallLocation
+    ${EndIf}
+    ${If} $R0 != ""
+    ${AndIf} $R0 != $INSTDIR
+    ${AndIf} ${FileExists} "$R0\${APP_EXECUTABLE_FILENAME}"
+      MessageBox MB_OK|MB_ICONINFORMATION "A second copy of PlayBound is still installed at $R0. To remove it, open Installed apps again and uninstall the remaining PlayBound entry." /SD IDOK
+    ${EndIf}
+  ${EndIf}
+!macroend
+!endif
+
 !macro customInstall
   ; Refresh existing shortcuts even when electron-builder keeps them on update.
   ; Keep the icon path stable for taskbar pins copied from these shortcuts.

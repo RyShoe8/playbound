@@ -48,6 +48,7 @@ import { getRatings } from "@/lib/ratingsData";
 import { boardTopics, type BoardQuery } from "@/lib/discussion/board";
 import { safeQuery } from "@/lib/catalogPageQuery";
 import { DiscussionBoard } from "@/components/discussion/DiscussionBoard";
+import { editionIdentifier } from "@/lib/editionIdentifier";
 import { GameHeading } from "@/components/catalog/GameHeading";
 import { CatalogModsShelf } from "@/components/catalog/CatalogModsShelf";
 import { GameCircle } from "@/components/catalog/GameCircle";
@@ -74,6 +75,7 @@ import { editionPagePath, retiredEditionRedirect } from "@/lib/editionRedirects"
 import { withPageQuery } from "@/lib/pagePaths";
 import { TelemetryOnce } from "@/components/TelemetryOnce";
 import { EditionLibraryButton } from "@/components/EditionLibraryButton";
+import { BaseGameActions } from "@/components/SaveGameButton";
 import { GetGameCta } from "@/components/GameCommerce";
 import { bestPurchase } from "@/lib/access/offers";
 import { gameRequiresPurchase } from "@/lib/access/resolver";
@@ -289,15 +291,19 @@ async function EditionContent({
   const requiredGame = requiredSlug ? await getGame(requiredSlug, { includeTesting }) : game;
   const requiredTitle = requiredGame?.title ?? requiredSlug ?? game.title;
   const isInstalled = installState.editionInstalled;
-  const missingBase = needsBase && !baseInstalledFrom(installState.entry, baseReleaseSlugs(allEditions));
+  const baseInstalled = baseInstalledFrom(installState.entry, baseReleaseSlugs(allEditions));
+  const missingBase = needsBase && !baseInstalled;
+  const baseActions = <BaseGameActions slug={requiredSlug || game.slug} signedIn={!!session?.user?.id}
+    returnTo={`/games/${game.slug}/editions/${edition.slug}`} />;
   const prerequisite = missingBase ? (
     <div className="w-full rounded-xl border border-border bg-card p-4 text-sm text-foreground">
-      <p className="font-bold">{game.title} is required</p>
+      <p className="font-bold">{requiredTitle} is required</p>
       <p className="my-2 text-muted-foreground">
-        Install the base game first. If it’s already installed, use Add to Library on the game page to locate it in PlayBound, then refresh this page.
+        Install the base game first. Already have it on this PC? Locate it with PlayBound, then refresh this page.
       </p>
-      <Link href={`/games/${game.slug}`} className="inline-flex rounded-full bg-primary px-5 py-2.5 font-bold text-primary-foreground">
-        Go to {game.title}
+      {baseActions}
+      <Link href={`/games/${requiredSlug || game.slug}`} className="mt-3 inline-flex font-semibold text-primary hover:underline">
+        View {requiredTitle}
       </Link>
     </div>
   ) : null;
@@ -461,7 +467,7 @@ async function EditionContent({
       {/* ── Heading and tabs ───────────────────────────────────── */}
       <GameHeading
         artwork={screenshots.find(Boolean) || heroImage || game.coverImage}
-        meta={<><span>Edition</span>{edition.developerName && <span>{edition.developerName}</span>}<Link href={"/games/"+game.slug}>{game.title}</Link></>}
+        meta={<><span className="pb-edition-id">{editionIdentifier(edition)}</span>{edition.developerName && <span>{edition.developerName}</span>}<Link href={"/games/"+game.slug}>{game.title}</Link></>}
         title={edition.name}
         crumbs={[{ label: "Games", href: "/discover" }, { label: game.title, href: `/games/${game.slug}` }]}
       >
@@ -490,6 +496,7 @@ async function EditionContent({
       <div className="game-content">
         {tab === "overview" && (
           <OverviewTab
+            baseActions={!missingBase && (!baseInstalled || requiredSlug) ? baseActions : null}
             requiredTitle={requiredTitle}
             userId={session?.user?.id}
             game={game}
@@ -601,6 +608,7 @@ async function EditionContent({
 /* ────────────────────────── Tabs ────────────────────────── */
 
 function OverviewTab({
+  baseActions,
   requiredTitle,
   userId,
   game,
@@ -611,6 +619,7 @@ function OverviewTab({
   media,
   summary, includeTesting,
 }: {
+  baseActions: React.ReactNode;
   requiredTitle: string;
   includeTesting:boolean;
   userId?: string;
@@ -701,6 +710,7 @@ function OverviewTab({
                   <Link href={`/games/${requiredSlug ?? game.slug}`} className="text-primary hover:underline">
                     {requiredTitle}
                   </Link>
+                  {baseActions && <div className="mt-2">{baseActions}</div>}
                 </dd>
               </div>
               {capacity && (
@@ -739,7 +749,7 @@ function OverviewTab({
               )}
               {edition.releaseYear && (
                 <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
-                  <dt className="text-muted-foreground">First Released</dt>
+                  <dt className="text-muted-foreground">Edition release year</dt>
                   <dd className="font-semibold text-right">{edition.releaseYear}</dd>
                 </div>
               )}

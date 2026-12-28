@@ -576,7 +576,7 @@ export function toGame(doc: LeanGame): Game {
     aliases: (doc.aliases as string[])?.length ? (doc.aliases as string[]) : (seed?.aliases ?? []),
     engine: gameEngine(String(doc.slug), doc.engine),
     license: String(doc.license) || seed?.license || "",
-    releaseYear: (typeof doc.releaseYear === "number" && doc.releaseYear > 1970 ? doc.releaseYear : seed?.releaseYear) || 0,
+    releaseYear: (typeof doc.releaseYear === "number" && doc.releaseYear >= 1970 ? doc.releaseYear : seed?.releaseYear) || 0,
     sizeMB: (typeof doc.sizeMB === "number" && doc.sizeMB > 0 ? doc.sizeMB : seed?.sizeMB) || 0,
     // Mongo is authoritative for visibility. A seed only fills editorial
     // fields that are absent from an older document; it must never turn an

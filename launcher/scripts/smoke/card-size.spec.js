@@ -47,6 +47,8 @@ test("game, edition and mod cards are one size on every screen", async ({}, test
           await expect(page.locator("#pb-recent button").last()).toBeVisible();
           expect(now.widths[0]).toBeCloseTo(({1024:361,1440:276.5,1920:314})[width], 0);
           const recent = page.locator("#pb-recent");
+          const gap = await recent.evaluate(row => row.children[1].getBoundingClientRect().left - row.children[0].getBoundingClientRect().right);
+          expect(gap).toBeCloseTo(16, 0);
           const previous = page.getByRole("button", { name: "Previous recently played games" });
           const next = page.getByRole("button", { name: "Next recently played games" });
           await expect(recent).toHaveCSS("scrollbar-width", "none");
@@ -72,6 +74,15 @@ test("game, edition and mod cards are one size on every screen", async ({}, test
       await page.evaluate(async () => (await import("./shared.js")).api.openGameDetail("smoke-fixture", "games"));
       await expect(page.locator(".view.active .edition-card").first()).toBeVisible();
       expect((await sizes()).widths, "game page at " + width).toEqual([size]);
+      const edition = page.locator(".view.active .edition-card").first();
+      await edition.scrollIntoViewIfNeeded();
+      await expect(edition).toHaveAttribute("data-pb-info", /.+/);
+      await edition.hover();
+      const info = page.locator("#pb-card-info");
+      await expect(info).toBeVisible();
+      await expect(info.locator("strong")).toHaveText(await edition.locator("h3").innerText());
+      await page.keyboard.press("Escape");
+      await expect(info).toBeHidden();
       await page.locator(".view.active .edition-card").first().scrollIntoViewIfNeeded();
       await page.screenshot(picture(testInfo.outputPath("game-page-" + width + ".png")));
       expect(size).toBeGreaterThan(220);

@@ -17288,6 +17288,15 @@ function setupAutoUpdater() {
   }
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
+  if (process.platform === "win32") {
+    // The NSIS uninstaller closes the running launcher before removing files.
+    // Don't let a downloaded update reinstall it as a side effect of quitting.
+    app.once("before-quit", () => {
+      if (fs.existsSync(path.join(path.dirname(process.execPath), ".pb-removing"))) {
+        autoUpdater.autoInstallOnAppQuit = false;
+      }
+    });
+  }
   // Blob hosts + stale local blockmaps make NSIS delta updates flaky; always pull full Setup.
   autoUpdater.disableDifferentialDownload = true;
   autoUpdater.disableWebInstaller = true;

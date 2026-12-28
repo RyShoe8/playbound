@@ -25,7 +25,7 @@ export function MobileNav() {
   const { data: session, status } = useSession();
   const preview = inPreview("navigation");
   const isActive = (href: string) => preview ? phoneDestination(pathname) === href : (href === "/" ? pathname === "/" : pathname.startsWith(href));
-  const gamesOpen = pathname === "/discover" || pathname === "/editions" || pathname.startsWith("/games/");
+  const gamesOpen = pathname === "/discover" || pathname === "/editions";
   const owned = useSearchParams().get("view") === "owned";
   const isAdmin = !preview && canViewAdmin(session?.user?.role);
 

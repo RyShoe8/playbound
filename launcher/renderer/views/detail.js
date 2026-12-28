@@ -549,7 +549,9 @@ function savesFact(){
 function buildOverviewSidebarHtml(detail, slug, activity, listing, commerceHtml = "", editions = []) {
   const dev = detail.developer || detail.developerName || "Independent";
   const pub = detail.publisher || "—";
-  const release = detail.releaseYear || detail.releaseDate || "—";
+  const release = detail.releaseYear || "Unknown";
+  const published = detail.publishedAt && Number.isFinite(Date.parse(detail.publishedAt))
+    ? new Date(detail.publishedAt).toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "UTC" }) : "";
   const license = detail.license || "Free";
   const platforms = Array.isArray(detail.platforms)
     ? detail.platforms.map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(", ")
@@ -588,9 +590,13 @@ function buildOverviewSidebarHtml(detail, slug, activity, listing, commerceHtml 
           <span class="detail-sidebar-val">${escapeHtml(pub)}</span>
         </div>` : ""}
         <div class="detail-sidebar-row">
-          <span class="detail-sidebar-label">Release</span>
+          <span class="detail-sidebar-label">Release year</span>
           <span class="detail-sidebar-val">${escapeHtml(String(release))}</span>
         </div>
+        ${published ? `<div class="detail-sidebar-row">
+          <span class="detail-sidebar-label">Released on PlayBound</span>
+          <span class="detail-sidebar-val">${escapeHtml(published)}</span>
+        </div>` : ""}
         ${version ? `
         <div class="detail-sidebar-row">
           <span class="detail-sidebar-label">Version</span>
@@ -2680,10 +2686,14 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   const otherBase = externalInstaller && edition.installConfig?.external_installer?.requiredGameSlug;
   const installer = edition.installConfig?.playbound_installer;
   const ownMediaOnly = otherBase || (installer?.verifiesOwnership && installer.kind === "direct-installer" && !installer.requiresBaseDir);
-  const requiredTitle = escapeHtml(gameDetail?.title || edition.gameTitle || gameSlug);
+  const baseSlug = otherBase || gameSlug;
+  const baseTitle = otherBase ? edition.requiredGameTitle || otherBase : gameDetail?.title || edition.gameTitle || gameSlug;
+  const requiredTitle = escapeHtml(baseTitle);
+  const baseAction = '<button type="button" class="btn-secondary" data-add-base>Add base game</button>';
   const prerequisiteHtml = `<div class="edition-prerequisite">
     <strong>${requiredTitle} is required</strong>
-    <p>Install the base game first. Already installed? Use Add to Library on its game page to locate it on this computer.</p>
+    <p>Install the base game first. Already have it? PlayBound can find it on this PC.</p>
+    ${baseAction}
     <button type="button" class="btn-primary" data-open-required-base>Go to ${requiredTitle}</button>
   </div>`;
   const baseBuy = gameDetail?.commerce?.buy;
@@ -2764,7 +2774,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
       coverUrl ? `background-image:url('${escapeHtml(coverUrl)}')` : `background:${bgGrad}`
     }">
       <div class="detail-hero-inner">
-        <p class="game-kicker">${[edition.developerName, edition.releaseYear || gameDetail?.releaseYear].filter(Boolean).map((v) => escapeHtml(String(v))).join(" / ")}</p>
+        <p class="game-kicker">${[edition.developerName, edition.releaseYear].filter(Boolean).map((v) => escapeHtml(String(v))).join(" / ")}</p>
         <p class="detail-hero-sub">${escapeHtml(edition.shortDescription || "")}</p>
         <div class="chip-row">
           <span class="chip">${escapeHtml(edition.editionType || "edition")}</span>
@@ -2843,6 +2853,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
                 <span class="detail-sidebar-label">Base Game</span>
                 <span class="detail-sidebar-val"><a href="#" id="sidebar-base-game-link" style="color:var(--accent-light);text-decoration:none;font-weight:600">${escapeHtml(otherBase ? edition.requiredGameTitle || otherBase : gameDetail?.title || gameSlug)}</a></span>
               </div>
+              ${!missingBase && (!edition.baseInstalled || otherBase) ? baseAction : ""}
               <div class="detail-sidebar-row">
                 <span class="detail-sidebar-label">Install Method</span>
                 <span class="detail-sidebar-val">${escapeHtml(edition.installMethod || "Direct Download")}</span>
@@ -2857,8 +2868,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
                 <span class="detail-sidebar-val">${escapeHtml(edition.developerName)}</span>
               </div>` : ""}
               <div class="detail-sidebar-row">
-                <span class="detail-sidebar-label">First Released</span>
-                <span class="detail-sidebar-val">${escapeHtml(String(edition.releaseYear || gameDetail?.releaseYear || "—"))}</span>
+                <span class="detail-sidebar-label">Edition release year</span>
+                <span class="detail-sidebar-val">${escapeHtml(String(edition.releaseYear || "Unknown"))}</span>
               </div>
               <div class="detail-sidebar-row">
                 <span class="detail-sidebar-label">License</span>
@@ -3070,7 +3081,11 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   });
 
   // ── Back Button & Base Game Links ────────────────────────────────────────
-  container.querySelectorAll("[data-open-required-base]").forEach(button => button.addEventListener("click", () => api.openGameDetail(gameSlug)));
+  container.querySelectorAll("[data-open-required-base]").forEach(button => button.addEventListener("click", () => api.openGameDetail(baseSlug)));
+  container.querySelectorAll("[data-add-base]").forEach(button => bindAccountLibraryButton(button, {
+    slug: baseSlug, name: baseTitle,
+    rerender: () => api.renderEditionDetailView(gameSlug, editionSlug, { force: true }),
+  }));
   document.getElementById("edition-back-game")?.addEventListener("click", (e) => {
     e.preventDefault();
     api.openGameDetail(gameSlug);
@@ -3082,7 +3097,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
 
   // ── Install Handlers ─────────────────────────────────────────────────────
   const triggerInstall = async () => {
-    if (missingBase) return api.openGameDetail(gameSlug);
+    if (missingBase) return api.openGameDetail(baseSlug);
     const lockKey = `${gameSlug}::${editionSlug || ""}`;
     if (installingKeys.has(lockKey)) return;
     installingKeys.add(lockKey);

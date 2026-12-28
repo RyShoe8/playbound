@@ -28,17 +28,16 @@
 @media (min-width: 641px) {
   html :is(.pb-card-grid, .edition-list) {
     display: grid; grid-template-columns: repeat(auto-fill, min(100%, var(--pb-card)));
-    justify-content: space-between; align-items: stretch; gap: var(--pb-gap);
+    justify-content: start; align-items: stretch; gap: var(--pb-gap);
   }
-  /* Inside a game page the section is narrower than the page, so cards start at the left. */
-  html .game-studio :is(.pb-card-grid, .edition-list) { justify-content: start; }
   html :is(.pb-card-grid, .edition-list) > * { min-width: 0; }
   html :is(.pb-card-grid, .edition-list) :is(.new-game-card, .preview-mod-card, .free-game-card, .deal-card) { width: 100%; }
   html .pb-track { grid-auto-columns: min(100%, var(--pb-card)); gap: var(--pb-gap); }
 
   /* Rows that scroll sideways, spaced so their cards line up with the grids above and below. */
   html :is(.phone-shelf, .genre-game-carousel, .home-card-row) {
-    column-gap: max(var(--pb-gap), (100% - var(--pb-cols) * var(--pb-card)) / (var(--pb-cols) - 1));
+    justify-content: start;
+    column-gap: var(--pb-gap);
   }
   html .pb-card-grid.home-card-row {
     grid-template-columns: none;
@@ -61,4 +60,4 @@ html[data-warm-preview] .pb-row-heading h2 { font-size: 20px; font-weight: 700; 
 
 /* Outside a grid, in rows that scroll sideways. */
 :is(.new-game-card, .preview-mod-strip, .free-game-card) { width: var(--pb-card); }
-:is(.new-card-art, .preview-mod-art, .free-game-art, .edition-art, .home-edition > .aspect-video) { height: auto; aspect-ratio: 16 / 9; }
+:is(.new-card-art, .preview-mod-art, .free-game-art, .edition-art, .home-edition > a > .aspect-video) { height: auto; aspect-ratio: 16 / 9; }

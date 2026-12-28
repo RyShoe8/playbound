@@ -4,6 +4,7 @@ import {enabled as previewEnabled} from "../preview.js";
 import { libraryShortcuts, loadOwnedStoreGames } from "./library.js";
 import {cacheInvoke,CACHE_TTL,filterRelatedByDiscovery} from "../shared.js";
 import { createGameCard } from "../cards.js";
+import { addCardInfo } from "../cardInfo.js";
 import {
   api,
   escapeHtml,
@@ -125,9 +126,10 @@ function editionCard(hit) {
   const card = resultCard(
     `linear-gradient(135deg, ${hit.art?.from || "#312e81"}, ${hit.art?.to || "#a78bfa"})`,
     `<div class="card-art-title"><span class="card-title-text">${escapeHtml(hit.name)}</span></div>`,
-    `<p class="search-card-sub">${escapeHtml(hit.gameTitle)}</p>${hit.shortDescription ? `<p class="search-card-text">${escapeHtml(hit.shortDescription)}</p>` : ""}`,
+    `<p class="search-card-sub">${hit.shortLabel ? `<span class="pb-edition-id">${escapeHtml(hit.shortLabel)}</span> · ` : ""}${escapeHtml(hit.gameTitle)}</p>${hit.shortDescription ? `<p class="search-card-text">${escapeHtml(hit.shortDescription)}</p>` : ""}`,
     () => api.openEditionDetail?.(hit.gameSlug, hit.slug)
   );
+  addCardInfo(card, { title: hit.name, kind: hit.shortLabel || "Edition", parent: hit.gameTitle, about: hit.shortDescription });
   if (hit.coverImage) {
     const img = document.createElement("img");
     img.className = "card-cover is-loaded";

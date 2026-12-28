@@ -3,10 +3,11 @@ import { expect, it, vi } from "vitest";
 import { NewSiteShell } from "./NewSiteShell";
 import { MobileNav } from "@/components/shell/MobileNav";
 
+const location = vi.hoisted(() => ({ path: "/" }));
 const session = vi.hoisted(() => vi.fn());
 vi.mock("next-auth/react", () => ({ useSession: session }));
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/", useRouter: () => ({}), useSearchParams: () => new URLSearchParams(),
+  usePathname: () => location.path, useRouter: () => ({}), useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/components/shell/NotificationBell", () => ({ NotificationBell: () => null }));
 vi.mock("@/components/SignOutButton", () => ({ SignOutButton: () => null }));
@@ -18,6 +19,19 @@ function render(status: string) {
   session.mockReturnValue({ status, data: status === "authenticated" ? { user: { id: "1", name: "Alex" } } : null });
   return renderToStaticMarkup(<><NewSiteShell /><MobileNav /></>);
 }
+
+it("collapses the nested Games links on game and edition pages", () => {
+  try {
+    location.path = "/discover";
+    expect(render("authenticated")).toContain('href="/editions"');
+    for (const path of ["/games/rimworld", "/games/rimworld/editions/rimworld-together"]) {
+      location.path = path;
+      const page = render("authenticated");
+      expect(page).toContain('href="/discover"');
+      expect(page).not.toContain('href="/editions"');
+    }
+  } finally { location.path = "/"; }
+});
 
 it("keeps navigation and search available without flashing guest links on first paint", () => {
   const pending = render("loading");

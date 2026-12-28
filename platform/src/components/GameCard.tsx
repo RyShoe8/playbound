@@ -47,6 +47,7 @@ import { withOutboundUtm } from "@/lib/utm";
 import { formatEditionChipName } from "@/lib/data/editionChips";
 import { useEditionChips } from "@/components/EditionChipsProvider";
 import { GameDownloadChoiceModal } from "@/components/GameDownloadChoiceModal";
+import { cardInfo, InfoButton } from "./catalog/CardInfo";
 
 import { downloadSize as sizeLabel } from "@/lib/downloadSize";
 
@@ -325,12 +326,16 @@ export function GameCard({
        * paint instead, with no cookie, no inline script, and no cost to the
        * prerendered HTML. globals.css has the rule.
        */
+      data-pb-info={cardInfo({ title: game.title, kind: game.shortLabel || (game.editionSlug ? "Edition" : "Game"),
+        about: game.tagline, parent: game.parentGameTitle, year: game.releaseYear, platforms: game.platforms,
+        genres: game.genres, features: game.features, playing: count, maxPlayers: game.editionSlug ? undefined : game.maxPlayers })}
       data-mobile-compat={isGameCompatible(game, "mobile") ? "true" : "false"}
       className={cn(
         "new-game-card group flex h-full shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.7)]",
         className
       )}
     >
+      <InfoButton title={game.title} />
       <Link href={`/games/${game.slug}`} className="flex flex-1 flex-col">
       <div className="new-card-art relative w-full shrink-0 overflow-hidden">
         <GameArt game={game} className="size-full" />
@@ -343,12 +348,13 @@ export function GameCard({
             </span>
           ) : null}
         </div>
-        <div className="absolute top-2 right-2 z-20">
+        <div className="pb-card-launch absolute top-2 right-2 z-20">
           <LaunchBadge game={game} />
         </div>
       </div>
       <div className="flex flex-1 flex-col justify-between gap-2 border-t border-border/70 bg-card/90 px-2.5 py-2">
         <div className="min-w-0 flex-1">
+          {game.shortLabel && <span className="pb-edition-id">{game.shortLabel}</span>}
           <h3 className="new-card-title">{game.title}</h3>
           {game.editionSlug && game.parentGameTitle && (
             <p className="text-xs font-semibold text-muted-foreground [overflow-wrap:anywhere]">

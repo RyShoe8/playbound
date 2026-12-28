@@ -16,6 +16,8 @@ import "./card-size.css";
 import "./mobile-cards.css";
 import "../../public/library-owned/gameOverview.css";
 import "../../public/library-owned/cardRow.css";
+import "../../public/library-owned/cardInfo.css";
+import { CardInfoLayer } from "@/components/catalog/CardInfoLayer";
 import { previewAreas } from "@/lib/preview";
 import { WELCOME_START_SCRIPT } from "@/lib/welcomeAnimation";
 import { SiteChrome } from "@/components/SiteChrome";
@@ -161,6 +163,7 @@ export default async function RootLayout({
         `}</style></noscript>
       </head>
       <body className="min-h-full">
+        <CardInfoLayer />
         {/* Site-wide entity graph. Present on every page so Organization and
             WebSite can be referenced by @id from page-level schema. */}
         <JsonLd data={graph(organizationSchema(), websiteSchema(), personSchema())} />

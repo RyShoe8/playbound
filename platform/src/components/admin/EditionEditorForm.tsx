@@ -645,6 +645,12 @@ export function EditionEditorForm({
         </div>
 
         <div>
+          <label className={label} htmlFor="edition-label">Short identifier</label>
+          <input id="edition-label" className={field} maxLength={36} value={form.shortLabel ?? ""}
+            onChange={e => patch("shortLabel", e.target.value)} placeholder="KOTOR co-op" />
+          <p className="mt-1 text-sm text-muted-foreground">Use a few words to explain what changes. Leave blank to use the automatic label.</p>
+        </div>
+        <div>
           <label className={label}>Short description</label>
           <input
             value={form.shortDescription}

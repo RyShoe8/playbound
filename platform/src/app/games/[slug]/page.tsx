@@ -381,7 +381,7 @@ async function GamePageFrame({
       {/* ── Heading and tabs ───────────────────────────────────── */}
       <GameHeading
         artwork={parentGame.screenshots?.find(Boolean) || game.coverImage}
-        meta={<>{developer && <Link href={"/developers/"+developer.slug}>{developer.name}</Link>}{game.releaseYear && <span>{game.releaseYear}</span>}{game.genres.slice(0,2).map(g=><Link key={g} href={"/discover?genre="+encodeURIComponent(g)}>{g}</Link>)}</>}
+        meta={<>{developer && <Link href={"/developers/"+developer.slug}>{developer.name}</Link>}{game.releaseYear ? <span>{game.releaseYear}</span> : null}{game.genres.slice(0,2).map(g=><Link key={g} href={"/discover?genre="+encodeURIComponent(g)}>{g}</Link>)}</>}
         title={game.title}
         crumbs={[
           { label: "Games", href: "/discover" },
@@ -708,9 +708,10 @@ async function OverviewTab({
           <SystemRequirements game={game} showDetails={panels} />
           <section className="game-panel pb-facts">
             <h2>Game details</h2>
-            <DetailRow label="About this release" value={game.releaseYear}>
+            <DetailRow label="About this release" value={game.releaseYear || "Unknown"}>
             {[
-              ["Released", String(game.releaseYear)],
+              ["Release year", game.releaseYear ? String(game.releaseYear) : "Unknown"],
+              ...(game.publishedAt ? [["Released on PlayBound", new Date(game.publishedAt).toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "UTC" })]] : []),
               ["License", game.license],
               ["Launch", game.launchMethods.map((m) => (m === "install" ? "Install" : m === "server" ? "Dedicated Servers" : "Browser")).join(" · ")],
               ...(game.steamDeck ? [["Steam Deck", "Compatible"]] : []),

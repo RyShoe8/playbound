@@ -8,7 +8,7 @@ export type DiscoverListingGame = Pick<Game,
   | "steamDeck" | "platforms" | "access"
   | "status" | "website" | "multiPassExclusive"
   | "hasControllerSupport" | "partyLaunchable" | "maxPlayers"
-> & { pickArt?: string; parentGameSlug?: string; parentGameTitle?: string; editionSlug?: string; editionParty?: boolean; standaloneParty?: boolean; multiplayer?: boolean; isMultiplayer?: boolean };
+> & { shortLabel?: string; tagline?: string; releaseYear?: number; pickArt?: string; parentGameSlug?: string; parentGameTitle?: string; editionSlug?: string; editionParty?: boolean; standaloneParty?: boolean; multiplayer?: boolean; isMultiplayer?: boolean };
 
 export function toDiscoverListingGame(game: Game): DiscoverListingGame {
   const multiplayer = game as Game & { multiplayer?: boolean; isMultiplayer?: boolean };
@@ -16,6 +16,8 @@ export function toDiscoverListingGame(game: Game): DiscoverListingGame {
     slug: game.slug,
     partyLaunchable: game.partyLaunchable,
     title: game.title,
+    tagline: game.tagline,
+    releaseYear: game.releaseYear,
     genres: game.genres,
     tags: game.tags,
     features: game.features,

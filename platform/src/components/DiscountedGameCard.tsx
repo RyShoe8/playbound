@@ -1,4 +1,5 @@
 "use client";
+import { cardInfo, InfoButton } from "./catalog/CardInfo";
 
 import { useState } from "react";
 import Image from "next/image";
@@ -48,11 +49,13 @@ export function DiscountedGameCard({
 
   return (
     <div
+      data-pb-info={cardInfo({ kind: "Game deal", title, genres, parent: game.storeName, details: [formatCents(game.currentPriceCents, game.currency), `${game.percentOff}% off`, expiry] })}
       className={cn(
         "deal-card group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.7)]",
         className
       )}
     >
+      <InfoButton title={title} />
       <div className="relative block aspect-[16/9] overflow-hidden bg-secondary">
         {game.coverImage && !imgFailed ? (
           <Image

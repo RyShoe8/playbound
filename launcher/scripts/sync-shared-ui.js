@@ -10,7 +10,7 @@ const files = [
   "partyChoice.mjs","groupPicker.mjs","groupPicker.css",
   "editionChoices.mjs",
   "catalogStory.mjs", "catalogStory.css", "pcCheck.mjs", "pcCheck.css", "gameOverview.css", "cardRow.mjs", "cardRow.css",
-  "catalogControls.mjs", "friendDirectory.mjs", "friendDirectory.css", "campaignSamples.mjs",
+  "catalogControls.mjs", "cardInfo.mjs", "cardInfo.css", "friendDirectory.mjs", "friendDirectory.css", "campaignSamples.mjs",
   "campaignBrowse.mjs", "campaignTrials.mjs", "campaignScorecard.mjs",
   "coopStories.mjs", "duelStories.mjs", "freedoom-COPYING.txt",
   "coop-freedoom.svg", "coop-mindustry.svg", "coop-battle-for-wesnoth.svg",

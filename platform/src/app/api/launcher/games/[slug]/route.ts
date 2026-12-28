@@ -111,6 +111,7 @@ export async function GET(
          * showed placeholders rather than the curated values.
          */
         releaseYear: game.releaseYear || null,
+        publishedAt: game.publishedAt || null,
         license: game.license || null,
         developer:
           developers.find((d) => d.slug === game.developerSlug)?.name ||

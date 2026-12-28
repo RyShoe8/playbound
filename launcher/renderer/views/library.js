@@ -1,3 +1,4 @@
+import { cardInfo } from "../library-owned/cardInfo.mjs";
 import { uiIcon } from "../uiIcons.js";
 import { bindBrowserPlay } from "../browserGame.js";
 import { discovery, reviewScan, imported } from "../libraryDiscovery.js";
@@ -750,7 +751,7 @@ function paintShelf(list,rows,catalogBySlug){
     }
     const title=document.createElement("strong"),status=document.createElement("small");
     const star=marks[row.slug]?.star;
-    paintTitle(title,star,row.title);face.title=row.title;
+    paintTitle(title,star,row.title);
     const editionCount=Number(block.dataset.editionCount || 0);
     status.textContent=block.classList.contains("is-pending") ? "Check installation"
       : editionCount ? editionCount + (editionCount===1 ? " edition" : " editions") : "";
@@ -761,6 +762,8 @@ function paintShelf(list,rows,catalogBySlug){
       status.textContent=[sources,row.local || row.detected ? "Installed" : row.cached ? "Check access in store" : "",status.textContent].filter(Boolean).join(" · ");
       status.title=status.textContent;
     }
+    face.dataset.pbInfo = cardInfo({ title: row.title, kind: "Library", details: [status.textContent,
+      row.local || row.detected ? "Installed on this PC" : "", ...(row.stores || [])] });
     face.append(thumb,title,status);
     const fast=document.createElement("div");fast.className="pb-fast";
     const bar=document.createElement("div");bar.className="pb-hubbar";

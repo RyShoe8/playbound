@@ -37,6 +37,10 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await expect(page.locator('#view-edition-detail .play-desk .game-heading .desk-meta')).toBeVisible();
   expect(await shellBounds()).toEqual(homeBounds);
   if (process.env.PLAYBOUND_DESK_CAPTURE) await page.screenshot({path:path.join(os.tmpdir(),'pb-electron-edition.png')});
+  await expect(page.locator('#nav-editions')).toBeHidden();
+  await expect(page.locator('#nav-mods')).toBeHidden();
+  await expect(editionPage.locator('.desk-meta').first()).toContainText('Co-op campaign');
+  await expect(editionPage.locator('[data-add-base]').first()).toBeVisible();
   await expect(editionTimes).toContainText('45 min');
   await expect(editionTimes).not.toContainText('23 h');
   await expect(page.locator('#view-edition-detail .edition-prerequisite').first()).toContainText('Smoke Fixture Game is required');
@@ -49,6 +53,10 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await page.locator('#view-games .card-title-text').click();
   // Overview shows the media and summary; other tabs keep the actions beside the title.
   const gamePage = page.locator('#view-game-detail');
+  await expect(page.locator('#nav-editions')).toBeHidden();
+  await expect(page.locator('#nav-mods')).toBeHidden();
+  await expect(gamePage.locator('.detail-overview-sidebar')).toContainText('Release year 2002');
+  await expect(gamePage.locator('.detail-overview-sidebar')).toContainText('Released on PlayBound Dec 25, 2026');
   const gameTimes = gamePage.locator('.detail-overview-sidebar > .game-completion');
   await expect(gameTimes).toBeVisible();
   await expect(gamePage.locator('.detail-overview-sidebar #detail-hw-compat')).toBeVisible();

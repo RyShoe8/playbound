@@ -706,6 +706,7 @@ export function GameEditorForm({
       if (mode === "create") {
         const clean = emptyGameDraft();
         clean.website = "https://example.com";
+        clean.releaseYear = 0;
         setForm(clean);
         setImportUrl("");
         setEvidence([]);
@@ -1008,11 +1009,14 @@ export function GameEditorForm({
               onChange={(e) => patch("engine", e.target.value)} className={field} />
           </div>
           <div>
-            <label className={label}>Release year</label>
+            <label className={label} htmlFor="original-year">Original game release year</label>
             <input
               type="number"
               required
-              value={form.releaseYear}
+              id="original-year"
+              min={1970}
+              max={2100}
+              value={form.releaseYear || ""}
               onChange={(e) => patch("releaseYear", Number(e.target.value))}
               className={field}
             />
