@@ -45,7 +45,9 @@ def main():
     os.makedirs(os.path.join(target, "bin"))
     shutil.copyfile(os.path.join(usr, "bin/pyrogenesis"), os.path.join(target, "bin/pyrogenesis"))
     shutil.copytree(os.path.join(usr, "lib"), os.path.join(target, "lib"))
-    for folder in ("config", "mods/mod", "mods/public"):
+    # The game makes data/l10n when it is missing, and stops if it can't. Agents
+    # can't write here, so the empty folder has to come with the package.
+    for folder in ("config", "l10n", "mods/mod", "mods/public"):
         os.makedirs(os.path.join(target, "data", folder))
     shutil.copyfile(os.path.join(usr, "data/config/default.cfg"), os.path.join(target, "data/config/default.cfg"))
     shutil.copyfile(os.path.join(usr, "data/mods/public/mod.json"), os.path.join(target, "data/mods/public/mod.json"))
