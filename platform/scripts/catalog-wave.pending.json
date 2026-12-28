@@ -1,4 +1,84 @@
 {
-  "id": null,
-  "operations": []
+  "id": "verified-opensgolf-openloco-save-recovery-20261227",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "chris-sawyers-locomotion/openloco",
+      "expected": {
+        "version": "26.08",
+        "verified": false,
+        "verificationLevel": "official",
+        "verificationNote": null,
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "version": "26.12",
+        "verified": true,
+        "verificationLevel": "playbound_verified",
+        "verificationNote": "Windows x64 v26.12 with the GOG game data. Five sessions reached gameplay and wrote autosaves. The installed executable matches the publisher’s portable archive. Save files were backed up and restored to a separate test folder. Multiplayer was not tested.",
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/OpenLoco/save",
+                "files": [
+                  "*.SV5",
+                  "autosave/*.SV5"
+                ],
+                "notice": "Includes saved games and autosaves in OpenLoco’s default folder. Custom folders, original Locomotion saves and settings stay separate."
+              },
+              "verified": "OpenLoco v26.12 Windows gameplay logs and 13 local SV5 files. Checked filtered backup and recovery on copies."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "sid-meiers-simgolf/opensgolf",
+      "expected": {
+        "verified": false,
+        "verificationNote": "All five desktop archives contain the free pack. Test a new course and save reload on a clean machine.",
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "verified": true,
+        "verificationNote": "OpenSGolf 0.9.28 on Windows x64 and Linux x64 using the free pack. A new course opened, hired staff and survived a save, restore and reload. macOS and ARM packages were inspected only.",
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/OpenSGolf/Saved Games",
+                "files": [
+                  "*.sgs"
+                ],
+                "notice": "Backs up courses saved in the default Saved Games folder, including quick saves and autosaves. Custom folders and championship exports stay on this device."
+              },
+              "verified": "OpenSGolf 0.9.28 docs/PLAYING.md. Filtered recovery checked on all three paths. Windows and Linux x64 gameplay tested. macOS path simulated."
+            },
+            "linux": {
+              "path": {
+                "directory": "%HOME%/.local/share/opensgolf/Saved Games",
+                "files": [
+                  "*.sgs"
+                ],
+                "notice": "Backs up courses saved in the default Saved Games folder, including quick saves and autosaves. Custom folders and championship exports stay on this device."
+              },
+              "verified": "OpenSGolf 0.9.28 docs/PLAYING.md. Filtered recovery checked on all three paths. Windows and Linux x64 gameplay tested. macOS path simulated."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/OpenSGolf/Saved Games",
+                "files": [
+                  "*.sgs"
+                ],
+                "notice": "Backs up courses saved in the default Saved Games folder, including quick saves and autosaves. Custom folders and championship exports stay on this device."
+              },
+              "verified": "OpenSGolf 0.9.28 docs/PLAYING.md. Filtered recovery checked on all three paths. Windows and Linux x64 gameplay tested. macOS path simulated."
+            }
+          }
+        }
+      }
+    }
+  ]
 }
