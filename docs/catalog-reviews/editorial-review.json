@@ -1,189 +1,381 @@
 [
   {
-    "slug": "parking-garage-rally-circuit",
-    "tagline": "Cut a perfect drift around a concrete pillar and take the next ramp sideways.",
-    "description": "Parking structures become rally courses with hairpins, ramps and very little room for error. Race against a faster ghost, split the screen with friends or open an online lobby for up to eight drivers.",
+    "slug": "cube-2-sauerbraten",
+    "title": "Cube 2: Sauerbraten",
+    "tagline": "temp",
+    "description": "multiplayer servers",
+    "genres": [
+      "FPS",
+      "Shooter"
+    ],
+    "tags": [],
+    "aliases": [],
+    "license": "Free / Open Source",
+    "releaseYear": 2026,
+    "sizeMB": 971,
+    "platforms": [
+      "Windows"
+    ],
+    "features": [
+      "Multiplayer"
+    ],
+    "website": "https://example.com",
+    "steamAppId": null,
+    "complete": false,
+    "coverImage": "https://images.igdb.com/igdb/image/upload/t_original/co2hqh.jpg",
+    "screenshots": [
+      "https://images.igdb.com/igdb/image/upload/t_original/sc6w51.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/sc6w53.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/sc6w4z.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/sc6w4y.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/sc6w50.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/sc6w52.jpg"
+    ],
+    "videos": [],
+    "systemRequirements": {
+      "min": "See official site",
+      "recommended": "See official site"
+    },
+    "launcherInstall": {
+      "enabled": true,
+      "kind": "external"
+    },
     "qualityBar": {
-      "genuinelyFree": false,
+      "genuinelyFree": true,
       "finished": true,
       "activelyMaintained": false,
-      "standsAlone": true,
+      "standsAlone": false,
       "highQuality": true,
       "wontDisappear": false,
-      "verdict": "You come down a ramp sideways, horns blaring, holding a slide you should have let go of two pillars ago. Then the boost kicks in and you do it again, faster. It is short, loud and wonderfully exact.",
-      "lastVerified": "2026-12-26"
+      "verdict": "A generous free arena shooter with a wonderful second life as a shared level editor. Try the same map under three sets of rules.",
+      "lastVerified": "2026-12-16"
     },
-    "longDescription": "Somebody has looked at a multi-storey car park, with its tight ramps, concrete pillars and low ceilings, and seen a rally stage. Parking Garage Rally Circuit runs with that idea completely straight-faced. A travelling motorsport tour rolls into an American city, takes over a garage, throws up some barriers and invites you to go round it far too fast.\n\nYou have an accelerator, a brake and a drift button, and the drift button is the game. Hold it into a corner and the tyres start building a boost. Hold the slide longer and the boost gets bigger. Steer into the turn to tighten it, steer away to open it up, then let go and get fired at the next ramp. Once you can join one slide to the next, a garage stops being a string of corners and turns into one long, slightly alarming sentence.\n\nDrifting also keeps the car pressed to the ground. Take a crest flat out and you may sail off the building. Start sliding before the wheels leave the concrete and you stay down, still charging. It is a lovely trick, because the move that makes you faster is also the one that saves you from your own speed.\n\nThere are eight garages in the main game, beginning with a practice lot and running through Mount Rushmore, San Francisco, Seattle, New Orleans, Chicago, Minneapolis and New York. They do not sit still. Rocks come down at Rushmore, snow ploughs get in the way, and New York sends you over the Statue of Liberty before showing off a very obvious fondness for Rainbow Road. Beat all eight and a heavier, faster class of car opens, three classes in total, so corners you had memorised need learning again.\n\nSolo racing is against the clock and against ghosts. Bronze opens the next garage and silver opens an endurance mode. After gold, the game fetches the ghost of a real player just ahead of you on the leaderboard. Beat that one and it finds another. This is how a game you can finish in an evening ends up eating the week.\n\nRacing people comes in two flavours. Online lobbies hold up to eight drivers, and the cars pass through each other, so nobody can ruin your line except you. Split screen takes two to four players and lets you switch collisions on, which is a much worse idea and therefore the better one.\n\nIt looks and sounds like a Sega Saturn disc that fell behind a cabinet in 1998. Polygons wobble, textures are chunky, and scanlines can be turned on or off. The Holophonics play ska over all of it, horns included. There is even a cheat code menu, with moon gravity, tiny cars and a car carrying a working turntable that skips when you hit things.\n\nThe catches are plain. Eight tracks is a small number. The fastest cars can clip an edge and flip for reasons that feel personal. Public lobbies can be quiet, so bring your own rivals. The game has grown since launch, though: Steam Workshop tracks arrived in 2025, complete with leaderboards and multiplayer, and the paid European Tour added eight more garages in 2026. If the host owns that expansion, everybody in the lobby can race on it.\n\nPlayBound adds a few things around the edges. A party gets everyone together before the lobby opens, and PlayBound Couch can send the split screen to friends who are not in the room. On Windows, the launcher backs up your progress and records after a session, and a free PlayBound account brings them back on another PC.\n\nWalaber Entertainment, the small studio behind JellyCar Worlds, grew this from a game jam entry, and it still has the best quality of one. It has a single silly idea, and it has polished that idea until it shines like wet concrete.",
-    "whyWePickedIt": "We picked Parking Garage Rally Circuit for the ridiculous amount of racing line you can find in a spiral ramp. The drift button is your steering, your speed and your landing gear, and you keep finding new uses for it long after you have seen every track. Then four people squeeze around one screen with collisions switched on, a ska band refuses to calm down, and dinner gets cold.",
-    "thatOneThing": "The game finds ghosts just ahead of your time, so the next driver to beat is always close enough to study.",
+    "longDescription": "That balcony is a menace. Anyone up there can see both doors, the health pickup and most of the walk back from your last embarrassing death. You could spend the evening working out how to get somebody off it. You could also invite a friend into the editor, cut a staircase through the back wall and find out how much trouble a third entrance causes. Cube 2 lets you do both in the same game.\n\nSauerbraten is a free first-person shooter with a serious fondness for experiments like that. The Windows release here is the 2020 Edition dated December 21. There's a lot packed into that download. You can join an arena match, add bots, go looking for monsters on your own or make a room from scratch. The quickest way to get your bearings is to find a small map you like and keep it around for a few changes of rules.\n\nStart with ordinary free-for-all. Your inventory looks generous until you check the ammunition. You've got 40 rounds for the pistol, full health and no armour. Pick a door. Down one hallway you might find shells for the shotgun. Across the courtyard there's a box of rockets, assuming nobody has beaten you to it. Even before you meet another player you've made a small bet on what kind of fight you're likely to get.\n\nAfter a couple of laps you start remembering things in pairs. Where can you go after taking the armour? Which health pickup can you reach without crossing the middle? There's a lovely bit of arithmetic in the quad damage pickup. It gives you twenty seconds at four times the usual damage. Spend half of that running back to the action and you've squandered a lot of an excellent opportunity. If the map has one, learn a quick way out of its room.\n\nNow vote for Instagib. Everybody gets a rifle, a hundred rounds and one point of health. The pickup circuit disappears. That long, exposed walk to the armour has become a perfectly good reason to stay indoors. A narrow gap between two pillars can occupy your attention for an absurd length of time. You saw somebody go in. You know how long it takes to come out the other side. How long are you willing to wait before checking behind you?\n\nEfficiency gives everyone green armour and a full supply of ammunition for everything. It's a handy place to learn what you like using because you can try an idea again immediately after a bad decision. Tactics deals you two random weapons with a starting supply of ammo. There's a particular joy in coming back with a pair you'd never have chosen and having to work out where on this familiar little map you'd like to meet someone.\n\nFor a group, Capture deserves a good stretch of the evening. Look for the bases scattered across the level. Blue belongs to your team, red to the opposition, grey to whoever can stand there long enough to claim it. Taking a red base means turning it grey first. That part takes twice as long as claiming a neutral one. Bring company and you can get the work done faster. Leave a job half finished and somebody else can come along to enjoy the easy part.\n\nA base you own produces ammunition every twenty seconds. You can actually see the boxes circling it. There's a satisfying moment when you arrive with an empty gun and find that a teammate's work on the far side of the map has left you exactly what you need. Holding territory earns points over time. Get every base at once and the game ends on the spot. Keep an eye on that last lonely patch of blue.\n\nRegen Capture changes what it means to come home. Standing at a friendly base restores health, armour and ammo. The usual wait to respawn goes away too. A defender you just got past can be back in business surprisingly soon. If your group likes chasing a moving target, try Protect. You can pick up your own flag to keep it safe, and the other side scores by touching it. Choose a runner who knows when to leave a room.\n\nThere's plenty to poke at on a quiet night. The classic single-player maps have monsters waiting to spot you and supplies that stay gone once collected. DMSP turns a deathmatch level into a monster hunt. You get about ten seconds of peace before company starts arriving. Items come back in this mode, so that route you learned in free-for-all has another use. Both monster modes are solo affairs. The co-op option to look for here is map editing.\n\nStart small in the editor. Split a cube into eight smaller ones, take a piece out, push a corner in and see what you've done from floor level. You can put an impressive amount of effort into making a doorway look good and discover in one quick run that it's a miserable squeeze. Give a friend the job of running through while you work. Swap places before you decide how wide it should be.\n\nSave a copy before the serious renovations. The game has commands for sending a map to the server and fetching it so everyone can start from the same version. Once the new stairs are in, give that balcony another round of Instagib. Maybe the extra entrance works beautifully. Maybe the player upstairs now has a perfect view down a long, straight staircase. Somebody's going to suggest a bend halfway up. There goes another hour.",
+    "whyWePickedIt": "Sauerbraten lets friends settle a map argument by moving the offending wall together. Its wild spread of arena rules gives you plenty of reasons to argue about that wall.",
     "installSteps": [
       {
         "platform": "all",
-        "text": "Install Steam and sign in on the computer where you want to play. Add Parking Garage Rally Circuit to your library.",
+        "text": "Install the PlayBound Launcher, then find Cube 2: Sauerbraten and press Install. The launcher downloads the official release, unpacks it and creates a shortcut. This is the fastest route and it never uses third-party mirrors.",
         "command": null
       },
       {
         "platform": "all",
-        "text": "Choose Install in PlayBound. Confirm the destination in Steam and wait for the download to finish.",
+        "text": "Alternatively, download Cube 2: Sauerbraten directly from the official site at https://example.com. Always download from the official source — third-party mirrors of free games are a common malware vector.",
+        "command": null
+      },
+      {
+        "platform": "windows",
+        "text": "Run the downloaded installer and follow the prompts. If Windows SmartScreen warns about an unrecognised publisher, that is normal for open-source projects without a paid code-signing certificate — choose More info, then Run anyway.",
         "command": null
       },
       {
         "platform": "all",
-        "text": "Launch the game once in Steam. Use Locate in PlayBound if it has not detected your installation.",
+        "text": "Launch the game and look at the settings menu before your first session — resolution and control defaults are worth checking. Cube 2: Sauerbraten needs roughly small of free disk space.",
         "command": null
       }
     ],
     "faq": [
       {
-        "q": "How many people can race online?",
-        "a": "Up to eight drivers join a peer-to-peer lobby."
+        "q": "Is Cube 2: Sauerbraten free?",
+        "a": "Yes. Cube 2: Sauerbraten is released under Free / Open Source and costs nothing to download or play."
       },
       {
-        "q": "How many can play on one screen?",
-        "a": "Split screen supports two to four drivers."
+        "q": "How big is the Cube 2: Sauerbraten download?",
+        "a": "About small. The minimum system requirements are See official site."
       },
       {
-        "q": "Is there contact?",
-        "a": "Online lobby races are non-contact. Split screen offers contact and non-contact modes."
+        "q": "What platforms does Cube 2: Sauerbraten run on?",
+        "a": "Windows."
       },
       {
-        "q": "What can I race alone?",
-        "a": "Compare runs against the clock and other drivers’ ghosts."
-      },
-      {
-        "q": "Does Parking Garage Rally Circuit have multiplayer?",
-        "a": "Yes. Parking Garage Rally Circuit supports up to 8 players. Start a party in PlayBound Connect and follow the game’s join instructions together. Your group still joins through the game. You can also stream local play from one computer."
-      },
-      {
-        "q": "Is Parking Garage Rally Circuit free?",
-        "a": "No. It normally costs $9.99 on Steam. Workshop tracks are free once you own it, and the European Tour expansion is a separate $4.99 purchase."
-      },
-      {
-        "q": "How many tracks are there?",
-        "a": "The main game has eight, each raced in three car classes. European Tour adds eight more, and players keep making new ones for the Steam Workshop."
-      },
-      {
-        "q": "Do my friends need European Tour to race on its tracks?",
-        "a": "No. If the host owns European Tour, everyone in that online lobby can race on its tracks."
-      },
-      {
-        "q": "How long does it take to finish?",
-        "a": "Expect roughly two and a half to three hours to clear all 24 races. Gold trophies, endurance runs and leaderboard ghosts can keep you busy far longer."
-      },
-      {
-        "q": "What platforms does Parking Garage Rally Circuit run on?",
-        "a": "The Steam version runs on Windows, macOS and Linux. The developer also tests it on Steam Deck. A Nintendo Switch version is sold separately."
-      },
-      {
-        "q": "Can I play with a controller?",
-        "a": "Yes. The game has full controller support, with button prompts for Xbox and PlayStation pads. Keyboard works too."
-      },
-      {
-        "q": "Are there cheat codes?",
-        "a": "Yes. Enter them under Options, Gameplay, Cheat Codes. They change gravity, shrink the cars and unlock some odd vehicles. The game remembers the ones you have found."
-      },
-      {
-        "q": "Do I need an account to play?",
-        "a": "You need a Steam account to buy and install it. There is no separate game account."
+        "q": "Do I need an account to play Cube 2: Sauerbraten?",
+        "a": "No account is required to download or play."
       }
     ],
     "bestFor": [
-      "Time trial specialists",
-      "Groups with up to four local drivers",
-      "People who will happily restart a corner ten times to save a tenth of a second"
+      "Arena regulars who enjoy learning item routes",
+      "Friends who want to build maps together",
+      "Solo players after quick monster hunts"
     ],
     "notFor": [
-      "Drivers looking for a realistic tire model",
-      "Players who want an open road trip",
-      "Anyone after a long career with dozens of tracks"
+      "Groups looking for campaign co-op",
+      "Players who prefer persistent character progression"
+    ],
+    "comparableTo": [],
+    "published": false,
+    "status": "watchlist"
+  },
+  {
+    "slug": "srb2",
+    "title": "SRB2",
+    "tagline": "SRB2 2.2 Public (GitLab Mirror)",
+    "description": "SRB2 2.2 Public (GitLab Mirror)",
+    "genres": [
+      "Platformer"
+    ],
+    "tags": [
+      "Classic",
+      "Co-op",
+      "LAN",
+      "Mods"
+    ],
+    "aliases": [],
+    "license": "Open Source (GPL-2.0)",
+    "releaseYear": 2014,
+    "sizeMB": 0,
+    "platforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+    ],
+    "features": [
+      "Singleplayer",
+      "Multiplayer",
+      "Co-op",
+      "Split-Screen Co-op",
+      "LAN Support",
+      "Controller Support"
+    ],
+    "maxPlayers": null,
+    "website": "https://git.do.srb2.org/STJr/SRB2",
+    "steamAppId": null,
+    "complete": false,
+    "coverImage": "https://opengraph.githubassets.com/1/stjr/srb2",
+    "screenshots": [
+      "https://dl.flathub.org/media/org/srb2/SRB2/b6e007c29eff63b36ba4ca1d949d083d/screenshots/image-2_orig.png",
+      "https://dl.flathub.org/media/org/srb2/SRB2/b6e007c29eff63b36ba4ca1d949d083d/screenshots/image-3_orig.png",
+      "https://dl.flathub.org/media/org/srb2/SRB2/b6e007c29eff63b36ba4ca1d949d083d/screenshots/image-4_orig.png",
+      "https://dl.flathub.org/media/org/srb2/SRB2/b6e007c29eff63b36ba4ca1d949d083d/screenshots/image-5_orig.png"
+    ],
+    "videos": [],
+    "systemRequirements": {
+      "min": "See official site",
+      "recommended": "See official site"
+    },
+    "launcherInstall": {
+      "enabled": true,
+      "kind": "external"
+    },
+    "qualityBar": {
+      "genuinelyFree": true,
+      "finished": false,
+      "activelyMaintained": true,
+      "standsAlone": false,
+      "highQuality": false,
+      "wontDisappear": false,
+      "verdict": "",
+      "lastVerified": "2026-08-28"
+    },
+    "longDescription": null,
+    "whyWePickedIt": null,
+    "thatOneThing": "Spin-dashing up a sheer canyon wall at Mach speed, uncurling mid-air, and chaining homing attacks across floating badniks to hit the upper secret route.",
+    "installSteps": [
+      {
+        "platform": "all",
+        "text": "Alternatively, download SRB2 directly from the official site at https://git.do.srb2.org/STJr/SRB2. Always download from the official source — third-party mirrors of free games are a common malware vector.",
+        "command": null
+      },
+      {
+        "platform": "all",
+        "text": "Official releases are published on GitHub at github.com/stjr/srb2/releases. Pick the newest stable release matching your operating system.",
+        "command": null
+      },
+      {
+        "platform": "windows",
+        "text": "Run the downloaded installer and follow the prompts. If Windows SmartScreen warns about an unrecognised publisher, that is normal for open-source projects without a paid code-signing certificate — choose More info, then Run anyway.",
+        "command": null
+      },
+      {
+        "platform": "macos",
+        "text": "Open the downloaded .dmg and drag the app into Applications. On first launch macOS may refuse to open it as unidentified — right-click the app and choose Open to approve it once.",
+        "command": null
+      },
+      {
+        "platform": "linux",
+        "text": "Check your distribution's package manager first, which is usually the easiest route. Otherwise download the AppImage from the official site, mark it executable and run it.",
+        "command": "chmod +x *.AppImage && ./*.AppImage"
+      },
+      {
+        "platform": "all",
+        "text": "Launch the game and look at the settings menu before your first session — resolution and control defaults are worth checking. SRB2 needs roughly small of free disk space.",
+        "command": null
+      }
+    ],
+    "faq": [
+      {
+        "q": "Is SRB2 free?",
+        "a": "Yes. SRB2 is released under Open Source (GPL-2.0) and costs nothing to download or play. It meets PlayBound's value criterion: no trial masquerading as a full game, no paywalled core content, and no paid competitive advantage. Optional cosmetics and premium extras are allowed."
+      },
+      {
+        "q": "How big is the SRB2 download?",
+        "a": "About small. The minimum system requirements are See official site."
+      },
+      {
+        "q": "What platforms does SRB2 run on?",
+        "a": "Windows, macOS, Linux."
+      },
+      {
+        "q": "Do I need an account to play SRB2?",
+        "a": "No account is required to download or play."
+      },
+      {
+        "q": "Is SRB2 still active in 2026?",
+        "a": "Yes. SRB2 met PlayBound's \"actively maintained\" criterion when last checked on 2026-08-28 — it had a release or meaningful commit within the preceding twelve months."
+      },
+      {
+        "q": "Is SRB2 open source?",
+        "a": "Yes. The source code is published at github.com/stjr/srb2 under Open Source (GPL-2.0). Open source is a nice property when it is present — it is not required to clear the PlayBound Bar."
+      }
+    ],
+    "bestFor": [],
+    "notFor": [],
+    "comparableTo": [
+      "Sonic the Hedgehog (Classic Genesis Trilogy)",
+      "Sonic Adventure",
+      "Sonic Robo Blast 2 Kart",
+      "Doom Legacy (Engine)",
+      "Super Mario 64"
+    ],
+    "published": false,
+    "status": "watchlist"
+  },
+  {
+    "slug": "sven-co-op",
+    "title": "Sven Co-op",
+    "tagline": "Half-Life-sized adventures built to survive a room full of friends.",
+    "description": "A free standalone cooperative action game where players tackle Half-Life-style campaigns, community maps, puzzles, monsters, and glorious chaos.",
+    "genres": [
+      "Action",
+      "FPS"
+    ],
+    "tags": [
+      "Indie",
+      "Free To Play"
+    ],
+    "aliases": [],
+    "license": "See Steam store page",
+    "releaseYear": 2016,
+    "sizeMB": 2000,
+    "platforms": [
+      "Windows",
+      "Linux"
+    ],
+    "features": [
+      "Singleplayer",
+      "Multiplayer",
+      "Co-op",
+      "Controller Support"
+    ],
+    "website": "https://www.svencoop.com/",
+    "steamAppId": "225840",
+    "complete": true,
+    "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/sven-co-op/cover-fd1e37fdef9c73fa.webp",
+    "screenshots": [
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_501f2735d9ba5155c20e10faee664a21e0085b6a.1920x1080.jpg?t=1735034103",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_fb39db9eef7b305d7da85e019392ab646271ed9c.1920x1080.jpg?t=1735034103",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_d2190f2432b98180c712cf1fd445ebdf500ca365.1920x1080.jpg?t=1735034103",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_60462b45bc72cbf2cb5764f00c6273dc21b1bff4.1920x1080.jpg?t=1735034103",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_8b20fdbce6a40afa1f3b13bf88e2af5f67e91b99.1920x1080.jpg?t=1735034103",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_d21b03b755587cd53520731e49537f8f54e74b67.1920x1080.jpg?t=1735034103",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_a3b2ff7d30b75f460f1220a8319f3ad8fff466ef.1920x1080.jpg?t=1735034103",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_2f31bf8c7b38c2552ea6d8122c1f954978a431c4.1920x1080.jpg?t=1735034103",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_df2da293138d45876b736faa249aaf730653301c.1920x1080.jpg?t=1735034103",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_65d9dc2e72e7364d32390d725dd5eff9112cc9d2.1920x1080.jpg?t=1735034103",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_536083cc48ded550acf581e21f97a561e25cbc79.1920x1080.jpg?t=1735034103",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_ad3dcd7d552065a7cc7d5bff7242d36a0b6a6d35.1920x1080.jpg?t=1735034103",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_913ef472804e2a858e71eeda763561d57d1a351d.1920x1080.jpg?t=1735034103",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_fd68017ff0d7c5a7bf9748d4a1b4e1760f48ec80.1920x1080.jpg?t=1735034103",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_b5308cb47a2a73e30b061368d295a010e05d1df9.1920x1080.jpg?t=1735034103",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_05951a4b0fc8f95b866cd7b4eb5361a7f74b83ba.1920x1080.jpg?t=1735034103",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_d4402739e919ade2b2945f638750a50ca90d610a.1920x1080.jpg?t=1735034103",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_d86538a8cfbe18f91bc97b0cebad5bec084f2669.1920x1080.jpg?t=1735034103",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_e1afde2eeb7beaac22dc6ae8bbead641f0be5ce8.1920x1080.jpg?t=1735034103",
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_350df22aca69eda749354b84cc76905bb1c9fbb9.1920x1080.jpg?t=1735034103"
+    ],
+    "videos": [
+      "https://video.akamai.steamstatic.com/store_trailers/225840/44337/ba1aa9cb4930563b728159c559cbc70dbdb0328a/1751258918/hls_264_master.m3u8?t=1453227070"
+    ],
+    "systemRequirements": {
+      "min": "Minimum:\nOS *: Windows® 7 (32 or 64 bit)\nProcessor: 1 GHz single core processor, x86 architecture\nMemory: 512 MB RAM\nGraphics: 64MB video card capable of using OpenGL 2.1 in immediate mode\nDirectX: Version 11\nNetwork: Broadband Internet connection\nStorage: 2 GB available space\nSound Card: Any DirectSound or WASAPI compatible sound output.\nAdditional Notes: Some additional tools require .NET framework 3.5 or later. 3rd party content will require varying additional disk space. Steam system require",
+      "recommended": "Recommended:\nOS: Windows® 10/11 (32 or 64 bit)\nProcessor: 2 GHz dual or more core processor, x86 architecture (SMT is acceptable)\nMemory: 2 GB RAM\nGraphics: 256MB video card with pixel shaders and great OpenGL 2.1 support, particularly in immediate mode\nDirectX: Version 11\nNetwork: Broadband Internet connection\nStorage: 4 GB available space\nSound Card: Any DirectSound or WASAPI compatible sound output with high definition support.\nAdditional Notes: Dual core processor will improve performance of"
+    },
+    "launcherInstall": {
+      "enabled": true,
+      "kind": "external"
+    },
+    "qualityBar": {
+      "genuinelyFree": true,
+      "finished": true,
+      "activelyMaintained": false,
+      "standsAlone": false,
+      "highQuality": true,
+      "wontDisappear": false,
+      "verdict": "Sven Co-op earns a PlayBound testing slot with enormous cooperative variety and the kind of shared chaos modern campaigns rarely allow.",
+      "lastVerified": "2026-08-24"
+    },
+    "longDescription": "Sven Co-op takes the language of classic Half-Life—exploration, environmental puzzles, strange machinery and sudden monster attacks—and opens it to a whole group. The standalone Steam release is free, and its long history has produced a deep library of official and community scenarios.\n\nCooperation ranges from sensible teamwork to spectacular disorder. One map may ask players to cover each other through a combat gauntlet; another may hinge on synchronized switches, platforming or simply keeping the squad from pressing the dangerous button too early. Large groups change the tone of familiar spaces, but smaller parties can still settle into a proper campaign rhythm.\n\nAge is part of the package. Menus, feedback and map quality can vary, and some scenarios assume players already understand Half-Life conventions. Public servers may also layer on custom content and rules. For the best first night, gather friends, use a private room, and begin with a well-regarded cooperative campaign before exploring stranger community maps. Sven Co-op is not polished like a new release, but very few games offer this much authored cooperative adventure for nothing. It is the sort of permanent library game that can support one careful playthrough tonight and a completely ridiculous server experiment next month.",
+    "whyWePickedIt": "We picked Sven Co-op because it turns decades of Half-Life creativity into a free cooperative library. It is rough at the edges, generous in scope, and exceptional when a group wants a real adventure together.",
+    "installSteps": [
+      {
+        "platform": "all",
+        "text": "Alternatively, download Sven Co-op directly from the official site at https://www.svencoop.com/. Always download from the official source — third-party mirrors of free games are a common malware vector.",
+        "command": null
+      },
+      {
+        "platform": "all",
+        "text": "Sven Co-op is also on Steam and is free there. Open the store page and press Play Game to add it to your library.",
+        "command": "steam://install/225840"
+      },
+      {
+        "platform": "windows",
+        "text": "Run the downloaded installer and follow the prompts. If Windows SmartScreen warns about an unrecognised publisher, that is normal for open-source projects without a paid code-signing certificate — choose More info, then Run anyway.",
+        "command": null
+      },
+      {
+        "platform": "linux",
+        "text": "Check your distribution's package manager first, which is usually the easiest route. Otherwise download the AppImage from the official site, mark it executable and run it.",
+        "command": "chmod +x *.AppImage && ./*.AppImage"
+      },
+      {
+        "platform": "all",
+        "text": "Launch the game and look at the settings menu before your first session — resolution and control defaults are worth checking. Sven Co-op needs roughly 2.0 GB of free disk space.",
+        "command": null
+      }
+    ],
+    "faq": [
+      {
+        "q": "Is Sven Co-op free?",
+        "a": "Yes. Sven Co-op is released under See Steam store page and costs nothing to download or play."
+      },
+      {
+        "q": "How big is the Sven Co-op download?",
+        "a": "About 2.0 GB. The minimum system requirements are Minimum:\nOS *: Windows® 7 (32 or 64 bit)\nProcessor: 1 GHz single core processor, x86 architecture\nMemory: 512 MB RAM\nGraphics: 64MB video card capable of using OpenGL 2.1 in immediate mode\nDirectX: Version 11\nNetwork: Broadband Internet connection\nStorage: 2 GB available space\nSound Card: Any DirectSound or WASAPI compatible sound output.\nAdditional Notes: Some additional tools require .NET framework 3.5 or later. 3rd party content will require varying additional disk space. Steam system require."
+      },
+      {
+        "q": "What platforms does Sven Co-op run on?",
+        "a": "Windows, Linux."
+      },
+      {
+        "q": "Do I need an account to play Sven Co-op?",
+        "a": "No account is required to download or play."
+      }
+    ],
+    "bestFor": [
+      "Friends who want a long cooperative campaign night",
+      "Half-Life fans ready for community-made chaos"
+    ],
+    "notFor": [
+      "Solo players who want a polished modern campaign",
+      "Anyone unwilling to install Steam"
     ],
     "comparableTo": [
-      "Sega Rally Championship",
-      "Mario Kart 8 Deluxe",
-      "Ridge Racer",
-      "Victory Heat Rally"
+      "Left 4 Dead 2"
     ],
-    "soundtrack": {
-      "composers": [
-        "Eric Daino",
-        "The Holophonics"
-      ],
-      "composerLinks": [
-        {
-          "composer": "The Holophonics",
-          "url": "https://theholophonics.bandcamp.com/"
-        }
-      ],
-      "summary": "Eric Daino composed and produced a full ska score, played by his Texas band The Holophonics with real trumpet and saxophones. Each garage has its own song, and San Francisco's \"Another Level\" is the one that follows you home. European Tour adds a second album.",
-      "includedWithGame": false,
-      "includedNote": "Both albums are sold separately from the game.",
-      "links": [
-        {
-          "kind": "paid",
-          "label": "Original Soundtrack on Bandcamp",
-          "url": "https://theholophonics.bandcamp.com/album/parking-garage-rally-circuit-original-soundtrack",
-          "price": "$6"
-        },
-        {
-          "kind": "paid",
-          "label": "Original Soundtrack on Steam",
-          "url": "https://store.steampowered.com/app/3162910/",
-          "price": "$9.99"
-        },
-        {
-          "kind": "paid",
-          "label": "European Tour Soundtrack on Bandcamp",
-          "url": "https://theholophonics.bandcamp.com/album/parking-garage-rally-circuit-european-tour-original-soundtrack",
-          "price": "$6"
-        },
-        {
-          "kind": "paid",
-          "label": "European Tour Soundtrack on Steam",
-          "url": "https://store.steampowered.com/app/4181100/",
-          "price": "$4.99"
-        }
-      ]
-    },
-    "status": "testing",
-    "firstPlaySteps": [
-      {
-        "platform": "all",
-        "text": "Pick a display style first. Original Hardware is the full 1990s treatment, and PC Port turns the scanlines off.",
-        "command": null
-      },
-      {
-        "platform": "all",
-        "text": "Hold a drift until the boost builds, then let go as the road straightens. Steer away from the corner to widen the slide.",
-        "command": null
-      },
-      {
-        "platform": "all",
-        "text": "Start a drift before the top of a ramp to keep the car on the ground.",
-        "command": null
-      },
-      {
-        "platform": "all",
-        "text": "Press the accelerator on \"Set\" for a rocket start.",
-        "command": null
-      }
-    ],
-    "multiplayerGamingSteps": [
-      {
-        "platform": "all",
-        "text": "Start a PlayBound party and pick the game.",
-        "command": null
-      },
-      {
-        "platform": "all",
-        "text": "Online, one player opens a lobby and up to seven others join it. The host picks the track.",
-        "command": null
-      },
-      {
-        "platform": "all",
-        "text": "For split screen, connect a controller for each player. One person can use the keyboard. Turn contact on if you want collisions.",
-        "command": null
-      }
-    ],
-    "verdictHighlight": "A tiny ska-powered arcade racer with one superb drift button. Play it solo against leaderboard ghosts, in split screen for four, or online with up to eight."
+    "published": false,
+    "status": "watchlist",
+    "thatOneThing": "A familiar corridor becomes a completely different story when eight friends enter it.",
+    "maxPlayers": 12,
+    "firstPlaySteps": [],
+    "multiplayerGamingSteps": []
   }
 ]
