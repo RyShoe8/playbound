@@ -91,5 +91,13 @@
   {
     "hostname": "cf.fsnebula.org",
     "pathname": "/storage/**"
-  }
+  },
+  { "hostname": "media.moddb.com", "pathname": "/images/**" },
+  { "hostname": "cdn.hytale.com", "pathname": "/**" },
+  { "hostname": "alderongames.com", "pathname": "/images/og/**" },
+  { "hostname": "dl.flathub.org", "pathname": "/media/**" },
+  { "hostname": "clonehero.net", "pathname": "/assets/images/**" },
+  { "hostname": "wiki.clonehero.net", "pathname": "/uploads/images/**" },
+  { "hostname": "srb2wp-data.nyc3.cdn.digitaloceanspaces.com", "pathname": "/wp-content/uploads/**" },
+  { "hostname": "www.urbanterror.info", "pathname": "/images/banners/**" }
 ]
