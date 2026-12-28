@@ -1,4 +1,53 @@
 {
-  "id": null,
-  "operations": []
+  "id": "older-free-installers-dec28",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "srb2",
+      "expected": {
+        "launcherInstall.kind": "external",
+        "launcherInstall.url": "https://github.com/STJr/SRB2/releases/download/SRB2_release_2.2.15/SRB2-v2215-Installer.exe",
+        "launcherInstall.exeHint": null,
+        "launcherInstall.note": null,
+        "launcherInstall.fileName": null
+      },
+      "set": {
+        "launcherInstall.kind": "direct-zip",
+        "launcherInstall.url": "https://github.com/STJr/SRB2/releases/download/SRB2_release_2.2.15/SRB2-v2215-Full.zip",
+        "launcherInstall.exeHint": "srb2win.exe",
+        "launcherInstall.note": "Free official build, about 171 MB.",
+        "launcherInstall.fileName": "SRB2-v2215-Full.zip"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "cube-2-sauerbraten",
+      "expected": {
+        "launcherInstall.kind": "external",
+        "launcherInstall.url": "https://example.com",
+        "launcherInstall.fileName": null,
+        "launcherInstall.versionLabel": null,
+        "launcherInstall.exeHint": null,
+        "launcherInstall.knownExePaths": [],
+        "launcherInstall.registryTitles": [],
+        "launcherInstall.note": null
+      },
+      "set": {
+        "launcherInstall.kind": "direct-installer",
+        "launcherInstall.url": "https://sourceforge.net/projects/sauerbraten/files/sauerbraten/2020_11_29/sauerbraten_2020_12_21_windows.exe/download",
+        "launcherInstall.fileName": "sauerbraten_2020_12_21_windows.exe",
+        "launcherInstall.versionLabel": "2020 Edition",
+        "launcherInstall.exeHint": "sauerbraten.exe",
+        "launcherInstall.knownExePaths": [
+          "%PROGRAMFILES%\\Sauerbraten\\bin64\\sauerbraten.exe",
+          "%PROGRAMFILES(X86)%\\Sauerbraten\\bin64\\sauerbraten.exe",
+          "sauerbraten.exe"
+        ],
+        "launcherInstall.registryTitles": [
+          "Sauerbraten"
+        ],
+        "launcherInstall.note": "Free and open source. The official installer is about 925 MB."
+      }
+    }
+  ]
 }
