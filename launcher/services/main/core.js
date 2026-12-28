@@ -8,7 +8,8 @@
 const { shouldSyncHardwareProfile } = require("../hardwareSync");
 const { isRetroImage } = require("../ManagedRetroArch");
 const { app, shell, safeStorage, session } = require("electron");
-const { spawn, exec, execFileSync } = require("child_process");
+const { exec, execFileSync } = require("child_process");
+const { spawn } = require("../crashDiagnostics");
 const crypto = require("crypto");
 const fs = require("fs");
 const fsp = require("fs/promises");

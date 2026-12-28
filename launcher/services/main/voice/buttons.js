@@ -1,5 +1,5 @@
 "use strict";
-const { spawn } = require("node:child_process");
+const { spawn } = require("../../crashDiagnostics");
 const { createInterface } = require("node:readline");
 const fs = require("node:fs");
 

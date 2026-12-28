@@ -5,7 +5,7 @@
 const { isIPv4 } = require("node:net");
 const { Resolver } = require("node:dns/promises");
 const { networkInterfaces } = require("node:os");
-const { spawn } = require("node:child_process");
+const { spawn } = require("./crashDiagnostics");
 const { isPrivateIPv4 } = require("./portMapping");
 
 function publicHost(host) {

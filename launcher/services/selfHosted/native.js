@@ -1,5 +1,6 @@
 "use strict";
-const { execFile, spawn } = require("node:child_process");
+const { execFile } = require("node:child_process");
+const { spawn } = require("../crashDiagnostics");
 const run = require("node:util").promisify(execFile);
 const fs = require("node:fs/promises");
 const net = require("node:net");

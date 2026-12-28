@@ -18,7 +18,7 @@
  * Run: node services/localServer.test.js
  */
 
-const { spawn } = require("node:child_process");
+const { spawn } = require("./crashDiagnostics");
 const fs = require("node:fs");
 const path = require("node:path");
 const { injectPlayboundAdmin } = require("./tes3mp/injectPlayboundAdmin.cjs");

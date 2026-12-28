@@ -5,7 +5,8 @@
  * (no windows, sessions or timers). main.js requires what it needs from here.
  */
 
-const { spawn, execFileSync } = require("child_process");
+const { execFileSync } = require("child_process");
+const { spawn } = require("../crashDiagnostics");
 const fs = require("fs");
 const path = require("path");
 const net = require("net");

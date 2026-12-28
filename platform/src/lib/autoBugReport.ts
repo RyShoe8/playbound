@@ -1,3 +1,4 @@
+import { diagnosticLines, parseLauncherDiagnostics, type LauncherDiagnostics } from "./telemetry/server/launcherDiagnostics";
 import crypto from "crypto";
 import dbConnect from "@/lib/db";
 import BugReport from "@/lib/models/BugReport";
@@ -21,6 +22,8 @@ export type AutoBugInput = {
   userAgent?: string | null;
   userId?: string | null;
   phase?: string | null;
+  diagnostics?: LauncherDiagnostics;
+  crashId?: string | null;
   operationId?: string | null;
   recipeHash?: string | null;
   recipeSource?: string | null;
@@ -55,6 +58,7 @@ export function autoBugFingerprint(input: AutoBugInput): string {
     input.event === "remote_play_failed" ||
     input.event === "couch_failed" ||
     input.event.startsWith("community_server_");
+  const frame = input.event === "error" && input.source === "launcher" ? input.diagnostics?.frames[0] : null;
   const parts = [
     input.event,
     input.source,
@@ -64,6 +68,7 @@ export function autoBugFingerprint(input: AutoBugInput): string {
     isServerOrStream
       ? input.phase || "unknown"
       : hashMessage(String(input.message || "")),
+    ...(frame ? [hashMessage(frame)] : []),
   ];
   return parts.join("|").slice(0, 240);
 }
@@ -91,6 +96,8 @@ export function buildAutoBugDescription(input: AutoBugInput, message: string): s
     `Auto-reported from telemetry \`${input.event}\`.`,
     `Code: ${code}`,
     input.phase ? `Phase: ${input.phase}` : null,
+    input.crashId ? 'Incident: ' + input.crashId : null,
+    ...diagnosticLines(input.diagnostics),
     input.operationId ? `Save operation reference: ${input.operationId}` : null,
     input.recipeHash ? `Save recipe: ${input.recipeHash} (${input.recipeSource || "unknown"})` : null,
     input.stage ? `Save stage: ${input.stage}` : null,
@@ -176,7 +183,9 @@ async function upsertAutoBugReport(input: AutoBugInput): Promise<void> {
       return;
     }
 
-    const slugLabel = input.gameSlug || (input.event === "remote_play_failed" ? "Remote Play" : input.event === "couch_failed" ? "Couch co-op" : "unknown");
+    const launcherLabel = input.event === "error" && input.source === "launcher"
+      ? input.exeBasename || input.diagnostics?.frames[0] || "Launcher" : null;
+    const slugLabel = input.gameSlug || launcherLabel || (input.event === "remote_play_failed" ? "Remote Play" : input.event === "couch_failed" ? "Couch co-op" : "unknown");
     const title = `[${input.event}] ${slugLabel} · ${code}`.slice(0, 160);
 
     await BugReport.create({
@@ -309,6 +318,8 @@ export async function maybeUpsertAutoBugFromTelemetry(opts: {
     source,
     code,
     message: failureMessage,
+    diagnostics: event === "error" && source === "launcher" ? parseLauncherDiagnostics(props.diagnostics) : undefined,
+    crashId: event === "error" && source === "launcher" ? propString(props, "crashId")?.slice(0, 36) : null,
     gameSlug: propString(props, "gameSlug"),
     editionSlug: propString(props, "editionSlug"),
     gameTitle: propString(props, "gameTitle"),

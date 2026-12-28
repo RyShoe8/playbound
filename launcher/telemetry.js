@@ -62,6 +62,7 @@ function createTelemetry({
   measureInstall = async () => null,
 }) {
   const openSessions = new Map();
+  const activity = require("./services/crashDiagnostics").activityTrail();
   // A queued event must never acquire the next player's account.
   function accountKey() {
     try {
@@ -98,6 +99,7 @@ function createTelemetry({
     try {
       if (!items.length) fs.rmSync(queueFile, { force: true });
       else fs.writeFileSync(queueFile, JSON.stringify(items.slice(-QUEUE_MAX)));
+      return true;
     } catch {
       // Best effort: a queue that cannot be written is just a dropped event.
     }
@@ -109,7 +111,7 @@ function createTelemetry({
     const cutoff = Date.now() - QUEUE_MAX_AGE_MS;
     const live = readQueue().filter((b) => Date.parse(b.timestamp) > cutoff);
     live.push(body);
-    writeQueue(live);
+    return writeQueue(live);
   }
 
   /**
@@ -147,16 +149,19 @@ function createTelemetry({
     flushing = true;
     try {
       const cutoff = Date.now() - QUEUE_MAX_AGE_MS;
-      let queue = readQueue().filter((b) => Date.parse(b.timestamp) > cutoff);
+      // A report can arrive while an older upload is in flight. Remove only
+      // receipts we sent, so that finishing a flush cannot erase new failures.
+      const queue = readQueue().filter((b) => Date.parse(b.timestamp) > cutoff);
       let sent = 0;
-      while (queue.length && sent < FLUSH_BATCH) {
-        const result = await send(queue[0]);
+      while (sent < queue.length && sent < FLUSH_BATCH) {
+        const result = await send(queue[sent]);
         if (!result.ok && isRetryable(result.status)) break;
-        queue = queue.slice(1); // delivered, or permanently rejected
         sent += 1;
       }
-      writeQueue(queue);
-      return { sent, remaining: queue.length };
+      const delivered = new Set(queue.slice(0, sent).map(body => JSON.stringify(body)));
+      const remaining = readQueue().filter(body => Date.parse(body.timestamp) > cutoff && !delivered.has(JSON.stringify(body)));
+      writeQueue(remaining);
+      return { sent, remaining: remaining.length };
     } finally {
       flushing = false;
     }
@@ -184,6 +189,10 @@ function createTelemetry({
 
   async function track(event, properties = {}, account = accountKey()) {
     try {
+      if (["launch_attempted", "launch_failed", "edition_installed", "edition_updated", "install_failed",
+        "edition_launched", "game_ended", "remote_play_host_started", "join_attempted"].includes(event)) {
+        activity.note(event, properties.gameSlug, properties.editionSlug);
+      }
       const anonymousId = getAnonymousId();
       if (!event || anonymousId.length < MIN_ID_LENGTH) return { ok: false };
 
@@ -207,7 +216,8 @@ function createTelemetry({
         // Connectivity is back: drain anything that was waiting.
         if (queueFile) void flushQueue();
       } else if (isRetryable(result.status)) {
-        enqueue(body);
+        const queued = enqueue(body);
+        if (event === "error" && queued) return { ok: false, queued: true };
       }
       return { ok: result.ok };
     } catch {
@@ -283,6 +293,9 @@ function createTelemetry({
 
   return {
     track,
+    note: activity.note,
+    recentActivity: activity.recent,
+    clearActivity: activity.clear,
     flushQueue,
     launcherInstalled,
 
@@ -418,6 +431,9 @@ function createTelemetry({
     /** Unexpected error for Admin auto-bugs. */
     error(info) {
       return track("error", {
+        crashId: info.crashId,
+        diagnostics: info.diagnostics,
+        exeBasename: info.exeBasename,
         code: info.code || "UNKNOWN",
         message: String(info.message || "").slice(0, 1000) || undefined,
         source: "launcher",

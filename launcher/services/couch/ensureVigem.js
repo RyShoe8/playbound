@@ -8,7 +8,8 @@
 
 const fs = require("fs");
 const path = require("path");
-const { spawn, spawnSync } = require("child_process");
+const { spawnSync } = require("child_process");
+const { spawn } = require("../crashDiagnostics");
 const { createProvider } = require("./VirtualControllerProvider");
 
 const SETUP_NAME = "ViGEmBus_Setup.exe";
