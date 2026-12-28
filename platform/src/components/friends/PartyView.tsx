@@ -3,6 +3,7 @@
 import {openPartyVoice} from "./PartyVoiceDock";
 import Image from "next/image";
 import { CampaignRoom } from "@/components/events/NextMission";
+import { partyBlocker } from "../../../public/library-owned/partyChoice.mjs";
 import { partyTrial } from "../../../public/library-owned/campaignSamples.mjs";
 import { PlayerPicture } from "@/components/ui/PlayerPicture";
 import { inPreview } from "@/lib/preview";
@@ -192,7 +193,7 @@ export function PartyView({
     (isReady || party.status === "playing" || party.status === "launching") &&
     (!couchMode || isLeader);
   const fileStatus = new Map((party.configSync?.members||[]).map(member=>{
-    const label=!member.hasGame?"Needs game":!member.hasEdition?"Needs edition":member.missingMods?.length?"Missing mods · "+member.missingMods.length:member.versionGaps?.length?"Check version":"";
+    const label = partyBlocker(member, party.configSync?.editionSlug ?? party.editionSlug);
     return [member.userId,label];
   }));
   const catalogGame = games.find((g) => g.slug === party.gameSlug);

@@ -11,6 +11,19 @@ function game(slug: string, ...extra: ControlSchemeBlock[]) {
 }
 
 describe("catalog input guidance", () => {
+  it.each([
+    ["caesar-iv", "Reset the camera (Home)"],
+    ["cossacks-anthology", "Toggle transparent buildings (O)"],
+  ])("keeps %s manual mappings separate from native gamepad support", (slug, action) => {
+    const base = { ...game(slug), hasControllerSupport: undefined, features: ["Singleplayer"] };
+    const guided = withInputGuide(base);
+    expect(guided.controls?.manualLayout).toContainEqual({ input: "Y", action });
+    expect(guided.hasControllerSupport).toBeUndefined();
+    expect(guided.controls?.schemes).toEqual([keyboard]);
+    expect(guided.features).toEqual(base.features);
+    expect(withInputGuide({ ...base, controls: undefined }).controls).toBeUndefined();
+  });
+
   it.each(Object.entries(inputGuides))("%s keeps saved controls and separates recommendations from hardware checks", (slug, guide) => {
     const player: ControlSchemeBlock = { scheme: "controller", supported: true, bindings: [{action: "My action", input: "X"}] };
     const original = game(slug, player);

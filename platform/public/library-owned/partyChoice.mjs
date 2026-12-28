@@ -126,3 +126,14 @@ export function partyHighlight(active, plan, now) {
     action: "View plan",
   };
 }
+
+// A library match describes files, never a player's readiness on this PC.
+export function partyBlocker(files, edition) {
+  if (!files || typeof files.hasGame !== "boolean") return "Checking game…";
+  if (!files.hasGame) return "Needs game";
+  if (edition && !["__base__", "official", "default"].includes(edition) && !files.hasEdition)
+    return files.hasEdition === false ? "Needs edition" : "Checking edition…";
+  if (files.missingMods?.length) return "Missing mods · " + files.missingMods.length;
+  if (files.versionGaps?.length) return "Check version";
+  return "";
+}

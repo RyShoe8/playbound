@@ -631,9 +631,44 @@ let win = null;
 const experience = require("./services/playExperience").createExperience({
   loadSettings, saveSettings, windowForGame:()=>win, screen:()=>screen, queue:getInstallQueueSnapshot,
   installed:loadState, entry:catalogEntry, launches:()=>activeLaunches,
+  centerFactory:(pid,code)=>{
+    if(process.platform!=="win32")return;
+    const buttons=require("./services/main/voice/buttons");
+    const helper=path.join(app.isPackaged?process.resourcesPath:path.join(__dirname,"resources"),"scripts","PlayBound.VoiceButtons.exe");
+    const conflict=()=>{
+      const voice=buttons.load(path.join(app.getPath("userData"),"voice-controls.json"));
+      return [voice.enabled && voice.talk,voice.mute,voice.deafen].includes(code);
+    };
+    if(!fs.existsSync(helper)||conflict())return;
+    return buttons.reader(helper,["center",pid,code-256],value=>{
+      if(value===1 && !conflict() && !isAppQuitting)showOverlay("center");
+    },()=>{});
+  },
+  hudFactory:(...args)=>require("./services/pulseHud").createHud({BrowserWindow,screen},...args),
 });
-ipcMain.handle("play-experience",(event,action,data)=>{
+ipcMain.handle("play-experience",async(event,action,data)=>{
   requireTrustedIpc(event);
+  if(action==="preferences" && data?.centerButton){
+    const voice=require("./services/main/voice/buttons").load(path.join(app.getPath("userData"),"voice-controls.json"));
+    if([voice.enabled && voice.talk,voice.mute,voice.deafen].includes(data.centerButton))throw Error("Already assigned to voice controls. Choose a different button.");
+  }
+  if(action==="guide" && experience.running(data?.slug))return showOverlay("game");
+  if(action==="device-tools")return require("./services/deviceTools").deviceTools(steamLibraryRoots(),shell,data?.id);
+  if(action==="call-open"){
+    if(!partyVoice.active())throw Error("The call has ended.");
+    win.show();win.focus();partyVoice.expand();return true;
+  }
+  if(action==="status")return experience.command(action,data).then(result=>({...result,callActive:partyVoice.active()}));
+  if(action==="library-storage")return libraryStorage();
+  if(action==="library-copy")return relocateEdition(event,data);
+  if(action==="clear-web-cache"){
+    if(experience.playing() || activeInstallTask)throw Error("Finish playing and downloading first.");
+    const cache=win.webContents.session;
+    if(await cache.getCacheSize()!==data.bytes)throw Error("Cache size changed. Refresh and review again.");
+    await cache.clearCache();
+    return true;
+  }
+  if(action==="update-preview" || action==="update-reviewed")return reviewedUpdates(action,data);
   if(action==="install-space")return require("node:fs/promises").statfs(gamesRoot()).then(v=>v.bavail*v.bsize).catch(()=>null);
   if(action==="display-history"||action==="display-restore"){
     const {slug,edition}=data;
@@ -736,6 +771,8 @@ function persistLauncherToken(token, { notify = true } = {}) {
   const trimmed = String(token || "").trim();
   // The saved name belongs to the previous token until the new one is checked.
   if (trimmed !== settings.launcherToken) {
+    experience.stopHud(true);
+    experience.resetCenter();
     partyVoice.close();
     browserGames.close();
     delete settings.cachedUsername;
@@ -978,6 +1015,8 @@ async function refreshAdminUpdateChannel() {
 }
 
 function clearLocalToken(message) {
+  experience.stopHud(true);
+  experience.resetCenter();
   partyVoice.close();
   browserGames.close();
   void webPages.signOut();
@@ -2097,30 +2136,137 @@ function watchFirstLaunchAfterModUpdate(slug, child) {
   setTimeout(() => settle(false), UPDATE_KEEP_AFTER_MS);
 }
 
-async function autoUpdateInstalledEditions() {
+const libraryCare=require("./services/libraryCare");
+async function libraryStorage(){
+  const state=loadState(), locations=[gamesRoot()], portable=[];
+  for(const [slug,g] of Object.entries(state)){
+    if(slug.startsWith("__") || !g || g.custom)continue;
+    for(const [edition,r] of Object.entries(g.editions||{})){
+      if(!r?.dir)continue;
+      locations.push(r.dir);
+      if(libraryCare.portableTarget(r,slug,edition,gamesRoot()) &&
+          isPlayBoundManagedInstallDir(slug,r.dir) && hasManifest(r.dir) && !Object.values(state.__mods__||{}).some(m=>m?.baseGameSlug===slug))
+        portable.push({slug,edition,label:entryTitleFor(slug)+" · "+(r.editionName||edition)});
+    }
+  }
+  return {drives:await libraryCare.drives(locations),bytes:await win.webContents.session.getCacheSize(),portable,root:gamesRoot()};
+}
+async function relocateEdition(event,{slug,edition}){
+  require("./services/playExperience").key(slug,edition);
+  if(copyingGame)throw Error("A copy is already running.");
+  copyingGame=true;
+  try{
+    const root=gamesRoot(), state=loadState(),game=state[slug],r=game?.editions?.[edition];
+    const dest=libraryCare.portableTarget(r,slug,edition,root);
+    if(!dest || game.custom || !isPlayBoundManagedInstallDir(slug,r.dir) || !exeOnDisk(r))
+      throw Error("Only standalone managed editions can be copied.");
+    const idle=()=>{
+      if(activeInstallTask || autoUpdateRunning || checkingUpdates || experience.running(slug) || activeLaunches.has(slug) || saveOperationGuard.isBusy(slug))
+        throw Error("Close the game and wait for transfers and save sync.");
+    };
+    const fresh=()=>{
+      idle();
+      const next=loadState();
+      if(root!==gamesRoot() || JSON.stringify(next[slug])!==JSON.stringify(game) || Object.values(next.__mods__||{}).some(m=>m?.baseGameSlug===slug))
+        throw Error("Installation changed or mods are present. Review the library.");
+      return next;
+    };
+    fresh();
+    const {bytes}=await libraryCare.inspect(r.dir);
+    const answer=await dialog.showMessageBox(BrowserWindow.fromWebContents(event.sender),{
+      type:"question",buttons:["Cancel","Copy and switch"],cancelId:0,defaultId:0,
+      message:"Copy "+entryTitleFor(slug)+" to your current library?",
+      detail:bytes.toLocaleString()+" bytes\n"+r.dir+"\n→ "+dest.dir+"\nThe original stays in place for recovery."
+    });
+    if(answer.response!==1)return false;
+    fresh();
+    await libraryCare.copyVerified(r.dir,dest.dir,idle);
+    const next=fresh();
+    next[slug].editions[edition]=dest;
+    syncGameInstallSummary(next[slug]);
+    saveState(next);
+    return true;
+  }finally{copyingGame=false;}
+}
+let updateReview,checkingUpdates=false,copyingGame=false;
+async function reviewedUpdates(action,data){
+  if(autoUpdateRunning || checkingUpdates || copyingGame)throw Error("A library check is already running.");
+  const preview=action==="update-preview";
+  const batch=preview?{id:require("node:crypto").randomUUID(),rows:[],at:Date.now()}:updateReview;
+  updateReview=null;
+  if(!batch || (!preview && (batch.id!==data?.id || Date.now()-batch.at>300000)))throw Error("Check for updates again.");
+  checkingUpdates=true;
+  if(!preview)autoUpdateRunning=true;
+  try{
+    if(!preview && (experience.playing() || activeInstallTask || !experience.transfer.canUpdate()))
+      throw Error("Close running games and check your download schedule or pause setting.");
+    if(!preview && !await remoteAutoUpdatesAllowed())throw Error("Updates are temporarily unavailable.");
+    await autoUpdateInstalledEditions({preview,batch});
+    if(preview)updateReview=batch;
+    else for(const item of batch.rows)if(item.eligible){item.eligible=false;item.reason="Skipped · check again";}
+    return {id:batch.id,rows:batch.rows.map(({fingerprint,...row})=>row)};
+  }finally{
+    checkingUpdates=false;
+    if(!preview)autoUpdateRunning=false;
+  }
+}
+function updateFingerprint(record){
+  return JSON.stringify([record.dir,record.exe,record.version,record.filesInstalledAt,record.installedAt]);
+}
+async function autoUpdateInstalledEditions(review) {
   const state = loadState();
   for (const [slug, raw] of Object.entries(state)) {
     if (slug.startsWith("__") || !raw || typeof raw !== "object") continue;
     const game = ensureGameInstallRecord(raw);
     for (const [editionSlug, installed] of Object.entries(game.editions || {})) {
-      if (experience.deferDuringPlay(runAutoUpdates)) return;
-      if (activeLaunches.has(slug) || !exeOnDisk(installed) || !isPlayBoundManagedInstallDir(slug, installed.dir)) continue;
+      if (!review && experience.deferDuringPlay(runAutoUpdates)) return;
+      const row=review?.preview?{slug,editionSlug,title:entryTitleFor(slug)+" · "+(installed.editionName||editionSlug),
+        fingerprint:updateFingerprint(installed)}:review?.batch.rows.find(r=>r.slug===slug && r.editionSlug===editionSlug && r.eligible);
+      if(review && !row)continue;
+      const skip=reason=>{
+        if(!row)return;
+        row.eligible=false;row.reason=reason;
+        if(review.preview)review.batch.rows.push(row);
+      };
+      if(row && (activeLaunches.has(slug)||experience.running(slug)||saveOperationGuard.isBusy(slug))){skip("In use");continue;}
+      if (activeLaunches.has(slug) || !exeOnDisk(installed) || !isPlayBoundManagedInstallDir(slug, installed.dir)) {skip("External or unavailable");continue;}
       // Don't replace an untested build's only recovery copy with another update.
-      if (installed.rollback?.dir && fs.existsSync(installed.rollback.dir)) continue;
+      if (installed.rollback?.dir && fs.existsSync(installed.rollback.dir)) {skip("Verify previous update first");continue;}
+      if(row && (row.fingerprint!==updateFingerprint(installed)||installed.store||installed.steamAppId||game.custom)){
+        skip("Store-managed or installation changed");continue;
+      }
       let entry;
       try {
         const editionEntry = catalogEntryFromEdition(await resolveEditionForInstall(slug, editionSlug));
         entry = { ...(catalogEntry(slug) || {}), ...(editionEntry || {}) };
       } catch (err) {
+        skip("Check unavailable");
         console.warn(`[game-update] couldn't check ${slug}/${editionSlug}:`, err?.message || err);
         continue;
       }
       const fromVersion = normalizedVersion(installed.version);
       const toVersion = normalizedVersion(entry.versionLabel);
-      if ([flatpakInstall.WRAPPER, require("./services/systemPackageInstall").WRAPPER].includes(path.basename(installed.exe || ""))) continue; // System package managers own these updates.
-      if (!AUTO_UPDATE_KINDS.includes(entry.kind)) continue;
-      if (!shouldUpdateEdition({ fromVersion, toVersion, triedVersion: installed.autoUpdateTriedTo })) continue;
-
+      if ([flatpakInstall.WRAPPER, require("./services/systemPackageInstall").WRAPPER].includes(path.basename(installed.exe || ""))) {
+        skip("Managed by your operating system");
+        continue;
+      }
+      if(row && Object.values(state.__mods__||{}).some(m=>m?.baseGameSlug===slug)){skip("Review installed mods");continue;}
+      if (!AUTO_UPDATE_KINDS.includes(entry.kind)) {skip("Managed separately");continue;}
+      if (!shouldUpdateEdition({ fromVersion, toVersion, triedVersion: installed.autoUpdateTriedTo })) {
+        if(row && !review.preview)skip("Version changed");
+        continue;
+      }
+      if(row){
+        if(!review.preview && row.to!==toVersion){skip("Version changed");continue;}
+        row.from=fromVersion;row.to=toVersion;row.size=entry.approxSize || "Size unknown";
+        try{
+          const {bytes}=await libraryCare.inspect(installed.dir);
+          const disk=await fs.promises.statfs(installed.dir);
+          if(disk.bavail*disk.bsize<bytes*2+512*1024*1024){skip("Low disk space");continue;}
+        }catch(e){skip(e.code?"Review files first":e.message);continue;}
+        if(review.preview){row.eligible=true;review.batch.rows.push(row);continue;}
+        skip("Skipped · check again");
+      }
       if (!(await remoteAutoUpdatesAllowed())) return;
       // Without a file record, only a kept copy of the old install makes this safe.
       try {
@@ -2132,9 +2278,11 @@ async function autoUpdateInstalledEditions() {
         continue;
       }
 
-      if(experience.deferDuringPlay(runAutoUpdates) || !experience.transfer.canUpdate())return;
+      if((review ? experience.playing() : experience.deferDuringPlay(runAutoUpdates)) || !experience.transfer.canUpdate())return;
       const fresh = loadState();
       const record = fresh[slug]?.editions?.[editionSlug];
+      if(row && (!record || activeInstallTask || experience.playing() || activeLaunches.has(slug) ||
+          saveOperationGuard.isBusy(slug) || row.fingerprint!==updateFingerprint(record)))continue;
       if (record) {
         record.autoUpdateTriedTo = toVersion;
         saveState(fresh);
@@ -2158,6 +2306,7 @@ async function autoUpdateInstalledEditions() {
             if (rollbackDir) updated.rollback = { dir: rollbackDir, fromVersion, toVersion };
             saveState(after);
           }
+          if(row)row.reason="Updated";
           notifyUpdated(`Updated ${entryTitleFor(slug)} to ${toVersion}.`);
           void telemetry.editionUpdated(editionInfoFor(slug, { editionSlug, fromVersion, toVersion }));
         }
@@ -2255,7 +2404,7 @@ async function remoteAutoUpdatesAllowed() {
 }
 
 async function runAutoUpdates() {
-  if (isAppQuitting || experience.deferDuringPlay(runAutoUpdates)) return;
+  if (isAppQuitting || copyingGame || checkingUpdates || experience.deferDuringPlay(runAutoUpdates)) return;
   if (!experience.transfer.canUpdate() || autoUpdateRunning || loadSettings().autoUpdates === false) return;
   autoUpdateRunning = true;
   try {
@@ -14237,6 +14386,8 @@ ipcMain.handle("clear-launcher-token", async () => {
       /* offline / ignore */
     }
   }
+  experience.stopHud(true);
+  experience.resetCenter();
   delete settings.launcherToken;
   delete settings.cachedUsername;
   saveSettings(settings);
@@ -15928,6 +16079,8 @@ ipcMain.handle("create-party", async (_event, opts = {}) => {
 
 ipcMain.handle("show-desktop-notification", async (_event, opts) => {
   try {
+    if (!experience.shouldNotify(opts) || partyVoice.active()) return {ok:true, muted:true};
+    if (win?.isFocused() && !win.isMinimized()) return {ok:true, inApp:true};
     const isPartyInvite =
       opts?.type === "party_invite" ||
       opts?.type === "play_invite" ||
@@ -15948,7 +16101,7 @@ ipcMain.handle("show-desktop-notification", async (_event, opts) => {
       const notif = new Notification({
         title: opts?.title || "PlayBound",
         body: opts?.body || "",
-        urgency: "critical",
+        urgency: isPartyInvite ? "critical" : "normal",
       });
       notif.on("click", () => {
         // `win` is the main window; `mainWindow` was never declared, so this
@@ -15959,7 +16112,7 @@ ipcMain.handle("show-desktop-notification", async (_event, opts) => {
           win.show();
           win.focus();
           win.webContents.send("open-notification", {
-            id: opts?.id, type: opts?.type, href: opts?.href, meta: opts?.meta || {},
+            id: opts?.id, type: opts?.type, href: opts?.href, expiresAt:opts?.expiresAt, meta: opts?.meta || {},
           });
         }
       });
@@ -19077,6 +19230,8 @@ if (gotLock) {
     }
   });
   app.on("before-quit", () => {
+    experience.stopHud(true);
+    experience.resetCenter();
     gamepadBridge.deactivatePlayBoundControls();
     isAppQuitting = true;
     browserGames.close();

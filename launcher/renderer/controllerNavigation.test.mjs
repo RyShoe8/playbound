@@ -56,3 +56,22 @@ test(`isolated shortcut ${button} responds once per ${delay}ms hold without expo
   assert.deepEqual(Object.keys(page),["addEventListener"]);
 });
 }
+
+test("Back taps defer to release and a long hold goes Home only once",()=>{
+  const history=[];
+  const {read,reset}=createPadReader(n=>history.push(n));
+  assert.equal(read([pad([1])],0,false,true),undefined);
+  assert.equal(read([pad()],100,false,true),"back");
+  read([pad()],110,true,true);
+  read([pad([0])],120,true,true);
+  read([pad([0])],520,true,true);
+  assert.equal(read([pad([0])],920,true,true),"home");
+  assert.deepEqual(history,[.5,0]);
+  assert.equal(read([pad([0])],2000,true,true),undefined);
+  read([pad()],2100,true,true);
+  assert.equal(read([pad([0])],2200,true,false),"back");
+  reset();
+  read([pad()],2300);
+  read([pad([1])],2400,false,true);
+  assert.equal(read([pad([1])],3450,false,false),undefined);
+});

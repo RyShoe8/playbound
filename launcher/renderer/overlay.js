@@ -1458,7 +1458,8 @@ window.playbound?.onOverlayHidden?.(() => { overlayShowing = false; closeCenter(
 if (window.playbound?.onOverlayOpened) window.playbound.onOverlayOpened(tab => {
   overlayShowing = true;
   resetGamePicker();
-  state.activeTab = tab === "friends" ? "friends" : "game";
+  state.activeTab = tab === "friends" || tab === "center" ? tab : "game";
+  if(tab === "center")render();
   state.tabInitialized = true;
   if (state.activeTab === "friends") void refreshFriends();
   void load();

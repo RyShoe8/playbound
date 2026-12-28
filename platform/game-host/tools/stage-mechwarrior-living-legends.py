@@ -41,8 +41,8 @@ def fetch(url, target, expected=None):
         raise ValueError("Incomplete download: " + target.name)
 
 
-def select(manifest):
-    """Server files in the manifest, rejecting any path that could leave the package."""
+def select(manifest, *, client=False):
+    """Keep server staging separate from full, read-only client checks."""
     chosen, seen = {}, set()
     for line in manifest.splitlines():
         match = ROW.fullmatch(line)
@@ -54,7 +54,7 @@ def select(manifest):
         if name.lower() in seen:
             raise ValueError("Duplicate package member")
         seen.add(name.lower())
-        if name.startswith(KEEP):
+        if client or name.startswith(KEEP):
             chosen[name] = (md5, size)
     if not chosen:
         raise ValueError("Empty package")
@@ -73,6 +73,39 @@ def check_revision(root):
     return revision
 
 
+def publisher_manifest(work):
+    manifest = work / "GameManifest.dat"
+    fetch(ORIGIN + "/GameManifest.dat", manifest)
+    if digest(manifest) != MANIFEST_SHA256:
+        raise ValueError("Publisher manifest differs from the reviewed release")
+    return manifest.read_text("ascii")
+
+
+def check_client(root, members):
+    """A current revision can coexist with an older active mwll.dll."""
+    root = root.resolve(strict=True)
+    revision = check_revision(root)
+    mismatches = []
+    for name, expected in members.items():
+        target = root / name
+        if not target.is_file() or target.resolve() != target:
+            mismatches.append(name)
+            continue
+        # Launching in release mode can replace the shipped debug copy.
+        choices = {expected}
+        if name in ("Mods/MWLL/bin64/mwll.dll", "Mods/MWLL/bin32/mwll.dll"):
+            release = members.get(name[:-4] + "_release.dll")
+            if release:
+                choices.add(release)
+        size = target.stat().st_size
+        if not any(size == length for _, length in choices) or (digest(target, "md5"), size) not in choices:
+            mismatches.append(name)
+    if mismatches:
+        raise ValueError(f"{len(mismatches)} client files differ from the publisher package: " +
+                         ", ".join(mismatches[:8]))
+    return dict(version=VERSION, revision=revision, files=len(members))
+
+
 def stage(destination, workers=6):
     destination = destination.absolute()
     if destination.exists():
@@ -80,10 +113,7 @@ def stage(destination, workers=6):
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".partial-mwll-", dir=destination.parent) as temp:
         work = Path(temp)
-        manifest = work / "GameManifest.dat"
-        fetch(ORIGIN + "/GameManifest.dat", manifest)
-        if digest(manifest) != MANIFEST_SHA256:
-            raise ValueError("Publisher manifest differs from the reviewed release")
+        manifest = publisher_manifest(work)
         root = work / "server"
 
         def member(entry):
@@ -96,7 +126,7 @@ def stage(destination, workers=6):
             return dict(path=name, bytes=size, sha256=digest(target))
 
         with ThreadPoolExecutor(workers) as pool:
-            rows = sorted(pool.map(member, select(manifest.read_text("ascii")).items()), key=lambda row: row["path"])
+            rows = sorted(pool.map(member, select(manifest).items()), key=lambda row: row["path"])
         check_revision(root)
         (root / "profile.json").write_text(json.dumps(dict(game="mechwarrior-living-legends", files=rows), sort_keys=True))
         os.replace(root, destination)
@@ -105,9 +135,20 @@ def stage(destination, workers=6):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("destination", type=Path, help="New staging directory or existing game root for --check-revision")
-    parser.add_argument("--check-revision", action="store_true", help="Read a client or server revision without downloading or changing files")
+    parser.add_argument("destination", type=Path, help="New staging directory, or existing game root for checks")
+    checks = parser.add_mutually_exclusive_group()
+    checks.add_argument("--check-revision", action="store_true", help="Read a client or server revision without downloading or changing files")
+    checks.add_argument("--check-client", action="store_true", help="Download the pinned manifest and compare the installed client without modifying it")
     args = parser.parse_args()
+    if args.check_client:
+        try:
+            with tempfile.TemporaryDirectory() as temp:
+                members = select(publisher_manifest(Path(temp)), client=True)
+            result = check_client(args.destination, members)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        print(json.dumps(result))
+        return
     if args.check_revision:
         try:
             revision = check_revision(args.destination)

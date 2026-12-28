@@ -32,6 +32,7 @@ for (const [product, stem] of [
   ["1445250340", "dosboxXCOMUD"],
   ["1207659193", "dosboxSWARS"],
   ["1207659195", "dosboxSC"],
+  ["1207658953", "dosboxSlip5k"],
 ]) {
   test("selects only installed primary GOG configs and verifies their order for " + product, async t => {
     const { base, single, exe, write, read } = await fixture(t, product, stem);

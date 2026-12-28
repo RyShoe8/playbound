@@ -2647,16 +2647,17 @@ function missingSummary(m, editionSlug) {
   return out;
 }
 
+import { partyBlocker } from "../library-owned/partyChoice.mjs";
+
 function buildPartyConfigSyncHtml(party, userId) {
   const card = buildPartyConfigSyncCardHtml(party, userId);
   if (!party.gameSlug || !party.configSync) return card;
   const modName = (slug) => String(slug || "").replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   const checklist=(party.configSync.members||[]).map(m=>{
     const member=(party.members||[]).find(x=>String(x.userId)===String(m.userId));
-    const missing=missingSummary(m,party.configSync.editionSlug);
-    const mismatch=m.versionGaps?.length;
-    const label=missing.length?"Needs "+missing.join(", "):mismatch?"Check version":member?.ready?"Ready":"Files ready";
-    return '<span class="'+(!missing.length&&!mismatch&&member?.ready?"ok":"")+'">'+
+    const blocker=partyBlocker(m,party.configSync.editionSlug ?? party.editionSlug);
+    const label=blocker || (member?.ready?"Ready":"Waiting");
+    return '<span class="'+(!blocker&&member?.ready?"ok":"")+'">'+
       escapeHtml(m.username||member?.username||"Player")+" · "+escapeHtml(label)+"</span>";
   }).join("");
   const players=checklist?'<div class="xp-party" aria-label="Party launch readiness">'+checklist+'</div>':"";

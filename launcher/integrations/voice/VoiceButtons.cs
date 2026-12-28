@@ -32,7 +32,51 @@ internal static class VoiceButtons {
         return buttons;
     }
 
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint id);
+
+    // Only a single controller on the tracked foreground game can open the
+    // center. Wait for release, and forget a hold after focus loss or sleep.
+    static int Center(uint pid, int bit) {
+        var timer = Stopwatch.StartNew();
+        long[] started = {-1,-1,-1,-1}, retry = new long[4];
+        bool[] armed = new bool[4];
+        long previous = 0;
+        while (true) {
+            long now = timer.ElapsedMilliseconds;
+            uint foreground;
+            GetWindowThreadProcessId(GetForegroundWindow(),out foreground);
+            for (uint i=0;i<4;i++) {
+                Pad pad;
+                if (pid!=foreground || now-previous>400) { armed[i]=false; started[i]=-1; }
+                if (pid!=foreground || now<retry[i]) continue;
+                if (XInputGetState(i,out pad)!=0) {
+                    retry[i]=now+1000; armed[i]=false; started[i]=-1; continue;
+                }
+                if (pad.buttons==0 && pad.left<40 && pad.right<40) {
+                    if (armed[i] && started[i]>=0 && now-started[i]>=800) {
+                        Console.WriteLine(1);
+                        Array.Clear(armed,0,4);
+                    }
+                    armed[i]=true; started[i]=-1;
+                } else if (armed[i] && pad.buttons==(1<<bit) && pad.left<40 && pad.right<40) {
+                    if (started[i]<0) started[i]=now;
+                } else {
+                    started[i]=-1; armed[i]=false;
+                }
+            }
+            previous=now;
+            Thread.Sleep(pid==foreground?40:200);
+        }
+    }
+
     static int Main(string[] args) {
+        if (args.Length==3 && args[0]=="center") {
+            uint pid; int bit;
+            if (!uint.TryParse(args[1],out pid) || pid==0 || !int.TryParse(args[2],out bit) || bit<4 || bit>7) return 1;
+            new Thread(() => { Console.ReadLine(); Environment.Exit(0); }) { IsBackground=true }.Start();
+            return Center(pid,bit);
+        }
         bool learn = args.Length == 1 && args[0] == "pad";
         if (!learn && args.Length != 3) return 1;
         int[] keys = new int[3];

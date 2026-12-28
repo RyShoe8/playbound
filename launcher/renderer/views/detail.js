@@ -376,6 +376,17 @@ async function fillGameHardwareCompat(slug, targetId = "detail-hw-compat-body", 
     const display = r.display;
     if (display) {
       body.innerHTML = pcCheckHtml(listing, display);
+      if(!modSlugs?.length){
+        const slugKey=editionSlug==="__base__"?"official":editionSlug;
+        const card=body.firstElementChild;
+        void window.playbound.experience?.("last-metrics",{slug,edition:slugKey}).then(m=>{
+          if(!m || !card?.isConnected || card!==body.firstElementChild)return;
+          const result=document.createElement("p");
+          result.className="pc-measured";
+          result.textContent="Last measured on this PC · "+m.fps+" FPS average over "+Math.round(m.measuredMs/1000)+" seconds · "+new Date(m.at).toLocaleTimeString();
+          body.append(result);
+        }).catch(()=>{});
+      }
       body.parentElement?.querySelector(".pc-fallback")?.remove();
     } else {
       body.textContent = r.summary || HW_VERDICT_LABEL[r.verdict] || "Couldn’t check compatibility.";

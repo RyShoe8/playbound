@@ -60,7 +60,9 @@ class LivingLegends(unittest.TestCase):
         (documents / "My Games/old").mkdir(parents=True)
         for _ in range(2):
             ROOM["private_logs"](self.root.parent / "home", self.work)
-            self.assertEqual((documents / "My Games").readlink(), self.work / "games")
+            link = documents / "My Games"
+            self.assertTrue(link.is_symlink())
+            self.assertTrue(link.samefile(self.work / "games"))
             (self.work / "games").rmdir()
         self.assertEqual(list(public.iterdir()), [])
 
@@ -74,6 +76,32 @@ class LivingLegends(unittest.TestCase):
             self.assertEqual(marker.read_text(), value)
         marker.write_bytes(b"26110801\r\n")
         self.assertEqual(check(self.root), "26110801")
+
+    def test_client_check_detects_stale_active_module_after_successful_update(self):
+        folder = self.root / "Mods/MWLL/bin64"
+        folder.mkdir()
+        (folder.parent / "MWLL-Revision.txt").write_bytes(b"26110801\r\n")
+        active, release = folder / "mwll.dll", folder / "mwll_release.dll"
+        active.write_bytes(b"debug")
+        release.write_bytes(b"release")
+        launcher = folder.parent / "MWLLLauncher.exe"
+        launcher.write_bytes(b"client")
+        manifest = "\n".join(
+            f"/{f.relative_to(self.root).as_posix()}:{STAGE['digest'](f, 'md5').upper()}:{f.stat().st_size}"
+            for f in (active, release, launcher)
+        )
+        files = STAGE["select"](manifest, client=True)
+        check = STAGE["check_client"]
+        self.assertEqual(check(self.root, files)["files"], 3)
+        active.write_bytes(b"stale")
+        with self.assertRaisesRegex(ValueError, "mwll.dll"):
+            check(self.root, files)
+        self.assertEqual(active.read_bytes(), b"stale")
+        active.write_bytes(release.read_bytes())
+        self.assertEqual(check(self.root, files)["revision"], "26110801")
+        launcher.unlink()
+        with self.assertRaisesRegex(ValueError, "MWLLLauncher.exe"):
+            check(self.root, files)
 
     def test_package_takes_server_files_only(self):
         rows = [f"/Bin64/a b.dll:{MD5}:5", f"/Bin32/a.dll:{MD5}:5", f"/Mods/MWLL/MWLLLauncher.exe:{MD5}:5"]

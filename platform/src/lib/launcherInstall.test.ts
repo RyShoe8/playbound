@@ -14,6 +14,21 @@ const base = {
 };
 
 describe("GOG catalog routes", () => {
+  it("matches Slipstream's GOG product without restoring a removed catalog DOSBox fix", () => {
+    const url = "https://www.gog.com/en/game/slipstream_5000";
+    const read = (fixes?: { gogDosBox?: boolean } | null, destination = url) => toLauncherCatalogEntry({
+      ...base, slug: "slipstream-5000",
+      launcherInstall: { kind: "external", enabled: true, url: destination, fixes },
+    });
+    expect(read({ gogDosBox: true })).toMatchObject({
+      gogPresenceId: "1207658953", fixes: { gogDosBox: true },
+    });
+    expect(read({ gogDosBox: true }, url + "_other")?.gogPresenceId).toBeUndefined();
+    for (const removed of [undefined, null, {}, { gogDosBox: false }]) {
+      expect(read(removed)?.fixes?.gogDosBox).not.toBe(true);
+    }
+  });
+
   it.each([
     ["simcity-2000", "simcity_2000_special_edition", "1207658969", true],
     ["syndicate-wars", "syndicate_wars", "1207659193", true],

@@ -164,3 +164,21 @@ export function artworkCsv(rows: ArtworkRow[], sizes: Measurements) {
   });
   return "\uFEFF" + [header, ...body].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
+
+// Unlinked art can be perfectly usable. Only rank evidence for the selected URLs.
+export function artworkPriority(row: ArtworkRow, sizes: Measurements) {
+  if (!row.public) return;
+  if (!row.wide || !row.cover) return { rank: 0, reason: "Missing art" };
+  const wide = measurement(row, "wide", sizes);
+  const cover = measurement(row, "cover", sizes);
+  if ((wide && "error" in wide) || (cover && "error" in cover))
+    return { rank: 1, reason: "Recheck failed load" };
+  if (wide && cropQuality(wide.width, wide.height).lines < 720)
+    return { rank: 2, reason: "Below 720p" };
+  if (row.source === "Inherited" && row.kind === "Edition")
+    return { rank: 3, reason: "Check edition identity" };
+  if (!wide || !cover) return { rank: 4, reason: "Check dimensions" };
+  if (cropQuality(wide.width, wide.height).lines < 1080)
+    return { rank: 5, reason: "Below 1080p" };
+  if (cover.width < 1200 || cover.height < 1800) return { rank: 6, reason: "Small poster" };
+}

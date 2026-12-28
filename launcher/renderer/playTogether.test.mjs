@@ -105,3 +105,17 @@ test("Home prioritizes actual party readiness, then a current or upcoming commit
   assert.equal(partyHighlight(null, plan, now + 3600000), null);
   assert.equal(partyHighlight(null, plan, now - 7 * 3600000), null);
 });
+
+import { partyBlocker } from "./library-owned/partyChoice.mjs";
+test("one actionable party blocker at a time, independent of player readiness", () => {
+  const files={hasGame:false,hasEdition:false,missingMods:["one"],versionGaps:[{}]};
+  assert.equal(partyBlocker(undefined),"Checking game…");
+  assert.equal(partyBlocker(files,"blue"),"Needs game");
+  files.hasGame=true;
+  assert.equal(partyBlocker(files,"blue"),"Needs edition");
+  assert.equal(partyBlocker(files,"__base__"),"Missing mods · 1");
+  files.hasEdition=true;
+  files.missingMods=[];
+  assert.equal(partyBlocker(files,"blue"),"Check version");
+  assert.equal(partyBlocker({hasGame:true}),"");
+});

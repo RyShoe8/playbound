@@ -396,6 +396,8 @@ function createPartyVoice(
   }
   return {
     open,
+    active: () => !!current,
+    expand: () => current?.expand(),
     close: () => current?.close(),
     reconcile: (party) => {
       if (current && party !== current.party) current.close();

@@ -26,14 +26,18 @@ export function padAction(pad, previous, swap = false) {
 
 // Bumpers are deferred until release to avoid changing tabs on the way
 // to Control Center. Never repeat an activation or a destructive action.
-export function createPadReader() {
-  let owner, previous="", repeat=0, wait=false;
+export function createPadReader(progress=()=>{}) {
+  let owner, previous="", repeat=0, wait=false, backStart, showing=false;
+
   function reset() {
+    if(showing)progress(0);
+    showing=false;
+    backStart=undefined;
     owner=undefined;
     previous="";
     wait=true;
   }
-  function read(pads, now, swap) {
+  function read(pads, now, swap, allowHome=false) {
     const candidates = pads.filter(p => p?.mapping === "standard" && p.connected !== false);
     const pressed = candidates.map((pad, i) => ({
       id:pad.index ?? i, key:padAction(pad,previous,swap),
@@ -46,6 +50,29 @@ export function createPadReader() {
       return;
     }
     const key = active?.key || "";
+    if(backStart!=null){
+      if(!allowHome || (active && (key!=="back" || owner!==active.id))){
+        reset();
+        return;
+      }
+      if(!active){
+        reset();
+        return "back";
+      }
+      const elapsed=now-backStart;
+      if(elapsed>=800){
+        reset();
+        return "home";
+      }
+      if(elapsed>=180){showing=true;progress(elapsed/800);}
+      return;
+    }
+    if(allowHome && key==="back" && previous!=="back"){
+      owner=active.id;
+      previous=key;
+      backStart=now;
+      return;
+    }
     const prior = previous;
     const same = key === prior;
     previous=key;
@@ -230,8 +257,18 @@ export function navigateWithPad(key, {center,back,keyboard}) {
 // Connection events wake an idle launcher. Only the foreground window polls.
 // The separate game surface owns all gameplay input while it has focus.
 export function wireController(options) {
-  const reader=createPadReader();
-  let timer, active=false;
+  let indicator;
+  const reader=createPadReader(fraction=>{
+    if(!fraction){indicator?.remove();indicator=null;return;}
+    if(!indicator){
+      indicator=document.createElement("div");
+      indicator.className="pb-hold-home";
+      indicator.textContent="Hold to go Home";
+      document.body.append(indicator);
+    }
+    indicator.style.setProperty("--progress",Math.round(fraction*100)+"%");
+  });
+  let timer, active=false, holdingBack=false;
   const pads=()=>Array.from(navigator.getGamepads?.() || []).filter(p=>p?.mapping==="standard");
   function stop() {
     clearInterval(timer);
@@ -243,12 +280,19 @@ export function wireController(options) {
     if (!document.hasFocus() || document.hidden || !options.enabled()) return stop();
     const list=pads();
     if (!list.length) return stop();
-    const key=reader.read(list,performance.now(),options.swap());
+    const swap=options.swap();
+    const allowHome=!!options.home && (indicator || list.some(p=>p.buttons[swap?0:1]?.pressed) || holdingBack)
+      && scope()===document && !document.activeElement?.matches('input,textarea,[contenteditable=true]')
+      && !document.querySelector('.view.active textarea:not(:disabled),.view.active [contenteditable=true],.premium-select.open');
+    holdingBack=!!allowHome && list.some(p=>p.buttons[swap?0:1]?.pressed);
+    const key=reader.read(list,performance.now(),swap,!!allowHome);
+    if(key==="home")return options.home();
     if (key) navigateWithPad(key,options);
   }
   function sync() {
     if (document.hidden || !options.enabled() || !document.hasFocus() || !pads().length) return stop();
     if (!timer) {
+      reader.reset();
       active=true;
       timer=setInterval(tick,40);
     }

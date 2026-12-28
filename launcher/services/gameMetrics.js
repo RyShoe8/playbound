@@ -54,17 +54,25 @@ function fps(csv,pid){
   const best=[...counts.values()].sort((a,b)=>b.count-a.count)[0];
   return best?.count>=5?Math.round(1000*best.count/best.time):null;
 }
-async function sampleFps(pid){
-  if(process.platform!=="win32"||!Number.isSafeInteger(pid)||pid<1)return null;
+async function presentMon(){
+  if(process.platform!=="win32")return null;
   const programFiles=process.env.ProgramFiles;
   if(!programFiles)return null;
   for(const rel of ["Intel/PresentMon/PresentMon.exe","PresentMon/PresentMon.exe"]){
     const tool=path.join(programFiles,rel);
     if(!await fs.stat(tool).then(s=>s.isFile(),()=>false))continue;
-    const {stdout}=await execute(tool,["--process_id",String(pid),"--output_stdout","--v1_metrics","--timed","3","--terminate_after_timed","--session_name","PlayBound-"+process.pid+"-"+pid],
+    return tool;
+  }
+  return null;
+}
+async function sampleFps(pid){
+  if(!Number.isSafeInteger(pid)||pid<1)return null;
+  const tool=await presentMon();
+  if(tool){
+    const {stdout}=await execute(tool,["--process_id",String(pid),"--output_stdout","--v1_metrics","--timed","3","--terminate_after_timed","--session_name","PlayBound-sample-"+process.pid+"-"+pid],
       {windowsHide:true,timeout:8000,maxBuffer:4*1024*1024});
     return fps(stdout,pid);
   }
   return null;
 }
-module.exports={parseGpu,gpu,fps,sampleFps};
+module.exports={parseGpu,gpu,fps,sampleFps,presentMon};

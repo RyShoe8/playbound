@@ -1,0 +1,23 @@
+const test=require("node:test"), assert=require("node:assert/strict");
+const fs=require("node:fs"), path=require("node:path"),os=require("node:os");
+const {inspect,copyVerified,portableTarget}=require("./libraryCare");
+const {writeManifest}=require("./autoUpdate");
+test("portable copy verifies before switching, retains original and refuses changed files",async t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),"pb-move-"));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const dir=path.join(root,"old","demo","official"), exe=path.join(dir,"game.exe");
+  fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(exe,"test");writeManifest(dir);
+  const dest=portableTarget({dir,exe},"demo","official",root);
+  assert.equal(portableTarget({dir,exe},"..","official",root),undefined);
+  assert.equal(portableTarget({dir,exe,rollback:{}},"demo","official",root),undefined);
+  await assert.rejects(copyVerified(dir,dest.dir,()=>{throw Error("busy");}),/busy/);
+  assert.equal(fs.existsSync(dest.dir),false);
+  await copyVerified(dir,dest.dir,()=>{});
+  assert.equal(fs.readFileSync(dest.exe,"utf8"),"test");
+  assert.equal(fs.existsSync(exe),true);
+  await assert.rejects(copyVerified(dir,dest.dir,()=>{}),/in use/);
+  fs.writeFileSync(path.join(dir,"save.dat"),"player");
+  await assert.rejects(inspect(dir),/Additional/);
+  fs.appendFileSync(dest.exe,"edit");
+  await assert.rejects(inspect(dest.dir),/Modified/);
+});

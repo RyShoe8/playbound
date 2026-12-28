@@ -1,5 +1,7 @@
 # PlayBound experience pilot
 
+The [implementation checkpoint](playbound-experience-plan.md) starts with the measured artwork pilot, then extends the existing party and in-game controls. This runbook covers the features already implemented and their rollback switches.
+
 The website and launcher use the same call panel, group picker and private profile summary. The pinned browser module was built from Nucleas commit `504976f`. The [party media guide](nucleas-party-media.md) covers credentials, permissions, server routing and rebuilding the client.
 
 ## Independent rollout controls

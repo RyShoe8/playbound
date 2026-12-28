@@ -31,15 +31,17 @@ function cpuPercent(before,after){
   if(span<=0||idle<0||idle>span)return null;
   return Math.round(100*(span-idle)/span);
 }
+const {alertMode,allowAlert}=require("./alertPolicy");
 function preferences(value = {}) {
-  return {...require("./transferPolicy").limits(value),quiet:value.quiet !== false, curtain:value.curtain !== false,
+  return {alerts:alertMode(value.alerts),...require("./transferPolicy").limits(value),quiet:value.quiet !== false, curtain:value.curtain !== false,
     tv:value.tv === true, returnTV:value.returnTV !== false, hold:value.hold === true,
     pad:value.pad !== false, swapPad:value.swapPad === true, pulse:value.pulse !== false,
+    centerButton:[260,261,262,263].includes(value.centerButton)?value.centerButton:0,
     gameMenuButton:value.gameMenuButton === 8 ? 8 : 9,
     gameMenuHold:[500,1000,1500].includes(value.gameMenuHold) ? value.gameMenuHold : 700};
 }
 function profile(value = {}) {
-  return {quiet:["normal","quiet"].includes(value.quiet) ? value.quiet : "default",
+  return {centerDisabled:value.centerDisabled===true,alerts:alertMode(value.alerts,"default"),quiet:["normal","quiet"].includes(value.quiet) ? value.quiet : "default",
     display:["fit","fill","integer"].includes(value.display) ? value.display : "native",
     monitor:Number.isInteger(value.monitor) && value.monitor>=0 && value.monitor<16 ? value.monitor : 0};
 }
@@ -52,10 +54,69 @@ function vendorFor(local,meta,edition){
   const name=String(selected?.store||selected?.provider||selected?.editionName||local?.store||local?.provider||local?.editionName||meta?.store||"").trim().toLowerCase();
   return new Map([["ea","ea"],["ea app","ea"],["origin","ea"],["ubisoft","ubisoft"],["ubisoft connect","ubisoft"],["uplay","ubisoft"],["battle.net","blizzard"],["battlenet","blizzard"],["blizzard","blizzard"],["gog","gog"],["rockstar","rockstar"]]).get(name)||"none";
 }
-function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,installed,entry,launches}) {
+function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,installed,entry,launches,hudFactory,centerFactory}) {
   const transfer=require("./transferPolicy").transfers(()=>loadSettings().playExperience);
-  let sample;
+  let sample, snoozed=false;
   const sessions = new Map();
+  let hud, lastSession, generation=0;
+  const results=new Map();
+  function stopHud(reset=false){
+    generation++;
+    hud?.close();
+    hud=undefined;
+    if(reset){results.clear();lastSession=undefined;}
+  }
+  function signature(slug,edition){
+    const s=loadSettings(),id=key(slug,edition);
+    const record=installed()[slug]?.editions?.[edition||"official"];
+    const display=screen().getPrimaryDisplay();
+    return JSON.stringify([s.launcherToken?s.localLibraryUser:"local",record?.version,record?.filesInstalledAt,
+      s.gameExperience?.[id]?.display,s.gameExperience?.[id]?.monitor,s.launchOptions?.[id],s.graphicsEnhancements?.[id],display.size,display.scaleFactor]);
+  }
+  function resultFor(slug,edition){
+    const stored=results.get(key(slug,edition));
+    return stored && stored.signature===signature(slug,edition)?stored.result:null;
+  }
+  async function configureHud(data){
+    const {slug,mode}=data;
+    if(mode==="off"){if(!hud || hud.slug===slug)stopHud();return;}
+    if(!["fps","graph","details"].includes(mode))throw Error("Unknown display mode.");
+    const session=sessions.get(slug);
+    const {pid}=windowTarget(slug,launches().get(slug));
+    if(!hudFactory || !session || session.browser || session.store || !Number.isSafeInteger(pid) || pid<1)
+      throw Error("A tracked Windows game is required.");
+    const ticket=++generation;
+    const tool=await require("./gameMetrics").presentMon();
+    if(ticket!==generation || sessions.get(slug)!==session || windowTarget(slug,launches().get(slug)).pid!==pid)return;
+    if(!tool)throw Error("Install PresentMon Console in Program Files to use the display.");
+    if(hud && hud.slug!==slug)throw Error("Turn off the other game's display first.");
+    const corner=["top-left","top-right","bottom-left","bottom-right"].includes(data.corner)?data.corner:"top-right";
+    const options={mode,corner,contrast:!!data.contrast};
+    const stamp=signature(slug,session.edition);
+    stopHud();
+    const current={slug,...options};
+    current.close=hudFactory(tool,pid,options,summary=>{
+      if(current!==hud)return;
+      hud=undefined;
+      if(summary)results.set(key(slug,session.edition),{signature:stamp,result:{...summary,at:Date.now(),sessionMs:Date.now()-session.start}});
+    });
+    hud=current;
+  }
+  let stopCenter;
+  function resetCenter(){
+    stopCenter?.();
+    stopCenter=null;
+  }
+  function syncCenter(){
+    resetCenter();
+    if(!centerFactory || sessions.size!==1)return;
+    const [game]=sessions.values();
+    if(game.browser || game.store)return;
+    const p=prefs();
+    if(!p.pad || !p.centerButton || get(game.slug,game.edition).centerDisabled)return;
+    const {pid}=windowTarget(game.slug,launches().get(game.slug));
+    if(Number.isSafeInteger(pid) && pid>0)stopCenter=centerFactory(pid,p.centerButton);
+  }
   const snapshots = new Map();
   const storePaths = new Map();
   const pending=new Map(), previews=new Map();
@@ -115,7 +176,9 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
   function start(slug,edition,store=false,storePath=null,browser=false) {
     if(sessions.has(slug)) return;
     const session={slug,edition,start:Date.now(),store,browser};
+    results.delete(slug+":"+(edition||"official"));
     sessions.set(slug,session);
+    syncCenter();
     const settings=loadSettings();
     if(sessions.size===1){
       pulseEnabled=settings.playExperience?.pulse!==false;
@@ -135,7 +198,9 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
   function end(slug, activeMs) {
     const session=sessions.get(slug);
     if(!session) return;
+    if(hud?.slug===slug)stopHud();
     sessions.delete(slug);storePaths.delete(slug);
+    syncCenter();
     if(!sessions.size){
       transfer.setPlaying(false);
       resumeDeferred();
@@ -145,6 +210,7 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
     const duration=Math.max(0,session.browser ? activeMs : Date.now()-session.start);
     if(duration>=30000)try {
       const s=loadSettings(), k=key(slug,session.edition);
+      lastSession={slug,edition:session.edition,ms:duration};
       const old=s.localPlayHistory?.[k];
       s.localPlayHistory={...s.localPlayHistory,[k]:{last:Date.now(),plays:(old?.plays||0)+1,ms:(old?.ms||0)+duration}};
       if(session.browser){
@@ -159,9 +225,14 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
     if(w && !w.isDestroyed() && !sessions.size && w.isFullScreen() && prefs().returnTV) w.show();
   }
   async function command(action,data={}) {
+    if(action==="hud")return configureHud(data);
+    if(action==="last-metrics")return resultFor(data.slug,data.edition);
+    if(action==="clear-metrics")return results.delete(key(data.slug,data.edition));
+    if(action==="snooze"){snoozed=data.enabled===true;return snoozed;}
     if(action==="pulse-enabled")return getPulseEnabled();
     if(action==="gpu")return require("./gameMetrics").gpu();
     if(action==="fps"){
+      if(hud)throw Error("Turn off the live display before taking a manual sample.");
       const {pid}=windowTarget(data.slug,launches().get(data.slug));
       if(!sessions.has(data.slug)||!pid)return null;
       return require("./gameMetrics").sampleFps(pid).catch(()=>null);
@@ -178,7 +249,7 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
       const current=sampleCPU();
       const cpu=sample?cpuPercent(sample,current):null;
       sample=current;
-      return {cpu,memory:Math.round(100*(1-os.freemem()/os.totalmem())),paused:transfer.paused(),
+      return {cpu,hudSlug:hud?.slug||null,memory:Math.round(100*(1-os.freemem()/os.totalmem())),paused:transfer.paused(),
         sessions:[...sessions.keys()],queue:queue()};
     }
     const s=loadSettings();
@@ -193,6 +264,7 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
         resumeDeferred();
         send({type:"pulse-preference",enabled:pulseEnabled});
       }
+      if(previous.pad!==s.playExperience.pad || previous.centerButton!==s.playExperience.centerButton)syncCenter();
       return s.playExperience;
     }
     if(action==="tv"){
@@ -213,11 +285,22 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
       const w=windowForGame();
       const current=preferences(s.playExperience);
       pulseEnabled=current.pulse;
-      return {prefs:current,launcherHidden:!!w && !w.isDestroyed() && w.isVisible?.()===false,
+      const last=lastSession && !sessions.size && resultFor(lastSession.slug,lastSession.edition);
+      const summary=last && {...lastSession,metrics:last,title:entry(lastSession.slug)?.title||lastSession.slug};
+      return {prefs:current,snoozed,summary,hud:hud?{slug:hud.slug,mode:hud.mode,corner:hud.corner,contrast:hud.contrast}:null,launcherHidden:!!w && !w.isDestroyed() && w.isVisible?.()===false,
         paused:transfer.paused(),queue:queue(),win:process.platform==="win32",
         memory: Math.round(100*(1-memory.free/memory.total)),cores:os.availableParallelism(),
-        sessions:[...sessions.values()].map(x=>({...x,title:entry(x.slug)?.title||installed()[x.slug]?.title||x.slug,
-          focus:process.platform==="win32"&&Boolean(windowTarget(x.slug,launches().get(x.slug),storePaths.get(x.slug)).exe)})),history:s.localPlayHistory||{}};
+        sessions:[...sessions.values()].map(x=>{
+          const meta=entry(x.slug);
+          const edition=meta?.editions?.find(e=>e.slug===x.edition);
+          const target=windowTarget(x.slug,launches().get(x.slug),storePaths.get(x.slug));
+          const local=!meta?.title || !edition?.name ? installed()[x.slug] : null;
+          return {...x,title:meta?.title||local?.title||x.slug,
+            editionName:edition?.name||local?.editions?.[x.edition]?.editionName,
+            poster:edition?.linkedArt?.poster||edition?.heroImage||meta?.linkedArt?.poster||meta?.coverImage,
+            canMeasure:!x.browser&&!x.store&&!!target.pid,
+            focus:process.platform==="win32"&&Boolean(target.exe)};
+        }),history:s.localPlayHistory||{}};
     }
     if(!["profile","restore","read"].includes(action)) throw Error("Unsupported action");
     const k=key(data.slug,data.edition);
@@ -231,13 +314,24 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
         if(typeof next.graphics==="boolean")s.graphicsEnhancements[k]=next.graphics;
         else delete s.graphicsEnhancements[k];
       }
-      s.gameExperience={...s.gameExperience,[k]:profile(next)};
+      const profileData=profile(next);
+      if(action==="restore"){
+        profileData.alerts=get(data.slug,data.edition).alerts;
+        profileData.centerDisabled=get(data.slug,data.edition).centerDisabled;
+      }
+      s.gameExperience={...s.gameExperience,[k]:profileData};
       saveSettings(s);
+      if(sessions.has(data.slug))syncCenter();
     }
-    return {profile:get(data.slug,data.edition),previous:!!s.workingExperience?.[k],history:s.localPlayHistory?.[k],
+    return {metrics:resultFor(data.slug,data.edition),profile:get(data.slug,data.edition),previous:!!s.workingExperience?.[k],history:s.localPlayHistory?.[k],
       windows:process.platform==="win32",monitors:screen().getAllDisplays().map(x=>x.label||x.size.width+" × "+x.size.height)};
   }
-  return {running:slug=>sessions.has(slug),prepare,prefs,quiet,start,end,send,command,transfer,deferDuringPlay,
+  function shouldNotify(item){
+    const s=loadSettings();
+    return allowAlert(item,s.playExperience?.alerts,[...sessions.values()].map(x=>
+      s.gameExperience?.[x.slug+":"+(x.edition||"official")]?.alerts),snoozed);
+  }
+  return {stopHud,resetCenter,syncCenter,shouldNotify,running:slug=>sessions.has(slug),prepare,prefs,quiet,start,end,send,command,transfer,deferDuringPlay,
     pulseEnabled:getPulseEnabled,
     playing:()=>sessions.size>0,holding:()=>sessions.size>0 && (holdWhilePlaying ??= prefs().hold)};
 }

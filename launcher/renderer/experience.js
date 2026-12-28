@@ -1,4 +1,5 @@
 // The desktop and companion load this module independently. Never inject into a game.
+import {partyBlocker} from "./library-owned/partyChoice.mjs";
 import {quietTrailers} from "./hlsVideo.js";
 import {wireController} from "./controllerNavigation.js";
 let syncPad, swapPad=false;
@@ -60,11 +61,18 @@ function row(title,info,action){
   if(action){if(action.tagName==="SELECT")action.setAttribute("aria-label",title);r.append(action);}
   return r;
 }
+const alertChoices=[["all","All"],["priority","Priority only"],["off","Do not disturb"]];
 function select(values,value,onChange){
   const s=element("select");
   for(const [id,text] of values)s.append(new window.Option(text,id));
   s.value=String(value);
-  s.onchange=()=>onChange(s.value).catch(e=>s.after(element("p",e.message)));
+  let previous=s.value;
+  s.onchange=async()=>{
+    s.disabled=true;
+    try{await onChange(s.value);previous=s.value;}
+    catch(e){s.value=previous;s.after(element("p",e.message));}
+    finally{s.disabled=false;}
+  };
   return s;
 }
 function art(url){
@@ -142,6 +150,12 @@ export async function profile(game,ed,host){
   const refresh=()=>profile(game,ed,host);
   const image=overlay||host?null:art(game.coverImage);
   if(image){image.className="xp-cover";d.querySelector("h2").before(image);}
+  if(data.metrics){
+    const m=data.metrics;
+    const result=row("Last Pulse capture",m.fps+" FPS average · "+duration(m.measuredMs)+" measured · "+new Date(m.at).toLocaleString(),
+      button("Clear",async()=>{await pb.experience("clear-metrics",id);result.remove();}));
+    d.append(result);
+  }
   const h=data.history||{};
   if(!host || h.last || h.ms) d.append(element("p",[game.store,!host && game.genres?.join(", "),!host && game.approxSize,!host && game.version,
     h.last&&"Last played "+new Date(h.last).toLocaleDateString(),h.ms&&duration(h.ms)+" played"].filter(Boolean).join("  ·  ")||"Installed on this device","xp-note"));
@@ -165,8 +179,12 @@ export async function profile(game,ed,host){
   if(!host&&(support||game.dir))d.append(row(support||"Installation",game.dir,game.dir&&!overlay?button("Open folder",()=>pb.openFolder(game.dir)):null));
   const p=data.profile;
   const save=async(k,v)=>{p[k]=v;await pb.experience("profile",{...id,...p});};
+  d.append(row("While playing","Notification popups for this edition.",
+    select([["default","Use launcher setting"],...alertChoices],p.alerts||"default",v=>save("alerts",v))));
   d.append(row("Store startup","Steam on Windows and supported Epic games.",select([["default","Use default"],["quiet","Quiet"],["normal","Normal"]],p.quiet,v=>save("quiet",v))));
   if(data.windows){
+    d.append(row("In-game controller shortcut","Override for this edition.",
+      select([["false","Use launcher setting"],["true","Disabled"]],!!p.centerDisabled,v=>save("centerDisabled",v==="true"))));
     d.append(row("Window layout","Direct launches only. Leave protected games on Native.",select([["native","Native"],["fit","Fit to screen"],["integer","Whole-number scaling"],["fill","Fill screen"]],p.display,v=>save("display",v))));
     if(data.monitors.length>1)d.append(row("Display","Used for resized windows",select(data.monitors.map((m,i)=>[i,m]),p.monitor,v=>save("monitor",Number(v)))));
   }
@@ -238,9 +256,8 @@ async function setTV(enabled){
   if(!enabled)document.querySelector("#xp-shelf")?.remove();
   if(enabled)document.querySelector('#sidebar [data-view="library"]')?.click();
 }
-function switchTools(session,x,d){
+function switchTools(session,x,d,tools){
   if(!x.focus)return;
-  const tools=element("div",null,"xp-tools");
   const preview=element("img");
   preview.alt="Game window preview";
   preview.hidden=true;
@@ -266,7 +283,7 @@ function switchTools(session,x,d){
     await tick();
   });
   tools.append(toggle);
-  if(!x.store)tools.append(button("Sample FPS",async b=>{
+  if(!x.store && x.canMeasure)tools.append(button("Sample FPS",async b=>{
     b.textContent="Sampling…";
     const rate=await pb.experience("fps",{slug:x.slug}).catch(()=>null);
     b.textContent=rate?rate+" FPS · Refresh":"Retry FPS";
@@ -274,27 +291,30 @@ function switchTools(session,x,d){
       session.append(element("small","Requires PresentMon Console in Program Files and a running game that presents frames.","xp-fps"));
     }
   }));
-  session.append(tools,preview);
+  session.append(preview);
 }
 
 function organizeCenter(d, tools){
+  const ids={"Playing now":"playing",Notifications:"alerts",Downloads:"downloads",Device:"device",Achievements:"achievements","Recently played":"recent"};
+  const identify=name=>Object.hasOwn(ids,name)?ids[name]:name;
   const widgets=new Map(), controls=element("div",null,"pb-widgets");
   controls.setAttribute("role","group");
   controls.setAttribute("aria-label","Visible sections");
   let group;
   for(const node of [...d.children]){
     if(node.tagName==="H3"){
-      const name=node.textContent.split(" · ")[0];
+      const name=node.dataset.widget==="playing"?"Playing now":node.textContent.split(" · ")[0];
       group=element("section",null,"pb-widget");
-      widgets.set(name,group);
+      group.dataset.label=name;
+      widgets.set(node.dataset.widget||identify(name),group);
     }
     if(group)group.append(node);
   }
   const key=overlay?"pb-quick-layout":"pb-center-layout";
   let layout={};
   try{layout=JSON.parse(localStorage.getItem(key)||"{}")||{};}catch{/* use defaults */}
-  const order=[...new Set([...(Array.isArray(layout.order)?layout.order:[]),...widgets.keys()])].filter(n=>widgets.has(n));
-  const hidden=new Set(Array.isArray(layout.hidden)?layout.hidden:[]);
+  const order=[...new Set([...(Array.isArray(layout.order)?layout.order.map(identify):[]),...widgets.keys()])].filter(n=>widgets.has(n));
+  const hidden=new Set(Array.isArray(layout.hidden)?layout.hidden.map(identify):[]);
   const save=()=>localStorage.setItem(key,JSON.stringify({order,hidden:[...hidden]}));
   const customize=button("Customize", b=>{
     const editing=d.classList.toggle("pb-editing");
@@ -302,14 +322,14 @@ function organizeCenter(d, tools){
     b.textContent=editing?"Done":"Customize";
   });
   customize.setAttribute("aria-expanded","false");
-  tools.prepend(customize);
+  tools.insertBefore(customize,tools.querySelector("button"));
   tools.after(controls);
   function draw(){
     controls.replaceChildren();
     for(const name of order){
       const section=widgets.get(name);
       section.hidden=hidden.has(name);
-      const toggle=button(name,b=>{
+      const toggle=button(section.dataset.label,b=>{
         section.hidden=!section.hidden;
         if(section.hidden)hidden.add(name);else hidden.delete(name);
         b.setAttribute("aria-pressed",String(!section.hidden));save();
@@ -317,7 +337,7 @@ function organizeCenter(d, tools){
       toggle.setAttribute("aria-pressed",String(!section.hidden));controls.append(toggle);d.append(section);
       if(!section.querySelector(".pb-pin")){
         const pin=button("↑",()=>{order.splice(order.indexOf(name),1);order.unshift(name);save();draw();pin.focus();});
-        pin.className="pb-pin";pin.title="Move "+name+" to top";pin.setAttribute("aria-label",pin.title);section.prepend(pin);
+        pin.className="pb-pin";pin.title="Move "+section.dataset.label+" to top";pin.setAttribute("aria-label",pin.title);section.prepend(pin);
       }
     }
   }
@@ -352,6 +372,57 @@ function center(){
   }
   return fillCenter(sheet("Control Center","PlayBound"));
 }
+function libraryTools(d){
+  const output=element("div",null,"pb-library-care");
+  const actions=element("div",null,"pb-now-actions");
+  let request=0;
+  async function load(task,args){
+    const current=++request;
+    output.replaceChildren(element("p",task==="update-reviewed"?"Updating eligible games…":"Checking library…"));
+    try{
+      const data=await pb.experience(task,args);
+      if(!d.open || current!==request)return;
+      output.replaceChildren();
+      if(task==="library-storage"){
+        for(const drive of data.drives)output.append(row(drive.root,
+          (drive.free/2**30).toFixed(1)+" GiB free of "+(drive.total/2**30).toFixed(1)+" GiB"));
+        const bytes=data.bytes;
+        if(bytes>0)output.append(row("Launcher web cache",bytes.toLocaleString()+" bytes · Reloads cached media on next use. Keeps cookies, saves and installed files.",
+          button("Review",b=>confirmAction(b,"Clear cache",async()=>{
+            await pb.experience("clear-web-cache",{bytes});
+            await load("library-storage");
+          }))));
+        if(data.portable.length)output.append(element("p","Copy to "+data.root+" and keep the original for recovery."));
+        for(const item of data.portable)output.append(row(item.label,"",button("Copy and switch",async()=>{
+          if(await pb.experience("library-copy",item))await load("library-storage");
+        })));
+        return;
+      }
+      const ready=data.rows.filter(r=>r.eligible);
+      const skipped=data.rows.filter(r=>!r.eligible);
+      const updated=task==="update-reviewed";
+      output.append(element("p",updated?"Update results":ready.length+" eligible game updates · Mods follow their own update schedule."));
+      for(const r of ready)output.append(row(r.title,r.from+" → "+r.to+" · "+r.size));
+      if(ready.length)output.append(button("Update all eligible ("+ready.length+")",()=>load("update-reviewed",{id:data.id})));
+      if(skipped.length){
+        const list=element("details");
+        list.open=updated;
+        list.append(element("summary",updated?"Results":"Skipped ("+skipped.length+")"));
+        for(const item of skipped)list.append(row(item.title,item.reason));
+        output.append(list);
+      }
+    }catch(e){if(current===request)output.replaceChildren(element("p",e.message||"Check unavailable."));}
+  }
+  function confirmAction(b,label,run){
+    const group=element("div",null,"pb-now-actions");
+    group.append(button(label,run),button("Cancel",()=>group.replaceWith(b)));
+    b.replaceWith(group);
+    group.firstChild.focus();
+  }
+  actions.append(button("Check for updates",()=>load("update-preview")),button("Storage",()=>load("library-storage")));
+  output.setAttribute("aria-live","polite");
+  d.append(actions,output);
+}
 async function fillCenter(d){
   const tools=element("div",null,"pb-center-tools");
   tools.append(button("Settings",async()=>{
@@ -359,33 +430,110 @@ async function fillCenter(d){
     if(overlay)await pb.showMainWindow({navigate:{view:"settings"}});
     else await (await import("./shared.js")).api.navigateTo("settings");
   }));
+  const heading=d.querySelector(":scope > h2");
+  if(heading)tools.prepend(heading);
   d.append(tools);
   const data=await pb.experience("status");
   if(!d.open)return;
   const p=data.prefs;
   if(tv && !overlay)d.append(row("Search","Use the controller keyboard.",button("Search",()=>keyboard(document.getElementById("global-search-input")))));
-  if(!overlay)d.append(row("TV Mode","Larger controls and full-screen library. F10 toggles this mode.",button(tv?"Exit TV Mode":"Enter TV Mode",()=>setTV(!tv))));
-  d.append(element("h3","Playing now"));
-  if(!data.sessions.length)d.append(element("p","No tracked games running.","xp-note"));
+  d.append(element("h3",data.summary?"Last session":"Playing now"));
+  d.lastChild.dataset.widget="playing";
+  if(data.summary){
+    const {title,edition,slug,ms,metrics}=data.summary;
+    const summary=row(title,[edition||"Official",duration(ms)+" played",metrics.fps+" FPS average",
+      Math.round(metrics.measuredMs/1000)+" seconds measured"].join(" · "),button("Clear result",async()=>{
+        await pb.experience("clear-metrics",{slug,edition});
+        summary.remove();
+      }));
+    d.append(summary);
+  }else if(!data.sessions.length)d.append(element("p","No tracked games running.","xp-note"));
   for(const x of data.sessions){
-    const session=row(x.title,duration(Date.now()-x.start)+" · "+(x.edition||"Official"),
-    x.focus?button("Switch",async()=>{
+    const session=row(x.title,duration(Date.now()-x.start)+" · "+(x.editionName||x.edition||"Official"),
+    x.focus?button("Return to game",async()=>{
       if(!await pb.experience("focus",{slug:x.slug}))throw Error("Select the game in the system task switcher.");
       d.close();if(overlay)pb.hideOverlay();
     }):null);
-    Object.assign(session.dataset,{sessionStart:String(x.start),slug:x.slug,edition:x.edition||"Official"});
-    switchTools(session,x,d);
+    Object.assign(session.dataset,{sessionStart:String(x.start),slug:x.slug,edition:x.editionName||x.edition||"Official"});
+    session.classList.add("pb-now-playing");
+    const actions=element("div",null,"pb-now-actions");
+    if(!x.browser && data.sessions.length===1){
+      actions.append(button("Game guide",async()=>{
+        d.close();
+        if(overlay)document.querySelector('#tabs [data-tab="game"]')?.click();
+        else await pb.experience("guide",{slug:x.slug});
+      }));
+    }
+    if(data.callActive)actions.append(button("Voice controls",async()=>{
+      d.close();
+      if(overlay)await pb.hideOverlay();
+      await pb.experience("call-open");
+    }));
+    actions.append(button("Friends & party",async()=>{
+      d.close();
+      if(overlay)document.querySelector('#tabs [data-tab="friends"]')?.click();
+      else document.querySelector('#sidebar [data-view="friends"]')?.click();
+    }));
+    session.append(actions);
+    const poster=art(x.poster);
+    if(poster){
+      poster.className="pb-now-cover";
+      poster.referrerPolicy="no-referrer";
+      session.prepend(poster);
+    }
+    switchTools(session,x,d,actions);
+    if(data.win && x.canMeasure){
+      const hud=data.hud?.slug===x.slug?data.hud:{mode:"off",corner:"top-right",contrast:false};
+      const settings=element("details",null,"pb-pulse-settings");
+      settings.append(element("summary","Pulse performance"));
+      const note=element("p","Shows frame submissions in windowed games. Requires PresentMon Console. Results stay here until you quit.");
+      const apply=async(field,value)=>{
+        const previous=hud[field];
+        hud[field]=value;
+        try{
+          await pb.experience("hud",{slug:x.slug,...hud});
+          note.textContent=hud.mode==="off"?"Display off.":"Waiting for frames. Stops after 30 seconds without readings.";
+        }catch(error){
+          hud[field]=previous;
+          settings.querySelector('[data-field="'+field+'"]').value=String(previous);
+          throw error;
+        }
+      };
+      for(const [label,field,values] of [
+        ["Display","mode",[["off","Off"],["fps","FPS"],["graph","Frame time"],["details","Details"]]],
+        ["Corner","corner",[["top-right","Top right"],["top-left","Top left"],["bottom-right","Bottom right"],["bottom-left","Bottom left"]]],
+        ["Background","contrast",[["false","Translucent"],["true","Solid"]]]
+      ]){
+        const input=select(values,hud[field],v=>apply(field,field==="contrast"?v==="true":v));
+        input.dataset.field=field;
+        settings.append(row(label,"",input));
+      }
+      settings.append(note);
+      session.append(settings);
+    }
     d.append(session);
   }
+  d.append(element("h3","Notifications"));
+  const alerts=select(alertChoices,p.alerts||"all",alerts=>pb.experience("preferences",{alerts}));
+  d.append(row("Popups","Priority includes invitations and party starts. All messages stay in your inbox.",alerts));
+  d.append(button(data.snoozed?"Resume popups":"Silence until I quit",async b=>{
+    data.snoozed=await pb.experience("snooze",{enabled:!data.snoozed});
+    b.textContent=data.snoozed?"Resume popups":"Silence until I quit";
+  }));
   d.append(element("h3","Downloads"));
+  libraryTools(d);
   const disk=element("p","","xp-note");d.append(disk);
   void pb.experience("install-space").then(bytes=>{if(Number.isFinite(bytes))disk.textContent=(bytes/1073741824).toFixed(1)+" GiB available on the install drive";}).catch(()=>{});
   let paused=data.paused;
+  const transferOptions=element("details",null,"pb-transfer-options");
+  transferOptions.open=!!(data.queue.active || data.queue.queued?.length || data.paused);
+  transferOptions.append(element("summary","Transfer controls"));
+  d.append(transferOptions);
   const pauseButton=button(paused?"Resume":"Pause",async b=>{
     paused=await pb.experience("pause",{paused:!paused});b.textContent=paused?"Resume":"Pause";
   });
-  d.append(row("PlayBound transfers","Pause or limit direct downloads. Store clients manage their own queues.",pauseButton));
-  d.append(row("Speed limit","Per direct transfer",select([["0","Unlimited"],...[1,2,5,10,20,50].map(n=>[n,n+" MiB/s"])],p.rate,v=>pb.experience("preferences",{rate:Number(v)}))));
+  transferOptions.append(row("PlayBound transfers","Pause or limit direct downloads. Store clients manage their own queues.",pauseButton));
+  transferOptions.append(row("Speed limit","Per direct transfer",select([["0","Unlimited"],...[1,2,5,10,20,50].map(n=>[n,n+" MiB/s"])],p.rate,v=>pb.experience("preferences",{rate:Number(v)}))));
 
   const list=element("div");d.append(list);
   const paint=q=>{
@@ -417,10 +565,11 @@ async function fillCenter(d){
     if(!transfers.length)steamList.append(element("p","No unfinished Steam downloads detected."));
     else steamList.append(button("Manage in Steam",()=>pb.experience("manage-steam")));
   }
-  d.append(row("Steam downloads","Read progress from local Steam manifests.",button("Refresh",refreshStore)),steamList);
+  transferOptions.append(row("Steam downloads","Read progress from local Steam manifests.",button("Refresh",refreshStore)),steamList);
   const metrics=element("h3","Device · "+data.cores+" logical CPUs · "+data.memory+"% memory used");
   const gpu=element("div");
   d.append(metrics,gpu);
+  if(!overlay)d.append(row("TV Mode","Larger controls and full-screen library. F10 toggles this mode.",button(tv?"Exit TV Mode":"Enter TV Mode",()=>setTV(!tv))));
   let sensorBusy=false,lastSensor=0;
   const sensors=async()=>{
     if(sensorBusy||!d.open||quiet||document.hidden||Date.now()-lastSensor<6000)return;
@@ -446,10 +595,26 @@ async function fillCenter(d){
     for(const node of d.querySelectorAll("[data-session-start]")){
       const running=live.sessions.includes(node.dataset.slug);
       node.querySelector("p").textContent=running?duration(Date.now()-Number(node.dataset.sessionStart))+" · "+node.dataset.edition:"Session ended";
-      if(!running)node.querySelectorAll("button,.xp-tools,img,.xp-fps").forEach(n=>n.remove());
+      if(!running)node.querySelectorAll("button,.pb-now-actions,img,.xp-fps,.pb-pulse-settings").forEach(n=>n.remove());
+      const mode=node.querySelector('[data-field="mode"]');
+      if(mode && mode.value!=="off" && live.hudSlug!==node.dataset.slug && !mode.disabled){
+        mode.value="off";
+        mode.dispatchEvent(new Event("change"));
+      }
     }
   };
   d.poll=setInterval(d.refreshMetrics,2500);
+  if(data.win){
+    const shortcuts=element("div",null,"pb-now-actions");
+    d.append(shortcuts);
+    void pb.experience("device-tools").then(available=>{
+      if(!d.open || !Array.isArray(available))return;
+      for(const {id,label} of available){
+        if(id==="scaling" && !data.sessions.some(x=>!x.browser))continue;
+        shortcuts.append(button("Open "+label,()=>pb.experience("device-tools",{id})));
+      }
+    }).catch(()=>{});
+  }
   if(data.win)d.append(row("Audio","Adjust game and voice volume or change devices.",button("Volume mixer",()=>pb.experience("audio"))));
   const controllers=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);
   d.append(row("Controllers",controllers.map(c=>c.id).join(", ")||"Press a controller button to connect."));
@@ -485,9 +650,7 @@ async function partyStatus(el,data){
     const members=party.members||[];
     const lines=members.slice(0,6).map(m=>{
       const files=party.configSync?.members?.find(item=>item.userId===m.userId);
-      const label=files?.missingMods?.length?"Needs mods":files?.versionGaps?.length?"Check version":
-        files?.hasGame===false?"Needs game":files?.hasEdition===false&&party.editionSlug?"Needs edition":
-        m.ready?"Ready":"Waiting";
+      const label=partyBlocker(files,party.configSync?.editionSlug ?? party.editionSlug) || (m.ready?"Ready":"Waiting");
       return element("li",(m.username||"Player")+" · "+label,label==="Ready"?"ok":"");
     });
     if(members.length>6)lines.push(element("li","+"+(members.length-6)+" others"));
@@ -517,8 +680,12 @@ function launch(data){
   if (choices.length) {
     const image=element("img");
     image.alt="";image.decoding="async";
-    image.onerror=()=>{if(choices.length)image.src=choices.shift();else image.remove();};
-    image.onload=()=>image.classList.toggle("xp-poster",image.naturalWidth < 1.25*image.naturalHeight);
+    image.onerror=()=>{if(!el.isConnected)return;if(choices.length)image.src=choices.shift();else image.remove();};
+    image.onload=()=>{
+      const ratio=image.naturalWidth/image.naturalHeight;
+      image.classList.toggle("xp-poster",ratio<1.25);
+      image.classList.toggle("xp-fit",ratio>=1.25 && (ratio<1.55 || ratio>2.4));
+    };
     image.src=choices.shift();
     el.append(image);
   }
@@ -562,6 +729,17 @@ function keyboard(input) {
     key("Shift",()=>{upper=!upper;symbols=false;draw();},actions);
     key("Symbols",()=>{symbols=!symbols;draw();},actions);
     key("Space",()=>edit(value+" "),actions);
+    if(!input.disabled && !input.readOnly && navigator.clipboard?.readText){
+      const paste=key("Paste",async()=>{
+        paste.disabled=true;
+        try{
+          const clip=await navigator.clipboard.readText();
+          if(d.open && input.isConnected && document.hasFocus() && !input.readOnly && !input.disabled)
+            edit(value+(input.tagName==="TEXTAREA"?clip:clip.replace(/[\r\n]/g,"")));
+        }catch{paste.textContent="Paste unavailable";}
+        finally{paste.disabled=false;}
+      },actions);
+    }
     if(input.tagName==="TEXTAREA")key("New line",()=>edit(value+"\n"),actions);
   }
   key("Delete",()=>edit(Array.from(value).slice(0,-1).join("")),actions);
@@ -580,6 +758,8 @@ function keyboard(input) {
   d.append(element("h2",label),text,keys,actions);
   const popover=input.closest(":popover-open");
   d.addEventListener("close",()=>{
+    value="";
+    text.textContent="";
     d.remove();
     if(popover?.isConnected && !popover.matches(":popover-open")){
       const trigger=Array.from(document.querySelectorAll("[data-filter]")).find(b=>b.popoverTargetElement===popover && b.dataset.filter===popover.dataset.openFilter);
@@ -656,6 +836,7 @@ if(pb?.experience){
     swapPad=!!data.prefs.swapPad;
     syncPad=wireController({
       enabled:()=>padEnabled, swap:()=>swapPad, keyboard, back:controllerBack,
+      home:overlay?null:()=>document.querySelector('#sidebar [data-view="home"]')?.click(),
       center:()=>panel?panel.close():void center(),
     });
     window.addEventListener("focus",syncBackground);
@@ -666,7 +847,8 @@ if(pb?.experience){
   init().catch(console.warn);
 }
 export async function mountPreferences(d,updates){
-  const {prefs:p}=await pb.experience("status");
+  const data=await pb.experience("status");
+  const p=data.prefs;
   if(!d.isConnected)return;
   const toggle=(key,label,hint)=>{
     const b=button(p[key]?"On":"Off",async()=>{
@@ -681,8 +863,11 @@ export async function mountPreferences(d,updates){
   toggle("quiet","Quiet launch","Use quiet Steam and Epic launches. Minimize supported new store windows once the game has focus.");
   toggle("curtain","Launch artwork","Show game art while preparing to play.");
   toggle("returnTV","Return after play","Bring the full-screen library back when the last tracked game exits.");
-  toggle("pad","Controller navigation","Move with the D-pad or left stick. Scroll with the right stick. Click the sticks for previous or next. View opens navigation. Both bumpers open Control Center.");
+  toggle("pad","Controller navigation","Move with the D-pad or left stick. Scroll with the right stick. Click the sticks for previous or next. View opens navigation. Both bumpers open Control Center. Hold Back for Home outside editors.");
   toggle("swapPad","Swap confirm and back","Use the east button to select and the south button to go back.");
+  if(data.win)d.append(row("Open Control Center in a game","Experimental · Hold for 0.8 seconds and release. Direct Windows games only. The game also receives the button. Choose an unused control.",
+    select([["0","Off"],["260","Menu / Start"],["261","View / Back"],["262","Left stick"],["263","Right stick"]],p.centerButton||0,
+      v=>pb.experience("preferences",{centerButton:Number(v)}))));
   d.append(row("Browser game controls","Hold this button or press Esc to show Resume and Close game.",
     select([["9","Menu / Options"],["8","View / Create"]],p.gameMenuButton,
       value=>pb.experience("preferences",{gameMenuButton:Number(value)}))));

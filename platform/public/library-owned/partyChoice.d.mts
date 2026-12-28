@@ -50,3 +50,7 @@ export function partyHighlight(
   detail: string;
   action: string;
 } | null;
+
+export function partyBlocker(files: {
+  hasGame?: boolean; hasEdition?: boolean; missingMods?: readonly unknown[]; versionGaps?: readonly unknown[];
+} | undefined, edition?: string | null): string;

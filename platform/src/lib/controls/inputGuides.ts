@@ -442,6 +442,19 @@ export const inputGuides: Readonly<Record<string, Guide>> = {
       { action: "Emote wheel", input: "Hold Y" },
     ],
   },
+  "caesar-iv": {
+    mode: "manual",
+    notes: "In the Windows city view, move the cursor with the right stick. Hold LT while moving it to rotate or tilt the camera. Tap Y to get back to the default view.",
+    bindings: [
+      { input: "Left stick", action: "Pan across the city (WASD)" },
+      { input: "Right stick", action: "Move the pointer (mouse)" },
+      { input: "RT", action: "Select or place a building (left click)" },
+      { input: "LT", action: "Hold to rotate or tilt (right mouse button)" },
+      { input: "LB / RB", action: "Zoom out or in (mouse wheel down / up)" },
+      { input: "Y", action: "Reset the camera (Home)" },
+      { input: "B", action: "Leave the current overlay (Space)" },
+    ],
+  },
   "castlevania-simons-destiny": {
     mode: "setup",
     notes: "Use the GZDoom controls menu to assign movement and actions, including the mod's own attacks. Enable joystick input first. Check the jump binding before crossing the first gap.",
@@ -466,6 +479,20 @@ export const inputGuides: Readonly<Record<string, Guide>> = {
       { action: "Descend", input: "B" },
       { action: "Follow target", input: "Y" },
       { action: "First two powers", input: "RT / LT" },
+    ],
+  },
+  "cossacks-anthology": {
+    mode: "manual",
+    notes: "Hold RT and drag the pointer around a regiment, then use LT to issue an order. Hold LB while pressing X to find idle peasants. Each button maps to one mouse or keyboard input.",
+    bindings: [
+      { input: "Right stick", action: "Move the pointer or scroll at the screen edge (mouse)" },
+      { input: "RT", action: "Select or drag a box (left mouse button)" },
+      { input: "LT", action: "Issue an order (right click)" },
+      { input: "A", action: "Center the view on the selection (Space)" },
+      { input: "Y", action: "Toggle transparent buildings (O)" },
+      { input: "LB", action: "Hold the shortcut modifier (Ctrl)" },
+      { input: "X", action: "Idle peasants with the modifier held (P)" },
+      { input: "B", action: "All buildings with the modifier held (B)" },
     ],
   },
   "crimzon-clover-world-ignition": {

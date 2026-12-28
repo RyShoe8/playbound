@@ -15,6 +15,7 @@ async function run() {
       "experience.js",
       "experience.css",
       "retro.js",
+      "library-owned/retroProfile.mjs",
       "controllerNavigation.js",
       "hlsVideo.js",
       "library-owned/partyChoice.mjs",
@@ -28,6 +29,9 @@ async function run() {
           contentType: "text/html",
           body: '<!doctype html><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="library-owned/groupPicker.css"><body></body>',
         });
+      if (asset === "wide")return route.fulfill({
+        contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" width="1055" height="780"></svg>'
+      });
       if (asset === "poster")
         return route.fulfill({
           contentType: "image/svg+xml",
@@ -153,6 +157,10 @@ async function run() {
           }),
         paths,
       );
+    await prepare(["wide"]);
+    const contained=page.locator(".xp-curtain img.xp-fit");
+    await contained.waitFor();
+    assert.equal(await contained.evaluate(el=>getComputedStyle(el).objectFit),"contain");
     await prepare(["missing", "poster"]);
     const image = page.locator(".xp-curtain img.xp-poster");
     await image.waitFor();
@@ -163,8 +171,49 @@ async function run() {
     assert.match(await page.locator(".xp-curtain").innerText(), /Blue Edition/i);
     await click("Hide launch screen");
     assert.equal(await page.locator(".xp-curtain").count(), 0);
+    await page.context().setOffline(false);
+    await page.evaluate(()=>{
+      localStorage.setItem("pb-center-layout",JSON.stringify({order:["Playing now","Downloads"],hidden:["Achievements"]}));
+      window.requests=[];
+      window.playbound.experience=async(action,params)=>{
+        window.requests.push([action,params]);
+        if(action==="status")return {win:true,prefs:{rate:0,alerts:"all"},memory:46,cores:8,history:{},queue:{},
+          sessions:[{slug:"demo",edition:"blue",title:"Descent",editionName:"DXX-Rebirth",focus:true,start:Date.now()-1320000,canMeasure:true}]};
+        if(action==="install-space")return 128*2**30;
+        if(action==="steam-downloads" || action==="gpu")return [];
+        if(action==="retro-profile")return {};
+        if(action==="metrics")return {sessions:["demo"],queue:{},memory:46};
+        if(action==="library-storage")return {bytes:100,drives:[{root:"C",free:10,total:20}],portable:[]};
+        if(action==="update-preview")return {id:"review",rows:[{title:"Demo",from:"1",to:"2",eligible:true,size:"2 MB"}]};
+        if(action==="update-reviewed")return {rows:[{title:"Demo",reason:"Updated"}]};
+        return null;
+      };
+    });
+    await page.keyboard.press("F9");
+    const center=page.locator("dialog.xp");
+    await center.getByText("Return to game").waitFor();
+    assert.equal(await center.locator('.pb-widget[hidden]').count(),1);
+    if(process.env.PB_CENTER_PREVIEW){
+      await page.setViewportSize({width:920,height:920});
+      await page.addStyleTag({content:"body{font:15px system-ui;background:#080f18}button,select{font:inherit}"});
+      await center.screenshot({path:process.env.PB_CENTER_PREVIEW});
+      await page.setViewportSize({width:320,height:650});
+    }
+    await center.getByText("Pulse performance").click();
+    await center.getByLabel("Display",{exact:true}).selectOption("graph");
+    await center.getByText("Check for updates",{exact:true}).click();
+    assert.equal(await page.evaluate(()=>window.requests.some(([action])=>action==="update-reviewed")),false);
+    await center.getByText("Update all eligible (1)").click();
+    await center.getByText("Updated",{exact:true}).waitFor();
+    await center.getByText("Storage",{exact:true}).click();
+    await center.getByText("Review",{exact:true}).click();
+    await center.getByText("Cancel",{exact:true}).click();
+    assert.equal(await page.evaluate(()=>window.requests.some(([action])=>action==="clear-web-cache")),false);
+    assert.equal(await center.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+    await page.keyboard.press("Escape");
+    await center.waitFor({state:"detached"});
     assert.deepEqual(errors, []);
-    console.log("Group choices, invitation checks, narrow layout and launch art fallbacks passed.");
+    console.log("Group choices, invitations, narrow layout, launch art, controller center, update review and storage checks passed.");
   } finally {
     await browser.close();
   }

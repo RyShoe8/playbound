@@ -51,6 +51,10 @@ Check an existing client or server root before attempting a join. The check read
 
     python3 -IB stage-mechwarrior-living-legends.py --check-revision "$CRYSIS_WARS_ROOT"
 
+Before testing a client join, compare the installed files with the pinned publisher manifest. A client updated from 0.19.1 reported revision 26110801 while its active 64-bit DLL was still from the previous build. The check accepts either published build of the active module. It reports changed files, including customized settings, without replacing them. Review any differences before attempting repair.
+
+    python3 -IB stage-mechwarrior-living-legends.py --check-client "$CRYSIS_WARS_ROOT"
+
 Party and community rooms read it from /opt/playbound-host/games/mechwarrior-living-legends. Rooms never write there. mwllRoom.py starts each room under Wine 9.0 with its own configuration, logs and Wine prefix, a private Xvfb display, and one UDP port from 28560 to 28569. The game port also answers the player query. The web and remote consoles stay off because they listen on every address.
 
 In a cloud container without a game client, all 39 shipped maps loaded with 0.20.2 and answered the query. Two rooms ran side by side. An idle room used about 540 MB of memory and a tenth of a core. A first start took about 30 seconds and later starts about 15. SIGINT closed the room and every Wine helper within four seconds. SIGTERM left helpers behind. One start in the first map sweep never opened its port and left its display running, and the cause was not found. Helpers now end with the room, and the next 66 starts all worked.

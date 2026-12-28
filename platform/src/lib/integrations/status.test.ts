@@ -50,7 +50,7 @@ describe("computeGameIntegrations", () => {
     expect(r.systems.party).toMatchObject({status:"blocked",detail:expect.stringContaining("separate lobbies")});
   });
 
-  it.each(["pixreveal","world-of-sea-battle","steel-legions","eden-daoc-net-fight-for-your-realm","grand-prix-racing-online-a-free-online-f1-manager-game","tribes-games","super-nova-strike","mekorama","top-eleven-be-a-football-manager"])("shows input guidance for %s without inventing pad support", slug => {
+  it.each(["caesar-iv","cossacks-anthology","pixreveal","world-of-sea-battle","steel-legions","eden-daoc-net-fight-for-your-realm","grand-prix-racing-online-a-free-online-f1-manager-game","tribes-games","super-nova-strike","mekorama","top-eleven-be-a-football-manager"])("shows input guidance for %s without inventing pad support", slug => {
     const touch = ["super-nova-strike","mekorama","top-eleven-be-a-football-manager"].includes(slug);
     const g = withInputGuide(game({slug,controls:{schemes:[{
       scheme:touch?"touch":"keyboard",supported:true,bindings:[{action:"Select",input:touch?"Tap":"Click"}],

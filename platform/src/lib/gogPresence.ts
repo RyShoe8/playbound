@@ -19,6 +19,7 @@ const games = new Map<string, [string, string]>([
   ["sengoku-2", ["sengoku_2", "1574833832"]],
   ["syndicate-wars", ["syndicate_wars", "1207659193"]],
   ["strike-commander", ["strike_commander", "1207659195"]],
+  ["slipstream-5000", ["slipstream_5000", "1207658953"]],
   ["top-hunter-roddy-and-cathy", ["top_hunter_roddy_cathy", "1635944408"]],
 ]);
 

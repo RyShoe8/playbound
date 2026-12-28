@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import {
   artworkCsv,
+  artworkPriority,
   repeatedArtwork,
   canMeasure,
   rowArtworkCheck,
@@ -66,6 +67,7 @@ function download(asOf: string, text: string, format: "csv" | "json") {
 
 export function ArtworkInventory() {
   const [preview, setPreview] = useState<{ row: ArtworkRow; role: "wide" | "cover"; url: string }>();
+  const [compare, setCompare] = useState<ArtworkRow>();
   const [report, setReport] = useState<Report>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -88,6 +90,7 @@ export function ArtworkInventory() {
       if (!Array.isArray(result.rows)) throw Error();
       if (!task.signal.aborted) {
         setPreview(undefined);
+        setCompare(undefined);
         setReport(result);
         setSizes({});
         setLimit(25);
@@ -111,6 +114,7 @@ export function ArtworkInventory() {
         .includes(query.trim().toLowerCase())
     )
       return false;
+    if (filter === "Review queue") return !!artworkPriority(row, sizes);
     if (filter === "Linked") return !!row.linked;
     if (filter === "No linked wide art") return !row.linked?.wide;
     if (filter === "Inherited") return row.source === "Inherited";
@@ -130,6 +134,9 @@ export function ArtworkInventory() {
       return [row.cover, row.wide].some((url) => url && Object.hasOwn(sizes, url) && "error" in sizes[url]);
     return true;
   });
+  if (filter === "Review queue") {
+    matches.sort((a, b) => artworkPriority(a, sizes)!.rank - artworkPriority(b, sizes)!.rank || b.installs - a.installs);
+  }
   const batch = reviewBatch(matches, sizes);
   async function check() {
     const task = new AbortController();
@@ -221,6 +228,7 @@ export function ArtworkInventory() {
           <div className="flex flex-wrap gap-2">
             {[
               "Published",
+              "Review queue",
               "Linked",
               "No linked wide art",
               "Inherited",
@@ -329,6 +337,9 @@ export function ArtworkInventory() {
                       <td className="p-2">{dimensions(r, "wide")}</td>
                       <td className="p-2">{dimensions(r, "cover")}</td>
                       <td className="p-2">
+                        {filter === "Review queue" && (
+                          <span className="block">{artworkPriority(r, sizes)?.reason} · {r.installs} game installs</span>
+                        )}
                         <Link prefetch={false} className="text-primary underline" href={r.editor}>
                           Review<span className="sr-only"> {r.title}</span>
                         </Link>
@@ -338,6 +349,15 @@ export function ArtworkInventory() {
                       <tr>
                         <td colSpan={5}>
                           <ArtworkPreview key={preview.url} src={preview.url} />
+                          {preview.role === "wide" && r.firstShot && r.firstShot !== preview.url && canMeasure(r.firstShot) && (
+                            <>
+                              <button type="button" className={control} aria-expanded={compare === r}
+                                onClick={() => setCompare(compare === r ? undefined : r)}>
+                                Compare first screenshot
+                              </button>
+                              {compare === r && <ArtworkPreview src={r.firstShot} />}
+                            </>
+                          )}
                         </td>
                       </tr>
                     )}

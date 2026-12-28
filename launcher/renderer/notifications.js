@@ -21,6 +21,11 @@ let panelOpen = false;
 let wired = false;
 const seenNotificationIds = new Set();
 let initialLoadDone = false;
+let notificationOwner;
+window.addEventListener("pb-voice-change",()=>{
+  if(document.documentElement.hasAttribute("data-party-voice"))
+    document.getElementById("pb-toast-container")?.replaceChildren();
+});
 
 function escapeHtml(s) {
   return String(s ?? "")
@@ -100,7 +105,12 @@ function partyJoinFailed(result) {
   return true;
 }
 
+function expired(n){
+  const deadline=n?.expiresAt || n?.meta?.expiresAt;
+  return !!deadline && Date.parse(deadline)<=Date.now();
+}
 function hasPartyJoin(n) {
+  if(expired(n))return false;
   return Boolean(n.meta?.partyId && (n.type === "party_invite" || n.meta?.actions?.includes("join")));
 }
 
@@ -241,8 +251,14 @@ async function refresh() {
     return;
   }
   try {
+    const owner=state.accountState.userId;
     const data = await window.playbound.getNotifications();
-    const prevItems = items;
+    if (!state.accountState?.connected || state.accountState.userId!==owner || data?.error) return;
+    if (owner!==notificationOwner){
+      notificationOwner=owner;
+      seenNotificationIds.clear();
+      initialLoadDone=false;
+    }
     items = Array.isArray(data?.items) ? data.items : [];
     setBadge(data?.unreadCount ?? items.filter((n) => !n.readAt).length);
     paintList();
@@ -257,8 +273,8 @@ async function refresh() {
       for (const item of items) {
         if (!item.readAt && !seenNotificationIds.has(item.id)) {
           seenNotificationIds.add(item.id);
-          showNotificationToast(item);
-          void window.playbound.showDesktopNotification?.({
+          const result=await window.playbound.showDesktopNotification?.({
+            expiresAt:item.expiresAt,
             id: item.id,
             type: item.type,
             title: item.title,
@@ -266,6 +282,9 @@ async function refresh() {
             href: item.href || "",
             meta: item.meta || {},
           });
+          if (!state.accountState?.connected || state.accountState.userId!==owner) return;
+          if(!result?.muted && (!result?.ok || result.inApp) && !document.documentElement.hasAttribute("data-party-voice"))
+            showNotificationToast(item);
         }
       }
     }
@@ -361,7 +380,8 @@ function paintList() {
       const partyId = n.meta?.partyId || "";
       const actions = Array.isArray(n.meta?.actions) ? n.meta.actions : [];
       let actionHtml = "";
-      if (n.type === "play_invite" && inviteId) {
+      if (expired(n)) actionHtml = '<span class="notif-time">Expired</span>';
+      else if (n.type === "play_invite" && inviteId) {
         actionHtml = `<div class="notif-actions">
           <button type="button" class="notif-action primary" data-action="accept-invite" data-invite="${escapeHtml(
             inviteId
@@ -474,6 +494,10 @@ function syncPoll() {
   }
   if (!state.accountState?.connected) {
     items = [];
+    notificationOwner=undefined;
+    initialLoadDone=false;
+    seenNotificationIds.clear();
+    document.getElementById("pb-toast-container")?.replaceChildren();
     setBadge(0);
     paintList();
     return;
@@ -487,6 +511,7 @@ export function wireNotifications() {
   wired = true;
   window.playbound.onOpenNotification?.(async (notification) => {
     try {
+      if (expired(notification)) return;
       if (hasPartyJoin(notification) && window.playbound.joinParty) {
         const result = await window.playbound.joinParty(notification.meta.partyId);
         if (partyJoinFailed(result)) return;

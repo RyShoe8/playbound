@@ -1,6 +1,7 @@
 import { it, expect } from "vitest";
 import {
   artworkCsv,
+  artworkPriority,
   repeatedArtwork,
   artworkCheck,
   rowArtworkCheck,
@@ -85,4 +86,14 @@ it("counts shared posters once per public entry and exports the matching crop wi
   expect(csv).toContain(`"'=SUM(1,2) ""Blue"""`);
   expect(csv).toContain('"Full HD","3840","1240","1240"');
   expect(csv).not.toContain("two");
+});
+
+it("triages current public art before inherited and unmeasured images", () => {
+  const row = { public: true, wide: "/games/a", cover: "/games/b", kind: "Edition", source: "Inherited" } as ArtworkRow;
+  expect(artworkPriority({ ...row, public: false }, {})).toBeUndefined();
+  expect(artworkPriority({ ...row, cover: null }, {})?.rank).toBe(0);
+  expect(artworkPriority(row, { "/games/a": { error: "Timed out" } })?.rank).toBe(1);
+  expect(artworkPriority(row, { "/games/a": { width: 1920, height: 620 } })?.rank).toBe(2);
+  expect(artworkPriority(row, {})?.rank).toBe(3);
+  expect(artworkPriority({ ...row, kind: "Virtual edition" }, {})?.rank).toBe(4);
 });

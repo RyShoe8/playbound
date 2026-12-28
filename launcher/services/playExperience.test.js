@@ -149,3 +149,45 @@ test("quiet handoffs respect the selected edition and never guess unknown vendor
   assert.equal(vendorFor({provider:"Battle.net"}),"blizzard");
   assert.equal(vendorFor({provider:"Steam"}),"none");
 });
+
+test("controller shortcut and Pulse track only one explicit native session and release on exit",async t=>{
+  const settings={},events=[];
+  const record={version:"1"};
+  const metrics=require("./gameMetrics");
+  t.mock.method(metrics,"presentMon",async()=>"tool");
+  const xp=createExperience({
+    loadSettings:()=>settings,saveSettings:()=>{},windowForGame:()=>null,queue:()=>({}),
+    entry:()=>null,installed:()=>({demo:{editions:{blue:record}}}),
+    screen:()=>({getAllDisplays:()=>[],getPrimaryDisplay:()=>({size:{width:1920,height:1080},scaleFactor:1})}),
+    launches:()=>new Map([["demo",{child:{pid:321}}]]),
+    centerFactory:(pid,code)=>{events.push([pid,code]);return ()=>events.push("stop input");},
+    hudFactory:(tool,pid,opts,done)=>{
+      events.push([tool,pid,opts.mode]);
+      return ()=>{events.push("stop HUD");done({fps:62,measuredMs:12000});};
+    }
+  });
+  const id={slug:"demo",edition:"blue"};
+  await xp.command("preferences",{centerButton:260});
+  xp.start("demo","blue",false,null,true);
+  assert.deepEqual(events,[]);
+  await assert.rejects(xp.command("hud",{...id,mode:"graph"}),/tracked/);
+  xp.end("demo",100);
+  xp.start("demo","blue");
+  assert.deepEqual(events,[[321,260]]);
+  await xp.command("profile",{...id,alerts:"off",centerDisabled:true});
+  assert.equal(xp.shouldNotify({type:"party_invite"}),false);
+  assert.equal(events.at(-1),"stop input");
+  await xp.command("hud",{...id,mode:"graph"});
+  assert.deepEqual(events.at(-1),["tool",321,"graph"]);
+  assert.equal((await xp.command("status")).hud.slug,"demo");
+  xp.end("demo");
+  assert.equal(events.at(-1),"stop HUD");
+  assert.equal(xp.shouldNotify({type:"party_invite"}),true);
+  assert.equal((await xp.command("last-metrics",id)).fps,62);
+  assert.equal(await xp.command("last-metrics",{slug:"demo"}),null);
+  record.version="2";
+  assert.equal(await xp.command("last-metrics",id),null);
+  xp.stopHud(true);
+  record.version="1";
+  assert.equal(await xp.command("last-metrics",id),null);
+});
