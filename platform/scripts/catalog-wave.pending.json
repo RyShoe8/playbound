@@ -4168,257 +4168,22 @@
       "kind": "game",
       "key": "sven-co-op",
       "expected": {
-        "controls.schemes": null,
         "hasControllerSupport": null,
-        "integrations": null,
-        "hardwareRequirements": null,
+        "integrations": {
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 225840,
+            "label": "Sven Co Op"
+          }
+        },
         "communityLinks.officialDiscord.inviteUrl": null,
         "communityLinks.officialDiscord.serverName": null,
-        "communityLinks.officialDiscord.verified": false,
         "communityLinks.officialDiscord.verifiedSourceUrl": null,
         "communityLinks.officialDiscord.verifiedAt": null,
-        "status": "watchlist"
+        "status": "watchlist",
+        "communityLinks.officialDiscord.verified": null
       },
       "set": {
-        "controls.schemes": [
-          {
-            "scheme": "keyboard",
-            "supported": true,
-            "bindings": [
-              {
-                "action": "Move",
-                "input": "W A S D",
-                "group": "Movement"
-              },
-              {
-                "action": "Jump",
-                "input": "Space",
-                "group": "Movement"
-              },
-              {
-                "action": "Crouch",
-                "input": "Left Ctrl",
-                "group": "Movement"
-              },
-              {
-                "action": "Walk",
-                "input": "Left Shift",
-                "group": "Movement"
-              },
-              {
-                "action": "Primary attack",
-                "input": "Left mouse button",
-                "group": "Combat"
-              },
-              {
-                "action": "Secondary attack",
-                "input": "Right mouse button",
-                "group": "Combat"
-              },
-              {
-                "action": "Third attack",
-                "input": "Middle mouse button",
-                "group": "Combat"
-              },
-              {
-                "action": "Reload",
-                "input": "R",
-                "group": "Combat"
-              },
-              {
-                "action": "Weapon slots",
-                "input": "1 to 0",
-                "group": "Combat"
-              },
-              {
-                "action": "Change weapon",
-                "input": "Mouse wheel",
-                "group": "Combat"
-              },
-              {
-                "action": "Last weapon",
-                "input": "Q",
-                "group": "Combat"
-              },
-              {
-                "action": "Drop weapon",
-                "input": "G",
-                "group": "Combat"
-              },
-              {
-                "action": "Drop ammo",
-                "input": "H / J",
-                "group": "Combat"
-              },
-              {
-                "action": "Use",
-                "input": "E",
-                "group": "Interaction"
-              },
-              {
-                "action": "Flashlight",
-                "input": "F",
-                "group": "Interaction"
-              },
-              {
-                "action": "Get unstuck",
-                "input": "L",
-                "group": "Interaction"
-              },
-              {
-                "action": "Scores",
-                "input": "Tab",
-                "group": "Interface"
-              },
-              {
-                "action": "Vote",
-                "input": "V",
-                "group": "Interface"
-              },
-              {
-                "action": "Inventory",
-                "input": "I",
-                "group": "Interface"
-              },
-              {
-                "action": "Map briefing",
-                "input": "F1",
-                "group": "Interface"
-              },
-              {
-                "action": "Chat",
-                "input": "Y",
-                "group": "Multiplayer"
-              },
-              {
-                "action": "Team chat",
-                "input": "U",
-                "group": "Multiplayer"
-              },
-              {
-                "action": "Voice",
-                "input": "Left Alt",
-                "group": "Multiplayer"
-              },
-              {
-                "action": "Call a medic",
-                "input": "Z",
-                "group": "Multiplayer"
-              },
-              {
-                "action": "Warn others",
-                "input": "X",
-                "group": "Multiplayer"
-              },
-              {
-                "action": "Call soldiers back",
-                "input": "B",
-                "group": "Multiplayer"
-              },
-              {
-                "action": "Send soldiers to attack",
-                "input": "N",
-                "group": "Multiplayer"
-              },
-              {
-                "action": "Tell soldiers to hold",
-                "input": "M",
-                "group": "Multiplayer"
-              }
-            ],
-            "sourceUrl": "https://www.magicgameworld.com/pc-controls-for-sven-co-op/",
-            "sourceLabel": "Magic Game World"
-          },
-          {
-            "scheme": "controller",
-            "supported": true,
-            "bindings": [
-              {
-                "action": "Move",
-                "input": "Left stick",
-                "group": "Movement"
-              },
-              {
-                "action": "Jump",
-                "input": "A",
-                "group": "Movement"
-              },
-              {
-                "action": "Crouch",
-                "input": "Left stick click",
-                "group": "Movement"
-              },
-              {
-                "action": "Look",
-                "input": "Right stick",
-                "group": "Camera"
-              },
-              {
-                "action": "Primary attack",
-                "input": "RT",
-                "group": "Combat"
-              },
-              {
-                "action": "Secondary attack",
-                "input": "LT",
-                "group": "Combat"
-              },
-              {
-                "action": "Reload",
-                "input": "X",
-                "group": "Combat"
-              },
-              {
-                "action": "Next weapon",
-                "input": "B",
-                "group": "Combat"
-              },
-              {
-                "action": "Previous weapon",
-                "input": "Y",
-                "group": "Combat"
-              },
-              {
-                "action": "Drop weapon",
-                "input": "D-pad left",
-                "group": "Combat"
-              },
-              {
-                "action": "Drop ammo",
-                "input": "D-pad right",
-                "group": "Combat"
-              },
-              {
-                "action": "Use",
-                "input": "LB",
-                "group": "Interaction"
-              },
-              {
-                "action": "Flashlight",
-                "input": "RB",
-                "group": "Interaction"
-              },
-              {
-                "action": "Scores",
-                "input": "View",
-                "group": "Interface"
-              },
-              {
-                "action": "Call a medic",
-                "input": "D-pad up",
-                "group": "Multiplayer"
-              },
-              {
-                "action": "Warn others",
-                "input": "D-pad down",
-                "group": "Multiplayer"
-              }
-            ],
-            "sourceUrl": "https://pastebin.com/km9vijiE",
-            "sourceLabel": "Sven Co-op Xbox 360 config",
-            "notes": "This is the game's own Xbox 360 layout file. The store page lists partial controller support."
-          }
-        ],
         "hasControllerSupport": true,
         "integrations": {
           "multiplayer": {
@@ -4445,51 +4210,17 @@
           "originalMultiplayer": "online",
           "playerCounter": {
             "provider": "steam-concurrent",
-            "appId": 225840
+            "appId": 225840,
+            "label": "Sven Co Op"
           },
           "dedicatedServerPending": "The server is a free tool on Steam. PlayBound has no reviewed setup for it yet."
         },
-        "hardwareRequirements": {
-          "min": {
-            "os": [
-              "windows",
-              "linux"
-            ],
-            "arch": [
-              "x86",
-              "x64"
-            ],
-            "cpuText": "1 GHz single core",
-            "gpuText": "64 MB card with OpenGL 2.1",
-            "ramMB": 512,
-            "storageMB": 2048
-          },
-          "recommended": {
-            "os": [
-              "windows",
-              "linux"
-            ],
-            "arch": [
-              "x86",
-              "x64"
-            ],
-            "cpuText": "2 GHz dual core",
-            "gpuText": "256 MB card with pixel shaders and OpenGL 2.1",
-            "ramMB": 2048,
-            "storageMB": 4096
-          },
-          "provenance": {
-            "source": "developer",
-            "sourceUrl": "https://store.steampowered.com/app/225840/",
-            "verifiedAt": "2026-12-28"
-          }
-        },
         "communityLinks.officialDiscord.inviteUrl": "https://discord.gg/svencoop",
         "communityLinks.officialDiscord.serverName": "Sven Co-op",
-        "communityLinks.officialDiscord.verified": true,
         "communityLinks.officialDiscord.verifiedSourceUrl": "https://store.steampowered.com/app/225840/",
         "communityLinks.officialDiscord.verifiedAt": "2026-12-28T00:00:00.000Z",
-        "status": "testing"
+        "status": "testing",
+        "communityLinks.officialDiscord.verified": true
       }
     },
     {
@@ -4705,7 +4436,66 @@
       "kind": "game",
       "key": "srb2",
       "expected": {
-        "controls.schemes": null,
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "sourceUrl": "https://raw.githubusercontent.com/STJr/SRB2/master/src/g_input.c",
+            "sourceLabel": "Sonic Robo Blast 2 control presets",
+            "bindings": [
+              {
+                "action": "Move in FPS layout",
+                "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Move forward or back in Platform",
+                "input": "Up or Down arrow",
+                "group": "Movement"
+              },
+              {
+                "action": "Strafe in Platform",
+                "input": "A or D",
+                "group": "Movement"
+              },
+              {
+                "action": "Jump",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Spin",
+                "input": "Left Shift",
+                "group": "Movement"
+              },
+              {
+                "action": "Turn",
+                "input": "Left or Right arrow",
+                "group": "Camera"
+              },
+              {
+                "action": "Center FPS view",
+                "input": "Left Ctrl",
+                "group": "Camera"
+              },
+              {
+                "action": "Center Platform view",
+                "input": "End",
+                "group": "Camera"
+              },
+              {
+                "action": "Look up or down in Platform",
+                "input": "Page Up or Page Down",
+                "group": "Camera"
+              },
+              {
+                "action": "Custom actions 1 to 3 in FPS",
+                "input": "Z X C",
+                "group": "Other"
+              }
+            ]
+          }
+        ],
         "hasControllerSupport": null,
         "integrations": null,
         "launcherInstall.urlLinux": null,
@@ -4717,10 +4507,22 @@
           {
             "scheme": "keyboard",
             "supported": true,
+            "sourceUrl": "https://raw.githubusercontent.com/STJr/SRB2/master/src/g_input.c",
+            "sourceLabel": "Sonic Robo Blast 2 control presets",
             "bindings": [
               {
-                "action": "Move",
+                "action": "Move in FPS layout",
                 "input": "W A S D",
+                "group": "Movement"
+              },
+              {
+                "action": "Move forward or back in Platform",
+                "input": "Up or Down arrow",
+                "group": "Movement"
+              },
+              {
+                "action": "Strafe in Platform",
+                "input": "A or D",
                 "group": "Movement"
               },
               {
@@ -4729,88 +4531,36 @@
                 "group": "Movement"
               },
               {
-                "action": "Spin or dash",
+                "action": "Spin",
                 "input": "Left Shift",
                 "group": "Movement"
               },
               {
-                "action": "Look",
-                "input": "Mouse / Arrow keys",
+                "action": "Turn",
+                "input": "Left or Right arrow",
                 "group": "Camera"
               },
               {
-                "action": "Center the view",
+                "action": "Center FPS view",
                 "input": "Left Ctrl",
                 "group": "Camera"
               },
               {
-                "action": "First or third person",
-                "input": "V",
+                "action": "Center Platform view",
+                "input": "End",
                 "group": "Camera"
               },
               {
-                "action": "Reset the camera",
-                "input": "R",
+                "action": "Look up or down in Platform",
+                "input": "Page Up or Page Down",
                 "group": "Camera"
               },
               {
-                "action": "Fire",
-                "input": "Left mouse button",
-                "group": "Combat"
-              },
-              {
-                "action": "Fire normal ring",
-                "input": "Right mouse button",
-                "group": "Combat"
-              },
-              {
-                "action": "Next or previous weapon",
-                "input": "Mouse wheel",
-                "group": "Combat"
-              },
-              {
-                "action": "Weapon slots",
-                "input": "1 to 0",
-                "group": "Combat"
-              },
-              {
-                "action": "Toss the flag",
-                "input": "Apostrophe",
-                "group": "Combat"
-              },
-              {
-                "action": "Scores",
-                "input": "Tab",
-                "group": "Interface"
-              },
-              {
-                "action": "Pause",
-                "input": "P",
-                "group": "Interface"
-              },
-              {
-                "action": "Screenshot",
-                "input": "F8",
-                "group": "Interface"
-              },
-              {
-                "action": "Chat",
-                "input": "T",
-                "group": "Multiplayer"
-              },
-              {
-                "action": "Team chat",
-                "input": "Y",
-                "group": "Multiplayer"
-              },
-              {
-                "action": "Watch the next player",
-                "input": "F12",
-                "group": "Multiplayer"
+                "action": "Custom actions 1 to 3 in FPS",
+                "input": "Z X C",
+                "group": "Other"
               }
-            ],
-            "sourceUrl": "https://github.com/STJr/SRB2/blob/next/src/g_input.c",
-            "sourceLabel": "SRB2 source code"
+            ]
           },
           {
             "scheme": "controller",
@@ -5525,152 +5275,12 @@
       "kind": "game",
       "key": "cube-2-sauerbraten",
       "expected": {
-        "controls.schemes": null,
-        "hasControllerSupport": null,
         "integrations": null,
         "launcherInstall.urlLinux": null,
         "launcherInstall.urlMac": null,
-        "hardwareRequirements": null,
         "status": "watchlist"
       },
       "set": {
-        "controls.schemes": [
-          {
-            "scheme": "keyboard",
-            "supported": true,
-            "bindings": [
-              {
-                "action": "Move",
-                "input": "W A S D",
-                "group": "Movement"
-              },
-              {
-                "action": "Jump",
-                "input": "Space / Right mouse button",
-                "group": "Movement"
-              },
-              {
-                "action": "Fire",
-                "input": "Left mouse button",
-                "group": "Combat"
-              },
-              {
-                "action": "Next weapon",
-                "input": "Middle mouse button",
-                "group": "Combat"
-              },
-              {
-                "action": "Change weapon",
-                "input": "Mouse wheel",
-                "group": "Combat"
-              },
-              {
-                "action": "Shotgun",
-                "input": "1",
-                "group": "Combat"
-              },
-              {
-                "action": "Chaingun",
-                "input": "2",
-                "group": "Combat"
-              },
-              {
-                "action": "Rocket launcher",
-                "input": "3",
-                "group": "Combat"
-              },
-              {
-                "action": "Rifle",
-                "input": "4",
-                "group": "Combat"
-              },
-              {
-                "action": "Grenade launcher",
-                "input": "5",
-                "group": "Combat"
-              },
-              {
-                "action": "Pistol",
-                "input": "6",
-                "group": "Combat"
-              },
-              {
-                "action": "Chainsaw",
-                "input": "7",
-                "group": "Combat"
-              },
-              {
-                "action": "Zoom",
-                "input": "G / Z",
-                "group": "Combat"
-              },
-              {
-                "action": "Drop the flag",
-                "input": "R",
-                "group": "Combat"
-              },
-              {
-                "action": "Edit mode",
-                "input": "E",
-                "group": "Building"
-              },
-              {
-                "action": "Menu",
-                "input": "Esc",
-                "group": "Interface"
-              },
-              {
-                "action": "Scores",
-                "input": "Tab",
-                "group": "Interface"
-              },
-              {
-                "action": "Third person",
-                "input": "9",
-                "group": "Interface"
-              },
-              {
-                "action": "Screenshot",
-                "input": "F12",
-                "group": "Interface"
-              },
-              {
-                "action": "Chat",
-                "input": "T",
-                "group": "Multiplayer"
-              },
-              {
-                "action": "Team chat",
-                "input": "Y",
-                "group": "Multiplayer"
-              },
-              {
-                "action": "Taunt",
-                "input": "I",
-                "group": "Multiplayer"
-              },
-              {
-                "action": "Add a bot",
-                "input": "Insert",
-                "group": "Multiplayer"
-              },
-              {
-                "action": "Remove a bot",
-                "input": "Delete",
-                "group": "Multiplayer"
-              }
-            ],
-            "sourceUrl": "https://sourceforge.net/p/sauerbraten/code/HEAD/tree/data/defaults.cfg",
-            "sourceLabel": "Sauerbraten default binds"
-          },
-          {
-            "scheme": "controller",
-            "supported": false,
-            "bindings": [],
-            "notes": "Built for mouse and keyboard. The game has no gamepad layout."
-          }
-        ],
-        "hasControllerSupport": false,
         "integrations": {
           "multiplayer": {
             "adapterType": "direct-ip",
@@ -5706,27 +5316,6 @@
         },
         "launcherInstall.urlLinux": "https://dl.flathub.org/repo/appstream/org.sauerbraten.Sauerbraten.flatpakref",
         "launcherInstall.urlMac": "https://sourceforge.net/projects/sauerbraten/files/sauerbraten/2020_11_29/sauerbraten_2020_12_21_macos.dmg/download",
-        "hardwareRequirements": {
-          "min": {
-            "os": [
-              "windows",
-              "linux",
-              "macos"
-            ],
-            "arch": [
-              "x86",
-              "x64"
-            ],
-            "gpuText": "Any card with OpenGL 2.0 and GLSL 1.20",
-            "storageMB": 1100,
-            "notes": "The developers publish no CPU or memory figures. The graphics floor is the check the game makes when it starts."
-          },
-          "provenance": {
-            "source": "developer",
-            "sourceUrl": "https://sourceforge.net/p/sauerbraten/code/HEAD/tree/src/engine/rendergl.cpp",
-            "verifiedAt": "2026-12-28"
-          }
-        },
         "status": "testing"
       }
     },
