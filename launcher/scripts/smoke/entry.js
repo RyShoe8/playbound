@@ -147,8 +147,16 @@ const handlers = {
     }
     return {released:['smoke-fixture'],popular:['smoke-fixture'],editions:[{gameSlug:'smoke-fixture',edition:{slug:'fixture-edition',name:'Fixture Edition'}}],mods:[{slug:'fixture-mod',title:'Fixture Mod',baseGameSlug:'smoke-fixture'}]};
   },
+  'get-hardware-compatibility': (_event, _slug, opts) => opts?.editionSlug
+    ? { hasProfile:false }
+    : { hasProfile:true, result:{display:{
+        label:"Some checks incomplete", device:["Fixture graphics"],
+        notes:["DirectX 9 support hasn’t been verified on this PC."],
+        bars:[{key:"ramMB", label:"Memory (RAM)", state:"enough", status:"Meets minimum", have:"16 GB", min:"4 GB", percent:100, mark:25}],
+      }}},
   'get-game-detail': () => process.env.PLAYBOUND_SMOKE_EDITIONS
-    ? { ...detail(), bestFor:['Playing with friends'], systemRequirements:{min:'Windows, 4 GB RAM, 250 MB storage'},
+    ? { ...detail(), bestFor:['Playing with friends'], whyWePickedIt:'Old reason',
+        soundtrack:{composers:['Fixture composer'], includedWithGame:true, links:[]}, systemRequirements:{min:'Windows, 4 GB RAM, 250 MB storage'},
         longDescription:'First paragraph.\n\nSecond paragraph.\n\n## Teams\n- Allies — Decoys\n- GDI — Walkers <sample>',
         completionTimes: { rows: [{label:'Main story', duration:'23 h', reports:333}] } }
     : detail(),

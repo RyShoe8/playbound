@@ -1,4 +1,22 @@
 {
-  "id": null,
-  "operations": []
+  "id": "might-and-magic-vii-soundtrack-20261227",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "might-and-magic-7-for-blood-and-honor",
+      "expected": { "soundtrack": null },
+      "set": {
+        "soundtrack": {
+          "composers": ["Paul Romero"],
+          "composerLinks": [
+            { "composer": "Paul Romero", "url": "https://www.mobygames.com/person/4671/paul-romero/" }
+          ],
+          "includedWithGame": true,
+          "includedNote": "GOG includes MP3 and lossless FLAC downloads in the game’s extras.",
+          "summary": null,
+          "links": []
+        }
+      }
+    }
+  ]
 }

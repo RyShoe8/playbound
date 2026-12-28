@@ -1,3 +1,4 @@
+import { apiNames } from "../../../public/library-owned/pcCheck.mjs";
 import { capacity } from "./display";
 import { hasStructuredRequirements } from "./mergeRequirements";
 import { tierMeets, tierRank } from "./tiers";
@@ -236,14 +237,14 @@ function evaluateSpec(
     if (!userApis.size) {
       // Do not claim a perfect rating when a required API was never checked.
       unknown = true;
-      reasons.push(reason("api_unknown", "warn", "We couldn’t check support for "+spec.apis.join(", ")+"."));
+      reasons.push(reason("api_unknown", "warn", apiNames(spec.apis.join(", ")) + " support hasn’t been verified on this PC."));
     } else {
       const missing = spec.apis.filter((a) => !userApis.has(a.toLowerCase()));
       if (missing.length) {
         hardFail = true;
         failures += 1;
         reasons.push(
-          reason("api_unsupported", "error", `We couldn’t find ${missing.join(", ")} support on your PC.`)
+          reason("api_unsupported", "error", `We couldn’t find ${apiNames(missing.join(", "))} support on your PC.`)
         );
       }
     }

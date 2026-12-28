@@ -23,7 +23,7 @@
   line-height: 1.3;
   text-wrap: balance;
 }
-.game-studio .catalog-story :is(h2, summary) + h3 {
+.game-studio .catalog-story h2 + h3 {
   margin-top: .75em;
   padding-top: 0;
   border: 0;
@@ -33,26 +33,6 @@
 .game-studio .catalog-story li::marker { color: #76d3ff; }
 .game-studio .catalog-story li + li { margin-top: .6em; }
 .game-studio .catalog-story strong { color: #f4f9ff; font-weight: 650; }
-.game-studio .catalog-story > details {
-  margin-top: 1em;
-  padding-top: .8em;
-  border-top: 1px solid #2c3f53;
-}
-.game-studio :is(.catalog-story, .game-specs) summary {
-  cursor: pointer;
-  color: #8bdaff;
-  font-size: .94rem;
-  line-height: 1.5;
-  font-weight: 650;
-  overflow-wrap: anywhere;
-}
-.game-studio :is(.catalog-story, .game-specs) summary:hover { color: #fff; }
-.game-studio :is(.catalog-story, .game-specs) summary:focus-visible {
-  outline: 2px solid #8bdaff;
-  outline-offset: 4px;
-}
-.game-studio .game-specs[open] > * + * { margin-top: 1rem; }
-
 .game-studio .game-unlocks > summary { cursor: pointer; margin: 0; font-weight: 650; }
 .game-studio .game-unlocks > :is(section, div) { margin-top: 1rem; }
 .game-studio :is(.game-highlight, .detail-one-thing-card) {
@@ -75,6 +55,3 @@
   max-width: 62ch;
   text-shadow: 0 1px 3px #080e14;
 }
-
-.game-studio .catalog-story details[open] > summary .story-expand,
-.game-studio .catalog-story details:not([open]) > summary .story-collapse { display: none; }

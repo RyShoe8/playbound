@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import {
-  LayoutGrid, Layers, Puzzle, Gamepad2, Ellipsis,
+  LayoutGrid, Layers, Puzzle, Gamepad2, Ellipsis, Music,
   Download, Images, Star, Trophy, Server, BookOpen, Newspaper, MessagesSquare,
   Wrench, HardDrive, Monitor, SlidersHorizontal, X, type IconType,
 } from "@/components/icons";
@@ -17,14 +17,14 @@ export type SectionLink = {
 };
 
 const icons: Record<string, IconType> = {
-  overview: LayoutGrid, editions: Layers, mods: Puzzle,
+  soundtrack: Music, overview: LayoutGrid, editions: Layers, mods: Puzzle,
   install: Download, controls: Gamepad2, media: Images, reviews: Star,
   achievements: Trophy, servers: Server, guides: BookOpen, news: Newspaper,
   discussion: MessagesSquare, fixes: Wrench, saves: HardDrive,
   requirements: Monitor, launch: SlidersHorizontal,
 };
 
-const primary = ["overview", "editions", "mods", "achievements", "servers", "controls", "guides", "reviews", "media"];
+const primary = ["overview", "editions", "mods", "controls", "achievements", "servers", "media"];
 
 const compactWidth = "(max-width: 540px)";
 function watchWidth(update: () => void) {
@@ -82,8 +82,13 @@ export function CatalogNav({ surface, active, items, grouped = true }: {
         onClick={event => {
           const panel = event.currentTarget.closest("details");
           if (panel) panel.open = false;
-          if (item.key !== "overview" || active !== "overview" || event.button !== 0 ||
+          if (active !== "overview" || event.button !== 0 ||
               event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          if (item.key === "soundtrack" && window.location.hash === "#soundtrack") {
+            event.preventDefault();
+            document.getElementById("soundtrack")?.scrollIntoView({block:"start"});
+          }
+          if (item.key !== "overview") return;
           const bar = nav.current;
           const content = bar?.nextElementSibling;
           if (!bar || !content) return;
@@ -101,8 +106,8 @@ export function CatalogNav({ surface, active, items, grouped = true }: {
   }
 
   const main = surface === "Edition"
-    ? ["overview", "servers", "install", "controls", "mods", "achievements", "guides", "reviews", "media"]
-    : primary;
+    ? ["overview", "servers", "install", "controls", "mods", "achievements", "media"]
+    : surface === "Mod" ? [...primary, "guides", "reviews"] : primary;
   const compact = useSyncExternalStore(watchWidth, () => window.matchMedia(compactWidth).matches, () => false);
   const ordered = surface === "Mod" && !grouped ? items
     : main.flatMap(key => items.filter(item => item.key === key));

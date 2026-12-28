@@ -163,13 +163,6 @@ export async function GET(
   }
   out.push("");
 
-  if (game.whyWePickedIt) {
-    out.push("## Why PlayBound picked it");
-    out.push("");
-    out.push(game.whyWePickedIt);
-    out.push("");
-  }
-
   if (game.bestFor?.length) {
     out.push("## Best for");
     out.push("");

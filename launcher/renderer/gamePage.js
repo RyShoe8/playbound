@@ -4,8 +4,8 @@
  * to the title everywhere else. Styles: gamePage.css.
  */
 
-const CORE_TABS = ["overview", "editions", "mods", "achievements", "servers", "controls", "guides", "reviews"];
-const EDITION_TABS = ["overview","servers","install","controls","mods","achievements","guides","reviews"];
+const CORE_TABS = ["overview", "editions", "mods", "controls", "achievements", "servers"];
+const EDITION_TABS = ["overview","servers","install","controls","mods","achievements"];
 
 function mountTitle(container, nav, detail, parent) {
   const page=container.querySelector(".game-studio");
@@ -15,18 +15,12 @@ function mountTitle(container, nav, detail, parent) {
   const edition=nav.id==="edition-detail-tabs";
   const mod=nav.id==="mod-detail-tabs";
   const source=parent?.screenshots?.[0]||detail.screenshots?.[0]||detail.heroImage||detail.coverImage||parent?.coverImage;
-  if(source){
+  if (source && mod) {
     const art=document.createElement("span");
     art.setAttribute("aria-hidden","true");
     art.className="desk-backdrop";
     art.style.backgroundImage="url("+JSON.stringify(String(source))+")";
     heading.append(art);
-    const highlight = container.querySelector(".detail-one-thing-card");
-    if (highlight) {
-      const image = art.cloneNode();
-      image.className = "highlight-art";
-      highlight.prepend(image);
-    }
   }
   const meta=document.createElement("div");
   meta.className="desk-meta";
@@ -38,7 +32,7 @@ function mountTitle(container, nav, detail, parent) {
     meta.append(item);
   }
   heading.querySelector("h1")?.after(meta);
-  if(!edition&&!mod)heading.querySelector(".game-kicker")?.remove();
+  if (!mod) page.classList.add("pb-polished");
 }
 
 function refineSummary(summary) {
@@ -105,6 +99,20 @@ export function mountGamePage(container,detail={},parent=null) {
     }
     extra.append(...tabs.filter(t=>!priority.includes(t.dataset.tab)));
   }
+  const soundtrack = container.querySelector("#detail-soundtrack");
+  if (soundtrack) {
+    const jump = document.createElement("button");
+    jump.type = "button";
+    jump.className = "detail-tab";
+    jump.textContent = "Soundtrack";
+    jump.onclick = () => {
+      nav.querySelector('[data-tab="overview"]')?.click();
+      soundtrack.tabIndex = -1;
+      soundtrack.focus({preventScroll:true});
+      soundtrack.scrollIntoView({block:"start"});
+    };
+    extra.append(jump);
+  }
   const more = document.createElement("button");
   more.type = "button";
   more.className = "detail-tab game-tab-more";
@@ -143,20 +151,58 @@ export function mountGamePage(container,detail={},parent=null) {
     items[next].focus();
   });
 
-  // Two independent stacks. The media and actions remain live while moving
-  // between tabs, and either column can grow without pushing down the other.
+  // Keep the same media and action nodes alive while switching tabs.
   const main = container.querySelector(".detail-overview-main");
   const side = container.querySelector(".detail-overview-sidebar");
   const summary = hero.querySelector(".detail-hero-inner");
   if (main && side && summary) {
-    refineSummary(summary);
-    side.prepend(summary);
-    main.prepend(hero);
+    if (nav.id === "mod-detail-tabs") {
+      refineSummary(summary);
+      side.prepend(summary);
+      main.prepend(hero);
+    } else {
+      const lead = document.createElement("div");
+      lead.className = "pb-lead";
+      main.before(lead);
+      lead.append(hero, summary);
+      const ratings = summary.querySelector("#detail-ratings-chip,#edition-ratings-chip");
+      if (ratings) {
+        ratings.classList.add("desk-ratings");
+        summary.querySelector(".detail-hero-actions")?.before(ratings);
+      }
+      const features = summary.querySelector(".game-features");
+      const story = main.querySelector(".catalog-story");
+      if (features) (story || main).append(features);
+      if (story) {
+        const shortcuts = document.createElement("div");
+        shortcuts.className = "pb-story-links";
+        const add = (label, action) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          button.onclick = action;
+          shortcuts.append(button);
+        };
+        const jump = section => {
+          section.tabIndex = -1;
+          section.focus({preventScroll:true});
+          section.scrollIntoView({block:"start"});
+        };
+        const specs = side.querySelector(".game-specs");
+        if (specs) add("System requirements", () => jump(specs));
+        for (const [key,label] of [["install","How to play"],["controls","Controls"]]) {
+          const tab = tabs.find(t => t.dataset.tab === key);
+          if (tab) add(label, () => {tab.click(); nav.scrollIntoView({block:"start"});});
+        }
+        if (soundtrack) add("Soundtrack", () => jump(soundtrack));
+        story.append(shortcuts);
+      }
+    }
     hero.classList.add("inline-media");
     if (!hero.querySelector(".game-media")) hero.classList.add("desk-fallback");
     for(const section of main.querySelectorAll(".detail-about-card")) {
       const h = section.querySelector(":scope > h2");
-      if (!h || !/long read|about |system requirements|who it|key features/i.test(h.textContent)) continue;
+      if (!h || !/key features/i.test(h.textContent)) continue;
       const fold = document.createElement("details");
       const heading = document.createElement("summary");
       heading.className = h.className;

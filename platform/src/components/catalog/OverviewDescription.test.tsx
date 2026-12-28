@@ -19,7 +19,8 @@ it("renders structured descriptions inline and keeps the heading with its list",
   const html = renderToStaticMarkup(<OverviewDescription title="Combined Arms"
     text={"About Combined Arms\r\n\r\nOne.\r\n\r\nTwo.\r\n\r\n## Factions\r\n- GDI — Walkers\r\n- Nod — Stealth\r\n\r\n<iframe>\r\n## Empty"}
     summaries={[]} />);
-  expect(html).toContain("<p>One.</p><p>Two.</p><details><summary><span class=\"story-expand\">Read more</span><span class=\"story-collapse\">Show less</span></summary>");
+  expect(html).toContain("<p>One.</p><p>Two.</p><h3>Factions");
+  expect(html).not.toMatch(/<details|Read more|Show less/);
   expect(html).toContain("<h3>Factions</h3><ul><li><strong>GDI — </strong>Walkers</li><li><strong>Nod — </strong>Stealth</li></ul>");
   expect(html).toContain("&lt;iframe&gt;");
   expect(html).not.toMatch(/<iframe>|Empty|##|<p>About Combined Arms/);

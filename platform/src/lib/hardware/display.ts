@@ -1,27 +1,13 @@
+import { systemSections } from "../../../public/library-owned/pcCheck.mjs";
 import {runRating} from "./runRating";
 import {tierRank} from "./tiers";
 import type { CompatibilityResult, HardwareRequirementsBlock, RequirementSpec } from "./types";
 import { parseRequirementLine } from "./parseFreeTextRequirements";
 
+export { systemSections };
+
 export function capacity(mb: number) {
   return mb < 1024 ? Math.round(mb)+" MB" : Math.floor(mb * 100 / 1024) / 100+" GB";
-}
-
-// Keep platform-specific paragraphs separate. A shared "Windows / Mac"
-// heading isn't enough to assign different requirements.
-export function systemSections(text: string) {
-  const headings = [...text.matchAll(/(?:^|[.;•·|\n]\s*)(?=(?:experimental\s+)?(windows|macOS|Mac(?: OS X)?|linux)\b)/gi)];
-  if (headings.length<2 || headings[0].index!==0) return [];
-  const sections = headings.map((h,i)=>{
-    const system=h[1].toLowerCase();
-    return {
-      os:system.startsWith("mac")?"macos":system,
-      text:text.slice(h.index!+h[0].length, headings[i+1]?.index).trim().replace(/\.$/,""),
-    };
-  });
-  if(new Set(sections.map(s=>s.os)).size!==sections.length ||
-    sections.some(s=>!/\d+\s*(?:MB|GB|TB|GHz)\b/i.test(s.text))) return [];
-  return sections;
 }
 
 export function forComputer(block:HardwareRequirementsBlock|null, lines:{min?:string;recommended?:string}|null|undefined, os?:string|null) {

@@ -1,3 +1,4 @@
+import { hardwareFacts } from "@/lib/publicFacts/details";
 import { catalogParty, isPublicPartyEdition } from "@/lib/multiplayer/catalogParty";
 import { editionServerCapacity } from "@/lib/gameHost/serverCapacity";
 import {privateRecipe} from "@/lib/multiPass/recipe";
@@ -140,6 +141,7 @@ export async function GET(req: Request) {
           installAction: game.multiPassExclusive ? undefined : resolveInstallAction(edition),
 
           requirements: edition.requirements ?? (requiredSlug ? null : game.systemRequirements ?? null),
+          hardwareFacts: hardwareFacts({game, edition}),
           links: edition.links,
         });
       }

@@ -1,12 +1,14 @@
+import { pcCheckHtml, pcListing } from "../../../public/library-owned/pcCheck.mjs";
+import { evaluateCompatibility } from "@/lib/hardware/compatibility";
+import { checkDisplay } from "@/lib/hardware/display";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import type { Game } from "@/lib/data/types";
 import type { Edition } from "@/lib/editionTypes";
 import { SystemRequirements } from "./SystemRequirements";
 
-vi.mock("@/components/hardware/GameHardwareCompatibility", () => ({
-  GameHardwareCompatibility: ({ editionSlug }: { editionSlug?: string }) => <div data-device={editionSlug || "game"} />,
-}));
+vi.mock("next-auth/react", () => ({useSession: () => ({ status: "loading" })}));
+vi.mock("@/lib/telemetry", () => ({useTelemetry: () => ({ track: vi.fn() })}));
 
 const game = {
   slug: "example", title: "Example",
@@ -16,8 +18,8 @@ const game = {
 
 it("keeps a single set of specs with one device check and source disclosure", () => {
   const html = renderToStaticMarkup(<SystemRequirements game={game} showDetails />);
-  expect(html.match(/System requirements/g)).toHaveLength(1);
-  expect(html.match(/data-device=/g)).toHaveLength(1);
+  expect(html.match(/Will this game run/g)).toHaveLength(1);
+  expect(html.match(/id="system-requirements"/g)).toHaveLength(1);
   expect(html).toContain("2 GB RAM · 1 GB storage · OpenGL");
   expect(html).not.toMatch(/2048 MB|1024 MB/);
   expect(html).toContain("Where these numbers come from");
@@ -30,7 +32,7 @@ it("uses edition text first and credits inherited values individually", () => {
   expect(html).toContain("4 GB RAM");
   expect(html).not.toContain("2 GB RAM");
   expect(html.match(/Base game requirements from Example/g)).toHaveLength(1);
-  expect(html).toContain('data-device="modded"');
+  expect(html).toContain("Will this game run?");
 });
 
 it("does not import hardware targets from an unrelated listing game", () => {
@@ -51,4 +53,39 @@ it("does not append conflicting device estimates to an authored requirement", ()
   }} />);
   expect(html).toContain("Windows · 500 MB RAM · ~300 MB disk · Any dual-core");
   expect(html).not.toMatch(/512 MB|300 MB storage/);
+});
+
+it("reports the missing graphics check once without repeating measured requirements", () => {
+  const listing = pcListing({
+    min: "Windows 10, 1.8 GHz CPU, 2 GB RAM, DirectX 9.0c compatible graphics and 4 GB free.",
+    recommended: "Recommended specifications have not been published.",
+  }, null, [["Minimum", "1.8 GHz · 2 GB RAM · 3.9 GB of free space · dx9"]]);
+  const result = evaluateCompatibility({
+    osFamily: "windows", ramMB: 16316, storageMB: 14214,
+    gpuDisplay: "NVIDIA GeForce GTX 1650", cpuDisplay: "Intel Core i3-10100F",
+  }, {min: {os: ["windows"], storageMB: 4000, ramMB: 2048, apis: ["dx9"]}});
+  const html = pcCheckHtml(listing, checkDisplay(result));
+  expect(html.match(/Meets minimum/g)).toHaveLength(2);
+  expect(html).toContain("DirectX 9 support hasn’t been verified on this PC.");
+  expect(html).toContain("DirectX 9.0c compatible graphics");
+  expect(html).toContain("Windows 10");
+  expect(html).toContain("1.8 GHz CPU");
+  expect(html).toContain("GTX 1650");
+  expect(html).toContain("13.88 GB");
+  expect(html).not.toMatch(/dx9|Recommended|4 GB free|Need More Intel|2 GB RAM|of free space/i);
+  const plain = pcCheckHtml(listing);
+  expect(plain).toContain("4 GB free");
+  expect(plain).not.toMatch(/3.9 GB|dx9|Recommended/i);
+});
+
+it("escapes authored specs and driver names and retains real warnings", () => {
+  const listing = pcListing({min: "<script>run()</script>, 8 GB RAM, SSD required"});
+  const result = evaluateCompatibility({gpuDisplay: '<img src=x onerror="alert()">', ramMB: 2048},
+    {min: {ramMB: 8192}});
+  const html = pcCheckHtml(listing, checkDisplay(result));
+  expect(html).not.toMatch(/<img|<script/);
+  expect(html).toContain("&lt;img");
+  expect(html).toContain("SSD required");
+  expect(html).toContain("6 GB short");
+  expect(html).toContain("Below minimum");
 });

@@ -1,0 +1,43 @@
+/* Shared by the game and edition pages in Next and Electron. */
+.game-studio .pc-check {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+  color: #c3d2e4;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.game-studio .pc-check:empty { display: none; }
+.game-studio .pc-check :is(p,h4,ol) { color: inherit; font: inherit; margin: 0; }
+.game-studio .pc-check :is(h4,strong) { color: #f4f9ff; font-weight: 700; }
+.game-studio .pc-check :is(.pc-spec,.pc-row,details) { border-top: 1px solid #304255; padding-top: 12px; }
+.game-studio .pc-check .pc-spec p { margin-top: 5px; }
+.game-studio .pc-check .pc-note { color: #dfebf7; }
+.game-studio .pc-check .pc-device { font-size: 13px; }
+.pc-result,.pc-row { --pc-color: #71e2c1; }
+.pc-row[data-state="unknown"] { --pc-color: #bfcede; }
+.pc-result[data-tone="pending"],.pc-row[data-state="minimum"] { --pc-color: #ffda8d; }
+.pc-result[data-tone="bad"],.pc-row[data-state="short"] { --pc-color: #ffa086; }
+.game-studio .pc-check .pc-result {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px;
+  color: var(--pc-color);
+}
+.game-studio .pc-check .pc-result strong { color: inherit; font-size: 19px; }
+.pc-result > div { display: flex; width: 100%; gap: 4px; }
+.pc-result i,.pc-line { height: 6px; background: #304256; border-radius: 4px; flex: 1; }
+.pc-result i.lit,.pc-line i:first-child { background: var(--pc-color); }
+.pc-row > div:not(.pc-line) { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 12px; justify-content: space-between; }
+.pc-row b { color: var(--pc-color); font-size: 13px; }
+.pc-row .pc-line { position: relative; overflow: hidden; margin: 8px 0 5px; }
+.pc-line i { position: absolute; inset-block: 0; left: 0; }
+.pc-line i + i { width: 2px; background: #fff; }
+.pc-row .pc-line + div,.pc-check details { font-size: 13px; }
+.game-studio .pc-check :is(details, .pc-row) p { margin-top: 8px; }
+.game-studio .pc-check ol { padding-left: 1.5em; list-style: decimal; }
+.pc-check li { margin-top: 7px; }
+.pc-check [aria-current] { color: #fff; }
+.game-studio .pc-check summary { cursor: pointer; color: #8bdaff; font-weight: 650; }
+.game-studio .pc-check summary:hover { color: #fff; }

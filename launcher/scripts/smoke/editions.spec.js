@@ -34,7 +34,7 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await expect(editionPage.locator('.detail-overview-main .catalog-story')).toContainText('An alternative campaign.');
   await expect(editionPage.locator('.detail-overview-sidebar #edition-hw-compat')).toBeVisible();
   await expect(editionPage.locator('.detail-overview-sidebar .game-specs')).toContainText('8 GB RAM');
-  await expect(page.locator('#view-edition-detail .play-desk .desk-meta')).toBeVisible();
+  await expect(page.locator('#view-edition-detail .play-desk .pb-lead')).toBeVisible();
   expect(await shellBounds()).toEqual(homeBounds);
   if (process.env.PLAYBOUND_DESK_CAPTURE) await page.screenshot({path:path.join(os.tmpdir(),'pb-electron-edition.png')});
   await expect(editionTimes).toContainText('45 min');
@@ -52,21 +52,25 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   const gameTimes = gamePage.locator('.detail-overview-sidebar > .game-completion');
   await expect(gameTimes).toBeVisible();
   await expect(gamePage.locator('.detail-overview-sidebar #detail-hw-compat')).toBeVisible();
-  await expect(gamePage.locator('.detail-overview-sidebar .game-specs')).toContainText('4 GB RAM');
+  const pc = gamePage.locator('.detail-overview-sidebar .game-specs');
+  await expect(pc).toContainText('Fixture graphics');
+  await expect(pc).toContainText('Minimum 4 GB');
+  await expect(pc).toContainText('250 MB storage');
+  await expect(pc.locator('.pc-fallback')).toHaveCount(0);
+  await expect(pc).not.toContainText('4 GB RAM');
   await expect(gamePage.locator('.detail-overview-main #player-fit, .detail-overview-main .fit-grid')).toContainText('Playing with friends');
   const story = gamePage.locator('.detail-overview-main .catalog-story');
-  await expect(story.locator('ul')).toBeHidden();
-  await story.locator('summary').click();
+  await expect(story.locator('ul').first()).toBeVisible();
+  await expect(story.locator('details')).toHaveCount(0);
   await expect(story.locator('h3')).toHaveText('Teams');
-  await expect(story.locator('li')).toHaveText(['Allies — Decoys', 'GDI — Walkers <sample>']);
-  await story.locator('summary').click();
+  await expect(story.locator('ul:not(.game-features) li')).toHaveText(['Allies — Decoys', 'GDI — Walkers <sample>']);
   await gamePage.locator('.game-heading').scrollIntoViewIfNeeded();
   await expect(gameTimes).toContainText('23 h');
   await expect(gameTimes).toContainText('333 player reports');
-  await expect(gamePage.locator('.detail-overview-sidebar > .detail-hero-inner #detail-actions')).toBeVisible();
-  await expect(gamePage.locator('.play-desk .game-heading .desk-meta')).toBeVisible();
+  await expect(gamePage.locator('.pb-lead > .detail-hero-inner #detail-actions')).toBeVisible();
+  await expect(gamePage.locator('.play-desk .pb-lead')).toBeVisible();
   expect(await shellBounds()).toEqual(homeBounds);
-  await expect(gamePage.locator('.play-desk [data-tab="overview"]')).toHaveCSS('border-bottom-color','rgb(98, 214, 255)');
+  await expect(gamePage.locator('.play-desk [data-tab="overview"]')).toHaveCSS('border-bottom-color','rgb(54, 132, 174)');
   if (process.env.PLAYBOUND_DESK_CAPTURE) await page.screenshot({path:path.join(os.tmpdir(),'pb-electron-game.png')});
   await expect(gamePage.locator('[data-tab="achievements"] svg')).toBeHidden();
   const more = gamePage.locator('.game-tab-more');
@@ -78,6 +82,12 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   expect(menuBounds.x + menuBounds.width).toBeGreaterThanOrEqual(triggerBounds.x + triggerBounds.width - 1);
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
+  await more.click();
+  await menu.getByRole("button", {name:"Soundtrack"}).click();
+  await expect(gamePage.locator(".detail-overview-main .soundtrack")).toBeInViewport();
+  await expect(gamePage.locator(".soundtrack")).toContainText("Fixture composer");
+  await expect(gamePage.getByText("Why we picked it")).toHaveCount(0);
+  await gamePage.locator(".game-heading").scrollIntoViewIfNeeded();
   await more.press("ArrowDown");
   await expect(menu.locator("button").first()).toBeFocused();
   await page.keyboard.press("End");
@@ -85,7 +95,7 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   for (const [tab,body] of [['guides','Full guide <text>'],['discussion','Full topic text']]) {
-    if(tab==='discussion') await gamePage.locator('.game-tab-more').click();
+    await gamePage.locator('.game-tab-more').click();
     await page.locator('#view-game-detail [data-tab="'+tab+'"]:visible').first().click();
     await expect(menu).toBeHidden();
     await expect(gamePage.locator('.detail-hero')).toBeHidden();
@@ -96,7 +106,7 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
     await expect(panel.locator('.community-body')).toHaveText(body);
   }
   await gamePage.locator('[data-tab="overview"]').click();
-  await expect(gamePage.locator('.detail-overview-sidebar > .detail-hero-inner #detail-actions')).toBeVisible();
+  await expect(gamePage.locator('.pb-lead > .detail-hero-inner #detail-actions')).toBeVisible();
   await expect(page.locator('[id$="-open-site"],[id^="btn-open-"][id$="web"],[data-home-web],#sidebar-link-playbound')).toHaveCount(0);
  } finally {if(app)await app.close(); fs.rmSync(root,{recursive:true,force:true,maxRetries:5,retryDelay:200});}
 });

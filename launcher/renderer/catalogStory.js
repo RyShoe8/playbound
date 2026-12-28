@@ -14,13 +14,12 @@ function blocksHtml(blocks) {
   }).join("");
 }
 
-export function catalogStoryHtml(title, text, summaries, expanded = false) {
-  const { intro, more } = catalogStory(text, summaries, title);
-  if (!intro.length) return "";
+export function catalogStoryHtml(title, text, summaries) {
+  const blocks = catalogStory(text, summaries, title);
+  if (!blocks.length) return "";
   const name = escapeHtml(title);
   return `<section class="detail-section catalog-story">
     <h2 class="detail-section-title">About ${name}</h2>
-    ${blocksHtml(intro)}
-    ${more.length ? `<details${expanded ? " open" : ""}><summary><span class="story-expand">Read more</span><span class="story-collapse">Show less</span></summary>${blocksHtml(more)}</details>` : ""}
+    ${blocksHtml(blocks)}
   </section>`;
 }

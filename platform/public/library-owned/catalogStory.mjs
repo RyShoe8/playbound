@@ -40,9 +40,5 @@ export function catalogStory(text, summaries = [], title = "") {
     }
   }
   flush();
-  // Keep at least one paragraph on screen. Never strand a heading above Read more.
-  let split = 0;
-  while (split < 2 && blocks[split]?.kind === "paragraph") split++;
-  if (!split || blocks.length < 3) split = blocks.length;
-  return { intro: blocks.slice(0, split), more: blocks.slice(split) };
+  return blocks;
 }

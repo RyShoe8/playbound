@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { catalogStory, type StoryBlock } from "../../../public/library-owned/catalogStory.mjs";
 
 function Blocks({ blocks }: { blocks: StoryBlock[] }) {
@@ -14,24 +15,19 @@ function Blocks({ blocks }: { blocks: StoryBlock[] }) {
   });
 }
 
-export function OverviewDescription({ title, initiallyOpen = false, text, summaries }: {
+export function OverviewDescription({ title, text, summaries, children }: {
   title: string;
-  initiallyOpen?: boolean;
+  children?: ReactNode;
   text?: string;
   summaries: Array<string | null | undefined>;
 }) {
-  const { intro, more } = catalogStory(text, summaries, title);
-  if (!intro.length) return null;
+  const blocks = catalogStory(text, summaries, title);
+  if (!blocks.length) return children || null;
   return (
     <section className="game-panel catalog-story">
       <h2>About {title}</h2>
-      <Blocks blocks={intro} />
-      {more.length > 0 && (
-        <details open={initiallyOpen}>
-          <summary><span className="story-expand">Read more</span><span className="story-collapse">Show less</span></summary>
-          <Blocks blocks={more} />
-        </details>
-      )}
+      <Blocks blocks={blocks} />
+      {children}
     </section>
   );
 }

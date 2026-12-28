@@ -1,3 +1,4 @@
+import { hardwareFacts } from "@/lib/publicFacts/details";
 import { catalogParty } from "@/lib/multiplayer/catalogParty";
 import { launcherBrowserFields } from "@/lib/servers/browserGames";
 import { completionTimes } from "@/lib/completionTimes";
@@ -123,6 +124,7 @@ export async function GET(
         videos: Array.isArray(game.videos) ? game.videos.filter(Boolean) : [],
         systemRequirements: game.systemRequirements || null,
         hardwareRequirements: game.hardwareRequirements || null,
+        hardwareFacts: hardwareFacts({game}),
         // Same block the web controls page renders, so the two cannot drift.
         controls: game.controls || null,
         hasControllerSupport: game.hasControllerSupport ?? null,

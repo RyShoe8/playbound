@@ -283,7 +283,7 @@ export default async function ModPage({
                 </section>
               )}
 
-              <OverviewDescription initiallyOpen
+              <OverviewDescription
                 title={mod.title}
                 text={mod.longDescription || mod.description}
                 summaries={[mod.tagline, mod.whatItChanges]}

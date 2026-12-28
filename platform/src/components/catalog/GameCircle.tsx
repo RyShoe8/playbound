@@ -46,7 +46,7 @@ export function GameCircle({slug,edition,name,online,party:canParty,directory,ch
   const [hidden,hide]=useState<string[]>([]);
   const [playtimeSlot, setPlaytimeSlot] = useState<HTMLElement|null>(null);
   const [panel,pickPanel]=useState<HTMLElement|null>(null);
-  const [mode,sort]=useState<"similar"|"friends"|"library">("similar");
+
   const [planned,plan]=useState<Record<string,string>>({});
   const [recommend,setRecommend]=useState<{target:string;title:string;friend?:string}>();
   const [parties,setParties]=useState<PublicPartyPayload[]>([]);
@@ -194,7 +194,7 @@ export function GameCircle({slug,edition,name,online,party:canParty,directory,ch
   const available=data?.roster.filter(f=>friends||f.plays)||[];
   const plans=offers.filter(o=>!hidden.includes("plan:"+o.plan));
   const chosen=plans.some(o=>o.key===profile)?profile:plans[0]?.key;
-  const picks=selectPicks((data?.pool||[]).filter(g=>platform!=="compatible"||isGameCompatible(g,device.type)),mode,hidden);
+  const picks=selectPicks((data?.pool||[]).filter(g=>platform!=="compatible"||isGameCompatible(g,device.type)),"similar",hidden);
   const show=picks.length>0||!!hidden.length;
   const installed = playtimeSlot?.dataset.edition;
   const time = data?.myPlaytime?.find(t=>t.edition === (isBaseEditionSlug(installed) ? "official" : installed));
@@ -279,7 +279,6 @@ export function GameCircle({slug,edition,name,online,party:canParty,directory,ch
     {panel&&createPortal(<>
       {show&&<section className="game-panel pb-recommendations">
         <div className="game-panel-head"><h2>More Like This</h2>
-          {data?.signedIn&&<select aria-label="Prioritize recommendations" value={mode} onChange={e=>sort(e.target.value as typeof mode)}><option value="similar">Discover</option><option value="friends">Play together</option><option value="library">Library first</option></select>}
           {!!hidden.length&&<button onClick={()=>dismiss("")}>Reset hidden suggestions</button>}
         </div>
         {!!picks.length&&<CatalogShelf label="recommendations">{picks.map(g=><article key={path(g)}>
