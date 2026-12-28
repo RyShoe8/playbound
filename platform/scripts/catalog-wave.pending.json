@@ -1,4 +1,135 @@
 {
-  "id": null,
-  "operations": []
+  "id": "dec27-install-controls-saves-20261227",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "descent/dxx-rebirth",
+      "expected": {
+        "installConfig.playbound_installer.urlMac": null,
+        "installConfig.playbound_installer.fileNameMac": null,
+        "installConfig.playbound_installer.note": "Downloads the official D1X-Rebirth Windows build. The game data (descent.hog and descent.pig) must be copied in from your own Descent install.",
+        "installConfig.playbound_installer.steps": [
+          {
+            "platform": "all",
+            "text": "Install Descent from GOG or Steam first."
+          },
+          {
+            "platform": "windows",
+            "text": "Press Install here. PlayBound downloads the official D1X-Rebirth v0.58.1 Windows build from dxx-rebirth.com."
+          },
+          {
+            "platform": "windows",
+            "text": "Copy descent.hog and descent.pig from your Descent install folder into the D1X-Rebirth folder, then launch D1X-Rebirth."
+          },
+          {
+            "platform": "macos",
+            "text": "macOS: download the official d1x-rebirth macOS disk image from dxx-rebirth.com and copy the same two data files into its data folder. PlayBound does not automate the Mac install."
+          },
+          {
+            "platform": "all",
+            "text": "Descent 2 owners can use D2X-Rebirth from the same site with the Descent 2 data files."
+          }
+        ]
+      },
+      "set": {
+        "installConfig.playbound_installer.urlMac": "https://github.com/MacSourcePorts/MSPBuildSystem/releases/download/dxxrebirth_0.6.0-20261225/D1X-Rebirth-0.6.0-20261225.dmg",
+        "installConfig.playbound_installer.fileNameMac": "D1X-Rebirth-0.6.0-20261225.dmg",
+        "installConfig.playbound_installer.note": "Install Descent first. PlayBound installs D1X-Rebirth for Windows or macOS 11 and later. Copy the original game data before you start. For multiplayer, use matching engine builds and missions.",
+        "installConfig.playbound_installer.steps": [
+          {
+            "platform": "all",
+            "text": "Install Descent from GOG or Steam first."
+          },
+          {
+            "platform": "windows",
+            "text": "Press Install here. PlayBound downloads the official D1X-Rebirth v0.58.1 Windows build from dxx-rebirth.com."
+          },
+          {
+            "platform": "windows",
+            "text": "Copy descent.hog and descent.pig from your Descent install folder into the D1X-Rebirth folder, then launch D1X-Rebirth."
+          },
+          {
+            "platform": "macos",
+            "text": "Choose Install to get the Mac Source Ports build for Apple silicon and Intel Macs running macOS 11 or later."
+          },
+          {
+            "platform": "macos",
+            "text": "In Finder, press Shift-Command-G and open ~/Library/Preferences/. Create a folder named D1X Rebirth. Copy descent.hog and descent.pig from your original Descent install into that folder, then choose Play."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "malignus",
+      "expected": {
+        "controls.schemes": null
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Pause or resume",
+                "input": "Space"
+              },
+              {
+                "action": "Open Dungeon Duties",
+                "input": "K"
+              },
+              {
+                "action": "Assign a job to the selected minion",
+                "input": "Right-click the target and choose the job"
+              },
+              {
+                "action": "Inspect a work skill",
+                "input": "Hover over a duty in the worker’s row"
+              },
+              {
+                "action": "Raise a job’s priority",
+                "input": "Left-click the duty cell"
+              },
+              {
+                "action": "Go to a worker from Dungeon Duties",
+                "input": "Double-click the worker’s name"
+              }
+            ],
+            "notes": "Pause before a raid and open Dungeon Duties to check who will keep the colony running while your raiders are away.",
+            "sourceLabel": "Malignus tutorial walkthrough",
+            "sourceUrl": "https://9puz.com/7794-malignus/",
+            "verified": false
+          },
+          {
+            "scheme": "controller",
+            "supported": false,
+            "bindings": [],
+            "notes": "The Windows release uses a mouse and keyboard. No native gamepad layout is documented.",
+            "sourceLabel": "Steam store",
+            "sourceUrl": "https://store.steampowered.com/app/4672030/Malignus/",
+            "verified": false
+          }
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "defilade",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": "%APPDATA%/Godot/app_userdata/Defilade/saved_games",
+              "notice": "Windows single-player battles only. Wait for Saved before quitting. Restore with the same game version. Settings, multiplayer sessions and the solo save mod stay separate. In-game restore is untested.",
+              "verified": "https://defilade.wikitactics.com/controls/ documents the native Windows saved_games directory. Synthetic backup and restore tested. No gameplay verification."
+            }
+          }
+        }
+      }
+    }
+  ]
 }
