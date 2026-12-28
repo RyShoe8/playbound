@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import type { Edition } from "./editionTypes";
 import { hasLauncherDetail, isLauncherInstallable, launcherInstallMethod } from "./launcherEditionEligibility";
 import { resolveInstallAction } from "./editionInstall";
+import { editionNeedsBase } from "./editionInstalled";
 
 const stored = { id: "stored", slug: "combined-arms", visibility: "public", installMethod: "playbound_installer" } as Edition;
 
@@ -15,6 +16,16 @@ it("sends X-COM 3D to its own itch.io page only on clients with store support", 
   for (const invalid of ["", "http://example.itch.io/game", "https://example.itch.io.other.com/game"]) {
     expect(isLauncherInstallable({ ...edition, installConfig: { itch: { pageUrl: invalid } } }, true)).toBe(false);
   }
+});
+
+it("routes a different-game installer to its own link ahead of a detectable GOG parent", () => {
+  const url = "https://riseofhiigara.com/#install";
+  const edition = { ...stored, gameSlug: "homeworld-remastered-collection", slug: "rise-of-hiigara",
+    installMethod: "external_installer" as const, installConfig: { external_installer: { url, requiredGameSlug: "freelancer" } } };
+  expect(editionNeedsBase(edition)).toBe(false);
+  expect(launcherInstallMethod(edition, true)).toBe("manual");
+  expect(launcherInstallMethod(edition, false)).toBe("external_installer");
+  expect(resolveInstallAction(edition)).toMatchObject({ kind: "link", href: url, method: "external_installer" });
 });
 
 it("keeps a Workshop subscription separate from a detectable parent install", () => {

@@ -1,4 +1,5 @@
 import type { Edition } from "@/lib/editionTypes";
+import { externalPrerequisite } from "./editionInstalled";
 
 // The existing launcher follows a manual link before consulting the base
 // installer. Its generic external fallback can otherwise reopen the base game.
@@ -6,6 +7,11 @@ export function launcherInstallMethod(edition: Edition, handsOffToStores: boolea
   const method = edition.installMethod;
   if (!handsOffToStores) return method;
   const cfg = edition.installConfig;
+  // An external installer that reads another game's files must win even
+  // when the launcher can already detect or install the listing game.
+  if (externalPrerequisite(edition) && /^https:\/\//i.test(cfg.external_installer?.url ?? "")) {
+    return "manual";
+  }
   if (method === "itch" && /^https:\/\/[a-z0-9-]+\.itch\.io\/[a-z0-9_-]+\/?(?:[?#].*)?$/i.test(cfg?.itch?.pageUrl ?? "")) {
     return "manual";
   }

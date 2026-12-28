@@ -2743,7 +2743,9 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
    * at where to buy it, unless the player already has it.
    */
   const missingBase = edition.requiresBaseGame && !edition.baseInstalled;
-  const otherBase = edition.installMethod === "external_installer" && edition.installConfig?.external_installer?.requiredGameSlug;
+  const externalInstaller = edition.installMethod === "external_installer" ||
+    (edition.installMethod === "manual" && edition.installAction?.method === "external_installer");
+  const otherBase = externalInstaller && edition.installConfig?.external_installer?.requiredGameSlug;
   const installer = edition.installConfig?.playbound_installer;
   const ownMediaOnly = otherBase || (installer?.verifiesOwnership && installer.kind === "direct-installer" && !installer.requiresBaseDir);
   const requiredTitle = escapeHtml(gameDetail?.title || edition.gameTitle || gameSlug);
