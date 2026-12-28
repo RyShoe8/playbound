@@ -1,4 +1,7 @@
 "use client";
+import {groupPicker} from "../../../public/library-owned/groupPicker.mjs";
+import "../../../public/library-owned/groupPicker.css";
+import { assertPartyChoice, planKey } from "../../../public/library-owned/partyChoice.mjs";
 import { PartyLink } from "@/components/friends/PartyWorkspace";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import Link from "next/link";
@@ -9,7 +12,7 @@ import { acceptsGame, nextPlayTime, defaultPlayPreferences, type MatchGame, type
 import { PlayTogetherPanel } from "./PlayTogetherPanel";
 
 type Friend = FriendActivity & { id: string; username: string; online: boolean; availability: Availability; preferences?: PlayPreferences; recentGames?: string[]; sharedGames: {slug: string; title?: string; editionSlug?: string}[] };
-type Snapshot = { recentGames?: string[]; availability: Availability; preferences?: PlayPreferences; friends: Friend[]; matchCandidates?: Friend[] };
+type Snapshot = { groupGamesEnabled?: boolean; recentGames?: string[]; availability: Availability; preferences?: PlayPreferences; friends: Friend[]; matchCandidates?: Friend[] };
 async function request(path: string, method = "GET", body?: unknown) {
   const response = await fetch(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = await response.json();
@@ -23,6 +26,26 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [partyId, setPartyId] = useState("");
   const [now, setNow] = useState(0);
+  const groupSlot=useRef<HTMLDivElement>(null);
+  const roster=JSON.stringify((snapshot?.groupGamesEnabled ? snapshot.friends : []).map(({id,username})=>({id,username})));
+  useEffect(()=>{
+    const slot=groupSlot.current;
+    if (!slot || roster==="[]") return;
+    const picker=groupPicker(JSON.parse(roster),{
+      find:friends=>request("/api/friends/group-games","POST",{friends}),
+      async party(game) {
+        const list=await request("/api/parties?discoverable=0");
+        const party=list.myParties[0] || (await request("/api/parties","POST",{
+          gameSlug:game.slug,editionSlug:game.editionSlug,visibility:"friends",
+        })).party;
+        setPartyId(party.id);
+        return party;
+      },
+      invite:(party,friendIds)=>request("/api/parties/"+party.id+"/invite","POST",{friendIds,selection:party.selection}),
+    });
+    slot.append(picker);
+    return ()=>picker.remove();
+  },[roster]);
   const [when, setWhen] = useState(0);
   const planner = useRef<HTMLDialogElement>(null);
   const [planningAt, setPlanningAt] = useState(0);
@@ -36,7 +59,7 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const writeVersion = useRef(0);
-  const [plans, setPlans] = useState<Record<number,string>>({});
+  const [plans, setPlans] = useState<Record<string,string>>({});
   const [sent, setSent] = useState<string[]>([]);
   useEffect(() => {
     let active = true;
@@ -101,31 +124,36 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
   }).sort((a,b) => a.at-b.at || Number(b.installed)-Number(a.installed) || a.friend.username.localeCompare(b.friend.username));
   const target = [...(snapshot?.friends || []), ...(snapshot?.matchCandidates || [])].find(f => f.id === selected);
   const chosen = matches.find(m => m.friend.id === selected);
-  async function plan(at: number, gameSlug?: string, title?: string) {
-    if (plans[at]) return plans[at];
-    const res = await request("/api/events","POST",{title:title || "Play together with friends", plannedParty:true, gameSlug, eventType:"party", visibility:"unlisted", hostType:"community", startsAt:new Date(at).toISOString(), endsAt:new Date(at+7200000).toISOString(), timezone:Intl.DateTimeFormat().resolvedOptions().timeZone});
-    const id = res.event.id; setPlans(old => ({...old,[at]:id})); return id;
+  async function plan(at: number, gameSlug?: string, title?: string, editionSlug?: string, imported?: string) {
+    const key = planKey(at,gameSlug,editionSlug,imported);
+    if (plans[key]) return plans[key];
+    const res = await request("/api/events","POST",{title:title || "Play together with friends", plannedParty:true, gameSlug, editionSlug, eventType:"party", visibility:"unlisted", hostType:"community", startsAt:new Date(at).toISOString(), endsAt:new Date(at+7200000).toISOString(), timezone:Intl.DateTimeFormat().resolvedOptions().timeZone});
+    const id = res.event.id; setPlans(old => ({...old,[key]:id})); return id;
   }
+  const sentKey=(id:string,at:number,game?:string)=>id+":"+planKey(at>now?at:0,game,
+    snapshot?.matchCandidates?.find(f=>f.id===id)?.sharedGames.find(g=>g.slug===game)?.editionSlug);
   async function invite(friend: Friend, at: number, slug?: string) {
+    const key=sentKey(friend.id,at,slug);
     const external = friend.sharedGames.find(g => g.slug === slug && slug?.startsWith("custom-"));
+    const editionSlug = friend.sharedGames.find(g=>g.slug===slug)?.editionSlug;
     if (external) slug = undefined;
     if (at > now) {
-      const id = await plan(at, slug, external?.title);
+      const id = await plan(at, slug, external?.title,editionSlug,external?.slug);
       await request("/api/friends/message","POST",{friendId:friend.id,eventId:id,message:`Join my party on ${new Date(at).toLocaleString([], { weekday:"short", hour:"numeric", minute:"2-digit", timeZoneName:"short" })}. Open the invitation to RSVP.`});
     } else {
       const list = await request("/api/parties?discoverable=0");
-      const editionSlug = friend.sharedGames.find(g => g.slug === slug)?.editionSlug;
       const party = list.myParties[0] || (await request("/api/parties","POST",{importedSlug:external?.slug,name:external?.title?.slice(0,60),gameSlug:slug,editionSlug,visibility:"friends"})).party;
+      assertPartyChoice(party,slug,editionSlug,external?.slug);
       setPartyId(party.id);
-      const result = await request(`/api/parties/${party.id}/invite`,"POST",{friendIds:[friend.id]});
+      const result = await request(`/api/parties/${party.id}/invite`,"POST",{friendIds:[friend.id],selection:party.selection});
       if (result.results[0]?.status !== 201) throw Error(result.results[0]?.error || "Invite failed.");
     }
-    setSent(old => [...old,friend.id+":"+ (at > now ? at : 0)]);
+    setSent(old => [...old,key]);
     return `Invitation sent to ${friend.username}.`;
   }
   const pick = (id:string) => { setSelected(id); setMessage(""); };
   const at = chosen?.at || when || now;
-  const alreadySent = sent.includes(selected+":"+(at > now ? at : 0));
+  const alreadySent = sent.includes(sentKey(selected,at,chosen?.game.slug));
   const style = "new-button";
   return <PlayTogetherPanel>
     <label className="play-when">When <select value={when} onChange={e=>setWhen(Number(e.target.value))}><option value={0}>Now</option>{slots.map(t=><option key={t} value={t}>{new Date(t).getDate() !== new Date(now).getDate() ? "Tomorrow · " : ""}{clock(t)}</option>)}</select></label>
@@ -136,6 +164,7 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
       const result = await request("/api/friends/availability","PATCH",{timezone:Intl.DateTimeFormat().resolvedOptions().timeZone, window:{startsAt:new Date(start).toISOString(),endsAt:new Date(start+7200000).toISOString()}});
       setSnapshot(old=>old && {...old,availability:{...old.availability,window:result.window}});return snapshot?.availability.publishLooking ? "Available for two hours in Looking to Party." : "Available for two hours. Only your friends can see this window.";
     })}>{when ? `Free at ${clock(when)}` : "Free to Play Now"}</button></div>
+    <div ref={groupSlot} hidden={!!when} />
     <dialog ref={planner} className="home-play-dialog party-plan" aria-labelledby="party-plan-title" onClose={()=>setPlanningAt(0)}>
       <h2 id="party-plan-title">{plans[planningAt] ? "Your party is planned" : "Plan a party"}</h2>
       <p>{new Date(planningAt).toLocaleDateString([], {weekday:"long", month:"short", day:"numeric"})} · {clock(planningAt)} – {clock(planningAt + 7200000)}</p>
@@ -153,7 +182,7 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
     <summary>{snapshot ? `${online.length} ${online.length===1?"friend":"friends"} online · ${matches.length} ${matches.length===1?"match":"matches"}` : "Friends and matches"}</summary>
     <section className="play-group">
     <h3>Next available</h3>
-    {matches.slice(0,3).map(({friend,game,at:t,installed})=><div className="play-match" key={friend.id}><button onClick={()=>pick(friend.id)}><strong>{friend.username}<MultiPassBadge name={friend.username}/></strong> <span className="play-time">{t===now?"Free now":clock(t)}</span><small>{game.title} · {installed?"Both installed":"Free download"}</small></button>{friend.id && <button className={style} disabled={busy || sent.includes(friend.id+":"+(t>now?t:0))} onClick={()=>void run(()=>invite(friend,t,game.slug))}>{sent.includes(friend.id+":"+(t>now?t:0))?"Invited":"Invite"}</button>}</div>)}
+    {matches.slice(0,3).map(({friend,game,at:t,installed})=><div className="play-match" key={friend.id}><button onClick={()=>pick(friend.id)}><strong>{friend.username}<MultiPassBadge name={friend.username}/></strong> <span className="play-time">{t===now?"Free now":clock(t)}</span><small>{game.title} · {installed?"Both installed":"Free download"}</small></button>{friend.id && <button className={style} disabled={busy || sent.includes(sentKey(friend.id,t,game.slug))} onClick={()=>void run(()=>invite(friend,t,game.slug))}>{sent.includes(sentKey(friend.id,t,game.slug))?"Invited":"Invite"}</button>}</div>)}
     {snapshot && !matches.length && <p>No matching players in the next six hours.</p>}
     </section>
     <section className="play-group">

@@ -1,3 +1,4 @@
+import {eventUsesPartyVoice} from "@/lib/playTogether/mediaConfig";
 import { Suspense } from "react";
 import { competitionView } from "@/lib/events/competition";
 import { currentCampaign } from "@/lib/events/campaignStore";
@@ -382,6 +383,7 @@ async function EventDetails({ params, searchParams }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         {canOpenParty && !rosterLocked && <ScheduledPartyAction editionSlug={eventDoc.editionSlug} eventId={event.id} gameSlug={event.gameSlug} organizer={String(orgId) === session?.user?.id} roomId={eventParty ? String(eventParty._id) : null} />}
         <EventActionBar
+          partyVoice={eventUsesPartyVoice(event.eventType)}
           offlineDemo={process.env.PLAYBOUND_LOCAL_PREVIEW==="1"}
           hostedServer={hostedServer}
           eventId={event.id}

@@ -28,3 +28,16 @@ test("Play opens server management immediately after the party action", async t 
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(calls, ["hide", "myServers"]);
 });
+
+import {assertPartyChoice, planKey} from "./library-owned/partyChoice.mjs";
+test("invites and plans preserve the title, import and edition",()=>{
+  const party={gameSlug:"first",editionSlug:"one"};
+  assert.throws(()=>assertPartyChoice(party,"second","one"));
+  assert.throws(()=>assertPartyChoice(party,"first","two"));
+  assert.throws(()=>assertPartyChoice(party,undefined,undefined,"custom-first"));
+  assert.doesNotThrow(()=>assertPartyChoice(party,"first","one"));
+  assert.doesNotThrow(()=>assertPartyChoice({gameSlug:"game",editionSlug:"official"},"game"));
+  assert.notEqual(planKey(20,"first"),planKey(20));
+  assert.notEqual(planKey(20,"first","one"),planKey(20,"first","two"));
+  assert.notEqual(planKey(20,undefined,undefined,"import"),planKey(20));
+});

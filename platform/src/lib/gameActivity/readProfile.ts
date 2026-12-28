@@ -1,3 +1,4 @@
+import { lastSession } from "./lastSession";
 import {routeTemplates} from "../events/campaignRoutes";
 import Library from "../models/OwnedStoreLibrary";
 import type {PlatformGame} from "./platformAchievements";
@@ -32,7 +33,7 @@ export async function platformGamesForTitle(userId:string, title:string) {
 
 // A single indexed user history and a batched check for co-players replace
 // one activity, percentile, and ownership request per game.
-export async function readGamingProfile(userId:string, offset=0, catalog?:ProfileGame[]) {
+export async function readGamingProfile(userId:string, offset=0, catalog?:ProfileGame[], own=false) {
   await dbConnect();
   const [games, plays, runs, shared] = await Promise.all([
     catalog ?? listGames(),
@@ -49,5 +50,6 @@ export async function readGamingProfile(userId:string, offset=0, catalog?:Profil
       {projection:{campaign:1}}).toArray()),
     sharedLaunches(userId),
   ]);
-  return buildProfile(games,plays,shared,runs.map(r=>r.campaign),userId,offset);
+  const profile=buildProfile(games,plays,shared,runs.map(r=>r.campaign),userId,offset);
+  return own ? {...profile,lastSession:lastSession(games,plays,shared)} : profile;
 }

@@ -77,3 +77,16 @@ test('account changes clear the party and invalidate outstanding work', () => {
   assert.equal(s.current, null);
   assert.equal(s.pending, false);
 });
+
+test('voice follows confirmed membership and ignores temporary polling errors',()=>{
+  const updates=[];
+  const store=createPartyStore(id=>updates.push(id));
+  store.set(party("one"));
+  store.acceptRead({error:"offline"},store.beginRead());
+  read(store,[party("one",true)]);
+  assert.deepEqual(updates,["one"]);
+  store.set({...party("one"),voiceEnabled:false});
+  store.set(party("two"));
+  store.setAccount("changed");
+  assert.deepEqual(updates,["one",null,"two",null]);
+});

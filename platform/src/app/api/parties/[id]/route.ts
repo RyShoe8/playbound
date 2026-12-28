@@ -14,6 +14,7 @@ import {
   setPartyEdition,
   setPartyOpenRaMod,
   setPartyName,
+  enablePartyVoice,
   endParty,
 } from "@/lib/playTogether/party";
 import { PARTY_VISIBILITIES, type PartyVisibility } from "@/lib/playTogether/types";
@@ -50,6 +51,14 @@ export async function PATCH(req: Request, ctx: RouteContext) {
   try {
     const { id } = await ctx.params;
     const body = await req.json();
+    if (body.voiceEnabled !== undefined) {
+      if (body.voiceEnabled !== true || Object.keys(body).length !== 1)
+        return NextResponse.json({ error: "Invalid voice setting." }, { status: 400 });
+      const result = await enablePartyVoice(id, userId);
+      return "error" in result
+        ? NextResponse.json({ error: result.error }, { status: result.status })
+        : NextResponse.json({ party: result.party });
+    }
     if (body.cwrContent !== undefined) {
       const result = await setPartyArmaContent(id,userId,body.cwrContent,await requestIncludesTesting(req));
       return "error" in result ? NextResponse.json({error:result.error},{status:result.status}) : NextResponse.json({party:result.party});

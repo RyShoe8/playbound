@@ -719,7 +719,9 @@ async function renderEventDetailView(eventId) {
       <div class="event-detail-toolbar">
         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
           ${
-            event.discordInviteUrl
+            data.partyVoice
+              ? '<small>Join voice and share screens inside your party.</small>'
+              : event.discordInviteUrl
               ? `<button class="btn-primary btn-sm" id="btn-event-detail-discord" type="button">
                   ${uiIcon("discord", "", 16)}
                   Join Discord

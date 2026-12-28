@@ -1,4 +1,5 @@
 "use client";
+import { ArtworkPreview } from "./ArtworkPreview";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 import { LaunchFixesField } from "@/components/admin/LaunchFixesField";
 
@@ -1136,9 +1137,8 @@ export function GameEditorForm({
             </button>
           </div>
           {form.coverImage ? (
-            <div className="flex items-start gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={form.coverImage} alt="Game cover image preview" className="h-28 w-20 rounded-md object-cover border border-border" />
+            <div className="space-y-2">
+              <ArtworkPreview key={form.coverImage} src={form.coverImage} />
               <button
                 type="button"
                 className="text-xs font-semibold text-destructive"

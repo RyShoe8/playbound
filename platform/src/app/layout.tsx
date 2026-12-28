@@ -23,6 +23,7 @@ import { MobileNav } from "@/components/shell/MobileNav";
 import { Footer } from "@/components/shell/Footer";
 import { SessionProvider } from "@/components/SessionProvider";
 import { PresenceProvider } from "@/components/PresenceProvider";
+import { PartyVoiceDock } from "@/components/friends/PartyVoiceDock";
 import { PartySyncProvider } from "@/components/PartySyncProvider";
 import { JsonLd, graph, organizationSchema, websiteSchema, personSchema } from "@/components/JsonLd";
 import { TelemetryProvider } from "@/components/TelemetryProvider";
@@ -186,6 +187,7 @@ export default async function RootLayout({
               <PresenceProvider />
             </Suspense>
             <PartySyncProvider />
+            <PartyVoiceDock />
             <PopoutDetector />
             <EditionChipsProvider chips={editionChips}>
             <CompatibilityShell accessTiers={accessTiers}>

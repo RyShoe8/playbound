@@ -1,3 +1,4 @@
+import { experienceRollout } from "@/lib/experienceRollout";
 import { NavIcon } from "@/components/shell/NavIcon";
 import { launcherScheme } from "@/lib/preview";
 import Link from "next/link";
@@ -77,7 +78,10 @@ export default async function NewHomePage() {
     const edition = editionSlug && editionsByGame.get(gameSlug)?.find(e => e.slug === editionSlug &&
       e.status === "active" && e.visibility === "public");
     if (editionSlug && !edition) return [];
+    const base = editionsByGame.get(gameSlug)?.find(e=>e.slug==="official" && e.visibility==="public" && e.status==="active");
+    const wide = (edition || base)?.branding;
     return [{ slug: gameSlug, title: game.title, editionSlug, editionName: edition ? edition.name : "",
+      wide: experienceRollout().wideArt ? [wide?.heroImage,wide?.screenshots?.[0],game.screenshots?.[0],game.coverImage].filter((src):src is string=>!!src) : undefined,
       cover: (edition && edition.branding.heroImage) || game.coverImage || "", tagline: game.tagline,
       platforms: (edition && edition.platforms?.length ? edition.platforms : game.platforms) }];
   }).slice(0, 9);

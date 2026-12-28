@@ -20,6 +20,7 @@
 .xp-cover{float:right;max-width:25%;max-height:90px;object-fit:cover;border-radius:8px;margin:12px}
 .xp-curtain{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;background:radial-gradient(ellipse at 76% 25%,#125579,#101b31 56%);isolation:isolate}
 .xp-curtain img,.xp-curtain:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.xp-curtain img.xp-poster{object-fit:contain;object-position:85% center;width:62%;left:auto;right:3%}
 .xp-curtain:after{content:"";z-index:-1;background:linear-gradient(15deg,#050b15 9%,#061628d9 35%,#0e152533 85%)}
 .xp-curtain div{padding:7vw;max-width:90%}
 .xp-curtain h1{font-size:clamp(28px,5vw,70px);letter-spacing:-.035em;line-height:1.05;margin:16px 0}

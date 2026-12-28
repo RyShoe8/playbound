@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self' blob: mediastream:; worker-src 'self' blob:; connect-src 'self' wss://browser.nucleas.app https://browser.nucleas.app; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>PlayBound party voice</title>
+    <link rel="stylesheet" href="voice.css" />
+    <script type="module" src="voice.mjs"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="identity">
+          <i aria-hidden="true"></i><strong id="project">Party voice</strong
+          ><output id="status">Connecting…</output>
+        </div>
+        <button id="size" hidden>Collapse</button>
+        <button id="exit" aria-label="Close voice panel">Close</button>
+      </header>
+      <section id="welcome" role="status">
+        <h1>Joining voice…</h1>
+        <p>You’ll start muted. You can listen without a microphone.</p>
+        <button id="retry" hidden>Try again</button>
+      </section>
+      <section id="call" hidden>
+        <div id="toolbar">
+          <button id="mic" aria-pressed="false">Unmute</button>
+          <button id="deaf" aria-pressed="false">Deafen</button>
+          <button id="camera" hidden>Start camera</button>
+          <button id="share">Share screen</button>
+          <button id="leave">Leave</button>
+        </div>
+        <div id="full">
+          <div id="stage"></div>
+          <div class="row">
+            <h1 id="count">In voice</h1>
+            <small id="plan"></small>
+          </div>
+          <div id="people"></div>
+          <details id="preferences">
+            <summary>Devices &amp; shortcuts</summary>
+            <section id="voiceControls" aria-label="Voice controls">
+              <div class="row">
+                <div>
+                  <label><input type="checkbox" id="ptt" /> Push to talk</label
+                  ><small id="controlHint" role="status"></small>
+                </div>
+                <button id="bindTalk" aria-label="Change push-to-talk button">V</button>
+              </div>
+              <details id="shortcuts" hidden>
+                <summary>More voice shortcuts</summary>
+                <div class="row">Mute microphone<button id="bindMute">Set button</button></div>
+                <div class="row">Deafen<button id="bindDeafen">Set button</button></div>
+                <label><input type="checkbox" id="sounds" /> Play a tone when talking starts or stops</label>
+              </details>
+            </section>
+            <label id="deviceLabel" hidden>Microphone<select id="device"></select></label>
+            <label id="qualityLabel" hidden
+              >Screen quality<select id="quality">
+                <option value="hd">1080p · 60 fps</option>
+                <option value="sd">720p · 30 fps</option>
+              </select></label
+            >
+            <p>Screen sharing sends video only. No recording or transcription.</p>
+          </details>
+        </div>
+      </section>
+      <button id="sound" hidden>Enable sound</button>
+      <p id="error" role="alert"></p>
+    </main>
+  </body>
+</html>

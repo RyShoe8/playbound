@@ -102,6 +102,16 @@ function trophyGroups(stats,onlyCampaigns){
 
 function overview(root,stats,options) {
   const {icons,openGame,openCampaign}=options;
+  const last=!options.shared && stats.lastSession;
+  const title=last && stats.library.find(game=>game.slug===last.slug);
+  if(title){
+    const summary=add(root,"section",null,"gp-panel gp-last-session");
+    add(summary,"small",last.shared?"Last group session":"Last session");
+    add(summary,"h3",title.title+(last.edition?" · "+last.edition:""));
+    add(summary,"p",number(last.minutes)+" min played · "+number(title.earned)+" achievements unlocked overall","gp-hint");
+    control(summary,"View game",()=>openGame(last.slug));
+    control(summary,"Dismiss",()=>summary.remove(),"gp-import");
+  }
   const wall=add(root,"div",null,"gp-wall");
   const summary=add(wall,"section",null,"gp-summary");
   const first=stats.library[0];

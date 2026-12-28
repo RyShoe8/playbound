@@ -1,3 +1,4 @@
+import { launchSelection, changedSelection } from "@/lib/playTogether/party/launchSelection";
 import { NextResponse } from "next/server";
 import { getFriendsUserId } from "@/lib/friendsAuth";
 import dbConnect from "@/lib/db";
@@ -43,6 +44,10 @@ export async function POST(req: Request, ctx: RouteContext) {
     );
     if (!isMember) {
       return NextResponse.json({ error: "You are not in this party" }, { status: 403 });
+    }
+
+    if (body.selection !== undefined && body.selection !== launchSelection(party)) {
+      return NextResponse.json({error:changedSelection.error},{status:409});
     }
 
     const gameSlug = String(party.gameSlug || "").trim();

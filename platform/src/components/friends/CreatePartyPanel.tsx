@@ -40,10 +40,9 @@ export function CreatePartyPanel({
   importedSlug?: string;
   onCreated?: (id: string) => void;
 }) {
-  const { createParty, inviteFriends, provisionDiscord, error: storeError } = usePartyStore();
+  const { createParty, inviteFriends, error: storeError } = usePartyStore();
   const { friends } = useFriendsStore();
   const [busy, setBusy] = useState(false);
-  const [voicePhase, setVoicePhase] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const creatingRef = useRef(false);
 
@@ -81,7 +80,6 @@ export function CreatePartyPanel({
     }
     creatingRef.current = true;
     setBusy(true);
-    setVoicePhase(false);
     setError(null);
     let closed = false;
     try {
@@ -105,14 +103,10 @@ export function CreatePartyPanel({
       });
 
       if (party?.id) {
-        if (wantVoice) setVoicePhase(true);
         onCreated?.(party.id);
         closed = true;
         if (selectedFriends.size > 0) {
           await inviteFriends(party.id, [...selectedFriends]);
-        }
-        if (wantVoice && !party.nativeVoice) {
-          await provisionDiscord(party.id);
         }
       } else {
         const recovered = usePartyStore.getState().activeParty;
@@ -130,7 +124,6 @@ export function CreatePartyPanel({
       creatingRef.current = false;
       if (!closed) {
         setBusy(false);
-        setVoicePhase(false);
       }
     }
   }
@@ -271,7 +264,7 @@ export function CreatePartyPanel({
         onClick={() => void handleCreate()}
         className="w-full rounded-md bg-primary px-4 py-2 font-bold text-primary-foreground disabled:opacity-50"
       >
-        {busy ? (voicePhase ? "Starting voice…" : "Creating…") : "Create Party"}
+        {busy ? "Creating…" : "Create Party"}
       </button>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import {openPartyVoice} from "./PartyVoiceDock";
 import Image from "next/image";
 import { CampaignRoom } from "@/components/events/NextMission";
 import { PlayerPicture } from "@/components/ui/PlayerPicture";
@@ -427,25 +428,22 @@ export function PartyView({
     })();
   }
 
-  const openNativeVoice = async () => {
-    const popup = window.open("about:blank", "_blank");
-    if (!popup) return setVoiceError("Allow pop-ups to open party voice.");
-    popup.opener = null;
-    popup.document.title = "Opening party voice…";
+  async function enableVoice() {
     setVoiceBusy(true);
     setVoiceError(null);
     try {
-      const response = await fetch(`/api/parties/${party.id}/media`, { method: "POST" });
-      const { ticket } = await response.json();
-      if (!response.ok || typeof ticket !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(ticket)) throw Error();
-      popup.location.replace("https://browser.nucleas.app/media/#" + ticket);
+      const response = await fetch(`/api/parties/${party.id}`, {
+        method: "PATCH", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ voiceEnabled: true }),
+      });
+      if (!response.ok) throw Error();
+      await usePartyStore.getState().fetchParties();
     } catch {
-      popup.close();
-      setVoiceError("Party voice is unavailable. Try again or use Discord.");
+      setVoiceError("Couldn’t enable voice. Check the party and try again.");
     } finally {
       setVoiceBusy(false);
     }
-  };
+  }
 
   const handleLaunchVoice = async () => {
     setVoiceBusy(true);
@@ -1099,19 +1097,25 @@ export function PartyView({
 
         <div className="party-secondary-actions ml-auto flex flex-wrap items-center justify-end gap-3">
           {party.nativeVoice && (
-            <button type="button" disabled={voiceBusy} onClick={() => void openNativeVoice()}
+            <button type="button" disabled={voiceBusy} title="Join muted, watch or share a screen" onClick={() => openPartyVoice(party.id)}
               className="flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">
-              <Phone className="size-3.5" /> Voice &amp; screen share
+              <Phone className="size-3.5" /> Join voice
             </button>
           )}
-          {party.voiceEnabled || party.discord.inviteUrl || party.discord.voiceChannelId ? (
+          {party.nativeVoice === false && isLeader && party.status !== "ended" && (
+            <button type="button" disabled={voiceBusy} onClick={() => void enableVoice()}
+              className="rounded-md border border-border px-3 py-2 text-sm font-semibold disabled:opacity-50">
+              Enable voice
+            </button>
+          )}
+          {party.nativeVoice === undefined && party.status !== "ended" && (party.voiceEnabled || party.discord.inviteUrl || party.discord.voiceChannelId) ? (
             <button
               type="button"
               disabled={voiceBusy}
               onClick={() => void handleLaunchVoice()}
               className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#5865F2]/10 text-[#5865F2] hover:bg-[#5865F2]/20 text-sm font-semibold transition-colors disabled:opacity-50"
             >
-              <Phone className="size-3.5" /> {party.nativeVoice ? "Discord" : voiceBusy ? "Opening…" : "Launch Voice"}
+              <Phone className="size-3.5" /> {voiceBusy ? "Opening…" : "Open Discord"}
             </button>
           ) : null}
 

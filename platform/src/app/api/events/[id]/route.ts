@@ -1,3 +1,4 @@
+import {eventUsesPartyVoice} from "@/lib/playTogether/mediaConfig";
 import { includesValorant, valorantSetupProblem } from "@/lib/events/tournamentRules";
 import { competitionView } from "@/lib/events/competition";
 import { currentCampaign } from "@/lib/events/campaignStore";
@@ -167,6 +168,7 @@ export async function GET(_req: Request, ctx: Ctx) {
     const summary=story ? campaignSummary(story,viewer) : null;
     return NextResponse.json({
       event: serializeEvent(event, counts, game?.coverImage || null),
+      partyVoice:eventUsesPartyVoice(event.eventType),
       ...(story && summary && {campaign:summary,
         campaignArt:campaignArtwork(summary.template,game?.screenshots,game?.coverImage),
         canEditStory:!!viewer && viewer===story.organizerId && String(orgId)===viewer && event.status!=="cancelled",sampleCampaign:story.source==="local-demo"}),

@@ -1,3 +1,4 @@
+import {eventUsesPartyVoice} from "@/lib/playTogether/mediaConfig";
 import { NextResponse } from "next/server";
 import { Types } from "mongoose";
 import { getFriendsUserId } from "@/lib/friendsAuth";
@@ -19,9 +20,10 @@ export async function GET(_req: Request, ctx: RouteContext) {
   }
   await dbConnect();
   const event = await PlatformEvent.findById(id)
-    .select({ startsAt: 1, endsAt: 1, status: 1, discordVoiceChannelId: 1, discordVoiceCleanedAt: 1 })
+    .select({ eventType: 1, startsAt: 1, endsAt: 1, status: 1, discordVoiceChannelId: 1, discordVoiceCleanedAt: 1 })
     .lean();
   if (!event) return NextResponse.json({ error: "Event not found" }, { status: 404 });
+  if (eventUsesPartyVoice(event.eventType)) return NextResponse.json({ ready:false, error:"Join voice in the PlayBound party." },{status:409});
 
   return NextResponse.json(
     {
@@ -44,6 +46,7 @@ export async function PUT(req: Request, ctx: RouteContext) {
   await dbConnect();
   const event = await PlatformEvent.findById(id);
   if (!event) return NextResponse.json({ error: "Event not found" }, { status: 404 });
+  if (eventUsesPartyVoice(event.eventType)) return NextResponse.json({ ready:false, error:"Join voice in the PlayBound party." },{status:409});
   if (!channelProvisionDue(event, new Date())) {
     return NextResponse.json({ ready: false }, { status: 425 });
   }
@@ -69,6 +72,7 @@ export async function POST(req: Request, ctx: RouteContext) {
     await dbConnect();
     const event = await PlatformEvent.findById(id);
     if (!event) return NextResponse.json({ error: "Event not found" }, { status: 404 });
+  if (eventUsesPartyVoice(event.eventType)) return NextResponse.json({ ready:false, error:"Join voice in the PlayBound party." },{status:409});
     if (!channelProvisionDue(event, new Date())) {
       return NextResponse.json(
         { error: "Event voice opens 15 minutes before the event starts." },

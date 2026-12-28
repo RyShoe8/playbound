@@ -1,0 +1,77 @@
+.pb-group-picker {
+  border-block: 1px solid #8884;
+  padding: 10px 0;
+  margin: 12px 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.pb-group-picker summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.pb-group-picker p,
+.pb-group-picker small {
+  display: block;
+  font-size: 13px;
+  margin: 6px 0;
+  color: inherit;
+  opacity: 0.85;
+}
+.pb-group-list,
+.pb-group-actions,
+.pb-group-game {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.pb-group-list {
+  overflow: auto;
+  max-height: 148px;
+}
+.pb-group-list label,
+.pb-group-actions button {
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 6px 10px;
+  border: 1px solid #9996;
+  border-radius: 10px;
+  color: inherit;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+.pb-group-list label:has(:checked),
+.pb-group-actions button:first-child {
+  background: #ffdb86;
+  color: #241a0a;
+}
+.pb-group-picker button:disabled,
+.pb-group-list label:has(:disabled) {
+  opacity: 0.55;
+  cursor: default;
+}
+.pb-group-list input {
+  width: 16px;
+  height: 16px;
+  accent-color: #412e0e;
+}
+.pb-group-game {
+  flex-wrap: nowrap;
+}
+.pb-group-game img {
+  width: 84px;
+  height: 66px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.pb-group-game strong {
+  overflow-wrap: anywhere;
+}
+.pb-group-picker :focus-visible {
+  outline: 2px solid #ffdb86;
+  outline-offset: 2px;
+}

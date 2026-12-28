@@ -1,4 +1,5 @@
 "use client";
+import { ArtworkPreview } from "./ArtworkPreview";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 
 import { useRef, useState } from "react";
@@ -799,13 +800,8 @@ export function EditionEditorForm({
           1 MB JPEG got in was a URL pointing at a file nothing had processed.
         */}
         {form.branding.heroImage ? (
-          <div className="flex items-start gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={form.branding.heroImage}
-              alt="Edition hero image preview"
-              className="h-28 w-44 rounded-md border border-border object-cover"
-            />
+          <div className="space-y-2">
+            <ArtworkPreview key={form.branding.heroImage} src={form.branding.heroImage} />
             <button
               type="button"
               className="text-xs font-semibold text-destructive"

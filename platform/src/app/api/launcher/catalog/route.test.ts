@@ -54,3 +54,24 @@ describe("launcher party catalog", () => {
     expect(catalog.games[1].partyLaunchable).toBe(false);
   });
 });
+
+it("includes wide art for active editions and the base without exposing hidden art or galleries",async()=>{
+  fixture.games = [{slug:"demo",title:"Demo",platforms:["Browser"],features:[],art:{from:"#000",to:"#111"},
+    launchMethods:["browser"],screenshots:["/wide.webp","/not-needed.webp"]}];
+  fixture.editions.set("demo",[
+    {slug:"official",type:"official",name:"Default",visibility:"public",status:"active",branding:{heroImage:"/base.webp"}},
+    {slug:"alternate",name:"Alternate",visibility:"public",status:"active",branding:{heroImage:"/edition.webp"}},
+    {slug:"hidden",name:"Hidden",visibility:"hidden",status:"active",branding:{heroImage:"/hidden.webp"}},
+  ]);
+  const result=await (await GET(new Request("https://playbound.club/api/launcher/catalog"))).json();
+  expect(result.games[0]).toMatchObject({baseHeroImage:"https://playbound.club/base.webp",
+    screenshots:["https://playbound.club/wide.webp"],editions:[{slug:"alternate",heroImage:"https://playbound.club/edition.webp"}]});
+  vi.stubEnv("PLAYBOUND_WIDE_ART","0");
+  try {
+    const prior = await (await GET(new Request("https://playbound.club/api/launcher/catalog"))).json();
+    expect(prior.games[0]).not.toHaveProperty("baseHeroImage");
+    expect(prior.games[0]).not.toHaveProperty("screenshots");
+    expect(prior.games[0].editions[0]).not.toHaveProperty("heroImage");
+    expect(prior.games[0].editions[0].slug).toBe("alternate");
+  } finally { vi.unstubAllEnvs(); }
+});

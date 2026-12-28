@@ -1,3 +1,4 @@
+import {eventUsesPartyVoice} from "../playTogether/mediaConfig";
 /**
  * PlayBound → Discord bot temporary event voice channels.
  * Soft-fails when the bot webhook is unset or unreachable.
@@ -12,6 +13,7 @@ import DiscordConnection from "@/lib/models/DiscordConnection";
 import PlatformEvent from "@/lib/models/PlatformEvent";
 
 type EventLike = Document & {
+  eventType?: string;
   _id: { toString(): string };
   title: string;
   gameSlug?: string | null;
@@ -175,6 +177,7 @@ export async function provisionEventDiscordVoiceWithRetry(
   event: EventLike,
   attempts = 3
 ): Promise<boolean> {
+  if (eventUsesPartyVoice(event.eventType)) return false;
   for (let attempt = 1; attempt <= attempts; attempt++) {
     if (event.discordVoiceChannelId && !event.discordVoiceCleanedAt) return true;
     if (await hydrateEventFromDb(event)) return true;
@@ -202,6 +205,9 @@ export async function syncEventVoiceForMember(
   event: EventLike,
   userId: string
 ): Promise<EventVoiceFollowup> {
+  if (eventUsesPartyVoice(event.eventType)) {
+    return {needsDiscordLink:false,inviteUrl:null,moved:false,inEventVoice:false};
+  }
   if (!event.discordVoiceChannelId || event.discordVoiceCleanedAt) {
     await provisionEventDiscordVoice(event);
   }

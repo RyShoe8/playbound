@@ -205,9 +205,22 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
     void attachVideoSource(video, item.src, () => { if (live()) showFailure(); });
   }
 
+  const canPreview = () => !document.hidden && !document.documentElement.hasAttribute("data-party-voice") &&
+    !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData;
+  function offerPlayback(){
+    showStill();
+    const message=document.createElement("div");
+    message.className="game-media-message";
+    const playButton=document.createElement("button");
+    playButton.type="button";
+    playButton.textContent="Play trailer";
+    playButton.addEventListener("click",play);
+    message.append(playButton);
+    stage.append(message);
+  }
   const show = index => {
     current = (index + media.length) % (media.length || 1);
-    if (media[current]?.type === 'video') play();
+    if (media[current]?.type === 'video') { if(canPreview()) play(); else offerPlayback(); }
     else showStill();
     const item = media[current];
     if (!item) return;
@@ -225,7 +238,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
     show(current + delta);
     // Have the following screenshot ready, so stepping through is instant.
     const following = media[(current + 1) % media.length];
-    if (following?.type === 'image') new Image().src = following.src;
+    if (canPreview() && following?.type === 'image') new Image().src = following.src;
   };
 
   media.forEach((item, index) => {
@@ -277,5 +290,18 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
   if (media.length > 1) panel.append(strip);
   hero.prepend(panel);
   hero.style.backgroundImage = 'none';
+  const pausePreview = () => {
+    if (!panel.isConnected) return;
+    if (media[current]?.type==="video" && !canPreview()) offerPlayback();
+  };
+  const observer=new MutationObserver(()=>{
+    if (panel.isConnected) return;
+    observer.disconnect();
+    window.removeEventListener("pb-voice-change",pausePreview);
+    document.removeEventListener("visibilitychange",pausePreview);
+  });
+  observer.observe(container,{childList:true,subtree:true});
+  window.addEventListener("pb-voice-change",pausePreview);
+  document.addEventListener("visibilitychange",pausePreview);
   show(0);
 }

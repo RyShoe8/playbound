@@ -362,7 +362,7 @@ export type PartyPayload = {
   hasPassword: boolean;
   /** Host enabled party voice. */
   voiceEnabled: boolean;
-  /** Nucleas calls are available. Only the ticket endpoint grants access. */
+  /** Omitted for legacy Discord. False when in-app voice is unavailable for this party. */
   nativeVoice?: boolean;
   discord: {
     voiceChannelId: string | null;

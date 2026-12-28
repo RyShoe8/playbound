@@ -2477,10 +2477,10 @@ function buildPartyViewHtml(party) {
       : "";
 
   const nativeVoice = voiceEnabled && party.nativeVoice && window.playbound.openPartyMedia;
-  const voiceHtml = showLaunchVoice
+  const voiceHtml = party.status === "ended" || party.nativeVoice ? "" : party.nativeVoice === undefined && showLaunchVoice
     ? `<button type="button" id="btn-party-voice" class="party-btn party-voice-btn" data-url="${escapeHtml(
         party.discord?.inviteUrl || ""
-      )}">${ICON.phone} ${nativeVoice ? "Discord" : "Launch Voice"}</button>`
+      )}">${ICON.phone} Open Discord</button>`
     : isLeader
     ? `<button type="button" id="btn-party-enable-voice" class="party-btn btn-secondary">${ICON.phone} Enable Voice</button>`
     : "";
@@ -2571,7 +2571,7 @@ function buildPartyViewHtml(party) {
             ${playingPillHtml}
           </div>
           <div class="party-actions-group party-session-actions">
-            ${nativeVoice ? '<button type="button" id="btn-party-media" class="party-btn btn-primary">Voice &amp; screen share</button>' : ""}
+            ${nativeVoice ? '<button type="button" id="btn-party-media" title="Join muted, watch or share a screen" class="party-btn btn-primary">Join voice</button>' : ""}
             ${voiceHtml}
             <button type="button" id="btn-party-leave" class="party-btn party-leave-btn" data-id="${escapeHtml(
               party.id
@@ -3369,7 +3369,7 @@ function partyAreaSignature(active, discoverable) {
         : null,
       discord: active.discord || null,
       voiceEnabled: active.voiceEnabled !== false,
-      nativeVoice: !!active.nativeVoice,
+      nativeVoice: active.nativeVoice,
       configSync: active.configSync
         ? [
             active.configSync.allInSync !== undefined
@@ -4169,7 +4169,7 @@ function wirePartyView(slot, party) {
       if (!result?.ok) throw Error();
     } catch {
       if (note) {
-        note.textContent = "Party voice is unavailable. Try again or use Discord.";
+        note.textContent = "Party voice is unavailable. Try again soon.";
         note.style.display = "block";
       }
     } finally {
@@ -4187,6 +4187,10 @@ function wirePartyView(slot, party) {
   const enableVoiceBtn = slot.querySelector("#btn-party-enable-voice");
   if (enableVoiceBtn) {
     enableVoiceBtn.addEventListener("click", () => {
+      if (party.nativeVoice === false) {
+        void runPartyAction(partyId, () => window.playbound.enablePartyVoice(partyId), "Couldn't enable voice.");
+        return;
+      }
       void handleLaunchPartyVoice(
         partyId,
         party,
@@ -5286,17 +5290,7 @@ async function fillCreatePartyPanel(game) {
       document.getElementById("create-party-panel").style.display = "none";
       if (nameInput) nameInput.value = "";
 
-      /*
-       * If voice was requested, trigger Discord provisioning in the background.
-       * Do not block party creation or show bot-offline errors here — Launch Voice
-       * in the party view is the deliberate act of joining and handles errors on-demand.
-       */
-      if (wantVoice && !res.party.nativeVoice) {
-        void window.playbound.provisionPartyDiscord?.(res.party.id).catch(() => {});
-        setStatus("Party created — use Launch Voice to join voice.");
-      } else {
-        setStatus("Party created.");
-      }
+      setStatus("Party created.");
       const slot = document.getElementById("friends-party-area");
       if (slot) slot.dataset.sig = "";
       await api.refreshFriendsData();

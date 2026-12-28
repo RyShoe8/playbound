@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getFriendsUserId } from "@/lib/friendsAuth";
 import { syncPartyVoiceForMember } from "@/lib/playTogether/discordPartyProvision";
 import { SITE_DISCORD_INVITE } from "@/lib/site";
+import { mediaEnabled } from "@/lib/playTogether/media";
 import dbConnect from "@/lib/db";
 import Party from "@/lib/models/Party";
 
@@ -32,6 +33,7 @@ export async function POST(req: Request, ctx: RouteContext) {
       return NextResponse.json({ error: "You are not in this party" }, { status: 403 });
     }
 
+    if (mediaEnabled()) return NextResponse.json({error:"Use Join voice inside PlayBound.",voiceUnavailable:true},{status:409});
     const voice = await syncPartyVoiceForMember(party, userId);
     const inviteUrl = voice.inviteUrl || party.discord?.inviteUrl || null;
 

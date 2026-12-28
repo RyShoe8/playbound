@@ -12,7 +12,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return Response.json({ error: "Join an active party with voice enabled." }, { status: 403, headers });
   if (!ticket)
     return Response.json(
-      { error: "Voice is unavailable. Try again or use Discord." },
+      { error: "Voice is unavailable. Try again soon." },
       { status: 503, headers },
     );
   return Response.json({ ticket }, { headers });

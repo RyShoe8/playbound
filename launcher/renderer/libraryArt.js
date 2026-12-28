@@ -49,7 +49,9 @@ export async function recentArt(games, coverWidth = 256) {
   }));
   return (parent,game,entry,hero=false)=>{
     const src=game.coverImage||entry?.coverImage;
-    const choices=[hero && entry?.screenshots?.[0],src && !hero && resizedImageUrl(src,coverWidth),
+    const edition = entry?.editions?.find(e=>e.slug===game.editionSlug);
+    const wide = edition?.heroImage || (!game.editionSlug || game.editionSlug==="official" ? entry?.baseHeroImage : null);
+    const choices=[hero && wide,hero && entry?.screenshots?.[0],src && !hero && resizedImageUrl(src,coverWidth),
       src,entry?.coverImage,game.coverUrl,...(bySlug.get(game.slug)||[]),entry?.screenshots?.[0]];
     const sources=[...new Set(choices.filter(s=>typeof s==="string" && s))];
     if(!sources.length)return;

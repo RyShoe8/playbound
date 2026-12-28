@@ -1,3 +1,4 @@
+import { mediaEnabled } from "../mediaConfig";
 import {changedSelection,launchSelection,selectionFilter} from "./launchSelection";
 /** Leader choices before launch: game, host mode, world, server, edition, name, visibility, ready. */
 import { randomBytes } from "crypto";
@@ -480,6 +481,18 @@ export async function setPartyOpenRaMod(
     party: await attachConfigSync(serialized, leaderId, { doc: plain }),
     status: 200,
   };
+}
+
+/** Enabling the room never connects a device or requests microphone access. */
+export async function enablePartyVoice(partyId: string, leaderId: string) {
+  const loaded = await loadPartyAsLeader(partyId, leaderId, "Only the leader can enable party voice.");
+  if ("error" in loaded) return loaded;
+  if (!mediaEnabled()) return { error: "In-app voice is unavailable.", status: 400 } as const;
+  const doc = loaded.doc;
+  doc.voiceEnabled = true;
+  doc.lastActivity = new Date();
+  await doc.save();
+  return partyReply(doc);
 }
 
 export async function setPartyName(

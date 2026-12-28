@@ -6,6 +6,7 @@ const path = require("node:path");
 // The renderer loads the local copy first, even in a source checkout. Refresh
 // the same files before Playwright and packaging so a prior build can't win.
 const files = [
+  "partyChoice.mjs","groupPicker.mjs","groupPicker.css",
   "editionChoices.mjs",
   "catalogStory.mjs", "catalogStory.css", "pcCheck.mjs", "pcCheck.css", "gameOverview.css", "cardRow.mjs", "cardRow.css",
   "catalogControls.mjs", "friendDirectory.mjs", "friendDirectory.css", "campaignSamples.mjs",
@@ -41,6 +42,7 @@ module.exports = async function syncSharedUI() {
   await fs.copyFile(path.join(marked,"lib/marked.esm.js"),path.join(destination,"marked.mjs"));
   await fs.copyFile(path.join(marked,"LICENSE.md"),path.join(destination,"marked-LICENSE.md"));
   await fs.copyFile(path.join(source,"../../src/components/guides/guideEditor.css"),path.join(destination,"guideEditor.css"));
+  await fs.cp(path.join(source,"voice"),path.join(destination,"voice"),{recursive:true});
   for (const file of files) {
     await fs.copyFile(path.join(source, file), path.join(destination, file));
   }

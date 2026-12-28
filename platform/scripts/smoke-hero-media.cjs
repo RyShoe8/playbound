@@ -7,7 +7,7 @@ process.chdir(path.resolve(__dirname, '..'));
 const bundle = buildSync({stdin:{contents:`import React from 'react'; import {createRoot} from 'react-dom/client'; import {GameHeroMedia} from './src/components/GameHeroMedia'; window.renderHero=(items)=>{window.reactRoot??=createRoot(document.getElementById('root'));window.reactRoot.render(<GameHeroMedia key={items[0].src} items={items} title="Test"/>)};`,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,format:'iife',jsx:'automatic',define:{'process.env.NODE_ENV':'"development"','process.env':'{}'}}).outputFiles[0].text;
 const pixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_BIN });
   try {
     const page = await browser.newPage();
     page.setDefaultTimeout(10000);
@@ -50,6 +50,20 @@ const pixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAA
     assert.equal(await page.locator('video').evaluate(v => v.muted), false);
     await button('Turn video sound off').waitFor();
 
+    const voice = active => page.evaluate(value => {
+      document.documentElement.toggleAttribute('data-party-voice', value);
+      window.dispatchEvent(new Event('pb-voice-change'));
+    }, active);
+    await voice(true);
+    await button('Play trailer').waitFor();
+    assert.equal(await page.locator('video').count(), 0, 'joining voice releases active previews');
+    await button('Play trailer').click();
+    await page.waitForFunction(() => document.querySelector('video')?.muted);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await voice(false);
+    await button('Play trailer').waitFor();
+    assert.equal(await page.locator('video').count(), 0, 'reduced motion persists after a call');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.evaluate(() => window.renderHero([{ type: 'video', kind: 'direct', src: 'https://example.com/broken.mp4' }]));
     await page.getByRole('alert').waitFor();
     await button('Try again').waitFor();

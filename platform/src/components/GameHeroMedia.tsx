@@ -36,7 +36,17 @@ export function GameHeroMedia({
   const videoRef = useRef<HTMLVideoElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   // Players mount after hydration, so none of their load and play events are missed.
-  const hydrated = useSyncExternalStore(neverChanges, () => true, () => false);
+  const autoplay = useSyncExternalStore(subscribePreview, canPreview, () => false);
+  const [requested,setRequested] = useState(false);
+  useEffect(()=>{
+    const stop=()=>{ setRequested(false); setMuted(true); };
+    window.addEventListener("pb-voice-change",stop);
+    document.addEventListener("visibilitychange",stop);
+    return ()=>{
+      window.removeEventListener("pb-voice-change",stop);
+      document.removeEventListener("visibilitychange",stop);
+    };
+  },[]);
   const { supported: canFullscreen, active: fullscreen } = useFullscreen(panelRef);
 
   const count = items.length;
@@ -62,11 +72,11 @@ export function GameHeroMedia({
 
   function show(next: number) {
     const target = (next + count) % count;
-    if (target !== index) start();
+    if (target !== index) {start();setRequested(false);}
     setIndex(target);
     // Have the following screenshot ready, so stepping through is instant.
     const following = items[(target + 1) % count];
-    if (following.type === "image") new window.Image().src = following.src;
+    if (autoplay && following.type === "image") new window.Image().src = following.src;
   }
 
   useEffect(() => {
@@ -81,7 +91,7 @@ export function GameHeroMedia({
 
   if (!item) return null;
   const isImage = item.type === "image";
-  const playing = hydrated && !isImage && !failed;
+  const playing = (requested || autoplay) && !isImage && !failed;
 
   function onKeyDown(event: KeyboardEvent) {
     // The player's own arrow keys seek; leave them alone.
@@ -156,10 +166,13 @@ export function GameHeroMedia({
             onLoad={() => setEmbedReady(true)}
           />
         ) : null}
+        {!playing && !failed && !isImage ? (
+          <div className="game-media-message"><button type="button" onClick={()=>{start();setRequested(true);}}>Play trailer</button></div>
+        ) : null}
         {failed ? (
           <div className="game-media-message" role="alert">
             <p>This video could not be played.</p>
-            <button type="button" onClick={start}>
+            <button type="button" onClick={()=>{start();setRequested(true);}}>
               Try again
             </button>
           </div>
@@ -274,7 +287,22 @@ function Thumb({ sources, alt }: { sources: string[]; alt: string }) {
   );
 }
 
-const neverChanges = () => () => {};
+function canPreview() {
+  return !document.hidden && !document.documentElement.hasAttribute("data-party-voice") &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    !(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData;
+}
+function subscribePreview(refresh:()=>void) {
+  const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+  motion.addEventListener("change",refresh);
+  document.addEventListener("visibilitychange",refresh);
+  window.addEventListener("pb-voice-change",refresh);
+  return ()=>{
+    motion.removeEventListener("change",refresh);
+    document.removeEventListener("visibilitychange",refresh);
+    window.removeEventListener("pb-voice-change",refresh);
+  };
+}
 
 function subscribeFullscreen(notify: () => void) {
   document.addEventListener("fullscreenchange", notify);

@@ -2,49 +2,40 @@
 const path = require("node:path");
 const fs = require("node:fs");
 const buttons = require("./buttons");
-const origin = "https://browser.nucleas.app";
-const base = origin + "/media/";
+const page = path.resolve(__dirname, "../../../renderer/library-owned/voice/index.html");
+const base = require("node:url").pathToFileURL(page).href;
 
-function createPartyVoice({ app, BrowserWindow, session, powerMonitor, desktopCapturer, dialog }) {
+function createPartyVoice(
+  { app, BrowserWindow, WebContentsView, session, powerMonitor, desktopCapturer, dialog },
+  request,
+) {
   const helper = path.join(
     app.isPackaged ? process.resourcesPath : path.resolve(__dirname, "../../../resources"),
     "scripts",
     "PlayBound.VoiceButtons.exe",
   );
   let current = null;
-  async function open(party, ticket) {
-    if (!/^[a-zA-Z0-9_-]{43}$/.test(ticket)) throw Error("Invalid call link");
-    if (current) {
-      if (current.party === party && current.connected) {
-        current.window.restore();
-        current.window.focus();
-        return;
-      }
-      if (current.party !== party && current.connected) {
-        const result = await dialog.showMessageBox(current.window, {
-          type: "question",
-          message: "Leave the current call and join this one?",
-          buttons: ["Stay", "Switch call"],
-          cancelId: 0,
-        });
-        if (result.response !== 1) return;
-      }
-      current?.window.destroy();
+  async function open(party, window) {
+    if (!window || window.isDestroyed() || !/^[a-f0-9]{24}$/.test(party)) throw Error("Invalid party");
+    const previous = current;
+    if (previous) {
+      if (previous.party === party) return previous.expand();
+      const result = await dialog.showMessageBox(window, {
+        type: "question",
+        message: "Leave the current call and join this one?",
+        buttons: ["Stay", "Switch call"],
+        cancelId: 0,
+      });
+      if (current !== previous || result.response !== 1) return;
+      previous.close();
     }
     const file = path.join(app.getPath("userData"), "voice-controls.json");
     const isolated = session.fromPartition("party-voice-" + require("node:crypto").randomUUID(), {
       cache: false,
     });
-    const window = new BrowserWindow({
-      title: "PlayBound · Voice",
-      width: 780,
-      height: 660,
-      minWidth: 430,
-      minHeight: 440,
-      backgroundColor: "#0d1019",
-      autoHideMenuBar: true,
-      show: true,
+    const view = new WebContentsView({
       webPreferences: {
+        additionalArguments: ["--playbound-party=" + party],
         session: isolated,
         contextIsolation: true,
         sandbox: true,
@@ -55,15 +46,70 @@ function createPartyVoice({ app, BrowserWindow, session, powerMonitor, desktopCa
         devTools: false,
       },
     });
-    window.removeMenu();
-    const wc = window.webContents;
-    const state = (current = { window, party, connected: false });
+    const wc = view.webContents;
+    const state = (current = { party, connected: false, close, expand });
+    let compact = false,
+      sessionHandle,
+      joining = false,
+      disposed = false;
+    function layout() {
+      if (disposed || window.isDestroyed()) return;
+      const [width, height] = window.getContentSize();
+      const w = Math.max(1, Math.min(420, width - 24));
+      const h = Math.max(1, Math.min(compact ? (w <= 365 ? 156 : 110) : 545, height - 50));
+      view.setBounds({
+        x: Math.max(0, width - w - 12),
+        y: Math.max(0, height - h - 16),
+        width: w,
+        height: h,
+      });
+    }
+    function expand() {
+      compact = false;
+      layout();
+      wc.send("party-expand");
+      wc.focus();
+    }
+    function call(action, body) {
+      return request("/api/parties/" + party + "/media/" + action, {
+        method: "POST",
+        body,
+        timeoutMs: 16000,
+      });
+    }
+    function leave() {
+      const session = sessionHandle;
+      sessionHandle = null;
+      if (session) void call("leave", { session }).catch(() => {});
+    }
+    function close() {
+      if (disposed) return;
+      disposed = true;
+      if (current === state) current = null;
+      leave();
+      window.removeListener("resize", layout);
+      window.removeListener("closed", close);
+      window.webContents.removeListener("render-process-gone", close);
+      window.webContents.removeListener("did-start-navigation", navigating);
+      if (!window.isDestroyed()) {
+        window.contentView.removeChildView(view);
+        if (!window.webContents.isDestroyed()) window.webContents.send("party-call-active", false);
+      }
+      if (!wc.isDestroyed()) wc.close();
+    }
+    function navigating(_event, _url, inPlace, main) {
+      if (main && !inPlace) close();
+    }
+    window.on("resize", layout);
+    window.on("closed", close);
+    window.webContents.on("render-process-gone", close);
+    window.webContents.on("did-start-navigation", navigating);
+    view.setBackgroundColor("#16171e");
+    window.contentView.addChildView(view);
+    window.webContents.send("party-call-active", true);
+    layout();
     const trusted = (frame) =>
-      current === state &&
-      !wc.isDestroyed() &&
-      frame &&
-      frame === wc.mainFrame &&
-      frame.url.split("#")[0] === base;
+      current === state && !wc.isDestroyed() && frame && frame === wc.mainFrame && frame.url === base;
     let settings = buttons.load(file),
       stop = () => {},
       picker = null,
@@ -103,7 +149,8 @@ function createPartyVoice({ app, BrowserWindow, session, powerMonitor, desktopCa
       state.connected = false;
       picker?.destroy();
     }
-    window.on("closed", () => {
+    wc.once("destroyed", () => {
+      close();
       disconnect();
       if (current === state) current = null;
       for (const [event, fn] of hooks) powerMonitor.removeListener(event, fn);
@@ -114,18 +161,19 @@ function createPartyVoice({ app, BrowserWindow, session, powerMonitor, desktopCa
     wc.setWindowOpenHandler(() => ({ action: "deny" }));
     for (const event of ["will-navigate", "will-redirect", "will-attach-webview"])
       wc.on(event, (e) => e.preventDefault());
-    wc.on("render-process-gone", () => window.destroy());
+    wc.on("render-process-gone", close);
     wc.on("unresponsive", () => {
-      if (state.connected) window.destroy();
+      close();
     });
     wc.on("before-input-event", (e, input) => {
       if (input.key === "F5" || (input.control && input.code === "KeyR")) e.preventDefault();
     });
 
     // A separate local dialog owns both hardware binding and the display list.
-    // The remote site never sees other windows, thumbnails or raw key events.
+    // The call view never sees other windows, thumbnails or raw key events.
     function pick(model, action) {
-      if (picker || !state.connected || !window.isFocused()) return Promise.resolve(null);
+      if (picker || !state.connected || (!window.isFocused() && !wc.isFocused()))
+        return Promise.resolve(null);
       pause();
       return new Promise((resolve) => {
         const child = (picker = new BrowserWindow({
@@ -245,6 +293,57 @@ function createPartyVoice({ app, BrowserWindow, session, powerMonitor, desktopCa
         if (source) console.warn("Voice capture unavailable", err.name);
       }
     });
+    wc.ipc.handle("party-call", async (event, action, enabled) => {
+      if (!trusted(event.senderFrame)) throw Error("Invalid call frame");
+      try {
+        if (action === "connect" && !joining && !sessionHandle) {
+          joining = true;
+          try {
+            const grant = await call("connect", {});
+            if (grant.error) return { error: grant.error };
+            if (!grant.session) throw Error("Missing call");
+            sessionHandle = grant.session;
+            if (process.platform !== "win32") state.connected = true;
+            if (disposed || current !== state) {
+              leave();
+              throw Error("Call closed");
+            }
+            // Never give the child the launcher credential or the control handle.
+            return {
+              token: grant.token,
+              url: grant.url,
+              session: "local",
+              project: "PlayBound",
+              tier: grant.tier,
+              camera: false,
+            };
+          } finally {
+            joining = false;
+          }
+        }
+        if (action === "share" && sessionHandle && typeof enabled === "boolean")
+          return await call("share", { session: sessionHandle, enabled });
+        if (action === "leave") {
+          leave();
+          return { ok: true };
+        }
+      } catch {
+        return { error: "Could not reach party voice. Try again." };
+      }
+      return { error: "Call unavailable." };
+    });
+    wc.ipc.on("party-view", (event, action) => {
+      if (!trusted(event.senderFrame)) return;
+      if (action === "close") return close();
+      if (action === "retry") {
+        close();
+        void open(party, window).catch(() => {});
+      } else if (action === "collapse" || action === "expand") {
+        compact = action === "collapse";
+        layout();
+        if (compact) window.webContents.focus();
+      }
+    });
     let changing = false;
     wc.ipc.handle("party-controls", async (event, action, value) => {
       if (!trusted(event.senderFrame)) throw Error("Invalid call window");
@@ -289,12 +388,18 @@ function createPartyVoice({ app, BrowserWindow, session, powerMonitor, desktopCa
       }
     });
     try {
-      await window.loadURL(base + "#" + ticket);
+      await wc.loadURL(base);
     } catch {
-      window.destroy();
+      close();
       throw Error("Could not open party voice");
     }
   }
-  return { open, close: () => current?.window.destroy() };
+  return {
+    open,
+    close: () => current?.close(),
+    reconcile: (party) => {
+      if (current && party !== current.party) current.close();
+    },
+  };
 }
 module.exports = { createPartyVoice };
