@@ -1,47 +1,4 @@
 {
-  "id": "bigboard-games-table-invite-20261229",
-  "operations": [
-    {
-      "kind": "game",
-      "key": "bigboard-games",
-      "expected": {
-        "integrations": {
-          "multiplayer": {
-            "adapterType": "official",
-            "protocol": "official",
-            "client": {
-              "inGameJoinPrompt": true,
-              "requiresRoomCode": true,
-              "inGameSteps": [
-                "Open bigboard.games on each phone or tablet. One player starts a table and shares the four-letter code or QR link in the party.",
-                "Join that table and choose a game together. Follow the layout shown for that game on each device."
-              ]
-            }
-          },
-          "party": {
-            "enabled": true
-          }
-        }
-      },
-      "set": {
-        "integrations": {
-          "multiplayer": {
-            "adapterType": "official",
-            "protocol": "official",
-            "client": {
-              "inGameJoinPrompt": true,
-              "requiresRoomCode": true,
-              "inGameSteps": [
-                "One player opens BIGBOARD.GAMES and starts a table. Send the table link or four-letter code in party chat.",
-                "Open the link on your own phone or choose Have a code? and enter the code. Pick an online game once everyone is at the table. Tilt Run needs everyone together."
-              ]
-            }
-          },
-          "party": {
-            "enabled": true
-          }
-        }
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
