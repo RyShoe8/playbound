@@ -23,6 +23,9 @@ HWND frame, panel, hover;
 HFONT normal;
 HBRUSH background;
 std::wstring version;
+constexpr UINT_PTR activityTimer = 54214;
+DWORD copyStarted;
+BOOL animateCopy = TRUE;
 int px(int n) { return int(n * scale + .5f); }
 
 void position(HWND h, int x, int y, int w, int size) {
@@ -103,17 +106,19 @@ void page(Graphics &g) {
 void button(Graphics &g, HWND h, Part part, float w, float size) {
   g.Clear(paper);
   if (part==Progress) {
-    PBRANGE range{0,100};
-    SendMessage(h,PBM_GETRANGE,FALSE,LPARAM(&range));
-    int value = int(SendMessage(h,PBM_GETPOS,0,0));
-    int percent = std::clamp(MulDiv(value-range.iLow,100,std::max(1,range.iHigh-range.iLow)),0,100);
-    box(g,0,8,w-70,9,4.5f,Color(0xff203444));
-    if (percent) {
-      float filled = (w-70)*percent/100;
-      box(g,0,8,filled,9,std::min(filled/2,4.5f),sky);
-    }
-    const std::wstring amount = std::to_wstring(percent) + L"%";
-    text(g,amount.c_str(),w-60,0,60,24,16,sky,true,true);
+    // NSIS and the archive plug-in reuse the same control. Both report
+    // 100% before setup is complete. Only the Finish page indicates success.
+    const DWORD elapsed = GetTickCount() - copyStarted;
+    const float track = w - 78;
+    const float segment = track * .22f;
+    const float phase = (elapsed % 2400) / 1200.f;
+    const float at = animateCopy ? (phase <= 1.f ? phase : 2.f - phase) : .5f;
+    box(g,0,8,track,9,4.5f,Color(0xff203444));
+    box(g,at*(track-segment),8,segment,9,4.5f,sky);
+    const DWORD seconds = elapsed / 1000;
+    const auto clock = std::to_wstring(seconds / 60) + (seconds % 60 < 10 ? L":0" : L":") +
+                       std::to_wstring(seconds % 60);
+    text(g,clock.c_str(),w-68,0,68,24,16,sky,true,true);
     return;
   }
   const bool active = IsWindowEnabled(h);
@@ -210,6 +215,7 @@ LRESULT CALLBACK draw(HWND h, UINT msg, WPARAM wp, LPARAM lp, UINT_PTR id, DWORD
   }
   if (msg == WM_PRINTCLIENT && wp) { paint(h,HDC(wp),part); return 0; }
   if (msg == WM_NCDESTROY) {
+    if (part==Progress) KillTimer(h,activityTimer);
     if (hover==h) hover=nullptr;
     RemoveWindowSubclass(h,draw,id);
     if (part == Parent) {
@@ -221,10 +227,9 @@ LRESULT CALLBACK draw(HWND h, UINT msg, WPARAM wp, LPARAM lp, UINT_PTR id, DWORD
     }
   }
   if (part >= Next) {
-    if (part==Progress && (msg==PBM_SETPOS || msg==PBM_DELTAPOS || msg==PBM_STEPIT || msg==PBM_SETRANGE32)) {
-      LRESULT result=DefSubclassProc(h,msg,wp,lp);
+    if (part==Progress && msg==WM_TIMER && wp==activityTimer) {
       InvalidateRect(h,nullptr,FALSE);
-      return result;
+      return 0;
     }
     if (msg == WM_MOUSEMOVE && hover!=h) {
       TRACKMOUSEEVENT track{sizeof(track),TME_LEAVE,h,0};
@@ -365,7 +370,13 @@ void style(HWND parent, Stage current, HWND inner, HWND a, HWND b, const std::ws
     HWND status = GetDlgItem(inner,1006);
     SendMessage(status,WM_SETFONT,WPARAM(normal),FALSE);
     position(status,42,245,696,27);
-    control(GetDlgItem(inner,1004),Progress,42,281,696,25);
+    HWND progress = GetDlgItem(inner,1004);
+    if (progress) {
+      copyStarted = GetTickCount();
+      SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION,0,&animateCopy,0);
+      control(progress,Progress,42,281,696,25);
+      SetTimer(progress,activityTimer,animateCopy ? 50 : 1000,nullptr);
+    }
     control(GetDlgItem(inner,1027),Details,40,324,161,42);
     position(GetDlgItem(inner,1016),42,316,696,102);
     break;

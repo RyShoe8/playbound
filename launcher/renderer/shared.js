@@ -1001,17 +1001,18 @@ export function renderQueuePopoverContent() {
     return src?'<img alt="" class="pb-queue-cover" src="'+escapeHtml(resizedImageUrl(src,128))+'">':"";
   }
   if (active) {
-    const pct = active.pct != null ? active.pct : (active.total && active.received ? Math.round((active.received / active.total) * 100) : 0);
+    const pct = active.pct ?? 0;
     const rateStr = active.phase === "downloading" ? fmtRate(active.bytesPerSecond) : "";
-    const etaStr = active.phase === "downloading" ? fmtEta(active.etaMs) : "";
+    const etaStr = active.phase === "downloading" && active.etaMs > 3000 ? fmtEta(active.etaMs) + " for this file" : "";
     const sizeStr = [
       active.total
-        ? `${fmtBytes(active.received || 0)} / ${fmtBytes(active.total)} (${pct}%)`
+        ? `${fmtBytes(active.received || 0)} / ${fmtBytes(active.total)}`
         : active.received
           ? fmtBytes(active.received)
           : "",
       rateStr,
       etaStr,
+      pct ? `${pct}% installed` : "",
     ]
       .filter(Boolean)
       .join(" · ");
@@ -1033,7 +1034,7 @@ export function renderQueuePopoverContent() {
           ${active.editionSlug ? `<span class="chip" style="font-size:10px">${escapeHtml(active.editionSlug)}</span>` : ""}
         </div>
         <div class="queue-progress-bar-wrap">
-          <div class="queue-progress-bar" style="width: ${Math.max(4, pct)}%"></div>
+          <div class="queue-progress-bar" style="width: ${pct}%"></div>
         </div>
         <div class="queue-card-meta">
           <span>${escapeHtml(phaseLabel)}</span>

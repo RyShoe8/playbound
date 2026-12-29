@@ -24,8 +24,8 @@
 /**
  * Every field the renderer reads, and nothing else.
  *
- * `phaseStartedAt` is what the elapsed-time ticker counts from; `pct`,
- * `bytesPerSecond` and `etaMs` are the download meter; the rest is identity
+ * `phaseStartedAt` is what the elapsed-time ticker counts from; `pct` tracks the whole install.
+ * `bytesPerSecond` and `etaMs` describe only the current file. The rest is identity
  * and labelling.
  */
 const TASK_VIEW_FIELDS = [

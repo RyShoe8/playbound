@@ -50,6 +50,7 @@ const { createLocalServers } = require("./services/localServer");
 const { createTransferMeter } = require("./services/transferMeter");
 const { writeDownloadBody } = require("./services/downloadBody");
 const { toQueueSnapshot } = require("./services/installQueueView");
+const { updateInstallProgress } = require("./services/installProgress");
 const { chooseExeFromListing, isUninstallerExe, isInstallerExe, normalizeExeHint } = require("./services/exeCandidates");
 const { catalogTitleKeys, storeRecordMatchesEntry } = require("./services/catalogStoreMatch");
 /** The catalog's exe hint as file names, even where it was saved as a pattern. */
@@ -2610,32 +2611,21 @@ function broadcastInstallQueue() {
 }
 
 function sendProgress(payload) {
+  let installPercent;
   if (activeInstallTask && (!payload.slug || payload.slug === activeInstallTask.slug)) {
-    if (payload.phase) activeInstallTask.phase = payload.phase;
-    if (payload.received != null) activeInstallTask.received = payload.received;
-    if (payload.total != null) activeInstallTask.total = payload.total;
-    if (payload.received != null && payload.total) {
-      activeInstallTask.pct = Math.round((payload.received / payload.total) * 100);
-    }
-    // Unpacking has a percentage but no byte counts, so it sets pct directly.
-    if (payload.pct != null) activeInstallTask.pct = payload.pct;
-    if (payload.addon !== undefined) activeInstallTask.addon = payload.addon;
-    if (payload.message !== undefined) activeInstallTask.message = payload.message;
-    if (payload.bytesPerSecond !== undefined) activeInstallTask.bytesPerSecond = payload.bytesPerSecond;
-    if (payload.etaMs !== undefined) activeInstallTask.etaMs = payload.etaMs;
-    /*
-     * When a phase starts, so the UI can say how long it has been going. The
-     * silent phases are the ones that look hung — extraction has no byte count
-     * to show and can run for minutes on a large archive.
-     */
-    if (payload.phase && payload.phase !== activeInstallTask.lastPhase) {
-      activeInstallTask.lastPhase = payload.phase;
-      activeInstallTask.phaseStartedAt = Date.now();
+    // Multiple editions can share a slug. Enqueueing one must not reset the other.
+    if (payload.phase !== "queued" && (!payload.editionSlug || !activeInstallTask.editionSlug ||
+        payload.editionSlug === activeInstallTask.editionSlug)) {
+      // Nested installers also report "done". Only the owning queue job can finish.
+      if (payload.phase === "done" && activeInstallTask.status !== "completed") return;
+      updateInstallProgress(activeInstallTask, payload);
+      installPercent = activeInstallTask.pct;
     }
   }
   const snapshot = getInstallQueueSnapshot();
   const enriched = {
     ...payload,
+    installPercent,
     slug: payload.slug || activeInstallTask?.slug || null,
     editionSlug: payload.editionSlug || activeInstallTask?.editionSlug || null,
     title: payload.title || activeInstallTask?.title || null,
@@ -5995,6 +5985,9 @@ async function installGame(slug, targetDir, editionSlug, selectedAddons, opts) {
       task.status = "completed";
       task.phase = "done";
       task.message = `${title} complete!`;
+      if (result?.status === "installed" && activeInstallTask === task && !task.cancelled) {
+        sendProgress({ phase: "done", slug, title });
+      }
       /*
        * Warm the .NET runtime while the player is still looking at "Installed".
        * First Play then skips the download; failure here is fine — Play will
@@ -6678,7 +6671,9 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
     };
   }
 
-  sendProgress({ phase: "resolving" });
+  const packageCount = 1 + Number(Boolean(entry.overlayUrl)) +
+    require("./services/installAddons").selectedAddons(entry, selectedAddons).length;
+  sendProgress({ phase: "resolving", packageCount });
   const dl = await resolveDownload(entry);
   if (slug === "stalker-anomaly" && entry.url === "https://www.moddb.com/mods/stalker-anomaly/downloads/stalker-anomaly-153") {
     if (dl.name !== "Anomaly-1.5.3-Full.2.7z") throw new Error("Anomaly download changed. Refresh PlayBound before installing.");
@@ -7003,7 +6998,7 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
     if(mv) await jk2.prepareMV(stagingDir,loadState()[slug]);
 
     if (entry.overlayUrl) {
-      sendProgress({ phase: "downloading", addon: "Game Assets" });
+      sendProgress({ phase: "downloading", addon: "Game Assets", nextPackage: true });
       const overlayName = entry.overlayFileName || "overlay.zip";
       const overlayPath = path.join(app.getPath("temp"), "playbound-launcher", overlayName);
       await downloadTo(entry.overlayUrl, overlayPath);
@@ -7044,6 +7039,7 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
       throw new Error("Extracted, but no executable found");
     }
 
+    sendProgress({ phase: "finalizing", slug, message: "Finishing installation…" });
     await promoteStagingDir(stagingDir, gameDir, isParentGameRoot ? siblingEditionNames : null);
   } catch (err) {
     await fsp.rm(stagingDir, { recursive: true, force: true }).catch(() => {});
@@ -7146,7 +7142,7 @@ async function applyOwnedCopySetup(slug, entry, gameDir, exe) {
        * brought-your-own copy — it is how the locate-then-zip editions have
        * always worked. It adds and replaces our files; it never removes theirs.
        */
-      sendProgress({ phase: "downloading", addon: "Game Assets" });
+      sendProgress({ phase: "downloading", addon: "Game Assets", nextPackage: true });
       const overlayName = entry.overlayFileName || "overlay.zip";
       const overlayPath = path.join(app.getPath("temp"), "playbound-launcher", overlayName);
       await downloadTo(entry.overlayUrl, overlayPath);
@@ -7174,7 +7170,7 @@ async function applyOwnedCopySetup(slug, entry, gameDir, exe) {
 async function processAddons(entry, gameDir, selectedAddons) {
   const addonReuse = require("./services/addonReuse");
   for (const addon of require("./services/installAddons").selectedAddons(entry, selectedAddons)) {
-    sendProgress({ phase: "downloading", addon: addon.name });
+    sendProgress({ phase: "downloading", addon: addon.name, nextPackage: true });
     // `dest` places a file in a subfolder (mod loaders expect exact layouts);
     // omitted keeps the historical behaviour of dropping it in the game root.
     const targetDir = resolveInsideGameDir(gameDir, addon.dest || "");
@@ -7186,6 +7182,7 @@ async function processAddons(entry, gameDir, selectedAddons) {
     const dest = path.join(targetDir, addon.fileName);
     await downloadTo(addon.url, dest);
     if (addon.sha256) await verifyChecksumSha256(dest, addon.sha256);
+    if (addon.extract || addonReuse.canReuse(addon)) sendProgress({ phase: "extracting", addon: addon.name });
     if (addonReuse.canReuse(addon)) {
       await addonReuse.extractReusable(addon, dest, gameDir, targetDir, extractArchive);
       await fsp.rm(dest, { force: true });
@@ -8730,6 +8727,9 @@ function placeModFiles(slug, install, baseDirOverride) {
       const result = await placeModFilesInner(slug, install, baseDirOverride);
       task.status = "completed";
       task.phase = "done";
+      if (result?.status === "installed" && activeInstallTask === task && !task.cancelled) {
+        sendProgress({ phase: "done", slug: key, title });
+      }
       return result;
     } catch (err) {
       const cancelled = task.cancelled || String(err?.message || "").includes("Download cancelled");

@@ -538,7 +538,7 @@ async function fillCenter(d){
   const list=element("div");d.append(list);
   const paint=q=>{
     list.replaceChildren();
-    if(q.active)list.append(row(q.active.title||q.active.slug,[q.active.message||q.active.phase,q.active.bytesPerSecond>0&&!paused?(q.active.bytesPerSecond/1048576).toFixed(1)+" MiB/s":null,q.active.etaMs>0&&!paused?duration(q.active.etaMs)+" left":null].filter(Boolean).join(" · "),element("strong",q.active.pct!=null?Math.round(q.active.pct)+"%":"Active")));
+    if(q.active)list.append(row(q.active.title||q.active.slug,[q.active.message||q.active.phase,q.active.bytesPerSecond>0&&!paused?(q.active.bytesPerSecond/1048576).toFixed(1)+" MiB/s":null,q.active.etaMs>3000&&!paused?duration(q.active.etaMs)+" left for this file":null].filter(Boolean).join(" · "),element("strong",q.active.pct!=null?Math.round(q.active.pct)+"%":"Active")));
     if(q.active){
       const progress=element("progress");progress.max=100;
       if(q.active.pct!=null)progress.value=q.active.pct;

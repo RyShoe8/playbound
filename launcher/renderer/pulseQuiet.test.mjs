@@ -71,3 +71,28 @@ test("hidden download progress repaints once with the latest queue, never over a
   wake({detail:false});
   assert.equal(statuses.at(-1),"Install cancelled.");
 });
+
+test("status bar follows the whole install even when individual archives finish",()=>{
+  const source=readFileSync(new URL("./boot.js",import.meta.url),"utf8");
+  const code=source.slice(source.indexOf("let quiet = document.body.classList"),source.indexOf("window.playbound.onInstallDetected"));
+  let progress;
+  const bars=[],statuses=[];
+  runInNewContext(code,{
+    window:{playbound:{onProgress:fn=>{progress=fn;}},addEventListener(){}},
+    document:{body:{classList:{contains:()=>false}}},
+    setProgress:n=>bars.push(n),setStatus:text=>statuses.push(text),setInstallQueueState(){},
+    fmtBytes:String,fmtRate:()=>"",fmtEta:()=>"almost done",
+  });
+  const queue={active:{addon:"Game Assets"}};
+  progress({phase:"downloading",received:100,total:100,etaMs:0,installPercent:36,queue});
+  progress({phase:"extracting",pct:100,installPercent:48,queue});
+  progress({phase:"queued",queue});
+  progress({phase:"downloading",received:0,total:0,installPercent:48,queue});
+  progress({phase:"extracting",pct:100,installPercent:97,queue});
+  progress({phase:"finalizing",installPercent:99,queue});
+  progress({phase:"done",installPercent:100,queue});
+  assert.deepEqual(bars,[36,48,48,97,99,null]);
+  assert.match(statuses[0],/Game Assets.*36% installed/);
+  assert.doesNotMatch(statuses.join(" "),/100%|almost done|undefined/);
+  assert.equal(statuses.at(-1),"Complete!");
+});

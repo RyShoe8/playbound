@@ -868,6 +868,8 @@ function wireMainEvents() {
   });
   window.playbound.onProgress((data) => {
     if (data.queue) receiveQueue(data.queue);
+    // A waiting item's queue update must not interrupt the running install.
+    if (data.queue?.active && data.installPercent == null) return;
     pendingProgress = null;
     if (quiet && (data.phase === "downloading" || data.phase === "extracting")) {
       stopPhaseTicker();
@@ -882,6 +884,9 @@ function wireMainEvents() {
       bytesPerSecond, etaMs, phaseStartedAt,
     } = data;
 
+    const overall = data.installPercent;
+    const bar = overall > 0 ? overall : "indeterminate";
+    const progressText = overall > 0 ? ` · ${overall}% installed` : "";
     const titlePrefix = title ? `${title}: ` : "";
     const queuedText = queueCount && queueCount > 1 ? ` · (+${queueCount - 1} queued)` : "";
     const withElapsed = (base) => (elapsed) =>
@@ -903,7 +908,7 @@ function wireMainEvents() {
       // Finding the release, following redirects, sometimes waiting on an
       // upstream that is simply slow. Keep the user informed with animated bar.
       tickPhase(phaseStartedAt, withElapsed(`${titlePrefix}Finding the download…`));
-      setProgress("indeterminate");
+      setProgress(bar);
     } else if (phase === "external-handoff") {
       setStatus(message || `${titlePrefix}Opening the store — waiting for installation…`);
       setProgress(null);
@@ -913,28 +918,28 @@ function wireMainEvents() {
       setProgress(null);
     } else if (phase === "java") {
       setStatus(message || "Preparing Eclipse Temurin Java 17 for this game…");
-      setProgress("indeterminate");
+      setProgress(bar);
     } else if (phase === "dosbox") {
       setStatus(message || "Preparing DOSBox to run this classic game…");
-      setProgress("indeterminate");
+      setProgress(bar);
     } else if (phase === "retroarch") {
       setStatus(message || "Preparing RetroArch to run this game…");
-      setProgress("indeterminate");
+      setProgress(bar);
     } else if (phase === "dotnet") {
       setStatus(message || "Preparing Microsoft's .NET runtime for this game…");
-      setProgress("indeterminate");
+      setProgress(bar);
     } else if (phase === "steamcmd") {
       setStatus(message || "Preparing Valve SteamCMD to download game files…");
-      setProgress("indeterminate");
+      setProgress(bar);
     } else if (phase === "compatibility") {
       setStatus(message || "Preparing this game's compatibility layer…");
-      setProgress("indeterminate");
+      setProgress(bar);
     } else if (phase === "netbird" || phase === "vigem") {
       setStatus(message || (phase === "netbird" ? "Preparing NetBird Virtual LAN…" : "Preparing ViGEmBus controller driver…"));
-      setProgress("indeterminate");
+      setProgress(bar);
     } else if (phase === "prerequisite") {
       setStatus(message || "Waiting for Steam…");
-      setProgress(data.percent ?? "indeterminate");
+      setProgress(overall == null ? data.percent ?? "indeterminate" : bar);
     } else if (phase === "prerequisite-done") {
       setStatus(message || "PlayBound setup is ready.");
       setProgress(null);
@@ -942,36 +947,41 @@ function wireMainEvents() {
       setStatus(message || "PlayBound setup failed.", true);
       setProgress(null);
     } else if (phase === "downloading") {
-      const pct = total ? Math.round((received / total) * 100) : null;
-      const prefix = addon ? `Downloading ${addon}` : "Downloading";
-      const size = `${fmtBytes(received)}${total ? ` of ${fmtBytes(total)} (${pct}%)` : ""}`;
-      // Rate and remaining appear a second or so in, once the meter has enough
-      // samples to mean something. Until then the bytes carry it.
-      const detail = [size, fmtRate(bytesPerSecond), fmtEta(etaMs)].filter(Boolean).join(" · ");
-      setStatus(`${titlePrefix}${prefix} ${detail}${queuedText}`);
-      setProgress(pct != null ? pct : "indeterminate");
+      const filePct = total ? Math.round((received / total) * 100) : null;
+      const file = addon || data.queue?.active?.addon;
+      const prefix = file ? `Downloading ${file}` : "Downloading";
+      const size = received == null ? "" : `${fmtBytes(received)}${total ? ` of ${fmtBytes(total)}` : ""}`;
+      const eta = overall == null ? fmtEta(etaMs) : etaMs > 3000 ? fmtEta(etaMs) + " for this file" : "";
+      const detail = [size, fmtRate(bytesPerSecond), eta].filter(Boolean).join(" · ");
+      const percent = overall == null && filePct != null ? ` (${filePct}%)` : progressText;
+      setStatus(`${titlePrefix}${prefix}${detail ? " " + detail : ""}${percent}${queuedText}`);
+      setProgress(overall == null ? filePct ?? "indeterminate" : bar);
     } else if (phase === "extracting") {
+      const target = addon || data.queue?.active?.addon;
       const actionText = message
         ? message.replace(/[.…]+$/, "").replace(/\s*\d{1,3}%$/, "")
-        : `Unpacking ${addon ? String(addon).replace(/^unpacking\s+/i, "").replace(/[.…]+$/, "") : "game files"}`;
+        : `Unpacking ${target ? String(target).replace(/^unpacking\s+/i, "").replace(/[.…]+$/, "") : "game files"}`;
       if (data.pct != null) {
-        setStatus(`${titlePrefix}${actionText}… ${data.pct}%${queuedText}`);
-        setProgress(data.pct);
+        setStatus(`${titlePrefix}${actionText}…${overall == null ? " " + data.pct + "%" : progressText}${queuedText}`);
+        setProgress(overall == null ? data.pct : bar);
       } else {
         tickPhase(
           phaseStartedAt,
-          withElapsed(`${titlePrefix}${actionText}… large games take a few minutes`)
+          withElapsed(`${titlePrefix}${actionText}… large games take a few minutes${progressText}`)
         );
-        setProgress("indeterminate");
+        setProgress(bar);
       }
     } else if (phase === "installer-ready") {
       // Someone has a setup window open in front of them; the clock says how
       // long PlayBound has been waiting on it.
       tickPhase(phaseStartedAt, withElapsed(addon || `${titlePrefix}Waiting for the installer…`));
-      setProgress("indeterminate");
+      setProgress(bar);
     } else if (phase === "installing-base") {
       tickPhase(phaseStartedAt, withElapsed(`${titlePrefix}Installing the base game first…`));
-      setProgress("indeterminate");
+      setProgress(bar);
+    } else if (phase === "finalizing" || phase === "installing") {
+      tickPhase(phaseStartedAt, withElapsed(`${titlePrefix}${message || "Installing…"}${progressText}`));
+      setProgress(bar);
     } else if (phase === "done") {
       setStatus(`${titlePrefix}Complete!`);
       setProgress(null);
@@ -986,11 +996,12 @@ function wireMainEvents() {
   }
 
   window.playbound.onInstallDetected(async (data) => {
-    setProgress(null);
+    const installing = state.installQueue?.active;
+    if (!installing) setProgress(null);
     // The foreground party action owns its install receipt and error message.
     // A second sync here can finish later and overwrite its retry instructions.
     const foregroundMod = state.partyModUpdate && !data?.uninstalled;
-    if (foregroundMod) {
+    if (foregroundMod || installing) {
       // Still refresh the cached library and the current view below.
     } else if (data?.uninstalled) {
       setStatus("Removed from this PC.");

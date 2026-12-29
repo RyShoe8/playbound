@@ -67,7 +67,7 @@ function queueContext(inner) {
   const progress = [];
   const context = {
     console, Promise, AbortController, Error, Date, String, Math,
-    installQueue: [], toQueueSnapshot,
+    installQueue: [], toQueueSnapshot, updateInstallProgress: require("./installProgress").updateInstallProgress,
     progress, inner, experience:{holding:()=>false},
   };
   vm.createContext(context);
@@ -103,7 +103,10 @@ test("a mod install is the active queue task, so its progress carries its title"
   assert.ok(seen.activeDownloadSignal, "Cancel must be able to abort the mod download");
   const downloading = ctx.progress.find((p) => p.phase === "downloading");
   assert.equal(downloading.title, "Cool Mod");
-  assert.equal(downloading.queue.active.pct, 25);
+  assert.equal(downloading.queue.active.received, 50);
+  assert.equal(downloading.queue.active.total, 200);
+  assert.equal(downloading.queue.active.pct, 18);
+  assert.equal(ctx.progress.at(-1).installPercent, 100);
   assert.equal(ctx.state().activeInstallTask, null);
   assert.equal(ctx.state().installQueue.length, 0);
 });
@@ -168,4 +171,61 @@ test("a download without Content-Length fills the bar from the expected size", a
   const last = ticks.at(-1);
   assert.equal(last.received, 6000);
   assert.equal(last.total, 6000, "the final event reports the true size");
+});
+
+test("one install meter spans the main archive, game assets, add-ons and final checks", async () => {
+  const ctx = queueContext(async () => {
+    const send = ctx.sendProgress;
+    send({ phase: "resolving", packageCount: 3 });
+    for (const addon of [null, "Game Assets", "Extra maps"]) {
+      if (addon) send({ phase: "downloading", addon, nextPackage: true });
+      send({ phase: "downloading", received: 0, total: 0 });
+      send({ phase: "downloading", received: 60, total: 100, bytesPerSecond: 5, etaMs: 8000 });
+      // A retry on a mirror can discover a different length.
+      send({ phase: "downloading", received: 0, total: 120 });
+      send({ phase: "downloading", received: 120, total: 120, etaMs: 0 });
+      send({ phase: "extracting" });
+      send({ phase: "extracting", pct: 50 });
+      send({ phase: "extracting", pct: 100 });
+      send({ phase: "done" });
+    }
+    send({ phase: "finalizing" });
+    return { status: "installed" };
+  });
+  await ctx.placeModFiles("mod", { title: "Multi-file test" });
+  const values = ctx.progress.map(p => p.installPercent);
+  assert.deepEqual(values, [...values].sort((a,b) => a-b));
+  assert.deepEqual(values.slice(-2), [99,100]);
+  assert.equal(values.filter(v => v === 100).length, 1);
+  assert.equal(ctx.progress.filter(p => p.phase === "done").length, 1);
+  for (const p of ctx.progress) {
+    assert.equal(p.installPercent, p.queue.active.pct);
+    if (p.phase === "extracting") {
+      assert.equal(p.queue.active.total, 0);
+      assert.equal(p.queue.active.etaMs, null);
+      assert.equal(p.queue.active.bytesPerSecond, null);
+    }
+  }
+  const unpacked = ctx.progress.filter(p => p.phase === "extracting" && p.pct === 100);
+  assert.deepEqual(unpacked.map(p => p.queue.active.addon), [null, "Game Assets", "Extra maps"]);
+  assert.deepEqual(unpacked.map(p => p.installPercent), [32, 64, 97]);
+});
+
+test("a queued edition or a failed final check cannot complete another install", async () => {
+  const ctx = queueContext(async () => {
+    ctx.sendProgress({ phase: "downloading", received: 100, total: 100 });
+    ctx.sendProgress({ phase: "queued", slug: "same" });
+    ctx.sendProgress({ phase: "done", slug: "different" });
+    ctx.sendProgress({ phase: "extracting", pct: 100 });
+    ctx.sendProgress({ phase: "done" });
+    throw Error("Missing executable");
+  });
+  await assert.rejects(ctx.placeModFiles("same", {}), /Missing executable/);
+  for (const phase of ["queued","done"]) {
+    const event = ctx.progress.find(p => p.phase === phase);
+    assert.equal(event.installPercent, undefined);
+    assert.equal(event.queue.active.phase, "downloading");
+  }
+  assert.equal(ctx.progress.at(-1).phase, "error");
+  assert.ok(ctx.progress.every(p => p.queue.active.pct < 100));
 });
