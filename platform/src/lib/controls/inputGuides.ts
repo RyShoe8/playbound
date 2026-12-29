@@ -166,17 +166,41 @@ const pcPadGuides: Record<string, Guide> = {
 
 // Recommendations are PlayBound assignments, never publisher defaults or hardware tests.
 // PC action names follow the respective game's catalog controls and the launcher config writers.
-type KeyboardReference = { sourceUrl?: string; label: string; notes: string; keys: ControlBinding[] };
+type KeyboardReference = {
+  sourceUrl?: string;
+  label: string;
+  notes: string;
+  keys: ControlBinding[];
+  layout?: "Suggested layout";
+};
 
 // Each tuple pairs a documented desktop action with a suggested, optional pad input.
 function desktopGuide(label: string, sourceUrl: string, notes: string,
-  actions: [key: string, action: string, suggestion: string][]): Guide {
+  actions: [key: string, action: string, suggestion: string][], layout?: KeyboardReference["layout"]): Guide {
   return { mode: "manual", notes, sourceUrl,
-    keyboard: { label, notes, keys: actions.map(([input, action]) => ({ input, action })) },
+    keyboard: { label, notes, layout, keys: actions.map(([input, action]) => ({ input, action })) },
     bindings: actions.map(([key, action, input]) => ({ input, action: action + " (" + key + ")" })) };
 }
 
 export const inputGuides: Readonly<Record<string, Guide>> = {
+  "dystopia": desktopGuide(
+    "Dystopia Basics · Important keys", "https://steamcommunity.com/sharedfiles/filedetails/?id=2578500271",
+    "Press M to change your loadout. Check the function keys assigned to your implants before leaving spawn. Deckers can put the three hacking programs on the D-pad to reach them in cyberspace.",
+    [
+      ["M", "Choose team, class, weapons and implants", "Menu"], ["E", "Activate a button", "X"],
+      ["1", "Run first hacking program", "D-pad left"], ["2", "Run second hacking program", "D-pad up"],
+      ["3", "Run third hacking program", "D-pad right"], ["V", "Open voice commands", "D-pad down"],
+      ["Tab", "Check the scoreboard", "View"],
+    ]),
+  "zombie-panic": desktopGuide(
+    "Zombie Panic! · Half-Life client actions", "https://github.com/Monochrome-Inc/ZombiePanic-HL/blob/70ec7745c28491e361c8371084b26bd1552e55ec/src/game/client/input.cpp",
+    "Suggested keys for the original Half-Life game. Check Options → Keyboard and assign these yourself if needed. Keep Use and Reload separate so you can work a door without starting a reload.",
+    [
+      ["W / A / S / D", "Move", "Left stick"], ["Mouse", "Look around", "Right stick"],
+      ["Left mouse button", "Attack", "RT"], ["Right mouse button", "Secondary attack", "LT"],
+      ["E", "Use", "X"], ["R", "Reload", "RB"], ["Space", "Jump", "A"],
+      ["Left Ctrl", "Crouch", "B"], ["Tab", "Check the scoreboard", "View"],
+    ], "Suggested layout"),
   "battalion-legacy": desktopGuide(
     "Battalion 1944 PC key bindings", "https://www.magicgameworld.com/battalion-1944-pc-keyboard-controls-key-bindings/",
     "Start with the original Battalion 1944 bindings and compare them with your Legacy settings. Put lean on the bumpers so you can peek around a corner without taking your thumbs off the sticks.",
@@ -1429,7 +1453,7 @@ export function withInputGuide(game: Game): Game {
   const schemes = existing.filter(b => b.scheme !== scheme);
   if (reference && !schemes.some(s => s.scheme === "keyboard")) {
     schemes.push({
-      scheme: "keyboard", supported: true, layout: "Default layout",
+      scheme: "keyboard", supported: true, layout: reference.layout ?? "Default layout",
       notes: reference.notes, sourceUrl: reference.sourceUrl ?? guide.sourceUrl, sourceLabel: reference.label,
       bindings: reference.keys,
     });

@@ -12,6 +12,8 @@ function game(slug: string, ...extra: ControlSchemeBlock[]) {
 
 describe("catalog input guidance", () => {
   it.each([
+    ["dystopia","Run second hacking program","2"],
+    ["zombie-panic","Reload","R"],
     ["battalion-legacy","Lean right","E"],
     ["broke-protocol","Open interactions","Middle mouse button"],
     ["might-and-magic-4-5-world-of-xeen","Rest","R"],
@@ -20,6 +22,7 @@ describe("catalog input guidance", () => {
     ["project-5-sightseer","Send a scout drone","V"],
   ])("adds %s shortcuts to an empty record without claiming automatic controller support", (slug,action,input) => {
     const result = withInputGuide({slug} as Game);
+    if (slug === "zombie-panic") expect(result.controls?.schemes[0].layout).toBe("Suggested layout");
     expect(result.controls?.schemes).toMatchObject([{scheme:"keyboard",sourceUrl:expect.stringMatching(/^https:\/\//)}]);
     expect(result.controls?.schemes[0].bindings).toContainEqual({action,input});
     expect(result.controls?.guideMode).toBe("manual");
