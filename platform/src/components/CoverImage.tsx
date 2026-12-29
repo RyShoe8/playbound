@@ -9,12 +9,14 @@ import { canOptimizeImage } from "@/lib/imageHosts";
 export function CoverImage({
   src,
   fallback,
+  logo,
   alt,
   className,
   sizes,
 }: {
   src: string;
   fallback?: string;
+  logo?: string;
   alt: string;
   className?: string;
   sizes?: string;
@@ -31,6 +33,7 @@ export function CoverImage({
       // Only hosts next.config allowlists can be optimized; anything else has
       // to bypass the optimizer or next/image rejects the request.
       unoptimized={!canOptimizeImage(current)}
+      style={current === logo ? { objectFit: "scale-down", background: "#0b1729" } : undefined}
       className={cn("object-cover", className)}
       sizes={sizes}
       onError={() => setFailed(previous => [...previous, current])}

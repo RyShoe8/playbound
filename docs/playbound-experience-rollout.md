@@ -67,15 +67,25 @@ node platform/scripts/smoke-linked-artwork.cjs
 
 Expand **Game and edition artwork** on **Admin → Games** to request a fresh, read-only inventory. The report separates current stored URLs from candidates resolved by the catalog and lists unpublished records separately. A shared URL indicates possible reuse. Verify the edition, image content and permission yourself. The report cannot see local launcher overrides, network fallbacks or which image a player ultimately saw.
 
-Use **Linked** to see the provider and the dimensions measured during review. **No linked wide art** includes rows that still use catalog images. **Shared URL** counts each published entry once across both poster and wide sources. Virtual editions commonly share their parent’s art. Use **Preview** under either source to inspect all six crops. The page waits for a preview or check before fetching image files.
+Use **Linked** to see the provider and the dimensions measured during review. **No linked wide art** includes rows that still use catalog images. Project logos appear separately with their native dimensions and do not count as wide images. **Shared URL** counts each published entry once across both poster and wide sources. Virtual editions commonly share their parent’s art. Use **Preview** under either source to inspect all six crops. The page waits for a preview or check before fetching image files.
 
 Filter or search before checking. Each click measures up to eight distinct eligible originals in sequence, in the browser. Stop or collapse the panel to cancel. A load error can also mean a temporary network problem. Refresh clears live measurements and restores the review dimensions. **Export matches as CSV** includes all matches across pages, with game install counts, selected sources, usable pixels and links to review. **Export all as JSON** includes every row, including non-public entries, original URLs and completed checks. Keep this file private.
 
 The editors show poster, phone, card, launch, ultrawide and TV previews with the remaining source pixels. A catalog-wide replacement still needs a current authorized export, usage rights and suitable source files. Target 2560 × 1440 landscape masters and 1200 × 1800 posters. Record inherited assets separately. Preview each replacement, preserve the earlier reference and use the admin editor or the reviewed catalog wave for published content.
 
+### Keep a review record
+
+Open the **wide** or **poster** preview and choose **Keep**, **Replace** or **Needs source**. Record the permission status and what worked or failed in the crops. A replacement or confirmed permission needs a source reference. For an unsupported or missing image, **Review** opens the same fields without requesting the image. Permission defaults to **Unverified**.
+
+Select **Save review** to keep the note in this tab. **Reviewed** shows published entries with a matching note. The edition, title, role and full image URL are part of that match. The same picture can have different decisions for its wide and poster uses. A refreshed URL needs a fresh review.
+
+Use **Export matches as CSV** for the filtered list with current decisions. **Export all as JSON** includes notes for older sources with `current: false`. Export before leaving or reloading the page. These records stay private to the browser and never write to the catalog.
+
 ## Artwork delivery and storage
 
 The server reads `platform/src/lib/artwork/links.json` when projecting a published game or public build. The index holds URL and dimension metadata only. Verify the store product or publisher, measure the original, and check the title, cover pathname and exact alternate edition ID before adding an entry. A change to a matched title, pathname or edition ID retires the association. Check content and usage rights before release. The same pathname with a different host or query string still matches.
+
+A reviewed [gallery selection](../platform/src/lib/artwork/gallery.json) must match the title, cover pathname, edition ID where applicable, and exact screenshot URL at its zero-based index. A site-relative path may match its canonical playbound.club URL. Removing, replacing or moving that screenshot retires the selection. The original must already be present in the gallery. A Steam reference also retires if the game supplies a conflicting Steam app ID.
 
 Use the source suited to the surface. A 3840 × 1240 panorama yields a 1240-line 16∶9 crop. Many Steam portrait files measure 600 × 900, even when advertised as double resolution. The inventory flags those below target. Grid tiles use resized images on approved paths. Original catalog references, including older Vercel Blob URLs, remain available for compatibility. No game release metadata, install recipes or search indexing settings change.
 

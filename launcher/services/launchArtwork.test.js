@@ -44,3 +44,26 @@ test("imported Steam copies prefer a wide original but keep the user's cover", (
   assert.equal(urls.at(-1), local.coverImage);
   assert.deepEqual(launchArtwork(null, local, "conversion", value => value), [local.coverImage]);
 });
+
+test("project logo precedes generic artwork only for the linked edition",()=>{
+  const meta={...game,editions:[{slug:"one",linkedArt:{logo:"logo"}}]};
+  assert.deepEqual(launchArtwork(meta,null,"one",url),["logo","wide","poster"].map(url));
+  assert.ok(!launchArtwork(meta,null,"official",url).includes(url("logo")));
+});
+
+test("a matching edition poster precedes a generic screenshot, even with legacy edition keys", () => {
+  const meta = { ...game, editions: [null, { editionSlug: "one", linkedArt: { poster: "one-poster" } }] };
+  assert.deepEqual(launchArtwork(meta, null, "one", url), ["one-poster", "wide", "poster"].map(url));
+  assert.deepEqual(launchArtwork(meta, null, "two", url), ["wide", "poster"].map(url));
+});
+
+test("malformed cached artwork falls through to the installed edition without blocking launch", () => {
+  const local = { editions: { one: { coverImage: "local" } } };
+  const malformed = { editions: {}, screenshots: "not an array", coverImage: "broken" };
+  const resolve = path => {
+    if (path === "broken") throw Error("unavailable resolver");
+    return url(path);
+  };
+  assert.deepEqual(launchArtwork(malformed, local, "one", resolve), [url("local")]);
+  assert.deepEqual(launchArtwork({ coverImage: "https://bad host/" }, null, "one", u => u), []);
+});

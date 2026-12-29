@@ -1,4 +1,5 @@
 import records from "./links.json";
+import choices from "./gallery.json";
 import { experienceRollout } from "../experienceRollout";
 import type { Game } from "../data/types";
 import type { Edition } from "../editionTypes";
@@ -12,12 +13,16 @@ export type RecordLink = {
   product?: string;
   wide?: Asset;
   poster?: Asset;
+  logo?: Asset;
 };
 
 // Server projection only. Never put the full link index in a client component,
 // copy it into a catalog document, or fetch store metadata on the play path.
-const links: Readonly<Record<string, RecordLink>> = records;
-export type LinkedArt = { wide?: string; poster?: string };
+const galleries: Readonly<Record<string, RecordLink & { index: number; wide: Asset }>> = Object.fromEntries(
+  Object.entries(choices).map(([key, choice]) => [key, { ...choice, source: "Catalog gallery" }]),
+);
+const links: Readonly<Record<string, RecordLink>> = { ...galleries, ...records };
+export type LinkedArt = { wide?: string; poster?: string; logo?: string };
 
 function pathOf(src?: string | null) {
   if (!src) return "";
@@ -27,25 +32,36 @@ function pathOf(src?: string | null) {
     return null;
   }
 }
-function select(row?: RecordLink): LinkedArt | undefined {
-  if (!row || !experienceRollout().wideArt) return;
+// Gallery selections only choose among images the editor still publishes.
+// Changing the original, its position, or its host retires that selection.
+function select(key: string, row: RecordLink, screenshots?: string[]): LinkedArt | undefined {
+  if (!experienceRollout().wideArt) return;
+  const choice = galleries[key];
+  if (choice) {
+    const current = screenshots?.[choice.index];
+    if (typeof current !== "string") return;
+    const original = current.startsWith("/") ? "https://playbound.club" + current : current;
+    if (original !== choice.wide.url) return;
+  }
   return {
+    ...(row.logo && { logo: row.logo.url }),
     ...(row.wide && { wide: row.wide.url }),
     ...(row.poster && { poster: row.poster.url }),
   };
 }
 
-export function gameArtwork(game: Pick<Game, "slug" | "title" | "status" | "coverImage">) {
+export function gameArtwork(game: Pick<Game, "slug" | "title" | "status" | "coverImage" | "screenshots" | "steamAppId">) {
   const entry = links[game.slug];
   if (
     game.status !== "published" ||
     !entry ||
     entry.editionId ||
+    (entry.source === "Steam" && game.steamAppId && entry.product !== String(game.steamAppId)) ||
     entry.title !== game.title ||
     entry.coverPath !== pathOf(game.coverImage)
   )
     return;
-  return select(entry);
+  return select(game.slug, entry, game.screenshots);
 }
 
 export function editionArtwork(game: Game, edition: Edition) {
@@ -61,7 +77,8 @@ export function editionArtwork(game: Game, edition: Edition) {
   if (edition.virtual || edition.slug === "official") {
     return pathOf(cover) === pathOf(game.coverImage) ? game.linkedArt : undefined;
   }
-  const entry = links[game.slug + "/" + edition.slug];
+  const key = game.slug + "/" + edition.slug;
+  const entry = links[key];
   if (
     !entry ||
     entry.editionId !== edition.id ||
@@ -69,7 +86,7 @@ export function editionArtwork(game: Game, edition: Edition) {
     entry.coverPath !== pathOf(cover)
   )
     return;
-  return select(entry);
+  return select(key, entry, edition.branding.screenshots);
 }
 
 // Only look up measurements after matching the active catalog record. An
@@ -78,8 +95,8 @@ export function linkEvidence(gameSlug: string, editionSlug: string | undefined, 
   if (!art) return;
   const key = editionSlug && editionSlug !== "official" ? gameSlug + "/" + editionSlug : gameSlug;
   const entry = links[key];
-  if (entry && entry.wide?.url === art.wide && entry.poster?.url === art.poster) {
-    const { source, product, wide, poster } = entry;
-    return { source, product, wide, poster };
+  if (entry && entry.wide?.url === art.wide && entry.poster?.url === art.poster && entry.logo?.url === art.logo) {
+    const { source, product, wide, poster, logo } = entry;
+    return { source, product, wide, poster, logo };
   }
 }

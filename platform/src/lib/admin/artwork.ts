@@ -65,7 +65,7 @@ export function artworkCheck(src: string | null, role: "wide" | "cover", sizes: 
 
 // The offline review gives the inventory a baseline. A live measurement
 // (including a failed load) always takes precedence for the current URL.
-function measurement(row: ArtworkRow, role: "wide" | "cover", sizes: Measurements) {
+export function measurement(row: ArtworkRow, role: "wide" | "cover", sizes: Measurements) {
   const src = row[role];
   if (!src) return;
   if (Object.hasOwn(sizes, src)) return sizes[src];
@@ -114,8 +114,32 @@ function csvCell(value: string | number | undefined | null) {
   return '"' + text.replaceAll('"', '""') + '"';
 }
 
+export type ArtworkRole = "wide" | "cover";
+export type ArtworkDecision = {
+  gameSlug: string;
+  editionSlug?: string;
+  title: string;
+  kind: ArtworkRow["kind"];
+  role: ArtworkRole;
+  original: string | null;
+  dimensions?: Measurement;
+  decision: "Keep" | "Replace" | "Needs source";
+  permission: "Unverified" | "Confirmed" | "Restricted";
+  source: string;
+  notes: string;
+  reviewedAt: string;
+};
+export type ArtworkDecisions = Record<string, ArtworkDecision>;
+
+// A shared image does not imply a shared decision. A refreshed source, title
+// or edition must be reviewed again, even when the filename is unchanged.
+export function reviewKey(row: ArtworkRow, role: ArtworkRole) {
+  return JSON.stringify([row.gameSlug, row.editionSlug, row.kind, row.editor, row.title,
+    row.public, row.linked?.product, role, row[role]]);
+}
+
 // Use the same review baseline and live overrides as the on-screen filters.
-export function artworkCsv(rows: ArtworkRow[], sizes: Measurements) {
+export function artworkCsv(rows: ArtworkRow[], sizes: Measurements, decisions: ArtworkDecisions = {}) {
   const header = [
     "Game slug",
     "Edition slug",
@@ -135,6 +159,7 @@ export function artworkCsv(rows: ArtworkRow[], sizes: Measurements) {
     "Cover height",
     "Cover URL",
     "Review path",
+    ...["Wide", "Poster"].flatMap(label => ["decision", "permission", "source", "notes", "reviewed at"].map(field => label + " " + field)),
   ];
   const body = rows.map((row) => {
     const wide = measurement(row, "wide", sizes);
@@ -160,6 +185,10 @@ export function artworkCsv(rows: ArtworkRow[], sizes: Measurements) {
       c?.height,
       row.cover,
       row.editor,
+      ...(["wide", "cover"] as const).flatMap(role => {
+        const review = decisions[reviewKey(row, role)];
+        return [review?.decision, review?.permission, review?.source, review?.notes, review?.reviewedAt];
+      }),
     ];
   });
   return "\uFEFF" + [header, ...body].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";

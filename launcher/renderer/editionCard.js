@@ -23,7 +23,7 @@ function cardImage(ed, game = {}) {
   const fallback = ed.coverImage || ed.heroImage || game.coverImage || "";
   const wide = ed.linkedArt?.wide;
   const small = wide && resizedImageUrl(wide);
-  return { src: small && small !== wide ? small : fallback, fallback };
+  return { src: small && small !== wide ? small : ed.linkedArt?.logo || fallback, fallback };
 }
 
 export function editionCardHtml(ed, { game = {}, gameTitle = "", needsBase = false } = {}) {
@@ -63,7 +63,9 @@ export function editionCard(ed, options, open) {
   const img = card.querySelector("img");
   if (img) {
     const { src, fallback } = cardImage(ed, options?.game);
+    if (src === ed.linkedArt?.logo) Object.assign(img.style,{objectFit:"scale-down",background:"#0b1729"});
     img.onerror = () => {
+      img.removeAttribute("style");
       if (fallback && fallback !== src && img.getAttribute("src") === src) img.src = fallback;
       else img.remove();
     };

@@ -55,3 +55,9 @@ test("linked gallery artwork preserves the screenshot order and cover fallback",
   assert.deepEqual(withVideo.map(x=>x.label),["Video 1","Screenshot 1"]);
   assert.deepEqual(withVideo[0].stills,["hero.jpg","shot.jpg","cover.jpg"]);
 });
+
+test("a linked logo keeps the first screenshot as a fallback without renumbering it",()=>{
+  const items=heroMediaItems({linkedArt:{logo:"mark"},screenshots:["first"],coverImage:"cover"},()=>{},()=>true);
+  assert.deepEqual(items[0].stills,["mark","first","cover"]);
+  assert.equal(items[1].label,"Screenshot 1");
+});

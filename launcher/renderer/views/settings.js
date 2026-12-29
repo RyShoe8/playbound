@@ -362,6 +362,11 @@ async function renderSettingsView(requested) {
     </div>
 
     <div class="settings-group" data-preference="help">
+      <h2 class="settings-label">Artwork credits</h2>
+      <p class="settings-hint">0 A.D. · Babylon Paradise by Wildfire Games · CC BY-SA 3.0</p>
+      <button type="button" class="btn-secondary btn-sm" id="set-art-credits">Sources and licenses</button>
+    </div>
+    <div class="settings-group" data-preference="help">
       <h2 class="settings-label">Feedback</h2>
       <p class="settings-hint">Report a bug or send a suggestion to the PlayBound team. If you are signed in, it is linked to your account.</p>
       <div style="margin-bottom: 8px;"><select id="set-bug-kind" aria-label="Kind of feedback"><option value="bug">Bug report</option><option value="suggestion">Suggestion</option></select></div>
@@ -376,6 +381,9 @@ async function renderSettingsView(requested) {
 
   document.getElementById("set-btn-signin").addEventListener("click", () => window.playbound.signIn());
   document.getElementById("set-btn-picture")?.addEventListener("click", () => void choosePicture());
+  document.getElementById("set-art-credits")?.addEventListener("click", () => {
+    window.playbound.openExternal("https://playbound.club/artwork-credits");
+  });
   document.getElementById("set-btn-forgot")?.addEventListener("click", () => {
     const base = (state.accountState.apiBase || settings.apiBase || "https://playbound.club").replace(/\/$/, "");
     window.playbound.openExternal(`${base}/forgot-password`);

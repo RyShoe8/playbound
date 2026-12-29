@@ -680,13 +680,24 @@ function launch(data){
   if (choices.length) {
     const image=element("img");
     image.alt="";image.decoding="async";
-    image.onerror=()=>{if(!el.isConnected)return;if(choices.length)image.src=choices.shift();else image.remove();};
+    // Size the project mark before download and avoid painting partially decoded artwork.
+    function nextImage(){
+      if(!choices.length)return image.remove();
+      const src=choices.shift();
+      image.style.visibility="hidden";
+      image.classList.toggle("xp-logo",src===data.logo);
+      image.src=src;
+    }
+    image.onerror=()=>{if(el.isConnected)nextImage();};
     image.onload=()=>{
+      image.style.visibility="visible";
+      if(image.classList.contains("xp-logo"))return;
       const ratio=image.naturalWidth/image.naturalHeight;
       image.classList.toggle("xp-poster",ratio<1.25);
+      image.classList.toggle("xp-art-panel",ratio<1.55);
       image.classList.toggle("xp-fit",ratio>=1.25 && (ratio<1.55 || ratio>2.4));
     };
-    image.src=choices.shift();
+    nextImage();
     el.append(image);
   }
   const copy=element("div");

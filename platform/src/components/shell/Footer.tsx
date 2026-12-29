@@ -87,6 +87,7 @@ const footerSections: FooterSection[] = [
 const legalLinks: FooterLink[] = [
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
+  { href: "/artwork-credits", label: "Artwork credits" },
 ];
 
 const linkClass = "block py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground";
@@ -156,7 +157,7 @@ export function Footer() {
               </a>
               . All rights reserved.
             </p>
-            <ul className="flex gap-6">
+            <ul className="flex flex-wrap gap-x-6 gap-y-1">
               {legalLinks.map((link) => <li key={link.href}><FooterAnchor {...link} /></li>)}
             </ul>
           </div>

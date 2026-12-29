@@ -30,7 +30,17 @@ The shortcut helper watches one opted-in direct game PID while its window is for
 
 ## 1 · Artwork pilot
 
-### Completed inventory
+### Public catalog follow-up · 28 December 2026
+
+The refreshed launcher feeds contained 359 games and 546 editions. Review 210 stored editions independently. The other 336 were virtual listings that reuse the parent. Of the 569 independent listings, 36 editions still rely on a parent wide image. Some have a separate logo or poster. Seven historical edition links had no public match and were left inactive.
+
+The local selection adds 44 games and 15 editions. There are 29 new external reference sets (22 Steam, one GOG, six project) and 30 existing gallery selections. Browser review included native dimensions and a visual comparison. Earth 2140 Trilogy uses GOG's trilogy image and OpenE2140 has independent art. The Steam IDs returned for 0 A.D., SuperTuxKart and Veloren identified unrelated products.
+
+Only 20 of the 569 wides reached 1440 usable lines at 16∶9 and eight covers met the poster dimensions. Eighty listings still need at least one manual size check. These counts describe the public snapshot with local selections applied.
+
+Wildfire Games [licenses 0 A.D. screenshots](https://play0ad.com/press/) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The [gallery](https://play0ad.com/media/screenshots/) identifies Babylon Paradise. Keep its credit in the website and launcher. Other store or project links have no blanket redistribution clearance recorded here. Keep the review export private. Recheck the three failed DuneCity gallery references against the [project gallery](https://dunelegacy.com/dune-city.html) in the edition editor.
+
+### Earlier inventory
 
 The [public launcher feed](https://playbound.club/api/launcher/catalog) changed from 319 to 320 games during review. The table uses the later snapshot. Every base game had a cover URL. All linked wide and poster URLs matched the corresponding role and entry in the [reviewed index](../platform/src/lib/artwork/links.json). Dimensions below use those matched records. The six smallest wides were also measured again directly.
 
@@ -53,8 +63,8 @@ The first six rows compare the verified wide with the first catalog screenshot, 
 | [OpenRA](https://playbound.club/games/openra) | 1200 × 630 → 630 | 600 × 350 → 337 | Seek a project master. Keep separate mod artwork intact. |
 | [RollerCoaster Tycoon](https://playbound.club/games/rollercoaster-tycoon) | 1272 × 996 → 715 | 1024 × 768 → 576 | Check the park and UI at TV size. Keep the original if clearer. |
 | [Wing Commander Reloaded](https://playbound.club/games/wing-commander-35th-anniversary-edition/editions/wing-commander-reloaded) | 1277 × 751 → 718 | 1055 × 780 → 593 | Seek an exact project source. Verify no art from the RTX edition appears. |
-| [DXX-Rebirth](https://playbound.club/games/descent/editions/dxx-rebirth) | No own wide or hero | Inspect inherited art | Confirm players can distinguish this edition from Descent. |
-| [OpenRA Crystallized Nexus](https://playbound.club/games/openra/editions/crystallized-nexus) | No own wide or hero | Inspect inherited art | Compare with the base game and a sibling that has a hero. |
+| [DXX-Rebirth](https://playbound.club/games/descent/editions/dxx-rebirth) | Inherited 640 × 400 → 360 | Project logo 500 × 200 | Show the mark without enlarging it. Keep the inherited fallback. |
+| [OpenRA Crystallized Nexus](https://playbound.club/games/openra/editions/crystallized-nexus) | Inherited 600 × 350 → 337 | Project header 1536 × 1024 → 864 | Keep the project illustration intact at launch. |
 
 ### Pilot disposition after live review
 
@@ -62,16 +72,36 @@ The separate signed-in admin inventory returned 853 public entries including vir
 
 - **Keep** the Steam illustrations for No More Room in Hell, Counter-Strike and Descent. The alternate No More Room screenshot has more pixels but places a bright combat scene behind the title. The other alternatives give less detail. Keep the publisher OpenRA montage and RollerCoaster Tycoon park shot. Contain unusually wide or narrow launch artwork so important edges survive.
 - **Replace** the [Reloaded menu image](https://img.itch.zone/aW1nLzI5MTc4ODQxLnBuZw==/original/w8UrP6.png) with the [existing project hero](https://img.itch.zone/aW1nLzMxNDEzMTA0LnBuZw==/original/f6W5xk.png) already used by this edition. The title and ships identify the game. Use the same external reference without copying or republishing the image. Git retains the prior URL. No change to poster selections.
-- **Needs source** for DXX-Rebirth and Crystallized Nexus. Their inherited wides measured 640 × 400 and 600 × 350. Keep the fallback with the exact edition name until a suitable project original is reviewed.
+- **Link** the [DXX-Rebirth project](https://www.dxx-rebirth.com/) [logo](https://www.dxx-rebirth.com/logo.png) in its own role. Keep the inherited wide in the inventory. The launcher and website preserve screenshot numbers and trailer priority. At launch the logo sits above the text on a PlayBound background.
+- **Link** the [Crystallized Nexus announcement](https://www.moddb.com/news/a-new-name-the-same-vision-a-bigger-universe) [header](https://media.moddb.com/images/mods/1/15/14166/Header4.png). Both project references loaded in local launcher previews at 960 × 540. Neither is bundled or rehosted. These additions are outside the earlier inventory counts. Removing the link restores the earlier fallback.
+
+### Artwork decision record
+
+The [linked index](../platform/src/lib/artwork/links.json) holds the selected URLs and native dimensions. The pilot uses existing external references. Redistribution rights remain unverified for every entry. No source has been copied into the catalog. The earlier table records the compared dimensions, and the Reloaded decision above retains the previous reference.
+
+| Entry | Wide or logo decision | Poster decision |
+| --- | --- | --- |
+| No More Room in Hell | Keep Steam 224260, 1920 × 620. The alternate puts combat behind the title. | Keep the 600 × 900 reference pending a sharper source. |
+| Counter-Strike Source | Keep Steam 240, 1920 × 620. The station screenshot loses usable detail. | Keep the 600 × 900 reference pending a sharper source. |
+| Descent | Keep Steam 273570, 1920 × 620. The cockpit screenshot contains a HUD. | Keep the 600 × 900 reference pending a sharper source. |
+| OpenRA | Keep the publisher montage, 1200 × 630. Seek a larger master. | Needs a verified poster source. |
+| RollerCoaster Tycoon | Keep Steam 285310, 1272 × 996. Fit the park view without clipping its edges. | Keep the 600 × 900 reference pending a sharper source. |
+| Wing Commander Reloaded | Replace the menu with the 1055 × 780 project illustration. Keep both title lines. | Needs an edition-specific poster source. |
+| DXX-Rebirth | Keep the inherited fallback and the project logo at up to 500 × 200. | Needs an edition-specific poster source. |
+| Crystallized Nexus | Keep the project header at 1536 × 1024, with the full composition visible. | Needs an edition-specific poster source. |
 
 ### Implementation and approval
 
 - [x] Refresh **Admin → Games → Game and edition artwork**. Reconcile the pilot with the live inventory. Prioritize confirmed wrong or missing images and repeated load failures ahead of this list. Within each group use game installs for reach. The parent count cannot establish edition popularity.
-- [ ] Use the existing [inventory](../platform/src/components/admin/ArtworkInventory.tsx) and [six previews](../platform/src/components/admin/ArtworkPreview.tsx). Check poster, phone, card, launch, ultrawide and TV. Compare subject placement, logo clipping, title contrast and edition identity. Inspect actual Home, game details, Library and launch on web and desktop where available. Keep current card layouts.
-- [ ] Record **keep**, **replace** or **needs source** for each role, with source, permission, dimensions, previous reference and preview evidence. Check at most eight distinct eligible originals per batch. Skip signed or unsupported URLs. Keep private exports out of Git.
-- [ ] Prefer authorized publisher, store or project art. Preserve crisp pixel art. Avoid artificial enlargement, generated filler and stretching a poster across a launch screen. If no suitable wide exists, fit the poster against a solid brand color with the game and edition label.
+- [x] Check the seven pilot wides and four available linked posters through the [six previews](../platform/src/components/admin/ArtworkPreview.tsx). All 66 previews matched the expected source dimensions. A center crop of the Counter-Strike panorama loses both faces. Portrait crops cut off part of the OpenRA and Reloaded marks. Keep these references in their wide roles.
+- [x] Test all eight launch screens, including the project logo, in Chromium using the packaged renderer with a local harness at 960 × 540, 1440 × 620 and 680 × 420. Each image decoded, the page fit horizontally and the dismiss button stayed in view. The first Reloaded preview hid the lower lettering under a gradient. At aspect ratios below 1.55 the launch screen now puts the illustration beside the title on a solid background, with a stacked fallback on tall, narrow windows. No game card layouts changed.
+- [ ] Check the final artwork on actual player devices across Home, game details, Library and game startup before expanding beyond this pilot.
+- [x] Record **keep**, **replace** or **needs source** for each role, with source, permission, dimensions, previous reference and preview evidence. Check at most eight distinct eligible originals per batch. Skip signed or unsupported URLs. Keep private exports out of Git.
+- [x] Preserve the full poster or narrower illustration beside the game and edition labels. Use scale-down for these files and logos. Keep wide panoramas contained.
+- [ ] Confirm usage rights before any new asset redistribution. Source missing edition posters from authorized project or publisher references.
 - [ ] Apply approved links through the [server projection](../platform/src/lib/artwork/linked.ts). Check exact title, product, cover path and edition ID. Manually verify host or query-only changes because pathname matching can miss those. For catalog edits use the admin editor or reviewed catalog wave. Use the [existing storage path](playbound-experience-rollout.md#artwork-delivery-and-storage) for authorized uploads.
-- [ ] Verify [launcher fallback order](../launcher/services/launchArtwork.js), local art, stale catalogs, missing images and offline restarts. Keep thumbnails sized for their surfaces. Never block Play on a fetch. Record cold and warm launch timing before widening the batch.
+- [x] Check [launcher fallback order](../launcher/services/launchArtwork.js) with installed references, stale catalogs, missing images and an offline restart. The [artwork tests](../launcher/services/launchArtwork.test.js) cover legacy edition identifiers, bad media references and edition-specific posters. The local restart check verifies that the title, edition and dismiss button remain usable when both image requests fail.
+- [ ] Check thumbnail sizing on actual devices and record cold and warm game launch timing before widening the batch. The offline test uses inert files and does not measure game startup.
 
 **Exit** · Eight documented dispositions, before/after evidence for every replacement, zero wrong editions or blank screens, no new image-host wildcard. Expand to the remaining inherited and unmeasured sources, then weak posters by reach. Revert an individual reference if it regresses. Use `PLAYBOUND_WIDE_ART=0` for a wider incident while catalogs refresh.
 

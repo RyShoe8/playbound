@@ -377,11 +377,12 @@ async function EditionContent({
     </>
   );
 
-  const media = heroMedia.length > 0 || edition.linkedArt?.wide ? (
+  const media = heroMedia.length > 0 || edition.linkedArt?.wide || edition.linkedArt?.logo ? (
     <GameHeroMedia
       key={`${edition.id}-${tab}`}
       items={heroMedia}
       wide={edition.linkedArt?.wide}
+      logo={edition.linkedArt?.logo}
       title={edition.name}
       cover={heroImage || game.coverImage}
     />

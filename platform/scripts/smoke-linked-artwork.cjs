@@ -16,6 +16,9 @@ const bundle = buildSync({
     createRoot(document.getElementById("hero")).render(
       <GameHeroMedia cover="https://app.test/old-cover.webp" wide="https://app.test/missing.webp" items={[{type:"image",src:picture}]} title="Test" />
     );
+    window.showLogo=()=>createRoot(document.getElementById("brand")).render(
+      <GameHeroMedia logo={picture} items={[{type:"image",src:"https://app.test/shot.svg"}]} title="Project" />
+    );
     window.showProfile=async({slug="blue",shared=false,web=true})=>{
       window.calls=[];
       const review=slug==="missing"?null:{name:slug?"Blue":null,editionSlug:slug,wide:picture};
@@ -71,6 +74,17 @@ const bundle = buildSync({
     );
     await page.getByRole("button", { name: "Screenshot 1", exact: true }).click();
     await page.getByRole("button", { name: "Artwork", exact: true }).click();
+    await page.evaluate(()=>{
+      document.getElementById("hero").hidden=true;
+      const brand=document.createElement("div");
+      brand.id="brand";
+      document.body.append(brand);
+      window.showLogo();
+    });
+    const mark=page.locator("#brand .game-media-stage img");
+    await mark.waitFor();
+    assert.equal(await mark.evaluate(el=>getComputedStyle(el).objectFit),"scale-down");
+    await page.evaluate(()=>document.getElementById("brand").remove());
     const card = page.locator(".gp-last-session");
     const button = (name) => card.getByRole("button", { name, exact: true });
     for (const web of [true, false]) {

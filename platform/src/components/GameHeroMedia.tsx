@@ -21,11 +21,13 @@ import { autoplayEmbedUrl, type HeroMediaItem } from "@/lib/mediaEmbed";
 export function GameHeroMedia({
   items: gallery,
   wide,
+  logo,
   title,
   cover,
 }: {
   items: HeroMediaItem[];
   wide?: string;
+  logo?: string;
   title: string;
   cover?: string | null;
 }) {
@@ -51,8 +53,9 @@ export function GameHeroMedia({
   },[]);
   const { supported: canFullscreen, active: fullscreen } = useFullscreen(panelRef);
 
-  const artFirst = !!wide && gallery.every(item => item.type === "image" && item.src !== wide);
-  const items: HeroMediaItem[] = wide && artFirst ? [{ type: "image", src: wide }, ...gallery] : gallery;
+  const artwork = wide || logo;
+  const artFirst = !!artwork && gallery.every(item => item.type === "image" && item.src !== artwork);
+  const items: HeroMediaItem[] = artwork && artFirst ? [{ type: "image", src: artwork }, ...gallery] : gallery;
   const count = items.length;
   const shots = items.flatMap((entry) => (entry.type === "image" ? [entry.src] : []));
   const videoCount = count - shots.length;
@@ -137,7 +140,7 @@ export function GameHeroMedia({
     >
       <div
         className="game-media-stage"
-        style={cover && !wide ? { backgroundImage: `url(${JSON.stringify(cover)})` } : undefined}
+        style={cover && !artwork ? { backgroundImage: `url(${JSON.stringify(cover)})` } : undefined}
         onTouchStart={(event) => {
           touchStart.current =
             event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
@@ -147,6 +150,7 @@ export function GameHeroMedia({
         {!playing || item.type !== "video" ? (
           <Still
             key={`${index}-${item.src}`}
+            logo={logo}
             sources={stillsFor(index)}
             alt={isImage ? `${title} ${label}` : ""}
           />
@@ -252,7 +256,7 @@ export function GameHeroMedia({
               aria-label={entry.type === "image" ? photoLabel(i) : `Video ${i + 1}`}
               onClick={() => show(i)}
             >
-              <Thumb sources={stillsFor(i)} alt={entry.type === "image" ? `${title} ${photoLabel(i)}` : `${title} trailer preview`} />
+              <Thumb logo={logo} sources={stillsFor(i)} alt={entry.type === "image" ? `${title} ${photoLabel(i)}` : `${title} trailer preview`} />
               <span aria-hidden>
                 {entry.type === "image" ? (
                   artFirst && i === 0 ? "Art" : "Photo " + photoNumber(i)
@@ -271,16 +275,19 @@ export function GameHeroMedia({
 }
 
 /** Full-size art that steps down its list when a file is gone, leaving the cover behind it. */
-function Still({ sources, alt }: { sources: string[]; alt: string }) {
+type StillProps = { sources: string[]; alt: string; logo?: string };
+const logoStyle = { objectFit: "scale-down", background: "#0b1729" } as const;
+
+function Still({ sources, alt, logo }: StillProps) {
   const [attempt, setAttempt] = useState(0);
   const src = sources[attempt];
   if (!src) return null;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={alt} draggable={false} onError={() => setAttempt(attempt + 1)} />;
+  return <img src={src} style={src === logo ? logoStyle : undefined} alt={alt} draggable={false} onError={() => setAttempt(attempt + 1)} />;
 }
 
 /** The same art through the image optimizer: a strip must not download full-size screenshots. */
-function Thumb({ sources, alt }: { sources: string[]; alt: string }) {
+function Thumb({ sources, alt, logo }: StillProps) {
   const [attempt, setAttempt] = useState(0);
   const src = sources[attempt];
   if (!src) return null;
@@ -288,6 +295,7 @@ function Thumb({ sources, alt }: { sources: string[]; alt: string }) {
     <Image
       src={src}
       alt={alt}
+      style={src === logo ? logoStyle : undefined}
       width={128}
       height={72}
       unoptimized={!canOptimizeImage(src)}

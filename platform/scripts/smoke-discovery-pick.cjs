@@ -180,7 +180,10 @@ async function run() {
           await page.getByText("Below 720p").first().waitFor();
           assert.equal(await page.locator("tbody tr").count(), 1);
           await button("Load issues").click();
-          await page.getByRole("cell", { name: "Manual review", exact: true }).waitFor();
+          await page.locator("tbody").getByText("Manual review", { exact: true }).waitFor();
+          await button("Review poster art for Blue edition").click();
+          assert.equal(await page.locator("tbody figure").count(),0);
+          await button("Close review poster art for Blue edition").click();
           const [csv] = await Promise.all([page.waitForEvent("download"),button("Export matches as CSV").click()]);
           const contents=readFileSync(await csv.path(),"utf8");
           assert.match(contents,/Blue edition/);
@@ -202,11 +205,35 @@ async function run() {
           await button("Preview wide art for Cove").click();
           await page.getByAltText("Ultrawide crop").waitFor();
           assert.equal(await page.locator("tbody figure").count(), 6);
+          for (const surface of ["TV","Launch screen","Ultrawide"])
+            assert.equal(await page.getByAltText(surface+" crop",{exact:true}).evaluate(i=>i.style.objectFit),"scale-down");
+          await page.getByRole("combobox",{name:"Decision",exact:true}).selectOption("Replace");
+          await page.getByLabel("Preview notes").fill("=Clip, top edge");
+          assert.ok(await button("Save review").isDisabled());
+          await page.getByLabel("Source or replacement reference").fill("Publisher reference");
+          await button("Save review").click();
+          await page.getByText("Saved in this tab").waitFor();
           await button("Close preview wide art for Cove").click();
+          await button("Preview poster art for Cove").click();
+          assert.equal(await page.getByLabel("Preview notes").inputValue(), "");
+          await button("Close preview poster art for Cove").click();
+          await button("Reviewed").click();
+          assert.equal(await page.locator("tbody tr").count(), 1);
+          const [notesCsv] = await Promise.all([page.waitForEvent("download"),button("Export matches as CSV").click()]);
+          assert.match(readFileSync(await notesCsv.path(),"utf8"), /"Replace","Unverified","Publisher reference","'=Clip, top edge"/);
+          await button("Published").click();
           assert.equal(await page.locator("tbody figure").count(), 0);
           const afterPreview = images.length;
           await button("Refresh inventory").click();
           await batch.waitFor();
+          assert.equal(await page.getByText("Replace · Unverified").count(),0);
+          const [notesExport] = await Promise.all([page.waitForEvent("download"),button("Export all as JSON").click()]);
+          const reviewed = JSON.parse(readFileSync(await notesExport.path(),"utf8")).reviews;
+          assert.equal(reviewed.length,1);
+          assert.equal(reviewed[0].original,"/games/cove.svg");
+          assert.equal(reviewed[0].current,false);
+          assert.equal(reviewed[0].role,"wide");
+          assert.ok(reviewed[0].dimensions.width>0);
           // Hold the first image until Stop to test cancellation without a timer.
           let held;
           await page.route("**/games/uncached.svg", route => { held = route; });

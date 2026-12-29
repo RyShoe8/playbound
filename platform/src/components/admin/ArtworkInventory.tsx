@@ -4,6 +4,11 @@ import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import {
   artworkCsv,
+  measurement,
+  reviewKey,
+  type ArtworkDecision,
+  type ArtworkDecisions,
+  type ArtworkRole,
   artworkPriority,
   repeatedArtwork,
   canMeasure,
@@ -41,10 +46,12 @@ function measure(src: string, signal: AbortSignal): Promise<Measurement | null> 
   });
 }
 
-function save(report: Report, sizes: Measurements) {
+function save(report: Report, sizes: Measurements, decisions: ArtworkDecisions) {
+  const current = new Set(report.rows.flatMap(row => [reviewKey(row, "wide"), reviewKey(row, "cover")]));
   const data = {
     asOf: report.asOf,
-    usageRights: "Not assessed. Confirm permission before replacing artwork.",
+    usageRights: "Reviewer notes only. Verify permission before replacing artwork.",
+    reviews: Object.entries(decisions).map(([key, review]) => ({ ...review, current: current.has(key) })),
     rows: report.rows.map((row) => ({
       ...row,
       wideCheck: rowArtworkCheck(row, "wide", sizes),
@@ -66,7 +73,9 @@ function download(asOf: string, text: string, format: "csv" | "json") {
 }
 
 export function ArtworkInventory() {
-  const [preview, setPreview] = useState<{ row: ArtworkRow; role: "wide" | "cover"; url: string }>();
+  const [preview, setPreview] = useState<{ row: ArtworkRow; role: ArtworkRole; url: string | null; size?: Measurement }>();
+  const [decisions, setDecisions] = useState<ArtworkDecisions>({});
+  const selectedKey = preview && reviewKey(preview.row, preview.role);
   const [compare, setCompare] = useState<ArtworkRow>();
   const [report, setReport] = useState<Report>();
   const [busy, setBusy] = useState(false);
@@ -114,6 +123,7 @@ export function ArtworkInventory() {
         .includes(query.trim().toLowerCase())
     )
       return false;
+    if (filter === "Reviewed") return !!(decisions[reviewKey(row, "wide")] || decisions[reviewKey(row, "cover")]);
     if (filter === "Review queue") return !!artworkPriority(row, sizes);
     if (filter === "Linked") return !!row.linked;
     if (filter === "No linked wide art") return !row.linked?.wide;
@@ -156,6 +166,9 @@ export function ArtworkInventory() {
     const url = row[role];
     const original = role === "wide" ? row.linked?.wide : row.linked?.poster;
     const active = preview?.row === row && preview.role === role;
+    const decision = decisions[reviewKey(row, role)];
+    const available = !!url && canMeasure(url, original?.url === url);
+    const action = available ? "Preview" : "Review";
     const value = url && Object.hasOwn(sizes, url) && sizes[url];
     return (
       <>
@@ -173,22 +186,24 @@ export function ArtworkInventory() {
         {row.public && url && (duplicate.get(url) || 0) > 1 && (
           <span className="block text-muted-foreground">Used by {duplicate.get(url)} entries</span>
         )}
-        {url && canMeasure(url, original?.url === url) && (
-          <button
+        {decision && <span className="block font-medium text-primary">{decision.decision} · {decision.permission}</span>}
+        <button
             type="button"
             className="block py-1 font-semibold text-primary underline"
             aria-expanded={active}
             aria-label={
-              (active ? "Close preview" : "Preview") +
+              (active ? "Close " + action.toLowerCase() : action) +
               (role === "wide" ? " wide" : " poster") +
               " art for " +
               row.title
             }
-            onClick={() => setPreview(active ? undefined : { row, role, url })}
+            onClick={() => {
+              setCompare(undefined);
+              setPreview(active ? undefined : { row, role, url: available ? url : null });
+            }}
           >
-            {active ? "Close preview" : "Preview"}
-          </button>
-        )}
+            {active ? "Close " + action.toLowerCase() : action}
+        </button>
       </>
     );
   }
@@ -229,6 +244,7 @@ export function ArtworkInventory() {
             {[
               "Published",
               "Review queue",
+              "Reviewed",
               "Linked",
               "No linked wide art",
               "Inherited",
@@ -287,11 +303,11 @@ export function ArtworkInventory() {
             <button
               className={control}
               disabled={busy || !matches.length}
-              onClick={() => download(report.asOf, artworkCsv(matches, sizes), "csv")}
+              onClick={() => download(report.asOf, artworkCsv(matches, sizes, decisions), "csv")}
             >
               Export matches as CSV
             </button>
-            <button className={control} disabled={busy} onClick={() => save(report, sizes)}>
+            <button className={control} disabled={busy} onClick={() => save(report, sizes, decisions)}>
               Export all as JSON
             </button>
           </div>
@@ -302,8 +318,9 @@ export function ArtworkInventory() {
           </p>
           <p className="text-xs text-muted-foreground">
             Review dimensions come from the last source check. Checks load original images one at a time.
-            Other hosts and signed links need manual review. Results stay in this tab until refresh. CSV
-            includes all matches. The JSON report includes all records and their current references.
+            Other hosts and signed links need manual review. CSV includes current matches. Export JSON before
+            leaving this page to keep all {Object.keys(decisions).length} review notes, including older sources.
+            Notes stay in this tab and never change the catalog.
           </p>
           <div className="overflow-auto max-h-96">
             <table aria-label="Catalog artwork review" className="w-full min-w-[660px] text-left text-xs">
@@ -331,6 +348,11 @@ export function ArtworkInventory() {
                         {r.linked && (
                           <span className="block text-muted-foreground">
                             {r.linked.source} {r.linked.product}
+                            {r.linked.logo && (
+                              <a className="block underline" href={r.linked.logo.url} target="_blank" rel="noreferrer">
+                                Logo · {r.linked.logo.width} × {r.linked.logo.height}
+                              </a>
+                            )}
                           </span>
                         )}
                       </td>
@@ -345,11 +367,11 @@ export function ArtworkInventory() {
                         </Link>
                       </td>
                     </tr>
-                    {preview?.row === r && (
+                    {preview?.row === r && selectedKey && (
                       <tr>
                         <td colSpan={5}>
-                          <ArtworkPreview key={preview.url} src={preview.url} />
-                          {preview.role === "wide" && r.firstShot && r.firstShot !== preview.url && canMeasure(r.firstShot) && (
+                          {preview.url && <ArtworkPreview key={preview.url} src={preview.url} onSize={size => setPreview(current => current === preview ? { ...current, size } : current)} />}
+                          {preview.url && preview.role === "wide" && r.firstShot && r.firstShot !== preview.url && canMeasure(r.firstShot) && (
                             <>
                               <button type="button" className={control} aria-expanded={compare === r}
                                 onClick={() => setCompare(compare === r ? undefined : r)}>
@@ -358,6 +380,13 @@ export function ArtworkInventory() {
                               {compare === r && <ArtworkPreview src={r.firstShot} />}
                             </>
                           )}
+                          <ReviewNotes key={selectedKey} row={r} role={preview.role} dimensions={preview.size || measurement(r, preview.role, sizes)}
+                            value={decisions[selectedKey]} onSave={value => setDecisions(previous => {
+                              const updated = { ...previous };
+                              if (value) updated[selectedKey] = value;
+                              else delete updated[selectedKey];
+                              return updated;
+                            })} />
                         </td>
                       </tr>
                     )}
@@ -375,5 +404,60 @@ export function ArtworkInventory() {
         </div>
       )}
     </details>
+  );
+}
+
+function ReviewNotes({ row, role, dimensions, value, onSave }: {
+  row: ArtworkRow;
+  role: ArtworkRole;
+  dimensions?: Measurement;
+  value?: ArtworkDecision;
+  onSave: (value?: ArtworkDecision) => void;
+}) {
+  const [decision, setDecision] = useState<ArtworkDecision["decision"]>(value?.decision || "Needs source");
+  const [permission, setPermission] = useState<ArtworkDecision["permission"]>(value?.permission || "Unverified");
+  const [source, setSource] = useState(value?.source || "");
+  const [notes, setNotes] = useState(value?.notes || "");
+  const changed = !value || decision !== value.decision || permission !== value.permission ||
+    notes !== value.notes || source !== value.source;
+  const field = control + " block w-full mt-1 font-normal";
+  return (
+    <fieldset className="my-3 space-y-3 rounded-lg border border-border p-3 text-sm">
+      <legend className="px-1 font-semibold">{row.title} · {role === "wide" ? "Wide" : "Poster"} review</legend>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label>Decision
+          <select className={field} value={decision} onChange={e => setDecision(e.target.value as ArtworkDecision["decision"])}>
+            <option>Needs source</option><option disabled={!row[role]}>Keep</option><option>Replace</option>
+          </select>
+        </label>
+        <label>Usage permission
+          <select className={field} value={permission} onChange={e => setPermission(e.target.value as ArtworkDecision["permission"])}>
+            <option>Unverified</option><option>Confirmed</option><option>Restricted</option>
+          </select>
+        </label>
+      </div>
+      <label className="block">Source or replacement reference
+        <input className={field} value={source} maxLength={1200} onChange={e => setSource(e.target.value)}
+          placeholder="Publisher page, project link or rights reference" />
+      </label>
+      <label className="block">Preview notes
+        <textarea className={field} rows={2} value={notes} maxLength={1200} onChange={e => setNotes(e.target.value)}
+          placeholder="Which crops work? Note clipping, contrast or edition mismatches." />
+      </label>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" className={control}
+          disabled={!changed || !notes.trim() || ((decision === "Replace" || permission === "Confirmed") && !source.trim())}
+          onClick={() => onSave({
+            title: row.title, gameSlug: row.gameSlug, editionSlug: row.editionSlug, kind: row.kind,
+            original: row[role], role, dimensions,
+            decision, permission, source, notes, reviewedAt: new Date().toISOString(),
+          })}>Save review</button>
+        <span className="text-xs text-muted-foreground" role="status">
+          {!changed ? "Saved in this tab" : !notes.trim() ? "Add a preview note." :
+            (decision === "Replace" || permission === "Confirmed") && !source.trim() ? "Add the source reference." : "Unsaved changes"}
+        </span>
+        {value && <button type="button" className="underline" onClick={() => onSave()}>Remove review</button>}
+      </div>
+    </fieldset>
   );
 }

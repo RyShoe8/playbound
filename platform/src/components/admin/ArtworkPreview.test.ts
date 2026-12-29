@@ -1,6 +1,7 @@
 import { it, expect } from "vitest";
 import {
   artworkCsv,
+  reviewKey,
   artworkPriority,
   repeatedArtwork,
   artworkCheck,
@@ -10,7 +11,7 @@ import {
   reviewBatch,
   type ArtworkRow,
 } from "@/lib/admin/artwork";
-import { cropQuality } from "./ArtworkPreview";
+import { cropQuality, launchPreviewFit } from "./ArtworkPreview";
 it("measures the usable crop instead of just the longest edge", () => {
   expect(cropSize(1920, 1080, 2, 3)).toEqual({ width: 720, height: 1080 });
   expect(cropSize(1200, 1800, 16, 9)).toEqual({ width: 1200, height: 675 });
@@ -96,4 +97,19 @@ it("triages current public art before inherited and unmeasured images", () => {
   expect(artworkPriority(row, { "/games/a": { width: 1920, height: 620 } })?.rank).toBe(2);
   expect(artworkPriority(row, {})?.rank).toBe(3);
   expect(artworkPriority({ ...row, kind: "Virtual edition" }, {})?.rank).toBe(4);
+});
+
+it("scopes reviews to an exact entry, artwork role and original source", () => {
+  const row = { gameSlug: "game", title: "Title", wide: "/a", cover: "/a", kind: "Game" } as ArtworkRow;
+  const key = reviewKey(row, "wide");
+  expect(reviewKey(row, "cover")).not.toEqual(key);
+  for (const change of [{ editionSlug: "edition" }, { title: "Next" }, { wide: "/a?v=2" }, { wide: null }])
+    expect(reviewKey({ ...row, ...change }, "wide")).not.toEqual(key);
+});
+
+it("keeps the selected panorama, project title and portrait intact in launch previews", () => {
+  for (const [w, h] of [[1920, 620], [1055, 780], [1536, 1024], [600, 900]])
+    expect(launchPreviewFit(w, h)).toBe(true);
+  for (const [w, h] of [[1920, 1080], [1550, 1000], [2400, 1000]])
+    expect(launchPreviewFit(w, h)).toBe(false);
 });

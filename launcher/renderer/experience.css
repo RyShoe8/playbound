@@ -20,8 +20,20 @@
 .xp-cover{float:right;max-width:25%;max-height:90px;object-fit:cover;border-radius:8px;margin:12px}
 .xp-curtain{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;background:radial-gradient(ellipse at 76% 25%,#125579,#101b31 56%);isolation:isolate}
 .xp-curtain img,.xp-curtain:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.xp-curtain img.xp-logo{object-fit:scale-down;object-position:center;inset:5% 6% auto;width:88%;height:43%;animation:none;z-index:0}
+.xp-curtain:has(.xp-logo) div{position:relative;z-index:1;padding-block:4vh}
+@media(max-height:500px){.xp-curtain img.xp-logo{inset:4% 4% auto auto;width:40%;height:35%}}
 .xp-curtain img.xp-fit{object-fit:contain;animation:none}
-.xp-curtain img.xp-poster{object-fit:contain;object-position:85% center;width:62%;left:auto;right:3%}
+.xp-curtain:has(.xp-art-panel){align-items:safe center}
+.xp-curtain:has(.xp-art-panel):after{display:none}
+.xp-curtain img.xp-art-panel{inset:6% 4% 6% auto;width:49%;height:88%;object-fit:scale-down;object-position:center;animation:none;border-radius:10px}
+.xp-curtain:has(.xp-art-panel)>div{width:47%;box-sizing:border-box;padding:5vh 3vw 5vh 5vw;overflow-wrap:anywhere}
+.xp-curtain:has(.xp-art-panel) h1{font-size:clamp(26px,3.7vw,60px);text-wrap:balance}
+@media(max-width:560px) and (min-height:510px){
+  .xp-curtain:has(.xp-art-panel){flex-direction:column;justify-content:safe center;gap:3vh}
+  .xp-curtain img.xp-art-panel{position:static;width:88%;height:42%;flex-shrink:0}
+  .xp-curtain:has(.xp-art-panel)>div{width:100%;padding:0 6vw 4vh}
+}
 .xp-curtain:has(.xp-poster,.xp-fit){background:#0b1729}
 .xp-curtain:after{content:"";z-index:-1;background:linear-gradient(15deg,#050b15 9%,#061628d9 35%,#0e152533 85%)}
 .xp-curtain div{padding:7vw;max-width:90%}

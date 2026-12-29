@@ -9043,11 +9043,12 @@ async function playGame(slug, join = null, editionSlug = null, opts = null) {
     experience.prepare?.(slug,editionSlug||local?.editionSlug,local,meta);
     if(experience.prefs().curtain){
       const edKey=editionSlug||local?.editionSlug;
-      const ed=meta?.editions?.find?.(candidate=>candidate.slug===edKey);
+      const {launchArtwork,editionForDisplay,artworkUrl}=require("./services/launchArtwork");
+      const ed=editionForDisplay(meta,edKey);
       const partyId=join?.partyId||opts?.partyId;
-      const artChoices=require("./services/launchArtwork").launchArtwork(meta,local,edKey,resolveMediaUrl);
+      const artChoices=launchArtwork(meta,local,edKey,resolveMediaUrl);
       experience.send({slug,phase:"preparing",title:meta?.title||local?.title||slug,
-        art:artChoices[0]||null,artChoices,edition:ed?.name||local?.editions?.[edKey]?.editionName||edKey,
+        art:artChoices[0]||null,artChoices,logo:artworkUrl(ed?.linkedArt?.logo,resolveMediaUrl),edition:ed?.name||ed?.editionName||local?.editions?.[edKey]?.editionName||edKey,
         party:Boolean(partyId),partyId});
     }
     const result = await playGameInner(slug, join, editionSlug, opts);
@@ -10714,7 +10715,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   const howToQuit = resolveQuitHint(slug);
 
   // Resolve First Play Steps and Multiplayer Gaming Steps
-  const editionObj = entry?.editions?.find((ed) => ed.slug === (info.editionSlug || edSlug));
+  const editionObj = require("./services/launchArtwork").editionForDisplay(entry, info.editionSlug || edSlug);
   const rawFirstPlay =
     (Array.isArray(editionObj?.firstPlaySteps) && editionObj.firstPlaySteps.length > 0)
       ? editionObj.firstPlaySteps
