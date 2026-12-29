@@ -202,6 +202,29 @@ it("delivers only the exact failing gallery URLs and keeps the editor and scene 
   expect(projectGameArtwork(original)).toEqual(original);
 });
 
+it("repairs the retired OpenPrivateer launcher image only in its original gallery slot", () => {
+  const row = records["privateer-gemini-gold/openprivateer"];
+  const repair = row.screenshotRepairs[0];
+  const parent = { ...game, slug: "privateer-gemini-gold" };
+  const shots = Array.from({ length: 11 }, (_, index) => "/shots/" + index + ".png");
+  shots[10] = repair.original;
+  const edition = {
+    id: row.editionId, name: row.title, gameSlug: parent.slug, slug: "openprivateer",
+    status: "active", visibility: "public", branding: { heroImage: row.coverPath, screenshots: shots },
+  } as Edition;
+  const project = (screenshots: string[]) => projectEditionArtwork(parent, {
+    ...edition, branding: { ...edition.branding, screenshots },
+  }).branding.screenshots;
+  expect(project(shots)).toEqual([...shots.slice(0, 10), repair.url]);
+  expect(shots[10]).toBe(repair.original);
+  const edited = [...shots.slice(0, 10), "/my-replacement.png"];
+  expect(project(edited)).toEqual(edited);
+  const reordered = [repair.original, ...shots.slice(0, 10)];
+  expect(project(reordered)).toEqual(reordered);
+  const alreadyPresent = [repair.url, ...shots.slice(1)];
+  expect(project(alreadyPresent)).toEqual(alreadyPresent);
+});
+
 it.each(["asuna", "exile", "mineclonia", "nodecore", "voxelibre"])(
   "repairs only unchanged Luanti uploads for %s without modifying the catalog", slug => {
     const row = (records as Record<string, RecordLink>)["luanti/" + slug];
