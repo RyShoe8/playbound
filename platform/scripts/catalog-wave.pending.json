@@ -21,7 +21,7 @@
       "expected": {
         "verified": false,
         "verificationNote": null,
-        "verificationLevel": "playbound_verified"
+        "verificationLevel": "untested"
       },
       "set": {
         "verified": true,
@@ -63,7 +63,7 @@
       "expected": {
         "verified": false,
         "verificationNote": null,
-        "verificationLevel": "playbound_verified"
+        "verificationLevel": "untested"
       },
       "set": {
         "verified": true,
@@ -77,7 +77,7 @@
       "expected": {
         "verified": false,
         "verificationNote": null,
-        "verificationLevel": "playbound_verified"
+        "verificationLevel": "untested"
       },
       "set": {
         "verified": true,
@@ -131,7 +131,7 @@
       "expected": {
         "verified": false,
         "verificationNote": "Upstream 0.2.2 Windows and Linux archives, SHA-256 hashes and file layouts checked against the developer's release. Retail 1.07f is the developer-tested data source; GOG, Linux real hardware, controller behaviour and a live multiplayer session remain untested by PlayBound.",
-        "verificationLevel": "playbound_verified"
+        "verificationLevel": "untested"
       },
       "set": {
         "verified": true,
