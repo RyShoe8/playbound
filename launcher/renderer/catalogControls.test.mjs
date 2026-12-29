@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { isCatalogTag, catalogCount, formatCount, performanceOptions, matchesPerformance } from "../../platform/public/library-owned/catalogControls.mjs";
+import { editionShortcuts, ownedBaseSlugs, isCatalogTag, catalogCount, formatCount, performanceOptions, matchesPerformance } from "../../platform/public/library-owned/catalogControls.mjs";
 
 const source = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -31,4 +31,18 @@ test("performance options match the shared game-page results", () => {
   for (const [value, label] of realResults) assert.equal(matchesPerformance(value, label), true);
   assert.equal(matchesPerformance("minimum", "Make Some Room"), false);
   assert.equal(matchesPerformance("recommended", "Smooth Sailing"), true);
+});
+
+test("edition shortcuts use confirmed base installs and combine device and account evidence", () => {
+  assert.deepEqual(editionShortcuts.map(([id]) => id), ["owned", "multiplayer", "active", "controller"]);
+  const owned = ownedBaseSlugs([
+    {gameSlug:"saved", saved:true}, {gameSlug:"standalone", owned:true}, {gameSlug:"linked", baseOwned:true},
+  ], [
+    {slug:"pending", exe:"setup.exe", pending:true},
+    {slug:"missing", editionSlug:"official"},
+    {slug:"edition", exe:"edition.exe", installedEditions:[{editionSlug:"other", exe:"other.exe"}]},
+    {slug:"local", exe:"game.exe"},
+    {slug:"both", editionSlug:"other", installedEditions:[{editionSlug:"official", exe:"base.exe"}]},
+  ]);
+  assert.deepEqual([...owned], ["linked", "local", "both"]);
 });

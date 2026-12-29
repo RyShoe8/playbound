@@ -13308,12 +13308,13 @@ ipcMain.handle("import-owned-store",async(event,store,signInRequested)=>{
   checkAccount();
   return result;
 });
-ipcMain.handle("get-cloud-library", async () => {
+ipcMain.handle("get-cloud-library", async (_event, scope) => {
   const settings = loadSettings();
   const token = settings.launcherToken;
   if (!token) return { entries: [], connected: false };
   try {
-    const res = await fetch(`${getApiBase()}/api/library?scope=account`, {
+    const path = scope === "editions" ? "/api/library?scope=editions" : "/api/library?scope=account";
+    const res = await fetch(getApiBase() + path, {
       headers: launcherApiHeaders({"x-playbound-device":getRemoteDeviceId()}),
       signal: AbortSignal.timeout(8000),
     });

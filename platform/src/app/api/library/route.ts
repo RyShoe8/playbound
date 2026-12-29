@@ -1,3 +1,5 @@
+import { ownedSources } from "@/lib/library/ownedSources";
+import { isBaseEditionSlug } from "@/lib/playTogether/editionMatch";
 import {exclusiveLibrary} from "@/lib/multiPass/access";
 import {membership} from "@/lib/multiPass/store";
 import { NextResponse } from "next/server";
@@ -104,8 +106,36 @@ export async function GET(req: Request) {
 
     // Account ownership travels with the user. A saved link or store redirect
     // alone is never evidence that an installation was completed.
+    const scope = new URL(req.url).searchParams.get("scope");
+    if (scope === "editions") {
+      // A named standalone build, a bookmark and a store redirect are not base installs.
+      const bases = new Set<string>();
+      for (const row of all) {
+        if (!row.installed || row.source === "store_redirect") continue;
+        const builds = [row.editionSlug, ...(row.installedEditions || []),
+          ...(row.editionVersions || []).map((v: { editionSlug: string }) => v.editionSlug)].filter(Boolean);
+        if (!builds.length || builds.some(key => key === "base" || isBaseEditionSlug(key))) {
+          bases.add(String(row.gameSlug));
+        }
+      }
+      // Match existing store snapshots without triggering a store sync on a filter click.
+      const [stores, devices] = await Promise.all([
+        ownedSources(userId, false),
+        ImportedDeviceLibrary.find({ userId }).select("games").lean<{ games: { slug: string }[] }[]>(),
+      ]);
+      for (const library of stores.libraries) {
+        for (const game of library.games) if (game.catalogSlug) bases.add(game.catalogSlug);
+      }
+      for (const device of devices) for (const game of device.games) bases.add(game.slug);
+      return NextResponse.json({
+        entries: [...bases].map(gameSlug => ({ gameSlug, baseOwned: true })),
+        savedEditionsByGame,
+        installedEditionsByGame: Object.fromEntries([...installedEditionsByGame].map(([slug, builds]) => [slug, [...builds]])),
+      }, { headers: { "Cache-Control": "private, no-store" } });
+    }
+
     const confirmed = new Set(all.filter(row => row.installed && row.source !== "store_redirect").map(row => String(row.gameSlug)));
-    const accountScope = new URL(req.url).searchParams.get("scope") === "account";
+    const accountScope = scope === "account";
     const candidateSlugs = [...new Set(all.map((r) => String(r.gameSlug)))];
     const catalogGames = await gamesFor(candidateSlugs, { includeUnpublished: true });
     const gamesBySlug = new Map(catalogGames.map((g) => [g.slug, g]));

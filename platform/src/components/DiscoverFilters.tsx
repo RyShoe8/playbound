@@ -5,7 +5,7 @@ import { countGames, gameCountsBy } from "@/lib/catalogCounts";
 import { useSession } from "next-auth/react";
 import { inPreview } from "@/lib/preview";
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
-import { useSearchParams, usePathname } from "next/navigation";
+import { useSearchParams, usePathname, useRouter } from "next/navigation";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 import { Checkbox } from "@/components/ui/Checkbox";
 import type { Genre } from "@/lib/data/types";
@@ -13,7 +13,7 @@ import type { DiscoverListingGame } from "@/lib/discoverListing";
 import { DiscoveryPick } from "./DiscoveryPick";
 import { fitsGroup, groupSizes } from "../../public/library-owned/discoveryPick.mjs";
 import { CatalogHeading } from "./CatalogHeading";
-import { catalogCount, matchesPerformance, performanceLabel, performanceOptions, profileHint, ratingError } from "../../public/library-owned/catalogControls.mjs";
+import { editionShortcuts, ownedBaseSlugs, catalogCount, matchesPerformance, performanceLabel, performanceOptions, profileHint, ratingError } from "../../public/library-owned/catalogControls.mjs";
 import { useTelemetry } from "@/lib/telemetry";
 import { useCompatibilityFilter } from "@/hooks/useCompatibilityFilter";
 import { useDiscoveryMode } from "@/hooks/useDiscoveryMode";
@@ -26,7 +26,7 @@ import { useProgressiveList } from "@/hooks/useProgressiveList";
 import { cn } from "@/lib/utils";
 import { supportsMultiplayer } from "@/lib/multiplayer/support";
 import { TAGS, FEATURES, normalizeTags } from "@/lib/gamePayload";
-import { ChevronRight, SlidersHorizontal } from "@/components/icons";
+import { ChevronRight, Library, SlidersHorizontal } from "@/components/icons";
 
 /*
  * The filterable tag vocabulary, shared with /search.
@@ -76,6 +76,7 @@ export function DiscoverFilters({
   const tiers = useAccessTiers();
   const searchParams = useSearchParams();
   const pathname = usePathname();
+  const router = useRouter();
 
   const allCatalogGenres = useMemo(() => Array.from(new Set(games.flatMap((g) => g.genres))), [games]);
   const allCatalogTags = useMemo(() => Array.from(new Set(games.flatMap((g) => g.tags))), [games]);
@@ -112,15 +113,19 @@ export function DiscoverFilters({
   const [selectedTags, setSelectedTags] = useState<string[]>(() => initialTags);
   const [featuresOpen, setFeaturesOpen] = useState(() => initialFeatures.length > 0);
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>(() => initialFeatures);
-  const { data: session } = useSession();
+  const { data: session, status: authStatus } = useSession();
+  const editions = noun === "edition";
+  const ownedOnly = editions && searchParams.get("owned") === "1";
+
   const [excludeLibrary, setExcludeLibrary] = useState(false);
-  const [librarySlugs, setLibrarySlugs] = useState<{ userId: string; slugs: string[] } | null>(null);
+  const needsLibrary = excludeLibrary || ownedOnly;
+  const [librarySlugs, setLibrarySlugs] = useState<{ userId: string; slugs: string[]; bases: Set<string> } | null>(null);
   const [libraryError, setLibraryError] = useState(false);
   useEffect(() => {
     const userId = session?.user?.id;
-    if (!userId || !excludeLibrary) return;
+    if (!userId || !needsLibrary) return;
     const controller = new AbortController();
-    fetch("/api/library", { signal: controller.signal })
+    fetch(editions ? "/api/library?scope=editions" : "/api/library", { signal: controller.signal, cache:"no-store" })
       .then((response) => { if (!response.ok) throw new Error("Library unavailable"); return response.json(); })
       .then((data) => {
         if (controller.signal.aborted) return;
@@ -130,18 +135,18 @@ export function DiscoverFilters({
             if (Array.isArray(editions)) for (const edition of editions) slugs.push(game + "/editions/" + edition);
           }
         }
-        setLibrarySlugs({ userId, slugs });
+        setLibrarySlugs({ userId, slugs, bases: ownedBaseSlugs(data.entries) });
         setLibraryError(false);
       })
       .catch(() => { if (!controller.signal.aborted) setLibraryError(true); });
     return () => controller.abort();
-  }, [session?.user?.id, excludeLibrary]);
+  }, [session?.user?.id, needsLibrary, editions]);
   const requestedSort = searchParams.get("sort");
   const pickedSort = requestedSort === "players" || requestedSort === "name" ||
     (requestedSort === "popular" && popular.length) ? requestedSort : undefined;
   const groupSize = redesign && noun === "game" && groupSizes.includes(Number(searchParams.get("players")))
     ? Number(searchParams.get("players")) : 0;
-  const controllerOnly = redesign && searchParams.get("controller") === "1";
+  const controllerOnly = (editions || redesign) && searchParams.get("controller") === "1";
   const phone = device.isMobile;
   const sort: SortOption = pickedSort ?? (phone && popular.length ? "popular" : "name");
   const multiplayerOnly = searchParams.get("multiplayer") === "1";
@@ -208,6 +213,11 @@ export function DiscoverFilters({
       list = list.filter((game) => !owned.has(game.slug));
     }
 
+    if (ownedOnly) {
+      const bases = session?.user?.id && librarySlugs?.userId === session.user.id && !libraryError
+        ? librarySlugs.bases : null;
+      list = list.filter(game => game.parentGameSlug && bases?.has(game.parentGameSlug));
+    }
     if (controllerOnly) list = list.filter(game => game.hasControllerSupport);
     if (groupSize) list = list.filter(game => fitsGroup(game,groupSize));
 
@@ -274,6 +284,7 @@ export function DiscoverFilters({
   }, [
     games,
     controllerOnly,
+    ownedOnly,
     groupSize,
     excludeLibrary,
     librarySlugs,
@@ -524,18 +535,68 @@ export function DiscoverFilters({
   ];
   if (activeHwFilter) chosen.push({label: performanceOptions.find(([value]) => value === activeHwFilter)?.[1] || activeHwFilter, remove:clearHardware});
   if (groupSize) chosen.push({label: groupSize + " players",remove:()=>syncUrl({quick:{players:0}})});
-  if (controllerOnly) chosen.push({label:"Controller",remove:()=>syncUrl({quick:{controller:false}})});
-  if (multiplayerOnly) chosen.push({label:"Multiplayer",remove:()=>syncUrl({quick:{multiplayer:false}})});
-  if (hasPlayersOnly) chosen.push({label:"Has players",remove:()=>syncUrl({quick:{active:false}})});
+  if (!editions && controllerOnly) chosen.push({label:"Controller",remove:()=>syncUrl({quick:{controller:false}})});
+  if (!editions && multiplayerOnly) chosen.push({label:"Multiplayer",remove:()=>syncUrl({quick:{multiplayer:false}})});
+  if (!editions && hasPlayersOnly) chosen.push({label:"Has players",remove:()=>syncUrl({quick:{active:false}})});
   if (excludeLibrary) chosen.push({label:"Exclude my library",remove:()=>setExcludeLibrary(false)});
-  const plain = !chosen.length;
+  const quick = { owned: ownedOnly, controller: controllerOnly, multiplayer: multiplayerOnly, active: hasPlayersOnly };
+  const anyQuick = Object.values(quick).some(Boolean);
+  const plain = !chosen.length && !anyQuick;
   // Rows can repeat across genres. Keep the global sort and include the
   // entire result set, including sections that have not scrolled into view.
   const eligible = useMemo(() => {
     const visible = new Set(genreSections.flatMap(section=>section.games.map(game=>game.slug)));
     return baseFiltered.filter(row=>visible.has(row.slug));
   }, [baseFiltered,genreSections]);
-  const waiting = needsRatings || (excludeLibrary && (!session?.user || librarySlugs?.userId !== session.user.id || libraryError));
+  const waitingForLibrary = needsLibrary && (!session?.user || librarySlugs?.userId !== session.user.id || libraryError);
+  const waiting = needsRatings || waitingForLibrary;
+  const excludePicker = (
+    <div className="preview-only">
+      <Checkbox
+        checked={excludeLibrary}
+        onCheckedChange={checked => {
+          if (!ownedOnly) {
+            setLibrarySlugs(null);
+            setLibraryError(false);
+          }
+          setExcludeLibrary(checked);
+        }}
+        disabled={!session?.user}
+        label="Exclude my library"
+        description={!session?.user ? "Sign in to use this filter." : undefined}
+      />
+    </div>
+  );
+  const sortPicker = (
+    <div className="flex items-center gap-2">
+      {!editions && <span className="text-sm font-bold text-muted-foreground whitespace-nowrap md:text-xs">Sort</span>}
+      <PremiumSelect
+        aria-label="Sort" value={sort}
+        onChange={(e) => syncUrl({quick:{sort:e.target.value}})}
+        className="!w-auto h-9 min-w-[130px] rounded-lg border border-border/80 bg-secondary/50 px-2.5 text-sm font-semibold outline-none transition-colors hover:border-border focus:border-ring md:h-8 md:text-xs"
+      >
+        {popular.length > 0 && <option value="popular">Popular First</option>}
+        <option value="name">Name (A-Z)</option>
+        <option value="players">Most Players</option>
+      </PremiumSelect>
+    </div>
+  );
+  const performancePicker = (
+    <div className="hidden flex-wrap items-center gap-2 md:flex">
+      <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">{editions ? "Performance" : performanceLabel}</span>
+      <PremiumSelect
+        aria-label={performanceLabel}
+        value={hwFilter}
+        onChange={e => { setRatingMessage(""); setHwFilter(e.target.value); }}
+        className="!w-auto h-8 min-w-[225px] rounded-lg border border-border/80 bg-secondary/50 px-2.5 text-xs font-semibold outline-none transition-colors hover:border-border focus:border-ring"
+      >
+        {performanceOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </PremiumSelect>
+      {(needsRatings || ratingMessage) && <span role="status" className="text-xs text-muted-foreground">
+        {needsRatings ? "Checking your PC…" : ratingMessage}
+      </span>}
+    </div>
+  );
   const focusFilters = () => document.querySelector<HTMLButtonElement>(".pb-refine-bar button")?.focus({preventScroll:true});
   const shown = new Map(baseFiltered.map(game => [game.slug, game]));
   const pick = (slugs: string[]) => slugs.flatMap(slug => shown.get(slug) ?? []).slice(0, 12);
@@ -547,25 +608,55 @@ export function DiscoverFilters({
   ].filter(row => row.games.length) : [];
   return (
     <>
-    <div>
+    <div className={editions ? "flex flex-wrap items-center justify-between gap-2 max-sm:[&_h1]:text-2xl max-sm:[&_h1]:gap-1.5" : undefined}>
       <CatalogHeading mode={catalog} count={totalDisplayCount} />
+      {editions && sortPicker}
       {intro}
     </div>
-    <div className="discover-filters space-y-5">
-      {redesign && <div className="pb-refine-bar">
-        <button type="button" aria-controls="pb-refine" aria-expanded={refine} onClick={()=>setRefine(v=>!v)}>
-          <SlidersHorizontal size={17} />
-          Filters{chosen.length ? " ("+chosen.length+")" : ""}
-        </button>
-        <span>{chosen.length ? totalDisplayCount + " matching " + (totalDisplayCount === 1 ? noun : noun + "s") : phone ? "Genres, sorting and more" : "Genres, tags and features"}</span>
-        {!!chosen.length && <button type="button" onClick={()=>{
-          setSelectedGenre("");setSelectedTags([]);setSelectedFeatures([]);clearHardware();setExcludeLibrary(false);
-          syncUrl({genre:"",tags:[],features:[],quick:{players:0,controller:false,multiplayer:false,active:false}});
-          focusFilters();
-        }}>Clear filters</button>}
-        <DiscoveryPick games={waiting ? [] : eligible} groupSize={groupSize} playing={playingNowBySlug}
-          scope={JSON.stringify([catalog,sort,searchParams.toString(),activeHwFilter,excludeLibrary,session?.user?.id,mode,discoveryMode])}/>
-      </div>}
+    <div className={editions ? "discover-filters space-y-3" : "discover-filters space-y-5"}>
+      <div className={editions ? "pb-edition-tools flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card/60 p-2" : "contents"}>
+        {editions && <div role="group" aria-label="Edition shortcuts" className="grid w-full grid-cols-2 gap-1.5 sm:mr-auto sm:flex sm:w-auto sm:flex-wrap">
+          {editionShortcuts.map(([key, label]) => (
+            <button key={key} type="button" aria-pressed={quick[key]}
+              title={key === "owned" ? "I own the base game" : undefined}
+              onClick={() => {
+                if (key === "owned" && !ownedOnly && authStatus === "unauthenticated") {
+                  const params = new URLSearchParams(window.location.search);
+                  params.set("owned", "1");
+                  router.push("/login?callbackUrl=" + encodeURIComponent(pathname + "?" + params));
+                  return;
+                }
+                if (key === "owned" && !excludeLibrary) {
+                  setLibrarySlugs(null);
+                  setLibraryError(false);
+                }
+                syncUrl({ quick: { [key]: !quick[key] } });
+              }}
+              className={cn("inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border px-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring sm:min-h-9",
+                quick[key] ? "border-sky-300 bg-sky-300 text-slate-950" :
+                key === "owned" ? "border-sky-300/50 bg-sky-300/10 text-sky-200 hover:bg-sky-300/20" :
+                "border-border bg-card text-foreground hover:border-primary/60")}>
+              {key === "owned" ? <Library size={15} aria-hidden/> :
+                key === "active" ? <span aria-hidden className={cn("size-2 rounded-full", quick.active ? "bg-slate-950" : "bg-emerald-400")}/> : null}
+              {label}
+            </button>
+          ))}
+        </div>}
+        {redesign && <div className="pb-refine-bar">
+          <button type="button" aria-controls="pb-refine" aria-expanded={refine} onClick={()=>setRefine(v=>!v)}>
+            <SlidersHorizontal size={17} />
+            Filters{chosen.length ? " ("+chosen.length+")" : ""}
+          </button>
+          {!editions && <span>{chosen.length ? totalDisplayCount + " matching " + (totalDisplayCount === 1 ? noun : noun + "s") : phone ? "Genres, sorting and more" : "Genres, tags and features"}</span>}
+          {(!!chosen.length || (editions && anyQuick)) && <button type="button" onClick={()=>{
+            setSelectedGenre("");setSelectedTags([]);setSelectedFeatures([]);clearHardware();setExcludeLibrary(false);
+            syncUrl({genre:"",tags:[],features:[],quick:{players:0,owned:false,controller:false,multiplayer:false,active:false}});
+            focusFilters();
+          }}>{editions ? "Clear" : "Clear filters"}</button>}
+          <DiscoveryPick games={waiting ? [] : eligible} groupSize={groupSize} playing={playingNowBySlug}
+            scope={JSON.stringify([catalog,sort,searchParams.toString(),activeHwFilter,excludeLibrary,session?.user?.id,mode,discoveryMode])}/>
+        </div>}
+      </div>
       {redesign && chosen.length > 0 && <div className="pb-active-filters" role="group" aria-label="Active filters">
         {chosen.map(({label,remove},i)=><button type="button" key={label+i} aria-label={"Remove "+label}
           onClick={()=>{remove();focusFilters();}}>{label}</button>)}
@@ -704,43 +795,16 @@ export function DiscoverFilters({
         </div>
       )}
 
+      {editions && <div className="flex flex-wrap items-center gap-4">{excludePicker}{performancePicker}</div>}
       {redesign && <button type="button" className="rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground" onClick={()=>{setRefine(false);document.querySelector<HTMLButtonElement>(".pb-refine-bar button")?.focus()}}>Show {totalDisplayCount} {totalDisplayCount===1?noun:noun+"s"}</button>}
       </div>
       {/* ── 2. Unified Filter Rows (Stacked in 2 Rows) ── */}
-      <div className={(redesign && !refine ? "phone-hide " : "")+"relative z-30 flex flex-col gap-2.5 rounded-xl border border-border/70 bg-card/60 p-3 backdrop-blur-sm"}>
+      {!editions && <div className={(redesign && !refine ? "phone-hide " : "")+"relative z-30 flex flex-col gap-2.5 rounded-xl border border-border/70 bg-card/60 p-3 backdrop-blur-sm"}>
         {/* Row 1: Sort and performance */}
         <div className="flex flex-wrap items-center justify-between gap-3.5">
           <div className="flex flex-wrap items-center gap-3.5">
-            {/* Sort Dropdown with separate label */}
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-muted-foreground whitespace-nowrap md:text-xs">
-                Sort:
-              </span>
-              <PremiumSelect
-                value={sort}
-                onChange={(e) => syncUrl({quick:{sort:e.target.value}})}
-                className="!w-auto h-9 min-w-[130px] rounded-lg border border-border/80 bg-secondary/50 px-2.5 text-sm font-semibold outline-none transition-colors hover:border-border focus:border-ring md:h-8 md:text-xs"
-              >
-                {popular.length > 0 && <option value="popular">Popular First</option>}
-                <option value="name">Name (A-Z)</option>
-                <option value="players">Most Players</option>
-              </PremiumSelect>
-            </div>
-
-            <div className="hidden flex-wrap items-center gap-2 md:flex">
-              <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">{performanceLabel}</span>
-              <PremiumSelect
-                aria-label={performanceLabel}
-                value={hwFilter}
-                onChange={e => { setRatingMessage(""); setHwFilter(e.target.value); }}
-                className="!w-auto h-8 min-w-[225px] rounded-lg border border-border/80 bg-secondary/50 px-2.5 text-xs font-semibold outline-none transition-colors hover:border-border focus:border-ring"
-              >
-                {performanceOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </PremiumSelect>
-              {(needsRatings || ratingMessage) && <span role="status" className="text-xs text-muted-foreground">
-                {needsRatings ? "Checking your PC…" : ratingMessage}
-              </span>}
-            </div>
+            {sortPicker}
+            {performancePicker}
           </div>
         </div>
 
@@ -765,19 +829,7 @@ export function DiscoverFilters({
               {groupSizes.map(n=><option key={n} value={n}>{n} players</option>)}
             </PremiumSelect>
           </div>}
-          <div className="preview-only">
-            <Checkbox
-              checked={excludeLibrary}
-              onCheckedChange={checked => {
-                setLibrarySlugs(null);
-                setLibraryError(false);
-                setExcludeLibrary(checked);
-              }}
-              disabled={!session?.user}
-              label="Exclude my library"
-              description={!session?.user ? "Sign in to use this filter." : undefined}
-            />
-          </div>
+          {excludePicker}
         </div>
         {excludeLibrary && (!librarySlugs || libraryError) && (
           <div className="preview-only pl-0.5 text-xs text-muted-foreground">
@@ -785,14 +837,20 @@ export function DiscoverFilters({
             {libraryError && <p role="alert">Could not load your library. Showing all games. Uncheck and retry.</p>}
           </div>
         )}
-      </div>
+      </div>}
+      {editions && needsLibrary && libraryError && <p role="alert" className="text-sm text-muted-foreground">Library unavailable. Toggle the filter to retry.</p>}
 
       {/* ── 3. Genre Game Rows ─────────────────────────────────── */}
-      {genreSections.length === 0 ? (
+      {ownedOnly && waitingForLibrary ? (
+        <div role="status" className="py-8 text-center text-sm text-muted-foreground">
+          {authStatus==="unauthenticated" ? <a className="underline" href={"/login?callbackUrl="+encodeURIComponent(pathname+"?"+searchParams)}>Sign in to see owned games</a>
+            : libraryError ? null : "Checking library…"}
+        </div>
+      ) : genreSections.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border/80 p-12 text-center">
           <p className="text-base font-semibold text-foreground">No {noun}s match your filters</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Try adjusting your sorting, hardware preference, or category filters.
+            {editions ? "Try fewer filters." : "Try adjusting your sorting, hardware preference, or category filters."}
           </p>
         </div>
       ) : (

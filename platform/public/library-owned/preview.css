@@ -321,6 +321,23 @@ html[data-pb] .pb-refine-bar button:is([aria-expanded=true],:hover) {
 }
 html[data-pb] .pb-refine-bar>span {flex:1;min-width:115px;color:#adc4d8;font-size:13px;overflow-wrap:anywhere}
 html[data-pb] .pb-refine-bar button:first-child{background:#1f4058;color:#8ee2ff}
+html[data-pb] .pb-edition-tools {container:edition-tools / inline-size}
+html[data-pb] .pb-edition-tools .pb-refine-bar {display:contents}
+@container edition-tools (max-width:780px){
+ html[data-pb] .pb-edition-tools>[role=group] {width:100%}
+ html[data-pb] .pb-edition-tools>[role=group] button {flex:1}
+ html[data-pb] .pb-edition-tools .pb-discovery-pick {margin-left:auto}
+}
+@container edition-tools (max-width:485px){
+ html[data-pb] .pb-edition-tools>[role=group] {display:grid}
+}
+html[data-pb] .pb-edition-tools .pb-refine-bar>button,
+html[data-pb] .pb-edition-tools .pb-refine-bar .pb-pick-start {min-height:36px;padding:7px 10px;gap:5px}
+@media(max-width:639px){
+ html[data-pb] .pb-edition-tools {justify-content:space-between;gap:6px}
+ html[data-pb] .pb-edition-tools .pb-refine-bar>button,
+ html[data-pb] .pb-edition-tools .pb-refine-bar .pb-pick-start {min-height:40px;padding:6px 7px;font-size:13px}
+}
 html[data-pb~="catalog"] #pb-refine {background:#101b29;padding:14px;border:1px solid #283c51;border-radius:16px}
 html[data-pb~="catalog"] #pb-refine[hidden] {display:none!important}
 html[data-pb~="catalog"] #pb-refine .new-mobile-genre{display:none!important}

@@ -41,3 +41,26 @@ export function catalogCount(rows) {
 export function formatCount(count) {
   return numbers.format(count);
 }
+
+// Editions share the same quick choices and account ownership rules on both clients.
+export const editionShortcuts = [
+  ["owned", "Base owned"],
+  ["multiplayer", "Multiplayer"],
+  ["active", "Has players"],
+  ["controller", "Controller"],
+];
+
+export function ownedBaseSlugs(entries = [], installed = []) {
+  const owned = new Set();
+  for (const row of entries) {
+    if (row?.gameSlug && row.baseOwned === true) owned.add(row.gameSlug);
+  }
+  const base = key => !key || ["base", "default", "official", "__base__"].includes(key.trim().toLowerCase());
+  for (const game of installed) {
+    if (!game?.slug) continue;
+    // The summary executable may point at a preferred standalone build.
+    const builds = game.installedEditions?.length ? game.installedEditions : [game];
+    if (builds.some(ed => ed?.exe && !ed.pending && base(ed.editionSlug))) owned.add(game.slug);
+  }
+  return owned;
+}

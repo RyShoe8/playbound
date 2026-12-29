@@ -39,18 +39,19 @@ const addedAt = row => Date.parse(row.publishedAt || row.createdAt) || 0;
 const sessions = new Map();
 
 export function createCatalogToolbar(container, mode, apply, prices = []) {
+  const editions = mode === "editions";
   const mods = mode === "mods";
   const keys = fields[mode];
   const sortKeys = sortsFor[mode];
   const filters = sessions.get(mode) || {
-    query: "", sort: sortKeys[0], multiplayer: false, active: false, controller: false, installed: false,
+    query: "", sort: sortKeys[0], multiplayer: false, active: false, controller: false, installed: false, owned: false,
     selected: Object.fromEntries(keys.map(k => [k, new Set()])),
   };
   sessions.set(mode, filters);
   const { selected } = filters;
   const grid = container.querySelector(".game-grid");
   const header = document.createElement("div");
-  header.className = "catalog-tools";
+  header.className = editions ? "catalog-tools edition-tools" : "catalog-tools";
   const countId = mods ? "mods-count" : "games-count";
   const trigger = key => `<button class="catalog-trigger" data-filter="${key}" aria-expanded="false">
     ${uiIcon(icons[key])}<span>${labels[key]}</span>${uiIcon("chevronDown", "catalog-arrow")}</button>`;
@@ -61,9 +62,14 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
       <input class="catalog-query" id="${mode}-search" type="search" placeholder="Search ${mode}…" aria-label="Search ${mode}">
       ${trigger("sort")}
     </div>
+    ${editions ? `<div class="catalog-quick" role="group" aria-label="Edition shortcuts">
+      ${controls.editionShortcuts.map(([key, label]) => `<button class="catalog-trigger quick" data-quick="${key}"
+        ${key === "owned" ? 'title="I own the base game"' : ""}>${key === "owned" ? uiIcon("library") :
+          key === "active" ? '<span class="catalog-dot"></span>' : ""}${label}</button>`).join("")}
+    </div>` : ""}
     <div class="catalog-bar">
       ${keys.map(trigger).join("")}
-      ${mods ? "" : `<div class="catalog-quick"><button class="catalog-trigger quick" data-quick="multiplayer">${uiIcon("multiplayer")}Multiplayer</button>
+      ${mods || editions ? "" : `<div class="catalog-quick"><button class="catalog-trigger quick" data-quick="multiplayer">${uiIcon("multiplayer")}Multiplayer</button>
         <button class="catalog-trigger quick" data-quick="active"><span class="catalog-dot"></span>Has players</button>
         <button class="catalog-trigger quick" data-quick="controller">Controller</button>
         ${mode === "games" ? '<button class="catalog-trigger quick" data-quick="installed">Installed on this PC</button>' : ""}
@@ -264,6 +270,25 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
     const ticket = ++installRequest;
     installed = null;
     status.textContent = "";
+    if (filters.owned) {
+      const owner = state.accountState?.userId;
+      status.textContent = "Checking library…";
+      Promise.allSettled([window.playbound.getCloudLibrary("editions"), window.playbound.getInstalled()]).then(([cloud, local]) => {
+        if (ticket !== installRequest || !header.isConnected) return;
+        if (owner !== state.accountState?.userId) return refreshInstalled();
+        const account = cloud.status === "fulfilled" ? cloud.value : null;
+        const connected = account && !account.unavailable && account.connected !== false;
+        const pc = local.status === "fulfilled" && Array.isArray(local.value) ? local.value : null;
+        if (!connected && !pc) {
+          status.textContent = "Library unavailable. Toggle to retry.";
+          return;
+        }
+        installed = controls.ownedBaseSlugs(connected ? account.entries : [], pc || []);
+        status.textContent = !connected ? "This PC only" : !pc ? "Account only" : "";
+        apply();
+      });
+      return;
+    }
     if (!filters.installed) return;
     status.textContent = "Checking this PC…";
     window.playbound.getInstalled().then(list => {
@@ -288,7 +313,7 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
     else {
       for (const group of Object.values(selected)) group.clear();
       performanceFilter?.clear();
-      filters.multiplayer = filters.active = filters.controller = filters.installed = false;
+      filters.multiplayer = filters.active = filters.controller = filters.installed = filters.owned = false;
       refreshInstalled();
       filters.query = search.value = "";
     }
@@ -298,7 +323,7 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
     button.onclick = () => {
       const key = button.dataset.quick;
       filters[key] = !filters[key];
-      if (key === "installed") refreshInstalled();
+      if (key === "installed" || key === "owned") refreshInstalled();
       change();
     };
   }
@@ -321,16 +346,16 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
     for (const button of header.querySelectorAll("[data-quick]")) {
       const key = button.dataset.quick;
       button.setAttribute("aria-pressed", filters[key]);
-      if (filters[key]) {
+      if (filters[key] && !editions) {
         const name = escapeHtml(button.textContent.trim());
         items.push(`<button data-quick-off="${key}" aria-label="Remove ${name}">${name}${uiIcon("x")}</button>`);
       }
     }
-    if (items.length || performanceFilter?.active || filters.active || filters.multiplayer || filters.query) {
+    if (items.length || performanceFilter?.active || filters.active || filters.multiplayer || filters.controller || filters.owned || filters.query) {
       items.push('<button data-reset>Clear all</button>');
     }
     chips.innerHTML = items.join("");
-    triggers.sort.querySelector("span").textContent = "Sort by: " + sorts[filters.sort];
+    triggers.sort.querySelector("span").textContent = (editions ? "" : "Sort by: ") + sorts[filters.sort];
     triggers.sort.setAttribute("aria-label", "Sort by " + sorts[filters.sort]);
     if (menu.matches(":popover-open")) {
       renderOptions();
@@ -340,8 +365,8 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
 
   return {
     refreshInstalled,
-    get checkingInstalls() { return filters.installed && !installed; },
-    get installedOnly() { return filters.installed; },
+    get checkingInstalls() { return (filters.installed || filters.owned) && !installed; },
+    get installedOnly() { return filters.installed || filters.owned; },
     get usesActivity() { return filters.active || filters.sort === "players"; },
     filter(catalog, activity) {
       const q = filters.query.trim().toLowerCase();
@@ -359,6 +384,7 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
         if (performanceFilter && !performanceFilter.matches(row)) return false;
         if (filters.active && !players(row)) return false;
         if (filters.controller && !itemSupportsController(row)) return false;
+        if (filters.owned && !installed?.has(row.parentGameSlug)) return false;
         if (filters.installed && !installed?.has(row.slug)) return false;
         if (filters.multiplayer && !(row.isMultiplayer ?? row.multiplayer)) return false;
         return !q || [row.title, row.slug, row.blurb, row.tagline, baseTitle(row), row.baseGameSlug,
@@ -373,7 +399,7 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
         return order || (filters.sort === "reverse" ? -1 : 1) * String(a.title).localeCompare(String(b.title));
       });
       if (!mods) showDiscoveryPick(find(".pb-discovery-pick"), performanceFilter?.loading ? [] : results, {
-        scope: [q, filters.sort, filters.active, filters.multiplayer, filters.controller, filters.installed,
+        scope: [q, filters.sort, filters.active, filters.multiplayer, filters.controller, filters.installed, filters.owned,
           ...keys.map(key => [...selected[key]]), find(".catalog-performance select")?.value],
         groupSize: Number(selected.players?.values().next().value || 0),
         local: filters.installed, playing: activity,

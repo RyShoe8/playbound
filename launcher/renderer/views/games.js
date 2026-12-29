@@ -473,7 +473,7 @@ export async function renderGamesView(mode = "games", entries = null) {
 }
 
 api.refreshCatalogInstalls = () => {
-  if (state.currentView !== "games" || browseMode !== "games" || !toolbar?.installedOnly) return;
+  if (state.currentView !== browseMode || !toolbar?.installedOnly) return;
   toolbar.refreshInstalled();
   paintGamesGrid();
 };

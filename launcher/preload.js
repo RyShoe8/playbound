@@ -103,7 +103,7 @@ contextBridge.exposeInMainWorld("playbound", {
   addStoreCopy: url => ipcRenderer.invoke("add-store-copy",url),
   openStoreCopy: url => ipcRenderer.invoke("open-store-copy",url),
   ownedStoreLibrary: (body) => ipcRenderer.invoke("owned-store-library", body),
-  getCloudLibrary: () => ipcRenderer.invoke("get-cloud-library"),
+  getCloudLibrary: (scope) => ipcRenderer.invoke("get-cloud-library", scope === "editions" ? "editions" : "account"),
   setLibrarySaved: (payload) => ipcRenderer.invoke("library-set-saved", payload),
   uninstallMod: (slug) => ipcRenderer.invoke("uninstall-mod", slug),
   getModRollbackStatus: (slug) => ipcRenderer.invoke("get-mod-rollback-status", slug),

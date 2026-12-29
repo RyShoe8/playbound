@@ -8,6 +8,8 @@ const updateMany = vi.fn();
 const revalidateLibraryPages = vi.fn();
 const userFromLauncherBearer = vi.fn();
 const find = vi.fn();
+const ownedSources = vi.fn();
+vi.mock("@/lib/library/ownedSources", () => ({ ownedSources: (...args: unknown[]) => ownedSources(...args) }));
 
 vi.mock("next-auth/next", () => ({ getServerSession: (...args: unknown[]) => getServerSession(...args) }));
 vi.mock("@/lib/auth", () => ({ authOptions: {} }));
@@ -142,6 +144,26 @@ describe("library editions", () => {
     );
     expect(res.status).toBe(401);
     expect(updateMany).not.toHaveBeenCalled();
+  });
+
+  it("filters by confirmed base installs and exact linked products while keeping saved editions separate", async () => {
+    getServerSession.mockResolvedValue({ user: { id: "viewer" } });
+    ownedSources.mockResolvedValue({ libraries: [{ games: [{ catalogSlug: "store" }, { catalogSlug: "linked" }, { title: "Unmatched" }] }] });
+    find.mockResolvedValue([
+      { gameSlug: "legacy", installed: true },
+      { gameSlug: "standalone", installed: true, editionSlug: "remix" },
+      { gameSlug: "both", installed: true, editionSlug: "remix", installedEditions: ["official", "remix"] },
+      { gameSlug: "redirect", installed: true, source: "store_redirect" },
+      { gameSlug: "saved", saved: true, savedEditions: ["one"] },
+      { gameSlug: "store", installed: true },
+    ]);
+    const response = await GET(request("http://localhost/api/library?scope=editions"));
+    expect(ownedSources).toHaveBeenCalledWith("viewer", false);
+    expect(await response.json()).toEqual({
+      entries: ["legacy", "both", "store", "linked"].map(gameSlug => ({ gameSlug, baseOwned: true })),
+      installedEditionsByGame: { standalone: ["remix"], both: ["official", "remix"] },
+      savedEditionsByGame: { saved: ["one"] },
+    });
   });
 
   it("lists confirmed named installs across devices, including legacy single-edition rows", async () => {

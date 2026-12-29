@@ -9,7 +9,7 @@ export function attachPerformanceFilter(container, mode, apply) {
   group.className = "games-filter-group catalog-performance";
   const label = document.createElement("label");
   label.className = "games-filter-label";
-  label.textContent = controls.performanceLabel;
+  label.textContent = mode === "editions" ? "Performance" : controls.performanceLabel;
   const select = document.createElement("select");
   select.id = mode + "-performance";
   label.htmlFor = select.id;

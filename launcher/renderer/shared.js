@@ -1148,6 +1148,7 @@ export function applyAccountToSidebar(acc) {
     api.restorePartyArea?.();
     markViewDirty(views.multiplayer);
     api.clearPlayAccount?.();
+    if (state.currentView === "editions") api.refreshCatalogInstalls?.();
   }
   const connectionDot = document.getElementById("connection-dot");
   const connectionLabel = document.getElementById("connection-label");

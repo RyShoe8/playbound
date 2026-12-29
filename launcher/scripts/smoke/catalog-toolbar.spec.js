@@ -83,6 +83,32 @@ test("catalog controls line up and keep counts, sorting and filters in sync", as
 
     await nav("editions");
     await count(1);
+    const quick = view.locator("[data-quick]");
+    await expect(quick).toHaveText(["Base owned", "Multiplayer", "Has players", "Controller"]);
+    expect(await middle("[data-quick=owned]")).toBeLessThan(await middle(".catalog-performance .premium-select-btn"));
+    await app.evaluate(({ ipcMain }) => {
+      ipcMain.removeHandler("get-cloud-library");
+      let owned = false;
+      ipcMain.handle("get-cloud-library", (_, scope) => {
+        if (scope !== "editions") return { entries: [] };
+        const baseOwned = owned;
+        owned = true;
+        return { entries: [{ gameSlug: "smoke-fixture", baseOwned, saved: true }] };
+      });
+    });
+    await quick.first().click();
+    await expect(quick.first()).toHaveAttribute("aria-pressed", "true");
+    await expect(view.locator(".catalog-install-status")).toHaveText("");
+    await count(0);
+    await quick.first().click();
+    await count(1);
+    await quick.first().click();
+    await count(1);
+    await quick.nth(2).click();
+    await count(0);
+    await view.locator("[data-reset]").click();
+    await expect(view.locator('[data-quick][aria-pressed="true"]')).toHaveCount(0);
+    await count(1);
     await rating("Might Chug");
     await count(1);
     await rating("Absolute Overkill");
