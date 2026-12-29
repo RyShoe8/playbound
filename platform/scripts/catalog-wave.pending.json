@@ -7,7 +7,7 @@
       "expected": {
         "verified": false,
         "verificationNote": "",
-        "verificationLevel": "untested"
+        "verificationLevel": "playbound_verified"
       },
       "set": {
         "verified": true,
@@ -21,7 +21,7 @@
       "expected": {
         "verified": false,
         "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id BTA_Standalone, 2026-12-24). Engine: FreeSpace Open 25.0.0.",
-        "verificationLevel": "untested"
+        "verificationLevel": "playbound_verified"
       },
       "set": {
         "verified": true,
