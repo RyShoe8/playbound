@@ -1,0 +1,92 @@
+{
+  "reviewed": "2026-12-29",
+  "platform": "Windows x64",
+  "launcher": "0.3.319",
+  "commit": "5affc5be7",
+  "scope": "Windows package installation only. No downloaded executable was run. These checks do not confirm gameplay, launch, multiplayer, saves or controller behavior.",
+  "method": "Converted each live edition independently with launcher catalogEntryFromEdition. Used the launcher’s ZIP extraction, single-root handling when enabled, and staging promotion in isolated folders. LegacyDDON is a direct EXE download of its bootstrapper only. Compared PE headers, SHA-256, paths and selected executables before and after promotion. Verified the installed original GOG Quake II in place via its recipe path, target validation and executable selection, without changing the install. No game data included.",
+  "evidence": [
+    {
+      "key": "dragons-dogma-online/legacyddon",
+      "url": "https://legacyddon.com/files/DDO_Launcher.exe",
+      "sha256": "f546a5998b5322e471d1d1640228748a1eaf9d6dcb614df80a4e835ba5db0724",
+      "size": 162835825,
+      "version": "current",
+      "id": "legacyddon",
+      "detected": "DDO_Launcher.exe",
+      "executableSha256": "f546a5998b5322e471d1d1640228748a1eaf9d6dcb614df80a4e835ba5db0724",
+      "expectedPaths": [],
+      "checks": []
+    },
+    {
+      "key": "mechwarrior-3/unmech3",
+      "url": "https://unmech3.org/Release/UnMech3_Stable_Win.zip",
+      "sha256": "74f4ad91abf0a065858b059397f2e18f51a6be03668e2a3ba4fa77e5dd07d9ee",
+      "size": 60674189,
+      "version": null,
+      "id": "unmech3",
+      "detected": "UnMech3\\UnMech3.exe",
+      "executableSha256": "ece2fb11a135142f07d9edae69d39402f1819682e79741ff417eb69e74241a20",
+      "expectedPaths": [],
+      "checks": []
+    },
+    {
+      "key": "quake-ii-enhanced/original",
+      "url": "https://www.gog.com/en/game/quake_ii_quad_damage",
+      "detected": "quake2.exe",
+      "executableSha256": "9c7ae7872321996fb72fccc081636821f2fb78132368cc321361e732ae66913e",
+      "checks": [
+        "pak0.pak verified PACK directory, 3307 entries",
+        "pak1.pak verified PACK directory, 279 entries",
+        "pak2.pak verified PACK directory, 2 entries",
+        "GOG classic install matches known paths, target validation, and executable selection, distinct from Enhanced"
+      ]
+    },
+    {
+      "key": "resident-evil/shattered",
+      "url": "https://github.com/Depmify/Resident-Evil-SHATTERED/releases/download/v0.1.10/Resident.Evil.Shattered.v0.1.10.zip",
+      "sha256": "53985f4416b5c818f0f0b4f4939707a1aa70b7c37566da61c0f3aaaa4fd39add",
+      "size": 60124105,
+      "version": "v0.1.10",
+      "id": "shattered",
+      "detected": "Launcher.exe",
+      "executableSha256": "da25cc57c8f9904143596b99433efee9f1c2882ef577d99dc3dc92399849ccfe",
+      "expectedPaths": [
+        "Launcher.exe",
+        "SHATTERED.exe"
+      ],
+      "checks": [
+        "Publisher SHA-256 matched",
+        "SHATTERED.exe PE verified beside launcher, sha256:0683623226d1b15cf3a07fe648d65a94348ac0bc62b18039cc8f0b61fe8abd24"
+      ]
+    },
+    {
+      "key": "star-wars-knights-of-the-old-republic-ii-the-sith-lords/kjk-co-op",
+      "url": "https://github.com/kjk-engine/kjk/releases/download/v0.26.1/kjk-v0.26.1-windows-x86_64.zip",
+      "sha256": "f1b2fedb1bc3c916c766a7bbaa4231d81cb006fdcf1738dff6376988aae7fc40",
+      "size": 86821113,
+      "version": "v0.26.1",
+      "id": "kjk-co-op",
+      "detected": "kjk.exe",
+      "executableSha256": "595a035db0942c7bfdb21ab6142b1d6b01b42fef660c16a1d4182f95086e56df",
+      "expectedPaths": [],
+      "checks": [
+        "Publisher SHA-256 matched"
+      ]
+    },
+    {
+      "key": "star-wars-knights-of-the-old-republic/kjk-co-op",
+      "url": "https://github.com/kjk-engine/kjk/releases/download/v0.26.1/kjk-v0.26.1-windows-x86_64.zip",
+      "sha256": "f1b2fedb1bc3c916c766a7bbaa4231d81cb006fdcf1738dff6376988aae7fc40",
+      "size": 86821113,
+      "version": "v0.26.1",
+      "id": "kjk-co-op",
+      "detected": "kjk.exe",
+      "executableSha256": "595a035db0942c7bfdb21ab6142b1d6b01b42fef660c16a1d4182f95086e56df",
+      "expectedPaths": [],
+      "checks": [
+        "Publisher SHA-256 matched"
+      ]
+    }
+  ]
+}
