@@ -382,6 +382,7 @@ async function EditionContent({
       key={`${edition.id}-${tab}`}
       items={heroMedia}
       wide={edition.linkedArt?.wide}
+      scene={edition.linkedArt?.scene}
       logo={edition.linkedArt?.logo}
       title={edition.name}
       cover={heroImage || game.coverImage}

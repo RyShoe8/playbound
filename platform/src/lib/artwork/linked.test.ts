@@ -113,6 +113,21 @@ it.each([
   expect(editionArtwork(parent, { ...edition, id: "replacement" })).toBeUndefined();
 });
 
+it("shows the Quarm logo only on its own server even when EverQuest editions share a cover", () => {
+  const row = records["everquest/project-quarm"];
+  const parent = { ...game, slug: "everquest", title: "EverQuest", coverImage: row.coverPath };
+  const edition = {
+    slug: "project-quarm", gameSlug: parent.slug, id: row.editionId, name: row.title,
+    status: "active", visibility: "public", branding: { heroImage: row.coverPath + "?t=1" },
+  } as Edition;
+  const art = editionArtwork(parent, edition);
+  expect(art).toEqual({ logo: "https://projectquarm.com/quarm_logo2.png" });
+  expect(linkEvidence(parent.slug, edition.slug, art)?.logo).toEqual(row.logo);
+  expect(editionArtwork(parent, { ...edition, slug: "project-99" })).toBeUndefined();
+  expect(editionArtwork(parent, { ...edition, branding: { heroImage: "/custom.webp" } })).toBeUndefined();
+  expect(editionArtwork(parent, { ...edition, visibility: "hidden" })).toBeUndefined();
+});
+
 it.each(["discovery", "crossfire"] as const)("keeps Freelancer's %s screenshot specific to its own edition", slug => {
   const row = records[`freelancer/${slug}`];
   const other = slug === "discovery" ? "crossfire" : "discovery";

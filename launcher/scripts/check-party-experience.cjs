@@ -29,6 +29,9 @@ async function run() {
           contentType: "text/html",
           body: '<!doctype html><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="library-owned/groupPicker.css"><body></body>',
         });
+      if (asset === "logo")return route.fulfill({
+        contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" width="500" height="200"></svg>'
+      });
       if (asset === "wide")return route.fulfill({
         contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" width="1055" height="780"></svg>'
       });
@@ -153,18 +156,43 @@ async function run() {
             phase: "preparing",
             title: "Demo",
             edition: "Blue Edition",
+            logo: new URL("logo",location.href).href,
+            scene: new URL("wide",location.href).href,
             artChoices: paths.map((p) => new URL(p, location.href).href),
           }),
         paths,
       );
-    await prepare(["wide"]);
+    await prepare(["logo","wide"]);
+    const logo=page.locator(".xp-curtain img.xp-logo");
+    await logo.waitFor();
+    assert.equal(await logo.evaluate(el=>getComputedStyle(el).objectFit),"scale-down");
+    await prepare(["wide", "logo"]);
+    const sceneMark = page.locator(".xp-curtain .xp-scene-mark");
+    await sceneMark.waitFor();
+    assert.equal(await sceneMark.evaluate(el => getComputedStyle(el).objectFit), "scale-down");
+    await page.setViewportSize({width: 390, height: 844});
+    assert.equal(await sceneMark.isVisible(), false);
+    await page.setViewportSize({width: 1280, height: 720});
+    await prepare(["missing", "logo"]);
+    await logo.waitFor();
+    assert.equal(await sceneMark.count(), 0);
+    await prepare(["missing", "wide"]);
     const contained=page.locator(".xp-curtain img.xp-fit");
     await contained.waitFor();
-    assert.equal(await contained.evaluate(el=>getComputedStyle(el).objectFit),"contain");
+    assert.equal(await contained.evaluate(el=>getComputedStyle(el).visibility),"visible");
+    assert.equal(await contained.evaluate(el=>getComputedStyle(el).objectFit),"scale-down");
+    for (const [width,height] of [[960,540],[680,420],[390,844]]) {
+      await page.setViewportSize({width,height});
+      assert.ok(await contained.evaluate(el=>{
+        const art=el.getBoundingClientRect(),text=el.parentElement.querySelector("h1").getBoundingClientRect();
+        return (art.left>=text.right || art.bottom<=text.top) && art.bottom<=innerHeight;
+      }),"Artwork overlaps title at "+width);
+    }
+    await page.setViewportSize({width:1280,height:720});
     await prepare(["missing", "poster"]);
     const image = page.locator(".xp-curtain img.xp-poster");
     await image.waitFor();
-    assert.equal(await image.evaluate((el) => getComputedStyle(el).objectFit), "contain");
+    assert.equal(await image.evaluate((el) => getComputedStyle(el).objectFit), "scale-down");
     await page.context().setOffline(true);
     await prepare(["unavailable"]);
     await page.locator(".xp-curtain img").waitFor({ state: "detached" });

@@ -16,6 +16,9 @@ const bundle = buildSync({
     createRoot(document.getElementById("hero")).render(
       <GameHeroMedia cover="https://app.test/old-cover.webp" wide="https://app.test/missing.webp" items={[{type:"image",src:picture}]} title="Test" />
     );
+    window.showScene=()=>createRoot(document.getElementById("scene")).render(
+      <GameHeroMedia scene="game" wide={picture} logo={"https://app.test/title/picture.svg"} items={[{type:"image",src:picture}]} title="Art" />
+    );
     window.showLogo=()=>createRoot(document.getElementById("brand")).render(
       <GameHeroMedia logo={picture} items={[{type:"image",src:"https://app.test/shot.svg"}]} title="Project" />
     );
@@ -85,6 +88,28 @@ const bundle = buildSync({
     await mark.waitFor();
     assert.equal(await mark.evaluate(el=>getComputedStyle(el).objectFit),"scale-down");
     await page.evaluate(()=>document.getElementById("brand").remove());
+    await page.evaluate(()=>{
+      const scene=document.createElement("div");
+      scene.id="scene";
+      document.body.append(scene);
+      window.showScene();
+    });
+    const scene=page.locator("#scene");
+    await scene.locator(".game-media-mark img").waitFor();
+    for(const width of [360,1100]){
+      await page.setViewportSize({width,height:780});
+      assert.ok(await scene.evaluate(el=>{
+        const stage=el.querySelector(".game-media-stage").getBoundingClientRect();
+        const logo=el.querySelector(".game-media-mark").getBoundingClientRect();
+        return logo.width>0 && logo.width<stage.width*0.4 && logo.x>stage.x && logo.bottom<stage.bottom;
+      }));
+    }
+    await scene.getByRole("button",{name:"Screenshot 1",exact:true}).click();
+    assert.equal(await scene.locator(".game-media-mark").count(),0);
+    await scene.getByRole("button",{name:"Artwork",exact:true}).click();
+    await scene.locator(".game-media-stage > img").evaluate(img=>img.dispatchEvent(new Event("error")));
+    await scene.locator(".game-media-mark").waitFor({state:"detached"});
+    await scene.evaluate(el=>el.remove());
     const card = page.locator(".gp-last-session");
     const button = (name) => card.getByRole("button", { name, exact: true });
     for (const web of [true, false]) {

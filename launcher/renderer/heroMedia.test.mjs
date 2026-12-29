@@ -61,3 +61,14 @@ test("a linked logo keeps the first screenshot as a fallback without renumbering
   assert.deepEqual(items[0].stills,["mark","first","cover"]);
   assert.equal(items[1].label,"Screenshot 1");
 });
+
+test("composed artwork follows trailers and leaves every original photo clean", () => {
+  const linkedArt = { scene: "game", wide: "two.jpg", logo: "title.png" };
+  const items = heroMediaItems({
+    linkedArt, videos: ["https://x.test/a.mp4"], screenshots: ["one.jpg", "two.jpg"], coverImage: "cover.jpg",
+  }, classify, () => true);
+  assert.deepEqual(items.map(item => item.label), ["Video 1", "Artwork", "Screenshot 1", "Screenshot 2"]);
+  assert.deepEqual(items.map(item => item.mark), [undefined, "title.png", undefined, undefined]);
+  assert.deepEqual(items[1].stills, ["two.jpg", "one.jpg", "cover.jpg"]);
+  assert.deepEqual(items[3].stills, ["two.jpg", "cover.jpg"]);
+});

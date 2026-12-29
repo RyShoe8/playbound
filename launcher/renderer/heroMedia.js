@@ -37,8 +37,10 @@ export function heroMediaItems(detail, classifyVideo, playableVideo) {
     type: 'image', src, label: `Screenshot ${position + 1}`, tag: `Photo ${position + 1}`, stills: wide && cover && cover !== src ? [src,cover] : [src],
   }));
   const artwork = wide || detail.linkedArt?.logo;
-  if (artwork && !videos.length && !shots.includes(artwork)) {
-    images.unshift({ type: 'image', src: artwork, label: 'Artwork', tag: 'Art', stills: [artwork, shots[0], cover].filter(Boolean) });
+  const mark = detail.linkedArt?.scene && wide && detail.linkedArt.logo;
+  if (artwork && (mark || (!videos.length && !shots.includes(artwork)))) {
+    images.unshift({ type: 'image', src: artwork, label: 'Artwork', tag: 'Art',
+      ...(mark && { mark }), stills: [artwork, shots.find(src => src !== artwork), cover].filter(Boolean) });
   }
   if (!videos.length && !images.length && cover) images.push({ type: 'image', src: cover, label: 'Artwork', tag: '', stills: [cover] });
   return [...videos, ...images];
@@ -96,7 +98,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
   const media = heroMediaItems(detail, classifyVideo, playableVideo);
   const title = detail.title || detail.editionName || 'Game';
   const noMedia = () => {
-    if (!stage.querySelector('img,video,iframe')) stage.insertAdjacentHTML('afterbegin', navIconSvg('games', 'pb-no-media'));
+    if (!stage.querySelector(':scope > :is(img,video,iframe)')) stage.insertAdjacentHTML('afterbegin', navIconSvg('games', 'pb-no-media'));
   };
   let current = 0;
   let muted = true;
@@ -147,8 +149,17 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
     clearStage();
     const item = media[current];
     if (!item) { noMedia(); return; }
-    if (item.stills.length) stage.append(still(item.stills, item.type === 'image' ? `${title} ${item.label.toLowerCase()}` : '', { onMissing: noMedia, logo: detail.linkedArt?.logo }));
-    else if (!detail.coverImage) noMedia();
+    if (!item.stills.length) { if (!detail.coverImage) noMedia(); return; }
+    const image = still(item.stills, item.type === 'image' ? `${title} ${item.label.toLowerCase()}` : '', { onMissing: noMedia, logo: detail.linkedArt?.logo });
+    stage.append(image);
+    if (item.mark) {
+      const layer = document.createElement('span');
+      layer.className = 'game-media-mark';
+      layer.setAttribute('aria-hidden', 'true');
+      layer.append(still([item.mark], '', { onMissing: () => layer.remove() }));
+      image.addEventListener('error', () => layer.remove(), { once: true });
+      stage.append(layer);
+    }
   };
 
   const showFailure = () => {
@@ -231,7 +242,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
     else showStill();
     const item = media[current];
     if (!item) return;
-    const kind = media.filter(entry => entry.type === item.type);
+    const kind = media.filter(entry => entry.type === item.type && entry.label !== 'Artwork');
     count.textContent = item.label === 'Artwork' ? item.label : `${item.label} / ${kind.length}`;
     [...strip.children].forEach((button, position) => button.setAttribute('aria-pressed', String(position === current)));
     const thumb = strip.children[current];

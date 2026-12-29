@@ -48,6 +48,28 @@
   object-fit: contain;
 }
 .game-media-stage > img { animation: game-media-in .22s ease-out; }
+/* The title is a separate layer on reviewed artwork only. Raw photos stay clean. */
+.game-media-stage > .game-media-mark {
+  position: absolute;
+  inset: auto auto 5% 4%;
+  width: 32%;
+  height: 25%;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 5px #000b);
+}
+.game-media-mark::before {
+  content: "";
+  position: absolute;
+  inset: -100% -65% -60% -60%;
+  background: radial-gradient(ellipse at 35% 65%, #040b18b3, transparent 70%);
+}
+.game-media-mark img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: scale-down;
+  object-position: left bottom;
+}
 /* A provider's page is blank white until it loads. */
 .game-media-stage > iframe { transition: opacity .2s; }
 .game-media-stage > iframe[data-ready="false"] { opacity: 0; }

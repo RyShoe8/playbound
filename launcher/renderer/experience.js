@@ -696,6 +696,11 @@ function launch(data){
       image.classList.toggle("xp-poster",ratio<1.25);
       image.classList.toggle("xp-art-panel",ratio<1.55);
       image.classList.toggle("xp-fit",ratio>=1.25 && (ratio<1.55 || ratio>2.4));
+      if(image.getAttribute("src")===data.scene && /^https:\/\//i.test(data.logo) && data.logo!==data.scene){
+        const mark=element("img",null,"xp-scene-mark");
+        mark.alt="";mark.decoding="async";mark.onerror=()=>mark.remove();
+        mark.src=data.logo;el.append(mark);
+      }
     };
     nextImage();
     el.append(image);

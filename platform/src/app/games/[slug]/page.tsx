@@ -288,7 +288,7 @@ async function GamePageFrame({
   );
   // Trailers and screenshots. A game with no media keeps its generated art.
   const media = heroMedia.length > 0 || game.linkedArt?.wide ? (
-    <GameHeroMedia key={game.slug} items={heroMedia} wide={game.linkedArt?.wide} title={game.title} cover={game.coverImage} />
+    <GameHeroMedia key={game.slug} items={heroMedia} wide={game.linkedArt?.wide} scene={game.linkedArt?.scene} logo={game.linkedArt?.logo} title={game.title} cover={game.coverImage} />
   ) : (
     <div className="game-showcase-art"><GameArt game={game} showTitle={false} className="absolute inset-0" /></div>
   );

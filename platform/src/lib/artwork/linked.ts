@@ -1,5 +1,6 @@
 import records from "./links.json";
 import choices from "./gallery.json";
+import reviewedScenes from "./scenes.json";
 import { experienceRollout } from "../experienceRollout";
 import type { Game } from "../data/types";
 import type { Edition } from "../editionTypes";
@@ -24,7 +25,58 @@ const galleries: Readonly<Record<string, RecordLink & { index: number; wide: Ass
   Object.entries(choices).map(([key, choice]) => [key, { ...choice, source: "Catalog gallery" }]),
 );
 const links: Readonly<Record<string, RecordLink>> = { ...galleries, ...records };
-export type LinkedArt = { wide?: string; poster?: string; logo?: string };
+export type LinkedArt = { wide?: string; poster?: string; logo?: string; scene?: "game" | "edition" };
+
+export type Scene = {
+  gameTitle: string;
+  gameCover: string;
+  steamId?: string;
+  editionId?: string;
+  title?: string;
+  editionCover?: string;
+  editionGallery?: boolean;
+  index?: number;
+  original?: string;
+  wide?: Asset;
+  logo?: Asset;
+  posterIndex?: number;
+  parentPoster?: boolean;
+  poster?: Asset;
+};
+
+const scenes: Readonly<Record<string, Scene>> = reviewedScenes;
+type ArtGame = Pick<Game, "slug" | "title" | "status" | "coverImage" | "screenshots" | "steamAppId"> & { linkedArt?: LinkedArt };
+
+function absolute(url?: string | null) {
+  return url?.startsWith("/") ? "https://playbound.club" + url : url;
+}
+
+// A scene is a display choice. The original gallery, numbering and editor
+// values stay intact. A game screenshot is not evidence of a mod feature.
+function withScene(game: ArtGame, previous?: LinkedArt, edition?: Edition): LinkedArt | undefined {
+  const key = edition ? game.slug + "/" + edition.slug : game.slug;
+  const scene = scenes[key];
+  if (!scene || scene.gameTitle !== game.title || scene.gameCover !== absolute(game.coverImage) ||
+      (game.steamAppId && scene.steamId && scene.steamId !== String(game.steamAppId)) ||
+      scene.editionId !== edition?.id || scene.title !== edition?.name) return previous;
+  if (edition && (edition.virtual || scene.editionCover !== (absolute(edition.branding.heroImage) || ""))) return previous;
+
+  const gallery = scene.editionGallery ? edition?.branding.screenshots : game.screenshots;
+  if (scene.wide && (scene.index == null ||
+      absolute(gallery?.[scene.index]) !== (scene.original ?? scene.wide.url))) return previous;
+  if (scene.poster) {
+    const poster = scene.parentPoster
+      ? game.linkedArt?.poster || game.coverImage
+      : scene.posterIndex != null && game.screenshots?.[scene.posterIndex];
+    if (!poster || absolute(poster) !== scene.poster.url) return previous;
+  }
+  return {
+    ...previous,
+    ...(scene.wide && { wide: scene.wide.url, scene: scene.editionGallery ? "edition" as const : "game" as const }),
+    ...(scene.logo && { logo: scene.logo.url }),
+    ...(scene.poster && { poster: scene.poster.url }),
+  };
+}
 
 function pathOf(src?: string | null) {
   if (!src) return "";
@@ -52,18 +104,17 @@ function select(key: string, row: RecordLink, screenshots?: string[]): LinkedArt
   };
 }
 
-export function gameArtwork(game: Pick<Game, "slug" | "title" | "status" | "coverImage" | "screenshots" | "steamAppId">) {
+export function gameArtwork(game: ArtGame) {
+  if (game.status !== "published" || !experienceRollout().wideArt) return;
   const entry = links[game.slug];
+  if (!entry) return withScene(game);
   if (
-    game.status !== "published" ||
-    !entry ||
     entry.editionId ||
     (entry.source === "Steam" && game.steamAppId && entry.product !== String(game.steamAppId)) ||
     entry.title !== game.title ||
     entry.coverPath !== pathOf(game.coverImage)
-  )
-    return;
-  return select(game.slug, entry, game.screenshots);
+  ) return;
+  return withScene(game, select(game.slug, entry, game.screenshots));
 }
 
 export function editionArtwork(game: Game, edition: Edition) {
@@ -77,18 +128,18 @@ export function editionArtwork(game: Game, edition: Edition) {
     return;
   const cover = edition.branding.heroImage || game.coverImage;
   if (edition.virtual || edition.slug === "official") {
-    return pathOf(cover) === pathOf(game.coverImage) ? game.linkedArt : undefined;
+    const inherited = pathOf(cover) === pathOf(game.coverImage) ? game.linkedArt : undefined;
+    return edition.virtual ? inherited : withScene(game, inherited, edition);
   }
   const key = game.slug + "/" + edition.slug;
   const entry = links[key];
+  if (!entry) return withScene(game, undefined, edition);
   if (
-    !entry ||
     entry.editionId !== edition.id ||
     entry.title !== edition.name ||
     entry.coverPath !== pathOf(cover)
-  )
-    return;
-  return select(key, entry, edition.branding.screenshots);
+  ) return;
+  return withScene(game, select(key, entry, edition.branding.screenshots), edition);
 }
 
 // Repair a confirmed dead link in public responses only. The editor reads
@@ -124,7 +175,19 @@ export function projectEditionArtwork(game: Game, edition: Edition): Edition {
 export function linkEvidence(gameSlug: string, editionSlug: string | undefined, art?: LinkedArt) {
   if (!art) return;
   const key = editionSlug && editionSlug !== "official" ? gameSlug + "/" + editionSlug : gameSlug;
+  const sceneKey = editionSlug && scenes[gameSlug + "/" + editionSlug] ? gameSlug + "/" + editionSlug : key;
+  const scene = scenes[sceneKey];
   const entry = links[key];
+  if (scene) {
+    const original = links[sceneKey];
+    const wide = scene.wide ?? original?.wide;
+    const logo = scene.logo ?? original?.logo;
+    const poster = scene.poster ?? original?.poster;
+    if (wide?.url === art.wide && logo?.url === art.logo && poster?.url === art.poster) {
+      return { source: scene.editionId && !scene.editionGallery ? "Base game gallery" : "Catalog gallery",
+        product: original?.product ?? scene.steamId, wide, logo, poster };
+    }
+  }
   if (entry && entry.wide?.url === art.wide && entry.poster?.url === art.poster && entry.logo?.url === art.logo) {
     const { source, product, wide, poster, logo } = entry;
     return { source, product, wide, poster, logo };

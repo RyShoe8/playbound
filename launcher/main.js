@@ -9047,8 +9047,10 @@ async function playGame(slug, join = null, editionSlug = null, opts = null) {
       const ed=editionForDisplay(meta,edKey);
       const partyId=join?.partyId||opts?.partyId;
       const artChoices=launchArtwork(meta,local,edKey,resolveMediaUrl);
+      const art=ed?.linkedArt||(!edKey||["official","default","__base__"].includes(edKey)?meta?.linkedArt:null);
       experience.send({slug,phase:"preparing",title:meta?.title||local?.title||slug,
-        art:artChoices[0]||null,artChoices,logo:artworkUrl(ed?.linkedArt?.logo,resolveMediaUrl),edition:ed?.name||ed?.editionName||local?.editions?.[edKey]?.editionName||edKey,
+        art:artChoices[0]||null,artChoices,logo:artworkUrl(art?.logo,resolveMediaUrl),
+        scene:art?.scene ? artworkUrl(art.wide,resolveMediaUrl) : null,edition:ed?.name||ed?.editionName||local?.editions?.[edKey]?.editionName||edKey,
         party:Boolean(partyId),partyId});
     }
     const result = await playGameInner(slug, join, editionSlug, opts);

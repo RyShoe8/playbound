@@ -21,12 +21,14 @@ import { autoplayEmbedUrl, type HeroMediaItem } from "@/lib/mediaEmbed";
 export function GameHeroMedia({
   items: gallery,
   wide,
+  scene,
   logo,
   title,
   cover,
 }: {
   items: HeroMediaItem[];
   wide?: string;
+  scene?: "game" | "edition";
   logo?: string;
   title: string;
   cover?: string | null;
@@ -54,19 +56,21 @@ export function GameHeroMedia({
   const { supported: canFullscreen, active: fullscreen } = useFullscreen(panelRef);
 
   const artwork = wide || logo;
-  const artFirst = !!artwork && gallery.every(item => item.type === "image" && item.src !== artwork);
-  const items: HeroMediaItem[] = artwork && artFirst ? [{ type: "image", src: artwork }, ...gallery] : gallery;
+  const shots = gallery.flatMap(entry => entry.type === "image" ? [entry.src] : []);
+  const videoCount = gallery.length - shots.length;
+  const showArt = !!artwork && (!!(scene && logo) || (!videoCount && !shots.includes(artwork)));
+  const artIndex = showArt ? videoCount : -1;
+  const items = gallery.slice();
+  if (artwork && showArt) items.splice(artIndex, 0, { type: "image", src: artwork });
   const count = items.length;
-  const shots = items.flatMap((entry) => (entry.type === "image" ? [entry.src] : []));
-  const videoCount = count - shots.length;
   const item = items[index];
 
   /** Stills for a trailer: a screenshot, then the provider's own frame, then the cover. */
   function stillsFor(position: number): string[] {
     const entry = items[position];
     if (entry.type === "image") {
-      return artFirst && position === 0
-        ? [entry.src, gallery[0]?.src, cover].filter((src): src is string => !!src)
+      return position === artIndex
+        ? [entry.src, shots.find(src => src !== entry.src), cover].filter((src): src is string => !!src)
         : wide && cover && cover !== entry.src ? [entry.src,cover] : [entry.src];
     }
     return [position === 0 ? wide : null, shots[position % (shots.length || 1)], entry.type === "embed" ? entry.poster : null, cover].filter(
@@ -122,10 +126,10 @@ export function GameHeroMedia({
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) show(index + (dx < 0 ? 1 : -1));
   }
 
-  const photoNumber = (i: number) => i - videoCount + 1 - Number(artFirst);
-  const photoLabel = (i: number) => artFirst && i === 0 ? "Artwork" : "Screenshot " + photoNumber(i);
+  const photoNumber = (i: number) => i - videoCount + 1 - Number(showArt);
+  const photoLabel = (i: number) => i === artIndex ? "Artwork" : "Screenshot " + photoNumber(i);
   const label = isImage
-    ? artFirst && index === 0 ? "Artwork" : photoLabel(index) + " / " + (shots.length - Number(artFirst))
+    ? index === artIndex ? "Artwork" : photoLabel(index) + " / " + shots.length
     : `Video ${index + 1} / ${videoCount}`;
 
   return (
@@ -151,6 +155,7 @@ export function GameHeroMedia({
           <Still
             key={`${index}-${item.src}`}
             logo={logo}
+            mark={index === artIndex && scene && wide ? logo : undefined}
             sources={stillsFor(index)}
             alt={isImage ? `${title} ${label}` : ""}
           />
@@ -259,7 +264,7 @@ export function GameHeroMedia({
               <Thumb logo={logo} sources={stillsFor(i)} alt={entry.type === "image" ? `${title} ${photoLabel(i)}` : `${title} trailer preview`} />
               <span aria-hidden>
                 {entry.type === "image" ? (
-                  artFirst && i === 0 ? "Art" : "Photo " + photoNumber(i)
+                  i === artIndex ? "Art" : "Photo " + photoNumber(i)
                 ) : (
                   <>
                     <Play /> {i + 1}
@@ -278,12 +283,22 @@ export function GameHeroMedia({
 type StillProps = { sources: string[]; alt: string; logo?: string };
 const logoStyle = { objectFit: "scale-down", background: "#0b1729" } as const;
 
-function Still({ sources, alt, logo }: StillProps) {
+function Still({ sources, alt, logo, mark }: StillProps & { mark?: string }) {
   const [attempt, setAttempt] = useState(0);
   const src = sources[attempt];
   if (!src) return null;
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} style={src === logo ? logoStyle : undefined} alt={alt} draggable={false} onError={() => setAttempt(attempt + 1)} />;
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} style={src === logo ? logoStyle : undefined} alt={alt} draggable={false} onError={() => setAttempt(attempt + 1)} />
+      {mark && attempt === 0 && (
+        <span className="game-media-mark" aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img key={mark} src={mark} alt="" draggable={false} onError={event => { event.currentTarget.parentElement!.hidden = true; }} />
+        </span>
+      )}
+    </>
+  );
 }
 
 /** The same art through the image optimizer: a strip must not download full-size screenshots. */

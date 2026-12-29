@@ -30,7 +30,25 @@ The shortcut helper watches one opted-in direct game PID while its window is for
 
 ## 1 · Artwork pilot
 
-### Latest artwork review · 28 December 2026
+### Catalog-wide review · 29 December 2026 UTC
+
+The game pages and launcher feeds together expose 378 games and 239 nonvirtual editions. The launcher’s installable list has 211 nonvirtual editions and 354 virtual editions. Check the public game edition endpoint before classifying an artwork link as inactive. All eight earlier unmatched references still match their edition IDs and artwork in the game catalog.
+
+The local [scene selections](../platform/src/lib/artwork/scenes.json) cover 56 games and 59 editions. They include the 34 priority editions and nine games on the 53-game playtime list. Recent completed playtime determines the order, with all-time entries filling gaps. Keep established art where alternatives show a different product, an installer, promotional text or a menu.
+
+| Display role | Local result |
+| --- | ---: |
+| Landscape selections | 112 |
+| Title logos | 69 |
+| Portrait selections | 25 |
+| Landscapes supporting a 2560 × 1440 crop | 63 of 617 |
+| Covers at least 1200 × 1800 | 11 of 617 |
+
+Of the 34 priority editions, 33 use game gallery backgrounds and TES3MP uses its edition gallery. The backgrounds do not verify what a mod changes. Twenty-six have a title mark. The four Asheron's Call servers, Shattered Worlds, Heavy Gear II World Studio and both Ur-Quan Masters editions have no separate verified mark.
+
+The review tracks 17 specific permission questions. Linked references and successful requests do not establish reuse rights. Confirm rights separately before redistributing an asset.
+
+### Earlier artwork review · 28 December 2026
 
 The public feeds contain 378 games and 566 editions. Of those editions, 354 are virtual and inherit their game's art. This leaves 590 independent listings. The figures below include this artwork update.
 

@@ -63,6 +63,14 @@ node platform/scripts/smoke-linked-artwork.cjs
 (cd platform && npx vitest run src/lib/friends/groupGames.integration.test.ts src/lib/friends/matchGame.test.ts src/lib/experienceRollout.test.ts src/lib/gameActivity/lastSession.test.ts src/app/api/launcher/catalog/route.test.ts)
 ```
 
+## Reviewed scenes
+
+[Scene selections](../platform/src/lib/artwork/scenes.json) live in the server projection. Each choice binds the current game title, cover URL and gallery position, including public timestamps. An edition also requires the same public active edition ID, title and hero URL. `editionGallery` selects the edition gallery. Otherwise the scene illustrates the base game. An optional `original` binds a measured store master to the exact smaller gallery entry. Compare product and image identifiers before choosing a master. Posters must match the specified gallery position or the parent's current poster or cover.
+
+Check both the public game edition list and the installable launcher feed. Preserve clean photos, screenshot numbering and trailer priority. A failed logo must leave the screenshot visible. Editing the bound source retires the scene. Removing its row restores the previous projection. The existing wide art switch disables this layer too.
+
+Run `src/lib/artwork/scenes.test.ts` in platform Vitest, `platform/scripts/smoke-linked-artwork.cjs`, `launcher/renderer/heroMedia.test.mjs` with Node's test runner and `launcher/scripts/check-party-experience.cjs`. The Electron cost fixture measures a local test image and UI paint only.
+
 ## Artwork scope
 
 Expand **Game and edition artwork** on **Admin → Games** to request a fresh, read-only inventory. The report separates current stored URLs from candidates resolved by the catalog and lists unpublished records separately. A shared URL indicates possible reuse. Verify the edition, image content and permission yourself. The report cannot see local launcher overrides, network fallbacks or which image a player ultimately saw.
