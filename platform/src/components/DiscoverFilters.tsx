@@ -115,7 +115,8 @@ export function DiscoverFilters({
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>(() => initialFeatures);
   const { data: session, status: authStatus } = useSession();
   const editions = noun === "edition";
-  const ownedOnly = editions && searchParams.get("owned") === "1";
+  const ownedParam = searchParams.get("owned");
+  const ownedOnly = editions && (ownedParam === "1" || (ownedParam === null && authStatus !== "unauthenticated"));
 
   const [excludeLibrary, setExcludeLibrary] = useState(false);
   const needsLibrary = excludeLibrary || ownedOnly;
@@ -385,6 +386,7 @@ export function DiscoverFilters({
 
       for (const [name,value] of Object.entries(updates.quick || {})) {
         if (value) params.set(name, value === true ? "1" : String(value));
+        else if (editions && name === "owned") params.set(name, "0");
         else params.delete(name);
       }
       const qs = params.toString();
@@ -393,7 +395,7 @@ export function DiscoverFilters({
         window.history.replaceState(null, "", nextUrl + window.location.hash);
       }
     },
-    [pathname, selectedGenre, selectedTags, selectedFeatures]
+    [pathname, selectedGenre, selectedTags, selectedFeatures, editions]
   );
 
   function handleSelectGenre(name: string) {
@@ -634,7 +636,6 @@ export function DiscoverFilters({
               }}
               className={cn("inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border px-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring sm:min-h-9",
                 quick[key] ? "border-sky-300 bg-sky-300 text-slate-950" :
-                key === "owned" ? "border-sky-300/50 bg-sky-300/10 text-sky-200 hover:bg-sky-300/20" :
                 "border-border bg-card text-foreground hover:border-primary/60")}>
               {key === "owned" ? <Library size={15} aria-hidden/> :
                 key === "active" ? <span aria-hidden className={cn("size-2 rounded-full", quick.active ? "bg-slate-950" : "bg-emerald-400")}/> : null}
@@ -848,18 +849,25 @@ export function DiscoverFilters({
         </div>
       ) : genreSections.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border/80 p-12 text-center">
-          <p className="text-base font-semibold text-foreground">No {noun}s match your filters</p>
+          <p className="text-base font-semibold text-foreground">
+            {ownedOnly ? "No matching editions for games you own" : `No ${noun}s match your filters`}
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {editions ? "Try fewer filters." : "Try adjusting your sorting, hardware preference, or category filters."}
+            {ownedOnly ? (
+              <button type="button" className="underline" onClick={() => syncUrl({ quick: { owned: false } })}>
+                Show all editions
+              </button>
+            ) : editions ? "Try fewer filters." : "Try adjusting your sorting, hardware preference, or category filters."}
           </p>
         </div>
       ) : (
         <CompatibleGamesFade animKey={animKey}>
           <div className="space-y-8">
-            {picks.map(row => <GenreGameRow key={row.title} genre={row.title} games={row.games} playingNowBySlug={playingNowBySlug} layout="carousel" />)}
+            {picks.map(row => <GenreGameRow hideLibraryBadge={ownedOnly} key={row.title} genre={row.title} games={row.games} playingNowBySlug={playingNowBySlug} layout="carousel" />)}
             {visibleSections.map(({ genre, games: rowGames }) => (
               <div key={genre} className="cv-row">
                 <GenreGameRow
+                  hideLibraryBadge={ownedOnly}
                   genre={genre}
                   games={rowGames}
                   playingNowBySlug={playingNowBySlug}

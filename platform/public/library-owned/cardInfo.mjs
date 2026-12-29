@@ -81,13 +81,18 @@ export function mountCardInfo() {
     trigger = source;
     source.setAttribute("aria-describedby", [source.getAttribute("aria-describedby"), box.id].filter(Boolean).join(" "));
     if (source.matches(".pb-info-button")) source.setAttribute("aria-expanded", "true");
+    // Only a deliberately opened info button needs a scrollable surface.
+    box.toggleAttribute("data-interactive", source.matches(".pb-info-button"));
     box.hidden = false;
     const r = card.getBoundingClientRect();
     const w = box.offsetWidth, h = box.offsetHeight;
-    const right = r.right + w + 20 <= window.innerWidth;
-    const left = r.left >= w + 20;
-    const x = right ? r.right + 8 : left ? r.left - w - 8 : r.left + (r.width - w) / 2;
-    const y = left || right ? r.top : r.bottom + h + 20 <= window.innerHeight ? r.bottom + 8 : r.top - h - 8;
+    // Keep the rest of the row visible when there is vertical room.
+    const above = r.top >= h + 20;
+    const below = r.bottom + h + 20 <= window.innerHeight;
+    const beside = !above && !below;
+    const x = beside && r.right + w + 20 <= window.innerWidth ? r.right + 8
+      : beside && r.left >= w + 20 ? r.left - w - 8 : r.left + (r.width - w) / 2;
+    const y = above ? r.top - h - 8 : below ? r.bottom + 8 : r.top;
     box.style.left = Math.max(12, Math.min(x, window.innerWidth - w - 12)) + "px";
     box.style.top = Math.max(12, Math.min(y, window.innerHeight - h - 12)) + "px";
   }
@@ -108,7 +113,8 @@ export function mountCardInfo() {
     if (!card && !box.contains(event.target)) return;
     if ((card && card.contains(event.relatedTarget)) || box.contains(event.relatedTarget)) return;
     clearTimeout(timer);
-    timer = setTimeout(close, 170);
+    if (box.hasAttribute("data-interactive")) timer = setTimeout(close, 170);
+    else close();
   });
   listen("focusin", event => {
     const card = cardFor(event.target);

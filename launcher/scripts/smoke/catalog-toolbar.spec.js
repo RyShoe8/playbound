@@ -84,24 +84,23 @@ test("catalog controls line up and keep counts, sorting and filters in sync", as
     await nav("editions");
     await count(1);
     const quick = view.locator("[data-quick]");
-    await expect(quick).toHaveText(["Base owned", "Multiplayer", "Has players", "Controller"]);
+    await expect(quick).toHaveText(["Owned Games", "Multiplayer", "Has players", "Controller"]);
     expect(await middle("[data-quick=owned]")).toBeLessThan(await middle(".catalog-performance .premium-select-btn"));
-    await app.evaluate(({ ipcMain }) => {
-      ipcMain.removeHandler("get-cloud-library");
-      let owned = false;
-      ipcMain.handle("get-cloud-library", (_, scope) => {
-        if (scope !== "editions") return { entries: [] };
-        const baseOwned = owned;
-        owned = true;
-        return { entries: [{ gameSlug: "smoke-fixture", baseOwned, saved: true }] };
-      });
-    });
+    await expect(quick.first()).toHaveAttribute("aria-pressed", "true");
+    const badge = view.locator(".game-grid .card-price-in-library");
+    await expect(badge).toHaveText("In Library");
+    await expect(badge).toBeHidden();
+    await quick.first().click();
+    await expect(quick.first()).toHaveAttribute("aria-pressed", "false");
+    await expect(badge).toBeVisible();
+    await app.evaluate(() => { process.env.PLAYBOUND_SMOKE_BASE_OWNED = "0"; });
     await quick.first().click();
     await expect(quick.first()).toHaveAttribute("aria-pressed", "true");
     await expect(view.locator(".catalog-install-status")).toHaveText("");
     await count(0);
-    await quick.first().click();
+    await view.getByRole("button", {name:"Show all editions"}).click();
     await count(1);
+    await app.evaluate(() => { process.env.PLAYBOUND_SMOKE_BASE_OWNED = "1"; });
     await quick.first().click();
     await count(1);
     await quick.nth(2).click();

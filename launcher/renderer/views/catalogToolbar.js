@@ -44,7 +44,7 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
   const keys = fields[mode];
   const sortKeys = sortsFor[mode];
   const filters = sessions.get(mode) || {
-    query: "", sort: sortKeys[0], multiplayer: false, active: false, controller: false, installed: false, owned: false,
+    query: "", sort: sortKeys[0], multiplayer: false, active: false, controller: false, installed: false, owned: editions,
     selected: Object.fromEntries(keys.map(k => [k, new Set()])),
   };
   sessions.set(mode, filters);
@@ -329,6 +329,7 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
   }
 
   function sync() {
+    grid.toggleAttribute("data-owned-only", filters.owned);
     find(".catalog-total").textContent = controls.formatCount(resultCount);
     const items = [];
     for (const key of keys) {
@@ -365,6 +366,7 @@ export function createCatalogToolbar(container, mode, apply, prices = []) {
 
   return {
     refreshInstalled,
+    get ownedOnly() { return filters.owned; },
     get checkingInstalls() { return (filters.installed || filters.owned) && !installed; },
     get installedOnly() { return filters.installed || filters.owned; },
     get usesActivity() { return filters.active || filters.sort === "players"; },

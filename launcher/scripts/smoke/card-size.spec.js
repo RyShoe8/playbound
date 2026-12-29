@@ -80,6 +80,7 @@ test("game, edition and mod cards are one size on every screen", async ({}, test
       await edition.hover();
       const info = page.locator("#pb-card-info");
       await expect(info).toBeVisible();
+      await expect(info).toHaveCSS("pointer-events", "none");
       await expect(info.locator("strong")).toHaveText(await edition.locator("h3").innerText());
       await page.keyboard.press("Escape");
       await expect(info).toBeHidden();

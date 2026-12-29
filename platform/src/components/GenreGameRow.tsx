@@ -11,6 +11,7 @@ interface GenreGameRowProps {
   games: DiscoverListingGame[];
   layout?: "carousel" | "grid";
   playingNowBySlug?: Record<string, number>;
+  hideLibraryBadge?: boolean;
   className?: string;
 }
 
@@ -19,6 +20,7 @@ export function GenreGameRow({
   games,
   layout = "carousel",
   playingNowBySlug = {},
+  hideLibraryBadge,
   className,
 }: GenreGameRowProps) {
   if (!games.length) return null;
@@ -31,7 +33,7 @@ export function GenreGameRow({
     </div>
   );
   const cards = games.map(game => {
-    const card = <GameCard key={game.slug} game={game} playingNow={playingNowBySlug[game.slug] ?? 0} />;
+    const card = <GameCard hideLibraryBadge={hideLibraryBadge} key={game.slug} game={game} playingNow={playingNowBySlug[game.slug] ?? 0} />;
     return layout === "grid" ? card : (
       <div key={game.slug} className="genre-game-slide flex h-full shrink-0 snap-start">{card}</div>
     );

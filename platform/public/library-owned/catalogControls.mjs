@@ -44,7 +44,7 @@ export function formatCount(count) {
 
 // Editions share the same quick choices and account ownership rules on both clients.
 export const editionShortcuts = [
-  ["owned", "Base owned"],
+  ["owned", "Owned Games"],
   ["multiplayer", "Multiplayer"],
   ["active", "Has players"],
   ["controller", "Controller"],

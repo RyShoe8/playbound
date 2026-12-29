@@ -433,7 +433,12 @@ export function paintGamesGrid(catalog = browseCatalog, activityOnly = false) {
     return;
   }
   if (!list.length) {
-    grid.innerHTML = `<p class="view-sub" style="grid-column:1/-1">No ${browseMode === "editions" ? "editions" : "games"} match your filters.</p>`;
+    if (toolbar?.ownedOnly) {
+      grid.innerHTML = '<div class="view-sub" style="grid-column:1/-1">No matching editions for games you own. <button type="button" class="btn-secondary">Show all editions</button></div>';
+      grid.querySelector("button").onclick = () => grid.parentElement.querySelector("[data-quick=owned]").click();
+    } else {
+      grid.innerHTML = `<p class="view-sub" style="grid-column:1/-1">No ${browseMode === "editions" ? "editions" : "games"} match your filters.</p>`;
+    }
     return;
   }
   appendCards(grid, list);

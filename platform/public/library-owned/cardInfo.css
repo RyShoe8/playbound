@@ -16,6 +16,8 @@
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+/* Hover and focus previews must never take clicks or wheel events from a nearby card. */
+#pb-card-info:not([data-interactive]) { pointer-events: none; }
 #pb-card-info[hidden], [data-pb-info] > button.pb-info-button { display: none; }
 #pb-card-info strong { display: block; font-size: 19px; line-height: 1.2; margin: 4px 0; }
 #pb-card-info small, .pb-edition-id { color: #77d6ff; font-size: 13px; line-height: 1.4; font-weight: 700; }

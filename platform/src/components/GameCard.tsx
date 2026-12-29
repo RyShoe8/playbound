@@ -293,8 +293,10 @@ export function GameCard({
   game,
   className,
   playingNow,
+  hideLibraryBadge,
 }: {
   game: DiscoverListingGame;
+  hideLibraryBadge?: boolean;
   className?: string;
   playingNow?: number;
 }) {
@@ -371,7 +373,7 @@ export function GameCard({
               </span>
               <SaleBadge percentOff={sale.percentOff} />
             </p>
-          ) : price ? (
+          ) : price && !(hideLibraryBadge && price === "IN LIBRARY") ? (
             <p
               className={cn(
                 "text-xs font-extrabold tracking-wide md:text-[11px]",

@@ -73,7 +73,8 @@ html[data-pb~="navigation"] #content button:focus-visible{outline:2px solid var(
 
 .edition-tools .catalog-quick{gap:7px;margin-bottom:10px}
 .edition-tools .catalog-trigger.quick{min-height:36px;gap:6px}
-.edition-tools .quick[data-quick=owned]{border-color:#4184a7;background:#123349;color:#a5e4ff}
+.edition-tools .catalog-performance .premium-select-dropdown{left:auto;right:0}
+#games-grid[data-owned-only] .card-price-in-library{display:none}
 .edition-tools .quick[aria-pressed=true]{background:#89d9ff;border-color:#89d9ff;color:#092239}
 .edition-tools .quick[aria-pressed=true] .catalog-dot{background:currentColor}
 .edition-tools .catalog-bar{gap:7px}

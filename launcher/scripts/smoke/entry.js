@@ -321,6 +321,14 @@ if (process.env.PLAYBOUND_SMOKE_IMPORT) {
   for (const name of Object.keys(native)) native[name] = async () => [];
   require('../../services/main/gameFixes').listUninstallRegistryDump = async () => [];
 }
+if (process.env.PLAYBOUND_SMOKE_EDITIONS) {
+  handlers["get-cloud-library"] = (_, scope) => ({
+    entries: scope === "editions" ? [{
+      gameSlug: fixture.slug, baseOwned: process.env.PLAYBOUND_SMOKE_BASE_OWNED !== "0", saved: true,
+    }] : [],
+    savedEditionsByGame: process.env.PLAYBOUND_SMOKE_CATALOG ? { [fixture.slug]: ["community"] } : {},
+  });
+}
 if (process.env.PLAYBOUND_SMOKE_FRIEND_VIEW === "1") {
   // Use the local HTTPS image fixtures so the companion's image policy is exercised offline.
   const games = Array.from({length: 40}, (_, i) => ({

@@ -667,7 +667,7 @@ function shelfSettings(){
           const star=!!marks[activeSlug]?.star;
           favorite.innerHTML=favoriteLabel(star);favorite.setAttribute("aria-pressed",String(star));
           const face=cell.querySelector(".pb-face");
-          paintTitle(face.querySelector("strong"),star,face.title);
+          paintTitle(face.querySelector("strong"),star,face.dataset.title);
         }
       }
     }
@@ -739,7 +739,7 @@ function paintShelf(list,rows,catalogBySlug){
     block.classList.add("pb-cell");
     block.dataset.game=row.slug;
     const face=document.createElement("button");
-    face.className="pb-face";face.type="button";
+    face.className="pb-face";face.type="button";face.dataset.title=row.title;
     const thumb=block.querySelector(".library-thumb").cloneNode(true);
     const img=thumb.querySelector("img");
     if(img){
