@@ -1,5 +1,6 @@
 import { applyLayout, editionIdentity } from "./selection";
 import records from "./links.json";
+import { reviewedSource } from "./reviewedMedia";
 import choices from "./gallery.json";
 import galleryFiles from "./galleryFiles.json";
 import reviewedScenes from "./scenes.json";
@@ -162,6 +163,10 @@ function reviewedGameArtwork(game: ArtGame) {
 // Persistent Next caches may outlive a release. Re-select from the original
 // catalog fields and discard a previous deployment's art without mutating it.
 export function projectGameArtwork(game: Game): Game {
+  const original = { title: game.title, product: game.steamAppId || game.githubRepo || game.website,
+    cover: game.coverImage, shots: game.screenshots };
+  const source = reviewedSource(original, game);
+  if (source !== original) game = { ...game, coverImage: source.cover ?? undefined, screenshots: source.shots };
   const linkedArt = gameArtwork(game);
   const repair = game.status === "published" && experienceRollout().wideArt &&
     game.screenshots?.some(url => delivered.has(url));
@@ -213,9 +218,16 @@ function reviewedEditionArtwork(game: Game, edition: Edition) {
 // Repair a confirmed dead link in public responses only. The editor reads
 // stored branding directly. Any host, path or query change ends the repair.
 export function projectEditionArtwork(game: Game, edition: Edition): Edition {
+  const row = links[game.slug + "/" + edition.slug];
+  if (row?.source === "Steam" && game.status === "published" && !edition.virtual && game.slug === edition.gameSlug) {
+    const original = { title: edition.name, ...editionIdentity(edition), cover: edition.branding.heroImage,
+      shots: edition.branding.screenshots };
+    const source = reviewedSource(original, edition);
+    if (source !== original) edition = { ...edition, branding: { ...edition.branding,
+      heroImage: source.cover ?? undefined, screenshots: source.shots } };
+  }
   const linkedArt = editionArtwork(game, edition);
   if (!linkedArt) return edition;
-  const row = links[game.slug + "/" + edition.slug];
   if (edition.virtual || edition.slug === "official" || !row) return { ...edition, linkedArt };
 
   let branding = edition.branding;

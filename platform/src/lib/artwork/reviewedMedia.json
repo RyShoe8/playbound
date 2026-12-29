@@ -1,0 +1,228 @@
+{
+  "games": {
+    "1942": {
+      "title": "1942",
+      "source": "https://www.amigafrance.com/forums/topic/1942/",
+      "gallery": {
+        "from": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/amiga-1942/amiga-1942-carrier.png",
+          "https://www.amigafrance.com/wp-content/uploads/hm_bbpui/71851/bbpjbn9jhetaflbgbt1s75isn2fenbyd.png",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/amiga-1942/amiga-1942-title.png"
+        ],
+        "to": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/amiga-1942/amiga-1942-carrier.png",
+          "https://www.amigafrance.com/wp-content/uploads/hm_bbpui/71851/bbpjbn9jhetaflbgbt1s75isn2fenbyd.png",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/amiga-1942/amiga-1942-title.png",
+          "https://www.amigafrance.com/wp-content/uploads/hm_bbpui/71851/ig5pkrq2t5khhvi4t9uarg5ecgce7uih.png",
+          "https://www.amigafrance.com/wp-content/uploads/hm_bbpui/71851/4sdma3p8n3gwalpfvps8b8aarskmkiew.png"
+        ]
+      }
+    },
+    "risk-of-rain-2": {
+      "title": "Risk of Rain 2",
+      "product": "632360",
+      "source": "https://store.steampowered.com/app/632360/",
+      "cover": {
+        "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/bc21dbd883483c2d2bc440ca2e89f091f43914be/header.jpg?t=1763508164",
+        "to": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632360/header.jpg?t=1791475448"
+      },
+      "gallery": {
+        "from": [
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/0b10ee1ae5a9a58f545b90f18112b00873153c06/ss_0b10ee1ae5a9a58f545b90f18112b00873153c06.1920x1080.jpg?t=1763508164",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/88d3f28d69678db0b9fdf25d38958b84ec04adc1/ss_88d3f28d69678db0b9fdf25d38958b84ec04adc1.1920x1080.jpg?t=1763508164",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/b80863954432ba080b54da79b61ddf10f1443f9d/ss_b80863954432ba080b54da79b61ddf10f1443f9d.1920x1080.jpg?t=1763508164",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/578de2e64cced8b605333ab658d5bb2a1e89b0d2/ss_578de2e64cced8b605333ab658d5bb2a1e89b0d2.1920x1080.jpg?t=1763508164",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/c9abf49892bf770afc9a7791cdfe02d290915015/ss_c9abf49892bf770afc9a7791cdfe02d290915015.1920x1080.jpg?t=1763508164",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/b243ef0f85d03394e294a1f17c07da9fd6103118/ss_b243ef0f85d03394e294a1f17c07da9fd6103118.1920x1080.jpg?t=1763508164",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/43c635cf9dcdfdf973520a933fc3189aae854a3c/ss_43c635cf9dcdfdf973520a933fc3189aae854a3c.1920x1080.jpg?t=1763508164",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/32d80a3c1a02e3afc3dfe5144c65636312577d4f/ss_32d80a3c1a02e3afc3dfe5144c65636312577d4f.1920x1080.jpg?t=1763508164",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/afa599cdfecebfe89419c759bec516fe662ffeb9/ss_afa599cdfecebfe89419c759bec516fe662ffeb9.1920x1080.jpg?t=1763508164",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/e77d4c16d20e953e023cf0ba375c8a948dd910a6/ss_e77d4c16d20e953e023cf0ba375c8a948dd910a6.1920x1080.jpg?t=1763508164"
+        ],
+        "to": [
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632360/ss_2bb49071317f7b241a527cf6e7aabd2cb6af055b.1920x1080.jpg?t=1791475448",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632360/ss_a3f57f281813cb51cb5d919701470acb962ff297.1920x1080.jpg?t=1791475448",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632360/ss_328d6fcb223f848c2a1047bb86702c4175d92317.1920x1080.jpg?t=1791475448",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632360/ss_dc777b5c583794c99440b196cd1d26884fb1720b.1920x1080.jpg?t=1791475448",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632360/ss_0377ff24b4d60db6a38ddc0824b7f308890b9231.1920x1080.jpg?t=1791475448",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632360/ss_85548e86c50ff654c6a49235ea686a956f8ee9ec.1920x1080.jpg?t=1791475448"
+        ]
+      }
+    },
+    "openttd": {
+      "title": "OpenTTD",
+      "product": "1536610",
+      "source": "https://www.openttd.org/screenshots",
+      "replace": [
+        {
+          "index": 1,
+          "from": "https://cdn.cloudflare.steamstatic.com/steam/apps/1536610/ss_1.jpg",
+          "to": "https://www.openttd.org/screenshots/1.9-coldice_1.png"
+        }
+      ]
+    },
+    "hypersomnia": {
+      "title": "Hypersomnia",
+      "product": "2660970",
+      "source": "https://store.steampowered.com/app/2660970/",
+      "replace": [
+        {
+          "index": 0,
+          "from": "https://hypersomnia.io/assets/images/og-default.png",
+          "to": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2660970/ss_e8c73d329b7753a8fec8d64a94638d236a8cb4c3.1920x1080.jpg?t=1794609122"
+        }
+      ]
+    },
+    "resident-evil-containment": {
+      "title": "Resident Evil: Containment",
+      "source": "https://variatkowo.pl/pobieralnia/mody-do-gier/resident-evil-containment/",
+      "replace": [
+        {
+          "index": 0,
+          "from": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/resident-evil-containment/shot-596f2ede543ce3a3.webp",
+          "to": "https://variatkowo.pl/wp-content/uploads/2026/05/Wed_Sep_27_20-04-49_2023-1.webp"
+        },
+        {
+          "index": 1,
+          "from": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/resident-evil-containment/shot-a6925494eceb9f0b.webp",
+          "to": "https://variatkowo.pl/wp-content/uploads/2026/05/Wed_Sep_27_20-04-03_2023-1.webp"
+        },
+        {
+          "index": 2,
+          "from": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/resident-evil-containment/shot-ee03564322c83ef4.webp",
+          "to": "https://variatkowo.pl/wp-content/uploads/2026/05/Wed_Sep_27_20-09-17_2023-1.webp"
+        },
+        {
+          "index": 3,
+          "from": "https://media.moddb.com/cache/images/mods/1/60/59459/crop_120x90/Wed_Sep_27_20-08-45_2023.PNG",
+          "to": "https://variatkowo.pl/wp-content/uploads/2026/05/Wed_Sep_27_20-08-45_2023-1.webp"
+        },
+        {
+          "index": 4,
+          "from": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/resident-evil-containment/shot-c08ed982e8b6adc3.webp",
+          "to": "https://variatkowo.pl/wp-content/uploads/2026/05/Wed_Sep_27_20-08-11_2023-1.webp"
+        },
+        {
+          "index": 5,
+          "from": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/resident-evil-containment/shot-81e95e6ce117e58d.webp",
+          "to": "https://variatkowo.pl/wp-content/uploads/2026/05/Wed_Sep_27_20-07-19_2023-1.webp"
+        },
+        {
+          "index": 6,
+          "from": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/resident-evil-containment/shot-128c0604e1d2887a.webp",
+          "to": "https://variatkowo.pl/wp-content/uploads/2026/05/Wed_Sep_27_20-05-28_2023-1.webp"
+        }
+      ]
+    },
+    "cityrt": {
+      "title": "CityRT",
+      "source": "https://www.builderoom.com/en/product/cityrt",
+      "gallery": {
+        "from": [
+          "https://cityrt.com/og.webp",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/cityrt/shot-1796162074403-ywjuc.webp",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/cityrt/shot-1796162076481-7k4rr.webp"
+        ],
+        "to": [
+          "https://cityrt.com/og.webp",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/cityrt/shot-1796162074403-ywjuc.webp",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/cityrt/shot-1796162076481-7k4rr.webp",
+          "https://media.builderoom.com/product/202610/fbed414a554bebf1a051a47caf92ca63-w1600.webp"
+        ]
+      }
+    },
+    "streets-of-rage-remake": {
+      "title": "Streets of Rage Remake",
+      "source": "https://tonyx35.wordpress.com/2011/04/20/thoughts-on-streets-of-rage-remake-v5/",
+      "gallery": {
+        "from": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/streets-of-rage-remake/shot-1788768561873-vt3j4.gif",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/streets-of-rage-remake/shot-1788768566137-ihmqr.jpg",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/streets-of-rage-remake/shot-1788768566567-jmf2g.webp",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/streets-of-rage-remake/shot-1788768567125-ofu0y.jpg"
+        ],
+        "to": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/streets-of-rage-remake/shot-1788768561873-vt3j4.gif",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/streets-of-rage-remake/shot-1788768566137-ihmqr.jpg",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/streets-of-rage-remake/shot-1788768566567-jmf2g.webp",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/streets-of-rage-remake/shot-1788768567125-ofu0y.jpg",
+          "https://tonyx35.wordpress.com/wp-content/uploads/2011/04/sor-remake-boss-battle.png",
+          "https://tonyx35.wordpress.com/wp-content/uploads/2011/04/sor-remake-gameplay_weapons.png"
+        ]
+      }
+    }
+  },
+  "editions": {
+    "brawlhalla/brawlhalla-steam": {
+      "id": "6a88ee86c93b4739f9227680",
+      "title": "Brawlhalla (Official Steam Edition)",
+      "product": "291550",
+      "source": "https://store.steampowered.com/app/291550/",
+      "screenshots": [
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/291550/ebfbfdac9e3152ab9ed5d8b81bb0f648bb2fe8a8/ss_ebfbfdac9e3152ab9ed5d8b81bb0f648bb2fe8a8.1920x1080.jpg?t=1796849878",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/291550/68b666e6449dee3a2c7f08b60f2c9ff5b3de575a/ss_68b666e6449dee3a2c7f08b60f2c9ff5b3de575a.1920x1080.jpg?t=1796849878",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/291550/42444dbe848da03f4c098531d58a79ecfc32927d/ss_42444dbe848da03f4c098531d58a79ecfc32927d.1920x1080.jpg?t=1796849878",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/291550/af40bd6314da923597e2397bf7a4bee8bde208a6/ss_af40bd6314da923597e2397bf7a4bee8bde208a6.1920x1080.jpg?t=1796849878",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/291550/e0c3ac64ef37555dad3a274414c0de980714d792/ss_e0c3ac64ef37555dad3a274414c0de980714d792.1920x1080.jpg?t=1796849878",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/291550/9edbf5f29fec4c254cb6edd29e90d532fe5af415/ss_9edbf5f29fec4c254cb6edd29e90d532fe5af415.1920x1080.jpg?t=1796849878",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/291550/707147dbc14d4578f7e36b0a527e4fc497285069/ss_707147dbc14d4578f7e36b0a527e4fc497285069.1920x1080.jpg?t=1796849878",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/291550/b1532515d9b2d589e5833c2dd6050ce040ec1009/ss_b1532515d9b2d589e5833c2dd6050ce040ec1009.1920x1080.jpg?t=1796849878",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/291550/7488a2301b6e7458b81db839cf2b711bbe1dcc8e/ss_7488a2301b6e7458b81db839cf2b711bbe1dcc8e.1920x1080.jpg?t=1796849878",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/291550/5bc85c5410adb524ad133459510d07c1fd5275d9/ss_5bc85c5410adb524ad133459510d07c1fd5275d9.1920x1080.jpg?t=1796849878"
+      ]
+    },
+    "gothic-2-gold-edition/the-chronicles-of-myrtana-archolos": {
+      "id": "6b0fef0ca88bdc727125f5bc",
+      "title": "The Chronicles of Myrtana: Archolos",
+      "product": "1467450",
+      "source": "https://store.steampowered.com/app/1467450/",
+      "screenshots": [
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1467450/d4c3deaa674d5cc5b2fcef173654606be7ce1b6e/ss_d4c3deaa674d5cc5b2fcef173654606be7ce1b6e.1920x1080.jpg?t=1798411054",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1467450/5cbaceddfb5251b608c9f8ecdacb0c71bae1a3a6/ss_5cbaceddfb5251b608c9f8ecdacb0c71bae1a3a6.1920x1080.jpg?t=1798411054",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1467450/7d3ab7b5cb40816385945df6196ba30a55ade2d7/ss_7d3ab7b5cb40816385945df6196ba30a55ade2d7.1920x1080.jpg?t=1798411054",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1467450/e20fbcabbf29a4267a46e35d7d5328616bf3ad77/ss_e20fbcabbf29a4267a46e35d7d5328616bf3ad77.1920x1080.jpg?t=1798411054",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1467450/fa7c2dab88634eed81f759560747b86ce0cf14e0/ss_fa7c2dab88634eed81f759560747b86ce0cf14e0.1920x1080.jpg?t=1798411054",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1467450/f1e3435e59f9df8145f101aab1f187747db51fa8/ss_f1e3435e59f9df8145f101aab1f187747db51fa8.1920x1080.jpg?t=1798411054",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1467450/80581558eb8392a3261cceb0da515035b271788e/ss_80581558eb8392a3261cceb0da515035b271788e.1920x1080.jpg?t=1798411054",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1467450/3c0872de678636c5e7a5b9cbc5615c12ef285ba4/ss_3c0872de678636c5e7a5b9cbc5615c12ef285ba4.1920x1080.jpg?t=1798411054",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1467450/6adce593c5943de6a7fe7d27d4e9d025c128dd8b/ss_6adce593c5943de6a7fe7d27d4e9d025c128dd8b.1920x1080.jpg?t=1798411054",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1467450/a80e00afd4be3ff288737ba4eae1e68d3318f055/ss_a80e00afd4be3ff288737ba4eae1e68d3318f055.1920x1080.jpg?t=1798411054"
+      ]
+    },
+    "risk-of-rain-2/alloyed-collective": {
+      "id": "6abdb89ed5c5f8f6afc702bc",
+      "title": "Risk of Rain 2: Alloyed Collective",
+      "product": "2781620",
+      "source": "https://store.steampowered.com/app/2781620/",
+      "cover": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/bc21dbd883483c2d2bc440ca2e89f091f43914be/header.jpg?t=1763508164",
+      "screenshots": [
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/0b10ee1ae5a9a58f545b90f18112b00873153c06/ss_0b10ee1ae5a9a58f545b90f18112b00873153c06.1920x1080.jpg?t=1763508164",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/88d3f28d69678db0b9fdf25d38958b84ec04adc1/ss_88d3f28d69678db0b9fdf25d38958b84ec04adc1.1920x1080.jpg?t=1763508164",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/b80863954432ba080b54da79b61ddf10f1443f9d/ss_b80863954432ba080b54da79b61ddf10f1443f9d.1920x1080.jpg?t=1763508164",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/578de2e64cced8b605333ab658d5bb2a1e89b0d2/ss_578de2e64cced8b605333ab658d5bb2a1e89b0d2.1920x1080.jpg?t=1763508164",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/c9abf49892bf770afc9a7791cdfe02d290915015/ss_c9abf49892bf770afc9a7791cdfe02d290915015.1920x1080.jpg?t=1763508164",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/b243ef0f85d03394e294a1f17c07da9fd6103118/ss_b243ef0f85d03394e294a1f17c07da9fd6103118.1920x1080.jpg?t=1763508164",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/43c635cf9dcdfdf973520a933fc3189aae854a3c/ss_43c635cf9dcdfdf973520a933fc3189aae854a3c.1920x1080.jpg?t=1763508164",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/32d80a3c1a02e3afc3dfe5144c65636312577d4f/ss_32d80a3c1a02e3afc3dfe5144c65636312577d4f.1920x1080.jpg?t=1763508164",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/afa599cdfecebfe89419c759bec516fe662ffeb9/ss_afa599cdfecebfe89419c759bec516fe662ffeb9.1920x1080.jpg?t=1763508164",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/e77d4c16d20e953e023cf0ba375c8a948dd910a6/ss_e77d4c16d20e953e023cf0ba375c8a948dd910a6.1920x1080.jpg?t=1763508164"
+      ]
+    },
+    "the-elder-scrolls-v-skyrim-special-edition/enderal-forgotten-stories": {
+      "id": "6b0feed2b3e18dd45dab5cd3",
+      "title": "Enderal: Forgotten Stories",
+      "product": "976620",
+      "source": "https://store.steampowered.com/app/976620/",
+      "screenshots": [
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/976620/ss_c4ad74aeea0074888dce5e805d0274ef698793c6.1920x1080.jpg?t=1788867095",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/976620/ss_b94393d97abb1692944b61031f0ec8564f4613cb.1920x1080.jpg?t=1788867095",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/976620/ss_cfa6323b0e9d0bb6205073d612271da7025970f2.1920x1080.jpg?t=1788867095",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/976620/ss_78bb8fb150d9a2c2c4f98f24debbf98bab8c5f57.1920x1080.jpg?t=1788867095",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/976620/ss_2aa0b59863402a8e168e8e2cba758fe1fd258a6a.1920x1080.jpg?t=1788867095",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/976620/ss_e56112823a34e8c22dabded49ff8284a7fb56d1b.1920x1080.jpg?t=1788867095",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/976620/ss_749480698ceb5e520783646d0400c32d4996bef5.1920x1080.jpg?t=1788867095",
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/976620/ss_9435d217205b3cde41c59b25489461b8270bbd2f.1920x1080.jpg?t=1788867095"
+      ]
+    }
+  }
+}

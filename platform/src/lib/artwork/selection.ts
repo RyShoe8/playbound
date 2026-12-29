@@ -1,6 +1,10 @@
 import type { LinkedArt } from "./linked";
 import { mediaUrlFingerprint } from "../mediaDedupe";
 import { isScreenshotCandidate } from "../mediaImageFilter";
+import stills from "./reviewedStills.json";
+
+// These exact gallery files were decoded and verified as single-frame GIFs.
+const reviewedStills = new Set(stills);
 
 type EditionIdentity = {
   gameSlug?: string; slug: string;
@@ -50,7 +54,7 @@ export function eligibleShots(src: MediaSource) {
   const seen = new Set<string>();
   const cover = src.cover && mediaUrlFingerprint(src.cover);
   return (src.shots ?? []).filter(url => {
-    if (!safeImage(url) || !isScreenshotCandidate(url, { requireRaster: false })) return false;
+    if (!safeImage(url) || (!reviewedStills.has(url) && !isScreenshotCandidate(url, { requireRaster: false }))) return false;
     if (/opengraph\.githubassets\.com/i.test(url)) return false;
     if (wrongProduct(url, src.product)) return false;
     const key = mediaUrlFingerprint(url) || url;

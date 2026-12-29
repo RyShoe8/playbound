@@ -69,7 +69,12 @@ export function isScreenshotCandidate(
     return false;
   }
 
-  const haystack = `${u.pathname}${u.search}`;
+  // A catalog slug can contain "pixel", "logo" or another word used by trackers.
+  // Check the file itself for known PlayBound capture paths.
+  const path = host.endsWith(".public.blob.vercel-storage.com")
+    ? u.pathname.replace(/^\/games\/[^/]+\/(?=shot-[\w-]+\.)/, "/")
+    : u.pathname;
+  const haystack = path + u.search;
   if (SKIP_PATH_RE.test(haystack) || TINY_DIM_RE.test(haystack)) return false;
 
   if (NON_RASTER_EXT_RE.test(haystack)) return false;

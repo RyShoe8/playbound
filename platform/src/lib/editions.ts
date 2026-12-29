@@ -1,4 +1,5 @@
 import { normalizeTags } from "./gamePayload";
+import { reviewedSource } from "./artwork/reviewedMedia";
 import { activeLayout, editionIdentity } from "./artwork/selection";
 import { projectEditionArtwork } from "./artwork/linked";
 import {unmech3Fixes} from "./data/unmech3Fixes";
@@ -317,10 +318,11 @@ export function toEdition(doc: LeanEdition): Edition {
           ? Boolean(doc.isStandalone)
           : Boolean(seedMatch?.isStandalone),
 
-      ...(!!doc.mediaLayout && { mediaLayout: activeLayout(doc.mediaLayout, {
+      ...(!!doc.mediaLayout && { mediaLayout: activeLayout(doc.mediaLayout, reviewedSource({
         title: str(doc.name), ...editionIdentity({ slug: editionSlugStr, gameSlug: gameSlugStr, installConfig,
           links: { github: str(links.github), website: str(links.website) } }), cover: branding.heroImage as string, shots: branding.screenshots as string[],
-      }) }),
+      }, { slug: editionSlugStr, id: String(doc._id), status: str(doc.status) || "active",
+        visibility: str(doc.visibility) || "public" })) }),
       branding: {
         logo: (branding.logo as string) || undefined,
         heroImage: (branding.heroImage as string) || undefined,

@@ -8,6 +8,7 @@ vi.mock("@/lib/requireAdmin", () => ({ requireAdminSession: db.auth, requireAdmi
 vi.mock("@/lib/revalidateCatalog", () => ({ revalidateCatalog: vi.fn() }));
 vi.mock("@/lib/integrations/overlay", () => ({ invalidateCatalogIntegrations: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidateTag: vi.fn() }));
+import reviewed from "@/lib/artwork/reviewedMedia.json";
 import { GET, PATCH } from "./route";
 
 const id = "1234567890abcdef12345678";
@@ -51,6 +52,39 @@ it("restores a previous selection without a publication or gallery write", async
   expect(doc).toMatchObject({ status: "testing", screenshots: shots, mediaLayout: null });
   expect(Object.keys(db.write.mock.calls[0][1].$set).sort()).toEqual(["adminUpdatedAt", "mediaLayout", "mediaUndo"]);
 });
+it("previews the corrected gallery and still compares the stored originals when saving", async () => {
+  const slug = "risk-of-rain-2";
+  const row = reviewed.games[slug];
+  const ctx = { params: Promise.resolve({ slug }) };
+  doc = { _id: id, slug, title: row.title, steamAppId: row.product, status: "published",
+    coverImage: row.cover.from, screenshots: row.gallery.from };
+  const current = await (await GET(new Request(endpoint), ctx)).json();
+  expect(current.shots).toEqual(row.gallery.to);
+  const response = await PATCH(new Request(endpoint, { method: "PATCH",
+    body: JSON.stringify({ revision: current.revision, change: select }) }), ctx);
+  expect(response.status).toBe(200);
+  expect(db.write.mock.calls[0][0]).toMatchObject({ coverImage: row.cover.from, screenshots: row.gallery.from });
+  expect(doc.mediaLayout).toMatchObject({ cover: row.cover.to, wide: row.gallery.to[0] });
+  expect(doc.screenshots).toEqual(row.gallery.from);
+});
+
+it("offers only the reviewed edition's images and retires them if its gallery changes", async () => {
+  const slug = "risk-of-rain-2";
+  const row = reviewed.editions["risk-of-rain-2/alloyed-collective"];
+  const ctx = { params: Promise.resolve({ slug }) };
+  doc = { _id: row.id, gameSlug: slug, slug: "alloyed-collective", name: row.title,
+    status: "active", visibility: "public", branding: { screenshots: [] } };
+  const get = async () => (await GET(new Request(endpoint + "?editionId=" + row.id), ctx)).json();
+  const current = await get();
+  expect(current.shots).toEqual(row.screenshots);
+  doc.branding = { screenshots: shots };
+  expect((await get()).shots).toEqual(shots);
+  const response = await PATCH(new Request(endpoint, { method: "PATCH",
+    body: JSON.stringify({ editionId: row.id, revision: current.revision, change: select }) }), ctx);
+  expect(response.status).toBe(409);
+  expect(db.write).not.toHaveBeenCalled();
+});
+
 it("binds the edition to its game and refuses a concurrent write", async () => {
   doc = { _id: id, slug: "alt", name: "Alt", branding: { screenshots: shots }, status: "active" };
   const { revision } = await preview("?editionId=" + id);

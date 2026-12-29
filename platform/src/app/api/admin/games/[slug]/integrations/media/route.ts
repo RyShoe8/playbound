@@ -8,6 +8,7 @@ import Edition from "@/lib/models/Edition";
 import { requireAdminSession, requireAdminViewSession } from "@/lib/requireAdmin";
 import { invalidateCatalogIntegrations } from "@/lib/integrations/overlay";
 import { revalidateCatalog } from "@/lib/revalidateCatalog";
+import { reviewedSource } from "@/lib/artwork/reviewedMedia";
 import { activeLayout, editionIdentity, eligibleShots, layoutFor, safeImage, type MediaLayout } from "@/lib/artwork/selection";
 
 type Context = { params: Promise<{ slug: string }> };
@@ -26,26 +27,26 @@ type RecordMedia = Parameters<typeof editionIdentity>[0] & {
   _id: unknown; slug: string; title?: string; name?: string; steamAppId?: string;
   website?: string; githubRepo?: string; branding?: { heroImage?: string; screenshots?: string[] };
   coverImage?: string; screenshots?: string[]; mediaLayout?: MediaLayout;
-  mediaUndo?: { previous?: MediaLayout }; updatedAt?: Date; status?: string;
+  mediaUndo?: { previous?: MediaLayout }; updatedAt?: Date; status?: string; visibility?: string;
 };
 
 async function read(slug: string, id?: string) {
   await dbConnect();
   const doc = id
     ? await Edition.findOne({ _id: id, gameSlug: slug, suppressesSeed: { $ne: true } })
-      .select("gameSlug name slug branding links.github links.website installConfig.steam.appId status updatedAt mediaLayout mediaUndo").lean<RecordMedia>()
+      .select("gameSlug name slug branding links.github links.website installConfig.steam.appId status visibility updatedAt mediaLayout mediaUndo").lean<RecordMedia>()
     : await CatalogGame.findOne({ slug })
       .select("title slug steamAppId githubRepo website coverImage screenshots status updatedAt mediaLayout mediaUndo").lean<RecordMedia>();
   if (!doc) return;
-  const src = {
+  const src = reviewedSource({
     title: (id ? doc.name : doc.title) || "",
     ...(id ? editionIdentity(doc) : { product: doc.steamAppId || doc.githubRepo || doc.website || "" }),
     cover: id ? doc.branding?.heroImage : doc.coverImage,
     shots: id ? doc.branding?.screenshots : doc.screenshots,
-  };
+  }, { slug: doc.slug, id: id && String(doc._id), status: doc.status, visibility: doc.visibility });
   const shots = eligibleShots(src);
   const layout = activeLayout(doc.mediaLayout, src);
-  const revision = createHash("sha256").update(JSON.stringify([slug, doc])).digest("hex");
+  const revision = createHash("sha256").update(JSON.stringify([slug, doc, src])).digest("hex");
   return { src, doc, preview: {
     shots, revision, wide: shots.indexOf(layout?.wide || ""), poster: shots.indexOf(layout?.poster || ""),
     undo: !!doc.mediaUndo && (!doc.mediaUndo.previous || !!activeLayout(doc.mediaUndo.previous, src)),
@@ -95,9 +96,9 @@ export async function PATCH(req: Request, { params }: Context) {
   const set = { mediaLayout: layout, mediaUndo: change.kind === "undo" ? null : { previous: doc.mediaLayout ?? null } };
   const guard = { _id: doc._id, slug: doc.slug, status: doc.status, updatedAt: doc.updatedAt ?? null, mediaLayout: doc.mediaLayout ?? null };
   const write = id
-    ? await Edition.updateOne({ ...guard, gameSlug: slug, "branding.screenshots": src.shots ?? null,
-        "branding.heroImage": src.cover ?? null, name: src.title }, { $set: set })
-    : await CatalogGame.updateOne({ ...guard, screenshots: src.shots ?? null, coverImage: src.cover ?? null,
+    ? await Edition.updateOne({ ...guard, gameSlug: slug, "branding.screenshots": doc.branding?.screenshots ?? null,
+        "branding.heroImage": doc.branding?.heroImage ?? null, name: src.title }, { $set: set })
+    : await CatalogGame.updateOne({ ...guard, screenshots: doc.screenshots ?? null, coverImage: doc.coverImage ?? null,
         title: src.title }, { $set: { ...set, adminUpdatedAt: new Date() } });
   if (!write.matchedCount) return stale();
   invalidateCatalogIntegrations();
