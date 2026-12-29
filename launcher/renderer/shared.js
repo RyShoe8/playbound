@@ -1419,7 +1419,7 @@ const RESIZABLE_IMAGE_HOSTS =
  * a 200px card); through the site's optimizer a 1 MB cover arrives as ~26 KB.
  * Returns the original URL for hosts the optimizer does not accept.
  */
-export function resizedImageUrl(url, width = 640) {
+export function resizedImageUrl(url, width = 640, linkedArt) {
   if (typeof url !== "string" || !/^https:\/\//i.test(url)) return url;
   let host;
   try {
@@ -1427,7 +1427,14 @@ export function resizedImageUrl(url, width = 640) {
   } catch {
     return url;
   }
-  if (!RESIZABLE_IMAGE_HOSTS.test(host) && !/^https:\/\/playbound\.club\/media\/artwork\/[a-f0-9]{64}\.webp$/.test(url)) return url;
+  const approved = linkedArt?.wide === url ? linkedArt.cardThumbnail : undefined;
+  if (approved === false) {
+    const path = linkedArt.cardPath;
+    if (typeof path !== "string" || !/^\/media\/cards\/[0-9a-f]{20}\.webp$/.test(path)) return url;
+    return String(state.accountState?.apiBase || "https://playbound.club").replace(/\/$/, "") + path;
+  }
+  if (approved !== true && !RESIZABLE_IMAGE_HOSTS.test(host) && !/^https:\/\/playbound\.club\/media\/artwork\/[a-f0-9]{64}\.webp$/.test(url)) return url;
   const base = String(state.accountState?.apiBase || "https://playbound.club").replace(/\/$/, "");
-  return `${base}/_next/image?url=${encodeURIComponent(url)}&w=${width}&q=75`;
+  const source = approved && url.startsWith(base + "/") ? url.slice(base.length) : url;
+  return `${base}/_next/image?url=${encodeURIComponent(source)}&w=${width}&q=75`;
 }

@@ -1,5 +1,7 @@
+import { applyLayout, editionIdentity } from "./selection";
 import records from "./links.json";
 import choices from "./gallery.json";
+import galleryFiles from "./galleryFiles.json";
 import reviewedScenes from "./scenes.json";
 import { experienceRollout } from "../experienceRollout";
 import type { Game } from "../data/types";
@@ -26,6 +28,8 @@ const galleries: Readonly<Record<string, RecordLink & { index: number; wide: Ass
 );
 const links: Readonly<Record<string, RecordLink>> = { ...galleries, ...records };
 export type LinkedArt = {
+  cardThumbnail?: boolean;
+  cardPath?: string;
   wide?: string;
   poster?: string;
   logo?: string;
@@ -35,6 +39,7 @@ export type LinkedArt = {
 };
 
 export type Scene = {
+  source?: string;
   gameTitle: string;
   gameCover: string;
   steamId?: string;
@@ -56,8 +61,13 @@ export type Scene = {
   poster?: Asset;
 };
 
+// Some project galleries serve valid originals to the image cache but fail
+// in embedded browsers. Keep the editor URLs, order and slot count intact.
+const delivered = new Map(Object.entries(galleryFiles).map(([id, url]) =>
+  [url, "https://playbound.club/media/cards/" + id + ".full.webp"]));
+
 const scenes: Readonly<Record<string, Scene>> = reviewedScenes;
-type ArtGame = Pick<Game, "slug" | "title" | "status" | "coverImage" | "screenshots" | "steamAppId"> & { linkedArt?: LinkedArt };
+type ArtGame = Pick<Game, "slug" | "title" | "status" | "coverImage" | "screenshots" | "steamAppId" | "mediaLayout"> & Partial<Pick<Game, "githubRepo" | "website">> & { linkedArt?: LinkedArt };
 
 function absolute(url?: string | null) {
   return url?.startsWith("/") ? "https://playbound.club" + url : url;
@@ -79,8 +89,12 @@ function withScene(game: ArtGame, previous?: LinkedArt, edition?: Edition): Link
     if (edition || scene.index == null || absolute(gallery?.[scene.index]) !== screenshot.url) return previous;
     return { ...previous, arcade: { screenshot: screenshot.url, logo: logo.url } };
   }
-  if (scene.wide && (scene.index == null ||
-      absolute(gallery?.[scene.index]) !== (scene.original ?? scene.wide.url))) return previous;
+  if (scene.wide) {
+    if (scene.index == null) return previous;
+    const selected = absolute(gallery?.[scene.index]);
+    const expected = scene.original ?? scene.wide.url;
+    if (!selected || (selected !== expected && selected !== delivered.get(expected))) return previous;
+  }
   if (scene.linkedWide && previous?.wide !== scene.linkedWide) return previous;
   if (scene.poster) {
     const poster = scene.parentPoster
@@ -124,7 +138,15 @@ function select(key: string, row: RecordLink, screenshots?: string[]): LinkedArt
   };
 }
 
-export function gameArtwork(game: ArtGame) {
+export function gameArtwork(game: ArtGame): LinkedArt | undefined {
+  if (game.status !== "published" || !experienceRollout().wideArt) return;
+  return applyLayout(reviewedGameArtwork(game), {
+    title: game.title, product: game.steamAppId || game.githubRepo || game.website,
+    cover: game.coverImage, shots: game.screenshots,
+  }, game.mediaLayout);
+}
+
+function reviewedGameArtwork(game: ArtGame) {
   if (game.status !== "published" || !experienceRollout().wideArt) return;
   const entry = links[game.slug];
   if (!entry) return withScene(game);
@@ -141,14 +163,29 @@ export function gameArtwork(game: ArtGame) {
 // catalog fields and discard a previous deployment's art without mutating it.
 export function projectGameArtwork(game: Game): Game {
   const linkedArt = gameArtwork(game);
-  if (!linkedArt && !game.linkedArt) return game;
+  const repair = game.status === "published" && experienceRollout().wideArt &&
+    game.screenshots?.some(url => delivered.has(url));
+  if (!linkedArt && !game.linkedArt && !repair) return game;
   const result = { ...game };
+  if (repair) result.screenshots = game.screenshots?.map(url => delivered.get(url) ?? url);
   if (linkedArt) result.linkedArt = linkedArt;
   else delete result.linkedArt;
   return result;
 }
 
-export function editionArtwork(game: Game, edition: Edition) {
+export function editionArtwork(game: Game, edition: Edition): LinkedArt | undefined {
+  const reviewed = reviewedEditionArtwork(game, edition);
+  if (!edition.mediaLayout || edition.virtual || edition.slug === "official" || game.status !== "published" ||
+      edition.status !== "active" || edition.visibility !== "public" || game.slug !== edition.gameSlug ||
+      !experienceRollout().wideArt) return reviewed;
+  const art = applyLayout(reviewed, {
+    title: edition.name, ...editionIdentity(edition), cover: edition.branding.heroImage,
+    shots: edition.branding.screenshots, logo: edition.branding.logo,
+  }, edition.mediaLayout);
+  return art?.scene === "game" && art.wide === edition.mediaLayout.wide ? { ...art, scene: "edition" } : art;
+}
+
+function reviewedEditionArtwork(game: Game, edition: Edition) {
   if (
     game.status !== "published" ||
     edition.status !== "active" ||
@@ -224,8 +261,9 @@ export function linkEvidence(gameSlug: string, editionSlug: string | undefined, 
       // Adding a parent poster doesn't turn a project's wide image into a gallery screenshot.
       const source = !scene.wide && original?.wide
         ? original.source
+        : !wide && scene.logo ? "Project"
         : scene.editionId && !scene.editionGallery ? "Base game gallery" : "Catalog gallery";
-      return { source, product: original?.product ?? scene.steamId, wide, logo, poster };
+      return { source: scene.source ?? source, product: original?.product ?? scene.steamId, wide, logo, poster };
     }
   }
   if (entry && entry.wide?.url === art.wide && entry.poster?.url === art.poster && entry.logo?.url === art.logo) {

@@ -97,6 +97,7 @@ export interface GameFaq {
  */
 export interface Game {
   /** Read-only presentation links resolved from current catalog identity. */
+  mediaLayout?: import("@/lib/artwork/selection").MediaLayout;
   linkedArt?: import("@/lib/artwork/linked").LinkedArt;
   /** Server-resolved launch eligibility for client cards and filters. Never persisted. */
   partyLaunchable?: boolean;

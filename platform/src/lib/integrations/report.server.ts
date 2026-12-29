@@ -1,3 +1,4 @@
+import { projectEditionArtwork } from "@/lib/artwork/linked";
 import { activatableControlProfileCoverage } from "@/lib/controlProfiles/service";
 import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
@@ -99,7 +100,8 @@ export async function loadIntegrationReports(
           game.slug === "valorant" ? { name: seriesTemplates.find(t => t.gameSlug === "valorant")!.name, issue: riotSetupIssue() } : undefined),
         hasServerOption: options.length > 0,
         controlProfiles: coverage[game.slug],
-        editions: editionsByGame.get(game.slug) ?? [],
+        editions: (editionsByGame.get(game.slug) ?? []).map(ed =>
+          ed.status === "active" && ed.visibility === "public" ? projectEditionArtwork(game, ed) : ed),
         modCount: modCounts.get(game.slug) ?? 0,
       },
       codeRegistries,
@@ -140,6 +142,11 @@ export async function loadIntegrationReports(
           flags.get(game.slug+"/"+ed.slug) === true ? "Set" : flags.get(game.slug+"/"+ed.slug) === false ? "Pending" : "Missing",
       })),
     };
+    // Do not send galleries or per-edition preview URLs to the all-games grid.
+    if (!opts.slug) {
+      delete report.media;
+      delete report.artworkReview;
+    }
     return report;
   });
 }

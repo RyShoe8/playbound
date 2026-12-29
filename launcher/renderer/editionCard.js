@@ -22,7 +22,7 @@ export function editionVerificationLabel(ed) {
 export function cardImage(ed, game = {}) {
   const fallback = ed.coverImage || ed.heroImage || game.coverImage || "";
   const wide = ed.linkedArt?.wide;
-  const small = wide && resizedImageUrl(wide);
+  const small = wide && resizedImageUrl(wide, 640, ed.linkedArt);
   const src = small && small !== wide ? small : ed.linkedArt?.logo || fallback || wide;
   // A full-size project image is a last resort when the thumbnail is dead.
   return { src, fallback: src === fallback ? wide : fallback };
@@ -55,6 +55,12 @@ export function editionCardHtml(ed, { game = {}, gameTitle = "", needsBase = fal
     </div>`;
 }
 
+export function fitEditionImage(img, logo) {
+  if (logo || (img.naturalHeight && img.naturalWidth >= img.naturalHeight * 2.7)) {
+    Object.assign(img.style, { objectFit: logo ? "scale-down" : "contain", background: "#0b1729" });
+  }
+}
+
 export function editionCard(ed, options, open) {
   const card = document.createElement("article");
   card.className = "edition-card";
@@ -65,7 +71,8 @@ export function editionCard(ed, options, open) {
   const img = card.querySelector("img");
   if (img) {
     const { src, fallback } = cardImage(ed, options?.game);
-    if (src === ed.linkedArt?.logo) Object.assign(img.style,{objectFit:"scale-down",background:"#0b1729"});
+    img.onload = () => fitEditionImage(img, img.getAttribute("src") === ed.linkedArt?.logo);
+    if (img.complete) img.onload();
     img.onerror = () => {
       img.removeAttribute("style");
       if (fallback && fallback !== src && img.getAttribute("src") === src) img.src = fallback;

@@ -1,13 +1,11 @@
+import { collectMedia } from "@/lib/artwork/collect";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
-  emptyGameMedia,
   fetchGithubReadmeMedia,
   fetchSteamStoreMedia,
   fetchWebsiteMedia,
   inferSteamAppId,
-  mergeGameMedia,
-  type GameMediaBundle,
 } from "@/lib/fetchGameMedia";
 import { fetchEpicStoreMedia, parseEpicProductSlug } from "@/lib/epicStore";
 import { requireAdminSession } from "@/lib/requireAdmin";
@@ -32,7 +30,7 @@ const schema = z.object({
     .nullable(),
   slug: z.string().trim().max(80).optional().nullable(),
   coverImage: z.string().trim().max(500).optional().nullable(),
-  screenshots: z.array(z.string().trim().max(500)).max(20).optional().nullable(),
+  screenshots: z.array(z.string().trim().max(500)).max(30).optional().nullable(),
 });
 
 export async function POST(req: Request) {
@@ -57,42 +55,14 @@ export async function POST(req: Request) {
       );
     }
 
-    let bundle: GameMediaBundle = emptyGameMedia();
-    if (steamAppId) {
-      bundle = mergeGameMedia(bundle, await fetchSteamStoreMedia(steamAppId));
-    }
-
     const epicSlug = url ? parseEpicProductSlug(url) : null;
-    if (epicSlug && (!steamAppId || bundle.screenshots.length < 4 || bundle.videos.length === 0)) {
-      try {
-        bundle = mergeGameMedia(bundle, await fetchEpicStoreMedia(epicSlug));
-      } catch {
-        /* soft-fail Epic */
-      }
-    }
-
-    // Scrape the website for non-Epic pages; for Steam, fill shot or video gaps.
-    const shouldScrapeSite =
-      Boolean(url) &&
-      !epicSlug &&
-      (!steamAppId || bundle.screenshots.length < 4 || bundle.videos.length === 0);
-    if (shouldScrapeSite && url) {
-      try {
-        const site = await fetchWebsiteMedia(url);
-        if (site) bundle = mergeGameMedia(bundle, site);
-      } catch {
-        /* soft-fail */
-      }
-    }
-
-    if (githubRepo && bundle.screenshots.length < 4) {
-      try {
-        const gh = await fetchGithubReadmeMedia(githubRepo);
-        if (gh) bundle = mergeGameMedia(bundle, gh);
-      } catch {
-        /* soft-fail */
-      }
-    }
+    const bundle = await collectMedia(
+      steamAppId ? { key: "steam:" + steamAppId, load: () => fetchSteamStoreMedia(steamAppId) } : undefined,
+      epicSlug ? { key: "epic:" + epicSlug, load: () => fetchEpicStoreMedia(epicSlug) }
+        : url && !(githubRepo && url.startsWith("https://github.com/")) ?
+          { key: "site:" + url, load: () => fetchWebsiteMedia(url) } : undefined,
+      githubRepo ? { key: "repo:" + githubRepo, load: () => fetchGithubReadmeMedia(githubRepo) } : undefined,
+    );
 
     if (!bundle.coverImage && bundle.screenshots.length === 0 && bundle.videos.length === 0) {
       return NextResponse.json({

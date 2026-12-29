@@ -1,3 +1,4 @@
+import { launcherArt } from "@/lib/artwork/card";
 import { editionIdentifier } from "@/lib/editionIdentifier";
 import { NextResponse } from "next/server";
 import { listGamesNewestFirst } from "@/lib/catalog";
@@ -17,7 +18,7 @@ export async function GET() {
   const popular = resolvePopular(ranks, shelves.bySlug, editionsByGame);
   const editions = shelves.editions.map(({game, item: e}) => ({
     gameSlug: game.slug,
-    edition: { linkedArt: e.linkedArt, id: e.id, slug: e.slug, name: e.name, virtual: e.virtual, type: e.type,
+    edition: { linkedArt: launcherArt(e.linkedArt), id: e.id, slug: e.slug, name: e.name, virtual: e.virtual, type: e.type,
       shortLabel: editionIdentifier(e), shortDescription: e.shortDescription, platforms: e.platforms, createdAt: e.createdAt,
       releaseYear: e.releaseYear, features: e.features,
       coverImage: e.branding.heroImage || e.branding.logo || game.coverImage },
@@ -32,7 +33,7 @@ export async function GET() {
       edition: edition ? {
         slug: edition.slug,
         name: edition.name, shortLabel: editionIdentifier(edition), shortDescription: edition.shortDescription,
-        releaseYear: edition.releaseYear, features: edition.features, platforms: edition.platforms, linkedArt: edition.linkedArt,
+        releaseYear: edition.releaseYear, features: edition.features, platforms: edition.platforms, linkedArt: launcherArt(edition.linkedArt),
         coverImage: edition.branding.heroImage || edition.branding.logo || game.coverImage,
       } : null,
     })),

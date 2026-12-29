@@ -340,7 +340,7 @@ export function GameCard({
       <InfoButton title={game.title} />
       <Link href={`/games/${game.slug}`} className="flex flex-1 flex-col">
       <div className="new-card-art relative w-full shrink-0 overflow-hidden">
-        <GameArt game={game} className="size-full" />
+        <GameArt game={game} edition={!!game.editionSlug} className="size-full" />
         {/* Top-left stack: device warning, then the sale pill under it. */}
         <div className="absolute top-2 left-2 z-20 flex flex-col items-start gap-1">
           <IncompatibleCorner game={game} />

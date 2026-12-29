@@ -9,7 +9,7 @@ import type { Game } from "@/lib/data/types";
 import { editionTelemetryProps, type Edition } from "@/lib/editionTypes";
 import { editionNeedsBase, externalPrerequisite } from "@/lib/editionInstalled";
 import { resolveInstallAction } from "@/lib/editionInstall";
-import { canOptimizeImage } from "@/lib/imageHosts";
+import { cardSource } from "@/lib/artwork/card";
 import { GameArt } from "@/components/GameArt";
 import { EditionInstallButton } from "./EditionInstallButton";
 import {
@@ -48,7 +48,7 @@ export function EditionCard({
   const discord = edition.links.discord;
   const fallback = edition.branding.heroImage || edition.branding.logo || game.coverImage;
   const wide = edition.linkedArt?.wide;
-  const art = wide && canOptimizeImage(wide) ? wide : edition.linkedArt?.logo || fallback || wide;
+  const art = cardSource(wide) || edition.linkedArt?.logo || fallback || wide;
   // Match the launcher. Avoid downloading full-size art unless the cover fails.
   const backup = art === fallback ? wide : fallback;
   const about = edition.shortDescription || edition.description;
@@ -66,7 +66,7 @@ export function EditionCard({
       <InfoButton title={edition.name} />
       <Link href={href} className="edition-art" tabIndex={-1} aria-hidden>
         {art ? (
-          <CoverImage src={art} logo={edition.linkedArt?.logo} fallback={backup} alt={`${game.title}: ${edition.name} artwork`} sizes="(max-width: 640px) 100vw, 216px" />
+          <CoverImage fitBanner src={art} logo={edition.linkedArt?.logo} fallback={backup} alt={`${game.title}: ${edition.name} artwork`} sizes="(max-width: 640px) 100vw, 216px" />
         ) : (
           <GameArt game={{...game, linkedArt: edition.linkedArt}} showTitle={false} className="absolute inset-0" />
         )}

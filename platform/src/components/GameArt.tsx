@@ -1,4 +1,5 @@
 import { canOptimizeImage } from "@/lib/imageHosts";
+import { cardSource } from "@/lib/artwork/card";
 import { CoverImage } from "@/components/CoverImage";
 import {
   Blocks,
@@ -62,6 +63,7 @@ export function GameArt({
   game,
   className,
   showTitle = true,
+  edition = false,
   shape = "card",
   sizes = "(max-width: 768px) 50vw, 25vw",
   iconSize = "lg",
@@ -70,12 +72,15 @@ export function GameArt({
   shape?: "card" | "wide" | "poster";
   className?: string;
   showTitle?: boolean;
+  edition?: boolean;
   sizes?: string;
   iconSize?: "sm" | "md" | "lg";
 }) {
   // Avoid downloading a full master for an unoptimizable grid tile.
   const linked = shape === "poster" ? game.linkedArt?.poster : game.linkedArt?.wide;
-  const src = linked && (shape === "wide" || canOptimizeImage(linked)) ? linked : game.coverImage;
+  const logo = edition && shape === "card" ? game.linkedArt?.logo : undefined;
+  const src = (shape === "card" ? cardSource(linked) || logo
+    : shape === "wide" || canOptimizeImage(linked) ? linked : undefined) || game.coverImage;
   const Icon = icons[game.art.icon] ?? Gamepad2;
   const iconClass =
     iconSize === "sm" ? "size-8" : iconSize === "md" ? "size-14" : "size-20";
@@ -112,6 +117,8 @@ export function GameArt({
         <CoverImage
           src={src}
           fallback={game.coverImage}
+          fitBanner={edition}
+          logo={logo}
           alt={`${game.title} cover art`}
           className="z-[1]"
           sizes={sizes}

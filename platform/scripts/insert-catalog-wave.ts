@@ -15,7 +15,7 @@ type Wave = { id: string | null; operations: Operation[] };
 const PENDING_PATH = resolve(process.cwd(), "scripts/catalog-wave.pending.json");
 const FORBIDDEN_FIELDS = new Set([
   "_id", "id", "slug", "gameSlug", "createdAt", "updatedAt", "__v",
-  "status", "published", "publishedAt", "managedBy",
+  "status", "published", "publishedAt", "managedBy", "mediaLayout", "mediaUndo",
 ]);
 
 /** A slug is identity, so changing one is named here on purpose, not left to a wave file. */
@@ -292,6 +292,23 @@ async function main() {
     const { prepareAdditions, insertAdditions } = await import("./catalog-wave-additions");
     const batch = await prepareAdditions(wave);
     for (const op of wave.operations) console.log("expected absent", op.kind, op.key);
+    const { mediaRows } = await import("../src/lib/integrations/media");
+    const { draftLayout, editionLayout } = await import("../src/lib/artwork/intake");
+    // Preview the same choices as Status without expanding the reviewed insert.
+    const games = batch.games.map(doc => doc.toObject());
+    const editions = batch.editions.map(doc => doc.toObject());
+    const parents = new Set([...games.map(g => g.slug), ...editions.map(e => e.gameSlug)]);
+    for (const slug of parents) {
+      const game = games.find(g => g.slug === slug);
+      const family = editions.filter(e => e.gameSlug === slug);
+      const base = game ? { ...game, mediaLayout: draftLayout(game) } : { slug, title: slug };
+      const rows = mediaRows(base as import("../src/lib/data/types").Game,
+        family.map(e => ({ ...e, id: String(e._id), mediaLayout: editionLayout(e) })) as import("../src/lib/editionTypes").Edition[]);
+      for (const row of rows.slice(game ? 0 : 1)) {
+        console.log("Media", slug, row.name, row.source, row.card || "no card", row.count, "screenshots",
+          row.shared ? "shared with " + row.shared : "", row.gaps.join(", "));
+      }
+    }
     if (command === "--check") return;
     const uri = process.env.MONGODB_URI;
     if (process.env.GITHUB_ACTIONS !== "true" || process.env.GITHUB_REF !== "refs/heads/main" ||

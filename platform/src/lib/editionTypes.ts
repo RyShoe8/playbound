@@ -387,6 +387,7 @@ export interface EditionFaqItem {
  */
 export interface Edition {
   /** Read-only presentation links resolved from current catalog identity. */
+  mediaLayout?: import("@/lib/artwork/selection").MediaLayout;
   linkedArt?: import("@/lib/artwork/linked").LinkedArt;
   id: string;
   ownerUserId?: string | null;

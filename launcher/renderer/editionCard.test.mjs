@@ -1,6 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cardImage, editionCardHtml } from "./editionCard.js";
+import { cardImage, editionCardHtml, fitEditionImage } from "./editionCard.js";
+
+test("fits panoramic campaign titles and logos without shrinking gameplay", () => {
+  const img = { style: {}, naturalWidth: 1070, naturalHeight: 300 };
+  fitEditionImage(img, false);
+  assert.equal(img.style.objectFit, "contain");
+  const shot = { style: {}, naturalWidth: 1920, naturalHeight: 1080 };
+  fitEditionImage(shot, false);
+  assert.deepEqual(shot.style, {});
+  fitEditionImage(shot, true);
+  assert.equal(shot.style.objectFit, "scale-down");
+});
 
 test("an edition row shows only what differs from the original game", () => {
   const html = editionCardHtml(

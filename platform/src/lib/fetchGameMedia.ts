@@ -1,11 +1,11 @@
 /** Shared media links, Steam inference and deduplication for admin Refresh. */
+import { projectScreenshots } from "@/lib/artwork/readme";
 import { isScreenshotCandidate } from "@/lib/mediaImageFilter";
 import { mergeUniqueMediaUrls } from "@/lib/mediaDedupe";
 import { collectVideosFromHtml, tryFetchPageMeta } from "@/lib/pageMeta";
 import { normalizeVideoUrl } from "@/lib/mediaEmbed";
 import { pickSteamAppEntry } from "@/lib/steamAppDetails";
 
-;
 
 export const MAX_SCREENSHOTS = 20;
 export const MAX_VIDEOS = 10;
@@ -200,13 +200,7 @@ export async function fetchGithubReadmeMedia(repo: string): Promise<GameMediaBun
       });
       if (!res.ok) continue;
       const text = await res.text();
-      const images: string[] = [];
-      for (const match of text.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/g)) {
-        const url = match[1];
-        if (!url || !isScreenshotCandidate(url, { requireRaster: true })) continue;
-        if (!images.includes(url)) images.push(url);
-        if (images.length >= MAX_SCREENSHOTS) break;
-      }
+      const images = projectScreenshots(full, branch, text);
       if (images.length) {
         return {
           coverImage: images[0] ?? null,

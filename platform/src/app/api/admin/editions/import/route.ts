@@ -1,3 +1,4 @@
+import { projectScreenshots } from "@/lib/artwork/readme";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getGame } from "@/lib/catalog";
@@ -60,6 +61,7 @@ async function fetchReadme(repo: string): Promise<string | null> {
           ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
           : {}),
       },
+      signal: AbortSignal.timeout(10000),
       next: { revalidate: 0 },
     });
     if (!res.ok) return null;
@@ -238,7 +240,7 @@ async function fromGithub(
       branding: {
         logo: "",
         heroImage: `https://opengraph.githubassets.com/1/${repo}`,
-        screenshots: [],
+        screenshots: projectScreenshots(repo, data.default_branch || "main", sourceMaterial),
         videos: [],
       },
       links: {

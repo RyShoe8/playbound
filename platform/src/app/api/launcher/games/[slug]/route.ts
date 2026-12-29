@@ -1,3 +1,4 @@
+import { launcherArt } from "@/lib/artwork/card";
 import { supportsController } from "@/lib/controller/support";
 import { hardwareFacts } from "@/lib/publicFacts/details";
 import { catalogParty } from "@/lib/multiplayer/catalogParty";
@@ -119,7 +120,7 @@ export async function GET(
           null,
         version: game.launcherInstall?.versionLabel || game.launcherInstall?.detectedVersion || null,
         art: [game.art.from, game.art.to],
-        ...(game.linkedArt && { linkedArt:game.linkedArt }),
+        ...(game.linkedArt && { linkedArt:launcherArt(game.linkedArt) }),
         coverImage: absoluteMediaUrl(game.coverImage, origin),
         screenshots: (game.screenshots || [])
           .map((s) => absoluteMediaUrl(s, origin))

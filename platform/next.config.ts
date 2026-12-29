@@ -69,6 +69,7 @@ const SHARP_ROUTES = [
   "/api/admin/games/capture",
   "/api/admin/newsletter/media-download",
   "/api/events/upload",
+  "/media/cards/*",
 ];
 
 /**

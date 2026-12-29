@@ -29,6 +29,7 @@ async function post(body: unknown) {
 /** Paste store, GitHub or website links; each becomes a draft plus a Game integrator run. */
 export function AddGamesForm() {
   const router = useRouter();
+  const [reviews, setReviews] = useState<string[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -40,10 +41,13 @@ export function AddGamesForm() {
     setBusy(true);
     setError(null);
     setNote(null);
+    setReviews([]);
     try {
-      const { results } = (await post({ action: "add", urls })) as { results: { url: string; error?: string }[] };
+      const { results } = (await post({ action: "add", urls })) as { results: { url: string; error?: string; reviewSlug?: string }[] };
       const failed = results.filter((r) => r.error);
-      setNote(`${results.length - failed.length} queued${failed.length ? `, ${failed.length} refused` : ""}`);
+      const review = results.flatMap(r => r.reviewSlug ? [r.reviewSlug] : []);
+      setReviews([...new Set(review)]);
+      setNote(`${results.length - failed.length - review.length} queued${failed.length ? `, ${failed.length} refused` : ""}`);
       if (failed.length) setError(failed.map((f) => `${f.url}: ${f.error}`).join("\n"));
       setText(failed.map((f) => f.url).join("\n"));
       router.refresh();
@@ -72,6 +76,8 @@ export function AddGamesForm() {
         </button>
         {note && <span className="text-sm text-muted-foreground">{note}</span>}
       </div>
+      {reviews.map(slug => <Link key={slug} className="block text-sm text-primary underline" prefetch={false}
+        href={`/admin/games/${slug}/status#media`}>Existing listing · Review {slug} on Status</Link>)}
       {error && <pre className="whitespace-pre-wrap text-sm text-red-600 dark:text-red-400">{error}</pre>}
     </div>
   );

@@ -1,3 +1,4 @@
+import { mediaRows } from "./media";
 import { hasServerBrowser, isSingleMasterGame } from "@/lib/servers/browserGames";
 import { trialFor } from "@/lib/gameHost/stagingGames";
 import { campaignReview, reviewEntry } from "../events/campaignReview";
@@ -149,10 +150,11 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   const gradiusSource = slug === "gradius" &&
     game.launcherInstall?.kind === "external" &&
     game.launcherInstall.url === "https://github.com/luisfae/GradiusRemake";
-  // Media
-  const shots = game.screenshots?.length ?? 0;
-  systems.media = !game.coverImage
-    ? e("todo", "No cover image", "coverImage")
+  // A single Media check owns the base game and its edition previews.
+  const media = mediaRows(game, editions);
+  const shots = media[0].count;
+  systems.media = media[0].coverIssue
+    ? e("todo", media[0].coverIssue, "coverImage")
     : shots < 3
       ? e("todo", `Cover set, ${shots} screenshot${shots === 1 ? "" : "s"} (want 3+)`, "screenshots")
       : e("live", `Cover, ${shots} screenshots${game.videos?.length ? `, ${game.videos.length} video${game.videos.length === 1 ? "" : "s"}` : ""}`, "coverImage / screenshots");
@@ -569,18 +571,12 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     systems,
     campaignReview: campaignReview(slug, systems.campaigns, campaignRelease, officialSteps),
     editionIssues: reviewedEditions.editionIssues,
-    artworkReview:[
-      !game.coverImage&&"Cover",!game.screenshots?.some(Boolean)&&"Screenshots",!game.videos?.some(Boolean)&&"Video",
-      ...editions.filter(e=>!e.virtual&&e.status!=="archived"&&e.status!=="deprecated").flatMap(e=>{
-        const b=e.branding;
-        return [!b?.heroImage&&"banner",!b?.logo&&"logo",!b?.screenshots?.some(Boolean)&&"screenshots",!b?.videos?.some(Boolean)&&"video"]
-          .filter(Boolean).map(label=>e.name+" · "+label);
-      })
-    ].filter((s):s is string=>typeof s==="string"),
+    media,
+    artworkReview: media.flatMap((row, index) => row.gaps.map(gap => index ? row.name + " · " + gap : gap)),
     experience: reviewExperience({
       systems, desktop, multiplayer, windows: installPlatforms.some(p=>p.platform==="windows"),
       store: Boolean(game.steamAppId || recipe?.steamAppId || reviewedEditions.hasStore), client: Boolean(verifiedClient),
-      hasArt: Boolean(game.coverImage || game.screenshots?.some(Boolean)),
+      hasArt: Boolean(!media[0].coverIssue || game.linkedArt?.wide || shots),
       options: enhancementKeys.has("hardware_defaults") || enhancementKeys.has("graphics_wrapper") || enhancementKeys.has("game_options"),
       pulse: enhancements.find(item => item.key === "pulse"),
       editionGaps: reviewedEditions.gaps,

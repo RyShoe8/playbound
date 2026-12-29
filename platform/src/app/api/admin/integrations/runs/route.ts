@@ -29,11 +29,15 @@ export async function POST(req: Request) {
       return run ? NextResponse.json({ run }) : NextResponse.json({ error: "Run is not active" }, { status: 409 });
     }
     if (input.action === "run") return NextResponse.json({ run: await queueRunForGame(input.slug, by) }, { status: 201 });
-    const results: { url: string; run?: unknown; error?: string }[] = [];
+    const results: { url: string; run?: unknown; error?: string; reviewSlug?: string }[] = [];
     for (const url of [...new Set(input.urls)]) {
       try {
         results.push({ url, run: await queueRunFromUrl(url, by) });
       } catch (err) {
+        if (err instanceof RunError && err.reviewSlug) {
+          results.push({ url, reviewSlug: err.reviewSlug });
+          continue;
+        }
         results.push({ url, error: err instanceof Error ? err.message : "Could not queue" });
       }
     }

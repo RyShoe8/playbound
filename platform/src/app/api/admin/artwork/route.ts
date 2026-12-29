@@ -45,13 +45,13 @@ export async function GET() {
     const [docs, stored] = await Promise.all([
       CatalogGame.find()
         .select(
-          "slug title status published coverImage screenshots installCount launcherInstall website launchMethods installSteps browserPlayable platforms steamAppId",
+          "slug title status published coverImage screenshots installCount launcherInstall website launchMethods installSteps browserPlayable platforms steamAppId githubRepo mediaLayout",
         )
         .sort({ installCount: -1, slug: 1 })
         .lean<StoredGame[]>(),
       EditionModel.find()
         .select(
-          "gameSlug slug name status visibility branding.heroImage branding.screenshots suppressesSeed type isDefault sortOrder",
+          "gameSlug slug name status visibility branding.heroImage branding.screenshots branding.logo links.github links.website installConfig.steam.appId mediaLayout suppressesSeed type isDefault sortOrder",
         )
         .sort({ sortOrder: 1, name: 1 })
         .lean<StoredEdition[]>(),
@@ -85,7 +85,7 @@ export async function GET() {
       const common = { gameSlug: game.slug, installs: doc.installCount || 0 };
       const editor = "/admin/games/" + encodeURIComponent(game.slug);
       const linked = published ? linkEvidence(game.slug, undefined, game.linkedArt) : undefined;
-      const wide = linked?.wide?.url || baseArt || first || cover;
+      const wide = game.linkedArt?.wide || baseArt || first || cover;
       rows.push({
         ...common,
         kind: "Game",
@@ -96,9 +96,9 @@ export async function GET() {
         storedCover: image(doc.coverImage),
         firstShot: shot(doc.screenshots),
         linked,
-        cover: linked?.poster?.url || cover,
+        cover: game.linkedArt?.poster || cover,
         wide,
-        source: linked?.wide
+        source: game.linkedArt?.wide
           ? "Linked art"
           : !wide
             ? "Missing"
@@ -120,7 +120,7 @@ export async function GET() {
         const screenshot = shot(edition.branding.screenshots);
         const own = !edition.virtual && (hero || screenshot);
         const buildLink = published ? linkEvidence(game.slug, edition.slug, edition.linkedArt) : undefined;
-        const selected = buildLink?.wide?.url || (edition.virtual ? wide : own || first || cover);
+        const selected = edition.linkedArt?.wide || (edition.virtual ? wide : own || first || cover);
         rows.push({
           ...common,
           kind,
@@ -132,11 +132,11 @@ export async function GET() {
           storedCover: image(actual?.branding?.heroImage),
           firstShot: shot(actual?.branding?.screenshots),
           linked: buildLink,
-          cover: buildLink?.poster?.url || hero || cover,
+          cover: edition.linkedArt?.poster || hero || cover,
           wide: selected,
           // Editors may deliberately reuse a parent URL. Keep explicit
           // references distinct from the fallback used by an empty field.
-          source: buildLink?.wide
+          source: edition.linkedArt?.wide
             ? isAlternateEdition(edition)
               ? "Linked art"
               : "Inherited"

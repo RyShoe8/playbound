@@ -1,3 +1,4 @@
+import { IntegrationMedia } from "./IntegrationMedia";
 import Link from "next/link";
 import {
   INSTALL_PLATFORM_LABELS,
@@ -12,6 +13,8 @@ import { previewReport, reviewCounts } from "@/lib/integrations/evidenceReview";
 export function GameIntegrationStatus({ report: current }: { report: GameIntegrationReport }) {
   const report = previewReport(current);
   const evidence = report.evidence;
+  const launchArt = report.experience?.find(item => item.label === "Launch artwork");
+  const experience = report.experience?.filter(item => item !== launchArt);
   const counts = reviewCounts([report]);
   return (
     <div className="space-y-6">
@@ -51,11 +54,12 @@ export function GameIntegrationStatus({ report: current }: { report: GameIntegra
           {INTEGRATION_SYSTEMS.map((s) => {
             const entry = report.systems[s];
             return (
-              <li key={s} className="grid gap-1 px-4 py-2.5 text-sm sm:grid-cols-[11rem_7.5rem_1fr] sm:items-center sm:gap-3">
+              <li key={s} id={s === "media" ? "media" : undefined} className="grid scroll-mt-24 gap-1 px-4 py-2.5 text-sm sm:grid-cols-[11rem_7.5rem_1fr] sm:items-center sm:gap-3">
                 <span className="font-semibold">{INTEGRATION_SYSTEM_LABELS[s]}</span>
                 <span><IntegrationStatusBadge status={entry.status} /></span>
                 <span className="text-muted-foreground">
                   {s === "campaigns" && evidence?.campaign && <strong>{evidence.campaign} · </strong>}{entry.detail}
+                  {s === "media" && launchArt?.status === "review" && <span className="block text-xs">{launchArt.detail}</span>}
                   {s === "editions" && !!report.editionIssues?.length && (
                     <details id="edition-checks" open className="mt-2 scroll-mt-24">
                       <summary className="cursor-pointer font-medium text-primary">Review editions ({report.editionIssues.length})</summary>
@@ -78,17 +82,17 @@ export function GameIntegrationStatus({ report: current }: { report: GameIntegra
                   </span>}
                   {entry.source && <span className="ml-2 text-[11px] opacity-70">({entry.source})</span>}
                 </span>
+                {s === "media" && !!report.media?.length && <IntegrationMedia slug={report.slug} rows={report.media} />}
               </li>
             );
           })}
         </ul>
       </section>
-      {!!report.artworkReview?.length&&<details className="rounded-xl border border-border p-4"><summary>Artwork opportunities ({report.artworkReview.length})</summary><p>Optional media missing from the game or its editions</p><ul>{report.artworkReview.map((label,i)=><li key={i}>{label}</li>)}</ul></details>}
-      {report.experience?.length ? <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Launcher experience · {report.experience.filter(item=>item.status==="review").length} to review</h2>
+      {experience?.length ? <section className="space-y-3">
+        <h2 className="text-lg font-semibold">Launcher experience · {experience.filter(item=>item.status==="review").length} to review</h2>
         <p className="text-sm text-muted-foreground">Automatic configuration checks. These do not certify gameplay or change the integration score.</p>
         <ul className="grid gap-3 md:grid-cols-2">
-          {report.experience.map(item=><li key={item.label} className="rounded-xl border border-border p-3">
+          {experience.map(item=><li key={item.label} className="rounded-xl border border-border p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <strong>{item.label}</strong>
               <span className={item.status==="review"?"text-amber-500":"text-muted-foreground"}>{item.status==="na"?"Not applicable":item.status==="review"?"Review":"Configured"}</span>

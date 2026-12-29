@@ -26,10 +26,7 @@ import { FEATURES, PLATFORMS, TAGS } from "@/lib/gamePayload";
 import { ChipPicker } from "@/components/admin/ChipToggle";
 import { type EditionDraft } from "@/lib/editionDraft";
 import { classifyMediaUrl } from "@/lib/mediaEmbed";
-import {
-  coverLooksLikeSteamHeader,
-  screenshotsAreThin,
-} from "@/lib/mediaThin";
+import { appendMedia } from "@/lib/artwork/intake";
 import { isScreenshotCandidate } from "@/lib/mediaImageFilter";
 import { mergeUniqueMediaUrls } from "@/lib/mediaDedupe";
 import { HlsVideo } from "@/components/HlsVideo";
@@ -208,6 +205,13 @@ export function EditionEditorForm({
       setForm((prev) => ({
         ...prev,
         ...draft,
+        branding: {
+          ...prev.branding,
+          heroImage: prev.branding.heroImage || draft.branding.heroImage,
+          logo: prev.branding.logo || draft.branding.logo,
+          screenshots: appendMedia(prev.branding.screenshots, draft.branding.screenshots, 30),
+          videos: appendMedia(prev.branding.videos, draft.branding.videos, 10),
+        },
         gameSlug: prev.gameSlug,
         slug: mode === "edit" ? prev.slug : draft.slug || prev.slug,
         // Never clobber prose the editor has already written.
@@ -271,29 +275,10 @@ export function EditionEditorForm({
 
       const incomingShots = ((data.screenshots as string[]) ?? []).filter(Boolean);
       const incomingVideos = ((data.videos as string[]) ?? []).filter(Boolean);
-      const cleanExisting = existingShots.filter((u) => isScreenshotCandidate(u));
-      const cleanIncoming = incomingShots.filter((u) => isScreenshotCandidate(u));
-      const thin = screenshotsAreThin(cleanExisting);
-      let nextShots = mergeUniqueMediaUrls(cleanExisting, cleanIncoming, 20);
-      if (thin && cleanIncoming.length > cleanExisting.length) {
-        nextShots = mergeUniqueMediaUrls(cleanIncoming, cleanExisting, 20);
-      }
-
-      const nextVideos = mergeUniqueMediaUrls(existingVideos, incomingVideos, 10);
-      const coverIsJunk =
-        Boolean(form.branding.heroImage) &&
-        !isScreenshotCandidate(form.branding.heroImage, { requireRaster: false });
-      const replaceCover =
-        (!form.branding.heroImage ||
-          coverIsJunk ||
-          coverLooksLikeSteamHeader(form.branding.heroImage) ||
-          thin) &&
-        Boolean(data.coverImage);
-      const nextCover = replaceCover
-        ? (data.coverImage as string) || form.branding.heroImage || ""
-        : form.branding.heroImage || (data.coverImage as string) || "";
-
-      const addedShots = Math.max(0, nextShots.length - cleanExisting.length);
+      const nextShots = appendMedia(existingShots, incomingShots.filter(u => isScreenshotCandidate(u)), 30);
+      const nextVideos = appendMedia(existingVideos, incomingVideos, 10);
+      const nextCover = form.branding.heroImage || (data.coverImage as string) || "";
+      const addedShots = Math.max(0, nextShots.length - existingShots.length);
       const addedVideos = Math.max(0, nextVideos.length - existingVideos.length);
       setMediaNote(
         `Refresh done — added ${addedShots} screenshot${addedShots === 1 ? "" : "s"}, ${addedVideos} video${
@@ -487,7 +472,7 @@ export function EditionEditorForm({
         setBusy(false);
         return;
       }
-      router.push(backHref);
+      router.push(mode === "create" ? `/admin/games/${form.gameSlug}/status#media` : backHref);
       router.refresh();
     } catch {
       setError("Couldn't reach the server.");
@@ -759,7 +744,8 @@ export function EditionEditorForm({
       </AdminCollapsibleSection>
 
       <AdminCollapsibleSection title="Cover & media" defaultOpen>
-        <div className="flex flex-wrap gap-2">
+        <div id="media" className="flex scroll-mt-24 flex-wrap items-center gap-2">
+          {mode === "edit" && <a className="text-sm text-primary underline" href={`/admin/games/${form.gameSlug}/status#media`}>Compare saved artwork on Status</a>}
           <button
             type="button"
             disabled={busy}

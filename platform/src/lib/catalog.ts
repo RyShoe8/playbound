@@ -1,3 +1,4 @@
+import { activeLayout } from "./artwork/selection";
 import { projectGameArtwork } from "./artwork/linked";
 import { visibleCatalogGames } from "./catalogCounts";
 import { rankCatalog } from "./catalogSearch";
@@ -615,6 +616,10 @@ function gameForCache(doc: LeanGame): Game {
     // Left undefined when unclassified, which every consumer reads as free.
     access: accessFromDoc(doc.access) ?? seed?.access,
     art: (doc.art as Game["art"]) || seed?.art || { from: "#1e293b", to: "#64748b", icon: "Gamepad2" },
+    ...(!!doc.mediaLayout && { mediaLayout: activeLayout(doc.mediaLayout, {
+      title: String(doc.title), product: String(doc.steamAppId || doc.githubRepo || doc.website || ""),
+      cover: doc.coverImage as string, shots: doc.screenshots as string[],
+    }) }),
     coverImage: (doc.coverImage as string) || usableSeedMedia(seed?.coverImage),
     screenshots: (doc.screenshots as string[])?.length
       ? (doc.screenshots as string[])

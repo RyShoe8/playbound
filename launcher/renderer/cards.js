@@ -1,3 +1,4 @@
+import { fitEditionImage } from "./editionCard.js";
 import { addCardInfo } from "./cardInfo.js";
 import { uiIcon } from "./uiIcons.js";
 import {partyAllowed,watchPartyAccess} from "./passAccess.mjs";
@@ -90,9 +91,11 @@ function launchBadgeHtml(game) {
   return `<span class="card-launch-badge">${ICON_DOWNLOAD}${label ? ` ${escapeHtml(label)}` : ""}</span>`;
 }
 
-function attachCardCover(art, coverUrl, wide) {
-  const primary = wide && resizedImageUrl(wide);
-  const useLinked = primary && primary !== wide && primary !== resizedImageUrl(coverUrl);
+function attachCardCover(art, coverUrl, linkedArt, edition) {
+  const wide = linkedArt?.wide;
+  const thumb = wide && resizedImageUrl(wide, 640, linkedArt);
+  const primary = thumb && thumb !== wide ? thumb : edition && linkedArt?.logo;
+  const useLinked = primary && primary !== resizedImageUrl(coverUrl);
   if (!coverUrl && !useLinked) return;
   const img = document.createElement("img");
   img.className = "card-cover";
@@ -105,9 +108,11 @@ function attachCardCover(art, coverUrl, wide) {
   const resized = resizedImageUrl(coverUrl);
   let attempt = resized === coverUrl ? 1 : 0;
   let linked = useLinked;
-  img.addEventListener("load", () => {
+  const loaded = () => {
+    if (edition) fitEditionImage(img, linked && primary === linkedArt?.logo);
     img.classList.add("is-loaded");
-  });
+  };
+  img.addEventListener("load", loaded);
   img.addEventListener("error", () => {
     if (linked) {
       linked = false;
@@ -130,9 +135,7 @@ function attachCardCover(art, coverUrl, wide) {
   });
 
   img.src = useLinked ? primary : resized;
-  if (img.complete && img.naturalWidth > 0) {
-    img.classList.add("is-loaded");
-  }
+  if (img.complete && img.naturalWidth > 0) loaded();
   art.appendChild(img);
 }
 
@@ -179,7 +182,7 @@ export function createGameCard(game, playingNow) {
   fallback.textContent = (game.title || "?").charAt(0);
   art.appendChild(fallback);
 
-  attachCardCover(art, game.coverImage, game.linkedArt?.wide);
+  attachCardCover(art, game.coverImage, game.linkedArt, !!game.editionSlug);
 
   // The site's GameArt renders the title over the bottom of the cover, which
   // is why the card body below carries no title of its own.

@@ -120,6 +120,8 @@ const EditionSchema = new Schema(
     /** When true, this edition runs standalone without requiring the base game. */
     isStandalone: { type: Boolean, default: false, index: true },
 
+    mediaLayout: { type: Schema.Types.Mixed },
+    mediaUndo: { type: Schema.Types.Mixed },
     branding: { type: BrandingSchema, default: () => ({}) },
     links: { type: LinksSchema, default: () => ({}) },
 

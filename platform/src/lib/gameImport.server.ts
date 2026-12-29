@@ -2,6 +2,7 @@
  * Prefill a game draft from a URL (Steam, GitHub, Epic or any website).
  * Shared by the admin Prefill button and the add-game pipeline.
  */
+import { projectScreenshots } from "@/lib/artwork/readme";
 import { z } from "zod";
 import {
   defaultArtFor,
@@ -309,6 +310,7 @@ async function fetchReadme(repo: string): Promise<string | null> {
           ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
           : {}),
       },
+      signal: AbortSignal.timeout(10000),
       next: { revalidate: 0 },
     });
     if (!res.ok) return null;
@@ -343,6 +345,7 @@ async function fromGithub(
     topics?: string[];
     created_at?: string;
     owner?: { login?: string; type?: string; html_url?: string };
+    default_branch?: string;
     language?: string | null;
   };
 
@@ -395,6 +398,7 @@ async function fromGithub(
       developerSlug,
       developerName,
       coverImage: `https://opengraph.githubassets.com/1/${repo}`,
+      screenshots: projectScreenshots(repo, data.default_branch || "main", sourceMaterial),
       license,
       genres,
       tags: tags.slice(0, 16),

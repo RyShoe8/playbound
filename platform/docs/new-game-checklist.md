@@ -74,6 +74,28 @@ and every write to a published game. A finished run moves the game to
 **Testing**; a person plays it, edits what needs it and publishes. Use
 "Run integration" on a non-published game's Status tab to re-run it.
 
+### Media during integration
+
+Use **Status → Systems → Media** for the game and its playable editions.
+Add Games checks existing store and project links first. The normal import
+keeps its gallery and can fill an empty landscape from an exact Steam match.
+An unchanged gallery or an intentional manual reset needs no second review.
+Virtual store entries inherit the game. Publication is always a human decision.
+
+- Verify a real game cover and at least three distinct gameplay screenshots.
+  Link previews, duplicates and another Steam product's images do not qualify.
+- Expand **Preview artwork** during the playtest. Compare sibling cards, check
+  crops and keep intentional sharing. Optional logos and videos do not block readiness.
+- For a gap, use **Refresh or upload a capture**. Take the capture yourself
+  without overlays, chat or account information. Review the source and permission
+  before saving. Use original gameplay and logos without added edition labels.
+- **Compare gallery** changes display choices without replacing the original
+  cover or reordering screenshots. Saving on a public record is a live edit.
+  Reopen to undo the last choice. A concurrent edit requires a fresh comparison.
+- Insert-only wave checks print a Media preview without adding unreviewed fields.
+  Check siblings already in the catalog on Status. Set `PLAYBOUND_DRAFT_ART=0`
+  to stop new automatic landscape picks while preserving approved artwork.
+
 The manual steps below still describe what "done" means, and apply when you
 add or fix a game by hand.
 

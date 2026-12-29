@@ -35,10 +35,7 @@ import type { LauncherInstallKind } from "@/lib/launcherInstall";
 import { editorialReadiness, ensureDerivedGameFields } from "@/lib/enrich";
 import { CATALOG_STATUSES, type CatalogStatus, normalizeStatus } from "@/lib/catalogStatus";
 import { classifyMediaUrl } from "@/lib/mediaEmbed";
-import {
-  coverLooksLikeSteamHeader,
-  screenshotsAreThin,
-} from "@/lib/mediaThin";
+import { appendMedia } from "@/lib/artwork/intake";
 import { isScreenshotCandidate } from "@/lib/mediaImageFilter";
 import { mergeUniqueMediaUrls } from "@/lib/mediaDedupe";
 import { HlsVideo } from "@/components/HlsVideo";
@@ -364,6 +361,9 @@ export function GameEditorForm({
       setForm((prev) => ({
         ...prev,
         ...draft,
+        coverImage: prev.coverImage || draft.coverImage,
+        screenshots: appendMedia(prev.screenshots, draft.screenshots),
+        videos: appendMedia(prev.videos, draft.videos, 10),
         slug: mode === "edit" ? prev.slug : draft.slug || prev.slug,
         published: false,
         submissionId: prev.submissionId,
@@ -445,43 +445,21 @@ export function GameEditorForm({
 
       const incomingShots = ((data.screenshots as string[]) ?? []).filter(Boolean);
       const incomingVideos = ((data.videos as string[]) ?? []).filter(Boolean);
-      // Drop social/UI junk so a prior polluted Refresh can heal on the next run.
-      const cleanExisting = existingShots.filter((u) => isScreenshotCandidate(u));
-      const cleanIncoming = incomingShots.filter((u) => isScreenshotCandidate(u));
-      const thin = screenshotsAreThin(cleanExisting);
-      let nextShots = mergeUniqueMediaUrls(cleanExisting, cleanIncoming, 20);
-      if (thin && cleanIncoming.length > cleanExisting.length) {
-        // Prefer a fuller scrape when the gallery is thin/junk-heavy.
-        nextShots = mergeUniqueMediaUrls(cleanIncoming, cleanExisting, 20);
-      }
-
-      const nextVideos = mergeUniqueMediaUrls(existingVideos, incomingVideos, 10);
-      const coverIsJunk =
-        Boolean(form.coverImage) &&
-        !isScreenshotCandidate(form.coverImage, { requireRaster: false });
-      const replaceCover =
-        (!form.coverImage ||
-          coverIsJunk ||
-          coverLooksLikeSteamHeader(form.coverImage) ||
-          thin) &&
-        Boolean(data.coverImage);
-      const nextCover = replaceCover
-        ? (data.coverImage as string) || form.coverImage || null
-        : form.coverImage || (data.coverImage as string) || null;
+      const nextShots = appendMedia(existingShots, incomingShots.filter(u => isScreenshotCandidate(u)), 20);
+      const nextVideos = appendMedia(existingVideos, incomingVideos, 10);
+      const nextCover = form.coverImage || (data.coverImage as string) || null;
       const inferredSteam =
         typeof data.steamAppId === "string" && /^\d+$/.test(data.steamAppId)
           ? data.steamAppId
           : null;
 
-      const addedShots = Math.max(0, nextShots.length - cleanExisting.length);
-      const removedJunk = Math.max(0, existingShots.length - cleanExisting.length);
+      const addedShots = Math.max(0, nextShots.length - existingShots.length);
       const addedVideos = Math.max(0, nextVideos.length - existingVideos.length);
       const stats = data.stats as { fetched?: number; rehosted?: number; keptRemote?: number } | undefined;
 
       if (
         addedShots === 0 &&
         addedVideos === 0 &&
-        removedJunk === 0 &&
         nextCover === form.coverImage &&
         !(stats?.fetched)
       ) {
@@ -493,14 +471,10 @@ export function GameEditorForm({
       } else {
         const steamBit = inferredSteam && !steamAppId ? `steam id ${inferredSteam}, ` : "";
         const coverBit =
-          (!hadCover || replaceCover) && nextCover && nextCover !== form.coverImage
+          !hadCover && nextCover && nextCover !== form.coverImage
             ? "updated cover, "
             : "";
         const linkNote = stats?.keptRemote ? `Linked ${stats.keptRemote} source images. ` : "";
-        const junkBit =
-          removedJunk > 0
-            ? `Removed ${removedJunk} non-screenshot image${removedJunk === 1 ? "" : "s"}. `
-            : "";
         const trailerBit =
           addedVideos === 0 ? " No trailers found — paste a YouTube URL if you have one." : "";
         const galleryBit =
@@ -508,7 +482,7 @@ export function GameEditorForm({
             ? " No gallery images on the website — try Upload screenshot or paste image URLs."
             : "";
         setMediaNote(
-          `Refresh done — ${steamBit}${coverBit}${junkBit}added ${addedShots} screenshot${
+          `Refresh done — ${steamBit}${coverBit}added ${addedShots} screenshot${
             addedShots === 1 ? "" : "s"
           }, ${addedVideos} video${addedVideos === 1 ? "" : "s"}. ${linkNote}Save to persist.${trailerBit}${galleryBit}`
         );
@@ -1093,7 +1067,8 @@ export function GameEditorForm({
         </AdminCollapsibleSection>
 
         <AdminCollapsibleSection {...groupProps("details")} title="Cover & media" defaultOpen>
-          <div>
+          <div id="media" className="scroll-mt-24">
+            {mode === "edit" && <a className="text-sm text-primary underline" href={`/admin/games/${initial.slug}/status#media`}>Compare saved artwork on Status</a>}
             <p className="text-[11px] text-muted-foreground">
               Game page heroes show videos and screenshots from this section. Without either, the hero shows the cover; without a cover, it uses gradient art.
             </p>

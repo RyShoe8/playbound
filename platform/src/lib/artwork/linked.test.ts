@@ -1,12 +1,23 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { type RecordLink, type Scene, gameArtwork, editionArtwork, linkEvidence } from "./linked";
+import { type RecordLink, type Scene, gameArtwork, editionArtwork, projectEditionArtwork, projectGameArtwork, linkEvidence } from "./linked";
 import type { Game } from "../data/types";
 import type { Edition } from "../editionTypes";
+import galleryFiles from "./galleryFiles.json";
 import records from "./links.json";
 import choices from "./gallery.json";
 import reviewedScenes from "./scenes.json";
 
 afterEach(() => vi.unstubAllEnvs());
+
+function expectedRepairOrigin(original: string, replacement: string) {
+  // ContentDB stores these assets on its CDN. Only the very same upload
+  // without the accidental second extension qualifies for the host change.
+  if (/^https:\/\/content\.luanti\.org\/uploads\/[a-zA-Z0-9]{10}\.(png|jpg|webp)\.png$/.test(original)) {
+    expect(replacement).toBe(original.replace("://content.", "://cdn.content.").slice(0, -4));
+    return "https://cdn.content.luanti.org";
+  }
+  return new URL(original).origin;
+}
 const game = {
   slug: "supertuxkart",
   status: "published",
@@ -63,7 +74,7 @@ it("ships measured HTTPS links without storage credentials, Blob copies or image
         expect(Number.isInteger(index) && index >= 0).toBe(true);
         const image = new URL(url);
         expect(image.protocol).toBe("https:");
-        expect(image.origin).toBe(new URL(original).origin);
+        expect(image.origin).toBe(expectedRepairOrigin(original, url));
         expect(image.username + image.password + image.port + image.search + image.hash).toBe("");
         expect(repairs.some(r => r.original === url)).toBe(false);
         expect(width).toBeGreaterThanOrEqual(1000);
@@ -75,7 +86,7 @@ it("ships measured HTTPS links without storage credentials, Blob copies or image
       expect(source.editionId).toBeTruthy();
       expect(source.source).toBe("Project");
       expect(new URL(repair.original).pathname).toBe(source.coverPath);
-      expect(new URL(repair.url).origin).toBe(new URL(repair.original).origin);
+      expect(new URL(repair.url).origin).toBe(expectedRepairOrigin(repair.original, repair.url));
       expect(repair.url).not.toBe(repair.original);
     }
     for (const key of ["wide", "poster", "logo", "coverRepair"] as const) {
@@ -175,6 +186,43 @@ it.each(["zandronum", "dsda-doom"] as const)("uses the verified Freedoom capture
   vi.stubEnv("PLAYBOUND_WIDE_ART", "0");
   expect(editionArtwork(parent, edition)).toBeUndefined();
 });
+
+it("delivers only the exact failing gallery URLs and keeps the editor and scene stable", () => {
+  const row = reviewedScenes["privateer-gemini-gold"];
+  const screenshots = ["custom.jpg", row.original + "?v=2", "/other.png", "/keep.jpg", row.original];
+  const original = { ...game, slug: "privateer-gemini-gold", title: row.gameTitle,
+    coverImage: row.gameCover, screenshots } as Game;
+  const result = projectGameArtwork(original);
+  expect(result.linkedArt?.wide).toBe(row.wide.url);
+  expect(result.screenshots).toEqual([...screenshots.slice(0, 4), row.wide.url]);
+  expect(original.screenshots?.[4]).toBe(row.original);
+  expect(projectGameArtwork(result)).toEqual(result);
+  expect(Object.values(galleryFiles)).toContain(row.original);
+  vi.stubEnv("PLAYBOUND_WIDE_ART", "0");
+  expect(projectGameArtwork(original)).toEqual(original);
+});
+
+it.each(["asuna", "exile", "mineclonia", "nodecore", "voxelibre"])(
+  "repairs only unchanged Luanti uploads for %s without modifying the catalog", slug => {
+    const row = (records as Record<string, RecordLink>)["luanti/" + slug];
+    const parent = { ...game, slug: "luanti", status: "published" } as Game;
+    const screenshots = row.screenshotRepairs!.map(r => r.original);
+    const heroImage = row.coverRepair!.original;
+    const edition = {
+      slug, gameSlug: parent.slug, id: row.editionId, name: row.title,
+      visibility: "public", status: "active", branding: { heroImage, screenshots },
+    } as Edition;
+    const repaired = projectEditionArtwork(parent, edition);
+    expect(repaired.branding.heroImage).toBe(row.coverRepair!.url);
+    expect(repaired.branding.screenshots).toEqual(row.screenshotRepairs!.map(r => r.url));
+    expect(edition.branding.heroImage).toBe(heroImage);
+    expect(edition.branding.screenshots).toEqual(row.screenshotRepairs!.map(r => r.original));
+    const changed = { ...edition, branding: { heroImage, screenshots: ["/custom.jpg", ...screenshots.slice(1)] } };
+    expect(projectEditionArtwork(parent, changed).branding.screenshots?.[0]).toBe("/custom.jpg");
+    const custom = { ...edition, branding: { heroImage: "/custom.jpg", screenshots } };
+    expect(projectEditionArtwork(parent, custom)).toBe(custom);
+  },
+);
 
 it("uses gallery artwork only while the editor keeps that exact screenshot in place", () => {
   const scenes: Record<string, Scene> = reviewedScenes;

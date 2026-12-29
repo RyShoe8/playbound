@@ -10,6 +10,7 @@ export function CoverImage({
   src,
   fallback,
   logo,
+  fitBanner,
   alt,
   className,
   sizes,
@@ -17,6 +18,7 @@ export function CoverImage({
   src: string;
   fallback?: string;
   logo?: string;
+  fitBanner?: boolean;
   alt: string;
   className?: string;
   sizes?: string;
@@ -32,7 +34,12 @@ export function CoverImage({
       fill
       // Only hosts next.config allowlists can be optimized; anything else has
       // to bypass the optimizer or next/image rejects the request.
-      unoptimized={!canOptimizeImage(current)}
+      unoptimized={current.startsWith("/media/cards/") || !canOptimizeImage(current)}
+      onLoad={fitBanner ? ({ currentTarget: image }) => {
+        if (image.naturalWidth >= image.naturalHeight * 2.7) {
+          Object.assign(image.style, { objectFit: "contain", background: "#0b1729" });
+        }
+      } : undefined}
       style={current === logo ? { objectFit: "scale-down", background: "#0b1729" } : undefined}
       className={cn("object-cover", className)}
       sizes={sizes}

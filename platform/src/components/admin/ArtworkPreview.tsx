@@ -38,7 +38,7 @@ export function ArtworkPreview({ src, onSize }: {
           const panel = fit && size.width / size.height < 1.55;
           const pixels = size && (fit ? size : cropSize(size.width, size.height, across, down));
           return (
-            <figure key={label} className="flex flex-col justify-end">
+            <figure key={label} className="flex min-w-0 flex-col justify-end break-words">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={src}

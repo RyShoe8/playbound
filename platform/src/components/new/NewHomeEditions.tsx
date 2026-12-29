@@ -37,7 +37,7 @@ export function NewHomeEditions({ candidates, title }: { candidates: { game: Hom
           platforms: edition.platforms, genres: game.genres, features: edition.features, year: edition.virtual ? game.releaseYear : edition.releaseYear })}>
         <InfoButton title={edition.name} />
         <Link className="block h-full" href={editionPagePath(game.slug, edition)}>
-        <GameArt game={{ ...game, linkedArt: edition.linkedArt, title: edition.name, coverImage: edition.branding.heroImage || edition.branding.logo || game.coverImage }} showTitle={false} className="aspect-video" />
+        <GameArt edition game={{ ...game, linkedArt: edition.linkedArt, title: edition.name, coverImage: edition.branding.heroImage || edition.branding.logo || game.coverImage }} showTitle={false} className="aspect-video" />
         <div className="new-pad">{!edition.virtual && <p className="new-eyebrow">{edition.shortLabel?.startsWith(game.title) ? edition.shortLabel : [game.title, edition.shortLabel].filter(Boolean).join(" · ")}</p>}<h3>{edition.name}</h3><p className="line-clamp-2">{edition.shortDescription}</p></div>
         </Link>
       </article>)}

@@ -1,3 +1,4 @@
+import { editionLayout } from "@/lib/artwork/intake";
 import { editionConflict } from "@/lib/editionCreation";
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
@@ -76,7 +77,7 @@ export async function POST(req: Request) {
     const gameDoc = await CatalogGame.findOne({ slug: body.gameSlug }).select("_id").lean();
     const gameId = (gameDoc as { _id?: unknown } | null)?._id ?? null;
 
-    const doc = await EditionModel.create({ ...body, gameId, ownerUserId });
+    const doc = await EditionModel.create({ ...body, gameId, ownerUserId, mediaLayout: body.status === "active" && body.visibility === "public" ? undefined : editionLayout(body) });
     if (ownerUserId) await notifyCatalogItemAssigned(ownerUserId, doc.name, `/developer/editions/${doc._id}/edit`, "edition");
 
     // Exactly one default per game.

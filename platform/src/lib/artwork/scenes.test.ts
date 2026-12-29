@@ -10,6 +10,37 @@ afterEach(() => vi.unstubAllEnvs());
 const catalog: Record<string, Scene> = scenes;
 const products: Record<string, RecordLink> = links;
 
+it("keeps the base Asheron's Call card distinct from its four reviewed server cards", () => {
+  const family = ["asherons-call", "asherons-call/coldeve", "asherons-call/dekarutide",
+    "asherons-call/levistras", "asherons-call/seedsow"];
+  const cards = family.map(key => catalog[key].wide?.url);
+  expect(cards.every(Boolean)).toBe(true);
+  expect(new Set(cards).size).toBe(cards.length);
+});
+
+it("keeps the DDNet release distinct from Teeworlds and its rankings table", () => {
+  const slug = "teeworlds/ddnet";
+  const listing = products[slug];
+  const scene = catalog[slug];
+  expect(listing.product).toBe("412220");
+  expect(listing.wide?.url).toContain("/apps/412220/ss_");
+  expect(scene.logo?.url).toContain("/apps/412220/");
+  expect(scene.linkedWide).toBe(listing.wide?.url);
+  const game = { slug: "teeworlds", title: scene.gameTitle, coverImage: scene.gameCover,
+    status: "published", steamAppId: "380840" } as Game;
+  const ed = { id: scene.editionId, slug: "ddnet", gameSlug: game.slug, name: scene.title,
+    status: "active", visibility: "public", branding: { heroImage: scene.editionCover } } as Edition;
+  expect(editionArtwork(game, ed)?.logo).toBe(scene.logo?.url);
+  expect(editionArtwork(game, { ...ed, gameSlug: "another-game" })).toBeUndefined();
+});
+
+it("labels the RKPD2 title as project material, separate from the original game gallery", () => {
+  const row = catalog["shattered-pixel-dungeon/rkpd2"];
+  const evidence = linkEvidence("shattered-pixel-dungeon", "rkpd2", { logo: row.logo?.url });
+  expect(evidence?.source).toBe("Project");
+  expect(evidence?.wide).toBeUndefined();
+});
+
 it.each(Object.keys(catalog))("keeps the reviewed scene tied to its original gallery for %s", key => {
   const row = catalog[key];
   const [slug, editionSlug] = key.split("/");
@@ -46,7 +77,11 @@ it.each(Object.keys(catalog))("keeps the reviewed scene tied to its original gal
     expect(url.username + url.password + url.hash + url.port).toBe("");
     expect(url.search).toMatch(/^(\?t=\d+)?$/);
     if (url.hostname.endsWith(".steamstatic.com")) {
-      const product = row.editionGallery && (products[key]?.product || row.editionCover?.match(/\/apps\/(\d+)\//)?.[1]) || row.steamId;
+      // A standalone edition may have its own Steam page even on a non-Steam parent.
+      const product = row.editionId && row.linkedWide && products[key]?.source === "Steam"
+        ? products[key].product
+        : row.editionGallery && (products[key]?.product || row.editionCover?.match(/\/apps\/(\d+)\//)?.[1]) || row.steamId;
+      expect(product).toMatch(/^\d+$/);
       expect(url.pathname).toContain("/apps/" + product + "/");
     }
   }

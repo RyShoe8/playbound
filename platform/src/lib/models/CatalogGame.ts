@@ -248,6 +248,8 @@ const CatalogGameSchema = new Schema(
      * reads it.
      */
     art: { type: GameArtSchema, required: true },
+    mediaLayout: { type: Schema.Types.Mixed },
+    mediaUndo: { type: Schema.Types.Mixed },
     coverImage: { type: String, default: null },
     screenshots: { type: [String], default: [] },
     videos: { type: [String], default: [] },

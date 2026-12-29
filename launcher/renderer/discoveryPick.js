@@ -31,8 +31,10 @@ export function showDiscoveryPick(root, list, { scope, playing, groupSize, local
           ? [game.pickArt]
           : [game.baseHeroImage, game.screenshots?.[0], game.coverImage];
         const wide = game.linkedArt?.wide;
-        if (wide && resizedImageUrl(wide, 384) !== wide) sources.unshift(wide);
-        return sources.filter(Boolean).map((src) => resizedImageUrl(src, 384));
+        const thumbnail = wide && resizedImageUrl(wide, 384, game.linkedArt);
+        const cards = sources.filter(Boolean).map((src) => resizedImageUrl(src, 384));
+        if (thumbnail && thumbnail !== wide) cards.unshift(thumbnail);
+        return [...new Set(cards)];
       },
     });
     panels.set(root, panel);

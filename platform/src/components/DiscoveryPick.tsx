@@ -10,6 +10,7 @@ import { accessPriceLabel } from "@/lib/access/discoveryMode";
 import { isBaseGameRequirement } from "@/lib/access/resolver";
 import { supportsController } from "@/lib/controller/support";
 import { canOptimizeImage } from "@/lib/imageHosts";
+import { cardSource } from "@/lib/artwork/card";
 import { inPreview } from "@/lib/preview";
 import type { DiscoverListingGame } from "@/lib/discoverListing";
 import { mountDiscoveryPick, pickReason } from "../../public/library-owned/discoveryPick.mjs";
@@ -17,6 +18,7 @@ import "../../public/library-owned/discoveryPick.css";
 
 function thumbnail(src?: string) {
   if (!src || !/^(https:\/\/|\/(?!\/))/i.test(src)) return;
+  if (src.startsWith("/media/cards/")) return src;
   return canOptimizeImage(src) ? "/_next/image?url=" + encodeURIComponent(src) + "&w=384&q=75" : src;
 }
 
@@ -58,7 +60,7 @@ export function DiscoveryPick({
       // art just because the edition image failed to load.
       art: (game) =>
         [
-          canOptimizeImage(game.linkedArt?.wide) ? thumbnail(game.linkedArt?.wide) : undefined,
+          thumbnail(cardSource(game.linkedArt?.wide)),
           thumbnail(game.pickArt),
           game.editionSlug ? undefined : thumbnail(game.coverImage),
         ],

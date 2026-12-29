@@ -1,3 +1,4 @@
+import { draftLayout } from "@/lib/artwork/intake";
 import { notifyGamePublished } from "@/lib/nucleasGamePublished";
 import { revalidateCatalog } from "@/lib/revalidateCatalog";
 import { NextResponse } from "next/server";
@@ -110,6 +111,7 @@ export async function POST(req: Request) {
 
     const doc = await CatalogGame.create({
       ...body,
+      ...(body.status !== "published" && { mediaLayout: draftLayout(body) }),
       publishedAt: body.status === "published" ? new Date() : null,
       developerSlug,
       developerName,

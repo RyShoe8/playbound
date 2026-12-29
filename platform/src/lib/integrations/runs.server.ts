@@ -2,9 +2,11 @@
  * Queue, claim and finish Game integrator runs, and the writes a run makes.
  * The admin routes and the signed Nucleas endpoint both go through here.
  */
+import { draftLayout, prepareMediaPatch, type DraftMedia } from "../artwork/intake";
 import { randomUUID } from "node:crypto";
 import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
+import Edition from "@/lib/models/Edition";
 import IntegrationRun from "@/lib/models/IntegrationRun";
 import { ensureDeveloperExists } from "@/lib/developers";
 import { ensureDerivedGameFields } from "@/lib/enrich";
@@ -27,7 +29,7 @@ export const RUN_LEASE_SECONDS = 20 * 60;
 export const MAX_RUN_ATTEMPTS = 3;
 
 export class RunError extends Error {
-  constructor(message: string, public status = 400) {
+  constructor(message: string, public status = 400, public reviewSlug?: string) {
     super(message);
   }
 }
@@ -99,15 +101,39 @@ export async function queueRunForGame(slug: string, requestedBy: string | null):
  */
 export async function queueRunFromUrl(url: string, requestedBy: string | null): Promise<RunRecord> {
   await dbConnect();
+  // Resolve immutable store identities before doing network or enrichment work.
+  const link = new URL(url);
+  const steam = ["store.steampowered.com", "steamcommunity.com"].includes(link.hostname)
+    && link.pathname.match(/^\/app\/(\d+)(?:\/|$)/)?.[1];
+  const repo = link.hostname === "github.com" && link.pathname.match(/^\/([\w.-]+\/[\w.-]+)(?:\/|$)/)?.[1]?.replace(/\.git$/, "");
+  const filter = steam ? { steamAppId: steam } : repo ? { githubRepo: repo } : { website: url };
+  const matches = await CatalogGame.find(filter).select("slug status published").limit(2).lean<Doc[]>();
+  if (matches.length > 1) throw new RunError("Multiple games match this link. Open the intended game on Status.", 409);
+  if (matches.length) {
+    const found = String(matches[0].slug);
+    if (normalizeStatus(matches[0]) === "published") throw new RunError("Already published", 409, found);
+    return queueRunForGame(found, requestedBy);
+  }
+  if (repo || steam) {
+    const project = repo ? { "links.github": "https://github.com/" + repo } :
+      { $or: [{ "installConfig.steam.appId": steam }, { "links.website": { $regex: "^https://store\\.steampowered\\.com/app/" + steam + "(/|$)" } }] };
+    const edition = await Edition.findOne({ ...project, suppressesSeed: { $ne: true } }).select("gameSlug").lean<Doc>();
+    if (edition) throw new RunError("Already listed as an edition", 409, String(edition.gameSlug));
+  }
+  const pending = await IntegrationRun.findOne({ sourceUrl: url, state: { $in: ["queued", "running"] } }).lean<Doc>();
+  if (pending) return runRecord(pending);
   let slug: string | null = null;
   let note = "Queued from a URL; Nucleas will create the game";
   try {
     const { draft } = await importGameFromUrl(url);
     const candidate = draft.slug || slugifyTitle(draft.title);
-    const existing = candidate ? await CatalogGame.findOne({ slug: candidate }, { slug: 1, status: 1, published: 1 }).lean<Doc>() : null;
+    const existing = candidate ? await CatalogGame.findOne({ slug: candidate }, { slug: 1, status: 1, published: 1, steamAppId: 1, githubRepo: 1, website: 1 }).lean<Doc>() : null;
     if (existing) {
       const status = normalizeStatus(existing as { status?: unknown; published?: unknown });
-      if (status === "published") throw new RunError(`${candidate} is already published`, 409);
+      if (status === "published") throw new RunError("Already published", 409, candidate);
+      if (steam || repo || existing.website !== draft.website) {
+        throw new RunError("The title matches a different source. Check the existing game on Status.", 409, candidate);
+      }
       return queueRunForGame(candidate, requestedBy);
     }
     const parsed = gamePayloadSchema.safeParse({ ...draft, slug: candidate, status: "draft", published: false });
@@ -116,6 +142,7 @@ export async function queueRunFromUrl(url: string, requestedBy: string | null): 
       const dev = await ensureDeveloperExists(body.developerSlug, body.developerName);
       await CatalogGame.create({
         ...body,
+        mediaLayout: draftLayout(body),
         status: "draft",
         published: false,
         publishedAt: null,
@@ -224,6 +251,7 @@ export async function createGameForRun(input: z.infer<typeof createInputSchema>,
   const dev = await ensureDeveloperExists(body.developerSlug, body.developerName);
   await CatalogGame.create({
     ...body,
+    mediaLayout: draftLayout(body),
     status: "draft",
     published: false,
     publishedAt: null,
@@ -246,13 +274,18 @@ export async function applyToRun(input: ApplyInput, now = new Date()) {
   await dbConnect();
   const run = await heldRun(input.leaseId, now);
   if (run.slug !== input.slug) throw new RunError("This run is for a different game", 409);
-  const game = await CatalogGame.findOne({ slug: input.slug }, { status: 1, published: 1, integrations: 1 }).lean<Doc>();
+  const game = await CatalogGame.findOne({ slug: input.slug }, {
+    status: 1, published: 1, integrations: 1, title: 1, steamAppId: 1,
+    coverImage: 1, screenshots: 1, videos: 1, mediaLayout: 1,
+  }).lean<Doc & DraftMedia>();
   if (!game) throw new RunError("Game not found", 404);
   const refusal = writeRefusal(normalizeStatus(game as { status?: unknown; published?: unknown }));
   if (refusal) throw new RunError(refusal, 409);
 
   const set = applySet(input, now);
-  if (Object.keys(set).length) {
+  const media = ["screenshots", "videos", "coverImage"].some(key => Object.hasOwn(set, key));
+  if (media) prepareMediaPatch(game, set);
+  if (Object.keys(set).some(key => key !== "adminUpdatedAt")) {
     if (!game.integrations || typeof game.integrations !== "object") {
       // Dotted writes below need the parent object to exist.
       await CatalogGame.updateOne({ slug: input.slug, integrations: { $in: [null, undefined] } }, { $set: { integrations: {} } });
@@ -261,8 +294,13 @@ export async function applyToRun(input: ApplyInput, now = new Date()) {
       await CatalogGame.updateOne({ slug: input.slug, "integrations.status": { $exists: false } }, { $set: { "integrations.status": {} } });
     }
     // Never let a pipeline write touch a game that became published meanwhile.
-    const result = await CatalogGame.updateOne({ slug: input.slug, status: { $ne: "published" }, published: { $ne: true } }, { $set: set });
-    if (!result.matchedCount) throw new RunError("The game was published while the run was working", 409);
+    const result = await CatalogGame.updateOne({
+      slug: input.slug, status: { $ne: "published" }, published: { $ne: true },
+      ...(media && { coverImage: game.coverImage ?? null, videos: game.videos ?? null,
+        screenshots: game.screenshots ?? null, mediaLayout: game.mediaLayout ?? null,
+        steamAppId: game.steamAppId ?? null, title: game.title }),
+    }, { $set: set });
+    if (!result.matchedCount) throw new RunError("The game changed while the run was working. Reload before retrying.", 409);
     invalidateCatalogIntegrations();
     revalidateCatalog([input.slug]);
   }
@@ -281,15 +319,20 @@ export async function completeRun(input: z.infer<typeof completeInputSchema>, no
   let status: CatalogStatus | null = null;
   const slug = (run.slug as string | null) ?? input.slug;
   if (slug && input.outcome === "done") {
-    const game = await CatalogGame.findOne({ slug }, { status: 1, published: 1 }).lean<Doc>();
+    const game = await CatalogGame.findOne({ slug }, { status: 1, published: 1, title: 1, steamAppId: 1,
+      coverImage: 1, screenshots: 1, mediaLayout: 1 }).lean<Doc & DraftMedia>();
     if (game) {
       const current = normalizeStatus(game as { status?: unknown; published?: unknown });
       const next = statusAfterRun(current);
-      if (next !== current) {
-        await CatalogGame.updateOne(
-          { slug, status: current },
-          { $set: { status: next, published: false, adminUpdatedAt: now } }
+      const layout = !game.mediaLayout && next === "testing" && current !== "published" ? draftLayout(game) : undefined;
+      if (next !== current || layout) {
+        const moved = await CatalogGame.updateOne(
+          { slug, status: current, published: { $ne: true },
+            ...(layout && { title: game.title, steamAppId: game.steamAppId, mediaLayout: null,
+              screenshots: game.screenshots, coverImage: game.coverImage ?? null }) },
+          { $set: { status: next, published: false, adminUpdatedAt: now, ...(layout && { mediaLayout: layout }) } }
         );
+        if (!moved.matchedCount) throw new RunError("Game changed while finishing integration. Reload and retry.", 409);
         revalidateCatalog([slug]);
       }
       status = next;
