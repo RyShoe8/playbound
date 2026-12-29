@@ -1,5 +1,6 @@
 [
   { "hostname": "www.callofduty.com", "pathname": "/content/dam/atvi/callofduty/cod-touchui/mobile/home/**" },
+  { "hostname": "imgs.callofduty.com", "pathname": "/content/dam/atvi/callofduty/cod-touchui/mobile/home/battle-royale/Feature_Highlight_9X16_Option_1.webp" },
   { "hostname": "cdn.prod.website-files.com", "pathname": "/5c68622246b367adf6f3041d/**" },
   { "hostname": "play0ad.com", "pathname": "/wp-content/gallery/screenshots/**" },
   { "hostname": "supertuxkart.net", "pathname": "/assets/gallery/**" },
@@ -106,5 +107,10 @@
   { "hostname": "clonehero.net", "pathname": "/assets/images/**" },
   { "hostname": "wiki.clonehero.net", "pathname": "/uploads/images/**" },
   { "hostname": "srb2wp-data.nyc3.cdn.digitaloceanspaces.com", "pathname": "/wp-content/uploads/**" },
-  { "hostname": "www.urbanterror.info", "pathname": "/images/banners/**" }
+  { "hostname": "www.urbanterror.info", "pathname": "/images/banners/**" },
+  { "hostname": "locomalito.com", "pathname": "/images/covers/8bit-killer.jpg" },
+  { "hostname": "store-images.s-microsoft.com", "pathname": "/image/apps.808.14492077886571533.be42f4bd-887b-4430-8ed0-622341b4d2b0.c8274c53-105e-478b-9f4b-41b8088210a3" },
+  { "hostname": "image.api.playstation.com", "pathname": "/vulcan/ap/rnd/202009/1715/AOPFKeeuI8Nq7ZnTFVykAlTS.png" },
+  { "hostname": "yosshin4004.github.io", "pathname": "/x68k/crs68k/official/00000067.png" },
+  { "hostname": "raw.githubusercontent.com", "pathname": "/dozingcat/Vector-Pinball/master/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" }
 ]

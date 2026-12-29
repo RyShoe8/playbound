@@ -36,25 +36,28 @@ export function heroMediaItems(detail, classifyVideo, playableVideo) {
   const images = shots.map((src, position) => ({
     type: 'image', src, label: `Screenshot ${position + 1}`, tag: `Photo ${position + 1}`, stills: wide && cover && cover !== src ? [src,cover] : [src],
   }));
-  const artwork = wide || detail.linkedArt?.logo;
-  const mark = detail.linkedArt?.scene && wide && detail.linkedArt.logo;
+  const arcade = detail.linkedArt?.arcade;
+  const artwork = arcade?.screenshot || wide || detail.linkedArt?.logo;
+  const mark = arcade?.logo || (detail.linkedArt?.scene && wide && detail.linkedArt.logo);
   if (artwork && (mark || (!videos.length && !shots.includes(artwork)))) {
     images.unshift({ type: 'image', src: artwork, label: 'Artwork', tag: 'Art',
-      ...(mark && { mark }), stills: [artwork, shots.find(src => src !== artwork), cover].filter(Boolean) });
+      ...(mark && { mark }), ...(arcade && { arcade: true }), stills: [artwork, arcade ? wide : shots.find(src => src !== artwork), cover].filter(Boolean) });
   }
   if (!videos.length && !images.length && cover) images.push({ type: 'image', src: cover, label: 'Artwork', tag: '', stills: [cover] });
   return [...videos, ...images];
 }
 
 /** An image that steps down its list when a file is gone. */
-function still(sources, alt, { onMissing, lazy = false, logo } = {}) {
+function still(sources, alt, { onMissing, lazy = false, logo, arcade } = {}) {
   const image = document.createElement('img');
   if (lazy) image.loading = 'lazy';
+  if (arcade) image.classList.add('game-media-arcade');
   image.alt = alt;
   image.draggable = false;
   let attempt = 0;
   image.addEventListener('error', () => {
     if (logo) image.removeAttribute("style");
+    if (arcade && sources[attempt + 1] !== arcade) image.classList.remove('game-media-arcade');
     attempt += 1;
     if (sources[attempt]) image.src = sources[attempt];
     else { image.remove(); onMissing?.(); }
@@ -111,6 +114,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
   panel.setAttribute('aria-label', `${title} media`);
   const stage = document.createElement('div');
   stage.className = 'game-media-stage';
+  if (detail.linkedArt?.logoBackdrop === 'light') stage.dataset.logoBackdrop = 'light';
   if (detail.coverImage && !detail.linkedArt?.wide && !detail.linkedArt?.logo) stage.style.backgroundImage = `url(${JSON.stringify(detail.coverImage)})`;
   const bar = document.createElement('div');
   bar.className = 'game-media-bar';
@@ -150,7 +154,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
     const item = media[current];
     if (!item) { noMedia(); return; }
     if (!item.stills.length) { if (!detail.coverImage) noMedia(); return; }
-    const image = still(item.stills, item.type === 'image' ? `${title} ${item.label.toLowerCase()}` : '', { onMissing: noMedia, logo: detail.linkedArt?.logo });
+    const image = still(item.stills, item.type === 'image' ? `${title} ${item.label.toLowerCase()}` : '', { onMissing: noMedia, logo: detail.linkedArt?.logo, arcade: item.arcade && item.src });
     stage.append(image);
     if (item.mark) {
       const layer = document.createElement('span');
@@ -266,7 +270,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
     if (item.stills.length) {
       // The small copy first; the original only if the site cannot resize it.
       const sources = [...new Set(item.stills.flatMap(src => [thumbnail(src), src]))];
-      button.append(still(sources, '', { lazy: true, logo: detail.linkedArt?.logo }));
+      button.append(still(sources, '', { lazy: true, logo: detail.linkedArt?.logo, arcade: item.arcade && item.src }));
     }
     const tag = document.createElement('span');
     tag.setAttribute('aria-hidden', 'true');

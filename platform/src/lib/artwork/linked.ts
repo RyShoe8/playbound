@@ -25,7 +25,14 @@ const galleries: Readonly<Record<string, RecordLink & { index: number; wide: Ass
   Object.entries(choices).map(([key, choice]) => [key, { ...choice, source: "Catalog gallery" }]),
 );
 const links: Readonly<Record<string, RecordLink>> = { ...galleries, ...records };
-export type LinkedArt = { wide?: string; poster?: string; logo?: string; scene?: "game" | "edition" };
+export type LinkedArt = {
+  wide?: string;
+  poster?: string;
+  logo?: string;
+  logoBackdrop?: "light";
+  scene?: "game" | "edition";
+  arcade?: { screenshot: string; logo: string };
+};
 
 export type Scene = {
   gameTitle: string;
@@ -35,10 +42,15 @@ export type Scene = {
   title?: string;
   editionCover?: string;
   editionGallery?: boolean;
+  // Bind a logo to the exact store or project image already selected by the link index.
+  linkedWide?: string;
+  // A framed screenshot is only used in the media viewer. Cards keep their original artwork.
+  arcade?: { screenshot: Asset; logo: Asset };
   index?: number;
   original?: string;
   wide?: Asset;
   logo?: Asset;
+  lightLogoBackdrop?: boolean;
   posterIndex?: number;
   parentPoster?: boolean;
   poster?: Asset;
@@ -62,8 +74,14 @@ function withScene(game: ArtGame, previous?: LinkedArt, edition?: Edition): Link
   if (edition && (edition.virtual || scene.editionCover !== (absolute(edition.branding.heroImage) || ""))) return previous;
 
   const gallery = scene.editionGallery ? edition?.branding.screenshots : game.screenshots;
+  if (scene.arcade) {
+    const { screenshot, logo } = scene.arcade;
+    if (edition || scene.index == null || absolute(gallery?.[scene.index]) !== screenshot.url) return previous;
+    return { ...previous, arcade: { screenshot: screenshot.url, logo: logo.url } };
+  }
   if (scene.wide && (scene.index == null ||
       absolute(gallery?.[scene.index]) !== (scene.original ?? scene.wide.url))) return previous;
+  if (scene.linkedWide && previous?.wide !== scene.linkedWide) return previous;
   if (scene.poster) {
     const poster = scene.parentPoster
       ? game.linkedArt?.poster || game.coverImage
@@ -73,7 +91,9 @@ function withScene(game: ArtGame, previous?: LinkedArt, edition?: Edition): Link
   return {
     ...previous,
     ...(scene.wide && { wide: scene.wide.url, scene: scene.editionGallery ? "edition" as const : "game" as const }),
+    ...(scene.linkedWide && { scene: edition ? "edition" as const : "game" as const }),
     ...(scene.logo && { logo: scene.logo.url }),
+    ...(scene.logo && scene.lightLogoBackdrop && { logoBackdrop: "light" as const }),
     ...(scene.poster && { poster: scene.poster.url }),
   };
 }
@@ -191,12 +211,21 @@ export function linkEvidence(gameSlug: string, editionSlug: string | undefined, 
   const entry = links[key];
   if (scene) {
     const original = links[sceneKey];
+    if (scene.arcade && art.arcade?.screenshot === scene.arcade.screenshot.url &&
+        art.arcade.logo === scene.arcade.logo.url && original?.wide?.url === art.wide &&
+        original?.poster?.url === art.poster && original?.logo?.url === art.logo) {
+      const { source = "Catalog gallery", product, wide, logo, poster } = original ?? {};
+      return { source, product, wide, logo, poster, arcade: scene.arcade };
+    }
     const wide = scene.wide ?? original?.wide;
     const logo = scene.logo ?? original?.logo;
     const poster = scene.poster ?? original?.poster;
     if (wide?.url === art.wide && logo?.url === art.logo && poster?.url === art.poster) {
-      return { source: scene.editionId && !scene.editionGallery ? "Base game gallery" : "Catalog gallery",
-        product: original?.product ?? scene.steamId, wide, logo, poster };
+      // Adding a parent poster doesn't turn a project's wide image into a gallery screenshot.
+      const source = !scene.wide && original?.wide
+        ? original.source
+        : scene.editionId && !scene.editionGallery ? "Base game gallery" : "Catalog gallery";
+      return { source, product: original?.product ?? scene.steamId, wide, logo, poster };
     }
   }
   if (entry && entry.wide?.url === art.wide && entry.poster?.url === art.poster && entry.logo?.url === art.logo) {

@@ -3,6 +3,8 @@ import nextConfig from "../../next.config";
 import { hasRemoteMatch, matchRemotePattern } from "next/dist/shared/lib/match-remote-pattern";
 import { configSchema } from "next/dist/server/config-schema";
 import catalogImagePaths from "./catalogImagePaths.json";
+import links from "./artwork/links.json";
+import scenes from "./artwork/scenes.json";
 import { imageHosts, imageSubdomains, canOptimizeImage } from "@/lib/imageHosts";
 
 const configured = nextConfig.images?.remotePatterns ?? [];
@@ -18,6 +20,14 @@ function check(url: URL, expected: boolean) {
 }
 
 describe("optimizable image hosts", () => {
+  it("lets the library grid use every reviewed poster without falling back to the old cover", () => {
+    const posters = new Set<string>();
+    for (const entry of [...Object.values(links), ...Object.values(scenes)]) {
+      if ("poster" in entry) posters.add(entry.poster.url);
+    }
+    for (const poster of posters) check(new URL(poster), true);
+  });
+
   it("fits the installed Next image schema and its 50-pattern deployment limit", () => {
     expect(configured.length).toBeLessThanOrEqual(50);
     expect(configSchema.safeParse({ images: nextConfig.images }).success).toBe(true);

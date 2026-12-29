@@ -1,9 +1,10 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { type RecordLink, gameArtwork, editionArtwork, linkEvidence } from "./linked";
+import { type RecordLink, type Scene, gameArtwork, editionArtwork, linkEvidence } from "./linked";
 import type { Game } from "../data/types";
 import type { Edition } from "../editionTypes";
 import records from "./links.json";
 import choices from "./gallery.json";
+import reviewedScenes from "./scenes.json";
 
 afterEach(() => vi.unstubAllEnvs());
 const game = {
@@ -176,6 +177,7 @@ it.each(["zandronum", "dsda-doom"] as const)("uses the verified Freedoom capture
 });
 
 it("uses gallery artwork only while the editor keeps that exact screenshot in place", () => {
+  const scenes: Record<string, Scene> = reviewedScenes;
   for (const [key, row] of Object.entries(choices)) {
     expect(Object.hasOwn(records, key)).toBe(false);
     const [slug, editionSlug] = key.split("/");
@@ -184,7 +186,8 @@ it("uses gallery artwork only while the editor keeps that exact screenshot in pl
     expect(url.search + url.hash + url.port + url.username + url.password).toBe("");
     expect(row.wide.width).toBeGreaterThanOrEqual(1200);
     expect(row.wide.height).toBeGreaterThanOrEqual(700);
-    const base = { ...game, slug, title: row.title, coverImage: row.coverPath };
+    const scene = scenes[key];
+    const base = { ...game, slug, title: row.title, coverImage: scene?.gameCover ?? row.coverPath };
     const read = (value?: string) => {
       const screenshots = Array<string>(row.index).fill("/other.webp");
       if (value) screenshots.push(value);
@@ -196,7 +199,16 @@ it("uses gallery artwork only while the editor keeps that exact screenshot in pl
       } as Edition);
     };
     const art = read(row.wide.url);
-    expect(art).toEqual({ wide: row.wide.url });
+    // A reviewed mark can accompany the same gallery shot, never a different one.
+    if (scene?.wide?.url === row.wide.url && scene.index === row.index) {
+      expect(art).toEqual({
+        wide: row.wide.url, logo: scene.logo?.url, scene: "game",
+        ...(scene.lightLogoBackdrop && { logoBackdrop: "light" }),
+      });
+      expect(linkEvidence(slug, editionSlug, art)?.logo).toEqual(scene.logo);
+    } else {
+      expect(art).toEqual({ wide: row.wide.url });
+    }
     expect(linkEvidence(slug, editionSlug, art)?.wide).toEqual(row.wide);
     if (url.hostname === "playbound.club") expect(read(url.pathname)).toEqual(art);
     expect(read("https://different.example" + url.pathname)).toBeUndefined();

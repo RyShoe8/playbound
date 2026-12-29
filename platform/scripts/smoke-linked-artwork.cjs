@@ -16,8 +16,12 @@ const bundle = buildSync({
     createRoot(document.getElementById("hero")).render(
       <GameHeroMedia cover="https://app.test/old-cover.webp" wide="https://app.test/missing.webp" items={[{type:"image",src:picture}]} title="Test" />
     );
+    window.showArcade=()=>createRoot(document.getElementById("arcade")).render(
+      <GameHeroMedia arcade={{screenshot:picture,logo:"https://app.test/title/picture.svg"}}
+        wide="https://app.test/box/picture.svg" items={[{type:"image",src:picture}]} title="Arcade" />
+    );
     window.showScene=()=>createRoot(document.getElementById("scene")).render(
-      <GameHeroMedia scene="game" wide={picture} logo={"https://app.test/title/picture.svg"} items={[{type:"image",src:picture}]} title="Art" />
+      <GameHeroMedia scene="game" logoBackdrop="light" wide={picture} logo={"https://app.test/title/picture.svg"} items={[{type:"image",src:picture}]} title="Art" />
     );
     window.showLogo=()=>createRoot(document.getElementById("brand")).render(
       <GameHeroMedia logo={picture} items={[{type:"image",src:"https://app.test/shot.svg"}]} title="Project" />
@@ -96,6 +100,7 @@ const bundle = buildSync({
     });
     const scene=page.locator("#scene");
     await scene.locator(".game-media-mark img").waitFor();
+    assert.equal(await scene.locator(".game-media-stage").getAttribute("data-logo-backdrop"),"light");
     for(const width of [360,1100]){
       await page.setViewportSize({width,height:780});
       assert.ok(await scene.evaluate(el=>{
@@ -110,6 +115,34 @@ const bundle = buildSync({
     await scene.locator(".game-media-stage > img").evaluate(img=>img.dispatchEvent(new Event("error")));
     await scene.locator(".game-media-mark").waitFor({state:"detached"});
     await scene.evaluate(el=>el.remove());
+    await page.evaluate(()=>{
+      const root=document.createElement("div");
+      root.id="arcade";
+      document.body.append(root);
+      window.showArcade();
+    });
+    const arcade=page.locator("#arcade");
+    const frame=arcade.locator(".game-media-stage > img");
+    await arcade.locator(".game-media-mark img").waitFor();
+    assert.equal(await frame.evaluate(img=>getComputedStyle(img).clipPath),"inset(0px 10%)");
+    await page.setViewportSize({width:1440,height:720});
+    await arcade.locator(".game-media").evaluate(el=>el.requestFullscreen());
+    await page.waitForFunction(()=>{
+      const img=document.querySelector("#arcade .game-media-stage > img");
+      const stage=img.parentElement;
+      const expected=Math.min(stage.clientWidth,stage.clientHeight*16/9);
+      return Math.abs(img.getBoundingClientRect().width-expected)<2;
+    });
+    await page.evaluate(()=>document.exitFullscreen());
+    await arcade.getByRole("button",{name:"Screenshot 1",exact:true}).click();
+    assert.equal(await frame.evaluate(img=>getComputedStyle(img).clipPath),"none");
+    assert.equal(await arcade.locator(".game-media-mark").count(),0);
+    await arcade.getByRole("button",{name:"Artwork",exact:true}).click();
+    await frame.evaluate(img=>img.dispatchEvent(new Event("error")));
+    await arcade.locator(".game-media-mark").waitFor({state:"detached"});
+    assert.equal(await frame.evaluate(img=>getComputedStyle(img).clipPath),"none");
+    assert.equal(await frame.getAttribute("src"),"https://app.test/box/picture.svg");
+    await arcade.evaluate(el=>el.remove());
     const card = page.locator(".gp-last-session");
     const button = (name) => card.getByRole("button", { name, exact: true });
     for (const web of [true, false]) {

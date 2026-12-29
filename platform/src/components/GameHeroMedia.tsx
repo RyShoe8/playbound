@@ -22,6 +22,8 @@ export function GameHeroMedia({
   items: gallery,
   wide,
   scene,
+  arcade,
+  logoBackdrop,
   logo,
   title,
   cover,
@@ -29,7 +31,9 @@ export function GameHeroMedia({
   items: HeroMediaItem[];
   wide?: string;
   scene?: "game" | "edition";
+  arcade?: { screenshot: string; logo: string };
   logo?: string;
+  logoBackdrop?: "light";
   title: string;
   cover?: string | null;
 }) {
@@ -55,10 +59,10 @@ export function GameHeroMedia({
   },[]);
   const { supported: canFullscreen, active: fullscreen } = useFullscreen(panelRef);
 
-  const artwork = wide || logo;
+  const artwork = arcade?.screenshot || wide || logo;
   const shots = gallery.flatMap(entry => entry.type === "image" ? [entry.src] : []);
   const videoCount = gallery.length - shots.length;
-  const showArt = !!artwork && (!!(scene && logo) || (!videoCount && !shots.includes(artwork)));
+  const showArt = !!artwork && (!!arcade || !!(scene && logo) || (!videoCount && !shots.includes(artwork)));
   const artIndex = showArt ? videoCount : -1;
   const items = gallery.slice();
   if (artwork && showArt) items.splice(artIndex, 0, { type: "image", src: artwork });
@@ -70,7 +74,7 @@ export function GameHeroMedia({
     const entry = items[position];
     if (entry.type === "image") {
       return position === artIndex
-        ? [entry.src, shots.find(src => src !== entry.src), cover].filter((src): src is string => !!src)
+        ? [entry.src, arcade ? wide : shots.find(src => src !== entry.src), cover].filter((src): src is string => !!src)
         : wide && cover && cover !== entry.src ? [entry.src,cover] : [entry.src];
     }
     return [position === 0 ? wide : null, shots[position % (shots.length || 1)], entry.type === "embed" ? entry.poster : null, cover].filter(
@@ -144,6 +148,7 @@ export function GameHeroMedia({
     >
       <div
         className="game-media-stage"
+        data-logo-backdrop={logoBackdrop}
         style={cover && !artwork ? { backgroundImage: `url(${JSON.stringify(cover)})` } : undefined}
         onTouchStart={(event) => {
           touchStart.current =
@@ -155,7 +160,8 @@ export function GameHeroMedia({
           <Still
             key={`${index}-${item.src}`}
             logo={logo}
-            mark={index === artIndex && scene && wide ? logo : undefined}
+            arcade={index === artIndex && !!arcade}
+            mark={index === artIndex ? arcade?.logo || (scene && wide ? logo : undefined) : undefined}
             sources={stillsFor(index)}
             alt={isImage ? `${title} ${label}` : ""}
           />
@@ -261,7 +267,7 @@ export function GameHeroMedia({
               aria-label={entry.type === "image" ? photoLabel(i) : `Video ${i + 1}`}
               onClick={() => show(i)}
             >
-              <Thumb logo={logo} sources={stillsFor(i)} alt={entry.type === "image" ? `${title} ${photoLabel(i)}` : `${title} trailer preview`} />
+              <Thumb arcade={i === artIndex && !!arcade} logo={logo} sources={stillsFor(i)} alt={entry.type === "image" ? `${title} ${photoLabel(i)}` : `${title} trailer preview`} />
               <span aria-hidden>
                 {entry.type === "image" ? (
                   i === artIndex ? "Art" : "Photo " + photoNumber(i)
@@ -280,17 +286,17 @@ export function GameHeroMedia({
 }
 
 /** Full-size art that steps down its list when a file is gone, leaving the cover behind it. */
-type StillProps = { sources: string[]; alt: string; logo?: string };
+type StillProps = { sources: string[]; alt: string; logo?: string; arcade?: boolean };
 const logoStyle = { objectFit: "scale-down", background: "#0b1729" } as const;
 
-function Still({ sources, alt, logo, mark }: StillProps & { mark?: string }) {
+function Still({ sources, alt, logo, mark, arcade }: StillProps & { mark?: string }) {
   const [attempt, setAttempt] = useState(0);
   const src = sources[attempt];
   if (!src) return null;
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} style={src === logo ? logoStyle : undefined} alt={alt} draggable={false} onError={() => setAttempt(attempt + 1)} />
+      <img className={arcade && attempt === 0 ? "game-media-arcade" : undefined} src={src} style={src === logo ? logoStyle : undefined} alt={alt} draggable={false} onError={() => setAttempt(attempt + 1)} />
       {mark && attempt === 0 && (
         <span className="game-media-mark" aria-hidden>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -302,12 +308,13 @@ function Still({ sources, alt, logo, mark }: StillProps & { mark?: string }) {
 }
 
 /** The same art through the image optimizer: a strip must not download full-size screenshots. */
-function Thumb({ sources, alt, logo }: StillProps) {
+function Thumb({ sources, alt, logo, arcade }: StillProps) {
   const [attempt, setAttempt] = useState(0);
   const src = sources[attempt];
   if (!src) return null;
   return (
     <Image
+      className={arcade && attempt === 0 ? "game-media-arcade" : undefined}
       src={src}
       alt={alt}
       style={src === logo ? logoStyle : undefined}

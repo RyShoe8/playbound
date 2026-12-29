@@ -72,3 +72,17 @@ test("composed artwork follows trailers and leaves every original photo clean", 
   assert.deepEqual(items[1].stills, ["two.jpg", "one.jpg", "cover.jpg"]);
   assert.deepEqual(items[3].stills, ["two.jpg", "cover.jpg"]);
 });
+
+test("framed arcade artwork keeps the cover, video and unmasked gallery independent", () => {
+  const linkedArt = { wide: "box.jpg", arcade: { screenshot: "play.jpg", logo: "logo.png" } };
+  const items = heroMediaItems({
+    linkedArt, videos: ["https://x.test/a.mp4"], screenshots: ["play.jpg"], coverImage: "cover.jpg",
+  }, classify, () => true);
+  assert.deepEqual(items.map(item => item.label), ["Video 1", "Artwork", "Screenshot 1"]);
+  assert.equal(items[0].stills[0], "box.jpg");
+  assert.deepEqual(items[1].stills, ["play.jpg", "box.jpg", "cover.jpg"]);
+  assert.equal(items[1].mark, "logo.png");
+  assert.deepEqual(items.map(item => item.arcade), [undefined, true, undefined]);
+  assert.equal(items[2].src, "play.jpg");
+  assert.equal(items[2].mark, undefined);
+});
