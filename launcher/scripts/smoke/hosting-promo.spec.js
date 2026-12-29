@@ -10,6 +10,13 @@ test('My Servers plans Arena by tier, Forge by machine and Orbit by cloud size',
     delete env.ELECTRON_RUN_AS_NODE;
     app = await _electron.launch({args:[path.join(__dirname,'entry.js')],env});
     const page = await app.firstWindow();
+    // The plan checks exercise real clicks between sections. Avoid waiting on
+    // smooth scrolling after every redraw on virtual Mac displays.
+    await page.emulateMedia({reducedMotion:"reduce"});
+    if (process.platform === "darwin" && process.env.GITHUB_ACTIONS) {
+      page.setDefaultTimeout(90000);
+      test.setTimeout(600000);
+    }
     await expect(page.locator('#site-account-name')).toHaveText('Smoke User');
     await page.locator('#site-my-servers').click();
     const flow=page.locator('.hf');
