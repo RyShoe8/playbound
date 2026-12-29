@@ -1,0 +1,30 @@
+{
+  "reviewed": "2026-12-29",
+  "platform": "Windows x64",
+  "launcher": "0.3.319",
+  "scope": "Install and launch target only. No game process started.",
+  "method": "Used the live admin recipe for this standalone edition. Exactly one asset matched. Checked the publisher SHA-256, extracted with PlayBound, checked the PE header and verified the selected executable hash again after staging promotion.",
+  "recipe": {
+    "kind": "github-zip",
+    "repo": "cataclysmbn/Cataclysm-BN",
+    "assetPattern": "^cbn-windows-tiles-x64-msvc-v[0-9.]+\\.zip$",
+    "exeHint": "cataclysm-bn-tiles|Cataclysm.app|cataclysm-launcher"
+  },
+  "evidence": [
+    {
+      "key": "cataclysm-dda/bright-nights",
+      "url": "https://github.com/cataclysmbn/Cataclysm-BN/releases/download/v0.14.0/cbn-windows-tiles-x64-msvc-v0.14.0.zip",
+      "sha256": "872e652ec72f2ad3c2c849fc61eb177c632924b64f420baf4bdcbd1b5548d269",
+      "size": 354104435,
+      "publisherDigest": "sha256:872e652ec72f2ad3c2c849fc61eb177c632924b64f420baf4bdcbd1b5548d269",
+      "version": "v0.14.0",
+      "id": "bright-nights",
+      "detected": "cataclysm-bn-tiles.exe",
+      "executableSha256": "b5d16f4e8d76ee759311c70c6c2c4aa64b14d90a081901d5699b9beb7f2b9588",
+      "expectedPaths": [],
+      "checks": [],
+      "manifest": true,
+      "rediscovered": true
+    }
+  ]
+}
