@@ -3,8 +3,27 @@ import dgram from "node:dgram";
 import { test } from "node:test";
 import { parseQuake3Status, openMohaaBotCount, parseMindustryPing, parseAssaultCubeInfo, parseChocolateDoomStatus, parseHxInfo, parseOpenMercInfo, parseRedEclipseStatus, stkDiscoveryPort, queryRoomOccupancy, LOCAL_QUERY_GAMES } from "./playerQueries.js";
 import { parseA2sOccupancy } from "./a2sQuery.js";
+import { parseDstPlayers } from "./playerQueries.js";
+import { DST_PLAYERS } from "./managedRegistry.js";
 
 const ff = Buffer.from([0xff, 0xff, 0xff, 0xff]);
+
+test("DST counts come from a complete live game reply, never the console echo", async () => {
+  const echo = '[00:00:35]: RemoteCommandInput: "' + DST_PLAYERS.trim() + '"\n';
+  const line = "[00:00:35]: PB_DST_COUNT\t0\t6\t\n";
+  assert.deepEqual(parseDstPlayers(echo + line), {players:0, maxPlayers:6, bots:0});
+  assert.deepEqual(parseDstPlayers(line.replace("\t0", "\t4")), {players:4, maxPlayers:6, bots:0});
+  for (const bad of [echo, line.trim(), line.replace("\t0", "\t8"), line.replace("\t6", "\t0"), "chat " + line])
+    assert.equal(parseDstPlayers(bad), null);
+  assert.equal(await queryRoomOccupancy({gameSlug:"dont-starve-together",port:11020}), null);
+});
+
+test("an id Tech 3 test cannot pass on a different map or a missing map", () => {
+  const packet = Buffer.concat([ff, Buffer.from("statusResponse\n\\mapname\\mp_beach\\sv_maxclients\\6\n")]);
+  assert.equal(parseQuake3Status(packet, {expectedMap:"q3dm1"}), null);
+  assert.equal(parseQuake3Status(packet, {expectedMap:"mp_beach"}).maxPlayers, 6);
+  assert.equal(parseQuake3Status(Buffer.concat([ff, Buffer.from("statusResponse\n\\sv_maxclients\\6\n")]), {expectedMap:"q3dm1"}), null);
+});
 
 test("Red Eclipse 2.0.0 native query includes its connected spectator slot", () => {
   // Captured from the bounded, private 2.0.0 Linux server on 2026-12-01.

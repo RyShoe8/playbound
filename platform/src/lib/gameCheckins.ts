@@ -10,6 +10,7 @@ const manualSessions = [
   "kizuna-encounter-super-tag-battle", "mutation-nation", "ninja-commando",
   "mechwarrior-2-mercenaries", "hindstrike-homebrew-retroarch",
   "medieval-lands",
+  "valor-mmo",
   "mechwarrior-3",
   // Table codes, private worlds, community launchers and legacy disc
   // sessions do not provide a complete public server population.

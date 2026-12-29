@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { saveExclusion } from "./saveApplicability";
+import { saveExclusion, saveReviewNote } from "./saveApplicability";
 
 describe("desktop save portability", () => {
   it("distinguishes sandboxed progress from an account or a single match", () => {
@@ -10,6 +10,12 @@ describe("desktop save portability", () => {
     expect(saveExclusion("populous-the-beginning")).toBeNull();
     expect(saveExclusion("baseball-9")).toContain("sandbox");
     expect(saveExclusion("monster-hunter-frontier")).toContain("community server");
+    expect(saveExclusion("valor-mmo")).toContain("characters on its server");
+    expect(saveExclusion("snapshot-vr")).toContain("SnapshotVR.com");
+    expect(saveExclusion("blackwake")).toBeNull();
+    expect(saveReviewNote("blackwake")).toContain("Steam");
+    expect(saveExclusion("nazi-zombies-portable")).toBeNull();
+    expect(saveExclusion("no-love-lost")).toBeNull();
     expect(saveExclusion("umamusume-pretty-derby")).toContain("Data Link");
     expect(saveExclusion("trackmania")).toContain("Ubisoft account");
     expect(saveExclusion("trackmania")).toContain("replay files separately");

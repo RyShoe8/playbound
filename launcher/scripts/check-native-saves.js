@@ -13,7 +13,7 @@ const maxSnapshotMb = 100;
 const limit = maxSnapshotMb * 1024 * 1024;
 const sha = value => createHash("sha256").update(value).digest("hex");
 const skip = /\.(?:exe|dll|sys|msi|pak|zip|7z|rom|iso|chd|srm|state\d*|log|tmp|bak|dmp|pdb|mp[34]|ogg|wav)$/i;
-const preference = /(?:^|\/)(?:settings|preferences|bindings|keyboard|controller|options|config|controls)(?:[._-]|$)/i;
+const preference = /(?:^|\/)(?:settings|preferences|bindings|keyboard|controller|options|config|controls?)(?:[._-]|$)/i;
 const folderHash = root => sha(process.platform === "win32" ? root.toLowerCase() : root);
 
 function checkCleanProfile(baseline, controls, candidates, clean) {

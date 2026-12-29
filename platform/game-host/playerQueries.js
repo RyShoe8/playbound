@@ -8,8 +8,13 @@ import { palworldOccupancy } from "./palworldStaging.js";
  */
 import { queryEnshrouded } from "./enshroudedStaging.js";
 import { queryValheimLog } from "./valheimReadiness.js";
-import { isSameProcess } from "./managedRegistry.js";
+import { DST_PLAYERS, isSameProcess } from "./managedRegistry.js";
 import { queryNativeConsole } from "./nativeConsoleQuery.js";
+import { isLinuxPortBound } from "./portReadiness.js";
+import {
+  catalogTrialsEnabled, consoleTrials, idTechTrials, parseNwnTrialStatus, parseTrialConsole,
+  parseUT2004Info, parseZombiePanicStatus, querySoldat, readCs2dStatus, readNovaTrial,
+} from "./catalogTrials.js";
 import { querySatisfactoryOccupancy } from "./satisfactoryReadiness.js";
 import { parseZomboidPlayers } from "./projectZomboidStaging.js";
 import { bedrockConsoleCount } from "./bedrockRuntime.js";
@@ -215,7 +220,7 @@ function q3Body(packet) {
  * then one line per client ("score ping \"name\""). Bots report ping 0 in
  * ioquake3 and DarkPlaces, so they are not counted as players.
  */
-export function parseQuake3Status(packet, { mohaa = false } = {}) {
+export function parseQuake3Status(packet, { mohaa = false, expectedMap } = {}) {
   if (!Buffer.isBuffer(packet) || packet.length < 20 || packet.readInt32LE(0) !== -1) return null;
   const text = q3Body(packet).toString("latin1");
   if (!/^statusResponse/i.test(text)) return null;
@@ -224,6 +229,7 @@ export function parseQuake3Status(packet, { mohaa = false } = {}) {
   const parts = info.split("\\");
   const vars = {};
   for (let i = 1; i + 1 < parts.length; i += 2) vars[parts[i].toLowerCase()] = parts[i + 1];
+  if (expectedMap && vars.mapname !== expectedMap) return null;
   let players = 0;
   let bots = 0;
   for (const line of lines.slice(2)) {
@@ -242,11 +248,11 @@ export function parseQuake3Status(packet, { mohaa = false } = {}) {
   return { players, maxPlayers: validMax(max), bots };
 }
 
-export async function queryQuake3(port, { mohaa = false } = {}) {
+export async function queryQuake3(port, { mohaa = false, expectedMap } = {}) {
   const packet = await udpRequest(port, mohaa ? MOHAA_GETSTATUS : Q3_GETSTATUS, {
     accept: (p) => p.length > 4 && p.readInt32LE(0) === -1 && /^statusResponse/i.test(q3Body(p).subarray(0, 16).toString("latin1")),
   });
-  return packet ? parseQuake3Status(packet, { mohaa }) : null;
+  return packet ? parseQuake3Status(packet, { mohaa, expectedMap }) : null;
 }
 
 /** OpenMOHAA's native fill runs every frame but its UDP status omits bots. */
@@ -342,6 +348,75 @@ export function parseAssaultCubeInfo(packet) {
 export async function queryAssaultCube(port) {
   const packet = await udpRequest(port + 1, Buffer.from([0x01]));
   return packet ? parseAssaultCubeInfo(packet) : null;
+}
+
+// Sauerbraten 2020 (protocol 260) sends an attribute vector before its
+// strings, unlike AssaultCube. An idle dedicated server may have no map.
+export function parseSauerbratenInfo(packet, echo) {
+  if (!Buffer.isBuffer(packet)) return null;
+  const state = { o: 0 };
+  const read = () => cubeInt(packet, state);
+  try {
+    if (read() !== echo) return null;
+    const players = read(), attributes = read();
+    if (![5, 7].includes(attributes) || read() !== 260) return null;
+    read(); // mode
+    read(); // time remaining
+    const maxPlayers = read();
+    for (let i = 4; i < attributes; i++) read();
+    cubeString(packet, state);
+    cubeString(packet, state);
+    if (players < 0 || players > maxPlayers || maxPlayers < 1 || maxPlayers > 128) return null;
+    return { players, maxPlayers };
+  } catch { return null; }
+}
+
+async function querySauerbraten(port) {
+  const echo = 1 + Math.floor(Math.random() * 126);
+  const packet = await udpRequest(port + 1, Buffer.from([echo]), { requirePeerMatch: true });
+  return parseSauerbratenInfo(packet, echo);
+}
+
+// SRB2 2.2.15, netcode/protocol.h. The timestamp in PT_ASKINFO is
+// echoed by the server, so an unrelated UDP reply cannot pass the probe.
+function srbChecksum(packet) {
+  let sum = 0x1234567;
+  for (let i = 4; i < packet.length; i++) sum += packet[i] * (i - 3);
+  return sum >>> 0;
+}
+
+export function parseSrb2Info(packet, stamp) {
+  if (!Buffer.isBuffer(packet) || packet.length < 107 || packet.length > 1400 ||
+      packet[6] !== 13 || packet[8] !== 255 || packet[9] !== 5 ||
+      packet.toString("latin1", 10, 15) !== "SRB2\0" || packet[26] !== 202 || packet[27] !== 15 ||
+      packet.readUInt32LE(59) !== stamp || packet.readUInt32LE(0) !== srbChecksum(packet)) return null;
+  const players = packet[28], maxPlayers = packet[29];
+  if (maxPlayers < 2 || maxPlayers > 32 || players > maxPlayers || packet.toString("latin1", 99, 102) !== "MAP") return null;
+  return { players, maxPlayers };
+}
+
+// Ring Racers v2.4 adds four revision bytes to serverinfo and reports
+// connection capacity separately from the runtime race limit.
+export function parseRingRacersInfo(packet, stamp) {
+  if (!Buffer.isBuffer(packet) || packet.length < 136 || packet.length > 1400 ||
+      packet[6] !== 13 || packet[8] !== 255 || packet[9] !== 0 ||
+      packet.toString("latin1", 10, 21) !== "RingRacers\0" || packet[26] !== 2 || packet[27] !== 4 ||
+      packet.readUInt32LE(63) !== stamp || packet.readUInt32LE(0) !== srbChecksum(packet) ||
+      !packet[103]) return null;
+  const players = packet[32], maxPlayers = packet[33];
+  if (maxPlayers < 2 || maxPlayers > 15 || players > maxPlayers || packet[34] > 2) return null;
+  return { players, maxPlayers };
+}
+
+async function querySrb2(port, ringRacers = false) {
+  const stamp = Date.now() >>> 0;
+  const request = Buffer.alloc(13);
+  request[6] = 12;
+  request[8] = ringRacers ? 2 : 202;
+  request.writeUInt32LE(stamp, 9);
+  request.writeUInt32LE(srbChecksum(request), 0);
+  const packet = await udpRequest(port, request, { requirePeerMatch: true, accept: p => p[6] === 13 });
+  return ringRacers ? parseRingRacersInfo(packet, stamp) : parseSrb2Info(packet, stamp);
 }
 
 /* â”€â”€ OpenTTD: TCP game info â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
@@ -807,8 +882,18 @@ const A2S_GAMES = new Set(["unfortunate-spacemen", "alien-swarm-reactive-drop", 
 // TCP games with no usable query protocol: counted by established connections.
 const TCP_CLIENT_GAMES = new Set(["openrct2","freeciv", "battle-for-wesnoth", "triplea", "hedgewars", "warzone-2100", "ysoccer", "terraria"]);
 
+export const PRIVATE_QUERY_GAMES = new Set([
+  "nova-life-amboise",
+  "neverwinter-nights-enhanced-edition",
+  "unreal-tournament-2004",
+  "cube-2-sauerbraten", "srb2", "dr-robotniks-ring-racers", "urban-terror", "soldat", "cs2d",
+  "nazi-zombies-portable", ...consoleTrials.keys(), ...idTechTrials.keys(),
+]);
+
 /** Games this module can answer for, so the platform knows to ask. */
 export const LOCAL_QUERY_GAMES = new Set([
+  "dont-starve-together",
+  ...(catalogTrialsEnabled ? PRIVATE_QUERY_GAMES : []),
   "enshrouded", "minecraft-java", "minecraft-bedrock", "minecraft", "7-days-to-die", "palworld", "satisfactory", "project-zomboid", "valheim", "rust", "ark-survival-evolved", "red-eclipse", "battlefield-1943-reborn",
   "deus-ex-goty-edition",
   "mechwarrior-living-legends",
@@ -863,14 +948,80 @@ export async function sevenDaysOccupancy(room, home = process.env.HOME || "/var/
 
 import { rebornOccupancy } from "./battlefield1943.js";
 
+export function parseDstPlayers(output) {
+  // Require the whole reply. The game also echoes the submitted command.
+  const match = /^\[\d+:\d{2}:\d{2}\]: PB_DST_COUNT\t(\d+)\t(\d+)\t?\r?\n/m.exec(output);
+  if (!match) return null;
+  const players = Number(match[1]), maxPlayers = Number(match[2]);
+  if (!Number.isSafeInteger(maxPlayers) || !maxPlayers || players > maxPlayers) return null;
+  return { players, maxPlayers, bots: 0 };
+}
+
+// Vril uses NetQuake's CCREP_SERVER_INFO. The address in the reply can be
+// non-routable in a namespace. Check the UDP peer, port, trial name and map.
+export function parseNzpTrialInfo(packet, port) {
+  if (!Buffer.isBuffer(packet) || packet.length < 16 || packet.length > 256 ||
+      packet.readUInt32BE(0) !== 0x80000000 + packet.length || packet[4] !== 0x83) return null;
+  const fields = packet.toString("latin1", 5, packet.length - 3).split("\0");
+  if (fields.length !== 4 || !fields[0].endsWith(":" + port) ||
+      fields[1] !== "PBTest" || fields[2] !== "ndu" || fields[3] !== "") return null;
+  const [players, maxPlayers, protocol] = packet.subarray(-3);
+  if (protocol !== 3 || maxPlayers < 2 || maxPlayers > 4 || players > maxPlayers) return null;
+  return {players, maxPlayers};
+}
+
 export async function queryRoomOccupancy(room) {
   if (room?.gameSlug === "battlefield-1943-reborn") return rebornOccupancy(room);
   if (!room || !Number.isInteger(room.port)) return null;
   const slug = room.gameSlug;
+  if (PRIVATE_QUERY_GAMES.has(slug) && (!catalogTrialsEnabled || !room.testSpawn)) return null;
+  if (slug === "nazi-zombies-portable") {
+    const request = Buffer.from("8000000c025155414b450003", "hex");
+    const reply = await udpRequest(room.port, request, {
+      requirePeerMatch: true, accept: p => parseNzpTrialInfo(p, room.port) !== null,
+    });
+    return parseNzpTrialInfo(reply, room.port);
+  }
+  if (slug === "unreal-tournament-2004") {
+    const packet = await udpRequest(room.port + 1, Buffer.from([121, 0, 0, 0, 0]), {requirePeerMatch:true});
+    return parseUT2004Info(packet, room.port);
+  }
+  if (slug === "neverwinter-nights-enhanced-edition") {
+    if (!room.child || !isLinuxPortBound(room.port, "udp")) return null;
+    return queryNativeConsole(room, "status\n", text => parseNwnTrialStatus(text, room.port));
+  }
+  if (slug === "nova-life-amboise") {
+    if (!isLinuxPortBound(room.port, "tcp") || !isLinuxPortBound(room.port+1, "udp")) return null;
+    return readNovaTrial(room.novaReadout, room.port);
+  }
+  if (slug === "cs2d") {
+    const request = Buffer.concat([Buffer.from([1, 0, 250]), randomBytes(4)]);
+    const reply = await udpRequest(room.port, request, { requirePeerMatch: true, accept: p => request.equals(p) });
+    return reply ? readCs2dStatus(room.cs2dReadout) : null;
+  }
+  if (slug === "urban-terror") return queryQuake3(room.port);
+  if (idTechTrials.has(slug)) return queryQuake3(room.port, {expectedMap: idTechTrials.get(slug).map});
+  if (consoleTrials.has(slug)) {
+    if (room.rcon === "source" && room.rconPassword) {
+      if (slug === "zombie-panic-source") {
+        try {
+          const map = await sendRoomRcon(room, "host_map");
+          const users = await sendRoomRcon(room, "users");
+          const limit = await sendRoomRcon(room, "maxplayers");
+          return parseZombiePanicStatus(map, users, limit);
+        } catch { return null; }
+      }
+      const text = await sendRoomRcon(room, "status").catch(() => "");
+      return parseTrialConsole(slug, text);
+    }
+    return queryNativeConsole(room, "status\n", text => parseTrialConsole(slug, text));
+  }
+  if (slug === "soldat") return querySoldat(room);
   if (slug === "7-days-to-die") return sevenDaysOccupancy(room);
   if (slug === "palworld") return palworldOccupancy(room);
   if (slug === "satisfactory") return querySatisfactoryOccupancy(room);
   if (slug === "project-zomboid") return queryNativeConsole(room, "players\n", parseZomboidPlayers);
+  if (slug === "dont-starve-together") return queryNativeConsole(room, DST_PLAYERS, parseDstPlayers);
   if (slug === "minecraft-java" || (slug === "minecraft" && room.editionSlug === "java")) return queryMinecraftJava(room.port);
   if (slug === "minecraft-bedrock" || (slug === "minecraft" && room.editionSlug === "bedrock")) return await bedrockConsoleCount(room) ?? queryMinecraftBedrock(room.port);
   if (slug === "rust" || slug === "ark-survival-evolved") {
@@ -923,6 +1074,9 @@ export async function queryRoomOccupancy(room) {
   if (QUAKE3_GAMES.has(slug)) return queryQuake3(room.port);
   if (slug === "mindustry") return queryMindustry(room.port);
   if (slug === "assaultcube") return queryAssaultCube(room.port);
+  if (slug === "cube-2-sauerbraten") return querySauerbraten(room.port);
+  if (slug === "srb2") return querySrb2(room.port);
+  if (slug === "dr-robotniks-ring-racers") return querySrb2(room.port, true);
   if (slug === "space-station-14") return querySpaceStation14(room.port);
   if (slug === "morrowind") return queryTes3mp(room);
   if (slug === "openttd") return queryOpenTtd(room.port);

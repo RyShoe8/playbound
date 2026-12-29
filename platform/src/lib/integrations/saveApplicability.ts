@@ -130,8 +130,17 @@ const sessionOnly = new Set([
 // These games still need work. Never use these notes to infer support or
 // bypass a missing file rule. Reviewed against the catalog builds only.
 const saveReviewNotes = new Map<string, string>([
-  ["tung", "Steam 4341400 uses TUNG.exe. Compare Saved/SaveGames before and after a restart with a new unlock. Exclude settings and Steam achievements from the backup."],
+  ["tung", "Steam 4341400 uses TUNG.exe. Compare Saved/SaveGames before and after collecting a note and restarting in the factory. Exclude settings and Steam achievements from the backup."],
   ["witchbrook", "Steam 1846700 lists Steam Cloud ahead of release. Verify the shipping save path and separate host world data from each visiting character."],
+  ["death-rover", "Compare the prison shop balance before and after a full three-round match. Verify whether a local file or the Steam account restores purchases on another PC."],
+  ["formula-max", "Both Demo 8 builds identify the Unity project as Le Crew / Formula MAX. Check whether a time or unlock persists on Windows and Linux independently of camera and input settings."],
+  ["blackwake", "Players report Steam-linked rank and XP. Verify on a clean profile and check for other local unlocks before excluding native saves."],
+  ["green-and-grey", "Test a city upgrade between battles and a mid-wave exit separately. Verify a new profile restores the upgrade without changing the player's key bindings."],
+  ["iron-commando", "Use the GOG build. Check whether a continue survives closing the emulator and distinguish cartridge progress from save states and controller settings."],
+  ["the-king-of-fighters-2003", "Use the GOG 2003 release. Compare an arcade clear with a control change. Verify the record survives a clean restore before including any Neo Geo memory files."],
+  ["no-plates", "Compare a completed race and a rematch. Confirm whether points persist after leaving the lobby. Keep player names and network settings local."],
+  ["no-love-lost", "Compare a successful extraction with a failure. Check whether perks survive relaunch through Steam or a local profile. Do not sync server logs or a dedicated server directory."],
+  ["nazi-zombies-portable", "Check high scores after a full map and a restart on Vril. The nzp folder contains game assets and configuration. Keep it separate from the web version and FTE."],
   // https://steamdb.info/app/2448570/ufs/ and https://www.pcgamingwiki.com/wiki/Total_Annihilation
   ["hand-to-hand-wizardry", "VFS VGX3 uses in-session respawn checkpoints. Verify persistence on the Epic build before syncing. Never back up Unity settings as game progress."],
   ["1942", "Check the RetroDNA 1.0.4 ADF upload and any disabled save rule. Other versions require separate score layout verification. Never upload the disk image."],
@@ -165,6 +174,10 @@ export function saveReviewNote(slug: string): string {
 }
 
 export function saveExclusion(slug: string): string | null {
+  // https://store.steampowered.com/app/1133580/Snapshot_VR/
+  if (slug === "snapshot-vr") return "Your SnapshotVR.com profile carries stats, cosmetics and maps across platforms. Keep headset and tracking settings on this device.";
+  // https://www.valormmo.com/ — both launchers connect to one persistent world.
+  if (slug === "valor-mmo") return "Valor keeps characters on its server. Sign in with the same account on Windows or Linux. Local launcher settings are specific to this PC.";
   // https://github.com/TekRantGaming/Battlefield-1943-Reborn/blob/main/docs/STATS.md
   if (slug === "battlefield-1943") return "Reborn keeps match statistics on the server. Local achievements and preferences do not resume a match. Keep the Xbox game package out of cloud saves.";
 

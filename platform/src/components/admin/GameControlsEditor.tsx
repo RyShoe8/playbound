@@ -39,7 +39,7 @@ export function GameControlsEditor({ slug, initial }: {
     }
   }
   return <div className="space-y-3">
-    <p className="text-sm text-muted-foreground">Document keyboard, controller, wheel, flightstick and touch schemes. Include a source URL for bindings; mark verified only after testing.</p>
+    <p className="text-sm text-muted-foreground">Document keyboard, controller, wheel, flightstick, touch or VR bindings. Use “vr” for tracked controllers. Include a source URL and mark verified only after testing.</p>
     <label htmlFor="game-controls-json" className="block text-sm font-semibold">Control schemes JSON</label>
     <textarea id="game-controls-json" value={draft} onChange={event => setDraft(event.target.value)} disabled={busy} rows={16} spellCheck={false} className="w-full rounded-lg border border-input bg-secondary/50 p-3 font-mono text-xs" />
     <button type="button" onClick={save} disabled={busy} className="rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground disabled:opacity-60">{busy ? "Saving controls…" : "Save controls only"}</button>

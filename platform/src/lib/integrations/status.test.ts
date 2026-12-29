@@ -6,6 +6,7 @@ import type { Game } from "@/lib/data/types";
 import { computeGameIntegrations, type RegistryLookups } from "./status";
 import { withSaveDefaults } from "../catalogSaveDefaults";
 import { withInputGuide } from "../controls/inputGuides";
+import { launcherEditionControls } from "../controls/editionGuide";
 
 const none: RegistryLookups = {
   adapter: () => ({ registered: false, adapterType: "official" }),
@@ -45,6 +46,16 @@ function game(over: Partial<Game> = {}): Game {
 }
 
 describe("computeGameIntegrations", () => {
+  it("shows tracked VR controls without claiming conventional gamepad support", () => {
+    const g = withInputGuide(game({slug:"snapshot-vr", hasControllerSupport:false}));
+    const check = computeGameIntegrations({ game:g, editions:[], modCount:0 }, none);
+    expect(check.systems.controls).toMatchObject({status:"live",detail:expect.stringContaining("vr")});
+    expect(g.hasControllerSupport).toBe(false);
+    expect(g.controls?.schemes.map(s => s.scheme)).toEqual(["vr"]);
+    expect(g.controls?.schemes[0].bindings.some(b => b.action.includes("Vault"))).toBe(true);
+    const disabled = game({slug:"snapshot-vr",controls:{schemes:[{scheme:"vr", supported:false, bindings:[]}]}});
+    expect(withInputGuide(disabled)).toBe(disabled);
+  });
   it("counts 1942 scores only for the reviewed disk", () => {
     const check = (uploadId: string) => {
       const launcherInstall = withSaveDefaults("1942", {enabled:true, kind:"itch-zip",
@@ -676,6 +687,13 @@ it("covers the reviewed openMERC builds without claiming gamepad support for the
     installConfig:{playbound_installer:{repo:"sidreshot/openMERC",kind:"locate-then-zip",versionLabel:"openMERC 0.2.2"}}});
   const check = (over:Partial<Edition>)=>computeGameIntegrations({game:base,modCount:0,editions:[{...port,...over}]},none).systems.controls;
   expect(check({})).toMatchObject({status:"live",detail:expect.stringContaining("Manual controller setup")});
+  expect(launcherEditionControls(slug,port)?.schemes[0]).toMatchObject({
+    layout:"Manual layout", bindings:expect.arrayContaining([{action:"Fire · Left mouse", input:"RT"}]),
+  });
+  expect(launcherEditionControls(slug,{...port,detectedVersion:"v0.2.6"})?.schemes[0].bindings).toContainEqual({action:"Fire",input:"RT"});
+  expect(launcherEditionControls(slug,{...port,detectedVersion:"v0.2.7"})).toBeUndefined();
+  expect(launcherEditionControls("another-game",port)).toBeUndefined();
+  expect(launcherEditionControls(slug,{...port,virtual:true})).toBeUndefined();
   expect(check({detectedVersion:"v0.2.6"}).detail).toContain("Standard Buttons");
   expect(check({detectedVersion:"v0.2.7"}).status).toBe("todo");
   expect(check({slug:"other"}).status).toBe("todo");

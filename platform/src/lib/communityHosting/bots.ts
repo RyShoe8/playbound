@@ -15,6 +15,9 @@ export function serverBots(recipe: string) {
   if (recipe === "return-to-castle-wolfenstein") {
     return { kind: "review", detail: "Test bot_enable and bot_minplayers on a map with navigation data. Check both teams, a human taking a bot slot and human-only counts." } as const;
   }
+  if (recipe === "no-love-lost") {
+    return { kind: "review", detail: "Check whether Steam tool 2833050 can fill crew seats with bots. Compare the Steam player count before and after a human joins a raid. Wildlife should never count toward occupied seats." } as const;
+  }
   // OpenJK exposes bot_minplayers in codemp/game/g_bot.c. This is a
   // pending runtime, so do not advertise the fill switch before a live test.
   if (recipe === "star-wars-jedi-knight-jedi-academy") {

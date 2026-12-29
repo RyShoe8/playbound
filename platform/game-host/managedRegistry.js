@@ -44,7 +44,12 @@ export function consoleIdentity(fd) {
   return stat.isFIFO() ? stat.dev + ":" + stat.ino : null;
 }
 
+// GetClientTable includes the dedicated process, even on an empty shard.
+export const DST_PLAYERS = 'print("PB_DST_COUNT",TheNet:GetPlayerCount(),TheNet:GetServerMaxPlayers())\n';
+export const DST_SHUTDOWN = "c_shutdown(true)\n";
+
 const managedConsoleCommands = new Map([
+  ["dont-starve-together", [DST_PLAYERS, DST_SHUTDOWN]],
   ["enshrouded", ["stop\n"]],
   ["minecraft-java", ["stop\n"]],
   ["minecraft-bedrock", ["list\n", "stop\n"]],

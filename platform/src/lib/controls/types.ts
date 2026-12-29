@@ -12,7 +12,7 @@
  */
 
 /** Input methods a game can be played with. */
-export const CONTROL_SCHEMES = ["keyboard", "controller", "wheel", "flightstick", "touch"] as const;
+export const CONTROL_SCHEMES = ["keyboard", "controller", "wheel", "flightstick", "touch", "vr"] as const;
 export type ControlScheme = (typeof CONTROL_SCHEMES)[number];
 
 /** How each scheme is named in prose and headings. */
@@ -22,6 +22,7 @@ export const CONTROL_SCHEME_LABELS: Record<ControlScheme, string> = {
   wheel: "Wheel & pedals",
   flightstick: "Flightstick",
   touch: "Touch",
+  vr: "VR motion controllers",
 };
 
 /**
@@ -36,6 +37,7 @@ export const CONTROL_SCHEME_BLURBS: Record<ControlScheme, string> = {
   wheel: "Wheel, pedal and shifter controls. Calibrate your device in the game before driving.",
   flightstick: "Default stick, throttle and hat bindings.",
   touch: "Default touch and on-screen controls.",
+  vr: "Use a headset and tracked controllers. Button names vary by headset.",
 };
 
 /**

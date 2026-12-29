@@ -16,6 +16,7 @@ import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 import { absoluteMediaUrl } from "@/lib/launcherInstall";
 import { isLauncherInstallable, launcherInstallMethod } from "@/lib/launcherEditionEligibility";
 import { supportsController } from "@/lib/controller/support";
+import { launcherEditionControls } from "@/lib/controls/editionGuide";
 
 /**
  * GET /api/launcher/editions          — every installable edition
@@ -103,6 +104,7 @@ export async function GET(req: Request) {
           verifiedAt: edition.verifiedAt,
           tags: edition.tags || [],
           features: edition.features || [],
+          controls: launcherEditionControls(game.slug, edition),
           hasControllerSupport:
             supportsController(edition) ||
             (!requiredSlug && edition.hasControllerSupport !== false && supportsController(game)),

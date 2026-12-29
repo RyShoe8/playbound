@@ -2,7 +2,7 @@ import type { Game } from "@/lib/data/types";
 import type { ControlBinding, ControlSchemeBlock } from "./types";
 
 type Guide = {
-  mode: "setup" | "native" | "writer" | "manual" | "flightstick" | "wheel" | "touch" | "keyboard";
+  mode: "setup" | "native" | "writer" | "manual" | "flightstick" | "wheel" | "touch" | "keyboard" | "vr";
   notes: string;
   bindings: ControlBinding[];
   sourceUrl?: string;
@@ -177,6 +177,14 @@ function desktopGuide(label: string, sourceUrl: string, notes: string,
 }
 
 export const inputGuides: Readonly<Record<string, Guide>> = {
+  "snapshot-vr": {
+    mode: "vr", sourceUrl: "https://steamcommunity.com/app/1133580/allnews/",
+    notes: "Stand above crouch height and run into the side of the low snake beam to vault. Wait for the cooldown before trying again. Quest button names are shown.",
+    bindings: [
+      { input: "Move the tracked marker hand", action: "Aim the marker", group: "Combat" },
+      { input: "B or Y while running into the beam", action: "Vault the snake", group: "Movement" },
+    ],
+  },
   ...pcPadGuides,
   "scp-containment-breach": desktopGuide(
     "SCP – Containment Breach 1.3.11 · ReadMe.txt",
@@ -1316,20 +1324,20 @@ export function withInputGuide(game: Game): Game {
   const guide = Object.hasOwn(inputGuides, key) ? inputGuides[key] : undefined;
   if (!guide || game.controls?.guideMode) return game;
   const reference = guide.keyboard;
-  if (!game.controls?.schemes?.length && !Object.hasOwn(pcPadGuides, game.slug) && !reference) return game;
+  if (!game.controls?.schemes?.length && !Object.hasOwn(pcPadGuides, game.slug) && !reference && guide.mode !== "vr") return game;
   const { mode, bindings } = guide;
   const existing = game.controls?.schemes ?? [];
   const pad = existing.find(b => b.scheme === "controller");
   if (pad?.bindings?.length || pad?.verified || pad?.supported === false) return game;
-  const specialist = mode === "flightstick" || mode === "wheel";
+  const specialist = mode === "flightstick" || mode === "wheel" || mode === "vr";
   const external = mode === "manual" || mode === "keyboard" || mode === "touch" || specialist;
   const scheme = specialist ? mode : "controller";
   const prior = existing.find(b => b.scheme === scheme);
   if (prior?.supported === false) return game;
   if (mode === "touch" && !existing.some(b => b.scheme === "touch" && b.supported && b.bindings?.length)) return game;
-  if (specialist && !prior?.supported) return game;
+  if (specialist && mode !== "vr" && !prior?.supported) return game;
   if (!external && game.hasControllerSupport === false) return game;
-  const label = prior?.bindings?.length ? "Default layout" : mode === "manual" ? "Manual layout" : mode === "setup" || specialist ? "Suggested layout"
+  const label = prior?.bindings?.length || mode === "vr" ? "Default layout" : mode === "manual" ? "Manual layout" : mode === "setup" || specialist ? "Suggested layout"
     : mode === "writer" ? "Launcher configuration" : "Default layout";
   const notes = mode === "manual"
     ? "Manual reference only. Use the keyboard or a permitted one-to-one layout. " + guide.notes

@@ -1,4 +1,5 @@
 import { rebornRecipe } from "./battlefield1943.js";
+import { DST_SHUTDOWN } from "./managedRegistry.js";
 import { palBinary, preparePalworld, savePalworld, waitForPalworld } from "./palworldStaging.js";
 /**
  * Server recipes for games offered on the paid Dedicated plan.
@@ -1052,6 +1053,9 @@ export function createDedicatedRecipes(deps) {
     },
 
     "dont-starve-together": {
+      stdin: () => "",
+      shutdownCommand: DST_SHUTDOWN,
+      shutdownGraceMs: 30_000,
       portStart: 11020,
       portEnd: 11041,
       portStride: 3,

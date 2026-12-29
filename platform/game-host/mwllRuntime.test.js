@@ -23,7 +23,10 @@ test("rooms use the shared files and one private folder per port", async t => {
   assert.equal(recipe.resolveBinary(recipe.binaries), "/usr/bin/python3");
   const party = { partyId: "party1", name: "Ryan's \n Room", settings: { map: "../../x", maxPlayers: 99 } };
   await recipe.prepareSpawn(28563, party);
-  assert.equal(fs.statSync(recipe.cwd(28563)).mode & 0o777, 0o700);
+  const folder = fs.lstatSync(recipe.cwd(28563));
+  assert.ok(folder.isDirectory());
+  assert.notEqual(recipe.cwd(28563), recipe.cwd(28564));
+  if (process.platform !== "win32") assert.equal(folder.mode & 0o777, 0o700);
   const args = recipe.args(28563, party);
   assert.ok(fs.existsSync(args[1]), "the bootstrap ships beside the agent");
   assert.equal(args[3], path.join(recipe.cwd(28563), "runtime"));

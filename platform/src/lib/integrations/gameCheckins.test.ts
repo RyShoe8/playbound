@@ -89,6 +89,7 @@ it.each(["ready","testing"])("isolates %s activity and blocks both reads and wri
 it.each([
   ["watchlist", "monster-hunter-frontier"], ["watchlist", "frontline-zero"],
   ["draft", "frontline-zero"], ["playtest", "frontline-zero"],
+  ["playtest", "formula-max"], ["playtest", "valor-mmo"],
 ])("isolates %s admin sessions for %s from testers and release counts", async (status, slug) => {
   const target = context(slug);
   const url = origin + `/api/games/${slug}/checkin?scope=admin`;

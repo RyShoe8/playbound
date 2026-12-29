@@ -21,6 +21,19 @@ async function fixture(t) {
   return {game,work,write,run};
 }
 
+test("a new rider profile excludes control.ctl even when created alongside progress",async t=>{
+  const {game,write,run}=await fixture(t);
+  await run("baseline");
+  await write("controls.ini","new");
+  await run("settings");
+  await fs.mkdir(path.join(game,"profile","rider"),{recursive:true});
+  await write("profile/rider/control.ctl","new bindings");
+  await write("profile/rider/rider.prf","race progress");
+  const result=await run("progress");
+  assert.deepEqual(result.candidates,["profile/rider/rider.prf"]);
+  assert.equal(result.verifiedInGame,false);
+});
+
 test("clean restore uses only progress deltas and leaves the original profile intact",async t=>{
   const {game,work,write,run}=await fixture(t);
   await run("baseline");

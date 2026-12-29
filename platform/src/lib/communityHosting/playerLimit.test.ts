@@ -3,6 +3,13 @@ import CommunityHostingConfig from "@/lib/models/CommunityHostingConfig";
 import { hostingSettingsSchema } from "./settings";
 
 describe("community hosting player limit", () => {
+  it("distinguishes the Vril zombie waves from crew seats awaiting a bot test", async () => {
+    const { serverBots } = await import("./bots");
+    // Vril's command list had no fill command and ndu reported zero player seats occupied.
+    expect(serverBots("nazi-zombies-portable").kind).toBe("none");
+    expect(serverBots("no-love-lost").kind).toBe("review");
+  });
+
   it("defaults to 16 and bounds the admin setting", () => {
     const config = new CommunityHostingConfig({ key: "global" }).toObject();
     expect(config.maxPlayersPerServer).toBe(16);

@@ -528,12 +528,20 @@ it("requires a campaign result even when an edition has a debrief or a host plug
     expect(entry.status).toBe("todo");
     expect(campaignReview(slug,entry)?.finding).toBeTruthy();
   }
-  for (const slug of ["dark-age-of-camelot", "frontline-zero"]) {
+  for (const slug of ["dark-age-of-camelot", "frontline-zero", "medieval-lands", "valor-mmo"]) {
     const online = {status:"todo", source:"Campaign setup", detail:"Online · Check result"} as const;
     expect(reviewEntry(slug,online).status).toBe("na");
     expect(reviewEntry(slug,{...online,detail:"Dedicated, Online · Check result"}).status).toBe("todo");
   }
 });
+
+it.each(["blackwake", "death-rover", "nazi-zombies-portable", "no-love-lost", "resonite", "snapshot-vr"])(
+  "%s needs a real match result even after a session starts", slug => {
+    const check = reviewEntry(slug, {status:"todo", source:"Campaign setup", detail:"Online · Check result"});
+    expect(check.status).toBe("todo");
+    expect(campaignReview(slug, check)).toMatchObject({level:"Needs review", reference:expect.stringMatching(/^https:/)});
+  }
+);
 
 it("keeps the campaign shortlist separate from technical verification", () => {
   const entry = { status: "todo", source: "Campaign setup", detail: "Online · Review" } as const;

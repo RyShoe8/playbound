@@ -181,8 +181,9 @@ const CONTROL_SCHEME_LABELS = {
   wheel: "Wheel & pedals",
   flightstick: "Flightstick",
   touch: "Touch",
+  vr: "VR motion controllers",
 };
-const CONTROL_SCHEME_ORDER = ["keyboard", "controller", "wheel", "flightstick", "touch"];
+const CONTROL_SCHEME_ORDER = ["keyboard", "controller", "wheel", "flightstick", "touch", "vr"];
 const CONTROL_GROUP_ORDER = [
   "Movement", "Camera", "Combat", "Interaction", "Inventory",
   "Interface", "Multiplayer", "Vehicle", "Flight", "Building", "Other",
@@ -223,7 +224,7 @@ function controlsPanelHtml(detail) {
                 }</th><td><kbd>${escapeHtml(b.input)}</kbd></td></tr>`
             )
             .join("");
-          return `<table class="controls-table"><caption>${escapeHtml(g)}</caption><thead><tr><th scope="col">Action</th><th scope="col">Default input</th></tr></thead><tbody>${rows}</tbody></table>`;
+          return `<table class="controls-table"><caption>${escapeHtml(g)}</caption><thead><tr><th scope="col">Action</th><th scope="col">${block.layout === "Manual layout" ? "Suggested input" : "Default input"}</th></tr></thead><tbody>${rows}</tbody></table>`;
         })
         .join("");
 
@@ -2756,7 +2757,10 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   const hasMultiplayer=Boolean(edition.editionParty||edition.hasServerBrowser);
   const editionMods=(gameDetail?.mods||[]).filter(m=>m.editionSlug===editionSlug);
   const hasMods=editionMods.length>0;
-  if(!hasMods&&state.editionDetailActiveTab==="mods"||!hasMultiplayer&&state.editionDetailActiveTab==="servers")state.editionDetailActiveTab="overview";
+  const editionControls = hasControlBindings(edition) ? controlsPanelHtml(edition) : "";
+  if ((!hasMods && state.editionDetailActiveTab === "mods") ||
+      (!hasMultiplayer && state.editionDetailActiveTab === "servers") ||
+      (!editionControls && state.editionDetailActiveTab === "controls")) state.editionDetailActiveTab = "overview";
 
   discardTrailers(container);
   container.innerHTML = `
@@ -2773,6 +2777,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
       <button type="button" class="detail-tab ${state.editionDetailActiveTab === "overview" ? "active" : ""}" data-tab="overview">Overview</button>
       ${hasMods ? `<button type="button" class="detail-tab ${state.editionDetailActiveTab === "mods" ? "active" : ""}" data-tab="mods">${modsLabel(gameSlug)}</button>` : ""}
       <button type="button" class="detail-tab ${state.editionDetailActiveTab === "install" ? "active" : ""}" data-tab="install">Install</button>
+      ${editionControls ? `<button type="button" class="detail-tab ${state.editionDetailActiveTab === "controls" ? "active" : ""}" data-tab="controls">Controls</button>` : ""}
       <button type="button" class="detail-tab ${state.editionDetailActiveTab === "reviews" ? "active" : ""}" data-tab="reviews">Reviews</button>
       <button type="button" class="detail-tab ${state.editionDetailActiveTab === "achievements" ? "active" : ""}" data-tab="achievements">Achievements</button>
       ${hasMultiplayer ? `<button type="button" class="detail-tab ${state.editionDetailActiveTab === "servers" ? "active" : ""}" data-tab="servers">Play Online</button>` : ""}
@@ -2961,6 +2966,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
       </div>
 
       <!-- Install Panel -->
+      ${editionControls ? `<div class="detail-tab-panel ${state.editionDetailActiveTab === "controls" ? "active" : ""}" data-panel="controls">${editionControls}</div>` : ""}
       <div class="detail-tab-panel ${state.editionDetailActiveTab === "install" ? "active" : ""}" data-panel="install">
         <div class="tab-panel-header"><h2>Installation &amp; Setup for ${escapeHtml(edition.editionName)}</h2></div>
         <div class="install-header-card">

@@ -1,0 +1,164 @@
+# Private catalog server checks
+
+Use a separate Linux staging directory with one game directory per slug.
+The test runs an actual server, checks zero players and the requested capacity
+twice, stops it and checks that it released every reserved port. Six and ten are test
+values. They do not establish the game's maximum player count.
+
+The following combinations passed both checks on 2026-12-29 UTC.
+
+| Game directory | Tested Linux build | Readiness check |
+| --- | --- | --- |
+| `cs2d` | 1.0.1.8 p1 client data plus x64 dedicated server | UDP echo and a fresh Lua report on de_dust2 with LAN mode enabled |
+| `cube-2-sauerbraten` | Ubuntu cube2-server and sauerbraten-server extracted together | Protocol 260 on the second port |
+| `dr-robotniks-ring-racers` | Kart Krew 2.4 with matching game data | Robotnik Coaster, server information packet with connection limit |
+| `dystopia` | Steam 17585 build 27317830 | RCON status on dys_broadcast |
+| `neverwinter-nights-enhanced-edition` | Beamdog 8193.37-17 | Running DockerDemo, private status, UDP listener, empty console roster |
+| `nova-life-amboise` | Steam 1665030 build 22618235, v1.69 | Fresh world, TCP and UDP, live plug-in count and matching Mirror limit |
+| `pirates-vikings-and-knights-ii` | Steam 17575 build 24661910, srcds_linux32 | RCON status on bt_island |
+| `pre-fortress-2` | 0.7.6 with Steam 244310 previous2021 build 6982827 | Source RCON on ctf_2fort with the SDK server libraries |
+| `soldat` | soldatserver2.8.2_1.7.1 | Local REFRESHX response in a private copy |
+| `srb2` | STJr 2.2.15 with matching game data | MAP01, server information packet with slot limit |
+| `sven-co-op` | Steam 276060 build 16648738 | Console status on svencoop1 |
+| `unreal-tournament-2004` | OldUnreal 3374-rc3 Linux | Native server browser reply, DM-Rankin deathmatch |
+| `urban-terror` | Urban Terror 4.3.4, UrbanTerror43 directory | Quake 3 status on ut4_casa |
+| `zombie-panic-source` | Steam 17505 build 26335118 | RCON host_map, users and maxplayers on zps_asylum |
+
+Keep dependencies private to their game. The test copies for Dystopia
+and Zombie Panic use 32-bit compatibility libraries in each game's
+`runtime/` directory, including libcurl-gnutls and libldap 2.4 respectively.
+The two Sonic engine builds use `runtime/` for their linked libraries and
+`-nofork` so stopping the child also closes its sockets. Ring Racers sets
+both the race and connection limits.
+
+For UT2004, stage the full game assets with the matching
+[Linux community patch](https://github.com/OldUnreal/UT2004Patches/releases/tag/3374-rc3)
+and `System/UCC`. The probe verifies the game port, map and mode in the reply.
+For NWN, extract the [Beamdog dedicated build](https://nwn.beamdog.net/downloads/nwnee-dedicated-8193.37-17.zip)
+and stage [DockerDemo.mod](https://github.com/urothis/nwserver/blob/main/DockerDemo.mod)
+as `fixtures/DockerDemo.mod` beside `bin/`. The check requires the exact
+module hash. Keep this fixture private. Hosting an adventure requires
+selecting the actual module, its dependencies and a separate persistent vault.
+
+## Pre-Fortress 2
+
+Use the [upstream mod](https://github.com/Pre-Fortress-2/pf2/releases/tag/0.7.6)
+and the previous2021 branch of the dedicated SDK. Put the extracted `pf2`
+directory beside `srcds_linux`. In a new, disposable copy of that directory
+tree, run these commands from the folder containing `srcds_linux` on Ubuntu
+with the i386 runtime installed. The SDK looks for the dedicated server with a
+suffix and the mod looks for its libraries without that suffix. Keep aliases
+in the game's private library path. Leave Steam and the original files intact.
+
+```sh
+set -eu
+test -s pf2/bin/server.so
+test -s /usr/lib/i386-linux-gnu/libstdc++.so.6
+mkdir -p runtime/sdk2013
+ln -s /usr/lib/i386-linux-gnu/libstdc++.so.6 runtime/
+ln -s ../../pf2/bin/server.so runtime/sdk2013/server_srv.so
+for file in bin/*_srv.so
+do
+  name=${file##*/}
+  ln -s "../../$file" "runtime/sdk2013/${name%_srv.so}.so"
+done
+```
+
+Players need the [mod and matching client SDK](https://prefortress.com/download/).
+The SDK executable alone cannot identify an installed mod.
+
+## Licensed id Tech 3 games
+
+The private recipes check for complete file sets before launching. Supply
+the operator's own patched files. Partial directories and empty packs fail.
+
+* `quake-iii-arena/ioq3ded` uses [baseq3/pak0.pk3 through pak8.pk3](https://ioquake3.org/help/players-guide/)
+  and checks the server reply for `q3dm1`.
+* `return-to-castle-wolfenstein/iowolfded.x86_64` uses the
+  [multiplayer Main files](https://github.com/iortcw/iortcw) in lowercase
+  `main/` and checks for `mp_beach`. The free patch lacks mp_pak0–2.
+* Keep using `academy_room.py` for Jedi Academy so the release and
+  multiplayer maps are validated separately.
+
+## Don't Starve Together
+
+Run `node tools/dst-offline-smoke.mjs` inside the same isolated service
+described below with `GAME_HOST_GAMES_DIR` set to the absolute games root.
+It uses a temporary offline cluster at 11000. Build 768999 silently falls
+back to 10999 for LAN ports outside 10998–11018. The test checks two live
+console replies per world, 4 and 6 slots, clean exit after the save-and-stop
+command and port release. It does not verify the saved world on disk.
+Use an authorized Klei token for a separate online check at the managed port.
+Never put a token in the disposable test directory.
+
+## Repeat a check
+
+Start in the staging directory with the game-host files in `agent/` and
+disposable game trees in `games/`. Run one test at a time per game.
+Never point the test at live server files. Use a non-root service account
+with write access only to the staging games and a private temporary folder.
+
+```sh
+set -eu
+for slots in 6 10
+do
+  systemd-run --wait --pipe --collect -p User=playbound -p PrivateNetwork=yes \
+    -p NoNewPrivileges=yes -p ProtectHome=yes -p ProtectSystem=strict \
+    -p "ReadWritePaths=$PWD/games" -p PrivateTmp=yes -p MemoryMax=2400M \
+    -p CPUQuota=140% -p RuntimeMaxSec=120 -p "WorkingDirectory=$PWD/agent" \
+    /usr/bin/env HOME="$PWD/games" GAME_HOST_GAMES_DIR="$PWD/games" \
+    PLAYBOUND_CATALOG_STAGING=1 node tools/catalog-startup-smoke.mjs srb2 "$slots"
+done
+```
+
+These tests do not write managed startup receipts, open public ports or
+change rental eligibility. Before promotion, follow the
+[dedicated hosting checklist](../../../docs/dedicated-server-game-checklist.md).
+Check remote clients, permissions, isolation, recovery and the management
+path for the exact supported build. An empty-room response does not prove
+that human and bot counts work during play.
+
+### Nova-Life
+
+In the same private environment, run `bash tools/compile-nova-probe.sh`
+once per staged build using the .NET 8 SDK. It compiles the small local
+[plug-in](https://docs.team-nova.fr/api/Life.Plugin) against the game's
+own assemblies. Then use the smoke command with `nova-life-amboise` and
+`-p MemoryMax=5550M -p MemoryHigh=5150M` in place of the example memory
+limit, with at least 7.6 GiB available before starting. Run sequentially.
+The test host killed the server at a 4300M limit. These limits apply to
+the test only and do not establish a safe rental allocation.
+
+The test compares the live [serverSlot](https://docs.team-nova.fr/api/Life.ServerInfo)
+with the active network connection limit. A fresh empty connection list
+is enough for a private startup check. Verify the Steam connection separately
+and distinguish signed-in players from connecting clients before publishing.
+
+## Startup without verified player counts
+
+Use the same private service configuration as above with a 180-second
+service timeout. Replace the node command with
+`bash tools/catalog-startup-only.sh broke-protocol "$slots"` or
+`bash tools/catalog-startup-only.sh operation-harsh-doorstop "$slots"`.
+The scripts leave the staged server settings alone. Both passed with six
+and ten slots requested. Neither returned a verified live capacity.
+
+* BROKE PROTOCOL 1.44.4 uses the stock Linux package, Default map and
+  a local whitelist. The test waits for navigation generation and UDP
+  readiness. It never invokes the package's system installer.
+* Operation: Harsh Doorstop Steam tool 950900 build 26092802 uses
+  AAS-TestMap, LAN mode and a temporary RCON password. The test checks
+  match state, both UDP ports, successful Source RCON login and shutdown.
+  An empty command response does not establish an empty roster.
+
+## Puck needs outbound Steam access
+
+The offline test reached Steam initialization but could not log in.
+For Steam tool 3481440 build 27500815 (B1692), use a clean Linux installation
+and the local Ubuntu 24.04 Docker image. From the staging directory run
+`bash agent/tools/puck-private-smoke.sh games/puck 6` or repeat with 10.
+The test uses the host's public CA bundle, anonymous Steam, a temporary
+password and no published ports. It checks Steam connectivity, TCP and UDP
+on 30609, the engine's readiness message and socket release. The slot value
+is only a request until a live player-count source confirms it. Keep Puck
+out of automated rotation until that check exists.

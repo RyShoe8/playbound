@@ -5,6 +5,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import os from "node:os";
 import path from "node:path";
+import { DST_PLAYERS, DST_SHUTDOWN } from "./managedRegistry.js";
 import { createManagedConsoleInput, consoleIdentity, writeManagedConsole, createManagedRegistry, createManagedJobs, isSameProcess, processIdentity, rehydrateManagedRoom, recoveredManagedRoomExited, missingManagedRuntimeReason } from "./managedRegistry.js";
 
 test("stop and failure evidence survives restart without saving room credentials", () => {
@@ -96,4 +97,12 @@ test("reattached Minecraft consoles only write to the original process and pipe"
   const reply = once(child.stdout, "data");
   assert.equal(writeManagedConsole(room, "list\n"), true);
   assert.equal((await reply)[0].toString(), "list\n");
+  const dst = { ...room, gameSlug: "dont-starve-together" };
+  assert.equal(writeManagedConsole(dst, "c_shutdown(false)\n"), false);
+  assert.equal(writeManagedConsole(dst, DST_PLAYERS + "extra\n"), false);
+  for (const cmd of [DST_PLAYERS, DST_SHUTDOWN]) {
+    const result = once(child.stdout, "data");
+    assert.equal(writeManagedConsole(dst, cmd), true);
+    assert.equal((await result)[0].toString(), cmd);
+  }
 });

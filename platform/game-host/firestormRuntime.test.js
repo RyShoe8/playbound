@@ -21,7 +21,10 @@ test("Firestorm party rooms use the shared files and one private folder per port
   assert.equal(recipe.resolveBinary(recipe.binaries, party), "/usr/bin/python3");
   assert.equal(recipe.resolveBinary(recipe.binaries, { ...party, customerOwned: true, identityProfile: "firestorm-unix-v1" }), engine);
   await recipe.prepareSpawn(28523, party);
-  assert.equal(fs.statSync(recipe.cwd(28523, party)).mode & 0o777, 0o700);
+  const folder = fs.lstatSync(recipe.cwd(28523, party));
+  assert.ok(folder.isDirectory());
+  assert.notEqual(recipe.cwd(28523, party), recipe.cwd(28524, party));
+  if (process.platform !== "win32") assert.equal(folder.mode & 0o777, 0o700);
   const args = recipe.args(28523, party);
   assert.deepEqual(args.slice(0, 2), ["-I", bootstrap]);
   assert.equal(args[4], "28523");

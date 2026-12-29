@@ -1,7 +1,9 @@
+import type { GameControls } from "./types";
 import type { Edition } from "../editionTypes";
 
 export interface EditionGuide {
   title: string;
+  manual: boolean;
   description: string;
   source: string;
   rows: [string,string][];
@@ -18,6 +20,7 @@ export function editionGuide(gameSlug:string, edition:Edition):EditionGuide | un
       recipe?.repo !== "sidreshot/openMERC" || recipe.kind !== "locate-then-zip") return;
   const version = (edition.detectedVersion || recipe.versionLabel || edition.version)?.replace(/^(openmerc |v)/i,"");
   if (version === "0.2.2") return {
+    manual:true,
     title:"openMERC 0.2.2 · Manual controller setup",
     description:"In your controller software, map each button to the key shown. This uses openMERC’s default keyboard layout. Check any custom bindings before playing.",
     source:"https://github.com/sidreshot/openMERC/blob/v0.2.2/data/base/configs/DEFAULT_KEYS.cfg",
@@ -29,6 +32,7 @@ export function editionGuide(gameSlug:string, edition:Edition):EditionGuide | un
     ],
   };
   if (version === "0.2.6") return {
+    manual:false,
     title:"openMERC 0.2.6 · Standard Buttons",
     description:"These are the engine’s Standard Buttons settings. Choose that preset only if you want to replace your current gamepad bindings. Labels follow Xbox button positions.",
     source:"https://github.com/sidreshot/openMERC/blob/v0.2.6/data/base/menus/om_pad.cfg",
@@ -38,5 +42,23 @@ export function editionGuide(gameSlug:string, edition:Edition):EditionGuide | un
       ["Last weapon","D-pad up"],["Next item","D-pad down"],["Walk","Left stick press"],
       ["Previous weapon","Right stick press"],["Score and objectives","View"],
     ],
+  };
+}
+
+// Deliver the same version-specific instructions as the web edition page.
+export function launcherEditionControls(gameSlug: string, edition: Edition): GameControls | undefined {
+  const guide = editionGuide(gameSlug, edition);
+  if (!guide) return;
+  return {
+    guideMode: guide.manual ? "manual" : "native",
+    schemes: [{
+      scheme: "controller",
+      supported: true,
+      layout: guide.manual ? "Manual layout" : "Default layout",
+      sourceUrl: guide.source,
+      sourceLabel: guide.title,
+      notes: guide.description,
+      bindings: guide.rows.map(([action, input]) => ({ action, input })),
+    }],
   };
 }

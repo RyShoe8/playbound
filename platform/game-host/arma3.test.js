@@ -10,14 +10,16 @@ import { queryRoomOccupancy } from "./playerQueries.js";
 test("Arma 3 isolates rooms, caps slots and refuses absent CWR dependencies", t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-arma3-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const recipe = createArma3Recipe({ gamesRoot: root, homeRoot: path.join(root, "home"), playerLimit: () => 8 });
+  const recipe = createArma3Recipe({ gamesRoot: root, homeRoot: path.join(root, "home"), playerLimit: () => 8, onDemand: () => false });
   const ctx = { partyId: "party", settings: { password: "private", maxPlayers: 12 } };
   for (const dir of ["addons", "keys"]) {
     const folder = path.join(root, "arma-3", dir);
     fs.mkdirSync(folder, { recursive: true });
     fs.writeFileSync(path.join(folder, "fixture"), "");
   }
-  fs.writeFileSync(recipe.binaries[0], "", { mode: 0o700 });
+  const binary = path.join(root, "arma-3", "arma3server_x64");
+  assert.equal(recipe.binaries[0], binary);
+  fs.writeFileSync(binary, "", { mode: 0o700, flag: "wx" });
   assert.throws(() => recipe.prepareSpawn(2402, ctx), /mission archive/);
   fs.writeFileSync(path.join(root, "arma-3", "addons", "missions_f.pbo"), "fixture");
   recipe.prepareSpawn(2402, ctx);
@@ -110,7 +112,7 @@ test("CWR requires all six prepared add-ons, server keys and a separately select
 });
 
 test("the Workshop preset is ordered and readiness requires a live query", async () => {
-  const recipe = createArma3Recipe({ gamesRoot: "/games", homeRoot: "/profiles", playerLimit: () => 16 });
+  const recipe = createArma3Recipe({ gamesRoot: "/games", homeRoot: "/profiles", playerLimit: () => 16, onDemand: () => false });
   const args = recipe.args(2408, { partyId: "room2", editionSlug: "cold-war-rearmed-iii" });
   assert.equal(args.at(-1), "-mod=workshop/450814997;workshop/497660133;workshop/497661914;workshop/541888371;workshop/583496184;workshop/2316343124");
   const live = { exitCode: null, signalCode: null };

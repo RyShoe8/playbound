@@ -13,6 +13,10 @@ import urllib.error
 game = sys.argv[1]
 if game not in ('minecraft-java', 'minecraft-bedrock') or not os.getuid() or not __debug__:
     raise SystemExit('Requires a disposable unprivileged Minecraft staging unit and enabled checks')
+# PrivateNetwork does not hide the host supervisor's filesystem socket.
+if set(os.listdir('/sys/class/net')) != {'lo'} or any(os.path.lexists(p) for p in (
+        '/etc/playbound-network/enabled', '/run/playbound-network/control.sock')):
+    raise SystemExit('Use PrivateNetwork=yes and InaccessiblePaths=-/etc/playbound-network -/run/playbound-network')
 root = Path('/tmp/room')
 root.mkdir(mode=0o700)
 sid = secrets.token_hex(12)
