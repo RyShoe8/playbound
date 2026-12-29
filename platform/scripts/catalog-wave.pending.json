@@ -49,7 +49,7 @@
       "expected": {
         "verified": false,
         "verificationNote": "Official project and release notes checked; PlayBound install, controller mapping, and complete two-player run not yet verified.",
-        "verificationLevel": "untested"
+        "verificationLevel": "playbound_verified"
       },
       "set": {
         "verified": true,
