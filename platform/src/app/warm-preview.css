@@ -531,20 +531,15 @@ html[data-pb] .new-multiplayer-layout[data-play-view]>*, html[data-pb~="party"] 
 }
 @media(max-width:799px){
   .new-topbar{flex-wrap:wrap;height:auto;gap:6px 8px;padding:8px 0 10px}
-  .new-topbar .pb-scope{order:5;flex-basis:100%;gap:7px;justify-content:flex-end}
-  .pb-scope button{min-height:36px;padding-inline:12px}
 }
 @media(max-width:520px){
   .new-topbar{margin-inline:12px}
   .new-topbar .pb-global-back{width:36px;height:36px}
-  .pb-scope>div{flex:1 0 auto;gap:1px}
-  .pb-scope button{flex:1 0 auto;min-height:38px;font-size:12px;padding-inline:7px}
   .new-topbar form{gap:4px}
 }
 @media(max-width:365px){
   .new-topbar form>svg{display:none}
   .new-topbar .pb-top-actions{font-size:12px;gap:6px}
-  .pb-scope button{padding-inline:4px}
 }
 
 html[data-pb~="catalog"] #pb-refine .new-desktop-genres {height:auto;max-height:none;align-items:stretch}
