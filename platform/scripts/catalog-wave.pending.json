@@ -1,4 +1,155 @@
 {
-  "id": null,
-  "operations": []
+  "id": "windows-edition-install-20261229",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "crimson-skies/csvm",
+      "expected": {
+        "verified": false,
+        "verificationNote": "Upstream release and archive layouts reviewed. No physical gameplay, cloud restore or multiplayer session verified by PlayBound.",
+        "verificationLevel": "community_verified"
+      },
+      "set": {
+        "verified": true,
+        "verificationNote": "Windows install check, 29 Dec 2026. CSVM 0.9.0. The Windows installer selected CSVM.exe. It matched an installed copy with original game data. Both HD packs matched the 2.1.5 publisher checksums. Gameplay, save restores and multiplayer still need testing.",
+        "verificationLevel": "install_verified"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "diablo-hellfire/devilutionx",
+      "expected": {
+        "verified": false,
+        "verificationNote": null,
+        "verificationLevel": "playbound_verified"
+      },
+      "set": {
+        "verified": true,
+        "verificationNote": "Windows install check, 29 Dec 2026. DevilutionX 1.5.5. Windows installation and devilutionx.exe detection passed. Checked for DIABDAT.MPQ in a GOG copy. Original game data is required. No game session was tested.",
+        "verificationLevel": "install_verified"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "descent/dxx-rebirth",
+      "expected": {
+        "verified": false,
+        "verificationNote": "Draft edition added 2 December 2026; install not yet run end to end.",
+        "verificationLevel": "playbound_verified"
+      },
+      "set": {
+        "verified": true,
+        "verificationNote": "Windows install check, 29 Dec 2026. D1X-Rebirth 0.58.1. The Windows package installed and PlayBound found d1x-rebirth.exe in the version folder. You still need descent.hog and descent.pig. Game data loading, gameplay and the Mac install are untested.",
+        "verificationLevel": "install_verified"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "strike-commander/flight-deck",
+      "expected": {
+        "verified": false,
+        "verificationNote": "Checked v2.1.4 release digests and archive layouts on 2026-12-26. Pending an owned-copy launch, pilot save and controller checks on Windows and SteamOS. GOG on Linux is untested.",
+        "verificationLevel": "community_verified"
+      },
+      "set": {
+        "verified": true,
+        "verificationNote": "Windows install check, 29 Dec 2026. Flight Deck 2.1.4. The Windows kit installed and PlayBound found Flight Deck.exe after unpacking. You still need to select your own Strike Commander installation in Settings. Game launch, pilot saves, controls and Steam Deck setup remain untested.",
+        "verificationLevel": "install_verified"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "disciples-2-gold/gallean",
+      "expected": {
+        "verified": false,
+        "verificationNote": null,
+        "verificationLevel": "playbound_verified"
+      },
+      "set": {
+        "verified": true,
+        "verificationNote": "Windows install check, 29 Dec 2026. Gallean 0.22.2. Windows installation and Gallean.exe detection passed. Still needs a test loading your Disciples II data and starting a scenario.",
+        "verificationLevel": "install_verified"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-jedi-knight-ii/jk2mv",
+      "expected": {
+        "verified": false,
+        "verificationNote": null,
+        "verificationLevel": "playbound_verified"
+      },
+      "set": {
+        "verified": true,
+        "verificationNote": "Windows install check, 29 Dec 2026. JK2MV 1.4.1. Windows installation passed with the four original GOG data archives. PlayBound selected jk2mvmp.exe. Joining a match still needs testing.",
+        "verificationLevel": "install_verified"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "morrowind/modern-morrow",
+      "expected": {
+        "verified": false,
+        "verificationNote": "Checked the v0.1.2 Windows ZIP against the GitHub SHA-256 digest. Confirmed the launcher can resolve all three GOG masters and archives. Gameplay still needs a playtest."
+      },
+      "set": {
+        "verified": true,
+        "verificationNote": "Windows install check, 29 Dec 2026. Modern Morrow 0.1.2. Windows installation passed. Found openmw.exe and openmw-launcher.exe. All three GOG masters were present. The earlier launcher check also located their archives. Full gameplay still needs testing."
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "total-annihilation-commander-pack/open-annihilation",
+      "expected": {
+        "verified": false,
+        "verificationNote": "Project documentation and release files reviewed. Gameplay and multiplayer testing pending.",
+        "verificationLevel": "community_verified"
+      },
+      "set": {
+        "verified": true,
+        "verificationNote": "Windows install check, 29 Dec 2026. Open Annihilation 0.9.13. Windows installation and open-annihilation.exe detection passed. Original data import, gameplay, multiplayer and other platforms still need testing.",
+        "verificationLevel": "install_verified"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "dune-2000/opend2k",
+      "expected": {
+        "verified": false,
+        "verificationNote": "OpenD2K 0.0.8. Verified publisher SHA-256 and client selection for Windows x64, macOS universal and Linux x64. Gameplay, network sessions and replay results still need testing with original Dune 2000 data.",
+        "verificationLevel": "community_verified"
+      },
+      "set": {
+        "verified": true,
+        "verificationNote": "Windows install check, 29 Dec 2026. OpenD2K 0.0.8. Windows installation and OpenD2K.exe detection passed. The earlier package review covered macOS and Linux. Gameplay, network sessions and replay results still need testing with original Dune 2000 data.",
+        "verificationLevel": "install_verified"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "soldier-of-fortune-platinum-edition/openmerc",
+      "expected": {
+        "verified": false,
+        "verificationNote": "Upstream 0.2.2 Windows and Linux archives, SHA-256 hashes and file layouts checked against the developer's release. Retail 1.07f is the developer-tested data source; GOG, Linux real hardware, controller behaviour and a live multiplayer session remain untested by PlayBound.",
+        "verificationLevel": "playbound_verified"
+      },
+      "set": {
+        "verified": true,
+        "verificationNote": "Windows install check, 29 Dec 2026. openMERC 0.2.6. The Windows overlay installed in a separate GOG copy. Found openMerc.exe, both game DLLs and the two required PAK files. This check covers installation only. Linux, gameplay, controller behavior and a live match remain untested.",
+        "verificationLevel": "install_verified"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "dragon-age-origins/paragon-engine",
+      "expected": {
+        "verified": false,
+        "verificationNote": "Package inspection only. Checked v0.2.0 assets against GitHub SHA-256 digests. Launch, save round trips and controller play still need testing."
+      },
+      "set": {
+        "verified": true,
+        "verificationNote": "Windows install check, 29 Dec 2026. Paragon Engine 0.2.0. On Windows the launcher installed the package and found paragon.exe, separate from the settings tool. The GOG executable and campaign files were present. Earlier checks covered download hashes on all three platforms. Launch, saves and controls still need testing."
+      }
+    }
+  ]
 }

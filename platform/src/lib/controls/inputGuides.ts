@@ -177,6 +177,26 @@ function desktopGuide(label: string, sourceUrl: string, notes: string,
 }
 
 export const inputGuides: Readonly<Record<string, Guide>> = {
+  "valor-mmo": {
+    mode: "native", sourceUrl: "https://www.valormmo.com/whats-new",
+    notes: "Use the on-screen button hints to find skills on each hotbar. To change a binding, open Menu, then Controls and Key Bindings.",
+    bindings: [
+      { input: "Left stick", action: "Move" },
+      { input: "Right stick", action: "Turn the camera" },
+      { input: "Hold LT, RT or View", action: "Show alternate actions on the face buttons and D-pad" },
+      { input: "D-pad or stick", action: "Move through a menu" },
+      { input: "B or Menu", action: "Close the current screen" },
+    ],
+  },
+  "medieval-lands": {
+    mode: "manual", sourceUrl: "https://www.reddit.com/r/indiegames/comments/1ungwgx",
+    notes: "Medieval Lands starts in point-and-click mode. For a simple mouse layout, use the right stick and trigger together. If you prefer direct movement, enable WASD in the game before mapping the left stick. Keep the keyboard handy for chat.",
+    bindings: [
+      { input: "Right stick", action: "Move the mouse pointer" },
+      { input: "RT", action: "Click a destination (left mouse button)" },
+      { input: "Left stick", action: "Walk in WASD mode (W, A, S, D)" },
+    ],
+  },
   "snapshot-vr": {
     mode: "vr", sourceUrl: "https://steamcommunity.com/app/1133580/allnews/",
     notes: "Stand above crouch height and run into the side of the low snake beam to vault. Wait for the cooldown before trying again. Quest button names are shown.",

@@ -1,0 +1,219 @@
+{
+  "reviewed": "2026-12-29",
+  "platform": "Windows x64",
+  "launcher": "0.3.319",
+  "commit": "d3d96e45d",
+  "scope": "Windows package installation only. No downloaded executable was run. These checks do not confirm gameplay, launch, multiplayer, saves or controller behavior.",
+  "method": "Used the public store-aware edition feed with launcher recipe conversion, ZIP extraction, folder unwrapping where required, executable choice and verification of the Windows executable header. Used an isolated folder with the launcher's staging promotion and compared the selected file and hash again after installation. Electron paths redirected to temporary storage. The checks list records additional prerequisites or pre-existing files inspected only where listed. No owned data is included.",
+  "evidence": [
+    {
+      "key": "crimson-skies/csvm",
+      "url": "https://github.com/Laeresh/CSVM/releases/download/v0.9.0/CSVM-v0.9.0-win64.zip",
+      "sha256": "b65c77300416a86873cf5cbe914c9ff5675eed5def3513d6ace57dac38bedcbf",
+      "size": 364066686,
+      "version": "0.9.0",
+      "id": "csvm",
+      "detected": "CSVM.exe",
+      "executableSha256": "4169887f4ee2210c7af1b4af8b8ae884ca2e02526ce923146390b037c4a6613d",
+      "expectedPaths": [],
+      "checks": [
+        "crimson_hd_chosen_world_textures.zip sha256:648611b68e2b859e74dba34ba7d9b0c2925f971f18a25edaf584293c37c72dbe",
+        "crimson_hd_chosen_ui_textures.zip sha256:a96260243448e1f73336545de87ff04d0495089fde509443d59cf9844d3bdef0",
+        "GOSDATA",
+        "ZBD"
+      ],
+      "manifest": true,
+      "rediscovered": true,
+      "matchesInstalled": true,
+      "comparedPublisherSha256": true,
+      "limits": "CSVM 0.9.0. The Windows installer selected CSVM.exe. It matched an installed copy with original game data. Both HD packs matched the 2.1.5 publisher checksums. Gameplay, save restores and multiplayer still need testing."
+    },
+    {
+      "key": "diablo-hellfire/devilutionx",
+      "url": "https://github.com/diasurgical/DevilutionX/releases/download/1.5.5/devilutionx-windows-x86_64.zip",
+      "sha256": "a20cfb62cd611f76aac78f9bf09a28f57794fbfe63ae6da9245deca446680b2b",
+      "size": 10482049,
+      "version": "1.5.5",
+      "id": "devilutionx",
+      "detected": "devilutionx\\devilutionx.exe",
+      "executableSha256": "3c28f5a362a1bbdcbeb5c44dad607a00571962b9998bd035fdf70254ee5f0922",
+      "expectedPaths": [],
+      "checks": [
+        "DIABDAT.MPQ"
+      ],
+      "manifest": true,
+      "rediscovered": true,
+      "comparedPublisherSha256": true,
+      "limits": "DevilutionX 1.5.5. Windows installation and devilutionx.exe detection passed. Checked for DIABDAT.MPQ in a GOG copy. Original game data is required. No game session was tested."
+    },
+    {
+      "key": "descent/dxx-rebirth",
+      "url": "https://www.dxx-rebirth.com/d1x-rebirth_v0.58.1-win.zip",
+      "sha256": "61c3574c85db7d98600f65ae1c1116275385906ca7efa27d120135d69aecd566",
+      "size": 3081808,
+      "version": "0.58.1",
+      "id": "dxx-rebirth",
+      "detected": "d1x-rebirth_v0.58.1-win\\d1x-rebirth.exe",
+      "executableSha256": "b7f718bb0202b19fab4b75e10dcbc343786690230184c309a8088e0c169cf683",
+      "expectedPaths": [],
+      "checks": [],
+      "manifest": true,
+      "rediscovered": true,
+      "comparedPublisherSha256": false,
+      "limits": "D1X-Rebirth 0.58.1. The Windows package installed and PlayBound found d1x-rebirth.exe in the version folder. You still need descent.hog and descent.pig. Game data loading, gameplay and the Mac install are untested."
+    },
+    {
+      "key": "strike-commander/flight-deck",
+      "url": "https://github.com/CoderBananna/strike-commander-flight-deck/releases/download/v2.1.4/Flight-Deck-2.1.4-Windows.zip",
+      "sha256": "a54fdfc9336ad8c4b921d461c842578ffc88dda1246362c5ac0a5d9a8a81bfdf",
+      "size": 47341712,
+      "version": "2.1.4",
+      "id": "flight-deck",
+      "detected": "Flight Deck.exe",
+      "executableSha256": "06afdf8d8049bdc2d56493ee075eb0f3204d7068ca8e82479728d312fd4b31d0",
+      "expectedPaths": [],
+      "checks": [],
+      "manifest": true,
+      "rediscovered": true,
+      "comparedPublisherSha256": true,
+      "limits": "Flight Deck 2.1.4. The Windows kit installed and PlayBound found Flight Deck.exe after unpacking. You still need to select your own Strike Commander installation in Settings. Game launch, pilot saves, controls and Steam Deck setup remain untested."
+    },
+    {
+      "key": "disciples-2-gold/gallean",
+      "url": "https://github.com/GalleanDev/Gallean/releases/download/v0.22.2/Gallean-0.22.2-win-x64.zip",
+      "sha256": "d0e959010fdf1f8a1ee45ffd582cf14ed5a4d30934fb084ee144dc0efe196e8a",
+      "size": 125698724,
+      "version": "v0.22.2",
+      "id": "gallean",
+      "detected": "Gallean.exe",
+      "executableSha256": "a0b07428f768fb86b3b31fb4230eeb8a75f3cef2f142c303051513ff73a72ef6",
+      "expectedPaths": [],
+      "checks": [],
+      "manifest": true,
+      "rediscovered": true,
+      "comparedPublisherSha256": true,
+      "limits": "Gallean 0.22.2. Windows installation and Gallean.exe detection passed. Still needs a test loading your Disciples II data and starting a scenario."
+    },
+    {
+      "key": "star-wars-jedi-knight-ii/jk2mv",
+      "url": "https://github.com/mvdevs/jk2mv/releases/download/1.4.1/jk2mv-v1.4.1-win32-x64-portable.zip",
+      "sha256": "360ac64b00958e1e09a13067e78eca56ad2163e4fe165adb6d381137614e17b9",
+      "size": 17335197,
+      "version": "1.4.1",
+      "id": "jk2mv",
+      "detected": "jk2mvmp.exe",
+      "executableSha256": "ceb45d2353c8636d9083e4fd335f687ff1ed204f88b5e60314c39379dd2bd9cc",
+      "expectedPaths": [],
+      "checks": [
+        "base/assets0.pk3",
+        "base/assets1.pk3",
+        "base/assets2.pk3",
+        "base/assets5.pk3"
+      ],
+      "manifest": true,
+      "rediscovered": true,
+      "comparedPublisherSha256": false,
+      "limits": "JK2MV 1.4.1. Windows installation passed with the four original GOG data archives. PlayBound selected jk2mvmp.exe. Joining a match still needs testing."
+    },
+    {
+      "key": "morrowind/modern-morrow",
+      "url": "https://github.com/DurhamG/modern-morrow/releases/download/v0.1.2/ModernMorrow-v0.1.2-Windows-x64.zip",
+      "sha256": "bd3f5a33b0d66412e9eebe159cbaffa97e7fd9e806d5666c9ac5c6f4c78459dd",
+      "size": 86132640,
+      "version": "0.1.2",
+      "id": "modern-morrow",
+      "detected": "openmw.exe",
+      "executableSha256": "5688ba265db0fdc4d007a1b1c61f54358b814524a356c2a354ae4fda579d8bdc",
+      "expectedPaths": [
+        "openmw.exe",
+        "openmw-launcher.exe"
+      ],
+      "checks": [
+        "Data Files/Morrowind.esm",
+        "Data Files/Tribunal.esm",
+        "Data Files/Bloodmoon.esm"
+      ],
+      "manifest": true,
+      "rediscovered": true,
+      "comparedPublisherSha256": true,
+      "limits": "Modern Morrow 0.1.2. Windows installation passed. Found openmw.exe and openmw-launcher.exe. All three GOG masters were present. The earlier launcher check also located their archives. Full gameplay still needs testing."
+    },
+    {
+      "key": "total-annihilation-commander-pack/open-annihilation",
+      "url": "https://github.com/open-annihilation/open-annihilation/releases/download/v0.9.13/open-annihilation-v0.9.13-windows-x64.zip",
+      "sha256": "bc51122fd2c16b14e5bf9caf8094e864377de9a36b4e58184a5526a3b0ad71fe",
+      "size": 32255205,
+      "version": "v0.9.13",
+      "id": "open-annihilation",
+      "detected": "open-annihilation.exe",
+      "executableSha256": "fd7b5a5596454350383ba8d54491956a519186860a7d8101ec6c941ce848f29b",
+      "expectedPaths": [],
+      "checks": [],
+      "manifest": true,
+      "rediscovered": true,
+      "comparedPublisherSha256": true,
+      "limits": "Open Annihilation 0.9.13. Windows installation and open-annihilation.exe detection passed. Original data import, gameplay, multiplayer and other platforms still need testing."
+    },
+    {
+      "key": "dune-2000/opend2k",
+      "url": "https://github.com/OpenD2K/opend2k/releases/download/v0.0.8/OpenD2K-0.0.8-windows-x64.zip",
+      "sha256": "acdb847bca75c7873823840a0670a65ac4e60eebf93c0555694def4f580da330",
+      "size": 99563764,
+      "version": "v0.0.8",
+      "id": "opend2k",
+      "detected": "OpenD2K.exe",
+      "executableSha256": "3038a7db54daedbbf4a4a89c30463b6292d8a0f6ab431ef0003d670953917aab",
+      "expectedPaths": [],
+      "checks": [],
+      "manifest": true,
+      "rediscovered": true,
+      "comparedPublisherSha256": true,
+      "limits": "OpenD2K 0.0.8. Windows installation and OpenD2K.exe detection passed. The earlier package review covered macOS and Linux. Gameplay, network sessions and replay results still need testing with original Dune 2000 data."
+    },
+    {
+      "key": "soldier-of-fortune-platinum-edition/openmerc",
+      "url": "https://github.com/sidreshot/openMERC/releases/download/v0.2.6/openMERC-0.2.6-win32.zip",
+      "sha256": "2a5608df21ff8452cbd604ebb0d1adf62274f9246a662450dff39efae555ec9d",
+      "size": 6635332,
+      "version": "v0.2.6",
+      "id": "openmerc",
+      "detected": "openMerc.exe",
+      "executableSha256": "84e86a22288f7ee935622227e3ef1f3353bf2d17dfd6ad99695f6c7404b69a90",
+      "expectedPaths": [
+        "openMerc.exe",
+        "openmerc/zz_openmerc.pak",
+        "openmerc/gamex86.dll",
+        "openmerc/player.dll",
+        "base/pak0.pak"
+      ],
+      "checks": [
+        "SoF.exe",
+        "base/pak0.pak"
+      ],
+      "manifest": true,
+      "rediscovered": true,
+      "matchesInstalled": false,
+      "comparedPublisherSha256": true,
+      "limits": "openMERC 0.2.6. The Windows overlay installed in a separate GOG copy. Found openMerc.exe, both game DLLs and the two required PAK files. This check covers installation only. Linux, gameplay, controller behavior and a live match remain untested."
+    },
+    {
+      "key": "dragon-age-origins/paragon-engine",
+      "url": "https://github.com/Whocares66-Dev/DAOParagonEngine/releases/download/v0.2.0/DAOParagon-0.2.0-windows-x64.zip",
+      "sha256": "d681303228930f11f78a682e8783fd720d0fffe943206619517ca48005401c62",
+      "size": 66623644,
+      "version": "0.2.0",
+      "id": "paragon-engine",
+      "detected": "paragon.exe",
+      "executableSha256": "de37248ad234c91ab285c0faf49efe88e1d8a89418c1b1c16751d1af8fd4f252",
+      "expectedPaths": [],
+      "checks": [
+        "bin_ship/DAOrigins.exe",
+        "modules/Single Player/singleplayer.cif"
+      ],
+      "manifest": true,
+      "rediscovered": true,
+      "comparedPublisherSha256": true,
+      "limits": "Paragon Engine 0.2.0. On Windows the launcher installed the package and found paragon.exe, separate from the settings tool. The GOG executable and campaign files were present. Earlier checks covered download hashes on all three platforms. Launch, saves and controls still need testing."
+    }
+  ]
+}

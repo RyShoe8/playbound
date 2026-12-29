@@ -11,6 +11,19 @@ function game(slug: string, ...extra: ControlSchemeBlock[]) {
 }
 
 describe("catalog input guidance", () => {
+  it("keeps Valor’s native layout separate from the manual Medieval Lands mouse layout", () => {
+    const apply = (slug: string) => withInputGuide({ ...game(slug), features: [], hasControllerSupport: undefined,
+      controls: { schemes: [keyboard], unlistedControllerSource: "https://example.org" } });
+    const valor = apply("valor-mmo");
+    expect(valor.hasControllerSupport).toBe(true);
+    expect(valor.controls?.schemes.find(s => s.scheme === "controller")).toMatchObject({
+      supported: true, sourceUrl: "https://www.valormmo.com/whats-new",
+    });
+    const lands = apply("medieval-lands");
+    expect(lands.hasControllerSupport).toBeUndefined();
+    expect(lands.controls?.schemes).toEqual([keyboard]);
+    expect(lands.controls?.manualLayout?.map(b => b.input)).toEqual(["Right stick", "RT", "Left stick"]);
+  });
   it.each([
     ["caesar-iv", "Reset the camera (Home)"],
     ["cossacks-anthology", "Toggle transparent buildings (O)"],
