@@ -103,6 +103,11 @@ describe("one-use catalog wave", () => {
     expect(workflow).toContain('"platform/scripts/catalog-wave.pending.json"');
     expect(workflow.indexOf("--apply")).toBeLessThan(workflow.indexOf("Clear the applied wave"));
     expect(workflow).toContain("git push origin HEAD:main");
+    const cleanup = workflow.slice(workflow.indexOf("Clear the applied wave"));
+    expect(cleanup).toContain('applied=$(git rev-parse "HEAD:$file")');
+    expect(cleanup).toContain('current=$(git rev-parse "$tip:$file")');
+    expect(cleanup).toMatch(/if \[ "\$current" != "\$applied" \]; then[\s\S]*?exit 0[\s\S]*?git switch --detach "\$tip"[\s\S]*?git add scripts\/catalog-wave.pending.json/);
+    expect(cleanup).not.toMatch(/--apply|--force/);
   });
 });
 

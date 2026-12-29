@@ -166,12 +166,15 @@ test("CS2D ignores stale or non-LAN reports and leaves the stock files intact", 
   const lua = path.join(stock, "sys", "lua", "server.lua");
   fs.mkdirSync(path.dirname(lua), { recursive: true });
   fs.writeFileSync(r.binaries[0], "fixture");
-  fs.writeFileSync(cfg, "sv_lan 0\r\nsv_maptransfer 1\r\n");
+  const original = "sv_lan 0\r\nsv_maptransfer 1\r\nbot_autofill 1\r\nbot_count 0\r\nbot_keepfreeslots 0\r\n";
+  fs.writeFileSync(cfg, original);
   fs.writeFileSync(lua, "original");
   fs.writeFileSync(path.join(stock, "pb-status.txt"), "de_dust2 0 6 1");
-  const room = {...ctx};
+  const room = {...ctx, settings:{maxPlayers:6,botTarget:3}};
   r.prepareSpawn(r.portStart, room);
   const file = room.cs2dReadout;
+  assert.equal(fs.readFileSync(path.join(r.cwd(),"sys","server.cfg"),"utf8"),
+    "sv_lan 1\r\nsv_maptransfer 0\r\nbot_autofill 0\r\nbot_count 3\r\nbot_keepfreeslots 1\r\n");
   assert.equal(readCs2dStatus(file), null);
   assert.notEqual(r.resolveBinary(r.binaries, room), r.binaries[0]);
   const hook = fs.readFileSync(path.join(r.cwd(), "sys", "lua", "server.lua"), "utf8");
@@ -190,7 +193,25 @@ test("CS2D ignores stale or non-LAN reports and leaves the stock files intact", 
   r.cleanupTestConfig();
   assert.equal(fs.existsSync(file), false);
   assert.equal(fs.readFileSync(lua, "utf8"), "original");
-  assert.equal(fs.readFileSync(cfg, "utf8"), "sv_lan 0\r\nsv_maptransfer 1\r\n");
+  assert.equal(fs.readFileSync(cfg, "utf8"), original);
+  fs.appendFileSync(cfg, "bot_count 6\r\n");
+  assert.throws(() => r.prepareSpawn(r.portStart, room), /Unexpected CS2D/);
+  r.cleanupTestConfig();
+});
+
+test("private bot trials reserve a human seat and check the requested bot count", async t => {
+  const trials = catalogTrials(testRoot(t));
+  for (const r of [trials.soldat, trials.cs2d]) {
+    for (const botTarget of [-1, 6, 7, 1.5, "3"]) {
+      assert.throws(() => r.prepareSpawn(r.portStart, {...ctx, settings:{maxPlayers:6,botTarget}}), /human/);
+    }
+  }
+  const room = {...ctx, settings:{maxPlayers:6,botTarget:3}};
+  let queries = 0;
+  const ready = await trials.soldat.waitReady(room, {exitCode:null}, 5000, async () =>
+    ({players:0, bots:++queries, maxPlayers:6}));
+  assert.equal(ready, true);
+  assert.equal(queries, 3);
 });
 
 test("Sauerbraten requires a complete reply with the echoed query and protocol 260", () => {
@@ -270,9 +291,12 @@ test("Soldat never uses the master binary after a private config is created", t 
   const base = r.binaries[0], folder = path.dirname(base);
   fs.mkdirSync(folder,{recursive:true});
   fs.writeFileSync(base,"test");
-  const original = "Port=1\nMax_Players=32\nAdmin_Password=\nConnection=Internet\nLobby_Register=1\nASE_Register=1\nServer_Name=Test\n";
+  const original = "Port=1\nMax_Players=32\nAdmin_Password=\nConnection=Internet\nLobby_Register=1\nASE_Register=1\nServer_Name=Test\n" +
+    "Random_Bots=2\nRandom_Bots_1=0\nRandom_Bots_2=0\nRandom_Bots_3=1\nRandom_Bots_4=1\n";
   fs.writeFileSync(path.join(folder,"soldat.ini"),original);
-  r.prepareSpawn(r.portStart,ctx);
+  r.prepareSpawn(r.portStart,{...ctx, settings:{maxPlayers:6,botTarget:5}});
+  assert.match(fs.readFileSync(path.join(r.cwd(),"soldat.ini"),"utf8"),
+    /Random_Bots=0\nRandom_Bots_1=3\nRandom_Bots_2=2\nRandom_Bots_3=0\nRandom_Bots_4=0/);
   const copy = r.resolveBinary(r.binaries,ctx);
   assert.notEqual(copy,base);
   assert.equal(path.dirname(copy),r.cwd());
@@ -287,8 +311,13 @@ test("Soldat discards incomplete frames and omits player identities", () => {
   frame[1944]=7; frame[1972]=6;
   frame[0]=frame[25]=frame[50]=4;
   frame[1186]=5;
-  frame[1504]=127;
+  frame[1504]=1; frame[1505]=2; frame[1506]=3;
+  assert.deepEqual(parseSoldatStatus(frame),{players:0,bots:2,maxPlayers:6});
+  frame[1536]=127;
   assert.deepEqual(parseSoldatStatus(frame),{players:1,bots:1,maxPlayers:6});
+  frame[31*25]=4;
+  frame[1536+31*4+3]=1;
+  assert.deepEqual(parseSoldatStatus(frame),{players:2,bots:1,maxPlayers:6});
   assert.equal(parseSoldatStatus(frame.subarray(0,1991)),null);
   frame[1972]=1;
   assert.equal(parseSoldatStatus(frame),null);

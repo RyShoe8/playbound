@@ -47,10 +47,26 @@ jobs:
           grep -E "Error|forbidden|does not exist" /tmp/catalog-wave.log | grep -v "changed since review at" | head -5 | while IFS= read -r line; do echo "::error::$line"; done
       - name: Clear the applied wave
         run: |
-          printf '{\n  "id": null,\n  "operations": []\n}\n' > scripts/catalog-wave.pending.json
-          git add scripts/catalog-wave.pending.json
-          if git diff --cached --quiet; then exit 0; fi
-          git -c user.name='playbound-catalog-wave[bot]' \
-              -c user.email='playbound-catalog-wave@users.noreply.github.com' \
-              commit -m 'Clear applied catalog wave [skip ci]'
-          git push origin HEAD:main
+          # Another push can land during npm ci. Retry only the cleanup,
+          # and only while main still contains this exact reviewed payload.
+          file=platform/scripts/catalog-wave.pending.json
+          applied=$(git rev-parse "HEAD:$file")
+          for attempt in 1 2 3; do
+            git fetch --no-tags --depth=1 origin refs/heads/main
+            tip=$(git rev-parse FETCH_HEAD)
+            current=$(git rev-parse "$tip:$file")
+            if [ "$current" != "$applied" ]; then
+              echo "The pending wave changed on main. Leaving it untouched."
+              exit 0
+            fi
+            git switch --detach "$tip"
+            printf '{\n  "id": null,\n  "operations": []\n}\n' > scripts/catalog-wave.pending.json
+            git add scripts/catalog-wave.pending.json
+            if git diff --cached --quiet; then exit 0; fi
+            git -c user.name='playbound-catalog-wave[bot]' \
+                -c user.email='playbound-catalog-wave@users.noreply.github.com' \
+                commit -m 'Clear applied catalog wave [skip ci]'
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          echo "::error::Could not clear the applied catalog wave after three attempts"
+          exit 1

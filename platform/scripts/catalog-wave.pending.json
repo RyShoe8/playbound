@@ -1,33 +1,4 @@
 {
-  "id": "windows-edition-install-20261229-c",
-  "operations": [
-    {
-      "kind": "edition",
-      "key": "scp-containment-breach/ultimate-edition-reborn",
-      "expected": {
-        "verified": false,
-        "verificationNote": "",
-        "verificationLevel": "playbound_verified"
-      },
-      "set": {
-        "verified": true,
-        "verificationNote": "Windows install check, 29 Dec 2026. Extracted Ultimate Edition Reborn 1.6.2 and found the same game executable after installation with both ZIP extractors. Gameplay is untested.",
-        "verificationLevel": "install_verified"
-      }
-    },
-    {
-      "kind": "edition",
-      "key": "freespace-2/between-the-ashes",
-      "expected": {
-        "verified": false,
-        "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id BTA_Standalone, 2026-12-24). Engine: FreeSpace Open 25.0.0.",
-        "verificationLevel": "playbound_verified"
-      },
-      "set": {
-        "verified": true,
-        "verificationNote": "Windows install check, 29 Dec 2026. Verified 48 content packages for Between the Ashes 2.2.0, checked the installed folders and detected FreeSpace Open 25.0.0. Gameplay is untested.",
-        "verificationLevel": "install_verified"
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }

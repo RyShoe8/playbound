@@ -1,0 +1,57 @@
+{
+  "reviewed": "2026-12-29",
+  "scope": "Private Linux test copies in a loopback-only network namespace. No human participants, public rooms or player identifiers. These checks do not verify automatic fill, joining or leaving.",
+  "method": "Started fresh servers at each target. Required four consecutive matching queries, 800 ms apart for CS2D and 2400 ms apart for Soldat. CS2D Lua callback updates once a second.",
+  "recipes": [
+    {
+      "slug": "cs2d",
+      "settings": "Fixed bot_count, bot_autofill 0, bot_keepfreeslots 1 on de_dust2. The free-slot switch does not accept a numeric reservation.",
+      "query": "Count player(id, bot) separately in the private Lua hook.",
+      "source": "https://www.cs2d.com/help.php?cmd=bot_autofill"
+    },
+    {
+      "slug": "soldat",
+      "settings": "Soldat server 2.8.2. Random_Bots_1 and Random_Bots_2 split the target across teams.",
+      "query": "REFRESHX uses the 32 IPv4 fields after the player IDs, starting at byte offset 1536. Ignore spectators.",
+      "source": "https://wiki.soldat.pl/index.php/Refreshx"
+    }
+  ],
+  "observedForEachRecipe": [
+    {
+      "capacity": 6,
+      "target": 0,
+      "humans": 0,
+      "bots": 0
+    },
+    {
+      "capacity": 6,
+      "target": 3,
+      "humans": 0,
+      "bots": 3
+    },
+    {
+      "capacity": 6,
+      "target": 5,
+      "humans": 0,
+      "bots": 5
+    },
+    {
+      "capacity": 10,
+      "target": 0,
+      "humans": 0,
+      "bots": 0
+    },
+    {
+      "capacity": 10,
+      "target": 5,
+      "humans": 0,
+      "bots": 5
+    },
+    {
+      "capacity": 10,
+      "target": 9,
+      "humans": 0,
+      "bots": 9
+    }
+  ]
+}

@@ -133,6 +133,9 @@ function consoleTrial(gamesRoot, slug, spec) {
 }
 
 // Soldat 2.8.2 REFRESHX. Never log or return the frame (it includes IPs).
+// https://wiki.soldat.pl/index.php/Refreshx
+// The 32 single-byte IDs after the pings are populated even for bots.
+const soldatAddressOffset = 1504 + 32;
 export function parseSoldatStatus(frame) {
   if (!Buffer.isBuffer(frame) || frame.length !== 1992 ||
       !frame[1944] || frame[1944] > 16 || frame[1971] > 6) return null;
@@ -143,7 +146,7 @@ export function parseSoldatStatus(frame) {
     if (!frame[25 * i]) continue;
     if (frame[25 * i] > 24 || frame[1184 + i] > 5) return null;
     if (frame[1184 + i] === 5) continue; // spectators
-    if (frame.readUInt32LE(1504 + i * 4) === 0) bots++;
+    if (frame.readUInt32LE(soldatAddressOffset + i * 4) === 0) bots++;
     else players++;
   }
   return players + bots > maxPlayers ? null : { players, bots, maxPlayers };
@@ -183,6 +186,13 @@ function requireTrial(port, ctx, expected) {
   const slots = ctx.settings?.maxPlayers ?? 6;
   if (!Number.isInteger(slots) || slots < 2 || slots > 12) throw Error("Invalid trial slot count");
   return slots;
+}
+
+function trialBots(ctx, slots) {
+  const count = ctx.settings?.botTarget ?? 0;
+  if (!Number.isInteger(count) || count < 0 || count >= slots)
+    throw Error("Trial bots must leave room for a human");
+  return count;
 }
 
 export function isolatedNetwork() {
@@ -229,14 +239,22 @@ function cs2dTrial(gamesRoot) {
   return {
     ...trial(root, "cs2d_dedicated", 28190, slots => ["-port", "28190", "-maxplayers", String(slots)]),
     prepareSpawn(port, ctx) {
-      requireTrial(port, ctx, 28190);
+      const bots = trialBots(ctx, requireTrial(port, ctx, 28190));
       if (dir) throw Error("CS2D test already running");
       dir = fs.mkdtempSync(path.join(gamesRoot, ".cs2d-"));
       fs.cpSync(root, dir, {recursive: true, filter: file => !fs.lstatSync(file).isSymbolicLink()});
       const cfg = path.join(dir, "sys", "server.cfg");
-      const settings = fs.readFileSync(cfg, "utf8");
-      if (settings.match(/^sv_lan .*$/gm)?.length !== 1) throw Error("Unexpected CS2D configuration");
-      fs.writeFileSync(cfg, settings.replace(/^sv_lan .*$/m, "sv_lan 1").replace(/^sv_maptransfer .*$/m, "sv_maptransfer 0"));
+      let settings = fs.readFileSync(cfg, "utf8");
+      // bot_keepfreeslots is a switch, not a seat count. Native autofill
+      // ignores bot_count, so use fixed teams for reproducible trial counts.
+      for (const [key, value] of Object.entries({
+        sv_lan: 1, sv_maptransfer: 0, bot_autofill: 0, bot_keepfreeslots: 1, bot_count: bots,
+      })) {
+        const field = new RegExp("^" + key + " .*", "gm");
+        if (settings.match(field)?.length !== 1) throw Error("Unexpected CS2D configuration");
+        settings = settings.replace(field, key + " " + value);
+      }
+      fs.writeFileSync(cfg, settings);
       fs.writeFileSync(path.join(dir, "sys", "lua", "server.lua"), cs2dStatusHook);
       ctx.cs2dReadout = path.join(dir, "pb-status.txt");
       fs.rmSync(ctx.cs2dReadout, {force:true});
@@ -418,7 +436,8 @@ function trial(root, relative, port, launch, paired = false) {
       while (child.exitCode === null && !child.signalCode && Date.now() < until) {
         await sleep(500);
         const count = await query(room);
-        if (count?.players === 0 && count.maxPlayers === (room.settings?.maxPlayers ?? 6)) return true;
+        if (count?.players === 0 && count.maxPlayers === (room.settings?.maxPlayers ?? 6) &&
+            (room.settings?.botTarget == null || count.bots === room.settings.botTarget)) return true;
       }
       return false;
     },
@@ -497,6 +516,7 @@ export function catalogTrials(gamesRoot, { pair = null } = {}) {
       },
       prepareSpawn(port, ctx) {
         const slots = requireTrial(port, ctx, 28101);
+        const bots = trialBots(ctx, slots);
         if (soldatDir || !/^[a-zA-Z0-9_-]{20,64}$/.test(ctx.rconPassword || "")) throw Error("Missing private Soldat console");
         soldatDir = fs.mkdtempSync(path.join(soldat, ".trial-"));
         fs.cpSync(soldatBase, soldatDir, { recursive: true, filter: file => !fs.lstatSync(file).isSymbolicLink() });
@@ -505,6 +525,8 @@ export function catalogTrials(gamesRoot, { pair = null } = {}) {
         for (const [key, value] of Object.entries({
           Port: port, Max_Players: slots, Admin_Password: ctx.rconPassword,
           Connection: "LAN", Lobby_Register: 0, ASE_Register: 0, Server_Name: "PlayBound Private",
+          Random_Bots: 0, Random_Bots_1: Math.ceil(bots / 2), Random_Bots_2: Math.floor(bots / 2),
+          Random_Bots_3: 0, Random_Bots_4: 0,
         })) {
           const field = new RegExp("^" + key + "=.*", "gm");
           if (text.match(field)?.length !== 1) throw Error("Unexpected Soldat configuration");

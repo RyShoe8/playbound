@@ -13,11 +13,11 @@ export function serverBots(recipe: string) {
 
   // https://www.cs2d.com/help.php?cmd=bot_autofill
   if (recipe === "cs2d") {
-    return { kind: "review", detail: "Test bot_autofill with bot_keepfreeslots on de_dust2. Auto fill ignores bot_count. Confirm a human can join and compare the separate Lua human and bot counts before offering a target." } as const;
+    return { kind: "review", detail: "Fixed bot counts passed on de_dust2 with 6 and 10 slots. Native bot_autofill ignores bot_count and bot_keepfreeslots is an on/off switch. Test a human joining and leaving before enabling automatic fill." } as const;
   }
   // https://wiki.soldat.pl/index.php/In-game_Commands
   if (recipe === "soldat") {
-    return { kind: "review", detail: "Use ADDBOT on ctf_Ash and check the REFRESHX human and bot totals separately. Test whether a bot leaves when a player joins. Team balancing alone does not reserve a seat." } as const;
+    return { kind: "review", detail: "Fixed team bots passed with 6 and 10 slots. REFRESHX now counts them separately from humans. Check that joining players can replace bots and that the team refills when they leave." } as const;
   }
   if (recipe === "broke-protocol") {
     return { kind: "review", detail: "Compare the connected player count with and without city NPCs. Verify a supported mode can replace an AI player with a joining human before offering slot fill." } as const;
