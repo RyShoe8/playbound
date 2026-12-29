@@ -7,7 +7,7 @@ const path = require("node:path");
 const CARDS = ".game-card, .mod-full-card, .edition-card, .pb-cell, #pb-recent button";
 const COVERS = ".card-art, .mod-card-banner, .edition-art, .pb-art, .library-thumb, #pb-recent img:not([hidden])";
 
-test("game, edition and mod cards are one size on every screen", async ({}, testInfo) => {
+test("catalog grids fill their available width and cards keep consistent covers", async ({}, testInfo) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-cards-"));
   const env = {
     ...process.env, PLAYBOUND_SMOKE_ROOT: root, PLAYBOUND_REDESIGN: "1", PLAYBOUND_PREVIEW: "",
@@ -29,7 +29,9 @@ test("game, edition and mod cards are one size on every screen", async ({}, test
       const shown = [...document.querySelectorAll(".view.active :is(" + cards + ")")]
         .filter(el => el.offsetWidth && el.offsetHeight > 20);
       const round = value => Math.round(value * 2) / 2;
+      const grid = shown[0]?.closest(".game-grid");
       return {
+        gridWidth: grid?.clientWidth,
         count: shown.length, content: content.clientWidth, overflow: content.scrollWidth - content.clientWidth,
         widths: [...new Set(shown.map(el => round(el.getBoundingClientRect().width)))],
         covers: [...new Set(shown.map(el => el.querySelector(covers)).filter(Boolean)
@@ -66,7 +68,13 @@ test("game, edition and mod cards are one size on every screen", async ({}, test
         }
         await page.screenshot(picture(testInfo.outputPath(name + "-" + width + ".png")));
         size ??= now.widths[0];
-        expect(now.widths, name + " at " + width).toEqual([size]);
+        if (["games", "editions", "mods", "deals"].includes(name)) {
+          const cols = Math.max(1, Math.floor((now.gridWidth + 16) / (264 + 16)));
+          expect(now.widths, name + " at " + width).toHaveLength(1);
+          expect(now.widths[0], name + " at " + width).toBeCloseTo((now.gridWidth + 16) / cols - 16, 0);
+        } else {
+          expect(now.widths, name + " at " + width).toEqual([size]);
+        }
         expect(now.covers, name + " at " + width).toEqual(["1.8"]);
         expect(now.overflow, name + " at " + width).toBeLessThanOrEqual(1);
       }

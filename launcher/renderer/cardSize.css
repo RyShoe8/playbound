@@ -1,5 +1,5 @@
 /*
- * One card size for every game, edition, mod and deal, on every screen.
+ * Shared cover proportions and default shelf sizes.
  *
  * The same rules as the website's card-size.css: --pb-card is the width,
  * --pb-cols how many of them fill a full-width screen, stepped so the width
@@ -47,4 +47,10 @@
 /* Keep partial rows aligned with full rows when the sidebar changes width. */
 #content #pb-recent:not([hidden]), #content #view-home .home-card-row {
   column-gap: var(--pb-gap);
+}
+
+/* Catalog pages can spend the full row on cards. Count columns from the grid's
+   own width, including after a sidebar change. Keep short rows aligned. */
+#content :is(#games-grid, #mods-grid, #deals-discount-grid, #deals-free-grid) {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 264px), 1fr));
 }
