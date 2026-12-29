@@ -272,6 +272,8 @@ export interface EditionInstallConfig {
      * used as the base.
      */
     baseRootDirs?: string[];
+    /** Nonempty original files required before downloading or replacing an edition. */
+    baseRootFiles?: string[];
     /**
      * Patches applied after overlayUrl, in this order. `installerName` names a
      * setup program inside the archive. Clickteam setup programs are unpacked

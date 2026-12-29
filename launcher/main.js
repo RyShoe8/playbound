@@ -7006,6 +7006,9 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
     // Required platform runtimes/content must succeed before replacing a
     // working installation or selecting its executable.
     await processAddons(entry, stagingDir, selectedAddons);
+    // Check the final layout before an editor or utility can win discovery
+    // and before replacing a working installation.
+    require("./services/overlayPackages").assertExpectedPaths(stagingDir, entry.expectedPaths, { requireContent: true });
 
     const stagedExe =
       entry.slug === "ysoccer"
@@ -7892,14 +7895,16 @@ async function installLocateThenZip(slug, entry, editionExtra, selectedAddons) {
   const overlayPackages = require("./services/overlayPackages");
   // A recipe that names its base root also needs an untouched one: another
   // edition's copy can hold that mod's replacement DLLs.
-  const isEditionCopy = (dir) => entry.baseRootDirs && pathUnderRoot(dir, path.join(gamesRoot(), slug)) &&
+  const needsBaseRoot = entry.baseRootDirs || entry.baseRootFiles;
+  const baseRoot = (dir) => overlayPackages.findBaseRoot(dir, entry.baseRootDirs, entry.baseRootFiles);
+  const isEditionCopy = (dir) => needsBaseRoot && pathUnderRoot(dir, path.join(gamesRoot(), slug)) &&
     !pathUnderRoot(dir, editionInstallDir(slug, DEFAULT_EDITION_SLUG));
   const hasRequiredBaseDirs = (dir) =>
     !Array.isArray(entry.baseCopySubdirs) || entry.baseCopySubdirs.every((name) => {
       const required = resolveInsideGameDir(dir, name);
       return required && fs.existsSync(required) && fs.statSync(required).isDirectory();
     });
-  const hasBaseRoot = (dir) => overlayPackages.findBaseRoot(dir, entry.baseRootDirs) === dir;
+  const hasBaseRoot = (dir) => baseRoot(dir) === dir;
 
   let sourceDir = null;
   const state = loadState();
@@ -7916,7 +7921,7 @@ async function installLocateThenZip(slug, entry, editionExtra, selectedAddons) {
 
     for (const located of candidates) {
       if (isEditionCopy(located)) continue;
-      const cand = overlayPackages.findBaseRoot(located, entry.baseRootDirs) || located;
+      const cand = baseRoot(located) || located;
       if (path.resolve(cand) === path.resolve(gameDir)) continue;
       if (fs.existsSync(cand)) {
         if (hasBaseRoot(cand) && hasRequiredBaseDirs(cand) && findExecutable(cand, baseExeHint)) {
@@ -7950,8 +7955,8 @@ async function installLocateThenZip(slug, entry, editionExtra, selectedAddons) {
     if (knownExe && fs.existsSync(knownExe) && !isEditionCopy(knownExe)) {
       const parentDir = path.dirname(knownExe);
       const grandParent = path.dirname(parentDir);
-      if (entry.baseRootDirs) {
-        sourceDir = overlayPackages.findBaseRoot(parentDir, entry.baseRootDirs);
+      if (needsBaseRoot) {
+        sourceDir = baseRoot(parentDir);
       } else if (
         path.basename(parentDir).toLowerCase() === "system" &&
         fs.existsSync(grandParent) &&
@@ -7983,10 +7988,10 @@ async function installLocateThenZip(slug, entry, editionExtra, selectedAddons) {
       };
     }
     sourceDir = result.filePaths[0];
-    if (entry.baseRootDirs) {
-      sourceDir = overlayPackages.findBaseRoot(sourceDir, entry.baseRootDirs);
+    if (needsBaseRoot) {
+      sourceDir = baseRoot(sourceDir);
       if (!sourceDir) {
-        throw new Error(`That folder is not a complete ${entry.title || slug} install. Pick the folder that contains ${entry.baseRootDirs.join(" and ")}.`);
+        throw new Error(`That folder is not a complete ${entry.title || slug} install. Pick the folder that contains ${[...(entry.baseRootDirs || []), ...(entry.baseRootFiles || [])].join(" and ")}.`);
       }
     }
   }
@@ -8002,6 +8007,11 @@ async function installLocateThenZip(slug, entry, editionExtra, selectedAddons) {
     else {
       throw new Error(`That folder does not contain ${baseExeHint}. Pick the installed base-game folder.`);
     }
+  }
+
+  if (needsBaseRoot && (!hasBaseRoot(sourceDir) || isEditionCopy(sourceDir) ||
+      pathUnderRoot(sourceDir, gameDir) || pathUnderRoot(gameDir, sourceDir))) {
+    throw new Error("Choose a complete original installation in a separate folder from the edition.");
   }
 
   if (!hasRequiredBaseDirs(sourceDir)) {
@@ -8025,8 +8035,13 @@ async function installLocateThenZip(slug, entry, editionExtra, selectedAddons) {
     throw new Error("No overlay download source configured for this edition.");
   }
   const downloads = [];
-  for (const [index, step] of overlaySteps.entries()) {
-    downloads.push(await downloadOverlayStep(slug, entry, editionExtra, step, index));
+  try {
+    for (const [index, step] of overlaySteps.entries()) {
+      downloads.push(await downloadOverlayStep(slug, entry, editionExtra, step, index));
+    }
+  } catch (err) {
+    for (const { downloadPath: file } of downloads) await removeFileWithRetries(file).catch(() => {});
+    throw err;
   }
   const { overlay, downloadPath } = downloads[0];
   if (slug === "arma-cold-war-assault-remastered") {
@@ -8059,98 +8074,123 @@ async function installLocateThenZip(slug, entry, editionExtra, selectedAddons) {
     }
   }
   sendProgress({ phase: "extracting" });
-  await fsp.rm(gameDir, { recursive: true, force: true });
-  await fsp.mkdir(path.dirname(gameDir), { recursive: true });
-  if (Array.isArray(entry.baseCopySubdirs) && entry.baseCopySubdirs.length) {
-    await fsp.mkdir(gameDir, { recursive: true });
-    for (const subdir of entry.baseCopySubdirs) {
-      const source = resolveInsideGameDir(sourceDir, subdir);
-      const target = resolveInsideGameDir(gameDir, subdir);
-      if (!source || !target || !fs.existsSync(source) || !fs.statSync(source).isDirectory()) {
-        throw new Error(`The owned base-game folder is missing ${subdir}. Locate a complete installation and retry.`);
+  // Portable overlays can be built beside the old edition. Installers such as
+  // NSIS may record absolute paths and must run in their final location.
+  const stageCopy = entry.kind === "locate-then-zip" && entry.expectedPaths?.length &&
+    editionExtra.editionSlug && editionExtra.editionSlug !== DEFAULT_EDITION_SLUG;
+  async function prepareCopy(gameDir) {
+    if (!stageCopy) await fsp.rm(gameDir, { recursive: true, force: true });
+    await fsp.mkdir(path.dirname(gameDir), { recursive: true });
+    if (Array.isArray(entry.baseCopySubdirs) && entry.baseCopySubdirs.length) {
+      await fsp.mkdir(gameDir, { recursive: true });
+      for (const subdir of entry.baseCopySubdirs) {
+        const source = resolveInsideGameDir(sourceDir, subdir);
+        const target = resolveInsideGameDir(gameDir, subdir);
+        if (!source || !target || !fs.existsSync(source) || !fs.statSync(source).isDirectory()) {
+          throw new Error(`The owned base-game folder is missing ${subdir}. Locate a complete installation and retry.`);
+        }
+        await fsp.cp(source, target, { recursive: true });
       }
-      await fsp.cp(source, target, { recursive: true });
+    } else {
+      // The source can be another edition's copy. Its add-ons are not the base game.
+      const isBaseFile = require("./services/addonReuse").baseFileFilter(sourceDir);
+      await fsp.cp(sourceDir, gameDir, { recursive: true, filter: isBaseFile });
     }
-  } else {
-    // The source can be another edition's copy. Its add-ons are not the base game.
-    const isBaseFile = require("./services/addonReuse").baseFileFilter(sourceDir);
-    await fsp.cp(sourceDir, gameDir, { recursive: true, filter: isBaseFile });
-  }
-  // Merge overlays into the copied base game tree (do not delete gameDir).
-  // Some overlays are game mods rather than root-level engine files. RimWorld
-  // Together's release archive contains About/ and a version directory; it
-  // belongs under Mods/<mod name>, not beside the RimWorld executable.
-  try {
-    for (const { step, downloadPath: file } of downloads) {
-      const overlayDest = resolveInsideGameDir(gameDir, step.dest);
-      if (!overlayDest) throw new Error("Edition overlay has an unsafe destination path");
-      await overlayPackages.applyOverlayPackage({
-        file,
-        destDir: overlayDest,
-        installerName: step.installerName,
-        runInstaller: overlayPackages.installerRunner(entry, step),
-        extractArchive,
-        sevenZip: sevenZipBinary(),
-        onPercent: (pct) => sendProgress({ phase: "extracting", pct }),
-      });
-      await removeFileWithRetries(file);
+    // Merge overlays into the copied base game tree (do not delete gameDir).
+    // Some overlays are game mods rather than root-level engine files. RimWorld
+    // Together's release archive contains About/ and a version directory; it
+    // belongs under Mods/<mod name>, not beside the RimWorld executable.
+    try {
+      for (const { step, downloadPath: file } of downloads) {
+        const overlayDest = resolveInsideGameDir(gameDir, step.dest);
+        if (!overlayDest) throw new Error("Edition overlay has an unsafe destination path");
+        await overlayPackages.applyOverlayPackage({
+          file,
+          destDir: overlayDest,
+          installerName: step.installerName,
+          runInstaller: overlayPackages.installerRunner(entry, step),
+          extractArchive,
+          sevenZip: sevenZipBinary(),
+          onPercent: (pct) => sendProgress({ phase: "extracting", pct }),
+        });
+      }
+      if (hasAddons) await require("./services/addonReuse").mergeInto(addonsDir, gameDir);
+      overlayPackages.assertExpectedPaths(gameDir, entry.expectedPaths, { requireContent: Boolean(entry.baseRootFiles) });
+    } catch (err) {
+      // Our own half-made copy. Left behind, a later scan would take it for an installed game.
+      await fsp.rm(gameDir, { recursive: true, force: true }).catch(() => {});
+      throw err;
     }
-    if (hasAddons) await require("./services/addonReuse").mergeInto(addonsDir, gameDir);
-    overlayPackages.assertExpectedPaths(gameDir, entry.expectedPaths);
-  } catch (err) {
-    // Our own half-made copy. Left behind, a later scan would take it for an installed game.
-    await fsp.rm(gameDir, { recursive: true, force: true }).catch(() => {});
-    if (hasAddons) await fsp.rm(addonsDir, { recursive: true, force: true }).catch(() => {});
-    throw err;
-  }
 
-  // If the base game was copied flat into gameDir, but the overlay archive had
-  // a GAME/ subfolder (e.g. Expanding Fronts), merge gameDir/GAME into gameDir.
-  const targetExeHint = entry.exeHint || baseExeHint;
-  const nestedGame = [path.join(gameDir, "GAME"), path.join(gameDir, "Game")].find(
-    (p) => fs.existsSync(p) && fs.statSync(p).isDirectory()
-  );
-  if (nestedGame) {
-    const items = await fsp.readdir(nestedGame);
-    for (const item of items) {
-      const src = path.join(nestedGame, item);
-      const dst = path.join(gameDir, item);
-      await fsp.cp(src, dst, { recursive: true, force: true });
-    }
-    await fsp.rm(nestedGame, { recursive: true, force: true }).catch(() => {});
-  }
-
-  if (
-    slug === "star-wars-galactic-battlegrounds-saga" &&
-    !fs.existsSync(path.join(gameDir, "Data", "interfac.drs"))
-  ) {
-    throw new Error(
-      "Expanding Fronts is missing the base game's Data\\interfac.drs. Re-locate a complete Galactic Battlegrounds Saga Game folder, then reinstall this edition."
+    // If the base game was copied flat into gameDir, but the overlay archive had
+    // a GAME/ subfolder (e.g. Expanding Fronts), merge gameDir/GAME into gameDir.
+    const targetExeHint = entry.exeHint || baseExeHint;
+    const nestedGame = [path.join(gameDir, "GAME"), path.join(gameDir, "Game")].find(
+      (p) => fs.existsSync(p) && fs.statSync(p).isDirectory()
     );
+    if (nestedGame) {
+      const items = await fsp.readdir(nestedGame);
+      for (const item of items) {
+        const src = path.join(nestedGame, item);
+        const dst = path.join(gameDir, item);
+        await fsp.cp(src, dst, { recursive: true, force: true });
+      }
+      await fsp.rm(nestedGame, { recursive: true, force: true }).catch(() => {});
+    }
+
+    if (
+      slug === "star-wars-galactic-battlegrounds-saga" &&
+      !fs.existsSync(path.join(gameDir, "Data", "interfac.drs"))
+    ) {
+      throw new Error(
+        "Expanding Fronts is missing the base game's Data\\interfac.drs. Re-locate a complete Galactic Battlegrounds Saga Game folder, then reinstall this edition."
+      );
+    }
+
+    let exe =
+      findExecutable(gameDir, exeHintFor(entry)) ||
+      findExecutable(gameDir, targetExeHint) ||
+      findExecutable(gameDir, baseExeHint);
+    if (!exe) throw new Error(`Install copied, but neither ${targetExeHint} nor ${baseExeHint} was found.`);
+    if (slug === "soldier-of-fortune-platinum-edition" && editionExtra.editionSlug === "openmerc") {
+      const openMercExe = path.join(gameDir, "openMerc.exe");
+      if (!fs.existsSync(openMercExe) || !fs.existsSync(path.join(gameDir, "base", "pak0.pak"))) {
+        throw new Error("OpenMerc needs both openMerc.exe and the original SoF base/pak0.pak. Reinstall the edition from your complete GOG game folder.");
+      }
+      exe = openMercExe;
+    }
+    if (slug === "f-e-a-r-platinum" && editionExtra.editionSlug === "fear-evo-combat-evolved") {
+      for (const required of ["FEAR-EVO.exe", "FEARMP.exe", "rtxmod18.archcfg"]) {
+        if (!fs.existsSync(path.join(gameDir, required))) {
+          throw new Error(`FEAR EVO overlay is incomplete: ${required} is missing.`);
+        }
+      }
+      if (!fs.existsSync(path.join(gameDir, "rtxmod18_User"))) {
+        throw new Error("FEAR EVO overlay is incomplete: rtxmod18_User is missing.");
+      }
+      exe = path.join(gameDir, "FEAR-EVO.exe");
+    }
+
+    return exe;
   }
 
-  let exe =
-    findExecutable(gameDir, exeHintFor(entry)) ||
-    findExecutable(gameDir, targetExeHint) ||
-    findExecutable(gameDir, baseExeHint);
-  if (!exe) throw new Error(`Install copied, but neither ${targetExeHint} nor ${baseExeHint} was found.`);
-  if (slug === "soldier-of-fortune-platinum-edition" && editionExtra.editionSlug === "openmerc") {
-    const openMercExe = path.join(gameDir, "openMerc.exe");
-    if (!fs.existsSync(openMercExe) || !fs.existsSync(path.join(gameDir, "base", "pak0.pak"))) {
-      throw new Error("OpenMerc needs both openMerc.exe and the original SoF base/pak0.pak. Reinstall the edition from your complete GOG game folder.");
+  let stagingDir;
+  let exe;
+  try {
+    if (stageCopy) {
+      await fsp.mkdir(path.dirname(gameDir), { recursive: true });
+      stagingDir = await fsp.mkdtemp(gameDir + ".playbound-staging-");
     }
-    exe = openMercExe;
-  }
-  if (slug === "f-e-a-r-platinum" && editionExtra.editionSlug === "fear-evo-combat-evolved") {
-    for (const required of ["FEAR-EVO.exe", "FEARMP.exe", "rtxmod18.archcfg"]) {
-      if (!fs.existsSync(path.join(gameDir, required))) {
-        throw new Error(`FEAR EVO overlay is incomplete: ${required} is missing.`);
-      }
+    exe = await prepareCopy(stagingDir || gameDir);
+    if (stagingDir) {
+      const relativeExe = path.relative(stagingDir, exe);
+      await promoteStagingDir(stagingDir, gameDir, null);
+      exe = path.join(gameDir, relativeExe);
     }
-    if (!fs.existsSync(path.join(gameDir, "rtxmod18_User"))) {
-      throw new Error("FEAR EVO overlay is incomplete: rtxmod18_User is missing.");
-    }
-    exe = path.join(gameDir, "FEAR-EVO.exe");
+  } finally {
+    if (stagingDir) await fsp.rm(stagingDir, { recursive: true, force: true }).catch(() => {});
+    if (hasAddons) await fsp.rm(addonsDir, { recursive: true, force: true }).catch(() => {});
+    for (const { downloadPath: file } of downloads) await removeFileWithRetries(file).catch(() => {});
   }
 
   markSteamCopy(entry.fixes, findExecutable(sourceDir, baseExeHint), findExecutable(gameDir, baseExeHint));

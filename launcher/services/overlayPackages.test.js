@@ -82,3 +82,45 @@ test("reports a mod that did not land in place", (t) => {
   assert.throws(() => assertExpectedPaths(dir, ["Mods/Example/ModDesc.txt"]), /did not install completely/);
   assert.throws(() => assertExpectedPaths(path.join(dir, "game"), ["../here.txt"]), /did not install completely/);
 });
+
+test("staged editions require the game and all selected content before launch discovery", t => {
+  const root = sandbox(t);
+  const expected = ["engine.exe", "campaign-1", "media-2"];
+  const check = () => assertExpectedPaths(root, expected, { requireContent: true });
+  fs.writeFileSync(path.join(root, "editor.exe"), "helper");
+  assert.throws(check, /engine\.exe/);
+  fs.writeFileSync(path.join(root, "engine.exe"), "");
+  assert.throws(check, /engine\.exe has no content/);
+  fs.writeFileSync(path.join(root, "engine.exe"), "game");
+  fs.mkdirSync(path.join(root, "campaign-1"));
+  assert.throws(check, /campaign-1 has no content/);
+  fs.writeFileSync(path.join(root, "campaign-1", "missions.vp"), "missions");
+  assert.throws(check, /media-2/);
+  fs.mkdirSync(path.join(root, "media-2"));
+  fs.writeFileSync(path.join(root, "media-2", "assets.vp"), "assets");
+  assert.doesNotThrow(check);
+  assert.doesNotThrow(() => assertExpectedPaths(root, undefined));
+});
+
+test("requires the original executable and nonempty game data before copying", (t) => {
+  const dir = sandbox(t);
+  const root = path.join(dir, "Original");
+  const bin = path.join(root, "EXE");
+  fs.mkdirSync(bin, { recursive: true });
+  fs.mkdirSync(path.join(root, "DATA"));
+  fs.writeFileSync(path.join(bin, "Uninstall.exe"), "other");
+  const dirs = ["DATA", "EXE"];
+  const files = ["EXE/Game.exe", "DATA\\Required.res"];
+  assert.equal(findBaseRoot(root, dirs, files), null);
+  fs.writeFileSync(path.join(bin, "Game.exe"), "game");
+  fs.writeFileSync(path.join(root, "DATA", "Required.res"), "");
+  assert.equal(findBaseRoot(root, dirs, files), null);
+  fs.writeFileSync(path.join(root, "DATA", "Required.res"), "data");
+  for (const start of [bin, root, dir]) assert.equal(findBaseRoot(start, dirs, files), root);
+  assert.equal(findBaseRoot(root, ["Missing"], files), null);
+  assert.equal(findBaseRoot(root, undefined, files), root);
+  assert.equal(findBaseRoot(root, undefined, ["DATA"]), null);
+  for (const invalid of ["", ".", "../EXE/Game.exe", "..\\EXE\\Game.exe", "/EXE/Game.exe", "C:/EXE/Game.exe"]) {
+    assert.equal(findBaseRoot(root, undefined, [invalid]), null);
+  }
+});

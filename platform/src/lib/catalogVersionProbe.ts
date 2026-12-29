@@ -528,6 +528,43 @@ async function probeItchUpload(url: string, uploadId: string, version?: string |
   }
 }
 
+// A hand-off may also have an obsolete launcher recipe. Check only the
+// actual pinned asset, never a publisher homepage or the repo's latest tag.
+export function externalReleaseAsset(url: unknown): string | null {
+  return typeof url === "string" && !url.split("/").some(part => part === "." || part === "..") &&
+    /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/releases\/download\/[\w.+-]+\/[\w.+-]+\.(?:zip|exe|msi|dmg|pkg|tar\.gz|AppImage)$/i.test(url)
+    ? url : null;
+}
+
+type OverlaySource = { url: string; checksumMd5?: string | null };
+
+/** Verify the exact overlays in install order without repinning a curated mod or patch. */
+async function probeOverlaySources(sources: OverlaySource[], version?: string | null): Promise<ProbeResult> {
+  const detectedVersion = version || null;
+  for (const [index, source] of sources.entries()) {
+    const label = index ? `Patch ${index}` : "Overlay";
+    if (!source || typeof source.url !== "string" || (index && !/^https:\/\//i.test(source.url))) {
+      return { status: "broken", detectedVersion, note: `${label}: missing or insecure package URL` };
+    }
+    if (isModdbFilePage(source.url)) {
+      // A successful HEAD to the HTML page says nothing about its current archive.
+      try {
+        const file = await resolveModdbOnHost(source.url);
+        if (source.checksumMd5 && file.md5.toLowerCase() !== source.checksumMd5.toLowerCase()) {
+          return { status: "stale", detectedVersion, note: `${label}: ModDB checksum changed. Review the pinned package.` };
+        }
+      } catch {
+        return { status: "stale", detectedVersion, note: `${label}: could not confirm the ModDB archive.` };
+      }
+    } else {
+      const result = await probeDirectUrl(source.url, version);
+      if (result.status !== "ok") return { ...result, note: `${label}: ${result.note}` };
+      if (sources.length === 1) return result;
+    }
+  }
+  return { status: "ok", detectedVersion, note: sources.length === 1 ? "Overlay archive confirmed" : `Checked ${sources.length} overlay packages` };
+}
+
 export async function probeGameInstall(install: {
   kind?: string | null;
   repo?: string | null;
@@ -537,6 +574,8 @@ export async function probeGameInstall(install: {
   versionLabel?: string | null;
   autoUpdatePinned?: boolean | null;
   overlayUrl?: string | null;
+  checksumMd5?: string | null;
+  extraOverlays?: OverlaySource[] | null;
 }): Promise<ProbeResult> {
   const kind = install.kind || "";
   if (kind === "external" || !kind) {
@@ -601,22 +640,11 @@ export async function probeGameInstall(install: {
     }
     return reach;
   }
-  /*
-   * Fall back on what the recipe can actually do rather than on what it calls
-   * itself. locate-then-zip and unpinned itch-zip both landed on the old "unhandled
-   * kind" line and were skipped in silence, which read in admin as "this game
-   * has no version" when it really meant "nobody ever looked".
-   *
-   * A locate-then-zip base game is supplied by the player, but the overlay we
-   * put on top of it is ordinary software with ordinary releases — KeeperFX
-   * publishes them at dkfans/keeperfx — and that is worth tracking.
-   *
-   * Only the version is learned here. gameProbePatchFields rewrites url,
-   * fileName, versionLabel and assetPattern for direct* recipes and auto-heals
-   * alone, so neither of these kinds can have its recipe edited by this path.
-   */
-  if (kind === "locate-then-zip" && install.overlayUrl) {
-    return probeDirectUrl(install.overlayUrl, install.versionLabel);
+  if ((kind === "locate-then-zip" || kind === "locate-then-nsis") && install.overlayUrl) {
+    return probeOverlaySources([
+      { url: install.overlayUrl, checksumMd5: install.checksumMd5 },
+      ...(install.extraOverlays || []),
+    ], install.versionLabel);
   }
   if (install.repo) {
     return probeGithubZip({

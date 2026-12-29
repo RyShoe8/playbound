@@ -166,6 +166,10 @@ const installConfigSchema = z
         requiresBaseDir: z.boolean().optional(),
         verifiesOwnership: z.boolean().optional(),
         baseExeHint: z.string().trim().max(200).optional(),
+        baseRootFiles: z.array(relativeInstallPath.refine(
+          (value) => value.split(/[\\/]/).every((part) => part !== "" && part !== "."),
+          "Use a file path relative to the original game"
+        )).min(1).max(20).optional(),
         baseRootDirs: z.array(z.string().trim().regex(/^[A-Za-z0-9._-]+$/)).min(1).max(8).optional(),
         extraOverlays: z.array(z.object({
           url: z.string().trim().max(500).regex(/^https:\/\/\S+$/),

@@ -1,4 +1,1252 @@
 {
-  "id": null,
-  "operations": []
+  "id": "edition-packages-and-launch-targets-20261229",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "asherons-call/coldeve",
+      "expected": {
+        "installConfig.playbound_installer.url": "https://thwargle.com/thwarglauncher/updates/ThwargLauncherInstaller.exe",
+        "installConfig.playbound_installer.fileName": "ThwargLauncherInstaller.exe",
+        "installConfig.playbound_installer.versionLabel": "7.4.0.0",
+        "installConfig.playbound_installer.exeHint": "thwarg|acclient",
+        "installConfig.playbound_installer.knownExePaths": [
+          "%LOCALAPPDATA%\\Programs\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES(X86)%\\Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES%\\Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+          "%LOCALAPPDATA%\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES(X86)%\\Turbine\\Asheron's Call\\acclient.exe",
+          "%PROGRAMFILES%\\Turbine\\Asheron's Call\\acclient.exe",
+          "%LOCALAPPDATA%\\Turbine\\Asheron's Call\\acclient.exe",
+          "ThwargLauncher.exe",
+          "acclient.exe"
+        ],
+        "installConfig.playbound_installer.registryTitles": null
+      },
+      "set": {
+        "installConfig.playbound_installer.url": "https://thwargle.com/thwarglauncher/updates/ThwargLauncher-7.5.2.0.msi",
+        "installConfig.playbound_installer.fileName": "ThwargLauncher-7.5.2.0.msi",
+        "installConfig.playbound_installer.versionLabel": "7.5.2.0",
+        "installConfig.playbound_installer.exeHint": "ThwargLauncher.exe",
+        "installConfig.playbound_installer.knownExePaths": [
+          "%LOCALAPPDATA%\\Programs\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES(X86)%\\Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES%\\Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+          "%LOCALAPPDATA%\\ThwargLauncher\\ThwargLauncher.exe",
+          "ThwargLauncher.exe"
+        ],
+        "installConfig.playbound_installer.registryTitles": [
+          "ThwargLauncher"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "asherons-call/levistras",
+      "expected": {
+        "installConfig.playbound_installer.url": "https://thwargle.com/thwarglauncher/updates/ThwargLauncherInstaller.exe",
+        "installConfig.playbound_installer.fileName": "ThwargLauncherInstaller.exe",
+        "installConfig.playbound_installer.versionLabel": "7.4.0.0",
+        "installConfig.playbound_installer.exeHint": "thwarg|acclient",
+        "installConfig.playbound_installer.knownExePaths": [
+          "%LOCALAPPDATA%\\Programs\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES(X86)%\\Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES%\\Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+          "%LOCALAPPDATA%\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES(X86)%\\Turbine\\Asheron's Call\\acclient.exe",
+          "%PROGRAMFILES%\\Turbine\\Asheron's Call\\acclient.exe",
+          "%LOCALAPPDATA%\\Turbine\\Asheron's Call\\acclient.exe",
+          "ThwargLauncher.exe",
+          "acclient.exe"
+        ],
+        "installConfig.playbound_installer.registryTitles": null
+      },
+      "set": {
+        "installConfig.playbound_installer.url": "https://thwargle.com/thwarglauncher/updates/ThwargLauncher-7.5.2.0.msi",
+        "installConfig.playbound_installer.fileName": "ThwargLauncher-7.5.2.0.msi",
+        "installConfig.playbound_installer.versionLabel": "7.5.2.0",
+        "installConfig.playbound_installer.exeHint": "ThwargLauncher.exe",
+        "installConfig.playbound_installer.knownExePaths": [
+          "%LOCALAPPDATA%\\Programs\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES(X86)%\\Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES%\\Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+          "%LOCALAPPDATA%\\ThwargLauncher\\ThwargLauncher.exe",
+          "ThwargLauncher.exe"
+        ],
+        "installConfig.playbound_installer.registryTitles": [
+          "ThwargLauncher"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "asherons-call/seedsow",
+      "expected": {
+        "installConfig.playbound_installer.url": "https://thwargle.com/thwarglauncher/updates/ThwargLauncherInstaller.exe",
+        "installConfig.playbound_installer.fileName": "ThwargLauncherInstaller.exe",
+        "installConfig.playbound_installer.versionLabel": "7.4.0.0",
+        "installConfig.playbound_installer.exeHint": "thwarg|acclient",
+        "installConfig.playbound_installer.knownExePaths": [
+          "%LOCALAPPDATA%\\Programs\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES(X86)%\\Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES%\\Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+          "%LOCALAPPDATA%\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES(X86)%\\Turbine\\Asheron's Call\\acclient.exe",
+          "%PROGRAMFILES%\\Turbine\\Asheron's Call\\acclient.exe",
+          "%LOCALAPPDATA%\\Turbine\\Asheron's Call\\acclient.exe",
+          "ThwargLauncher.exe",
+          "acclient.exe"
+        ],
+        "installConfig.playbound_installer.registryTitles": null
+      },
+      "set": {
+        "installConfig.playbound_installer.url": "https://thwargle.com/thwarglauncher/updates/ThwargLauncher-7.5.2.0.msi",
+        "installConfig.playbound_installer.fileName": "ThwargLauncher-7.5.2.0.msi",
+        "installConfig.playbound_installer.versionLabel": "7.5.2.0",
+        "installConfig.playbound_installer.exeHint": "ThwargLauncher.exe",
+        "installConfig.playbound_installer.knownExePaths": [
+          "%LOCALAPPDATA%\\Programs\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES(X86)%\\Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES%\\Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+          "%LOCALAPPDATA%\\ThwargLauncher\\ThwargLauncher.exe",
+          "ThwargLauncher.exe"
+        ],
+        "installConfig.playbound_installer.registryTitles": [
+          "ThwargLauncher"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "asherons-call/dekarutide",
+      "expected": {
+        "installConfig.playbound_installer.url": "https://thwargle.com/thwarglauncher/updates/ThwargLauncherInstaller.exe",
+        "installConfig.playbound_installer.fileName": "ThwargLauncherInstaller.exe",
+        "installConfig.playbound_installer.versionLabel": "7.4.0.0",
+        "installConfig.playbound_installer.exeHint": "thwarg|acclient",
+        "installConfig.playbound_installer.knownExePaths": [
+          "%LOCALAPPDATA%\\Programs\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES(X86)%\\Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES%\\Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+          "%LOCALAPPDATA%\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES(X86)%\\Turbine\\Asheron's Call\\acclient.exe",
+          "%PROGRAMFILES%\\Turbine\\Asheron's Call\\acclient.exe",
+          "%LOCALAPPDATA%\\Turbine\\Asheron's Call\\acclient.exe",
+          "ThwargLauncher.exe",
+          "acclient.exe"
+        ],
+        "installConfig.playbound_installer.registryTitles": null
+      },
+      "set": {
+        "installConfig.playbound_installer.url": "https://thwargle.com/thwarglauncher/updates/ThwargLauncher-7.5.2.0.msi",
+        "installConfig.playbound_installer.fileName": "ThwargLauncher-7.5.2.0.msi",
+        "installConfig.playbound_installer.versionLabel": "7.5.2.0",
+        "installConfig.playbound_installer.exeHint": "ThwargLauncher.exe",
+        "installConfig.playbound_installer.knownExePaths": [
+          "%LOCALAPPDATA%\\Programs\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES(X86)%\\Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+          "%PROGRAMFILES%\\Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+          "%LOCALAPPDATA%\\ThwargLauncher\\ThwargLauncher.exe",
+          "ThwargLauncher.exe"
+        ],
+        "installConfig.playbound_installer.registryTitles": [
+          "ThwargLauncher"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "cossacks-anthology/cossacks-hd",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "dmcr.exe"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "far-cry/far-cry-vr",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.steps": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "Bin32/FarCry.exe"
+        ],
+        "installConfig.playbound_installer.steps": [
+          {
+            "platform": "windows",
+            "text": "Install Far Cry 1.4 and run it once. Choose the original folder containing Bin32 and FCData."
+          },
+          {
+            "platform": "windows",
+            "text": "PlayBound copies Far Cry into a separate folder. Install the VR mod there and start your VR runtime before pressing Play."
+          },
+          {
+            "platform": "windows",
+            "text": "Launch FarCryVR.exe from the copy. Use the original installation for regular play."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "far-cry/farcrycoop",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.steps": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "Bin32/FarCry.exe"
+        ],
+        "installConfig.playbound_installer.steps": [
+          {
+            "platform": "windows",
+            "text": "Install Far Cry 1.4. Everyone needs the same FarCryCoop release. Choose the original folder containing Bin32 and FCData."
+          },
+          {
+            "platform": "windows",
+            "text": "Open FarCryCoopLauncher.exe in the separate copy. One player hosts and the others join the same lobby."
+          },
+          {
+            "platform": "windows",
+            "text": "The host keeps checkpoint saves. To resume together, have the same host load the save in the launcher."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/freespace-upgrade",
+      "expected": {
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "MVPS-5.0.3",
+          "GOTYMissions-1.0.3",
+          "MjnMHs-1.7.3",
+          "SCPUI-1.1.4"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/freespace-port",
+      "expected": {
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "fsport-mediavps-4.7.2",
+          "fsport-3.7.3",
+          "MVPS-4.7.3",
+          "MjnMHs-1.7.3"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/silent-threat-reborn",
+      "expected": {
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "fsport-mediavps-4.7.2",
+          "str-1.7.4",
+          "fsport-3.7.3",
+          "MVPS-4.7.3",
+          "MjnMHs-1.7.3"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/blue-planet",
+      "expected": {
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_23_2_1_x64_SSE2.exe",
+          "blueplanetcomplete-3.3.3",
+          "MVPS-4.6.8",
+          "MjnMHs-1.4.10",
+          "NTF_Ship_Textures-2.1.2"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/blue-planet-chanticleer",
+      "expected": {
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "bpchanticleer-5.0.6",
+          "blueplanetcomplete-3.3.3",
+          "MVPS-4.7.3"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/between-the-ashes",
+      "expected": {
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.expectedPaths": [
+          "BTA_Standalone-2.2.0",
+          "BtA-2.2.0",
+          "MVPS-5.0.2",
+          "MjnMHs-1.7.3",
+          "SCPUI-1.1.2"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/inferno-the-complete-saga",
+      "expected": {
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_0_1_x64_SSE2.exe",
+          "Inferno-3.0.17",
+          "MVPS-4.7.3"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/derelict",
+      "expected": {
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "Derelict-4.0.10",
+          "MVPS-5.0.3"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freelancer/liberty",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "EXE/Freelancer.exe",
+          "DATA/CHARACTERS/ANIMATIONS/FACIALMALE.ANM"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "resident-evil/shattered",
+      "expected": {
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.expectedPaths": [
+          "Launcher.exe",
+          "SHATTERED.exe"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-knights-of-the-old-republic-ii-the-sith-lords/kjk-co-op",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null,
+        "installConfig.playbound_installer.steps": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "exeHint": {
+            "win32": "kjk.exe",
+            "darwin": "kjk.app",
+            "linux": "kjk"
+          }
+        },
+        "installConfig.playbound_installer.steps": [
+          {
+            "platform": "windows",
+            "text": "Each player needs an installed copy of Knights of the Old Republic II. Start it once before opening kjk. Steam and GOG installs are detected automatically."
+          },
+          {
+            "platform": "windows",
+            "text": "Open kjk and choose Knights of the Old Republic II if both games are installed. Classic combat works with this game alone. Real-time combat also requires Jedi Academy."
+          },
+          {
+            "platform": "windows",
+            "text": "The host chooses Host and starts or loads a game. Share the lobby code privately with up to two guests. The host keeps the save."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-knights-of-the-old-republic/kjk-co-op",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null,
+        "installConfig.playbound_installer.steps": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "exeHint": {
+            "win32": "kjk.exe",
+            "darwin": "kjk.app",
+            "linux": "kjk"
+          }
+        },
+        "installConfig.playbound_installer.steps": [
+          {
+            "platform": "windows",
+            "text": "Each player needs an installed copy of Knights of the Old Republic. Start it once before opening kjk. Steam and GOG installs are detected automatically."
+          },
+          {
+            "platform": "windows",
+            "text": "Open kjk and choose Knights of the Old Republic if both games are installed. Classic combat works with this game alone. Real-time combat also requires Jedi Academy."
+          },
+          {
+            "platform": "windows",
+            "text": "The host chooses Host and starts or loads a game. Share the lobby code privately with up to two guests. The host keeps the save."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "slipstream-5000/slipstream-5000-unity",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "SLIPSTRM.EXE",
+          "SLIPCD.RES",
+          "HMIDRV.386",
+          "HMIMDRV.386"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-jedi-knight-jedi-academy/movie-battles-ii",
+      "expected": {
+        "installConfig.playbound_installer.registryTitles": null,
+        "installConfig.playbound_installer.knownExePaths": null,
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.registryTitles": [
+          "MBII Launcher"
+        ],
+        "installConfig.playbound_installer.knownExePaths": [
+          "%PROGRAMFILES(X86)%\\MBII Launcher\\MBII_Launcher.exe",
+          "%PROGRAMFILES%\\MBII Launcher\\MBII_Launcher.exe"
+        ],
+        "installConfig.playbound_installer.fixes": {
+          "exeHint": {
+            "win32": "MBII_Launcher.exe"
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "morrowind/modern-morrow",
+      "expected": {
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.expectedPaths": [
+          "openmw.exe",
+          "openmw-launcher.exe"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "far-cry/assault-coop",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.steps": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "Bin32/FarCry.exe"
+        ],
+        "installConfig.playbound_installer.steps": [
+          {
+            "platform": "windows",
+            "text": "Choose the original Far Cry folder containing Bin32 and FCData. PlayBound installs Assault Coop and patch 01 in a separate copy."
+          },
+          {
+            "platform": "windows",
+            "text": "Each player needs Assault Coop 3.0 beta with patch 01. Launch this edition before hosting or joining a game."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "far-cry/farcry-addon-mod",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.steps": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "Bin32/FarCry.exe"
+        ],
+        "installConfig.playbound_installer.steps": [
+          {
+            "platform": "windows",
+            "text": "Choose the original Far Cry folder containing Bin32 and FCData. PlayBound installs FCAM 1.999 in a separate copy."
+          },
+          {
+            "platform": "windows",
+            "text": "Start this edition for FCAM. Use the original Far Cry installation to play without the mod."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/walls-closing",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "5c41c87038e87d66dd9bb0576513d1f5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "WallsClosing-1.3.1/walls_closing.vp",
+          "MVPS-4.7.3/mv_root.vp",
+          "MjnMHs-1.7.3/data/missions/MainhallAquitaine.fc2"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/shepherds",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "5c41c87038e87d66dd9bb0576513d1f5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "Shepherds-1.2.1/shepherds.vp",
+          "MVPS-4.7.3/mv_root.vp",
+          "MjnMHs-1.7.3/data/missions/MainhallAquitaine.fc2"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/procyon-insurgency",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "5c41c87038e87d66dd9bb0576513d1f5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "Procyon_Insurgency-1.7.7/pi_main.vp",
+          "MVPS-4.6.8/mv_root.vp"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/windmills",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "5c41c87038e87d66dd9bb0576513d1f5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "Windmills-2.1.0/data/missions/Windmills.fc2",
+          "MVPS-4.4.2/mv_root.vp"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/mantle",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "5c41c87038e87d66dd9bb0576513d1f5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "Mantle-1.2.3/data/missions/Mantle.fc2",
+          "Mantle-1.2.3/mantle-assets.vp",
+          "blueplanetcomplete-1.1.5/bpc-visuals5.vp",
+          "MVPS-4.3.3/mv_root.vp"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/sync",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "5c41c87038e87d66dd9bb0576513d1f5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "Sync-2.0.2/data/missions/Sync.fc2",
+          "MVPS-5.0.3/mv_root.vp"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/transcend",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "5c41c87038e87d66dd9bb0576513d1f5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "Transcend-1.0.5/Content.vp",
+          "MVPS-5.0.3/mv_root.vp"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/the-scroll-of-atankharzim",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "5c41c87038e87d66dd9bb0576513d1f5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "scroll-1.15.0/data/missions/scroll_part1.fc2",
+          "MVPS-4.7.3/mv_root.vp"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/the-sixth-seal",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "e663b157809000009631c5a765d4f8b6",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_25_0_1_x64_SSE2.exe",
+          "tss-1.1.3/data/missions/tss.fc2",
+          "fsport-mediavps-4.7.2/mv_fsport_47x.vp",
+          "fsport-3.7.3/fsport-missions.vp",
+          "MVPS-4.7.3/mv_root.vp",
+          "MjnMHs-1.7.3/data/missions/MainhallAquitaine.fc2"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/the-sixth-seal-2",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "cfeef8add407dff2755b463568bf8fd5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_0_0_x64_SSE2.exe",
+          "tss2-1.1.3/data/missions/tss2.fc2",
+          "tss-1.1.3/data/missions/FreeSpace2.fc2",
+          "fsport-mediavps-4.7.2/mv_fsport_47x.vp",
+          "fsport-3.7.3/fsport-missions.vp",
+          "MVPS-4.7.3/mv_root.vp",
+          "MjnMHs-1.7.3/data/missions/MainhallAquitaine.fc2",
+          "SCPUI-1.1.2/data/tables/achievements.tbl"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/sol-a-history-reborn",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "eed9819ccf24288e7cbfd8a88baad2f4",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_23_2_1_x64_SSE2.exe",
+          "Sol_A_History_Upgraded-2.1.2/data/missions/EACampaign1.fc2",
+          "Sol_A_History_Upgraded-2.1.2/data/missions/EACampaign2.fc2",
+          "Sol_A_History_Upgraded-2.1.2/data/missions/EACampaign3.fc2",
+          "Sol_A_History_Upgraded-2.1.2/data/missions/EACampaign4.fc2",
+          "MVPS-5.0.3/mv_root.vp",
+          "INFNostosEAFleetReborn-2.1.1/data/missions/EASampleCampaign.fc2"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/shadow-genesis",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "5c41c87038e87d66dd9bb0576513d1f5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "SG-2025.1.0/data/missions/Shadow Genesis.fc2",
+          "MVPS-3.8.2/mv_root.vp"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/shrouding-the-light",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "5c41c87038e87d66dd9bb0576513d1f5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "STL-2.8.0/data/missions/stl.fc2",
+          "STL-2.8.0/data/missions/STLOrigins.fc2",
+          "fsport-mediavps-4.7.2/mv_fsport_47x.vp",
+          "fsport-3.7.3/fsport-missions.vp",
+          "MVPS-4.7.3/mv_root.vp"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/warmachine",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "eed9819ccf24288e7cbfd8a88baad2f4",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_23_2_1_x64_SSE2.exe",
+          "Warmachine-2.7.2/data/missions/wm-bpc-aoa.fc2",
+          "blueplanetcomplete-3.3.3/data/missions/bp.fc2",
+          "MVPS-4.6.8/mv_root.vp"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/the-lightning-marshal",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "5c41c87038e87d66dd9bb0576513d1f5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "Lightning_Marshal-1.1.5/lm_content.vp",
+          "Lightning_Marshal-1.1.5/lm_movies.vp",
+          "Lightning_Marshal-1.1.5/lm_voice.vp",
+          "MVPS-4.7.3/mv_root.vp",
+          "NTF_Ship_Textures-2.1.2/data/maps/NTFAeDet-ao.dds"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/the-terran-vasudan-war",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "5c41c87038e87d66dd9bb0576513d1f5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "tvwp-1.0.1/data/missions/tvw-v.fc2",
+          "MVPS-5.0.3/mv_root.vp",
+          "MjnMHs-1.7.3/data/missions/MainhallGalateaA.fc2",
+          "SCPUI-1.1.4/data/tables/achievements.tbl"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/fleet-command",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "e0af9c42b4ed028d7e1b1fb51cf8a5c3",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_0_1_x64_SSE2.exe",
+          "RTS-fleet-command-1.5.4/Core.vp"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/the-aftermath-reboot",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "6b4e11261d42a7fff9d7a384dffa184b",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_22_0_0_x64_SSE2.exe",
+          "AftermathReboot-1.5.0/AF-MissionsV1.vp",
+          "AftermathReboot-1.5.0/AF-Root.vp",
+          "MVPS-4.6.8/mv_root.vp"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/homesick",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "5c41c87038e87d66dd9bb0576513d1f5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "Homesick-1.0.2/data/missions/Homesick.fc2"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/blighted",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "5c41c87038e87d66dd9bb0576513d1f5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "rogue-1.5.1/core.vp"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/co-op-campaign",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null,
+        "installConfig.playbound_installer.steps": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "5c41c87038e87d66dd9bb0576513d1f5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "fs2coopup-1.1.1/missions.vp",
+          "fs2coopup-1.1.1/ntfreskins.vp",
+          "MVPS-5.0.3/mv_root.vp",
+          "GOTYMissions-1.0.3/data/missions/Gs-Shi.fs2",
+          "MjnMHs-1.7.3/data/missions/MainhallAquitaine.fc2"
+        ],
+        "installConfig.playbound_installer.steps": [
+          {
+            "platform": "windows",
+            "text": "Each player needs an installed GOG or Steam copy of FreeSpace 2. Choose its original folder when prompted."
+          },
+          {
+            "platform": "windows",
+            "text": "Launch this edition on every PC. In multiplayer, the host selects “FreeSpace 2 COOP UP - Part 01” to start the first of 12 parts."
+          },
+          {
+            "platform": "windows",
+            "text": "Have the other players join the same game. Use matching edition versions and let the host accept the debrief before continuing."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/great-war-co-op",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null,
+        "installConfig.playbound_installer.steps": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "5c41c87038e87d66dd9bb0576513d1f5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "fs1coopup-1.1.1/missions.vp",
+          "fsport-mediavps-4.7.2/mv_fsport_47x.vp",
+          "fsport-3.7.3/fsport-missions.vp",
+          "MVPS-4.7.3/mv_root.vp"
+        ],
+        "installConfig.playbound_installer.steps": [
+          {
+            "platform": "windows",
+            "text": "Each player needs an installed GOG or Steam copy of FreeSpace 2. Choose its original folder when prompted."
+          },
+          {
+            "platform": "windows",
+            "text": "Launch this edition on every PC. In multiplayer, the host selects “FREESPACE COOP UP PART 1” to start the first of 8 parts."
+          },
+          {
+            "platform": "windows",
+            "text": "Have the other players join the same game. Use matching edition versions and let the host accept the debrief before continuing."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/silent-threat-reborn-co-op",
+      "expected": {
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": null,
+        "installConfig.playbound_installer.steps": null
+      },
+      "set": {
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "5c41c87038e87d66dd9bb0576513d1f5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "strcoopup-1.1.0/missions.vp",
+          "str-1.7.4/fsport-str.vp",
+          "fsport-mediavps-4.7.2/mv_fsport_47x.vp",
+          "fsport-3.7.3/fsport-missions.vp",
+          "MVPS-4.7.3/mv_root.vp"
+        ],
+        "installConfig.playbound_installer.steps": [
+          {
+            "platform": "windows",
+            "text": "Each player needs an installed GOG or Steam copy of FreeSpace 2. Choose its original folder when prompted."
+          },
+          {
+            "platform": "windows",
+            "text": "Launch this edition on every PC. In multiplayer, the host selects “Silent Threat: Reborn Part 1” to start the first of 6 parts."
+          },
+          {
+            "platform": "windows",
+            "text": "Have the other players join the same game. Use matching edition versions and let the host accept the debrief before continuing."
+          }
+        ]
+      }
+    }
+  ]
 }

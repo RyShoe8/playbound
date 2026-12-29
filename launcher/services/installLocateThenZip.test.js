@@ -111,7 +111,7 @@ test("cancelling the folder picker opens a page only when the entry names one", 
 });
 
 /** Run the real installLocateThenZip against folders on disk, with only downloads and prompts replaced. */
-function runInstall(t, entry, { state = {}, knownExe = null, picked = null, extractArchive } = {}) {
+function runInstall(t, entry, { state = {}, knownExe = null, picked = null, extractArchive, processAddons } = {}) {
   const os = require("node:os");
   const fsp = require("node:fs/promises");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "locate-then-zip-"));
@@ -144,15 +144,16 @@ function runInstall(t, entry, { state = {}, knownExe = null, picked = null, extr
       downloaded.push(directUrl);
     },
     verifyChecksumMd5: async () => {}, resolveDownload: async () => null,
-    extractArchive, sevenZipBinary: () => null,
+    activeUpdate: false, renameWithRetry: require("./main/renameWithRetry").renameWithRetry,
+    processAddons, extractArchive, sevenZipBinary: () => null,
     removeFileWithRetries: (f) => fsp.rm(f, { force: true }),
     markInstalled: (slug, info) => installed.push(info),
     markSteamCopy: (fixes, from, to) => marked.push([fixes, from, to]),
     reportInstall: () => {}, telemetry: { editionInstalled: () => {} }, editionInfoFor: () => ({}),
-    require: (id) => require(id.replace("./services/", "./")),
+    require: (id) => id === "../autoUpdate" ? require("./autoUpdate") : require(id.replace("./services/", "./")),
     installLocatedNsis: () => assert.fail("only GMDX uses its own installer path"),
   };
-  const source = `${fn("downloadOverlayStep")}\n${fn("installLocateThenZip")}\nreturn installLocateThenZip;`;
+  const source = `${fn("promoteStagingDir")}\n${fn("downloadOverlayStep")}\n${fn("installLocateThenZip")}\nreturn installLocateThenZip;`;
   const install = new Function(...Object.keys(scope), source)(...Object.values(scope));
   const write = (rel, text = "x") => {
     fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
@@ -208,4 +209,40 @@ test("a mod that lands in the wrong place is reported and its half-made copy rem
   await assert.rejects(job.run(), /did not install completely/);
   assert.equal(fs.existsSync(job.game), false);
   assert.deepEqual(job.installed, []);
+});
+
+test("missing original game data stops the install before downloading or replacing an edition", async (t) => {
+  const entry = { ...FAR_CRY_MOD, baseRootFiles: ["Bin32/FarCry.exe", "FCData/game.pak"] };
+  const job = runInstall(t, entry, { picked: "Far Cry", extractArchive: extractMod });
+  job.write("games/far-cry/a-mod/working.txt");
+  await assert.rejects(job.run(), /FCData\/game.pak/);
+  assert.deepEqual(job.downloaded, []);
+  assert.ok(fs.existsSync(path.join(job.game, "working.txt")));
+});
+
+test("the old copy survives incomplete content and a successful retry stores the final path", async (t) => {
+  const entry = {
+    ...FAR_CRY_MOD, baseRootFiles: ["Bin32/FarCry.exe"],
+    addons: [{ id: "missions", required: true, fileName: "missions.7z", dest: "Pack" }],
+    expectedPaths: [...FAR_CRY_MOD.expectedPaths, "Pack/missions.vp"],
+  };
+  let complete = false;
+  const job = runInstall(t, entry, {
+    picked: "Far Cry", extractArchive: extractMod,
+    processAddons: async (_entry, dir) => {
+      fs.mkdirSync(path.join(dir, "Pack"));
+      fs.writeFileSync(path.join(dir, "Pack/missions.vp"), complete ? "missions" : "");
+    },
+  });
+  job.write("games/far-cry/a-mod/working.txt", "good");
+  await assert.rejects(job.run(), /missions.vp has no content/);
+  assert.equal(fs.readFileSync(path.join(job.game, "working.txt"), "utf8"), "good");
+  assert.deepEqual(job.installed, []);
+  assert.deepEqual(fs.readdirSync(path.dirname(job.game)), ["a-mod"]);
+  complete = true;
+  const result = await job.run();
+  assert.equal(result.dir, job.game);
+  assert.equal(job.installed[0].exe, path.join(job.game, "Bin32/FarCry.exe"));
+  assert.equal(fs.readFileSync(path.join(job.game, "Pack/missions.vp"), "utf8"), "missions");
+  assert.deepEqual(fs.readdirSync(path.dirname(job.game)), ["a-mod"]);
 });

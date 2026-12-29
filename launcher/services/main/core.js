@@ -794,6 +794,7 @@ function catalogEntryFromEdition(edition, baseEntry) {
       needsDirectDrawWrapper: Boolean(cfg.needsDirectDrawWrapper),
       requiresBaseDir: Boolean(cfg.requiresBaseDir),
       baseExeHint: cfg.baseExeHint || undefined,
+      baseRootFiles: Array.isArray(cfg.baseRootFiles) && cfg.baseRootFiles.length ? cfg.baseRootFiles : undefined,
       baseRootDirs: Array.isArray(cfg.baseRootDirs) && cfg.baseRootDirs.length ? cfg.baseRootDirs : undefined,
       extraOverlays: Array.isArray(cfg.extraOverlays) ? cfg.extraOverlays : undefined,
       expectedPaths: Array.isArray(cfg.expectedPaths) ? cfg.expectedPaths : undefined,

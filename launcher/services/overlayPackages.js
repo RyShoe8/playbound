@@ -126,15 +126,24 @@ function installerRunner(entry, step, platform = process.platform) {
 }
 
 /**
- * The folder that holds every directory in `rootDirs`: `dir` itself, up to
- * three levels above it, or one level below. A game whose program sits in
- * Bin32\ is otherwise mistaken for that one folder.
+ * Match only complete originals before downloading or replacing a copy.
+ * A player may select the game's program folder (e.g. Bin32) or its parent.
  */
-function findBaseRoot(dir, rootDirs) {
-  if (!Array.isArray(rootDirs) || !rootDirs.length) return dir;
-  const complete = (candidate) => rootDirs.every((name) => {
+function findBaseRoot(dir, rootDirs = [], rootFiles = []) {
+  if (!Array.isArray(rootDirs) || !Array.isArray(rootFiles)) return null;
+  if (!rootDirs.length && !rootFiles.length) return dir;
+  const markers = [...rootDirs, ...rootFiles].map((name) =>
+    typeof name === "string" ? name.split(/[\\/]/) : []);
+  if (markers.some((parts) => !parts.length || parts.some((p) => !p || p === "." || p === ".." || p.includes(":")))) return null;
+  const complete = (candidate) => path.dirname(candidate) !== candidate && markers.every((parts, index) => {
+    let current = candidate;
     try {
-      return fs.statSync(path.join(candidate, name)).isDirectory();
+      for (const part of parts.slice(0, -1)) {
+        current = path.join(current, part);
+        if (!fs.lstatSync(current).isDirectory()) return false;
+      }
+      const stat = fs.lstatSync(path.join(current, parts.at(-1)));
+      return index < rootDirs.length ? stat.isDirectory() : stat.isFile() && stat.size > 0;
     } catch {
       return false;
     }
@@ -154,12 +163,18 @@ function findBaseRoot(dir, rootDirs) {
   }
 }
 
-/** Fail the install when the mod did not land where the recipe says it does. */
-function assertExpectedPaths(gameDir, expectedPaths) {
+/** Required add-on folders are created before extraction, so existence alone can be misleading. */
+function assertExpectedPaths(gameDir, expectedPaths, { requireContent = false } = {}) {
   for (const relative of Array.isArray(expectedPaths) ? expectedPaths : []) {
     const full = path.resolve(gameDir, relative);
-    if (path.relative(gameDir, full).startsWith("..") || !fs.existsSync(full)) {
+    const local = path.relative(gameDir, full);
+    if (local.startsWith("..") || path.isAbsolute(local) || !fs.existsSync(full)) {
       throw new Error(`The mod did not install completely: ${relative} is missing. Try again.`);
+    }
+    if (requireContent) {
+      const stat = fs.lstatSync(full);
+      const found = stat.isDirectory() ? fs.readdirSync(full).length > 0 : stat.isFile() && stat.size > 0;
+      if (!found) throw new Error(`The download is incomplete: ${relative} has no content. Try again.`);
     }
   }
 }

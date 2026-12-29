@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { probeDirectUrl, probeGameInstall, probeGithubZip } from "./catalogVersionProbe";
+import { externalReleaseAsset, probeDirectUrl, probeGameInstall, probeGithubZip } from "./catalogVersionProbe";
 
 /**
  * These encode the failures that made the previous probe untrustworthy: it
@@ -190,11 +190,11 @@ describe("probeGameInstall", () => {
   const desktop = { kind: "github-zip", repo: "TES3MP/TES3MP", assetPattern: "^tes3mp\\.Win64\\.release\\.[0-9.]+\\.zip$", versionLabel: "tes3mp-0.8.1" };
   const latest = { tag_name: "tes3mp-0.8.1-vr", assets: [{ name: "tes3mp.Win64.release.0.8.1.VR.client.zip" }] };
   const stable = { tag_name: "tes3mp-0.8.1", assets: [{ name: "tes3mp.Win64.release.0.8.1.zip", browser_download_url: "https://example.org/client.zip" }] };
-  it("checks the pinned overlay actually installed over a located game", async () => {
+  it.each(["locate-then-zip","locate-then-nsis"])("checks the pinned %s overlay", async kind => {
     const fetch = vi.fn().mockResolvedValue(response({ok:true,status:200}));
     vi.stubGlobal("fetch", fetch);
-    const overlayUrl = "https://example.org/OpenEnroth.zip";
-    const result = await probeGameInstall({kind:"locate-then-zip",overlayUrl,repo:"org/other",versionLabel:"nightly"});
+    const overlayUrl = kind === "locate-then-nsis" ? "https://example.org/vr.exe" : "https://example.org/OpenEnroth.zip";
+    const result = await probeGameInstall({kind,overlayUrl,repo:"org/other",versionLabel:"nightly"});
     expect(result.status).toBe("ok");
     expect(fetch).toHaveBeenCalledWith(overlayUrl,expect.objectContaining({method:"HEAD"}));
     expect(result.patch).toBeUndefined();
@@ -279,4 +279,27 @@ describe("pinned itch.io packages", () => {
     expect((await probeGameInstall({...install, url:"https://abc.itch.io.example.org/"})).status).toBe("skipped");
     expect(fetch).toHaveBeenCalledTimes(1);
   });
+});
+
+it("checks only pinned external release binaries", () => {
+  const repo = "https://github.com/ostoich/caesar4-mac";
+  const url = repo + "/releases/download/v1.0/Caesar.IV.Installer.zip";
+  expect(externalReleaseAsset(url)).toBe(url);
+  for (const value of [undefined, repo, repo + "/releases/latest", url + ".html",
+    url.replace("github.com", "github.com.example"), url.replace("https:", "http:"), url + "?token=x"]) {
+    expect(externalReleaseAsset(value)).toBeNull();
+  }
+});
+
+it("reports an unavailable direct patch without replacing the primary overlay URL", async () => {
+  const fetch = vi.fn()
+    .mockResolvedValueOnce(response({ok:true, status:200}))
+    .mockResolvedValue(response({ok:false, status:404}));
+  vi.stubGlobal("fetch", fetch);
+  const result = await probeGameInstall({
+    kind: "locate-then-zip", versionLabel: "1.0", overlayUrl: "https://example.org/mod.zip",
+    extraOverlays: [{ url: "https://example.org/patch.zip" }],
+  });
+  expect(result).toMatchObject({ status: "broken", detectedVersion: "1.0", note: expect.stringMatching(/^Patch 1:/) });
+  expect(result.patch).toBeUndefined();
 });

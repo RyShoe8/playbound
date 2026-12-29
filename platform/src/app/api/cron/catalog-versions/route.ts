@@ -5,7 +5,7 @@ import CatalogGame from "@/lib/models/CatalogGame";
 import CatalogMod from "@/lib/models/CatalogMod";
 import EditionModel from "@/lib/models/Edition";
 import { findOrphanedAdapters } from "@/lib/multiplayer/adapters";
-import { probeGameInstall, probeModInstall } from "@/lib/catalogVersionProbe";
+import { externalReleaseAsset, probeDirectUrl, probeGameInstall, probeModInstall } from "@/lib/catalogVersionProbe";
 import {
   editionProbePatchFields,
   gameProbePatchFields,
@@ -91,6 +91,8 @@ async function run(req: Request) {
       // Without this the probe only ever sees the engine, and an overlay that
       // has outgrown it stays invisible until a player hits the failure.
       overlayUrl: (install.overlayUrl as string) || null,
+      checksumMd5: (install.checksumMd5 as string) || null,
+      extraOverlays: Array.isArray(install.extraOverlays) ? install.extraOverlays : null,
     });
     const result = await withAutoHealGame(probed, {
       kind: install.kind as string,
@@ -147,17 +149,33 @@ async function run(req: Request) {
   const editions = await EditionModel.find({
     status: "active",
     visibility: { $ne: "hidden" },
-    installMethod: "playbound_installer",
+    installMethod: { $in: ["playbound_installer", "external_installer"] },
   })
-    .select("gameSlug slug installConfig visibility")
+    .select("gameSlug slug installMethod installConfig visibility")
     .lean();
 
   await checkSlice(editions.filter(e => catalogVersionSlot("edition", `${e.gameSlug}:${e.slug}`) === sweepSlot), async (e) => {
     const edition = e as {
       gameSlug: string;
       slug: string;
-      installConfig?: { playbound_installer?: Record<string, unknown> } | null;
+      installMethod: string;
+      installConfig?: { playbound_installer?: Record<string, unknown>; external_installer?: { url?: string } } | null;
     };
+    if (edition.installMethod === "external_installer") {
+      const asset = externalReleaseAsset(edition.installConfig?.external_installer?.url);
+      if (!asset) return;
+      summary.editions.checked++;
+      const check = await probeDirectUrl(asset);
+      tally(summary.editions, check.status, false);
+      // Health only. A successful URL check cannot identify a newer build.
+      await EditionModel.updateOne({
+        gameSlug: edition.gameSlug, slug: edition.slug, installMethod: "external_installer",
+        "installConfig.external_installer.url": asset,
+      }, { $set: {
+        lastVersionCheckAt: new Date(), versionCheckStatus: check.status, versionCheckNote: check.note || null,
+      } });
+      return;
+    }
     const install = edition.installConfig?.playbound_installer;
     if (!install) return;
     summary.editions.checked++;
@@ -170,6 +188,8 @@ async function run(req: Request) {
       url: (install.url as string) || null,
       versionLabel: (install.versionLabel as string) || null,
       overlayUrl: (install.overlayUrl as string) || null,
+      checksumMd5: (install.checksumMd5 as string) || null,
+      extraOverlays: Array.isArray(install.extraOverlays) ? install.extraOverlays : null,
     });
 
     const patch = editionProbePatchFields(
