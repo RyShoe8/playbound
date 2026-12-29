@@ -570,32 +570,6 @@ async function OverviewTab({
     p.picks.some((pick) => pick.slug === game.slug)
   );
 
-  /*
-   * comparableTo is a curated list of plain names (franchises, commercial
-   * games, sometimes other catalog games) — not slugs. Resolve each one to a
-   * real /compare or /alternatives page only when one already exists and
-   * genuinely features it, rather than guessing a link that might 404.
-   */
-  const comparableToLinks = await Promise.all(
-    (game.comparableTo ?? []).map(async (name) => {
-      const norm = name.trim().toLowerCase();
-      for (const c of relatedComparisons) {
-        const otherSlug = c.aSlug === game.slug ? c.bSlug : c.aSlug;
-        const otherTitle =
-          c.bExternal && otherSlug === c.bSlug ? c.bExternal.name : (await getGame(otherSlug))?.title;
-        if (otherTitle && otherTitle.toLowerCase() === norm) {
-          return { name, href: `/compare/${c.slug}` };
-        }
-      }
-      for (const p of relatedAlternatives) {
-        if (p.commercialGame.toLowerCase() === norm || p.aliases.some((a) => a.toLowerCase() === norm)) {
-          return { name, href: `/alternatives/${p.slug}` };
-        }
-      }
-      return { name, href: null as string | null };
-    })
-  );
-
   const pad = game.controls?.schemes?.find(s => s.scheme === "controller");
   const controller = game.hasControllerSupport ?? pad?.supported ?? (supportsController(game) || undefined);
   const padEditions = editions.filter(e => !e.virtual && supportsController(e));
@@ -645,32 +619,6 @@ async function OverviewTab({
           {/* Question-shaped headings that mirror real queries. Paired with
               FAQPage schema, this is the highest-yield block for AI citation. */}
           <GameQuestions items={game.faq} />
-
-          {comparableToLinks.length > 0 && (
-            <section>
-              <h2 className="text-lg font-bold">Similar to</h2>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {comparableToLinks.map(({ name, href }) =>
-                  href ? (
-                    <Link
-                      key={name}
-                      href={href}
-                      className="rounded-full border border-border bg-card px-3 py-1.5 text-sm font-semibold transition-colors hover:border-primary/40"
-                    >
-                      {name}
-                    </Link>
-                  ) : (
-                    <span
-                      key={name}
-                      className="rounded-full border border-border bg-card px-3 py-1.5 text-sm font-semibold text-muted-foreground"
-                    >
-                      {name}
-                    </span>
-                  )
-                )}
-              </div>
-            </section>
-          )}
 
           {(relatedComparisons.length > 0 || relatedAlternatives.length > 0) && (
             <section>
