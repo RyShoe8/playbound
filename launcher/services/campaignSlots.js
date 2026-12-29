@@ -4,7 +4,9 @@ const path = require("node:path");
 const norco = "norco-act-one", marble = "marble-blast", wings = "wings-of-dawn";
 const containment = "resident-evil-containment";
 const names = ["s_0","s_1","s_2","auto"];
-const formats = { [containment]:["rec"], [norco]:names.map(n=>"act"+n), [marble]:["scores"], [wings]:["csg"] };
+const scoreTable = require("./scoreTable");
+const scoreFormats = Object.fromEntries([...scoreTable.tables.keys()].map(id => [id, ["scores"]]));
+const formats = { ...scoreFormats, [containment]:["rec"], [norco]:names.map(n=>"act"+n), [marble]:["scores"], [wings]:["csg"] };
 const fail = msg => { throw new Error(msg); };
 
 // FreeSpace VP v2: read only the fixed-size directory, never extract assets.
@@ -54,6 +56,16 @@ async function campaign(root,file,verify) {
 
 async function identify(slug,file,root,verify) {
   const name=path.basename(file);
+  const table = scoreTable.tables.get(slug);
+  if (table?.disk) {
+    if (path.extname(name).toLowerCase() !== ".adf") fail("Choose the writable .adf for " + table.title + ".");
+    return "scores";
+  }
+  if (table) {
+    if (name !== "save.lua" || path.basename(path.dirname(file)) !== table.identity)
+      fail(`Choose ${table.identity}/save.lua from the demo.`);
+    return "scores";
+  }
   if (slug===containment) {
     const dir=path.dirname(file);
     const episode=/^episode[0-4]$/i.test(path.basename(dir));
@@ -88,6 +100,14 @@ async function identify(slug,file,root,verify) {
 // Gold stores preferences as TorqueScript. Never execute or copy a script.
 // Limit exports to literal assignments, including escaped score separators.
 function project(slug,bytes,staged) {
+  const table = scoreTable.tables.get(slug);
+  if (table?.disk) {
+    const diskScores = require("./diskScores");
+    if (!staged) return diskScores.project(bytes, table);
+    diskScores.validateBackup(bytes);
+    return bytes;
+  }
+  if (table) return scoreTable.project(bytes, staged);
   if (slug===marble) {
     if (bytes.length>2*1024*1024) fail("Unexpected preferences size.");
     const lines=bytes.toString("utf8").split(/\r?\n/).filter(line=>line.length<=640 &&
@@ -105,7 +125,9 @@ function project(slug,bytes,staged) {
   return bytes;
 }
 function recoveryName(slug,ext) {
+  if (scoreTable.tables.get(slug)?.disk) return "Recovered.adf";
+  if (scoreTable.tables.has(slug)) return "Recovered-scores.txt";
   if (slug===containment) return "Recovered-slot.dat";
   return slug===marble ? "MarbleBlast-scores.txt" : slug===norco ? ext.slice(3) : "Recovered.csg";
 }
-module.exports={formats,identify,project,recoveryName,norco,wings,marble,names,containment};
+module.exports={tables:scoreTable.tables,formats,identify,project,recoveryName,norco,wings,marble,names,containment};

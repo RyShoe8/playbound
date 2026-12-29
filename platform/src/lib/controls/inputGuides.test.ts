@@ -61,7 +61,8 @@ describe("catalog input guidance", () => {
 });
 
 describe("gamepad documentation without desktop defaults", () => {
-  it.each(["caravan-sandwitch", "smith-and-winston", "easy-red-2", "arcane-merchant", "metal-slug-4", "risk-of-rain-2"])(
+  it.each(["cubic-odyssey", "path-of-titans", "blackwake", "cs2d",
+    "dysterra", "no-love-lost", "pre-fortress-2", "caravan-sandwitch", "smith-and-winston", "easy-red-2", "arcane-merchant", "metal-slug-4", "risk-of-rain-2"])(
     "%s has a sourced suggestion and respects explicit overrides", slug => {
       const base = { slug } as Game;
       const guided = withInputGuide(base);

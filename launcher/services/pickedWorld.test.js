@@ -440,3 +440,112 @@ test("reject unrelated JSON, incorrect formats, hard links and incomplete saves"
   await fs.writeFile(other,"UC");
   await assert.rejects(readWorld("freetrain",other));
 });
+
+const demoSlug = "blue-revolver-demo";
+const scoreRow = '{clear=false,name="B!R",noDeath=false,score=123456}';
+const scoreboard = n => "{\n scoreboard={\n" + Array(n).fill(scoreRow).join(",\n") + "\n }\n}";
+test("demo score backup sends data only and exports a separate validated scoreboard", async t => {
+  const {root,picker,ops} = await fixture(t, demoSlug);
+  const dir = path.join(root, "blue-revolver-v05");
+  await fs.mkdir(dir);
+  const save = path.join(dir, "save.lua");
+  const choose = () => ops.choose(demoSlug,"official","pick");
+  picker.pick = async () => path.join(dir, "config.lua");
+  await assert.rejects(choose(), /save.lua/);
+  picker.pick = async () => path.join(root, "blue-revolver-double-action", "save.lua");
+  await assert.rejects(choose(), /blue-revolver-v05/);
+  picker.pick = async () => save;
+  await fs.writeFile(save, scoreboard(5));
+  const original = await readWorld(demoSlug,save);
+  assert.equal(original.ext, "scores");
+  assert.deepEqual(JSON.parse(original.bytes), Array(5).fill({name:"B!R",score:123456,clear:false,noDeath:false}));
+  await assert.rejects(ops.choose(demoSlug, "other", "pick"), /unavailable/);
+  await choose();
+  await ops.captureLaunch(demoSlug);
+  await fs.writeFile(save,scoreboard(6));
+  assert.equal((await ops.afterPlay(demoSlug)).cloudStatus,"uploaded");
+  await fs.writeFile(save, "current");
+  const restored = await ops.download(demoSlug);
+  assert.equal(path.basename(restored.copyName), "Recovered-scores.txt");
+  const text = await fs.readFile(path.join(root,restored.copyName), "utf8");
+  assert.equal(await fs.readFile(save,"utf8"), "current");
+  await fs.writeFile(save, text);
+  assert.deepEqual(JSON.parse((await readWorld(demoSlug,save)).bytes), Array(6).fill({name:"B!R",score:123456,clear:false,noDeath:false}));
+});
+
+test("score backups refuse unrelated data, executable expressions and tampered cloud rows", async t => {
+  const {root} = await fixture(t, demoSlug);
+  const dir = path.join(root, "blue-revolver-v05");
+  await fs.mkdir(dir);
+  const file = path.join(dir, "save.lua");
+  const data = scoreboard(5);
+  for (const bad of [scoreboard(4), scoreboard(7), data + " print(1)", data.replace("123456","1+2"),
+    data.replace("B!R","USER"), data.replace("clear=false","clear=true,clear=false"),
+    data.replace("noDeath=false","noDeath=false,config=true"), data.replace("scoreboard","settings")]) {
+    await fs.writeFile(file,bad);
+    await assert.rejects(readWorld(demoSlug,file), /scoreboard/);
+  }
+  await fs.writeFile(file,data);
+  const stage = path.join(root,"world.scores");
+  const json = (await readWorld(demoSlug,file)).bytes.toString();
+  for (const bad of [data, json.replace("B!R","A{}"), json.replace("123456","-1"), json.replace("123456","0,\"other\":true")]) {
+    await fs.writeFile(stage,bad);
+    await assert.rejects(readWorld(demoSlug,stage,false,null,true));
+  }
+});
+
+test("disk score backup only sends validated rows and rebuilds a separate local disk", async t => {
+  const slug = "1942";
+  const {root,picker,ops,switchUser} = await fixture(t,slug);
+  const {tables} = require("./scoreTable");
+  const {recover,project} = require("./diskScores");
+  const format = tables.get(slug);
+  // Use an invented disk in place of third-party game content.
+  const empty = Buffer.alloc(format.size);
+  empty.write("SIBLING_SECRET");
+  const digest = require("node:crypto").createHash("sha256").update(empty.subarray(0,format.offset))
+    .update(empty.subarray(format.offset+145)).digest("hex");
+  assert.throws(()=>project(empty,format), /does not match/);
+  const synthetic = {...format,digest};
+  tables.set(slug,synthetic);
+  t.after(()=>tables.set(slug,format));
+  const rows = Array.from({length:5}, (_,i)=>({score:2400-i, name:"PLAYER  ", stage:32-i}));
+  rows[1].name = "A[B\\C D_";
+  const backup = Buffer.from(JSON.stringify(rows));
+  const source = recover(empty,synthetic,backup);
+  assert.equal(source.readUInt32BE(format.offset),2400);
+  assert.equal(source.toString("latin1",format.offset+20,format.offset+45),"TOP     2400 PLAYER   32\xff");
+  assert.equal(source.toString("latin1",format.offset+45,format.offset+70),"2ND     2399 A[B\\C D_ 31\xff");
+  const original = require("node:crypto").createHash("sha256").update(source).digest("hex");
+  assert.throws(()=>project(source,{...synthetic,original}), /No new scores/);
+  const file = path.join(root,"score.ADF");
+  await fs.writeFile(file,source);
+  picker.pick = async()=>file;
+  assert.deepEqual((await readWorld(slug,file)).bytes,backup);
+  await ops.choose(slug,"official","pick");
+  assert.equal((await ops.upload(slug)).status,"uploaded");
+  const damaged = Buffer.from(source);
+  damaged[format.offset+3] ^= 1;
+  await fs.writeFile(file,damaged);
+  await assert.rejects(ops.upload(slug), /Invalid floppy/);
+  damaged[0] ^= 1;
+  await fs.writeFile(file,damaged);
+  await assert.rejects(ops.download(slug), /does not match/);
+  picker.pick = async()=>null;
+  assert.equal((await ops.download(slug)).status,"cancelled");
+  const other = path.join(root,"original.adf");
+  await fs.writeFile(other,empty);
+  picker.pick = async()=>other;
+  const result = await ops.download(slug);
+  assert.equal(path.basename(result.copyName),"Recovered.adf");
+  assert.deepEqual(await fs.readFile(path.join(root,result.copyName)),source);
+  assert.deepEqual(await fs.readFile(other),empty);
+  assert.deepEqual(await fs.readFile(file),damaged);
+  const stage = path.join(root,"world.scores");
+  for (const change of [{score:-1}, {stage:33}, {name:"<script>"}, {extra:true}, {score:0}]) {
+    await fs.writeFile(stage, JSON.stringify([{...rows[0],...change},...rows.slice(1)]));
+    await assert.rejects(readWorld(slug,stage,false,null,true), /Invalid floppy/);
+  }
+  picker.pick = async()=>{switchUser();return other;};
+  await assert.rejects(ops.download(slug), /Account or world changed/);
+});

@@ -84,13 +84,11 @@ function dropUnknown(allowed: readonly string[]) {
     Array.isArray(value) ? value.filter((v) => typeof v === "string" && set.has(v)) : value;
 }
 
-export const PLATFORMS = ["Windows", "macOS", "Linux", "Android", "iOS", "Web"] as const;
+export const PLATFORMS = ["Windows", "macOS", "Linux", "Android", "iOS", "Web", "PlayStation", "Xbox"] as const;
 
 /** Platforms gear may claim (games OS list + common consoles / handhelds). */
 export const GEAR_PLATFORMS = [
   ...PLATFORMS,
-  "Xbox",
-  "PlayStation",
   "Nintendo",
   "Steam Deck",
 ] as const;

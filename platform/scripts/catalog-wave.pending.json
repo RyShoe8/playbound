@@ -1,4 +1,38 @@
 {
-  "id": null,
-  "operations": []
+  "id": "gaijin-linux-dragoon-playstation-20261229",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "war-thunder/gaijin-client",
+      "expected": {
+        "installConfig.official_download": {
+          "url": "https://warthunder.com",
+          "fileName": "wt_launcher.exe",
+          "sizeMB": 35
+        }
+      },
+      "set": {
+        "installConfig.official_download": {
+          "url": "https://warthunder.com",
+          "fileName": "wt_launcher.exe",
+          "sizeMB": 35,
+          "platformUrls": {
+            "linux": "https://yupmaster.gaijinent.com/launcher/current.php?id=UpdaterLinux64"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-legend-of-dragoon",
+      "expected": {
+        "platforms": []
+      },
+      "set": {
+        "platforms": [
+          "PlayStation"
+        ]
+      }
+    }
+  ]
 }

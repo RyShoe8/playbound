@@ -3,6 +3,7 @@
  * Used by the daily cron and admin "Check now".
  */
 
+import { readLimited } from "./readLimited";
 import { resolveModdbOnHost } from "@/lib/gameHost/client";
 
 export type VersionCheckStatus = "ok" | "stale" | "broken" | "skipped" | "updated";
@@ -70,11 +71,15 @@ function ghHeaders(): HeadersInit {
  */
 class ProbeUnknown extends Error {}
 
-async function githubLatestRelease(repo: string): Promise<{
-  tag: string;
-  assets: { name: string; browser_download_url: string }[];
-} | null> {
-  const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+type GithubRelease = {
+  tag_name?: string;
+  draft?: boolean;
+  prerelease?: boolean;
+  assets?: { name: string; browser_download_url: string }[];
+};
+
+async function githubReleases<T>(repo: string, path: "latest" | "recent"): Promise<T | null> {
+  const res = await fetch(`https://api.github.com/repos/${repo}/releases${path === "latest" ? "/latest" : "?per_page=10"}`, {
     headers: ghHeaders(),
     next: { revalidate: 0 },
     signal: AbortSignal.timeout(8_000),
@@ -90,13 +95,28 @@ async function githubLatestRelease(repo: string): Promise<{
     throw new ProbeUnknown("GitHub rejected the configured token");
   }
   if (!res.ok) throw new Error(`GitHub releases ${res.status} for ${repo}`);
-  const data = (await res.json()) as {
-    tag_name?: string;
-    assets?: { name: string; browser_download_url: string }[];
-  };
-  return {
-    tag: String(data.tag_name || ""),
-    assets: Array.isArray(data.assets) ? data.assets : [],
+  return (await res.json()) as T;
+}
+
+async function githubLatestRelease(repo: string, requiredAsset?: RegExp) {
+  let release = await githubReleases<GithubRelease>(repo, "latest");
+  if (requiredAsset) {
+    // The desktop launcher looks back when the newest tag is for another
+    // build (e.g. TES3MP VR). A source zip cannot replace a game binary.
+    const matches = (row: GithubRelease) => row.tag_name && !row.draft && !row.prerelease &&
+      row.assets?.some(asset => requiredAsset.test(asset.name));
+    if (!release) throw new ProbeUnknown("No published game release found");
+    if (!matches(release)) {
+      const recent = await githubReleases<GithubRelease[]>(repo, "recent")
+        .catch(() => { throw new ProbeUnknown("Could not check recent game releases"); });
+      const found = recent?.find(matches);
+      if (!found) throw new ProbeUnknown("No matching game package in recent releases");
+      release = found;
+    }
+  }
+  return release && {
+    tag: String(release.tag_name || ""),
+    assets: Array.isArray(release.assets) ? release.assets : [],
   };
 }
 
@@ -112,15 +132,16 @@ async function githubDefaultBranch(repo: string): Promise<string> {
 }
 
 export async function probeGithubZip(opts: {
+  requireGameAsset?: boolean;
   repo: string;
   assetPattern?: string | null;
   currentVersion?: string | null;
 }): Promise<ProbeResult> {
   const { repo, assetPattern, currentVersion } = opts;
   try {
-    const release = await githubLatestRelease(repo);
+    const pattern = new RegExp(assetPattern || "\\.zip$", "i");
+    const release = await githubLatestRelease(repo, opts.requireGameAsset ? pattern : undefined);
     if (release?.tag) {
-      const pattern = new RegExp(assetPattern || "\\.zip$", "i");
       const asset = release.assets.find((a) => pattern.test(a.name));
       if (asset) {
         const newer = currentVersion && currentVersion !== release.tag;
@@ -476,11 +497,43 @@ async function probeContentDbOverlay(
   };
 }
 
+// A project page can stay up after an author replaces the selected upload.
+// Match the launcher's public download buttons. Never choose a different file
+// automatically: a press kit or a different disk format can share the page.
+async function probeItchUpload(url: string, uploadId: string, version?: string | null): Promise<ProbeResult> {
+  const detectedVersion = version || null;
+  const inconclusive: ProbeResult = { status: "skipped", detectedVersion, note: "Could not confirm the itch.io download list" };
+  try {
+    const page = new URL(url);
+    if (page.protocol !== "https:" || !page.hostname.endsWith(".itch.io") || page.username || page.password || page.port) {
+      return inconclusive;
+    }
+    const res = await fetch(page.href, {
+      headers: { "user-agent": PROBE_UA, accept: "text/html" },
+      signal: AbortSignal.timeout(8_000), redirect: "manual",
+    });
+    if (res.status === 404 || res.status === 410) {
+      return {status: "broken", detectedVersion, note: `itch.io page returned HTTP ${res.status}`};
+    }
+    if (res.status !== 200 || !res.headers.get("content-type")?.includes("text/html")) return inconclusive;
+    const html = (await readLimited(res, 2_000_000))?.toString("utf8");
+    if (!html) return inconclusive;
+    const ids = Array.from(html.matchAll(/data-upload_id=["'](\d+)["']/g), m => m[1]);
+    if (!ids.length) return inconclusive;
+    return ids.includes(uploadId)
+      ? { status: "ok", detectedVersion, note: `itch.io lists upload ${uploadId}` }
+      : { status: "broken", detectedVersion, note: `itch.io no longer lists upload ${uploadId}. Review the replacement file, version and launch path.` };
+  } catch {
+    return inconclusive;
+  }
+}
+
 export async function probeGameInstall(install: {
   kind?: string | null;
   repo?: string | null;
   assetPattern?: string | null;
   url?: string | null;
+  uploadId?: string | null;
   versionLabel?: string | null;
   autoUpdatePinned?: boolean | null;
   overlayUrl?: string | null;
@@ -488,6 +541,9 @@ export async function probeGameInstall(install: {
   const kind = install.kind || "";
   if (kind === "external" || !kind) {
     return { status: "skipped", detectedVersion: null, note: "external or missing recipe" };
+  }
+  if (kind === "itch-zip" && install.url && install.uploadId) {
+    return probeItchUpload(install.url, install.uploadId, install.versionLabel);
   }
   if (kind === "steamcmd") {
     return {
@@ -498,6 +554,7 @@ export async function probeGameInstall(install: {
   }
   if (kind.startsWith("github") && install.repo) {
     const engine = await probeGithubZip({
+      requireGameAsset: Boolean(install.assetPattern),
       repo: install.repo,
       assetPattern: install.assetPattern,
       currentVersion: install.versionLabel,
@@ -543,7 +600,7 @@ export async function probeGameInstall(install: {
   }
   /*
    * Fall back on what the recipe can actually do rather than on what it calls
-   * itself. locate-then-zip and itch-zip both landed on the old "unhandled
+   * itself. locate-then-zip and unpinned itch-zip both landed on the old "unhandled
    * kind" line and were skipped in silence, which read in admin as "this game
    * has no version" when it really meant "nobody ever looked".
    *

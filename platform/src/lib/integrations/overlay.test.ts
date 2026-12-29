@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { setCatalogIntegrations } from "./overlay";
-import { getMultiplayerAdapter } from "@/lib/multiplayer/adapters";
+import { getMultiplayerAdapter, getOfficialPartySteps } from "@/lib/multiplayer/adapters";
 import { codeRegistries } from "./registries";
 import { isPartyAdapterSlug, isCouchPartySlug } from "@/lib/multiplayer/partyAdapterSlugs";
 import { canUseCouch, canSelfHost, couchCapableGameSlugs } from "@/lib/multiplayer/hostModes";
@@ -17,6 +17,24 @@ describe("catalog integrations override the code registries", () => {
     expect(getMultiplayerAdapter("openttd").adapterType).toBe("managed-server");
     expect(getMultiplayerAdapter("brand-new-game").adapterType).toBe("official");
     expect(isPartyAdapterSlug("brand-new-game")).toBe(false);
+  });
+
+  it("keeps room codes and native party guidance separate from server hosting", () => {
+    const slug = "bigboard-games";
+    const steps = ["Start a table.", "Share the four-letter code."];
+    setCatalogIntegrations([[slug, {
+      multiplayer: {
+        adapterType: "official", protocol: "official",
+        client: { inGameJoinPrompt: true, requiresRoomCode: true, inGameSteps: steps },
+      },
+      party: { enabled: true },
+    }]]);
+    expect(isPartyAdapterSlug(slug)).toBe(true);
+    expect(codeRegistries.adapter(slug)).toMatchObject({registered: true, adapterType: "official"});
+    expect(getMultiplayerAdapter(slug).client?.requiresRoomCode).toBe(true);
+    expect(getOfficialPartySteps(slug, null)).toEqual(steps);
+    expect(getOfficialPartySteps(slug, "dedicated")).toEqual([]);
+    expect(codeRegistries.dedicatedServer(slug)).toBeNull();
   });
 
   it("wires a brand-new game with no code change", () => {

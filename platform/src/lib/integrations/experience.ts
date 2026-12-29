@@ -1,16 +1,23 @@
+import { validPlatformDownload } from "../officialDownload";
 import type { GameIntegrationReport, IntegrationSystem } from "./types";
 import type { Edition } from "@/lib/editionTypes";
 import type { GameEnhancement } from "@/lib/launcherEnhancements";
-import { desktopRecipeVerdict, toInstallPlatform } from "./installPlatforms";
+import { desktopRecipeVerdict, toInstallPlatform, usesManagedCore } from "./installPlatforms";
 
 const validLink = (value?:string|null) => {
   try { return !!value && ["https:", "http:"].includes(new URL(value).protocol); }
   catch { return false; }
 };
 
+// Only accept Steam targets the launcher can hand off without arguments.
+// Other protocols, commands and free-form paths are not install targets.
+function externalInstallerLink(url?: string | null): boolean {
+  return validLink(url) || /^steam:\/\/(?:(?:run|install)\/[1-9]\d{0,9}|url\/CommunityFilePage\/[1-9]\d{0,19})$/i.test(url ?? "");
+}
+
 // Check each edition independently. A valid base-game route must not hide
 // an empty configuration for an alternate build on one of its platforms.
-export function editionReview(editions: Edition[], basePlatforms: string[]) {
+export function editionReview(editions: Edition[], basePlatforms: string[], gameSlug?: string) {
   const gaps:string[]=[];
   let steam=false, epic=false;
   for(const edition of editions){
@@ -27,9 +34,10 @@ export function editionReview(editions: Edition[], basePlatforms: string[]) {
         if(platform!=="windows" && platform!=="macos" && platform!=="linux")continue;
         checked=true;
         const download=cfg?.official_download;
+        const override=download?.platformUrls?.[platform];
         const ready=method==="playbound_installer"
-          ? desktopRecipeVerdict({enabled:true,...cfg?.playbound_installer},platform)?.status==="live"
-          : validLink(download?.platformUrls?.[platform]??(platform==="windows"?download?.url:null));
+          ? usesManagedCore(gameSlug ?? edition.gameSlug, edition) || desktopRecipeVerdict({enabled:true,...cfg?.playbound_installer},platform)?.status==="live"
+          : override != null ? validPlatformDownload(override, platform) : platform==="windows" && validLink(download?.url);
         if(!ready)gaps.push(name+" ("+platform+")");
       }
       if(!checked)gaps.push(name);
@@ -39,7 +47,7 @@ export function editionReview(editions: Edition[], basePlatforms: string[]) {
       :method==="epic"?Boolean(cfg?.epic?.productSlug?.trim()||validLink(cfg?.epic?.launchUrl))
       :method==="gog"?validLink(cfg?.gog?.productUrl)
       :method==="itch"?validLink(cfg?.itch?.pageUrl)
-      :method==="external_installer"?validLink(cfg?.external_installer?.url)
+      :method==="external_installer"?externalInstallerLink(cfg?.external_installer?.url)
       :method==="manual"?cfg?.manual?.steps?.some(s=>s.text?.trim())
       :method==="browser"?validLink(cfg?.browser?.playUrl)
       :method==="mobile_store"?(platforms.has("android")||platforms.has("ios")) &&

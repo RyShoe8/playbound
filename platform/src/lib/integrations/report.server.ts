@@ -3,7 +3,7 @@ import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
 import { toGame } from "@/lib/catalog";
 import { normalizeStatus } from "@/lib/catalogStatus";
-import { listAllEditions, listAllEditionsForGame, listedEditionsFromStored, filterRetiredEditions } from "@/lib/editions";
+import { listAllEditions, listAllEditionsForGame, listedEditionsFromStored } from "@/lib/editions";
 import { modCountsByGame } from "@/lib/mods";
 import { loadServerInventory } from "@/lib/gameHost/catalogSnapshot";
 import { serverIntegrationDetail } from "./serverIntegrationDetail";
@@ -65,7 +65,7 @@ export async function loadIntegrationReports(
     const report = computeGameIntegrations(
       {
         game,
-        partyEditions: listedEditionsFromStored(game, filterRetiredEditions(game.slug, editionsByGame.get(game.slug) ?? []), { includeInactive: false }),
+        partyEditions: listedEditionsFromStored(game, editionsByGame.get(game.slug) ?? [], { includeInactive: false }),
         campaign: campaignCheck(game.slug, options, !inventory || inventory.stale || inventory.degraded, reports,
           edition => {
             const ed = editionsByGame.get(game.slug)?.find(e => e.slug === edition && e.status !== "archived");

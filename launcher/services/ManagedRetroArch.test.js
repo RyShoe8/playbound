@@ -35,8 +35,11 @@ test("missing runtime does not count as installed just because a core remains", 
 });
 const root = managedRetroArchRoot("C:\\PlayBoundData");
 assert.equal(root, path.join("C:\\PlayBoundData", "runtimes", "retroarch"));
-assert.equal(runtimeBinary(root), path.join(root, "current", "retroarch.exe"));
-assert.equal(coreBinary(root, "puae"), path.join(root, "current", "cores", "puae_libretro.dll"));
+assert.equal(runtimeBinary(root, "win32"), path.join(root, "current", "retroarch.exe"));
+assert.equal(coreBinary(root, "puae", "win32"), path.join(root, "current", "cores", "puae_libretro.dll"));
+for (const [platform, ext] of [["win32", "dll"], ["linux", "so"], ["darwin", "dylib"]]) {
+  assert.equal(coreBinary(root, "mrboom", platform), path.join(root, "current", "cores", "mrboom_libretro." + ext));
+}
 assert.equal(coreBinary(root, "unknown"), null);
 const declined = createManagedRetroArch({
   userDataPath: path.join(os.tmpdir(), `playbound-retroarch-${randomUUID()}`),

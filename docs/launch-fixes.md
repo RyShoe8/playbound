@@ -308,6 +308,47 @@ set `saves: false` for an explicit rollback. Dynamic version-directory lookup
 and older entries not present in the public launcher catalog remain in the
 legacy registry until their catalog records can be verified.
 
+### Scoreboard backups
+
+Deploy the platform before shipping a launcher that requests `worldPicker=9`.
+Picker v9 supports the Windows BLUE REVOLVER 0.51 demo from itch.io upload
+`102019`. The catalog selects `picked-world` for this release only. The
+installer and catalog endpoints omit this save rule for older clients.
+An explicit `fixes.saves: false` disables the rule.
+
+The user links `blue-revolver-v05/save.lua` through the native picker.
+The launcher reads the five high scores and the optional displaced sixth
+row. It stores only initials, numeric scores and two clear flags as JSON.
+It never executes the file or uploads preferences and replays. Recovery
+rechecks the values and writes a new `Recovered-scores.txt` in a separate
+directory. With the demo closed, keep a copy of the original before
+copying the recovered text to `save.lua`. Test that the demo displays the
+same scores after restarting before claiming in-game verification.
+
+#### RetroDNA 1942
+
+Picker v9 also handles the [RetroDNA 1.0.4 ADF](https://retrodnagames.itch.io/amiga-1942)
+from upload `20487995` on Windows, macOS and Linux. Only the floppy release
+qualifies. Set a high score, select **END** after entering your name,
+close the emulator and choose the writable disk in Cloud Saves. Letting
+the initials screen time out can leave the score in memory only.
+A disk with factory scores cannot replace a cloud backup, even when
+the emulator redirects writes elsewhere.
+
+The launcher checks the disk size and SHA-256 of all bytes outside the
+145-byte table at offset 5632. The five numeric scores must agree with the
+display rows. Only score, name and stage are stored. The disk, emulator
+settings, redirected writes and emulator save states stay out of the backup.
+For recovery, select another matching local disk and a destination. Launch
+the new `Recovered.adf` to check the scores. Keep the original disk and
+link the recovered copy if you continue playing from it.
+
+The Linux PUAE smoke test used a local test leaderboard with lowered scores.
+The game wrote a 2,400-point run after confirming **END**. Recovery through
+the launcher with mock cloud storage produced a byte-identical disk, and
+PUAE showed the same five rows on reboot. No game files are test fixtures
+in the repository.
+
 ### Check native save candidates before rollout
 
 Use [the local checker](../launcher/scripts/check-native-saves.js) on a disposable, game-specific profile. Pick a small folder containing the candidate saves and a separate empty folder for the readings. Keep both private. Repeat for each game build, edition, operating system and store. Close the game before every reading.

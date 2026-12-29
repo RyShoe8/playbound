@@ -264,3 +264,57 @@ it("imports raw Tracker and paired CnCNet files with an independent witness wind
   expect(()=>readCaptureFiles(dune,[...args,one])).toThrow();
   expect(()=>readCaptureFiles(tracker,[String(start-1),String(end),replay])).toThrow("reservation");
 });
+
+it.each(["counter-strike-source","team-fortress-2"])("requires final scores and an independent room witness for %s",game=>{
+  const tf=game==="team-fortress-2";
+  const [left,right]=tf?["Red","Blue"]:["CT","TERRORIST"];
+  const map=tf?"koth_king":"de_dust2";
+  const seats=Array.from({length:tf?6:4},(_,i)=>({
+    account:"7656119800000000"+i,id:"p"+i,team:i%2?"b":"a",side:i%2?right:left,bot:false
+  }));
+  const b={...binding,game,map,roster:seats};
+  const slots=seats.map(({account,side},i)=>({slot:i+1,account,side,bot:false}));
+  const witness={game,map,build:b.build,attempt,match:b.match,started:start,ended:end,completed:true,slots};
+  const score=join(dir(),"final.log"),room=join(dir(),"room.json");
+  const lines=(x:number,y:number)=>[
+    'Team "'+right+'" scored "'+y+'" with "'+seats.length/2+'" players',
+    'Team "'+left+'" scored "'+x+'" with "'+seats.length/2+'" players',
+    'Log file closed.'
+  ].map(line=>"L 11/14/2023 - 22:14:20: "+line).join("\r\n");
+  const final=tf?lines(2,1):lines(8,7);
+  function read(text=final,changes:object={}){
+    writeFileSync(score,text);
+    writeFileSync(room,JSON.stringify({...witness,...changes}));
+    const segment=readRecording(b,[score,room]);
+    if(segment.kind!=="log")throw Error("Expected Source log");
+    return logRound(game,b,segment).result;
+  }
+  expect(read()).toEqual({kind:"teams",winner:left});
+  expect(read(tf?lines(0,2):lines(3,12))).toEqual({kind:"teams",winner:right});
+  for(const invalid of [lines(1,0),lines(2,2),lines(3,1),final.replace(right,left),final.replace("Log file closed.",""),
+    final+"\nLog file closed.",'World triggered "Round_Start"\n'+final,final.replace(/with "\d+"/,'with "1"')])
+    expect(()=>read(invalid)).toThrow();
+  for(const changes of [{completed:false},{map:"other"},{game:"other"},{build:"other"},{attempt:"other"},{match:"other"},
+    {started:start-1},{ended:end+1},{slots:slots.slice(1)},...[{bot:true},{slot:2},{account:slots[2].account},
+      {account:"76561198000000009"},{side:right}].map(change=>({slots:[{...slots[0],...change},...slots.slice(1)]}))])
+    expect(()=>read(final,changes)).toThrow();
+});
+
+it("selects the reserved Red Eclipse team duel from server history and excludes other modes and players",()=>{
+  const file=join(dir(),"matches.json");
+  const seats=roster.map((p,i)=>({...p,side:i?"omega":"alpha",team:i?"two":"one"}));
+  const b={...binding,game:"red-eclipse",map:"bloodlust",match:"bloodlust-"+end/1000,roster:seats};
+  const players=seats.map(p=>({handle:p.account,team:p.side,frags:3,deaths:2}));
+  const teams=seats.map((p,i)=>({team:p.side,score:5-i}));
+  const match={map:b.map,ended:end/1000,duration:60,modeid:2,mutators:0,players,teams};
+  function read(changes:object={},extra:object={...match,ended:match.ended+60}){
+    writeFileSync(file,JSON.stringify([extra,{...match,...changes}]));
+    return readRecording(b,[file]);
+  }
+  expect(read()).toMatchObject({kind:"provider",body:match});
+  expect(()=>read({},match)).toThrow();
+  for(const changes of [{map:"other"},{ended:match.ended-1},{duration:61},{draw:true},{timed:true},{modeid:3},{mutators:1},
+    {teams:teams.map(t=>({...t,score:1}))},{players:players.slice(1)},...[{bot:true},{handle:"unlinked"},{team:"omega"}]
+      .map(change=>({players:[{...players[0],...change},players[1]]}))])
+    expect(()=>read(changes)).toThrow();
+});

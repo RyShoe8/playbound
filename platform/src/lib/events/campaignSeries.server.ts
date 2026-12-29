@@ -104,10 +104,18 @@ export function campaignSeries(table:mongo.Collection<CampaignDocument>,
       if(c.chapters.some(ch=>ch.evidence?.attempt===attempt))return c;
       const b=series.reservation;
       if(!b||b.attempt!==attempt)throw Error("Missing reservation");
-      const read=collect??(match=>fetchSeriesMatch(c.gameSlug,match,b.region));
       // The League payload independently reports the game build. Other
       // providers require an additional build witness before promotion.
       const verified=!collect && !!series.linkedAt && c.gameSlug==="league-of-legends";
+      const read=collect??(async(match:string)=>{
+        const result=await fetchSeriesMatch(c.gameSlug,match,b.region);
+        if(verified){
+          if(!resolveAccount)throw Error("Linked account check required");
+          const accounts=await Promise.all(b.roster.map(p=>resolveAccount(c.gameSlug,p.id)));
+          if(accounts.some((account,i)=>account!==b.roster[i].account))throw Error("Account changed during match");
+        }
+        return result;
+      });
       const startedAfter=verified ? Math.max(b.startedAfter,series.linkedAt!) : b.startedAfter;
       const reader=seriesReader(c,{...b,startedAfter,goal:series.goals[c.next]??undefined,endedBy:Date.now()},read);
       return repo.finish(id,attempt,reader,verified);

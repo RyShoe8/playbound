@@ -1,7 +1,9 @@
+import { toEdition } from "../editions";
 import { describe, expect, it } from "vitest";
 import type { Edition } from "@/lib/editionTypes";
 import type { Game } from "@/lib/data/types";
 import { computeGameIntegrations, type RegistryLookups } from "./status";
+import { withSaveDefaults } from "../catalogSaveDefaults";
 import { withInputGuide } from "../controls/inputGuides";
 
 const none: RegistryLookups = {
@@ -42,6 +44,16 @@ function game(over: Partial<Game> = {}): Game {
 }
 
 describe("computeGameIntegrations", () => {
+  it("counts 1942 scores only for the reviewed disk", () => {
+    const check = (uploadId: string) => {
+      const launcherInstall = withSaveDefaults("1942", {enabled:true, kind:"itch-zip",
+        url:"https://retrodnagames.itch.io/amiga-1942", uploadId, versionLabel:"1.0.4", fileName:"1942_release_v1.0.4.adf"});
+      const g = game({slug:"1942", launcherInstall, platforms:["Windows","macOS","Linux"]});
+      return computeGameIntegrations({game:g, editions:[], modCount:0},none).systems.cloudSaves;
+    };
+    expect(check("20487995")).toMatchObject({status:"live", detail:expect.stringContaining("high scores only")});
+    expect(check("20487994").status).toBe("todo");
+  });
   it("explains disabled parties without treating them as operational", () => {
     const g = { ...game({slug:"dune-2000"}), integrations: {
       party:{enabled:false}, multiplayer:{adapterType:"official" as const, notes:"Use separate lobbies."},
@@ -80,6 +92,36 @@ describe("computeGameIntegrations", () => {
     expect(check([]).detail).not.toContain("Online");
     expect(check([{ gameSlug: slug, slug: "net", tags: ["Online co-op"] } as Edition]).detail).toContain("Online");
   });
+  it.each([
+    ["hoop-land", "steam://run/2453660"],
+    ["old-school-rally", "https://store.steampowered.com/app/2824660/Old_School_Rally/"],
+    ["super-woden-rally-edge", "https://store.steampowered.com/app/3218630/Super_Woden_Rally_Edge/"],
+    ["openseek", "https://mirror.playbound.club/launcher-packages/games/openseek/1792139330283-openseek-shareware-2654965-win64.zip"],
+  ])("scopes the %s shared-input finding to the reviewed release and route", (slug, url) => {
+    const local = { ...game({ slug, features: ["Split-screen multiplayer"],
+      launcherInstall: { enabled: true, kind: url.endsWith(".zip") ? "direct-zip" : "external", url } }),
+      integrations: { originalMultiplayer: "local" as const, couch: { mode: "local" as const } } };
+    const reg = { ...none, canUseCouch: () => true, adapter: () => ({ registered: true, adapterType: "official" as const }) };
+    const input = {game: local, editions: [], modCount: 0};
+    const report = computeGameIntegrations(input, reg);
+    expect(report.systems.campaigns).toMatchObject({status: "na", detail: expect.stringContaining("Unsupported · Shared screen")});
+    expect(report.campaignReview?.level).toBe("Unsupported");
+    for (const change of [
+      { game: {...local, features: ["Online co-op"]} },
+      { game: {...local, launcherInstall: {...local.launcherInstall!, url: "https://example.com/new.zip"}} },
+      { editions: [{ gameSlug: slug, slug: "new" } as Edition] },
+      { hasServerOption: true },
+    ]) {
+      const next = computeGameIntegrations({...input, ...change}, reg);
+      expect(next.systems.campaigns.status).toBe("todo");
+      expect(next.campaignReview).toBeUndefined();
+    }
+    const result = {status: "live", source: "Server", detail: "accepted match"} as const;
+    const verified = computeGameIntegrations({...input, campaign: result}, reg);
+    expect(verified.systems.campaigns).toEqual(result);
+    expect(verified.campaignReview?.level).toBe("Verified");
+  });
+
   it("distinguishes a Pirates keyboard guide from a verified native controller or local save", () => {
     const pirate = withInputGuide(game({ slug: "pirates-online-classic", features: ["MMO"],
       launcherInstall: { enabled: true, kind: "direct-zip", url: "https://example.com/launcher.zip" } }));
@@ -558,4 +600,64 @@ it.each(["formula-max", "offroad-recomp", "zeldamon"])("%s uses published gamepa
   expect(withInputGuide(base).controls?.schemes[0]).toMatchObject({ scheme: "controller", layout: "Default layout" });
   const blocked = { ...base, hasControllerSupport: false };
   expect(withInputGuide(blocked)).toBe(blocked);
+});
+
+it("checks desktop ports of a console game separately from its console store link", () => {
+  const g = game({platforms:["PlayStation"], launcherInstall:{enabled:true,kind:"external",
+    url:"https://www.playstation.com/",knownExePaths:["launcher.exe"]}});
+  const port = {gameSlug:g.slug, name:"Severed Chains", slug:"severed-chains", type:"community",
+    status:"active", visibility:"public", verified:false, platforms:["Windows","macOS","Linux"],
+    installMethod:"external_installer", installConfig:{external_installer:{url:"https://legendofdragoon.org/projects/severed-chains/"}}} as Edition;
+  const check = (ed:Partial<Edition>) => computeGameIntegrations({game:g, editions:[{...port,...ed}], modCount:0},none);
+  const report = check({});
+  expect(report.systems.basics.status).toBe("live");
+  expect(report.installPlatforms.map(p=>p.platform)).toEqual(["windows","macos","linux"]);
+  expect(report.installPlatforms.every(p=>p.status==="todo" && p.detail.includes("Severed Chains"))).toBe(true);
+  expect(report.systems.editions.status).toBe("todo");
+  for (const alt of [{virtual:true},{status:"archived"},{visibility:"hidden"},{gameSlug:"other"}] as Partial<Edition>[]) {
+    expect(check(alt).installPlatforms).toEqual([]);
+  }
+  expect(check({installConfig:{}}).installPlatforms.every(p=>p.status!=="live")).toBe(true);
+});
+
+it("requires a safe publisher URL for each claimed desktop platform", () => {
+  const g = game({platforms:["Windows","Linux"]});
+  const check = (linux:string) => {
+    const ed = toEdition({gameSlug:g.slug,name:"Gaijin Direct Launcher Edition",slug:"gaijin-client",type:"official",
+      status:"active",visibility:"public",verified:true,platforms:g.platforms,installMethod:"official_download",
+      installConfig:{official_download:{url:"https://warthunder.com",platformUrls:{linux}}}});
+    return computeGameIntegrations({game:g,editions:[ed],modCount:0},none);
+  };
+  expect(check("https://yupmaster.gaijinent.com/launcher/current.php?id=UpdaterLinux64").systems.editions.status).toBe("live");
+  for (const invalid of ["","https://example.org/setup.exe","https://x@y.test","file:///tmp/x"]) {
+    expect(check(invalid).systems.editions.status).toBe("todo");
+    expect(check(invalid).installPlatforms[1].status).not.toBe("live");
+  }
+});
+
+it.each([
+  ["next-gen-chess","https://ngchess.com"],
+  ["property-rush","https://playboardit.com/play/highroad"],
+  ["pixreveal","https://pixreveal.com"],
+])("restricts the %s campaign exclusion to the reviewed online release", (slug,url)=>{
+  const recipe = {enabled:true,kind:"external" as const,url};
+  const g = game({slug,platforms:["Web"],browserPlayable:true,launchMethods:["browser"],
+    features:["Multiplayer"],tags:["Online"],launcherInstall:recipe});
+  const input = {game:g, editions:[], modCount:0};
+  const report = computeGameIntegrations(input,none);
+  expect(report.systems.campaigns.status).toBe("na");
+  expect(report.campaignReview).toMatchObject({level:"Unsupported",scoring:"none"});
+  for(const change of [
+    {game:{...g,launcherInstall:{...recipe,url:url+"/updated"}}},
+    {game:{...g,launcherInstall:{...recipe,enabled:false}}},
+    {game:{...g,tags:["Online","LAN"]}},
+    {editions:[{gameSlug:slug,slug:"port"} as Edition]},
+    {hasServerOption:true},
+  ]) {
+    const next = computeGameIntegrations({...input,...change},none);
+    expect(next.systems.campaigns.status).toBe("todo");
+    expect(next.campaignReview).toBeUndefined();
+  }
+  const campaign = {status:"live",source:"Trusted host",detail:"accepted match"} as const;
+  expect(computeGameIntegrations({...input,campaign},none).campaignReview?.level).toBe("Verified");
 });

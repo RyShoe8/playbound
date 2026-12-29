@@ -1,3 +1,4 @@
+import { validPlatformDownload } from "./officialDownload";
 import { optionalLaunchFixes } from "@/lib/launchFixes";
 import { z } from "zod";
 import {
@@ -92,7 +93,13 @@ const installConfigSchema = z
         fileName: z.string().trim().max(200).optional(),
         sizeMB: z.number().min(0).max(1_000_000).optional(),
         checksum: z.string().trim().max(200).optional(),
-        platformUrls: z.record(z.string(), z.string()).optional(),
+        platformUrls: z.record(z.string(), z.string().trim().max(500)).superRefine((urls, ctx) => {
+          for (const [os, url] of Object.entries(urls)) {
+            if (!validPlatformDownload(url, os)) {
+              ctx.addIssue({ code: "custom", path: [os], message: "Enter an HTTPS download for this platform." });
+            }
+          }
+        }).optional(),
       })
       .optional(),
     steam: z.object({ appId: z.string().trim().max(30).optional() }).optional(),

@@ -1,7 +1,9 @@
 import { lstatSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import games from "../game-host/sourceRooms.json";
-import type { Binding, Recording } from "../src/lib/events/campaignReaders";
+import { z } from "zod";
+import { sourceFinal } from "../src/lib/events/campaignLogs";
+import { eclipseHistory, type Binding, type Recording } from "../src/lib/events/campaignReaders";
 import { kartOrder, kartSlug } from "../src/lib/events/campaignKart.server";
 import { gesOrder, gesSlug } from "../src/lib/events/campaignGoldenEye.server";
 
@@ -140,7 +142,40 @@ function tournamentText(file:string) {
   return chunks.join("").replace(/^\uFEFF/,"");
 }
 
+// A room witness is independent of the score file. Closing a Source log
+// alone does not mean a match ended or identify the players on each side.
+function sourceRecording(b:Reservation,args:string[]):Recording {
+  const tf=b.game==="team-fortress-2";
+  const maps=tf?["koth_viaduct","koth_sawmill","koth_king"]:["de_dust2","de_inferno","de_nuke"];
+  if(b.edition!=="official" || !maps.includes(b.map) || args.length!==2)
+    throw Error("Provide a final score segment and a room witness for a campaign map");
+  const witness=z.object({
+    game:z.literal(b.game),map:z.literal(b.map),build:z.literal(b.build),attempt:z.literal(b.attempt),match:z.literal(b.match),
+    started:z.number().int().positive(),ended:z.number().int().positive(),completed:z.literal(true),
+    slots:z.array(z.object({slot:z.number().int().min(1).max(128),account:z.string().regex(/^7656\d{13}$/),
+      side:z.string(),bot:z.literal(false)})).min(4).max(8)
+  }).parse(json(args[1],8192));
+  const meta=matchWindow(b,[String(witness.started),String(witness.ended)]);
+  const slots=witness.slots;
+  const connections=new Map(slots.map(p=>[String(p.slot),p.account]));
+  if(slots.length!==b.roster.length || connections.size!==slots.length ||
+    new Set(connections.values()).size!==slots.length ||
+    slots.filter(p=>p.side===slots[0].side).length!==slots.length/2 ||
+    slots.some(p=>!b.roster.some(seat=>!seat.bot && seat.account===p.account && seat.side===p.side)))
+    throw Error("Expected two equal teams with the reserved Steam accounts");
+  const body=readPrivateFile(args[0],2048).toString("utf8");
+  const [x,y]=sourceFinal(b.game,b,body).values();
+  if(tf ? Math.max(x,y)!==2 || x===y : x+y!==15)
+    throw Error("Expected the final round limit for the campaign map");
+  return {kind:"log",...meta,body,connections};
+}
+
 export function readRecording(b:Reservation,args:string[]):Recording {
+  if(b.game==="team-fortress-2" || b.game==="counter-strike-source")return sourceRecording(b,args);
+  if(b.game==="red-eclipse"){
+    if(b.edition!=="official" || args.length!==1)throw Error("Provide one Red Eclipse server history file");
+    return {kind:"provider",body:eclipseHistory(b,json(args[0],4*1024*1024))};
+  }
   const ut=b.game==="unreal-tournament";
   const swat=b.game==="swat-4-gold-edition";
   const kart=b.game===kartSlug;

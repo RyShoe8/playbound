@@ -12,7 +12,9 @@ import { riotSetupIssue } from "./valorant.server";
 import { resultCapture } from "./campaignReview";
 import audit from "./campaignAudit.json";
 
-export const managedCampaigns = previewCards.filter(m=>!m.previewOnly || routeFor(m.key) || isTrial(m));
+import { managedCard } from "./campaignScoring";
+
+export const managedCampaigns = previewCards.filter(managedCard);
 type Setting = { _id: string; active: boolean; updatedBy: string; updatedAt: Date };
 const soloGames = new Set(["mindustry"]);
 

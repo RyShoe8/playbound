@@ -21,7 +21,13 @@ function launcher(response = 2) {
   const context = vm.createContext({
     telemetry: { note: action => assert.equal(action, "install_requested") },
     process: { platform: "win32", env: {} }, path, AbortController,
-    require: name => require(name.replace("./services/", "./")),
+    require(name) {
+      const service = require(name.replace("./services/", "./"));
+      // Imported modules run outside the VM and would default to the test
+      // runner's OS even though this launcher instance emulates Windows.
+      if (name !== "./services/arcadeContent") return service;
+      return { ...service, cartridgeInstallFilter: entry => service.cartridgeInstallFilter(entry, context.process.platform) };
+    },
     catalogEntry: () => game, catalogFixes, steamSetupPrompt, steamStoreRoute, selectDownloadUrl,
     browserPlayUrl: require("./webPages").browserPlayUrl,
     browserGames: {start:slug => opened.push(slug)},
@@ -273,4 +279,58 @@ test("the current catalog controls reinstalls without touching the installed cop
   await context.ensureSteamPrerequisites({ ...edition, fixes: context.fixesForEntry(edition) });
   assert.equal(prompts.length, 1);
   assert.deepEqual(installed, prior);
+});
+
+function publisherLauncher() {
+  const instance = launcher();
+  instance.context.catalogEntry = () => ({slug:game.slug,kind:"external",knownExePaths:["Game.exe"],
+    url:"https://store.steampowered.com/app/236390/"});
+  return instance;
+}
+
+test("a publisher edition opens its OS download even with a detectable Steam parent", async () => {
+  const urls = { windows:"https://publisher.test/setup.exe", linux:"https://publisher.test/download?id=64", macos:"https://publisher.test/setup.dmg" };
+  for (const [platform, key] of [["linux","linux"], ["darwin","macos"], ["win32","windows"]]) {
+    const { context, opened } = publisherLauncher();
+    context.process.platform = platform;
+    const edition = {gameSlug:game.slug, editionSlug:"publisher", installMethod:"official_download",
+      installConfig:{official_download:{url:"https://publisher.test",platformUrls:urls}}};
+    await context.installGameInner(game.slug, null, edition.editionSlug, [], edition);
+    assert.deepEqual(opened, [urls[key]]);
+  }
+});
+
+test("bad official overrides never fall through to the parent or open a different installer", async () => {
+  for (const linux of ["", "https://publisher.test/setup.exe", "file:///tmp/game", "https://x@publisher.test", "http://publisher.test", "steam://install/123"]) {
+    const { context, opened } = publisherLauncher();
+    context.process.platform = "linux";
+    const edition = {gameSlug:game.slug, editionSlug:"publisher", installMethod:"official_download",
+      installConfig:{official_download:{url:"https://publisher.test",platformUrls:{linux}}}};
+    await assert.rejects(context.installGameInner(game.slug, null, edition.editionSlug, [], edition));
+    assert.deepEqual(opened, []);
+  }
+});
+
+test("manual desktop port setup opens the selected installer instead of the console store", async () => {
+  const { context, opened } = publisherLauncher();
+  const url = "https://project.test/setup/";
+  const edition = {gameSlug:game.slug, editionSlug:"port", installMethod:"external_installer",
+    installConfig:{external_installer:{url}}};
+  await context.installGameInner(game.slug, null, edition.editionSlug, [], edition);
+  assert.deepEqual(opened, [url]);
+});
+
+test("a managed edition package still wins over an external installer link", async () => {
+  const { context, opened } = publisherLauncher();
+  const edition = {gameSlug:game.slug, editionSlug:"port", installMethod:"external_installer",
+    installConfig:{external_installer:{url:"https://project.test/setup/"},
+      playbound_installer:{kind:"github-zip",repo:"project/port"}}};
+  context.ensureSteamPrerequisites = async entry => {
+    assert.equal(entry.kind, "github-zip");
+    assert.equal(entry.repo, "project/port");
+    return {status:"cancelled"};
+  };
+  const result = await context.installGameInner(game.slug, null, edition.editionSlug, [], edition);
+  assert.equal(result.status, "cancelled");
+  assert.deepEqual(opened, []);
 });
