@@ -1,0 +1,52 @@
+{
+  "reviewed": "2026-12-29",
+  "scope": "Read the two MSI databases without running installers or custom actions. Checked File, Component and Directory tables and extracted each launcher from cab1.cab. Tested launcher catalog conversion, Windows path match, PE header and executable selection with a larger unrelated executable. Also checked the older Movie Battles filename with the same fixture. ThwargLauncher is shared by four worlds. Realm and game installation, login, launch and gameplay remain unverified.",
+  "setup": "https://emulator.ac/how-to-play/",
+  "records": [
+    {
+      "key": "asherons-call/coldeve",
+      "url": "https://thwargle.com/thwarglauncher/updates/ThwargLauncher-7.5.2.0.msi",
+      "sha256": "3cb6d37a609680e1df5e878751f0987f54bd40181e2f158d7f1029b5f59fbd4e",
+      "target": "Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+      "executableSha256": "bf39f9890a9886613919304076a96e6bd1fd64f82d291c446b855a2857647b20",
+      "msiVersion": "7.5.2.0",
+      "source": "https://www.treestats.net/Coldeve"
+    },
+    {
+      "key": "asherons-call/levistras",
+      "url": "https://thwargle.com/thwarglauncher/updates/ThwargLauncher-7.5.2.0.msi",
+      "sha256": "3cb6d37a609680e1df5e878751f0987f54bd40181e2f158d7f1029b5f59fbd4e",
+      "target": "Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+      "executableSha256": "bf39f9890a9886613919304076a96e6bd1fd64f82d291c446b855a2857647b20",
+      "msiVersion": "7.5.2.0",
+      "source": "https://acportalstorm.com/wiki/New_Player_Guide"
+    },
+    {
+      "key": "asherons-call/seedsow",
+      "url": "https://thwargle.com/thwarglauncher/updates/ThwargLauncher-7.5.2.0.msi",
+      "sha256": "3cb6d37a609680e1df5e878751f0987f54bd40181e2f158d7f1029b5f59fbd4e",
+      "target": "Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+      "executableSha256": "bf39f9890a9886613919304076a96e6bd1fd64f82d291c446b855a2857647b20",
+      "msiVersion": "7.5.2.0",
+      "source": "https://www.treestats.net/Seedsow"
+    },
+    {
+      "key": "asherons-call/dekarutide",
+      "url": "https://thwargle.com/thwarglauncher/updates/ThwargLauncher-7.5.2.0.msi",
+      "sha256": "3cb6d37a609680e1df5e878751f0987f54bd40181e2f158d7f1029b5f59fbd4e",
+      "target": "Thwargle Games\\ThwargLauncher\\ThwargLauncher.exe",
+      "executableSha256": "bf39f9890a9886613919304076a96e6bd1fd64f82d291c446b855a2857647b20",
+      "msiVersion": "7.5.2.0",
+      "source": "https://servers.treestats.net/statuses/Dekarutide"
+    },
+    {
+      "key": "star-wars-jedi-knight-jedi-academy/movie-battles-ii",
+      "url": "https://update.moviebattles.org/launcher/MBII_Launcher_Setup.msi",
+      "sha256": "0aa29fee344e833ee6fa46a2836faa63a5a76c309af1bb083ddc83cf304dbfb3",
+      "target": "MBII Launcher\\MBIILauncher.exe",
+      "executableSha256": "245383df4da0f6c532d476f12b0748e7547aad0f45bbe0f252a68c864098577b",
+      "msiVersion": "4.2.2.0",
+      "source": "https://www.moviebattles.org/"
+    }
+  ]
+}

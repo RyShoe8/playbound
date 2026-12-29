@@ -1,4 +1,111 @@
 {
-  "id": null,
-  "operations": []
+  "id": "windows-edition-setup-20261229-b",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "asherons-call/coldeve",
+      "expected": {
+        "installConfig.playbound_installer.steps": null
+      },
+      "set": {
+        "installConfig.playbound_installer.steps": [
+          {
+            "platform": "windows",
+            "text": "Install Asheron’s Call and apply the current end-of-retail client files from the ACEmulator setup guide. Keep any classic client in its own folder."
+          },
+          {
+            "platform": "windows",
+            "text": "Install ThwargLauncher through PlayBound. Point it at the updated client’s acclient.exe, choose Coldeve in the server list and check that your friends chose Coldeve too."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "asherons-call/levistras",
+      "expected": {
+        "installConfig.playbound_installer.steps": null
+      },
+      "set": {
+        "installConfig.playbound_installer.steps": [
+          {
+            "platform": "windows",
+            "text": "Install the updated Asheron’s Call client and install ThwargLauncher from PlayBound. Select the client’s acclient.exe in the launcher."
+          },
+          {
+            "platform": "windows",
+            "text": "Choose Levistras and check the realm’s account instructions before signing in. Play manually and disable any combat automation you use on other worlds."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "asherons-call/seedsow",
+      "expected": {
+        "installConfig.playbound_installer.steps": null
+      },
+      "set": {
+        "installConfig.playbound_installer.steps": [
+          {
+            "platform": "windows",
+            "text": "Make a separate copy of your Asheron’s Call client for Seedsow. Follow the realm’s setup guide to apply its classic DAT files to that copy. Leave your end-of-retail folder alone."
+          },
+          {
+            "platform": "windows",
+            "text": "Install ThwargLauncher through PlayBound. Choose Seedsow and point the launcher at acclient.exe in the classic copy. Switch back to the other client when changing realms."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "asherons-call/dekarutide",
+      "expected": {
+        "installConfig.playbound_installer.steps": null,
+        "installConfig.playbound_installer.note": "PlayBound downloads ThwargLauncher from the publisher. You also need the Asheron’s Call client and the files required by Dekarutide. Select Dekarutide inside ThwargLauncher before signing in."
+      },
+      "set": {
+        "installConfig.playbound_installer.steps": [
+          {
+            "platform": "windows",
+            "text": "Check Dekarutide’s server listing before installing. Its last listed address has reported outages. Wait for the operators to confirm an active realm and current files before signing in."
+          },
+          {
+            "platform": "windows",
+            "text": "If the realm is online, set up a separate Asheron’s Call folder with its required client files. Install ThwargLauncher through PlayBound, choose Dekarutide and select that copy of acclient.exe."
+          }
+        ],
+        "installConfig.playbound_installer.note": "This installs ThwargLauncher only. Check Dekarutide’s availability and client requirements with its operators first. A launcher installation does not confirm the realm is online."
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-jedi-knight-jedi-academy/movie-battles-ii",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "exeHint": {
+            "win32": "MBII_Launcher.exe"
+          }
+        },
+        "installConfig.playbound_installer.knownExePaths": [
+          "%PROGRAMFILES(X86)%\\MBII Launcher\\MBII_Launcher.exe",
+          "%PROGRAMFILES%\\MBII Launcher\\MBII_Launcher.exe"
+        ]
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "exeHint": {
+            "win32": "MBIILauncher.exe|MBII_Launcher.exe"
+          }
+        },
+        "installConfig.playbound_installer.knownExePaths": [
+          "%PROGRAMFILES(X86)%\\MBII Launcher\\MBIILauncher.exe",
+          "%PROGRAMFILES%\\MBII Launcher\\MBIILauncher.exe",
+          "%PROGRAMFILES(X86)%\\MBII Launcher\\MBII_Launcher.exe",
+          "%PROGRAMFILES%\\MBII Launcher\\MBII_Launcher.exe"
+        ]
+      }
+    }
+  ]
 }
