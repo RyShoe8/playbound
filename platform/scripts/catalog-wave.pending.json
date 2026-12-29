@@ -25,36 +25,30 @@
       "kind": "edition",
       "key": "disciples-2-gold/gallean",
       "expected": {
-        "installConfig.playbound_installer.versionLabel": "v0.22.0",
-        "version": "0.22.0"
+        "detectedVersion": "v0.22.0"
       },
       "set": {
-        "installConfig.playbound_installer.versionLabel": "v0.22.2",
-        "version": "0.22.2"
+        "detectedVersion": "v0.22.2"
       }
     },
     {
       "kind": "edition",
       "key": "medal-of-honor-allied-assault/moh-coop-trilogy",
       "expected": {
-        "installConfig.playbound_installer.versionLabel": "v1.10.121",
-        "version": "1.10.121"
+        "detectedVersion": "v1.10.121"
       },
       "set": {
-        "installConfig.playbound_installer.versionLabel": "v1.10.123",
-        "version": "1.10.123"
+        "detectedVersion": "v1.10.123"
       }
     },
     {
       "kind": "edition",
       "key": "supreme-commander-gold-edition/forged-alliance-forever",
       "expected": {
-        "installConfig.playbound_installer.versionLabel": "v2026.12.0",
-        "version": "2026.12.0"
+        "detectedVersion": "v2026.12.0"
       },
       "set": {
-        "installConfig.playbound_installer.versionLabel": "v2026.12.2",
-        "version": "2026.12.2"
+        "detectedVersion": "v2026.12.2"
       }
     },
     {
@@ -117,13 +111,53 @@
       "kind": "edition",
       "key": "mechwarrior-3/unmech3",
       "expected": {
-        "installConfig.playbound_installer.fixes.exeHint": null
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig.playbound_installer.fixes.exeHint": {
-          "win32": "UnMech3.exe",
-          "darwin": "UnMech3Mac.app",
-          "linux": "UnMech3.x86_64"
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/AppData/LocalLow/Mech3org/UnMech3",
+                "files": [
+                  "campaignProfile.json"
+                ]
+              },
+              "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+              "notice": "Offline campaign salvage profile only; not an in-mission snapshot. Settings, bindings, online profile and server sessions excluded. Default Unity root only; legacy Mac roots and Wine excluded. Use compatible builds. Native Unix requires a matching launcher build."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Mech3org/UnMech3"
+                },
+                "files": [
+                  "campaignProfile.json"
+                ]
+              },
+              "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+              "notice": "Offline campaign salvage profile only; not an in-mission snapshot. Settings, bindings, online profile and server sessions excluded. Default Unity root only; legacy Mac roots and Wine excluded. Use compatible builds. Native Unix requires a matching launcher build."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/unity3d/Mech3org/UnMech3"
+                },
+                "files": [
+                  "campaignProfile.json"
+                ]
+              },
+              "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+              "notice": "Offline campaign salvage profile only; not an in-mission snapshot. Settings, bindings, online profile and server sessions excluded. Default Unity root only; legacy Mac roots and Wine excluded. Use compatible builds. Native Unix requires a matching launcher build."
+            }
+          },
+          "exeHint": {
+            "win32": "UnMech3.exe",
+            "darwin": "UnMech3Mac.app",
+            "linux": "UnMech3.x86_64"
+          }
         }
       }
     },
