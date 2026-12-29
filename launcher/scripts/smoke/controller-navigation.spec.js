@@ -28,7 +28,9 @@ test("a hot-plugged pad can browse, edit a search, filter and go back in the reg
     await press(0);
     await expect(page.locator(".pad-keyboard output")).toHaveText("A");
     await press(1);
-    await expect(page.locator(".pad-keyboard")).toHaveCount(0,{timeout:1200});
+    // Back hides the dialog immediately. Chromium dispatches close on a later frame.
+    await expect(page.locator(".pad-keyboard")).toBeHidden({timeout:1200});
+    await expect(page.locator(".pad-keyboard")).toHaveCount(0);
     await expect(page.locator("#games-search")).toHaveValue("");
     await expect(page.locator("#games-search")).toBeFocused();
     // Linear navigation follows the current toolbar order from the empty search.

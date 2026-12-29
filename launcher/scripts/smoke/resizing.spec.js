@@ -91,6 +91,7 @@ test('Friend Size switches on drag, opens friends, and restores a full launcher'
     const hub = companion.getByRole('region', {name:'Control Center'});
     await expect(tab).toHaveAttribute('aria-current','page');
     await expect(companion.getByRole('dialog')).toHaveCount(0);
+    await hub.locator("summary").filter({hasText:"Transfer controls"}).click();
     await expect(hub.getByRole('button',{name:'Pause',exact:true})).toBeVisible();
     const sections = hub.getByRole('group', { name: 'Visible sections' });
     await expect(sections).toBeHidden();

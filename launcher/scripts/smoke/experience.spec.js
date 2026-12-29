@@ -20,6 +20,7 @@ test("Control Center, startup preferences and TV library",async()=>{
     await panel.getByRole("button",{name:"Customize"}).click();
     await expect(panel.getByRole("group",{name:"Visible sections"})).toBeVisible();
     await panel.getByRole("button",{name:"Done",exact:true}).click();
+    await panel.locator("summary").filter({hasText:"Transfer controls"}).click();
     await panel.getByRole("button",{name:"Pause",exact:true}).click();
     await panel.getByRole("button",{name:"Resume",exact:true}).click();
     const speed = panel.getByRole("button",{name:"Unlimited"});
@@ -78,18 +79,12 @@ test("Control Center, startup preferences and TV library",async()=>{
     await expect(prefs.getByLabel("Update schedule")).toHaveValue("night");
     await expect(panel).toHaveCount(0);
     // Exercise the controller polling path with a standard gamepad in the isolated renderer.
-    await page.evaluate(()=>{
-      Object.defineProperty(document,"hasFocus",{configurable:true,value:()=>true});
-      Object.defineProperty(navigator,"getGamepads",{configurable:true,value:()=>[{
-        mapping:"standard",axes:[0,0],buttons:Array.from({length:16},(_,i)=>({pressed:window.pressed.includes(i)}))
-      }]});
-      window.pressed=[4,5];
-      window.dispatchEvent(new Event("focus"));
-    });
+    const press=await require("./controller-fixture").connectPad(page);
+    await press(4,5);
     await expect(panel.getByRole("heading",{name:"Control Center"})).toBeVisible();
-    await page.evaluate(()=>{window.pressed=[1];});
+    await press(1);
     await expect(panel).toHaveCount(0);
-    await page.evaluate(()=>{delete navigator.getGamepads;delete document.hasFocus;delete window.pressed;});
+    await page.evaluate(()=>{delete navigator.getGamepads;delete document.hasFocus;delete window.buttons;});
     await page.evaluate(()=>window.dispatchEvent(new CustomEvent("pb-profile",{detail:{
       game:{slug:"custom-steam-123",title:"Imported demo",store:"Steam",genres:["Adventure"]}
     }})));
