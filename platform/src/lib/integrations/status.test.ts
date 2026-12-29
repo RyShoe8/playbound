@@ -7,6 +7,7 @@ import { computeGameIntegrations, type RegistryLookups } from "./status";
 import { withSaveDefaults } from "../catalogSaveDefaults";
 import { withInputGuide } from "../controls/inputGuides";
 import { launcherEditionControls } from "../controls/editionGuide";
+import { getMultiplayerAdapter } from "../multiplayer/adapters";
 
 const none: RegistryLookups = {
   adapter: () => ({ registered: false, adapterType: "official" }),
@@ -651,6 +652,9 @@ it.each([
   ["next-gen-chess","https://ngchess.com"],
   ["property-rush","https://playboardit.com/play/highroad"],
   ["pixreveal","https://pixreveal.com"],
+  ["pokemon-redstone","https://pokemon-redstone.pages.dev/"],
+  ["zeldamon","https://zeldamon.pages.dev/"],
+  ["vidrip-party","https://vidrip.party/?s=playbound"],
 ])("restricts the %s campaign exclusion to the reviewed online release", (slug,url)=>{
   const recipe = {enabled:true,kind:"external" as const,url};
   const g = game({slug,website:url,platforms:["Web"],browserPlayable:true,launchMethods:["browser"],
@@ -675,6 +679,41 @@ it.each([
   }
   const campaign = {status:"live",source:"Trusted host",detail:"accepted match"} as const;
   expect(computeGameIntegrations({...input,campaign},none).campaignReview?.level).toBe("Verified");
+});
+
+it("distinguishes the Fishing Planet friends room from entry in a scored competition", () => {
+  const slug = "fishing-planet";
+  const recipe = {enabled:true,kind:"external" as const,url:"https://store.steampowered.com/app/380600/"};
+  const g = game({slug,features:["Multiplayer"],tags:["Online"],launcherInstall:recipe});
+  const {client,adapterType} = getMultiplayerAdapter(slug);
+  const info = {registered:true,adapterType,partySteps:client?.inGameSteps};
+  const check = (adapter = info, base = g) => computeGameIntegrations(
+    {game:base,editions:[],modCount:0},{...none,adapter:()=>adapter});
+  expect(check().systems.campaigns.status).toBe("na");
+  expect(check().campaignReview?.data).toBe("Friends Only waterway");
+  expect(check({...info,partySteps:["Enter a competition"]}).systems.campaigns.status).toBe("todo");
+  expect(check({...info,partySteps:undefined}).systems.campaigns.status).toBe("todo");
+  expect(check({...info,registered:false}).systems.campaigns.status).toBe("todo");
+  for (const change of [{enabled:false},{url:"https://example.com"},{urlLinux:"https://example.com/other"}]) {
+    expect(check(info,{...g,launcherInstall:{...recipe,...change}}).systems.campaigns.status).toBe("todo");
+  }
+});
+
+it("recognizes a duplicate hidden browser destination while keeping alternate editions under review", () => {
+  const slug = "pixreveal", website = "https://pixreveal.com";
+  const base = game({slug,website,platforms:["Web"],browserPlayable:true,launchMethods:["browser"],
+    features:["Multiplayer"],tags:["Online"]});
+  const mirror = {gameSlug:slug,slug:"browser",status:"active",type:"official",visibility:"hidden",isDefault:true,
+    installMethod:"browser",installConfig:{browser:{playUrl:website}}} as Edition;
+  const check = (...editions:Edition[]) => computeGameIntegrations({game:base,editions,modCount:0},none).systems.campaigns;
+  expect(check(mirror)).toEqual(check());
+  for (const change of [
+    {visibility:"unlisted"}, {visibility:"public"}, {isDefault:false}, {type:"community"}, {installMethod:"playbound_installer"},
+    {installConfig:{}}, {installConfig:{browser:{playUrl:website+"/other"}}},
+  ] as Partial<Edition>[]) {
+    expect(check({...mirror,...change}).status).toBe("todo");
+  }
+  expect(check(mirror,{...mirror,slug:"other",isDefault:false}).status).toBe("todo");
 });
 
 it("covers the reviewed openMERC builds without claiming gamepad support for the original",()=>{

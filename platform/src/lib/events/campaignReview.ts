@@ -25,7 +25,7 @@ export type CampaignReview = {
   reviewed: string;
 };
 
-export function campaignReview(slug: string, entry: IntegrationEntry, release?: string | LauncherInstall): CampaignReview | undefined {
+export function campaignReview(slug: string, entry: IntegrationEntry, release?: string | LauncherInstall, partySteps?: readonly string[]): CampaignReview | undefined {
   if (!Object.hasOwn(audit, slug) || (entry.status === "na" && entry.detail === "No network multiplayer route for campaigns")) return undefined;
 
   const row = audit[slug as keyof typeof audit];
@@ -51,6 +51,14 @@ export function campaignReview(slug: string, entry: IntegrationEntry, release?: 
     if (!accepted) {
       const url = typeof release === "string" ? release : release?.url;
       if (scoring.kind !== "none" || url !== scope.url || (!setup && !reviewed)) return undefined;
+      // A store can offer several modes. Reopen when the party starts using
+      // a different one, even if the store URL stays exactly the same.
+      if ("externalPartySteps" in row && (
+        typeof release !== "object" || !release.enabled || release.kind !== "external" ||
+        release.urlMac || release.urlLinux || release.urlLinuxArm64 || release.urlWinArm64 || release.urlMacX64 ||
+        !partySteps || partySteps.length !== row.externalPartySteps.length ||
+        row.externalPartySteps.some((step,index) => step !== partySteps[index])
+      )) return undefined;
       // The LAN protocol was checked for each distributed build. Reopen
       // review if a platform override changes or a new one appears.
       if ("lanPackageOnly" in row && (typeof release !== "object" || !release.enabled ||
@@ -69,8 +77,8 @@ export function campaignReview(slug: string, entry: IntegrationEntry, release?: 
   };
 }
 
-export function reviewEntry(slug: string, entry: IntegrationEntry, release?: string | LauncherInstall): IntegrationEntry {
-  const assessment = campaignReview(slug, entry, release);
+export function reviewEntry(slug: string, entry: IntegrationEntry, release?: string | LauncherInstall, partySteps?: readonly string[]): IntegrationEntry {
+  const assessment = campaignReview(slug, entry, release, partySteps);
   if (!assessment || entry.source !== "Campaign setup" || entry.status !== "todo") return entry;
 
   if (assessment.declined) {

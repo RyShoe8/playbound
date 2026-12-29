@@ -67,7 +67,7 @@ it.each([
   "poolsim", "property-rush", "quake-champions", "sephiria",
   "slapshot-rebound", "sport-animals", "star-conflict", "lord-of-the-rings-online",
   "tinywind", "rainbow-six-siege", "tyr", "where-winds-meet",
-  "war-thunder",
+  "war-thunder", "pokemon-redstone", "zeldamon", "vidrip-party",
 ])("keeps %s out of automatic play until a trusted result is available",slug=>{
   expect(scoringPath(slug).kind).toBe(slug==="rainbow-six-siege"?"file":"none");
   expect(previewCards.some(c=>c.slug===slug)).toBe(false);

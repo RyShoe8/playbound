@@ -177,6 +177,61 @@ function desktopGuide(label: string, sourceUrl: string, notes: string,
 }
 
 export const inputGuides: Readonly<Record<string, Guide>> = {
+  "battalion-legacy": desktopGuide(
+    "Battalion 1944 PC key bindings", "https://www.magicgameworld.com/battalion-1944-pc-keyboard-controls-key-bindings/",
+    "Start with the original Battalion 1944 bindings and compare them with your Legacy settings. Put lean on the bumpers so you can peek around a corner without taking your thumbs off the sticks.",
+    [
+      ["W / A / S / D", "Move", "Left stick"], ["Mouse", "Aim", "Right stick"],
+      ["Left mouse button", "Fire", "RT"], ["Right mouse button", "Toggle sights", "LT"],
+      ["Q", "Lean left", "LB"], ["E", "Lean right", "RB"],
+      ["Left Shift", "Toggle running", "Left stick click"], ["Space", "Jump", "A"],
+      ["C", "Toggle crouch", "B"], ["Left Ctrl", "Go prone or stand up", "D-pad down"],
+    ]),
+  "broke-protocol": desktopGuide(
+    "Broke Protocol beginner guide", "https://github.com/broke-protocol/broke-protocol/wiki/Beginners-Guide",
+    "Point at an object before opening the menu. Look at a car and choose Drive to get behind the wheel. Assign equipment to keys 1 through 4 before using the D-pad shortcuts.",
+    [
+      ["W / A / S / D", "Walk or drive", "Left stick"], ["Mouse", "Look or point", "Right stick"],
+      ["Middle mouse button", "Open interactions", "RB"], ["Left mouse button", "Select a menu item", "RT"],
+      ["1", "Equipment slot 1", "D-pad up"], ["2", "Equipment slot 2", "D-pad right"],
+      ["3", "Equipment slot 3", "D-pad down"], ["4", "Equipment slot 4", "D-pad left"],
+    ]),
+  "might-and-magic-4-5-world-of-xeen": desktopGuide(
+    "World of Xeen manual", "https://www.mogelpower.de/manuals/Might_and_Magic_World_of_Xeen_Manual_English.pdf#page=32",
+    "Use the D-pad to move one square at a time. Hold Ctrl while turning to sidestep. Check your food before resting and keep the mouse available for portraits and inventory.",
+    [
+      ["Up / Down", "Step forward or back", "D-pad up / down"], ["Left / Right", "Turn", "D-pad left / right"],
+      ["Ctrl", "Hold to sidestep with left or right", "LT"], ["Space", "Use what is in front of you", "A"],
+      ["C", "Open casting or cast the selected spell", "X"], ["Enter", "Confirm selection", "Y"],
+      ["R", "Rest", "View"], ["Mouse", "Move the pointer", "Right stick"], ["Left mouse button", "Select", "RT"],
+    ]),
+  "nova-life-amboise": desktopGuide(
+    "Nova-Life PC controls", "https://www.magicgameworld.com/pc-controls-for-nova-life-amboise/",
+    "These movement keys use a French AZERTY keyboard. Match the four directions to your in-game movement keys first. Keep push-to-talk separate from the interaction menu.",
+    [
+      ["Z / Q / S / D", "Walk", "Left stick"], ["Left Shift", "Sprint", "Left stick click"],
+      ["F", "Interact", "A"], ["F4", "Open interactions", "Y"], ["F1", "Show or hide the pointer", "View"],
+      ["V", "Change view", "Right stick click"], ["X", "Push to talk", "LB"],
+      ["L", "Switch headlights", "D-pad up"], ["H", "Sound the horn", "D-pad down"],
+    ]),
+  "pirates-vikings-and-knights-ii": desktopGuide(
+    "PVKII player guide", "https://www.pvkii.com/playerguide/playerguide.html",
+    "Hold a swing to charge it, then release to strike. You can cancel a swing with a parry. With a shield equipped, keep blocking and press attack for a shield bash.",
+    [
+      ["W / A / S / D", "Move and choose a swing direction", "Left stick"], ["Mouse", "Look", "Right stick"],
+      ["Left mouse button", "Attack", "RT"], ["Right mouse button", "Parry, block or aim", "LT"],
+      ["Middle mouse button", "Use a charged special", "RB"], ["Tab", "Show scores", "View"],
+    ]),
+  "project-5-sightseer": desktopGuide(
+    "Sightseer PC shortcuts", "https://www.cheatbook.de/files/project-5-sightseer.htm",
+    "Open the map and pick a marker before sending a scout. Use the cargo shortcut when your vehicle is close to a drop. These shortcuts cover exploration. Keep the mouse handy for building.",
+    [
+      ["Mouse", "Point at a target", "Right stick"], ["Left mouse button", "Select", "RT"],
+      ["Right mouse button", "Open vehicle actions or place a map marker", "LT"],
+      ["M", "World map", "View"], ["V", "Send a scout drone", "Y"], ["G", "Collect nearby cargo", "X"],
+      ["I", "Inventory", "D-pad up"], ["T", "Trade routes", "D-pad left"],
+      ["Y", "Research", "D-pad right"], ["U", "Daily summary at an outpost", "D-pad down"],
+    ]),
   "valor-mmo": {
     mode: "native", sourceUrl: "https://www.valormmo.com/whats-new",
     notes: "Use the on-screen button hints to find skills on each hotbar. To change a binding, open Menu, then Controls and Key Bindings.",

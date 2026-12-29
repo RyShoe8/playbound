@@ -11,6 +11,21 @@ function game(slug: string, ...extra: ControlSchemeBlock[]) {
 }
 
 describe("catalog input guidance", () => {
+  it.each([
+    ["battalion-legacy","Lean right","E"],
+    ["broke-protocol","Open interactions","Middle mouse button"],
+    ["might-and-magic-4-5-world-of-xeen","Rest","R"],
+    ["nova-life-amboise","Walk","Z / Q / S / D"],
+    ["pirates-vikings-and-knights-ii","Use a charged special","Middle mouse button"],
+    ["project-5-sightseer","Send a scout drone","V"],
+  ])("adds %s shortcuts to an empty record without claiming automatic controller support", (slug,action,input) => {
+    const result = withInputGuide({slug} as Game);
+    expect(result.controls?.schemes).toMatchObject([{scheme:"keyboard",sourceUrl:expect.stringMatching(/^https:\/\//)}]);
+    expect(result.controls?.schemes[0].bindings).toContainEqual({action,input});
+    expect(result.controls?.guideMode).toBe("manual");
+    expect(result.controls?.manualLayout?.some(b=>b.action === action+" ("+input+")")).toBe(true);
+    expect(result.hasControllerSupport).toBeUndefined();
+  });
   it("keeps Valor’s native layout separate from the manual Medieval Lands mouse layout", () => {
     const apply = (slug: string) => withInputGuide({ ...game(slug), features: [], hasControllerSupport: undefined,
       controls: { schemes: [keyboard], unlistedControllerSource: "https://example.org" } });

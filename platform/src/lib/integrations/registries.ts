@@ -24,6 +24,7 @@ export const codeRegistries: RegistryLookups = {
     return {
       registered: Boolean(catalogIntegrations(slug)?.multiplayer) || REGISTERED_ADAPTERS.has(adapter),
       adapterType: adapter.adapterType,
+      partySteps: adapter.client?.inGameSteps,
       optionalLan: adapter.adapterType === "official" && !!adapter.virtualLan?.inGameSteps?.length,
       notes: adapter.notes,
     };

@@ -77,6 +77,10 @@ Keep one research record per catalog slug in [campaignAudit.json](../src/lib/eve
 
 Use `onlinePackageOnly` to limit an unsupported assessment to a specific URL and the online route alone. A new edition, transport, URL or reader reopens the check. Revisit the finding when the site changes at the same URL. An N/A entry counts toward coverage and never grants campaign credit.
 
+A hidden, official default browser entry that opens the exact same page uses the base review. A different destination or any public or unlisted edition needs a separate review.
+
+For a store game with multiple modes, record the reviewed lobby instructions in `externalPartySteps` alongside `onlinePackageOnly`. A changed prompt, a new platform override or a change to the official party route reopens the check. For example, Fishing Planet requires a separate competition entry before an angler can earn a placement. A friends room provides no competition result.
+
 ### Shared-screen results
 
 For a reviewed shared-screen release, `sharedScreenOnly` records the exact

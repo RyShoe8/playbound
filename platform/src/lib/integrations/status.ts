@@ -40,6 +40,7 @@ export type AdapterInfo = {
   /** False when the game has no entry and the default ("official") was returned. */
   registered: boolean;
   optionalLan?: boolean;
+  partySteps?: readonly string[];
   adapterType: "playbound-native" | "managed-server" | "direct-ip" | "virtual-lan" | "official";
   notes?: string;
 };
@@ -444,10 +445,21 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   // Browser-only games launch the website, even when a superseded desktop
   // recipe remains in storage. Mirror the actual destination, not the recipe.
   const browserOnly = game.launchMethods?.includes("browser") && !game.launchMethods.includes("install");
-  const campaignRelease = editions.some(ed => ed.gameSlug === slug && !ed.virtual)
+  // Older web imports also stored the same URL as a hidden default edition.
+  // A separate playable edition or a different destination needs its own review.
+  const otherRelease = editions.some(ed => {
+    if (ed.gameSlug !== slug || ed.virtual) return false;
+    const samePage = browserOnly && game.browserPlayable && !!game.website &&
+      ed.status === "active" && ed.visibility === "hidden" && ed.isDefault && ed.type === "official" &&
+      ed.installMethod === "browser" && ed.installConfig?.browser?.playUrl === game.website;
+    return !samePage;
+  });
+  const campaignRelease = otherRelease
     ? undefined
     : browserOnly ? game.website : game.launcherInstall?.enabled ? game.launcherInstall : undefined;
-  systems.campaigns = reviewEntry(slug, systems.campaigns, campaignRelease);
+  const officialSteps = adapter.registered && adapter.adapterType === "official" && !adapter.optionalLan
+    ? adapter.partySteps : undefined;
+  systems.campaigns = reviewEntry(slug, systems.campaigns, campaignRelease, officialSteps);
 
   // Player counter
   // A browser link or store page cannot report a running process.
@@ -552,7 +564,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     catalogStatus: game.status ?? "published",
     partyCheck,
     systems,
-    campaignReview: campaignReview(slug, systems.campaigns, campaignRelease),
+    campaignReview: campaignReview(slug, systems.campaigns, campaignRelease, officialSteps),
     editionIssues: reviewedEditions.editionIssues,
     artworkReview:[
       !game.coverImage&&"Cover",!game.screenshots?.some(Boolean)&&"Screenshots",!game.videos?.some(Boolean)&&"Video",
