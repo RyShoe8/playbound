@@ -128,7 +128,7 @@ html[data-pb~="catalog"] #content .game-grid .game-card .card-title-text {font-s
 html[data-pb~="catalog"] #content .games-filter-count{display:block;white-space:nowrap}
 html[data-pb~="catalog"] #content .games-filter-row .premium-select{min-width:140px}
 html[data-pb~="catalog"] #view-home .site-home-layout{display:block}
-.pb-home-lead {display:grid;grid-template-columns:minmax(0,1.95fr) minmax(264px,1fr);gap:16px;align-items:stretch}
+.pb-home-lead {display:grid;margin-bottom:16px;grid-template-columns:minmax(0,1.95fr) minmax(264px,1fr);gap:16px;align-items:stretch}
 .pb-home-lead #home-feature {min-width:0; min-height:246px; background:#101e30;isolation:isolate;display:flex;align-items:center}
 .pb-home-lead #home-feature .site-feature-art {object-position:65% 40%;opacity:1;z-index:-2;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pb-home-lead #home-feature::before {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#091829 3%,#091829e6 31%,#09182970 70%,#09182920),linear-gradient(0deg,#07152680,transparent);z-index:-1}
@@ -145,7 +145,6 @@ html[data-pb~="catalog"] .pb-home-lead #home-feature h2{font-family:"Segoe UI",s
 .pb-play-details summary{cursor:pointer}
 .pb-play-details[open] summary{color:var(--pb-sky)}
 .pb-home-lead:has(.pb-play-details[open],.pt-sheet){align-items:start}
-.pb-home-links{margin:14px 0}
 html[data-pb~="catalog"] #pb-recent span{color:var(--pb-sub)}
 html[data-pb~="catalog"] #pb-recent [aria-pressed=true] span{color:var(--pb-sky)}
 html[data-pb~="catalog"] #view-home .site-home-rail{display:grid;grid-template-columns:2fr 1fr;align-items:start}

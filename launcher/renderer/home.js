@@ -100,11 +100,7 @@ function ensureHomeShell() {
     const lead=document.createElement("div");
     lead.className="pb-home-lead";
     lead.append(find("#home-feature"),find("#home-availability"));
-    const actions=document.createElement("div");
-    actions.className="pb-home-links pb-browse-links";
-    actions.innerHTML='<button data-home-view="deals">'+navIconSvg("deals")+'Game deals</button><button data-week>'+navIconSvg("events")+'This week</button>';
-    actions.querySelector("[data-week]").onclick=()=>find("#home-free-grid").closest("section").scrollIntoView({block:"start"});
-    layout.before(lead,actions,find(".pb-recent-row"));
+    layout.before(lead,find(".pb-recent-row"));
     find(".site-page-heading .site-eyebrow").remove();
     find(".site-page-heading .view-sub").textContent="Pick up where you left off or find someone to play with.";
     find("#home-popular-grid").closest("section").querySelector("h2").textContent="Most Popular";

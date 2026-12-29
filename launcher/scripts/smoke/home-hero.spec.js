@@ -16,6 +16,8 @@ test("Jump right in holds its position for long, short and missing descriptions"
     const errors=[];
     page.on("pageerror",e=>errors.push(e.message));
     await expect(page.locator(".pb-home-lead #home-feature")).toBeVisible();
+    await expect(page.locator("#view-home").getByRole("button", { name: /^(Game deals|This week)$/i })).toHaveCount(0);
+    await expect(page.locator("#view-home #home-free-grid")).toHaveCount(1);
     if(release) expect(page.url()).toContain("app.asar/renderer/");
     for(const width of [1366,900]){
       await page.setViewportSize({width,height:720});
@@ -38,7 +40,9 @@ test("Jump right in holds its position for long, short and missing descriptions"
           if(!rail || !actions?.offsetWidth)return false;
           const buttons=[...actions.querySelectorAll("button")].filter(b=>b.offsetWidth>0);
           if(!buttons.length)return false;
-          return [bounds(hero).height,bounds(rail).top,bounds(actions).top,
+          // Hovering a partially visible card can scroll #content. Compare layout within it.
+          const scrollTop=document.getElementById("content").scrollTop;
+          return [bounds(hero).height,bounds(rail).top+scrollTop,bounds(actions).top+scrollTop,
             buttons.every(b=>bounds(b).right<=bounds(hero).right && bounds(b).bottom<=bounds(hero).bottom)];
         });
         const position=await measurement.jsonValue();
