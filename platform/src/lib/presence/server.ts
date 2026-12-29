@@ -461,7 +461,7 @@ export async function sweepStalePresence(now = new Date()) {
 
   const lfgCleared = await Presence.updateMany(
     { lookingForPlayersUntil: { $ne: null, $lte: now } },
-    { $set: { lookingForPlayersUntil: null, lookingForPlayersGameId: null, lookingForPlayersGameIds: [] } }
+    { $set: { lookingForPlayersUntil: null, lookingForPlayersGameId: null, lookingForPlayersGameIds: [], lookingForPlayersDiscordName: false } }
   );
 
   const sessions = await PlatformSession.updateMany(

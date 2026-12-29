@@ -12,8 +12,8 @@ import { availabilityForFriends } from "./availabilityService";
 import { createPlatformEvent, eventCreateSchema } from "@/lib/events/service";
 import PlatformEvent from "@/lib/models/PlatformEvent";
 import Presence from "@/lib/models/Presence";
-import { getLookingToPartyCounts, listLookingToParty } from "@/lib/playTogether/lookingToParty";
-import { POST as stopLooking } from "@/app/api/presence/lfg/route";
+import { discordLookingToParty, getLookingToPartyCounts, listLookingToParty } from "@/lib/playTogether/lookingToParty";
+import { POST as setLooking } from "@/app/api/presence/lfg/route";
 import { sweepStalePresence } from "@/lib/presence/server";
 vi.mock("@/lib/db", () => ({ default: async () => undefined }));
 vi.mock("next/server", async (original) => ({ ...await original<typeof import("next/server")>(), after: vi.fn() }));
@@ -66,6 +66,17 @@ it("creates a normal unlisted event without publishing a public listing", async 
   expect(await PlatformEvent.countDocuments({ visibility: { $ne: "unlisted" } })).toBe(0);
   expect(await User.countDocuments()).toBe(7);
 });
+it("uses the signed-in player's name only when the current request shares it with Discord", async () => {
+  const set = async (body: object) => {
+    const response = await setLooking(new Request("https://test/api/presence/lfg", { method: "POST", body: JSON.stringify(body) }));
+    expect(response.status).toBe(200);
+    return (await discordLookingToParty(Date.now())).usernames;
+  };
+  expect(await set({ enabled: true, showNameOnDiscord: true, username: "someone_else" })).toEqual(["owner"]);
+  expect(await set({ enabled: true })).toEqual([]);
+  expect(await set({ enabled: true, showNameOnDiscord: true })).toEqual(["owner"]);
+  expect(await set({ enabled: false })).toEqual([]);
+});
 it("lists only opted-in active windows, deduplicates manual LFG, and removes expired users", async () => {
   const now = Date.now();
   const users = await User.collection.insertMany([
@@ -87,7 +98,7 @@ it("lists only opted-in active windows, deduplicates manual LFG, and removes exp
 it("Stop Looking disables automatic listing without deleting the saved window", async () => {
   const startsAt = new Date(Date.now() - 60_000), endsAt = new Date(Date.now() + 3600_000);
   await PlayAvailability.updateOne({ userId: owner }, { $set: { publishLooking: true, window: { startsAt, endsAt } } });
-  const response = await stopLooking(new Request("https://test/api/presence/lfg", { method: "POST", body: JSON.stringify({ enabled: false }) }));
+  const response = await setLooking(new Request("https://test/api/presence/lfg", { method: "POST", body: JSON.stringify({ enabled: false }) }));
   expect(response.status).toBe(200);
   const saved = await PlayAvailability.findOne({ userId: owner }).lean();
   expect(saved?.publishLooking).toBe(false);
@@ -170,7 +181,7 @@ it("pauses only the current recurring window and keeps future weekly sharing int
   await PlayAvailability.updateOne({userId:owner},{$set:{
     timezone:"UTC",weekly,publishLooking:true,window:{startsAt:new Date(now-60000),endsAt:new Date(now+3600000)}
   }},{upsert:true});
-  const response=await stopLooking(new Request("https://test/api/presence/lfg",{method:"POST",body:JSON.stringify({enabled:false})}));
+  const response=await setLooking(new Request("https://test/api/presence/lfg",{method:"POST",body:JSON.stringify({enabled:false})}));
   expect(response.status).toBe(200);
   const saved=await PlayAvailability.findOne({userId:owner}).lean();
   expect(saved?.publishLooking).toBe(true);

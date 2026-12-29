@@ -12,6 +12,14 @@ describe("#find-players", () => {
   it("leaves a card that is still right alone", () => {
     expect(planCards([card("a")], [posted("m1", card("a"))])).toEqual({ post: [], edit: [], remove: [] });
   });
+  it("edits the Looking to Party card in place without pinging anyone", () => {
+    const old = { ...card("a"), key: "looking", title: "1 person is looking to play", text: "OpenRA",
+      url: "https://playbound.club/looking-to-party?via=discord", button: "Play together" };
+    const named = { ...old, title: "Alex is looking to play" };
+    expect(planCards([named], [posted("m1", old)])).toEqual({ post: [], edit: [{ id: "m1", card: named }], remove: [] });
+    expect(cardMessage(named).allowedMentions).toEqual({ parse: [] });
+    expect(planCards([], [posted("m1", named)]).remove).toEqual(["m1"]);
+  });
   it("edits when seats change, posts new parties, and removes finished ones, duplicates and strays", () => {
     const plan = planCards(
       [card("a", "2 players waiting"), card("b")],

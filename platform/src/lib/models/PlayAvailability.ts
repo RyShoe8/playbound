@@ -3,6 +3,7 @@ const schema = new Schema({
   userId: { type: Schema.Types.ObjectId, ref: "User", required: true, unique: true },
   timezone: { type: String, required: true },
   publishLooking: { type: Boolean, default: false, index: true },
+  showNameOnDiscord: { type: Boolean, default: false },
   window: { type: { startsAt: Date, endsAt: Date }, default: null },
   pausedUntil: Date,
   roomWatches: { type: [String], default: undefined },

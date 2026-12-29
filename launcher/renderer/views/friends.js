@@ -688,7 +688,7 @@ async function renderFriendsView({partyId} = {}) {
           <div>
             <h2 style="margin: 0; font-size: 16px; font-weight: bold;">What do you want to play?</h2>
             <p class="view-sub" style="margin: 4px 0 0; font-size: 13px;">
-              Pick games you want to play, or skip it and you'll show as up for anything. Expires in 60 minutes.
+              Pick games or leave this blank if you’re up for anything. Your PlayBound username and game picks appear in #find-players on the PlayBound Discord for up to an hour.
             </p>
           </div>
           <div id="lfg-chosen" class="card-tags" style="margin: 0;"></div>

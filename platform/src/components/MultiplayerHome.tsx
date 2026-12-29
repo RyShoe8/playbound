@@ -168,7 +168,7 @@ export function MultiplayerHome({
         const res = await fetch("/api/presence/lfg", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ enabled: true, gameSlugs: slugs }),
+          body: JSON.stringify({ enabled: true, gameSlugs: slugs, showNameOnDiscord: true }),
         });
         if (res.ok) {
           setLtpActive(true);
@@ -387,7 +387,7 @@ export function MultiplayerHome({
                 What games do you want to play right now?
               </h2>
               <p className="text-xs text-muted-foreground">
-                {roomOffers ? "Signed-in players can see your name, installed games and picks for an hour. Pick games to receive public room suggestions." : "Select games you want to play. PlayBound will match you with other players searching for overlapping games or direct you into open parties."}
+                Your PlayBound username and game picks appear in #find-players on the PlayBound Discord for up to an hour. Signed-in players can also see your installed games. {roomOffers ? "Pick games for public room suggestions." : "Pick games to find other players."}
               </p>
             </div>
             <button

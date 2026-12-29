@@ -93,6 +93,9 @@ export default function PrivacyPage() {
             social identifiers (e.g. Discord username or ID if connected for party matchmaking).
             If you turn on Discord messages, we send the matching notifications to you through Discord. The
             launcher shows the game you’re playing on your Discord profile unless you turn that off or hide your activity.
+            When you start Looking to Party, the PlayBound Discord can show your PlayBound username
+            and game picks in #find-players. For scheduled play windows, you can choose whether
+            to share your username in your availability settings.
             We crop profile pictures, remove metadata, and send the resized picture through Nucleas
             to Rogly for an automated safety check. Pictures that pass are public. We discard rejected
             uploads. You can remove your picture in Edit profile. Admins can remove inappropriate

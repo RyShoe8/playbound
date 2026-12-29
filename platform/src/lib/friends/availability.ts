@@ -1,4 +1,4 @@
-export type Availability = { timezone: string; window: { startsAt: string; endsAt: string } | null; weekly: { day: number; startMinute: number; endMinute: number }[]; publishLooking?: boolean };
+export type Availability = { timezone: string; window: { startsAt: string; endsAt: string } | null; weekly: { day: number; startMinute: number; endMinute: number }[]; publishLooking?: boolean; showNameOnDiscord?: boolean };
 export const emptyAvailability = (timezone = "UTC"): Availability => ({ timezone, window: null, weekly: [] });
 const formatters = new Map<string, Intl.DateTimeFormat>();
 export function scheduledLookingEnd(availability: Availability, now = Date.now()): number | null {

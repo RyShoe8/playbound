@@ -4,6 +4,9 @@ import { MongoMemoryServer } from "mongodb-memory-server";
 import DiscordConnection from "@/lib/models/DiscordConnection";
 import DiscordPlay from "@/lib/models/DiscordPlay";
 import Notification from "@/lib/models/Notification";
+import Presence from "@/lib/models/Presence";
+import PlayAvailability from "@/lib/models/PlayAvailability";
+import { getLookingToPartyCounts } from "@/lib/playTogether/lookingToParty";
 import Party from "@/lib/models/Party";
 import User from "@/lib/models/User";
 import { forwardPings, CANNOT_DM } from "../../../discord-bot/pings.js";
@@ -15,8 +18,6 @@ vi.mock("@/lib/db", () => ({ default: async () => {} }));
 vi.mock("@/lib/realtime/partyVersion", () => ({ bumpPartyVersion: vi.fn() }));
 vi.mock("@/lib/events/service", () => ({ listPublicEvents: async () => [] }));
 vi.mock("@/lib/catalog", () => ({ listGames: async () => [{ slug: "openra", title: "OpenRA", coverImage: "/covers/openra.png" }] }));
-const looking = vi.hoisted(() => ({ total: 0, byGame: {} as Record<string, number> }));
-vi.mock("@/lib/playTogether/lookingToParty", () => ({ getLookingToPartyCounts: async () => looking }));
 vi.mock("@/lib/playTogether/party", () => ({
   createParty: async (o: { userId: string; gameSlug: string; visibility: string; unlistedOnDiscord?: boolean }) => {
     const doc = await Party.create({ leaderId: o.userId, members: [{ userId: o.userId, role: "leader" }], gameSlug: o.gameSlug, visibility: o.visibility, status: "forming", unlistedOnDiscord: o.unlistedOnDiscord });
@@ -42,10 +43,9 @@ beforeAll(async () => {
 }, 120_000);
 afterAll(async () => { await mongoose.disconnect(); await mongo?.stop(); });
 beforeEach(async () => {
-  for (const model of [User, Party, Notification, DiscordConnection, DiscordPlay]) await model.deleteMany({});
+  for (const model of [User, Party, Notification, DiscordConnection, DiscordPlay, Presence, PlayAvailability]) await model.deleteMany({});
   const users = await User.collection.insertMany([{ username: "Alex", email: "a@example.test" }, { username: "Blake", email: "b@example.test" }]);
   ids = Object.values(users.insertedIds).map(String);
-  looking.total = 0; looking.byGame = {};
 });
 
 it("shows a public party by game and seats, and never a name", async () => {
@@ -70,10 +70,61 @@ it("hides the party of someone who appears offline", async () => {
   await User.updateOne({ _id: ids[0] }, { $set: { "preferences.appearOffline": true } }, { strict: false });
   expect(await discordCards()).toEqual([]);
 });
-it("shows people looking to party as a count, and nothing at all when nobody is", async () => {
-  expect(await discordCards()).toEqual([]);
-  looking.total = 2; looking.byGame = { openra: 1, "draft-game": 1 };
-  expect((await discordCards())[0]).toMatchObject({ title: "2 people are looking to play", text: "OpenRA" });
+it("names the player on the existing card, keeps public counts anonymous and removes expired listings", async () => {
+  const now = Date.now();
+  await Presence.create({
+    userId: ids[0], lookingForPlayersUntil: new Date(now + 60_000),
+    lookingForPlayersGameIds: ["openra", "draft-game"], lookingForPlayersDiscordName: true,
+  });
+  expect(await discordCards(now)).toEqual([expect.objectContaining({
+    key: "looking", title: "Alex is looking to play", text: "OpenRA",
+    url: expect.stringContaining("/looking-to-party?via=discord"), button: "Play together",
+  })]);
+  expect(await getLookingToPartyCounts()).toEqual({ total: 1, byGame: { openra: 1, "draft-game": 1 } });
+  expect(await discordCards(now + 60_000)).toEqual([]);
+});
+
+it("combines manual and scheduled listings and counts older requests anonymously", async () => {
+  const now = Date.now();
+  const endsAt = new Date(now + 60_000);
+  await PlayAvailability.create({ userId: ids[1], timezone: "UTC", publishLooking: true,
+    window: { startsAt: new Date(now - 1000), endsAt } });
+  await Presence.create({ userId: ids[0], lookingForPlayersUntil: endsAt });
+  const title = async () => (await discordCards(now))[0].title;
+  expect(await title()).toBe("2 people are looking to play");
+  await PlayAvailability.updateOne({ userId: ids[1] }, { showNameOnDiscord: true });
+  expect(await title()).toBe("Blake and 1 other are looking to play");
+  await Presence.updateOne({ userId: ids[0] }, { lookingForPlayersDiscordName: true });
+  expect(await title()).toBe("Alex and Blake are looking to play");
+  await Presence.create({ userId: ids[1], lookingForPlayersUntil: endsAt });
+  expect(await title()).toBe("Alex and 1 other are looking to play");
+});
+
+it.each(["preferences.appearOffline", "preferences.hideActivityFromFriends", "disabled"])(
+  "keeps players with %s off the card even if they shared their name", async field => {
+    await Presence.create({ userId: ids[0], lookingForPlayersUntil: new Date(Date.now() + 60_000), lookingForPlayersDiscordName: true });
+    await User.collection.updateOne({ _id: new Types.ObjectId(ids[0]) }, { $set: { [field]: true } });
+    expect(await discordCards()).toEqual([]);
+  }
+);
+
+it("fits a busy group into one Discord title and includes international names", async () => {
+  const users = await User.collection.insertMany(Array.from({ length: 10 }, (_, i) => ({
+    username: i === 0 ? "Ana María" : `Player_${i.toString().padStart(13, "0")}`, email: `player${i}@example.test`,
+  })));
+  await Presence.insertMany(Object.values(users.insertedIds).map(userId => ({
+    userId, lookingForPlayersUntil: new Date(Date.now() + 60_000), lookingForPlayersDiscordName: true,
+  })));
+  const cards = await discordCards();
+  expect(cards).toHaveLength(1);
+  expect(cards[0].title).toMatch(/^Ana María, .*and 2 others are looking to play$/);
+  expect(cards[0].title.length).toBeLessThanOrEqual(256);
+});
+
+it.each(["@everyone", "pb_123456abcdef", "alex@example.test"])("keeps %s out of Discord titles", async username => {
+  await User.collection.updateOne({ _id: new Types.ObjectId(ids[0]) }, { $set: { username } });
+  await Presence.create({ userId: ids[0], lookingForPlayersUntil: new Date(Date.now() + 60_000), lookingForPlayersDiscordName: true });
+  expect((await discordCards())[0]).toMatchObject({ title: "1 person is looking to play", text: "Up for anything" });
 });
 
 it("opens one party per Play button and sends everyone after that to it", async () => {

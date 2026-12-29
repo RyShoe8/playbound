@@ -30,15 +30,17 @@ export type LookingToPartyEntry = {
 };
 
 /** Users whose looking-to-party flag has not expired and who are visible. */
-async function visibleLookingPresences() {
+async function visibleLookingPresences(now = Date.now()) {
   await dbConnect();
-  const now = Date.now();
   const available = await publicAvailability(undefined, now, true);
   const presences = [...available].flatMap(([userId, {availability, preferences}]) => {
     const end = scheduledLookingEnd(availability, now);
     if (!end) return [];
     const picks = preferences.mode === "games" ? [...new Set(preferences.games)] : [];
-    return [{ userId, lookingForPlayersUntil:new Date(end), lookingForPlayersGameIds:picks }];
+    return [{
+      userId, lookingForPlayersUntil: new Date(end), lookingForPlayersGameIds: picks,
+      showNameOnDiscord: availability.showNameOnDiscord === true,
+    }];
   });
 
   if (presences.length === 0) return { presences: [], users: [] };
@@ -76,6 +78,23 @@ export async function getLookingToPartyCounts(): Promise<{
   byGame: Record<string, number>;
 }> {
   const { presences } = await visibleLookingPresences();
+  return lookingCounts(presences);
+}
+
+/** Keep the public counts anonymous. Only the Discord sync needs names. */
+export async function discordLookingToParty(now: number) {
+  const { presences, users } = await visibleLookingPresences(now);
+  const shared = new Set(presences.filter(p => p.showNameOnDiscord).map(p => p.userId));
+  const usernames = users
+    .filter(user => shared.has(String(user._id)))
+    .map(user => String(user.username ?? "").trim())
+    // Keep international names, but omit contact details, mention syntax and generated placeholders.
+    .filter(name => /^[\p{L}\p{M}\p{N}_ '’-]{3,20}$/u.test(name) && !/^pb_[0-9a-f]{12}$/i.test(name))
+    .sort();
+  return { ...lookingCounts(presences), usernames };
+}
+
+function lookingCounts(presences: { lookingForPlayersGameIds: string[] }[]) {
   const byGame: Record<string, number> = {};
 
   for (const p of presences) {

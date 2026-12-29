@@ -58,7 +58,12 @@ export async function availabilityForFriends(userId: string) {
     ...published.get(String(user._id))!, recentGames: [], sharedGames: shared[String(user._id)] || [] }));
   const fresh = new Map(presence.map(p => [String(p.userId), applyPresenceFreshness(p)]));
   const online = new Set([...fresh].filter(([, p]) => p.status !== "offline").map(([id]) => id));
-  const byId = new Map(records.map(record => [String(record.userId), serializeAvailability(record)]));
+  const byId = new Map(records.map(record => {
+    const id = String(record.userId);
+    const availability = serializeAvailability(record);
+    if (id === userId) availability.showNameOnDiscord = Boolean(record.publishLooking && record.showNameOnDiscord);
+    return [id, availability] as const;
+  }));
   const prefs = new Map(records.map(record => [String(record.userId), record.preferences]));
   const activitySlugs = [...new Set(users.flatMap(user => activityGameSlugs(fresh.get(String(user._id)), prefs.get(String(user._id)))))];
   const activityTitles = new Map(activitySlugs.length

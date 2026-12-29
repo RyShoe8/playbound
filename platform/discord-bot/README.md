@@ -90,9 +90,11 @@ never recreates them, so a room someone deletes stays deleted.
 ## Live cards and calendar
 
 Every minute the bot asks the site (`GET /api/discord/sync`) what to show and changes only the
-difference: one card per open public party in `#find-players`, one card with the number of people
-looking to party, and one Discord scheduled event per public tournament or campaign. The site
-sends no names. If the site does not answer, Discord is left as it is.
+cards and events that need updating. In `#find-players`, each open public party has an anonymous
+card. The shared Looking to Party card shows up to eight PlayBound usernames and counts
+everyone else. Only requests that include Discord name sharing can show a username.
+Each public tournament or campaign has a Discord scheduled event. If the site does not
+answer, Discord is left as it is.
 
 ## Direct messages
 

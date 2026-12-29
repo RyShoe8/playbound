@@ -21,6 +21,7 @@ export async function POST(req: Request) {
   try {
     const body = (await req.json()) as {
       enabled?: boolean;
+      showNameOnDiscord?: boolean;
       gameSlug?: string | null;
       gameSlugs?: string[] | null;
     };
@@ -41,6 +42,7 @@ export async function POST(req: Request) {
         {
           $set: {
             lookingForPlayersUntil: null,
+            lookingForPlayersDiscordName: false,
             lookingForPlayersGameId: null,
             lookingForPlayersGameIds: [],
           },
@@ -78,6 +80,8 @@ export async function POST(req: Request) {
       {
         $set: {
           lookingForPlayersUntil: expiresAt,
+          // Older clients only advertised visibility to signed-in players.
+          lookingForPlayersDiscordName: body.showNameOnDiscord === true,
           lookingForPlayersGameId: primarySlug,
           lookingForPlayersGameIds: gameSlugs,
           lastHeartbeat: new Date(),

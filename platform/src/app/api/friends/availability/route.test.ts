@@ -21,7 +21,7 @@ it("scopes writes to the authenticated user, ignoring a supplied user ID", async
   const response = await PUT(new Request("https://test/api/friends/availability", { method: "PUT", body: JSON.stringify({ ...emptyAvailability(), userId: "someone-else" }) }));
   expect(response.status).toBe(200);
   expect(mocks.after).toHaveBeenCalledOnce();
-  expect(mocks.update).toHaveBeenCalledWith({ userId: "owner" }, { $set: { ...emptyAvailability(), publishLooking: false } }, { upsert: true, runValidators: true });
+  expect(mocks.update).toHaveBeenCalledWith({ userId: "owner" }, { $set: { ...emptyAvailability(), publishLooking: false, showNameOnDiscord: false } }, { upsert: true, runValidators: true });
 });
 it("rejects invalid data without a write", async () => {
   mocks.auth.mockResolvedValue("owner");

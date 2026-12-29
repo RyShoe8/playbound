@@ -153,6 +153,7 @@ export function mountPlayAvailability(host, { compact = false } = {}) {
         <label class="create-party-label" style="max-width:320px">Weekly timezone<input class="create-party-input" id="pa-tz" value="${escapeHtml(s.draft.timezone)}" placeholder="America/Chicago"></label>
         <h3 style="margin:0">My usual week</h3>
         <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;"><input type="checkbox" id="pa-looking" ${s.draft.publishLooking ? 'checked' : ''}><span>Show me in Looking to Party during my play windows<br><small class="view-sub">Signed-in players can see your name and installed games while you’re available. Your full schedule stays friends-only. Save below to apply.</small></span></label>
+        <label style="padding-left:24px;font-size:13px;" ${s.draft.publishLooking ? '' : 'hidden'}><input type="checkbox" id="pa-discord" ${s.draft.showNameOnDiscord ? 'checked' : ''}> Show my PlayBound username in Discord’s #find-players during these windows</label>
         <p class="view-sub" style="margin:0;font-size:12px">Choose daytime or evening windows. For overnight availability, use a window on each day.</p>
         ${s.draft.weekly.map((slot,i) => `<div class="fd-actions">
           <select class="create-party-input" aria-label="Day" data-day="${i}">${DAYS.map((day,j)=>`<option value="${j}" ${j===slot.day?'selected':''}>${day}</option>`).join('')}</select>
@@ -197,7 +198,12 @@ export function mountPlayAvailability(host, { compact = false } = {}) {
     if (compact) return;
     if (s.editOpen) {
       $('pa-tz').oninput = (e) => { s.draft.timezone = e.target.value; };
-      $('pa-looking').onchange = (e) => { s.draft.publishLooking = e.target.checked; };
+      $('pa-looking').onchange = (e) => {
+        s.draft.publishLooking = s.draft.showNameOnDiscord = e.target.checked;
+        $('pa-discord').checked = e.target.checked;
+        $('pa-discord').closest('label').hidden = !e.target.checked;
+      };
+      $('pa-discord').onchange = (e) => { s.draft.showNameOnDiscord = e.target.checked; };
       host.querySelectorAll('[data-day]').forEach(el=>el.onchange=()=>{s.draft.weekly[el.dataset.day].day=Number(el.value);});
       host.querySelectorAll('[data-start]').forEach(el=>el.onchange=()=>{s.draft.weekly[el.dataset.start].startMinute=parseMinute(el.value);});
       host.querySelectorAll('[data-end]').forEach(el=>el.onchange=()=>{s.draft.weekly[el.dataset.end].endMinute=parseMinute(el.value)||1440;});
