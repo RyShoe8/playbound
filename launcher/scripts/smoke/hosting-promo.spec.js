@@ -127,7 +127,11 @@ for (const [name, games] of [['Arena', /dedicated server games/], ['Forge', /on 
     await expect(demo).toContainText('Stormkeep');
     await demo.locator('nav [data-tab="Players"]').click();
     await expect(demo).toContainText('Sidewinder');
-    await demo.screenshot(picture(testInfo.outputPath('demo.png')));
+    // Capture the visible dialog in place, without asking Playwright to
+    // scroll a live, resizing control panel inside its own modal.
+    await expect(demo).toBeVisible();
+    await expect(demo).toBeInViewport();
+    await page.screenshot(picture(testInfo.outputPath('demo.png')));
   } finally {
     if(app) await app.close();
     fs.rmSync(root,{recursive:true,force:true,maxRetries:5});
