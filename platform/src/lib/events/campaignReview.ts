@@ -25,11 +25,34 @@ export type CampaignReview = {
   reviewed: string;
 };
 
+const platformUrls = ["urlMac", "urlMacX64", "urlLinux", "urlLinuxArm64", "urlWinArm64"] as const;
+type PartyReview = Pick<LauncherInstall, typeof platformUrls[number]> & {
+  kind: string;
+  url: string;
+  steps: readonly string[];
+};
+
+// Match the actual party handoff. Changing even one platform, adding a
+// second edition or choosing another mode must leave the title review open.
+function matchesParty(review: PartyReview, release?: string | LauncherInstall, steps?: readonly string[]) {
+  if (!steps || steps.length !== review.steps.length || review.steps.some((step, i) => step !== steps[i])) return false;
+  if (typeof release === "string") return review.kind === "browser" && review.url === release;
+  if (!release?.enabled || review.kind !== release.kind || review.url !== release.url) return false;
+  return platformUrls.every(key => (review[key] || "") === (release[key] || ""));
+}
+
 export function campaignReview(slug: string, entry: IntegrationEntry, release?: string | LauncherInstall, partySteps?: readonly string[]): CampaignReview | undefined {
   if (!Object.hasOwn(audit, slug) || (entry.status === "na" && entry.detail === "No network multiplayer route for campaigns")) return undefined;
 
   const row = audit[slug as keyof typeof audit];
   const scoring = scoringPath(slug);
+  // Some modes only put players in the same world. Preserve the separate
+  // research into ladders, private matches and server APIs for other modes.
+  const party = "reviewedParty" in row && scoring.kind === "none" &&
+    ((entry.status === "todo" && entry.source === "Campaign setup" && entry.detail.startsWith("Online · ")) ||
+      (entry.status === "na" && entry.source === "Technical review " + row.reviewed &&
+        entry.detail.startsWith("Unsupported · Online · "))) &&
+    matchesParty(row.reviewedParty, release, partySteps) ? row.reviewedParty : null;
   // These assessments cover the current online join or shared-input path.
   // New host transports need their own result check, even before a reader exists.
   if ("onlineOnly" in row && row.onlineOnly && entry.status !== "live") {
@@ -73,7 +96,9 @@ export function campaignReview(slug: string, entry: IntegrationEntry, release?: 
     ...(story ? {preview:{name:story.name,summary:story.summary,chapters:story.chapters}} : {}),
     capture: scoring.capture,
     scoring: scoring.kind,
-    level: entry.status === "live" && entry.detail.includes("accepted match") ? "Verified" : row.level as CampaignReview["level"],
+    ...(party ? { data: party.data, finding: party.finding, next: party.finding + " " + row.next } : {}),
+    level: entry.status === "live" && entry.detail.includes("accepted match") ? "Verified"
+      : party ? "Unsupported" : row.level as CampaignReview["level"],
   };
 }
 

@@ -122,10 +122,24 @@ export interface GameMultiplayerAdapter {
 /** Native services still need join guidance, without pretending a server was provisioned. */
 // Keep the label and the native join instructions together. These never provision a room.
 const nativeLobbies: Record<string, [string, ...string[]]> = {
+  "dystopia": ["Dystopia",
+    "Use the same Dystopia release. Open Browse Servers and share the name and map of a server with room for everyone.",
+    "Join that server from the game. Check the player list and agree on Punks or Corps if the server lets you choose."],
+  "pirates-vikings-and-knights-ii": ["Pirates, Vikings, and Knights II",
+    "Open the in-game server list. Share the chosen server name and map before anyone joins.",
+    "If it is missing, compare game versions and refresh the list. Once inside, check which of the three teams has room."],
+  "pre-fortress-2": ["Pre-Fortress 2",
+    "Everyone should start the same Pre-Fortress 2 build. The regular Team Fortress 2 server list is separate.",
+    "Open the server list. Share the name of a server with enough free slots and join that entry together."],
+  "zombie-panic": ["Zombie Panic!",
+    "Launch the original Zombie Panic! together. Zombie Panic! Source uses different servers.",
+    "Pick a server with room for everyone. Share the name and map, then check the player list before the next round."],
+  // https://wiki.resonite.com/Session
+  "resonite": ["Resonite","One person opens a world and hosts a session. Set access to Private if you only want invited players.","The host sends each player a session invite. Accept it to enter that exact session. Opening the same world separately can create a second copy."],
   "dune-2000": ["Dune 2000", "Open CnCNet from the Dune 2000 folder and choose Dune 2000. Use the same map and game version.", "Leader: create a game in the CnCNet lobby. Share the room name and password in party chat. Friends: join that room and ready up."],
   "offroad-recomp": ["Offroad Recomp", "Use the same revision and mods. In Options > Online Play, choose Host a Game and share Your Code privately.", "Choose Code or Address, enter the code and select Join. The arcade version seats three, NES four and SNES two."],
   "bfme-arena": ["BFME Arena","Sign in to Arena and select the same game and patch. Have one player host a private match from the multiplayer lobby.","Share the room name in your party and join it in Arena. Confirm the map and team slots together."],
-  "arcane-merchant": ["Arcane Merchant","Choose the same build and have the shop owner load their game with online co-op enabled.","Accept the owner’s co-op invitation and check that everyone is in the same shop before opening for business."],
+  "arcane-merchant": ["Arcane Merchant","Decide whose shop to use. The owner can open an existing shop or start a new one in online co-op.","The owner invites up to three friends. Accept the invitation and check that everyone can see the same shop before opening for the day."],
   "cube-2-sauerbraten": ["Cube 2: Sauerbraten","Choose the same release. In the server browser find a server with room for your party.","Share its name and map. Join that entry together and confirm teams before the match."],
   "gartic-phone-the-telephone-game": ["Gartic Phone","Have one player create a room and copy its invite link. Keep it in the private party.","Open the link in a browser. Wait for everyone’s nickname to appear before starting the first round."],
   "glest-and-glest-advanced-engine": ["Glest","Use matching versions of classic Glest with the same map and tech tree. The host opens network slots in Custom Game.","Guests join with the reachable host address. Check factions and teams before starting. Glest Advanced Engine is a separate build."],
@@ -175,12 +189,12 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
   "project-zomboid": ["Project Zomboid","Use the same Project Zomboid branch as the server. Open Join and add the server to Favorites using its address and port.","Use your own character account credentials and the server password if required. Accept the server's Workshop downloads before entering the world."],
   "risk-of-rain-2": ["Risk Of Rain 2","Have one player create a multiplayer lobby.","Invite the group through the platform friends list. Match crossplay settings and mods."],
   "rust": ["Rust","Copy the host and port shared by your party.","On PC, open the F1 console and enter client.connect followed by that address and port."],
-  "ryzom": ["Ryzom","Share your character names and agree on a meeting place.","Invite the other characters to your team once everyone is in the same area."],
+  "ryzom": ["Ryzom","Share character names and choose a meeting spot on Atys. Leave your old team before accepting a new invitation.","The leader types /invite followed by each character’s name. Check the team list before setting out. Only the leader can add more players."],
   "s-t-a-l-k-e-r-clear-sky": ["S.T.A.L.K.E.R.: Clear Sky","Match patch versions and multiplayer mods. Pick a reachable Clear Sky server and share its name and current map.","Open Multiplayer and join the same server. Check team assignments in the match."],
   "satisfactory": ["Satisfactory","Open Server Manager, select Add Server, and enter the host's address and port.","Select that server and choose Join Game. Use the player password if the factory is private."],
   "seven-kingdoms-ancient-adversaries": ["Seven Kingdoms: Ancient Adversaries","Use the same 7KAA version and sign in through the 7kfans.com multiplayer service.","Have one player create a listed game. Share the game name and join it through that service."],
   "sky-children-of-the-light": ["Sky: Children of the Light","Exchange a Sky Code privately and accept the friendship in Sky.","Meet at Home. Select your friend in the Friend Constellation and travel to them once their area is accessible to you."],
-  "star-conflict": ["Star Conflict","Exchange pilot names in the party and have everyone return to the hangar.","Invite the other pilots to a squad. Check ship ranks and agree on a mode before the leader queues."],
+  "star-conflict": ["Star Conflict","Pick one host. Start the Steam version on that PC and wait for its local server to finish loading. The host signs in to localhost.","Friends need the host’s reachable server address. Selecting localhost on another PC opens a separate server. Return to the same host for your pilot progress."],
   "star-trek-online": ["Star Trek Online","Meet on the same map and check the instance number.","Invite the other captains to your team before starting a mission."],
   "star-wars-empire-at-war-gold-pack": ["Star Wars: Empire at War Gold Pack","Use the same multiplayer service and pick either Empire at War or Forces of Corruption. Match active mods.","On Steam, create an online game and share the lobby name. Join the same lobby and choose sides."],
   "star-wars-jedi-knight-jedi-academy": ["Star Wars Jedi Knight: Jedi Academy","Start Jedi Academy multiplayer on matching versions.","Select the same server in the browser and check that everyone has the required maps."],
@@ -204,7 +218,7 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
   // https://www.playtyr.com/patch-notes/tyr-patch-notes-2026-02-28
   "tyr": ["Tyr", "Have the leader create a custom game and choose the map.", "Share the invite code in party chat. Join by code and check teams before the leader starts."],
   // https://tinywind.io/wiki/briefing
-  "tinywind": ["TinyWind", "Open PvP Cove and select Duel Arena.", "Ranked duels use matchmaking. You can compare results here, but the game chooses your opponent."],
+  "tinywind": ["TinyWind","Open PvP Cove and choose Duel Arena. Ranked matchmaking picks your opponent, so friends may enter different duels.","After each duel, open Duel History to compare results with your party. The ladder shows your overall rating."],
   // https://docs.jj2.plus/guide_joinserver.php
   "jazz-jackrabbit-2-collection": ["Jazz Jackrabbit 2 Collection", "Launch the same JJ2+ version. Have one player start a listed Internet game.", "Share the server name in party chat and join it from the Internet Play list."],
   "poolsim": ["PoolSim","Choose Online and invite a friend instead of entering matchmaking.","Send the invitation link to your opponent in a private party. Open it in a browser to join the same table."],
@@ -364,7 +378,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     protocol: "official",
     client: {
       inGameJoinPrompt: true,
-      inGameSteps: ["Open CityRT and use its online play options to meet in the same city. PlayBound coordinates the party; CityRT runs the online service."],
+      inGameSteps: [
+        "The host opens the city and shares its room invite link privately. Anyone with access could change the city.",
+        "Open the link and check that you see the same map. If you can only watch, ask the host for permission to build.",
+      ],
     },
   },
   librecorsa: {
@@ -438,8 +455,8 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       ],
     },
   },
-  bigboard: {
-    gameSlug: "bigboard",
+  "bigboard-games": {
+    gameSlug: "bigboard-games",
     title: "Bigboard",
     tier: "tier3_official",
     adapterType: "official",
@@ -448,8 +465,8 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       inGameJoinPrompt: true,
       requiresRoomCode: true,
       inGameSteps: [
-        "Open bigboard.games on each phone or tablet. One player starts a table.",
-        "Join that table with its four-letter code or QR link, then follow the selected game's device layout and touch controls.",
+        "One player opens BIGBOARD.GAMES and starts a table. Send the table link or four-letter code in party chat.",
+        "Open the link on your own phone or choose Have a code? and enter the code. Pick an online game once everyone is at the table. Tilt Run needs everyone together.",
       ],
     },
     notes: "Browser table service with touch controls. Each player uses their own device; do not route this through PC couch streaming or a PlayBound dedicated server.",
@@ -2409,6 +2426,13 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     tier: "tier3_official",
     adapterType: "official",
     protocol: "official",
+    client: {
+      inGameJoinPrompt: true,
+      inGameSteps: [
+        "Choose characters in the same league that can join a party. Solo Self-Found characters cannot group up.",
+        "Press S to open Social. Invite your friends by character name and travel to the same area. Check that you can see each other before moving on.",
+      ],
+    },
     notes: "Official cloud instances only. PlayBound provides party & presence.",
   },
 
@@ -2418,6 +2442,13 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     tier: "tier3_official",
     adapterType: "official",
     protocol: "official",
+    client: {
+      inGameJoinPrompt: true,
+      inGameSteps: [
+        "Choose the same scenario and server. Find each other by UID in Friends and send a team invite.",
+        "On the same team but still apart? Compare world numbers. Use a teleportation tower to switch to the same world, then meet at the tower.",
+      ],
+    },
     notes: "Official game servers only. PlayBound provides party & presence.",
   },
 
@@ -2861,6 +2892,13 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     tier: "tier3_official",
     adapterType: "official",
     protocol: "official",
+    client: {
+      inGameJoinPrompt: true,
+      inGameSteps: [
+        "Choose whose world to visit and add one another as friends. Everyone needs to have unlocked co-op.",
+        "The host opens the Social menu and invites friends into their world. Accept the visit and meet up there. Some story quests require solo play.",
+      ],
+    },
     notes: "Official game servers only. PlayBound provides party launch & presence.",
   },
 
@@ -3282,6 +3320,7 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
  * lookup has to answer to it even though the catalog does not.
  */
 const ADAPTER_SLUG_ALIASES: Record<string, string> = {
+  bigboard: "bigboard-games",
   rimworld: "rimworld-together",
   "0-ad": "0ad",
   openmohaa: "medal-of-honor-allied-assault",

@@ -8,6 +8,17 @@ import {
 import { games } from "@/lib/data/games";
 
 describe("PlayBound Multiplayer Adapter Framework", () => {
+  it("keeps Bigboard room codes available for both catalog slugs", () => {
+    const current = getMultiplayerAdapter("bigboard-games");
+    expect(getMultiplayerAdapter("bigboard")).toBe(current);
+    expect(current.client?.requiresRoomCode).toBe(true);
+  });
+  it("distinguishes host and visitor choices in player-run worlds", () => {
+    expect(getMultiplayerAdapter("resonite").client?.inGameSteps?.join(" ")).toContain("Private");
+    const pilots = getMultiplayerAdapter("star-conflict").client?.inGameSteps ?? [];
+    expect(pilots[0]).toContain("localhost");
+    expect(pilots[1]).toContain("host’s reachable server address");
+  });
   it.each([["zero-k","Host Game"],["beyond-all-reason","!lock"],["marathon-2","Gather Network Game"]])("uses the documented in-game join path for %s",(slug,step)=>{
     const adapter=getMultiplayerAdapter(slug);
     expect(adapter.client?.inGameSteps?.join(" ")).toContain(step);

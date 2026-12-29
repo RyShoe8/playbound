@@ -19,7 +19,7 @@ import { supportsController } from "@/lib/controller/support";
 import type { Game } from "@/lib/data/types";
 import { isAlternateEdition, isReachable, verificationPending, type Edition } from "@/lib/editionTypes";
 import { editorialReadiness, ensureDerivedGameFields } from "@/lib/enrich";
-import { saveExclusion, saveReviewNote } from "./saveApplicability";
+import { matchSaveReview, saveExclusion, saveReviewNote } from "./saveApplicability";
 import { editionGuide } from "../controls/editionGuide";
 import { hasControls } from "@/lib/controls/types";
 import { supportsMultiplayer } from "@/lib/multiplayer/support";
@@ -233,11 +233,14 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     installer.url === "https://vfs-gdpg.itch.io/hand-to-hand-wizardry" &&
     installer.uploadId === "21108051" && game.platforms?.length === 1 &&
     game.platforms[0].toLowerCase() === "windows" && editions.every(ed => ed.virtual);
+  const matchReview = editions.every(ed => ed.virtual) &&
+    (!installer?.enabled || !installer.steamAppId || installer.steamAppId === game.steamAppId)
+    ? matchSaveReview(slug, game.steamAppId) : null;
   const exclusion = vfsCheckpoints
     ? "VFS VGX3 Windows upload 21108051 uses session checkpoints. No durable campaign save identified for backup. Recheck other builds separately."
     : classicGlest
     ? "Classic Glest 3.2.2 ends each match at the results screen. There is no resumable match to sync. Glest Advanced Engine is a separate release."
-    : saveExclusion(slug);
+    : matchReview ?? saveExclusion(slug);
   systems.cloudSaves = !desktop
     ? e("na", "Not a desktop install")
     : enhancementKeys.has("cloud_saves")

@@ -681,6 +681,56 @@ it.each([
   expect(computeGameIntegrations({...input,campaign},none).campaignReview?.level).toBe("Verified");
 });
 
+it.each([
+  "arcane-merchant", "bigboard-games", "cityrt", "once-human",
+  "path-of-exile", "ryzom", "tinywind", "where-winds-meet",
+] as const)("limits the %s result assessment to the exact party and release", slug => {
+  const {steps, data, finding, ...release} = audit[slug].reviewedParty;
+  const browser = release.kind === "browser";
+  const g = game({slug, tags:["Online"], features:["Multiplayer"], website:release.url,
+    launchMethods:browser ? ["browser"] : ["install"], browserPlayable:browser,
+    launcherInstall:browser ? undefined : {enabled:true,...release} as Game["launcherInstall"]});
+  const {client,adapterType} = getMultiplayerAdapter(slug);
+  expect(client?.inGameSteps).toEqual(steps);
+  const info = {registered:true,adapterType,partySteps:client?.inGameSteps};
+  const reg = {...none,adapter:()=>info};
+  const input = {game:g,editions:[],modCount:0};
+  const result = computeGameIntegrations(input,reg);
+  expect(result.campaignReview).toMatchObject({level:"Unsupported",scoring:"none",data,finding});
+  expect(result.systems.campaigns.status).toBe("na");
+  for(const update of [{partySteps:["Enter tournament"]},{optionalLan:true},{registered:false}]) {
+    expect(computeGameIntegrations(input,{...reg,adapter:()=>({...info,...update})}).systems.campaigns.status).toBe("todo");
+  }
+  const changes: Partial<Game>[] = browser ? [{website:release.url+"/new"}] : [
+    {launcherInstall:{...g.launcherInstall!,enabled:false}},
+    {launcherInstall:{...g.launcherInstall!,urlMac:"https://example.com/new"}},
+    {launcherInstall:{...g.launcherInstall!,url:"https://example.com/new"}},
+  ];
+  for (const change of [
+    ...changes.map(update=>({game:{...g,...update}})), {hasServerOption:true},
+    {editions:[{gameSlug:slug,slug:"port"} as Edition]},
+  ]) {
+    expect(computeGameIntegrations({...input,...change},reg).systems.campaigns.status).toBe("todo");
+  }
+  const campaign = {status:"live",source:"Trusted host",detail:"accepted match"} as const;
+  expect(computeGameIntegrations({...input,campaign},reg).campaignReview?.level).toBe("Verified");
+});
+
+it.each([
+  ["dystopia","17580"], ["pirates-vikings-and-knights-ii","17570"],
+  ["pre-fortress-2","3555120"], ["zombie-panic","3825360"],
+])("reviews only the match client of %s for save applicability", (slug,steamAppId) => {
+  const g = game({slug,steamAppId,features:["Multiplayer"],launcherInstall:{enabled:true,kind:"external",
+    steamAppId,url:"https://store.steampowered.com/app/"+steamAppId+"/"}});
+  const input = {game:g,editions:[],modCount:0};
+  expect(computeGameIntegrations(input,none).systems.cloudSaves.status).toBe("na");
+  for (const change of [
+    {game:{...g,steamAppId:"1234"}},
+    {game:{...g,launcherInstall:{...g.launcherInstall!,steamAppId:"1234"}}},
+    {editions:[{gameSlug:slug,slug:"campaign"} as Edition]},
+  ]) expect(computeGameIntegrations({...input,...change},none).systems.cloudSaves.status).toBe("todo");
+});
+
 it("distinguishes the Fishing Planet friends room from entry in a scored competition", () => {
   const slug = "fishing-planet";
   const recipe = {enabled:true,kind:"external" as const,url:"https://store.steampowered.com/app/380600/"};

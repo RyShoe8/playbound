@@ -12,8 +12,6 @@ const accountProgress = new Set([
   "steel-legions",
   // https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/649-progress-restoration-synchronization-between-two-devices/
   "asphalt-legends",
-  // https://wiki.star-conflict.com/index.php?title=Account_management
-  "star-conflict",
   // https://github.com/ACEmulator/ACE/blob/master/Source/ACE.Server/Command/Handlers/AdminCommands.cs
   "asherons-call",
   // https://forums.pokemmo.com/index.php?%2Ftopic%2F54946-basic-questions-of-a-newie-please-help-this-newie%2F=&comment=1094471&do=findComment
@@ -173,7 +171,27 @@ export function saveReviewNote(slug: string): string {
   return saveReviewNotes.get(slug) ?? "No save location recorded";
 }
 
+// A store's cloud flag can cover bindings and preferences. Keep the review
+// specific to the multiplayer game and reopen for alternate editions.
+const matchClients = new Map<string, [string, string]>([
+  // https://store.steampowered.com/app/17580/ and https://steamdb.info/app/17580/ufs/
+  ["dystopia", ["17580", "A match ends with the map objectives. Steam syncs meatspace.cfg and cyberspace.cfg for controls. Neither resumes a match."]],
+  // https://store.steampowered.com/app/17570/
+  ["pirates-vikings-and-knights-ii", ["17570", "Three-team battles finish on the server. Steam stats, custom maps and settings are separate from playable saves."]],
+  // https://store.steampowered.com/app/3555120/ and https://prefortress.com/
+  ["pre-fortress-2", ["3555120", "Team rounds run on a server. There is no player campaign slot to resume. Leave class and control settings on this PC."]],
+  // https://store.steampowered.com/app/3825360/
+  ["zombie-panic", ["3825360", "Survival and escape objectives reset between rounds. Workshop items and Steam achievements do not resume the last round."]],
+]);
+
+export function matchSaveReview(slug: string, appId?: string): string | null {
+  const reviewed = matchClients.get(slug);
+  return reviewed && reviewed[0] === appId ? reviewed[1] : null;
+}
+
 export function saveExclusion(slug: string): string | null {
+  // https://www.star-conflict.com/ — autonomous edition, local host database
+  if (slug === "star-conflict") return "Pilot progress lives in the host’s server database. Return to the same host. A client backup cannot move pilots between servers.";
   // https://store.steampowered.com/app/1133580/Snapshot_VR/
   if (slug === "snapshot-vr") return "Your SnapshotVR.com profile carries stats, cosmetics and maps across platforms. Keep headset and tracking settings on this device.";
   // https://www.valormmo.com/ — both launchers connect to one persistent world.
