@@ -1,4 +1,4 @@
-import { gameArtwork } from "./artwork/linked";
+import { projectGameArtwork } from "./artwork/linked";
 import { visibleCatalogGames } from "./catalogCounts";
 import { rankCatalog } from "./catalogSearch";
 import { gameEngine } from "./gameEngines";
@@ -529,6 +529,11 @@ function pickPlatforms(docPlatforms?: string[], seedPlatforms?: string[]): strin
 }
 
 export function toGame(doc: LeanGame): Game {
+  return projectGameArtwork(gameForCache(doc));
+}
+
+// Keep deployment-specific artwork outside the shared Next cache.
+function gameForCache(doc: LeanGame): Game {
   const seed = seedBySlug.get(String(doc.slug));
   const extra = overlayForMongoOnly(String(doc.slug));
   const status = normalizeStatus(doc);
@@ -691,8 +696,6 @@ export function toGame(doc: LeanGame): Game {
     gogStoreUrl: (doc.gogStoreUrl as string) || undefined,
     externalIds: (doc.externalIds as Game["externalIds"]) || undefined,
   };
-  const linkedArt = gameArtwork(base);
-  if (linkedArt) base.linkedArt = linkedArt;
   return withAccurateMultiplayerFaq(
     repairControllerClaims(
       repairBrowserOnlyFromSeed(attachLauncherInstall(repairMorrowindMultiplayerFromSeed(base, seed), doc))
@@ -777,11 +780,14 @@ function usableSeedScreenshots(urls?: string[]): string[] | undefined {
   return kept.length ? kept : undefined;
 }
 
-async function fromMongo(filter: Record<string, unknown> = {}): Promise<Game[]> {
+async function fromMongo(
+  filter: Record<string, unknown> = {},
+  mapGame: (doc: LeanGame) => Game = toGame,
+): Promise<Game[]> {
   try {
     await dbConnect();
     const docs = await CatalogGame.find(filter).sort({ title: 1 }).lean();
-    return docs.map((d) => toGame(d as LeanGame));
+    return docs.map((d) => mapGame(d as LeanGame));
   } catch (err) {
     console.error("[catalog] Mongo read failed:", err);
 
@@ -836,7 +842,7 @@ async function readVisibleGames(
     playboundSupported: { $ne: false },
     ...(lower || upper ? { slug: { ...(lower ? { $gte: lower } : {}), ...(upper ? { $lt: upper } : {}) } } : {}),
   };
-  const games = await fromMongo(filter);
+  const games = await fromMongo(filter, gameForCache);
   // fromMongo uses the seed catalog during builds. Apply the same range to
   // that fallback so every seed game appears in exactly one shard.
   return lower || upper ? games.filter((game) => slugInShard(game.slug, lower, upper)) : games;
@@ -873,7 +879,8 @@ async function readCachedVisibleGames(includeTesting: boolean): Promise<Game[]> 
   }
   // Match Mongo's default binary title sort rather than changing catalog
   // ordering when the results from separate ranges are joined.
-  return shards.flat().sort((a, b) => a.title < b.title ? -1 : a.title > b.title ? 1 : 0);
+  // Project once per instance memo refresh, outside the five-minute shard cache.
+  return shards.flat().map(projectGameArtwork).sort((a, b) => a.title < b.title ? -1 : a.title > b.title ? 1 : 0);
 }
 
 // Copied per call so a caller sorting the list in place cannot reorder it for
@@ -1042,7 +1049,7 @@ const loadVisibleGame = cache((slug: string, includeTesting: boolean): Promise<G
           $and: [{ slug }, mongoVisibleFilter({ includeTesting })],
         };
         const doc = await CatalogGame.findOne(query).lean();
-        return doc ? toGame(doc as LeanGame) : null;
+        return doc ? gameForCache(doc as LeanGame) : null;
       } catch (err) {
         // Keep the same build/local fallback as the list endpoint. A failed
         // production read must fail visibly instead of caching a false 404.
@@ -1057,7 +1064,7 @@ const loadVisibleGame = cache((slug: string, includeTesting: boolean): Promise<G
     },
     ["catalog-game-v3", includeTesting ? "published+testing+ready" : "published", slug],
     { revalidate: 300, tags: catalogGameTags([slug]) }
-  )()
+  )().then(game => game && projectGameArtwork(game))
 );
 
 export async function getGame(

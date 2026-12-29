@@ -117,6 +117,17 @@ export function gameArtwork(game: ArtGame) {
   return withScene(game, select(game.slug, entry, game.screenshots));
 }
 
+// Persistent Next caches may outlive a release. Re-select from the original
+// catalog fields and discard a previous deployment's art without mutating it.
+export function projectGameArtwork(game: Game): Game {
+  const linkedArt = gameArtwork(game);
+  if (!linkedArt && !game.linkedArt) return game;
+  const result = { ...game };
+  if (linkedArt) result.linkedArt = linkedArt;
+  else delete result.linkedArt;
+  return result;
+}
+
 export function editionArtwork(game: Game, edition: Edition) {
   if (
     game.status !== "published" ||

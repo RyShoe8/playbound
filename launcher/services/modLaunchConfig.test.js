@@ -165,6 +165,7 @@ test("actual playGameInner appends scenario args to edition args and leaves a la
   let settings = { playerSetting: "keep" };
   const calls = [], noop = () => {}, no = () => false;
   const modules = {
+    "./services/launchArtwork": require("./launchArtwork"),
     "./services/downloadSelection": require("./downloadSelection"),
     "./services/launchFixes/refresh": { refreshEditionFixes: async () => ({ fixes: null, refreshed: false }) },
     "./services/retroArchNetplay": { getNetplayConfig: () => null },

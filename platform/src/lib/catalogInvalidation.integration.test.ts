@@ -21,6 +21,7 @@ vi.mock("next/cache", () => ({
 import CatalogGame from "./models/CatalogGame";
 import { getGame, gamesFor, listGames } from "./catalog";
 import { revalidateCatalog } from "./revalidateCatalog";
+import scenes from "./artwork/scenes.json";
 
 let mongo: MongoMemoryServer;
 beforeAll(async () => {
@@ -37,6 +38,37 @@ beforeEach(async () => {
   })));
 });
 afterAll(async () => { await mongoose.disconnect(); await mongo?.stop(); });
+
+it("projects current artwork from warm list and detail caches without new database reads", async () => {
+  const scene = scenes.opents;
+  const screenshots = Array<string>(scene.index).fill("/other.webp").concat(scene.wide.url);
+  await CatalogGame.collection.updateOne({ slug: "alpha" }, {
+    $set: { slug: "opents", title: scene.gameTitle, screenshots, coverImage: scene.gameCover },
+  });
+  const find = vi.spyOn(CatalogGame, "find");
+  const findOne = vi.spyOn(CatalogGame, "findOne");
+  const read = async () => [
+    (await getGame("opents"))?.linkedArt,
+    (await listGames()).find(game => game.slug === "opents")?.linkedArt,
+  ];
+  try {
+    vi.stubEnv("PLAYBOUND_WIDE_ART", "0");
+    expect(await read()).toEqual([undefined, undefined]);
+    find.mockClear();
+    findOne.mockClear();
+    vi.stubEnv("PLAYBOUND_WIDE_ART", "1");
+    const art = { wide: scene.wide.url, scene: "game" };
+    expect(await read()).toEqual([art, art]);
+    vi.stubEnv("PLAYBOUND_WIDE_ART", "0");
+    expect(await read()).toEqual([undefined, undefined]);
+    expect(find).not.toHaveBeenCalled();
+    expect(findOne).not.toHaveBeenCalled();
+  } finally {
+    find.mockRestore();
+    findOne.mockRestore();
+    vi.unstubAllEnvs();
+  }
+});
 
 it("refreshes edited details, multi-game lists and shared listings without re-reading unrelated details", async () => {
   const findOne = vi.spyOn(CatalogGame, "findOne");

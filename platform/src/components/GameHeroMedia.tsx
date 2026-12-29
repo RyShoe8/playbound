@@ -294,7 +294,7 @@ function Still({ sources, alt, logo, mark }: StillProps & { mark?: string }) {
       {mark && attempt === 0 && (
         <span className="game-media-mark" aria-hidden>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img key={mark} src={mark} alt="" draggable={false} onError={event => { event.currentTarget.parentElement!.hidden = true; }} />
+          <img key={mark} src={mark} alt={`${alt} title logo`} draggable={false} onError={event => { event.currentTarget.parentElement!.hidden = true; }} />
         </span>
       )}
     </>
