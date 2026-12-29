@@ -359,7 +359,17 @@ Use [the local checker](../launcher/scripts/check-native-saves.js) on a disposab
 4. Create a second disposable profile outside the first one, on the same build with different controls and no store sync. Close the game. Run `node launcher/scripts/check-native-saves.js clean "<second profile>" "<evidence>"` with the original evidence folder. If any candidate file already matches the source, use a fresh profile. A partial store sync could hide an incomplete restore.
 5. Restore only the reviewed candidates to that second profile. Before starting the game, repeat step 4 with `restored`. The checker compares the restored bytes to the first profile and checks the other observed files against the second profile’s own readings.
 6. Relaunch the game. Confirm the checkpoint or score loads and the second profile retains its controls. Record the build and visible result for review.
-7. Close the game. Repeat step 4 with `reopened` on the second profile. Investigate any missing or empty slots and any changed preferences. Review rewritten files against the progress you saw in the game. A changed play clock can be harmless, but a game can also replace a save with a new one. Keep all six readings out of Git. Each contains relative filenames and hashes. Repeating a trial requires a fresh evidence folder.
+7. Close the game. Repeat step 4 with `reopened` on the second profile. Investigate any missing or empty slots and any changed preferences. Review rewritten files against the progress you saw in the game. A changed play clock can be harmless, but a game can also replace a save with a new one. Keep every reading out of Git. Each contains relative filenames and hashes. Repeating a trial requires a fresh evidence folder.
+
+For games with a score table or a reusable checkpoint slot, add two readings between `settings` and `progress`. Launch to the title screen, quit without playing and take `idle`. Earn a score or save a checkpoint and take `first`. Beat that score or update the **same slot** and take `progress`. These readings exclude files that changed during the idle launch or only changed on one of the two runs. Use the ordinary sequence for games that create a new file at every checkpoint.
+
+| Native Windows release | Repeat trial |
+|---|---|
+| Samurai Shodown IV, GOG 1494927564 | Beat a local score twice in NeoGeo.exe. Exclude emulator memory and the arcade ROM. |
+| The King of Fighters ’97 Global Match, GOG 1622647555 | Compare two offline runs. Check the second profile without signing into online rankings. |
+| The Last Blade 2, GOG 1956006479 | Compare two local scores, keeping the second profile’s controls. Exclude the separate arcade set. |
+| Shooting Game KARI, Steam 2088520 | Repeat the same mode and difficulty in ShootingGameKari.exe. Check a fresh offline launch for a durable score. |
+| Smith and Winston, itch.io | Advance the same solo slot twice. Exclude data/settings.ini. Test Steam 942250 independently. |
 
 The checker never uploads files or changes a player's saves. Passing its byte comparison alone cannot verify an in-game restore. Keep cloud sync disabled until the game itself has loaded the restored data. Follow the catalog workflow above for approved locations.
 

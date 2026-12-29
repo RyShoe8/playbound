@@ -130,20 +130,22 @@ const sessionOnly = new Set([
 // These games still need work. Never use these notes to infer support or
 // bypass a missing file rule. Reviewed against the catalog builds only.
 const saveReviewNotes = new Map<string, string>([
+  ["tung", "Steam 4341400 uses TUNG.exe. Compare Saved/SaveGames before and after a restart with a new unlock. Exclude settings and Steam achievements from the backup."],
+  ["witchbrook", "Steam 1846700 lists Steam Cloud ahead of release. Verify the shipping save path and separate host world data from each visiting character."],
   // https://steamdb.info/app/2448570/ufs/ and https://www.pcgamingwiki.com/wiki/Total_Annihilation
   ["hand-to-hand-wizardry", "VFS VGX3 uses in-session respawn checkpoints. Verify persistence on the Epic build before syncing. Never back up Unity settings as game progress."],
   ["1942", "Check the RetroDNA 1.0.4 ADF upload and any disabled save rule. Other versions require separate score layout verification. Never upload the disk image."],
   ["defilade", "Check the Windows rule for Godot/app_userdata/Defilade/saved_games. Keep preferences and the defilade_solo_save mod out of the backup."],
   ["poco", "Windows Steam app 3454610 uses LocalLow/Micah Boursier/Poco. Check the platform, installer and any disabled save rule. Do not sync the publisher folder."],
   ["verde-station", "Check VerdeStation.exe for resume points after relaunch. Restart persistence was reported on Steam (451850020331498464). Verify the file or registry key separately from settings."],
-  ["shooting-game-kari", "Check ShootingGameKari.exe for persistent score and unlock files. Keep the Steam release separate from the older game with the same name."],
+  ["shooting-game-kari", "Steam 2088520 lists no Auto-Cloud path. Use the idle and first readings for ShootingGameKari.exe. Beat a score twice at the same difficulty and check offline persistence separately from achievements."],
   ["monday-night-combat", "HostileGame/Config holds settings. Verify Blitz unlocks and the current Steam profile before including any progress files."],
-  ["drift-legends-2", "Verify the Steam 3664010 garage and career writer. Do not reuse the first game or mobile profile paths."],
+  ["drift-legends-2", "Steam 3664010 players report progress survives deleting LocalLow. Compare garage changes across a restart and isolate the registry or cache writer before enabling sync."],
   ["hindstrike-homebrew-retroarch", "The Windows launcher handles a matching .srm for a linked Snes9x cartridge when present. Verify whether this build writes battery saves. Emulator states are excluded."],
-  ["samurai-shodown-iv-amakusas-revenge", "On GOG 1494927564, change a key binding, then record a high score in NeoGeo.exe. Compare both changes with check-native-saves.js. Verify that a clean profile recovers the score and keeps its own controls. The samsho4.zip arcade set uses separate FinalBurn Neo memory."],
-  ["smith-and-winston", "Use check-native-saves.js to compare a settings change with a solo checkpoint on itch.io. Exclude data/settings.ini. Restore the checkpoint on a clean profile and repeat on Steam 942250 before sharing a rule."],
-  ["the-king-of-fighters-97-global-match", "Verify the native Global Match progress files for GOG 1622647555. The original kof97.zip arcade game cannot supply this release's saves."],
-  ["the-last-blade-2", "Verify progress files for GOG 1956006479. The lastbld2.zip arcade set uses separate FinalBurn Neo memory."],
+  ["samurai-shodown-iv-amakusas-revenge", "GOG 1494927564 has no Galaxy save location. In NeoGeo.exe use the idle and first readings in check-native-saves.js, then beat the score again. Verify the score with different controls on a clean profile. Exclude samsho4.zip and emulator memory."],
+  ["smith-and-winston", "Steam 942250 lists a quota without a path. Test the linked itch.io release separately. Use check-native-saves.js with idle and first, advance the same solo slot twice and verify a clean restore without data/settings.ini."],
+  ["the-king-of-fighters-97-global-match", "Galaxy lists no save folder for GOG 1622647555. Compare two offline Global Match runs with the idle and first readings. Verify local progress without online rankings or the separate kof97.zip arcade set."],
+  ["the-last-blade-2", "Galaxy lists no save folder for GOG 1956006479. Repeat a local score with the idle and first readings, then check a clean profile with different controls. Exclude lastbld2.zip and emulator memory."],
   ["castlevania-revamped", "Original saves are locked to the device. Verify the separate Performance Edition and its portable format before enabling transfers."],
   ["norco-act-one", "The demo and full game share a Windows save directory. Verify which slots belong to Act One before restoring either game."],
   ["gemrb", "Read the selected game's SavePath and SaveDir from its GemRB configuration. Keep every game and campaign separate."],

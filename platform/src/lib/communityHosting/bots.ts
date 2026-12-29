@@ -11,6 +11,10 @@ export function serverBots(recipe: string) {
   if (limited) return { kind: "mode", detail: limited } as const;
   if (none.has(recipe)) return { kind: "none", detail: "No automatic player bots in this server recipe." } as const;
 
+  // iortcw MP/code/game/g_bot.c checks minimum players per team.
+  if (recipe === "return-to-castle-wolfenstein") {
+    return { kind: "review", detail: "Test bot_enable and bot_minplayers on a map with navigation data. Check both teams, a human taking a bot slot and human-only counts." } as const;
+  }
   // OpenJK exposes bot_minplayers in codemp/game/g_bot.c. This is a
   // pending runtime, so do not advertise the fill switch before a live test.
   if (recipe === "star-wars-jedi-knight-jedi-academy") {

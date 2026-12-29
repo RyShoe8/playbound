@@ -184,3 +184,55 @@ test("a linked file cannot become a save candidate",async t=>{
   await fs.link(path.join(game,"controls.ini"),path.join(work,"other"));
   await assert.rejects(run("baseline"),/linked files/);
 });
+
+test("a repeated run excludes idle writes, one-time unlocks and settings",async t=>{
+  const {run,write}=await fixture(t);
+  await run("baseline");
+  await write("controls.ini","new keys");
+  await run("settings");
+  await write("clock.dat","1");
+  await run("idle");
+  await assert.rejects(run("progress"),/ENOENT/);
+  await write("clock.dat","2");
+  await write("slots/old.sav","level one");
+  await write("score.dat","20");
+  await write("played.dat","yes");
+  await write("controls.ini","custom");
+  await run("first");
+  await write("clock.dat","3");
+  await write("slots/old.sav","level two");
+  await write("score.dat","40");
+  await write("controls.ini","custom again");
+  await write("newfile.dat","late");
+  const result=await run("progress");
+  assert.deepEqual(result.candidates.sort(),["score.dat","slots/old.sav"]);
+  assert.equal(result.restored,2);
+  assert.equal(result.verifiedInGame,false);
+});
+
+test("a repeated run rejects volatile files and requires an idle reading first",async t=>{
+  const {run,write}=await fixture(t);
+  await run("baseline");
+  await write("controls.ini","new");
+  await run("settings");
+  await assert.rejects(run("first"),/ENOENT/);
+  await write("clock.dat","1");
+  await run("idle");
+  await write("clock.dat","2");
+  await run("first");
+  await write("clock.dat","3");
+  await assert.rejects(run("progress"),/No independent progress/);
+});
+
+test("a moving clock alone cannot establish the repeat trial settings baseline",async t=>{
+  const {run,write}=await fixture(t);
+  await run("baseline");
+  await write("clock.dat","1");
+  await run("settings");
+  await write("clock.dat","2");
+  await run("idle");
+  await write("score.dat","20");
+  await run("first");
+  await write("score.dat","50");
+  await assert.rejects(run("progress"),/No settings change/);
+});

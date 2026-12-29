@@ -1,3 +1,4 @@
+import audit from "../events/campaignAudit.json";
 import { toEdition } from "../editions";
 import { describe, expect, it } from "vitest";
 import type { Edition } from "@/lib/editionTypes";
@@ -641,15 +642,18 @@ it.each([
   ["pixreveal","https://pixreveal.com"],
 ])("restricts the %s campaign exclusion to the reviewed online release", (slug,url)=>{
   const recipe = {enabled:true,kind:"external" as const,url};
-  const g = game({slug,platforms:["Web"],browserPlayable:true,launchMethods:["browser"],
+  const g = game({slug,website:url,platforms:["Web"],browserPlayable:true,launchMethods:["browser"],
     features:["Multiplayer"],tags:["Online"],launcherInstall:recipe});
   const input = {game:g, editions:[], modCount:0};
   const report = computeGameIntegrations(input,none);
   expect(report.systems.campaigns.status).toBe("na");
   expect(report.campaignReview).toMatchObject({level:"Unsupported",scoring:"none"});
+  for (const launcherInstall of [undefined, {...recipe,enabled:false}, {...recipe,url:"https://old.test/download.exe"}]) {
+    expect(computeGameIntegrations({...input,game:{...g,launcherInstall}},none).systems.campaigns.status).toBe("na");
+  }
   for(const change of [
-    {game:{...g,launcherInstall:{...recipe,url:url+"/updated"}}},
-    {game:{...g,launcherInstall:{...recipe,enabled:false}}},
+    {game:{...g,website:url+"/updated"}},
+    {game:{...g,launchMethods:["browser","install"] as Game["launchMethods"],launcherInstall:{...recipe,enabled:false}}},
     {game:{...g,tags:["Online","LAN"]}},
     {editions:[{gameSlug:slug,slug:"port"} as Edition]},
     {hasServerOption:true},
@@ -660,4 +664,65 @@ it.each([
   }
   const campaign = {status:"live",source:"Trusted host",detail:"accepted match"} as const;
   expect(computeGameIntegrations({...input,campaign},none).campaignReview?.level).toBe("Verified");
+});
+
+it("covers the reviewed openMERC builds without claiming gamepad support for the original",()=>{
+  const slug="soldier-of-fortune-platinum-edition";
+  const base=game({slug,hasControllerSupport:false,controls:{schemes:[{
+    scheme:"keyboard",supported:true,bindings:[{action:"Use",input:"E"}],
+  }]}});
+  const port=toEdition({gameSlug:slug,slug:"openmerc",name:"openMERC",type:"community",status:"active",
+    visibility:"public",platforms:["Windows"],hasControllerSupport:true,installMethod:"playbound_installer",
+    installConfig:{playbound_installer:{repo:"sidreshot/openMERC",kind:"locate-then-zip",versionLabel:"openMERC 0.2.2"}}});
+  const check = (over:Partial<Edition>)=>computeGameIntegrations({game:base,modCount:0,editions:[{...port,...over}]},none).systems.controls;
+  expect(check({})).toMatchObject({status:"live",detail:expect.stringContaining("Manual controller setup")});
+  expect(check({detectedVersion:"v0.2.6"}).detail).toContain("Standard Buttons");
+  expect(check({detectedVersion:"v0.2.7"}).status).toBe("todo");
+  expect(check({slug:"other"}).status).toBe("todo");
+  expect(check({installConfig:{}}).status).toBe("todo");
+  expect(base.hasControllerSupport).toBe(false);
+});
+
+it("does not offer network campaigns or LAN parties for the single-player OpenCiv3 Dutch 2 release",()=>{
+  const g=game({slug:"openciv3",tags:["4X","Turn-Based","Sandbox"],features:["Mod Support","Singleplayer","PlayBound Controller Support"]});
+  const report=computeGameIntegrations({game:g,editions:[],modCount:0},none);
+  expect(report.systems.campaigns.status).toBe("na");
+  expect(report.systems.party.status).toBe("na");
+  expect(computeGameIntegrations({game:{...g,features:["LAN Support"]},editions:[],modCount:0},none).systems.campaigns.status).toBe("todo");
+});
+
+it.each(["wolfenstein","opentyrian-2000"] as const)("limits the %s result exclusion to the checked LAN builds",slug=>{
+  const recipe = {enabled:true,kind:"direct-zip" as const,...audit[slug].lanPackageOnly};
+  const g = game({slug,features:["Multiplayer","LAN Support"],tags:[],launcherInstall:recipe});
+  const input = {game:g, editions:[], modCount:0};
+  const report = computeGameIntegrations(input,none);
+  expect(report.systems.campaigns.status).toBe("na");
+  expect(report.campaignReview?.level).toBe("Unsupported");
+  for (const field of ["url","urlMac","urlLinux","urlWinArm64","urlMacX64","urlLinuxArm64"]) {
+    const launcherInstall = {...recipe,[field]:"https://new.test/package.zip"};
+    expect(computeGameIntegrations({...input,game:{...g,launcherInstall}},none).systems.campaigns.status).toBe("todo");
+  }
+  for (const change of [
+    {game:{...g,tags:["Online"]}},
+    {editions:[{gameSlug:slug,slug:"port"} as Edition]},
+    {hasServerOption:true},
+  ]) {
+    expect(computeGameIntegrations({...input,...change},none).campaignReview).toBeUndefined();
+  }
+  const campaign = {status:"live",source:"Trusted host",detail:"accepted match"} as const;
+  expect(computeGameIntegrations({...input,campaign},none).campaignReview?.level).toBe("Verified");
+});
+
+it("offers the SCP desktop layout without claiming native support or replacing custom controls",()=>{
+  const base=game({slug:"scp-containment-breach",hasControllerSupport:undefined,features:["Singleplayer"],
+    controls:{unlistedControllerSource:"https://www.scpcbgame.com/",schemes:[]}});
+  const status = (g:Game) => computeGameIntegrations({game:g,editions:[],modCount:0},none).systems.controls;
+  expect(status(base).status).toBe("blocked");
+  const guided=withInputGuide(base);
+  expect(status(guided)).toMatchObject({status:"live",source:"controls / manualLayout"});
+  expect(guided.controls?.manualLayout).toContainEqual({input:"LB",action:"Blink (Space)"});
+  expect(guided.controls?.schemes[0].bindings).toContainEqual({input:"Left Shift",action:"Sprint"});
+  expect(guided.hasControllerSupport).toBeUndefined();
+  expect(guided.controls?.schemes.some(s=>s.scheme==="controller")).toBe(false);
+  expect(withInputGuide({...base,slug:"scp-labrat"}).controls?.manualLayout).toBeUndefined();
 });

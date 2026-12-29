@@ -244,3 +244,170 @@ node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATIO
 - **SWAT 4 Gold** uses the original game on build `1.1`. Save the [Julia form body](https://github.com/sergeii/swat4stats/blob/master/apps/tracker/schema.py) for a single co-op round. Bind the tag in field 0 to a unique match, use the full map name and place all human officers on one side. Stop if the tag is reused. Set `goal.objective` to `mission` for the first two mission wins. Use `rescue-civilians` for the third win, which also requires completed objective 26. The expansion and Elite Force need separate checks.
 
 Protocol references include [prdemos](https://github.com/bonvious/prdemos), [Dune spawner](https://github.com/CnCNet/d2k-patches/blob/HEAD/src/spawner/stats-func.c), [Dune scoring](https://github.com/CnCNet/cncnet-ladder-api/blob/HEAD/cncnet-api/app/Http/Services/DuneGameService.php) and [Source extraction events](https://wiki.alliedmods.net/No_More_Room_in_Hell_Events).
+
+### Check a Hypersomnia tournament final
+
+Use a private, two-team tournament with a single map and rosters by account.
+Record the server's public key from `--print-server-key` before play. Put its
+64 hex digits in `serverPublicKey` in the reservation. Set `game` to
+`hypersomnia`, `edition` to `official` and both `attempt` and `match` to the
+same unique tournament name. Use the normal linked roster and time window.
+
+Save the [original response body](https://github.com/TeamHypersomnia/Hypersomnia/blob/master/README_SERVER.md#the-results-as-json)
+byte for byte. Save the hex value of `X-Hypersomnia-Signature` separately.
+Keep the reservation and both files private. The response's own key cannot
+establish the identity of the reserved server.
+
+```sh
+npx tsx scripts/check-campaign-result.ts "$RESERVATION" --capture "$RAW_JSON" "$SIGNATURE_FILE"
+```
+
+The offline check verifies the signature, accounts, map, final result and
+report time. It rejects walkovers, byes and ties. The signed `now` field is
+the time of the report. The exact match interval and server build still need
+independent evidence. This command stores nothing and awards no credit.
+
+### Check PlanetSide 2 facility captures
+
+Use the official edition. Set the reservation map to the zone ID, `goal.world`
+to the world ID and `goal.objective` to the facility ID. For each of 2–12
+players use a linked character ID as the account, the same squad as the team
+and the capturing faction ID as the side. Keep IDs as strings. Use Unix
+milliseconds for the reservation window.
+
+From an authorized [Census stream](https://census.daybreakgames.com/), save
+a JSON array containing one `FacilityControl` payload and one
+`PlayerFacilityCapture` payload per booked character. Use the original
+payload objects with timestamps in seconds. Exclude unrelated players.
+Keep the files private.
+
+```sh
+npx tsx scripts/check-campaign-result.ts "$RESERVATION" --capture "$EVENTS"
+```
+
+Only a change of control in the same second matches. Events that arrive with
+different timestamps need further review. A public capture can appear in
+multiple exports. The checker cannot prove exclusive ownership of an attempt,
+server build or a full match. It never stores results or issues rewards.
+
+### Observe a private OpenSpades or OpenRCT2 game
+
+These optional tools report aggregate observations in the private server
+console. Keep them out of public rooms. Neither tool links accounts or
+submits campaign results.
+
+- **OpenSpades** — On the existing private loopback staging runner only, set
+  `PLAYBOUND_OPENSPADES_CTF_REVIEW=1` alongside `PLAYBOUND_OPENSPADES_STAGING=1`.
+  Start a new CTF test with a positive capture limit. Check for one
+  `PB_CTF_REVIEW` line when a team reaches the limit. Scores and seats are in
+  team order, starting with team 1. The observer checks stable connections
+  from the first capture onward. Try a team change and a manual reset, which
+  should each suppress the result. Remove the review flag after testing.
+  Run `python3 -B -m unittest test_pb_ctf_review` in `game-host` with the
+  staging Piqueserver 1.4.2 wheel installed.
+- **RollerCoaster Tycoon, OpenRCT2 edition** — For one isolated test, put
+  [the review script](../game-host/openrct2-review.js) in the private host's
+  plugin directory. Use a scripting-enabled build with API 114 or later.
+  Start an unfinished scenario and connect at least two guests. Look for
+  `PB_PARK_REVIEW` once on completion or failure. A saved win, guest change
+  or map switch should produce no line. The count includes connected guests
+  regardless of whether they helped build the park. Remove the script when
+  done. A live park run is still required.
+
+## Private round log checks
+
+Run these from `platform` with the reservation JSON described above. Each
+check needs exactly two teams and a distinct account for each human seat.
+Keep the logs and roster files private. Neither reader can authenticate the
+build, map, match attempt or finish time. The commands print a summary and
+never store a result or award credit.
+
+### Battlefield 1943 Reborn
+
+Use game `battlefield-1943`, edition `reborn` and build `0.4.8.14`.
+Record the display name for each roster ID before the match in a separate
+JSON file, such as `[{"id":"a","name":"Pilot One"},{"id":"b","name":"Pilot Two"}]`.
+Extract one round’s player results in order, followed by its rotation line.
+Keep the original messages intact. For example,
+
+```text
+BF server stats: round over, Pilot One won
+BF server stats: round over, Pilot Two lost
+BF rotation: the round is over; Iwo Jima in 15 s
+```
+
+```sh
+npx tsx scripts/check-campaign-result.ts "$RESERVATION" --capture "$ROUND" "$NAMES"
+```
+
+Compare the reported winning team with the server’s final ticket totals.
+The rotation line names the next map. The [stats writer](https://github.com/TekRantGaming/Battlefield-1943-Reborn/blob/v0.4.8.14/bf/src/server_stats.cpp#L510-L520)
+omits bots and identifies humans by name. Even a perfect match leaves
+account ownership and bot participation unverified.
+
+### F.E.A.R. Combat Evolved
+
+Use game `f-e-a-r-platinum` and edition `fear-evo-combat-evolved`. Put the
+logged UID in each seat’s `account` and the numeric team string in `side`.
+Extract one timestamped `Results for Map` block. Include each `Team: Team N`
+heading, then every player’s UID line and six fields in order (Score, Kills,
+Deaths, Suicides, Team Kills, Objective). Keep the same bracketed timestamp
+on every line. This is a conservative subset of the
+[documented log format](https://metacpan.org/pod/Games%3A%3AFEAR%3A%3ALog).
+
+```sh
+npx tsx scripts/check-campaign-result.ts "$RESERVATION" --capture "$SCOREBOARD"
+```
+
+Compare the team totals with the mode’s declared result. Capture a draw and
+an interrupted map too. The command reports no winner.
+
+## Private SourceMod observations
+
+Compile [the observer](../game-host/pb_source_review.sp) with SourceMod 1.12.
+Set `SM_SCRIPTING` to its scripting directory and run from `platform`.
+
+```sh
+"$SM_SCRIPTING/spcomp64" -i "$SM_SCRIPTING/include" -o /tmp/pb_source_review.smx game-host/pb_source_review.sp
+```
+
+On an isolated dedicated test server already running SourceMod, place the
+compiled plugin in `addons/sourcemod/plugins` before startup. Use at least
+two authorized human clients with no spectator or bot connections. Run
+`pb_review_begin` from the server console and confirm a
+`PB_SOURCE_REVIEW begin` line. Use `pb_review_cancel` to discard a trial.
+A connection change or a map change discards an active observation.
+
+- **Reactive Drop** — Start on Jacob’s Rest while each player controls a
+  marine. Compare a success, a failure and a restart. The first two should
+  report the matching mission event and map. A restart should discard.
+- **Fistful of Frags** — Start after warmup with two teams. Compare the raw
+  scores and winner fields for every round to the scoreboard. Check for a
+  separate `game_end` line. A team change should discard the observation.
+
+Remove the plugin after testing. These observations contain no account
+bindings and cannot establish eligibility for campaign rewards.
+
+## Hawakening pilot history
+
+Use game `hawken-hawkening` and edition `official`. Set `match` to the
+provider’s 32-character hexadecimal game ID and `map` to the exact map ID.
+Use the pilot GUID for each roster account, a side string of `0` or `1`,
+and a distinct team name for each side. Set `goal.objective` to `siege`,
+`tdm` or `missile-assault`. Keep the reservation and captured history private.
+
+```sh
+npx tsx scripts/check-campaign-result.ts "$RESERVATION" --lookup
+npx tsx scripts/check-campaign-result.ts "$RESERVATION" --capture "$HISTORY"
+```
+
+The lookup reads the first roster member’s latest 20 matches. For older
+results use a single provider history page with its original `items` array.
+The reader requires one exact match, a matching roster and a provider
+creation timestamp within the supplied window. Deathmatch, bot modes,
+missing winners and roster substitutions are rejected. A zero winning team
+is valid. A pilot’s position on the leaderboard cannot establish a win.
+
+The output is a private comparison. The provider record cannot establish
+account ownership, the client build, exact finish time or which reserved
+attempt produced the result. Keep campaign credit disabled.

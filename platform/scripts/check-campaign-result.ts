@@ -1,5 +1,9 @@
 // Offline evidence review. Deliberately imports no database or credit writer.
 import { readRecording, readPrivateFile, writeGoldenEyeOrder, writeKartOrder, writeRescueOrder } from "./campaign-files";
+import { checkFearScoreboard, checkRebornRound } from "../src/lib/events/campaignRoundLogs";
+import { checkHawakeningHistory, lookupHawakening } from "../src/lib/events/campaignHawakening.server";
+import { checkPlanetSideCapture } from "../src/lib/events/campaignPlanetSide";
+import { checkHypersomniaFinal } from "../src/lib/events/campaignHypersomnia.server";
 import { checkSiegeReplay } from "../src/lib/events/campaignSiege";
 import { z } from "zod";
 import { beginChapter, planFromTemplate, applyFinal, type ResultReader } from "../src/lib/events/campaign";
@@ -11,7 +15,7 @@ const key=z.string().trim().min(1).max(160);
 const time=z.number().int().positive();
 const input=z.object({
   game:key, edition:key, build:key, map:key, match:key, attempt:key,
-  startedAfter:time, endedBy:time, region:key.optional(),
+  startedAfter:time, endedBy:time, region:key.optional(), serverPublicKey:key.optional(),
   roster:z.array(z.object({account:key,id:key,team:key,side:key,bot:z.boolean()})).min(2).max(128),
   goal:z.object({objective:key,world:key.optional(),baseline:z.number().int().optional(),target:z.number().int().optional()}).optional(),
   record:z.discriminatedUnion("kind",[
@@ -32,6 +36,45 @@ async function check(){
     throw Error("Usage: tsx scripts/check-campaign-result.ts file.json [--lookup | --prepare-rescue directory | --prepare-kart directory | --prepare-goldeneye directory | --capture files...]");
   const b=input.parse(JSON.parse(readPrivateFile(file,25*1024*1024).toString("utf8").replace(/^\uFEFF/,"")));
   if (!!b.record === !!option)throw Error("Choose exactly one input source");
+  if (b.game==="hawken-hawkening") {
+    if (b.edition!=="official" || !(option==="--lookup" || (option==="--capture" && rest.length===1)))
+      throw Error("Use the official Hawakening client with --lookup or --capture and a pilot history page");
+    const result=option==="--lookup" ? await lookupHawakening(b)
+      : checkHawakeningHistory(b,JSON.parse(readPrivateFile(rest[0],1024*1024).toString("utf8")));
+    console.log(JSON.stringify({mode:"review only",game:b.game,edition:b.edition,...result,stored:false}));
+    return;
+  }
+  if (b.game==="battlefield-1943" || b.game==="f-e-a-r-platinum") {
+    const reborn=b.game==="battlefield-1943";
+    if (option!=="--capture" || (reborn
+      ? b.edition!=="reborn" || b.build!=="0.4.8.14" || rest.length!==2
+      : b.edition!=="fear-evo-combat-evolved" || rest.length!==1))
+      throw Error("Use Reborn 0.4.8.14 with a round excerpt and name map, or Combat Evolved with a scoreboard");
+    const text=new TextDecoder("utf-8",{fatal:true}).decode(readPrivateFile(rest[0],256*1024));
+    const result=reborn
+      ? checkRebornRound(b,text,JSON.parse(readPrivateFile(rest[1],32*1024).toString("utf8")))
+      : checkFearScoreboard(b,text);
+    console.log(JSON.stringify({mode:"review only",game:b.game,edition:b.edition,...result,
+      attemptVerified:false,mapVerified:false,buildVerified:false,finishTimeVerified:false,stored:false}));
+    return;
+  }
+  if (b.game==="planetside-2") {
+    if (b.edition!=="official" || option!=="--capture" || rest.length!==1)
+      throw Error("Provide one JSON array of Daybreak Census facility payloads");
+    const events=JSON.parse(readPrivateFile(rest[0],64*1024).toString("utf8"));
+    const result=checkPlanetSideCapture(b,events);
+    console.log(JSON.stringify({mode:"review only",game:b.game,edition:b.edition,...result,stored:false}));
+    return;
+  }
+  if (b.game==="hypersomnia") {
+    if (b.edition!=="official" || option!=="--capture" || rest.length!==2 || !b.serverPublicKey)
+      throw Error("Provide a pinned serverPublicKey and --capture with the original result and signature files");
+    const result=checkHypersomniaFinal(b,b.serverPublicKey,readPrivateFile(rest[0],256*1024),
+      readPrivateFile(rest[1],256).toString("utf8").trim());
+    console.log(JSON.stringify({mode:"review only",game:b.game,edition:b.edition,...result,
+      signatureVerified:true,finishTimeVerified:false,buildVerified:false,stored:false}));
+    return;
+  }
   if (b.game==="rainbow-six-siege") {
     if (b.edition!=="official" || option!=="--capture" || rest.length!==1)
       throw Error("Provide a full official Siege replay export with --capture");

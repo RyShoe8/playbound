@@ -15,7 +15,8 @@ export function openSpadesRecipe(gamesRoot) {
     return {
       name: String(ctx.name || "PlayBound").replace(/[^a-zA-Z0-9 ._-]/g,"").trim().slice(0,30) || "PlayBound",
       network_interface: "127.0.0.1", port, master:false, ip_getter:"", release_notifications:false,
-      max_players:maxPlayers, game_mode:gameMode, rotation:[map], scripts:[],
+      max_players:maxPlayers, game_mode:gameMode, rotation:[map],
+      scripts:gameMode==="ctf" && process.env.PLAYBOUND_OPENSPADES_CTF_REVIEW==="1" ? ["pb_ctf_review"] : [],
       status_server:{enabled:true,host:"127.0.0.1",port:port-1,logging:false},
       bans:{publish:false}, ssh:{enabled:false}, irc:{enabled:false}
     };
@@ -37,6 +38,10 @@ export function openSpadesRecipe(gamesRoot) {
       const src=path.join(lib,"piqueserver","config","maps",file);
       if (fs.realpathSync(src)!==path.resolve(src)) throw Error("Invalid map generator");
       fs.copyFileSync(src,path.join(room,"maps",file),fs.constants.COPYFILE_EXCL);
+      if (data.scripts.length) {
+        fs.mkdirSync(path.join(room,"scripts"),{mode:0o700});
+        fs.copyFileSync(new URL("./pb_ctf_review.py",import.meta.url),path.join(room,"scripts","pb_ctf_review.py"),fs.constants.COPYFILE_EXCL);
+      }
       fs.writeFileSync(path.join(room,"config.json"),JSON.stringify(data),{flag:"wx",mode:0o600});
     },
     args(port,ctx) {

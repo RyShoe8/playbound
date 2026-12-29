@@ -88,8 +88,8 @@ async function observe(root) {
 }
 
 async function compare(phase, source, workspace) {
-  if (!["baseline", "settings", "progress", "clean", "restored", "reopened"].includes(phase) || !source || !workspace)
-    throw Error("Usage: node scripts/check-native-saves.js baseline|settings|progress|clean|restored|reopened <private save folder> <separate existing evidence folder>");
+  if (!["baseline", "settings", "idle", "first", "progress", "clean", "restored", "reopened"].includes(phase) || !source || !workspace)
+    throw Error("Usage: node scripts/check-native-saves.js baseline|settings|idle|first|progress|clean|restored|reopened <private save folder> <separate existing evidence folder>");
   const root = await directory(source), work = await directory(workspace);
   for (const outside of [work,await fs.realpath(os.tmpdir())]) {
     const relative = path.relative(root, outside);
@@ -147,7 +147,18 @@ async function compare(phase, source, workspace) {
       next:"Launch the game, check progress and controls, then close it and run reopened on this profile."};
   }
   const before = phase !== "baseline" && (await read("baseline")).files;
-  const settings = phase === "progress" && (await read("settings")).files;
+  const settings = ["idle","first","progress"].includes(phase) && (await read("settings")).files;
+  // Optional repeat trial for score tables and checkpoints. Check the same
+  // slot twice, excluding files that also change on an idle launch.
+  let idle, first;
+  if (phase === "first") await read("idle");
+  if (phase === "progress") {
+    const names = await fs.readdir(work);
+    if (names.includes("idle.json") || names.includes("first.json")) {
+      idle = (await read("idle")).files;
+      first = (await read("first")).files;
+    }
+  }
   const current = await observe(root);
   if (phase !== "progress") {
     await save(current);
@@ -155,9 +166,14 @@ async function compare(phase, source, workspace) {
   }
   const paths = new Set([...before.keys(), ...settings.keys(), ...current.keys()]);
   const changedSetting = [...paths].filter(file=>before.get(file)!==settings.get(file));
-  if (!changedSetting.length) throw Error("No settings change detected. Repeat the control step before testing progress.");
+  if (!changedSetting.length || (idle && !changedSetting.some(file => settings.has(file) &&
+      settings.get(file)!==sha("") && settings.get(file)===idle.get(file)))) {
+    throw Error("No settings change detected. Repeat the control step before testing progress.");
+  }
   const files = [...current.keys()].filter(file => !preference.test(file) && !changedSetting.includes(file) &&
-    current.get(file)!==settings.get(file) && current.get(file)!==sha(""));
+    current.get(file)!==settings.get(file) && current.get(file)!==sha("") &&
+    (!idle || (idle.get(file)===settings.get(file) && first.has(file) &&
+      first.get(file)!==sha("") && first.get(file)!==idle.get(file) && current.get(file)!==first.get(file))));
   if (!files.length) throw Error("No independent progress file found. Keep native sync disabled.");
   const filter = {files};
   validateFilter(filter);

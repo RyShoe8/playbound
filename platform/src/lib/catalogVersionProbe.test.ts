@@ -190,6 +190,28 @@ describe("probeGameInstall", () => {
   const desktop = { kind: "github-zip", repo: "TES3MP/TES3MP", assetPattern: "^tes3mp\\.Win64\\.release\\.[0-9.]+\\.zip$", versionLabel: "tes3mp-0.8.1" };
   const latest = { tag_name: "tes3mp-0.8.1-vr", assets: [{ name: "tes3mp.Win64.release.0.8.1.VR.client.zip" }] };
   const stable = { tag_name: "tes3mp-0.8.1", assets: [{ name: "tes3mp.Win64.release.0.8.1.zip", browser_download_url: "https://example.org/client.zip" }] };
+  it("checks the pinned overlay actually installed over a located game", async () => {
+    const fetch = vi.fn().mockResolvedValue(response({ok:true,status:200}));
+    vi.stubGlobal("fetch", fetch);
+    const overlayUrl = "https://example.org/OpenEnroth.zip";
+    const result = await probeGameInstall({kind:"locate-then-zip",overlayUrl,repo:"org/other",versionLabel:"nightly"});
+    expect(result.status).toBe("ok");
+    expect(fetch).toHaveBeenCalledWith(overlayUrl,expect.objectContaining({method:"HEAD"}));
+    expect(result.patch).toBeUndefined();
+  });
+
+  it.each(["direct-zip","locate-then-zip"])("never substitutes a source archive for a %s release", async kind => {
+    const fetch = vi.fn();
+    if (kind === "direct-zip") fetch.mockResolvedValueOnce(response({ok:true,status:200}));
+    fetch.mockResolvedValueOnce(response({ok:true,status:200,body:latest}))
+      .mockResolvedValueOnce(response({ok:true,status:200,body:[latest]}));
+    vi.stubGlobal("fetch", fetch);
+    const result = await probeGameInstall({...desktop,kind,url:"https://example.org/client.zip"});
+    expect(result.status).toBe("skipped");
+    expect(result.patch).toBeUndefined();
+    expect(fetch).toHaveBeenCalledTimes(kind === "direct-zip" ? 3 : 2);
+  });
+
   it("selects the same stable desktop asset as the launcher when latest is VR", async () => {
     const fetch = vi.fn()
       .mockResolvedValueOnce(response({ok: true, status: 200, body: latest}))

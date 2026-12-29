@@ -38,3 +38,25 @@ test("unavailable OpenSpades status is never counted as empty",async t=>{
   assert.equal(await openSpadesOccupancy(spadesPort+1),null);
   assert.equal(reply.mock.callCount(),2);
 });
+
+test("the private score observer is opt-in and CTF only", t=>{
+  const tmp=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),"pb-spades-review-")));
+  const original=process.env.PLAYBOUND_OPENSPADES_CTF_REVIEW;
+  t.after(()=>{
+    if(original===undefined)delete process.env.PLAYBOUND_OPENSPADES_CTF_REVIEW;
+    else process.env.PLAYBOUND_OPENSPADES_CTF_REVIEW=original;
+    fs.rmSync(tmp,{force:true,recursive:true});
+  });
+  const maps=path.join(tmp,"openspades/lib/piqueserver/config/maps");
+  fs.mkdirSync(maps,{recursive:true});
+  fs.writeFileSync(path.join(maps,"classicgen.txt"),"example");
+  for(const [flag,gameMode,enabled] of [["0","ctf",false],["1","tc",false],["1","ctf",true]]){
+    process.env.PLAYBOUND_OPENSPADES_CTF_REVIEW=flag;
+    const recipe=openSpadesRecipe(tmp);
+    recipe.prepareSpawn(spadesPort,{testSpawn:true,settings:{gameMode}});
+    const c=JSON.parse(fs.readFileSync(path.join(recipe.cwd(),"config.json"),"utf8"));
+    assert.deepEqual(c.scripts,enabled?["pb_ctf_review"]:[]);
+    assert.equal(fs.existsSync(path.join(recipe.cwd(),"scripts","pb_ctf_review.py")),enabled);
+    recipe.cleanupTestConfig();
+  }
+});

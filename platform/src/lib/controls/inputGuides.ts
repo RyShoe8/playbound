@@ -178,6 +178,17 @@ function desktopGuide(label: string, sourceUrl: string, notes: string,
 
 export const inputGuides: Readonly<Record<string, Guide>> = {
   ...pcPadGuides,
+  "scp-containment-breach": desktopGuide(
+    "SCP – Containment Breach 1.3.11 · ReadMe.txt",
+    "https://github.com/Regalis11/scpcb/blob/edb8fe0840b78f14d1aef3a0bf6174630e7be296/ReadMe.txt",
+    "Original Windows game only. Keep blink and sprint on separate buttons so you can use both while moving. In the inventory, double-tap RT to use an item or hold RT and drag to combine items. Check any custom bindings in Options first.",
+    [
+      ["W / A / S / D", "Move", "Left stick"], ["Mouse", "Look or move cursor", "Right stick"],
+      ["Space", "Blink", "LB"], ["Left Shift", "Sprint", "LT"], ["Left Ctrl", "Crouch", "B"],
+      ["Left mouse button", "Pick up or interact", "RT"], ["Tab", "Inventory", "Y"],
+      ["F5", "Save when allowed", "D-pad up"],
+    ]),
+
   "motocross-madness-2": {
     mode: "wheel", bindings: [],
     notes: "For the original PC release, check the steering axis on level ground. Practice shifting weight with the pedals before landing a jump.",

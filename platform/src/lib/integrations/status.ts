@@ -20,6 +20,7 @@ import type { Game } from "@/lib/data/types";
 import { isAlternateEdition, isReachable, verificationPending, type Edition } from "@/lib/editionTypes";
 import { editorialReadiness, ensureDerivedGameFields } from "@/lib/enrich";
 import { saveExclusion, saveReviewNote } from "./saveApplicability";
+import { editionGuide } from "../controls/editionGuide";
 import { hasControls } from "@/lib/controls/types";
 import { supportsMultiplayer } from "@/lib/multiplayer/support";
 import { catalogParty } from "@/lib/multiplayer/catalogParty";
@@ -297,10 +298,14 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
       : e("todo", "Bindings documented, controller support not recorded", "hasControllerSupport");
   }
 
-  const missing = editions.filter(ed => !ed.virtual && ed.hasControllerSupport === true &&
+  const needsGuide = editions.filter(ed => !ed.virtual && ed.hasControllerSupport === true &&
     ((!controller && !input.controlProfiles?.base) || (!input.controlProfiles?.base && !pad?.supported) || (slug === "resident-evil" && !["official", "base"].includes(ed.slug)) ||
       (slug === "simcity-2000" && ed.slug === "opensc2k") || (slug === "minecraft" && ["java", "minecraft-java"].includes(ed.slug))) &&
     !input.controlProfiles?.editionSlugs.includes(ed.slug));
+  const missing = needsGuide.filter(ed=>!editionGuide(slug,ed));
+  if (needsGuide.length && !missing.length && systems.controls.status === "live") {
+    systems.controls = e("live", [systems.controls.detail, ...needsGuide.map(ed=>editionGuide(slug,ed)?.title)].join(" · "), "controls / edition guide");
+  }
   if (missing.length && systems.controls.status === "live") {
     systems.controls = e("todo", "Check edition controller support for " + missing.map(ed => ed.name).join(", "), "editions");
   }
@@ -433,9 +438,13 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     ? e("todo", [...routes].join(", ") + " · Check for repeatable objectives and teams. Verify a trusted API, log or replay reports match ID, map, players, bots, finish time and winner or draw.", "Campaign setup")
     : e("na", "No network multiplayer route for campaigns"));
 
-  const campaignInstallUrl = game.launcherInstall?.enabled && !editions.some(ed => ed.gameSlug === slug && !ed.virtual)
-    ? game.launcherInstall.url ?? undefined : undefined;
-  systems.campaigns = reviewEntry(slug, systems.campaigns, campaignInstallUrl);
+  // Browser-only games launch the website, even when a superseded desktop
+  // recipe remains in storage. Mirror the actual destination, not the recipe.
+  const browserOnly = game.launchMethods?.includes("browser") && !game.launchMethods.includes("install");
+  const campaignRelease = editions.some(ed => ed.gameSlug === slug && !ed.virtual)
+    ? undefined
+    : browserOnly ? game.website : game.launcherInstall?.enabled ? game.launcherInstall : undefined;
+  systems.campaigns = reviewEntry(slug, systems.campaigns, campaignRelease);
 
   // Player counter
   // A browser link or store page cannot report a running process.
@@ -542,7 +551,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     catalogStatus: game.status ?? "published",
     partyCheck,
     systems,
-    campaignReview: campaignReview(slug, systems.campaigns, campaignInstallUrl),
+    campaignReview: campaignReview(slug, systems.campaigns, campaignRelease),
     editionIssues: reviewedEditions.editionIssues,
     artworkReview:[
       !game.coverImage&&"Cover",!game.screenshots?.some(Boolean)&&"Screenshots",!game.videos?.some(Boolean)&&"Video",

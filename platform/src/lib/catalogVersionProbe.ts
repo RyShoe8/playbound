@@ -586,9 +586,12 @@ export async function probeGameInstall(install: {
     if (install.repo && install.autoUpdatePinned !== false) {
       const gh = await probeGithubZip({
         repo: install.repo,
+        requireGameAsset: true,
         assetPattern: install.assetPattern || "\\.(exe|zip)$",
         currentVersion: install.versionLabel,
       });
+      // An upstream archive of the sources cannot replace an installer.
+      if (gh.status === "skipped") return gh;
       if (gh.status === "updated" || (gh.status === "ok" && gh.patch?.url && gh.detectedVersion !== install.versionLabel)) {
         return {
           ...gh,
@@ -612,8 +615,12 @@ export async function probeGameInstall(install: {
    * fileName, versionLabel and assetPattern for direct* recipes and auto-heals
    * alone, so neither of these kinds can have its recipe edited by this path.
    */
+  if (kind === "locate-then-zip" && install.overlayUrl) {
+    return probeDirectUrl(install.overlayUrl, install.versionLabel);
+  }
   if (install.repo) {
     return probeGithubZip({
+      requireGameAsset: Boolean(install.assetPattern),
       repo: install.repo,
       assetPattern: install.assetPattern,
       currentVersion: install.versionLabel,

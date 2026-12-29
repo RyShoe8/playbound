@@ -9929,15 +9929,13 @@ module.exports = [
       "install"
     ],
     "features": [
-      "Multiplayer",
-      "LAN Support",
       "Mod Support",
       "Singleplayer",
       "PlayBound Controller Support"
     ],
     "multiplayer": false,
     "hasServerBrowser": false,
-    "isMultiplayer": true,
+    "isMultiplayer": false,
     "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/openciv3/cover-ab9ef491806b900a.webp",
     "repo": "C7-Game/OpenCiv3",
     "assetPattern": "OpenCiv3_.*-Windows\\.zip$",

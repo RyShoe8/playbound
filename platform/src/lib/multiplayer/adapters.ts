@@ -1938,18 +1938,6 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     notes: "HX adds campaign co-op to Deus Ex GOTY. PlayBound can start the HCC.exe dedicated server on the party leader's Windows PC, or run it on a PlayBound VPS under Wine (UDP 7790 gameplay, 7791–7792 query/uplink); HX also supports an in-game listen server. Connect supplies reachability without router forwarding for the local-PC path.",
   },
 
-  openciv3: {
-    gameSlug: "openciv3",
-    title: "OpenCiv3",
-    tier: "tier1_improved",
-    adapterType: "direct-ip",
-    protocol: "custom",
-    client: {
-      inGameJoinPrompt: true,
-    },
-    notes: "Direct IP / LAN multiplayer connection.",
-  },
-
   // DOS release. https://www.dosbox.com/wiki/Connectivity
   "syndicate-wars": {
     gameSlug: "syndicate-wars",

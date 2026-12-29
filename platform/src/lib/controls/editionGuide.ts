@@ -1,0 +1,42 @@
+import type { Edition } from "../editionTypes";
+
+export interface EditionGuide {
+  title: string;
+  description: string;
+  source: string;
+  rows: [string,string][];
+}
+
+// Keep port-specific bindings off the original game's controller badge.
+// 0.2.2 provides keyboard defaults. Only the newer build has om_pad.cfg.
+export function editionGuide(gameSlug:string, edition:Edition):EditionGuide | undefined {
+  const recipe = edition.installConfig?.playbound_installer;
+  if (gameSlug !== "soldier-of-fortune-platinum-edition" || edition.gameSlug !== gameSlug ||
+      edition.slug !== "openmerc" || edition.virtual || edition.status !== "active" ||
+      edition.visibility !== "public" || edition.hasControllerSupport !== true ||
+      !edition.platforms?.includes("Windows") || edition.installMethod !== "playbound_installer" ||
+      recipe?.repo !== "sidreshot/openMERC" || recipe.kind !== "locate-then-zip") return;
+  const version = (edition.detectedVersion || recipe.versionLabel || edition.version)?.replace(/^(openmerc |v)/i,"");
+  if (version === "0.2.2") return {
+    title:"openMERC 0.2.2 · Manual controller setup",
+    description:"In your controller software, map each button to the key shown. This uses openMERC’s default keyboard layout. Check any custom bindings before playing.",
+    source:"https://github.com/sidreshot/openMERC/blob/v0.2.2/data/base/configs/DEFAULT_KEYS.cfg",
+    rows:[
+      ["Move · W A S D","Left stick"],["Look · Mouse","Right stick"],["Fire · Left mouse","RT"],
+      ["Alternate fire · Right mouse","LT"],["Jump · Space","A"],["Crouch · C","B"],
+      ["Reload · R","X"],["Next weapon · Wheel down","Y"],["Use · E","RB"],["Use item · H","LB"],
+      ["Lean · F / G","D-pad left / right"],["Previous selection · Q","D-pad up"],["Next item · ]","D-pad down"],
+    ],
+  };
+  if (version === "0.2.6") return {
+    title:"openMERC 0.2.6 · Standard Buttons",
+    description:"These are the engine’s Standard Buttons settings. Choose that preset only if you want to replace your current gamepad bindings. Labels follow Xbox button positions.",
+    source:"https://github.com/sidreshot/openMERC/blob/v0.2.6/data/base/menus/om_pad.cfg",
+    rows:[
+      ["Fire","RT"],["Alternate fire","LT"],["Jump","A"],["Crouch","B"],["Reload","X"],
+      ["Next weapon","Y"],["Use","RB"],["Use item","LB"],["Lean","D-pad left / right"],
+      ["Last weapon","D-pad up"],["Next item","D-pad down"],["Walk","Left stick press"],
+      ["Previous weapon","Right stick press"],["Score and objectives","View"],
+    ],
+  };
+}

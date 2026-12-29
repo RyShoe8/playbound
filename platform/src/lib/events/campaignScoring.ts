@@ -42,6 +42,11 @@ export function scoringPath(slug:string) {
   if(slug==="valorant")return {kind:"automatic",capture:"Riot Sign On and match API"} as const;
   if(slug==="dota-2" || slug==="league-of-legends")
     return {kind:"lookup",capture:slug==="dota-2"?"OpenDota match API":"Riot Match V5"} as const;
+  if(slug==="hawken-hawkening")return {kind:"lookup",capture:"Hawakening team match history"} as const;
+  if(slug==="battlefield-1943")return {kind:"file",capture:"Reborn 0.4.8.14 round log and separate name map"} as const;
+  if(slug==="f-e-a-r-platinum")return {kind:"file",capture:"Combat Evolved scoreboard excerpt"} as const;
+  if(slug==="planetside-2")return {kind:"file",capture:"Census facility control and squad captures"} as const;
+  if(slug==="hypersomnia")return {kind:"file",capture:"Signed two-team tournament final"} as const;
   if(slug==="rainbow-six-siege")return {kind:"file",capture:"Siege custom Bomb replay (regulation only)"} as const;
   const file=existingChecks.get(slug) ?? (slug==="red-eclipse"?"Match history file":
     ["team-fortress-2","counter-strike-source"].includes(slug)?"Final server log":undefined);
