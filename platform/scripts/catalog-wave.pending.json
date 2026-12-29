@@ -1,19 +1,4 @@
 {
-  "id": "bright-nights-windows-install-20261229",
-  "operations": [
-    {
-      "kind": "edition",
-      "key": "cataclysm-dda/bright-nights",
-      "expected": {
-        "verified": false,
-        "verificationLevel": "community_verified",
-        "verificationNote": ""
-      },
-      "set": {
-        "verified": true,
-        "verificationLevel": "install_verified",
-        "verificationNote": "Windows x64 install check, 29 Dec 2026. The Bright Nights v0.14.0 package matched the publisher checksum. The launcher found cataclysm-bn-tiles.exe before and after installation. Gameplay, saves, macOS and Linux still need testing."
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
