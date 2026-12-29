@@ -162,7 +162,7 @@ function resolveLauncherInstall(game: Game, doc?: LeanGame): Game {
   const webGame = game.slug === "far-worlds" && game.website === "https://farworlds.com/play"
     ? game.website
     : game.slug === "vidrip-party" && game.website === "https://vidrip.party/get/?s=playbound"
-      ? "https://vidrip.party/?s=playbound" : null;
+      ? "https://vidrip.app/party/?s=playbound" : null;
   if (webGame && !fromDoc && !game.installSteps?.length && game.launchMethods.length === 1 &&
       game.launchMethods[0] === "install" && game.platforms.length === 1 && game.platforms[0] === "Windows") {
     return { ...game, website: webGame, browserPlayable: true, launchMethods: ["browser"],

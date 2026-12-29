@@ -1,4 +1,11 @@
 {
-  "id": null,
-  "operations": []
+  "id": "vidrip-browser-player-20261229",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "vidrip-party",
+      "expected": { "website": "https://vidrip.party/get/?s=playbound" },
+      "set": { "website": "https://vidrip.app/party/?s=playbound" }
+    }
+  ]
 }

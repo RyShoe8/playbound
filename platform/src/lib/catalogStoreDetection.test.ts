@@ -23,7 +23,7 @@ describe("store detection on external catalog records", () => {
   });
   it.each([
     ["far-worlds", "https://farworlds.com/play", "https://farworlds.com/play"],
-    ["vidrip-party", "https://vidrip.party/get/?s=playbound", "https://vidrip.party/?s=playbound"],
+    ["vidrip-party", "https://vidrip.party/get/?s=playbound", "https://vidrip.app/party/?s=playbound"],
   ])("opens the playable %s web client only for the empty imported record", (slug, website, destination) => {
     const game = { slug, title: slug, website, platforms: ["Windows"], launchMethods: ["install"], browserPlayable: false };
     expect(toGame(game)).toMatchObject({ website: destination, launchMethods: ["browser"], browserPlayable: true });

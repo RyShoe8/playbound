@@ -654,7 +654,7 @@ it.each([
   ["pixreveal","https://pixreveal.com"],
   ["pokemon-redstone","https://pokemon-redstone.pages.dev/"],
   ["zeldamon","https://zeldamon.pages.dev/"],
-  ["vidrip-party","https://vidrip.party/?s=playbound"],
+  ["vidrip-party","https://vidrip.app/party/?s=playbound"],
 ])("restricts the %s campaign exclusion to the reviewed online release", (slug,url)=>{
   const recipe = {enabled:true,kind:"external" as const,url};
   const g = game({slug,website:url,platforms:["Web"],browserPlayable:true,launchMethods:["browser"],
