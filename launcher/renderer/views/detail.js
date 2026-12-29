@@ -2776,8 +2776,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
     <nav class="detail-tabs" id="edition-detail-tabs">
       <button type="button" class="detail-tab ${state.editionDetailActiveTab === "overview" ? "active" : ""}" data-tab="overview">Overview</button>
       ${hasMods ? `<button type="button" class="detail-tab ${state.editionDetailActiveTab === "mods" ? "active" : ""}" data-tab="mods">${modsLabel(gameSlug)}</button>` : ""}
-      <button type="button" class="detail-tab ${state.editionDetailActiveTab === "install" ? "active" : ""}" data-tab="install">Install</button>
       ${editionControls ? `<button type="button" class="detail-tab ${state.editionDetailActiveTab === "controls" ? "active" : ""}" data-tab="controls">Controls</button>` : ""}
+      <button type="button" class="detail-tab ${state.editionDetailActiveTab === "install" ? "active" : ""}" data-tab="install">Install</button>
       <button type="button" class="detail-tab ${state.editionDetailActiveTab === "reviews" ? "active" : ""}" data-tab="reviews">Reviews</button>
       <button type="button" class="detail-tab ${state.editionDetailActiveTab === "achievements" ? "active" : ""}" data-tab="achievements">Achievements</button>
       ${hasMultiplayer ? `<button type="button" class="detail-tab ${state.editionDetailActiveTab === "servers" ? "active" : ""}" data-tab="servers">Play Online</button>` : ""}

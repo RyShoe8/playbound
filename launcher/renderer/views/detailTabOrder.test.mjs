@@ -24,7 +24,7 @@ test("game page subnav order", () => {
 
 test("edition page subnav keeps the same order", () => {
   assert.deepEqual(tabOrder("edition-detail-tabs"), [
-    "overview", "mods", "install", "reviews", "achievements",
+    "overview", "mods", "controls", "install", "reviews", "achievements",
     "servers", "guides", "news", "discussion",
   ]);
 });
