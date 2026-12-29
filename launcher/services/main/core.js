@@ -1559,10 +1559,7 @@ function extractZip(zipPath, destDir) {
         `playbound-extract-${process.pid}-${Date.now()}.ps1`
       );
       // Fixed script body; paths only via -File parameters (never interpolated).
-      const script =
-        "param([Parameter(Mandatory=$true)][string]$Zip,[Parameter(Mandatory=$true)][string]$Dest)\r\n" +
-        "Expand-Archive -LiteralPath $Zip -DestinationPath $Dest -Force\r\n" +
-        "Get-ChildItem -LiteralPath $Dest -Recurse -Force -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue\r\n";
+      const script = require("./windowsZip").script;
       try {
         fs.writeFileSync(scriptPath, script, "utf8");
       } catch (err) {

@@ -1,0 +1,228 @@
+{
+  "reviewed": "2026-12-29",
+  "platform": "Windows x64",
+  "launcher": "0.3.319 with the ZIP fallback fix in this change",
+  "scope": "Isolated installation checks only. Neither game was executed.",
+  "method": "Converted live edition recipes with catalogEntryFromEdition. Resolved the main download, extracted it, checked the PE header and executable selection, promoted the staged directory and checked the installed executable and hash again. Both 7-Zip and Windows PowerShell extracted identical SCP executables. For Between the Ashes, verified all 48 required content hashes, unpacked the packages in recipe order and checked the five content directories.",
+  "evidence": [
+    {
+      "key": "scp-containment-breach/ultimate-edition-reborn",
+      "version": "moddb-323161-4c177433bffa3da1a0b83f0f92b4861b",
+      "url": "https://www.moddb.com/mods/scp-containment-breach-ultimate-edition/downloads/scp-containment-breach-ultimate-edition-v16-zip",
+      "md5": "4c177433bffa3da1a0b83f0f92b4861b",
+      "size": 573564304,
+      "sha256": "2816dd1954db0e6734a1e6623de1e31d5512dd6dba4b99dacdeace9a285ccaca",
+      "detected": "SCP - Containment Breach Ultimate Edition Reborn v1.6.2\\SCP - Containment Breach Ultimate Edition Reborn v1.6.2.exe",
+      "executableSha256": "81d7f48a178a1931b0402bce093481494d6a42c3708c1640870a1e1bc48b0dd4"
+    },
+    {
+      "key": "freespace-2/between-the-ashes",
+      "version": "2.2.0",
+      "url": "https://github.com/scp-fs2open/fs2open.github.com/releases/download/release_25_0_0/fs2_open_25_0_0-builds-x64-SSE2.zip",
+      "sha256": "26aea58f4f0e40e21f40a203b32a895e81e2a265dc031df7cbb4ff2272dccb52",
+      "detected": "fs2_open_25_0_0_x64_SSE2.exe",
+      "executableSha256": "c13ec8e1fd363d86c982186f117835223f8afea0c2a440264f762e85ca53f1c8",
+      "expected": [
+        "BTA_Standalone-2.2.0",
+        "BtA-2.2.0",
+        "MVPS-5.0.2",
+        "MjnMHs-1.7.3",
+        "SCPUI-1.1.2"
+      ],
+      "packages": [
+        [
+          "bta-standalone-content",
+          "18aba97e4a639cc4159f24263c52e130842e931c24d537c69353e8d38b72e8d0"
+        ],
+        [
+          "bta-bta-core",
+          "c3765f7a41f4ba3c172c4e07f89dae6756891107e4d2640d67442ef898b644a0"
+        ],
+        [
+          "bta-bta-effects",
+          "aa70e7b93a1a28a9db1687c721e05303b034f6e2d71a074babe078ff4e419463"
+        ],
+        [
+          "bta-bta-maps1",
+          "a76b4b11dca216fc4ae0f346270328bb4f74ec8ab76d28a46cc8c4e857f580db"
+        ],
+        [
+          "bta-bta-maps2",
+          "d9312b40e25c0a79db72ca1193ace4df8e5fc182ed78458648188533c76511c5"
+        ],
+        [
+          "bta-bta-models",
+          "c58e0fad8d66241e3b62f9354b7a932b69c4ee64d7079130c9aa05081624b710"
+        ],
+        [
+          "bta-bta-movies1",
+          "04cb224ac46923b7754e8aae0fd2aec45bc98d5938b2773595be3276e34dbd9a"
+        ],
+        [
+          "bta-bta-movies2",
+          "8559ac964fb0f77ed35965bd634a6e6a1ab5e65780a9480bba1b21abbe9cf3e7"
+        ],
+        [
+          "bta-bta-music",
+          "1214bdb2fa4a74b777e50213de0ddd5b66fae2d61d8051be97d85d9266b80399"
+        ],
+        [
+          "bta-bta-voice",
+          "b25ecf12d5610d4ec5ef1efa1233c45cb624af0c444eaf9365dc64c7dc38aa44"
+        ],
+        [
+          "bta-bta-anims1",
+          "83ed11ffec4ce65a088a0a58348fd689f917f57b04907976debc3f0c6691713b"
+        ],
+        [
+          "bta-bta-anims2",
+          "726c97497fe8ae7965550399b77e1a866e753806e665f67b712abb5c9beaf473"
+        ],
+        [
+          "bta-bta-skyboxes",
+          "6de8616dcd7e1d75cf769a77f67013e2a04d182a2fe7c7c93c95a195aee223fd"
+        ],
+        [
+          "bta-bta-interface",
+          "2fc83a506d6ed1ee8bf90c63159651a893ae9827dd37fd30e10373e7b5c4d8d0"
+        ],
+        [
+          "bta-bta-z-bonus",
+          "2ad4705719f40f840a895dd8016d96ad60272338bda38f4acec8a4aabb4d4720"
+        ],
+        [
+          "mvps-mv-root",
+          "98cba1c5b03e151a9291e5edb030b8ee7ac1b4a972f98729ec31f3c8ce8a89aa"
+        ],
+        [
+          "mvps-mv-assets",
+          "8c89f1c2824518cf6b4c48f14ad10aa90b82867716fa610ec0669c4998661b76"
+        ],
+        [
+          "mvps-mv-assets-s",
+          "913e2486114141b6d9c0f37addbce1314a5f1a6370de03cc711b8a510f3736e7"
+        ],
+        [
+          "mvps-mv-assets-s-maps1",
+          "869383629f291d0eb800895e75c2b43ba7af711ca1e04a119bf6298b6c515bf9"
+        ],
+        [
+          "mvps-mv-assets-s-maps2",
+          "39f7c91487a9226898ac30b7f5620d8ec417db58ad19b6a37ee79a5b3be24370"
+        ],
+        [
+          "mvps-mv-assets-s-maps3",
+          "56655e9dae2f3fa19dddbddc63163c4f6867145e1a269a0ba3d6a0fa3fb14970"
+        ],
+        [
+          "mvps-mv-assets-t-1",
+          "e8632bf76f031a1c18577263c9f0ec9484a7727d9c70e18a2c0a6c966eb0f5c9"
+        ],
+        [
+          "mvps-mv-assets-t-2",
+          "9ca3d9941df8ea858ce8a82e0c80f2b696b5c5cf1130a2102f69f50fc3945d3a"
+        ],
+        [
+          "mvps-mv-assets-t-maps1",
+          "36d14eb3e182869e02711436942b3570c2232bfa827341c9f88e8732f92ef506"
+        ],
+        [
+          "mvps-mv-assets-t-maps2",
+          "ad4be5ab735220e0004c0ab79227d80fafc9bbac30a997bdb6e0e2ec9873c798"
+        ],
+        [
+          "mvps-mv-assets-t-maps3",
+          "94d73602dc7859af28ea7da6fdbd1074c4f7e788e65a5ecf6ccb54bcde2f6fb2"
+        ],
+        [
+          "mvps-mv-assets-t-maps4",
+          "2f9dea0a2108613e887f380768854dfceeeca43d7456aa59b5b24e6eb5e465ba"
+        ],
+        [
+          "mvps-mv-assets-t-maps5",
+          "3de4f2e949d225ecf8e024a5775927f6b7704c649381334e3b569b477be6e65c"
+        ],
+        [
+          "mvps-mv-assets-t-maps6",
+          "c34ac52115d58148fc4dc00205d3e1a60d420820723f026b09ce8c1075eb7a6a"
+        ],
+        [
+          "mvps-mv-assets-t-maps7",
+          "7117c5fb7210394fdda988b555a2a3ca4b940904a7b148777b9e75668c27c9aa"
+        ],
+        [
+          "mvps-mv-assets-v",
+          "d0b475a8dfe5db67f299ce62d1711047c2d97624e5e81e7f864808a1f6167cdc"
+        ],
+        [
+          "mvps-mv-assets-v-maps1",
+          "ec0a68e197de1deb28ec58a7b86ea8dd08ac520eeadcf67781e0507033a71efa"
+        ],
+        [
+          "mvps-mv-assets-v-maps2",
+          "e1514f83c6601162a33445ab865487dd5a58b1b1c5372e3163ec9767b9b80f81"
+        ],
+        [
+          "mvps-mv-effects-1",
+          "d1539bc12795714489b456e58adecf790132df463b9a75d78567c782dae64c52"
+        ],
+        [
+          "mvps-mv-effects-2",
+          "622fe948c07531dc46daefb67d413781af63d35b81a350af394c184fe6bb11bc"
+        ],
+        [
+          "mvps-mv-effects-3",
+          "1c14cf54cc073cb85b0b3e10774c0b975f873b87636169c1ff17ae32eb31731b"
+        ],
+        [
+          "mjnmhs-audio-all",
+          "7052f81a46fffb7217d7b113591889862e08dcf14e3762cff70b10f09a217e06"
+        ],
+        [
+          "mjnmhs-intrepid",
+          "046ec2a2f6d74e41723475af24a25e383264d04c7908f1acb30a1aa0de4dbb56"
+        ],
+        [
+          "mjnmhs-wayfarer",
+          "96f5a39249a6aabef050cf876dbc5bbece05262e6d65ffaf3a13158bf60727a3"
+        ],
+        [
+          "mjnmhs-centaur",
+          "422bb872cfb8dad0a02b8fa82075637011f3faebdbf1ceeda156c4ff5d5b89fa"
+        ],
+        [
+          "mjnmhs-aquitaine",
+          "6823029ec81a5f69c5114c3a103ffdb8c832de3034f44133856bdff9d09981d7"
+        ],
+        [
+          "mjnmhs-megiddo",
+          "636df9f198ebf8158b4177962e9844368ff04407152a8bddba382ea540fb53db"
+        ],
+        [
+          "mjnmhs-amanu",
+          "1f3e51ce39b91da3c49f7c98ed7f7a95d7d1dcfa565cd341b1010cdb735436ba"
+        ],
+        [
+          "mjnmhs-cockpit",
+          "576b45d64b5bf63a5ccb013c4741c5b7bf39a03ca318f8f2b97fd4848c92e634"
+        ],
+        [
+          "scpui-content",
+          "50e7b0a0ca6cb8645708c611412214630fcd6455717e62d8815c59ce522bf981"
+        ],
+        [
+          "scpui-journal-ui",
+          "0450a2598dcf221f39e972f4cbd7e3310180c32b9113c3fd8926072402b50571"
+        ],
+        [
+          "scpui-sysmap-ui",
+          "8b310b3c200e5951c5d40da07123404ca13c966c0d9420768c06279e6fd95755"
+        ],
+        [
+          "scpui-nodemap-ui",
+          "412c3757181993b150c47fcedf466857bff17426cfdebe0784beb70d784c3ba7"
+        ]
+      ]
+    }
+  ]
+}
