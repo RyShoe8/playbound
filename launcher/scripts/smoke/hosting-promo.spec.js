@@ -15,7 +15,9 @@ test('My Servers plans Arena by tier, Forge by machine and Orbit by cloud size',
     await page.emulateMedia({reducedMotion:"reduce"});
     if (process.platform === "darwin" && process.env.GITHUB_ACTIONS) {
       page.setDefaultTimeout(90000);
-      test.setTimeout(600000);
+      // All three plans share selections and four screenshots. Together
+      // they can exceed ten minutes on the shared Intel Mac runner.
+      test.setTimeout(15 * 60_000);
     }
     await expect(page.locator('#site-account-name')).toHaveText('Smoke User');
     await page.locator('#site-my-servers').click();
