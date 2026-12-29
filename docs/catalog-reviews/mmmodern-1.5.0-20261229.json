@@ -1,0 +1,28 @@
+{
+  "game": "might-and-magic-4-5-world-of-xeen",
+  "edition": "mmmodern",
+  "source": "https://github.com/carbiecarbie/MMModern/releases/tag/v1.5.0",
+  "checkedAt": "2026-12-29",
+  "includesGameData": false,
+  "requiredData": "English two-CD World of Xeen installation. Select the folder containing WORLD at first launch.",
+  "assets": [
+    {
+      "platform": "windows",
+      "architecture": "x86_64",
+      "asset": "https://github.com/carbiecarbie/MMModern/releases/download/v1.5.0/MMModern-1.5.0-windows-x64.zip",
+      "size": 5757592,
+      "sha256": "118fa91ee99165e2f1aa61a58c7a524bc8cae2ed3989df29356b3cc7c5d543cb",
+      "archiveEntry": "MMModern-1.5.0-windows-x64/mmodern.exe"
+    },
+    {
+      "platform": "linux",
+      "architecture": "x86_64",
+      "asset": "https://github.com/carbiecarbie/MMModern/releases/download/v1.5.0/MMModern-1.5.0-x86_64.AppImage",
+      "size": 6810104,
+      "sha256": "5e6f4d9c6a39c1fcee7997fe0529ca0e0e76c979c7a7ee7705bc581a3e4c4303",
+      "format": "Type 2 AppImage"
+    }
+  ],
+  "verification": "Both downloads matched the release SHA-256 digests. Inspected the Windows ZIP contents and Linux ELF and AppImage headers. Neither build was run.",
+  "pending": "Verify base game detection, first launch, controller input and saving and reloading a party with licensed game data."
+}
