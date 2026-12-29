@@ -40,11 +40,11 @@ describe("edition version shown to players", () => {
 });
 
 it("drops retired catalog tags when opening a saved edition and keeps its features", () => {
-  const edition = toEdition({ gameSlug: "test-game", slug: "coop", features: ["Mod Support"],
-    tags: ["Classic", "Free To Play", "Mods"] });
+  const edition = toEdition({ gameSlug: "test-game", slug: "coop", features: ["Mod Support", "Community Content"],
+    tags: ["Classic", "Free To Play", "Mods", "Community Content"] });
   expect(edition.tags).toEqual(["Classic"]);
   expect(editionToDraft(edition).tags).toEqual(["Classic"]);
-  expect(edition.features).toEqual(["Mod Support"]);
+  expect(edition.features).toEqual(["Mod Support", "Community Content"]);
 });
 
 describe("edition verification in the admin editor", () => {

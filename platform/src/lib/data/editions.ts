@@ -3699,7 +3699,7 @@ One last suggestion. If you recruit an AI companion, agree on who’s giving the
       recommended: "Dual-Core CPU / 2 GB RAM / Dedicated GPU / USB Gamepad",
     },
     features: ["Singleplayer", "Multiplayer", "Controller Support", "Custom Tracks", "Community Content"],
-    tags: ["Racing", "Arcade", "Community Content", "Online Multiplayer"],
+    tags: ["Racing", "Arcade", "Online Multiplayer"],
     aliases: ["RVGL Online", "Re-Volt Community Edition"],
     version: "23.1030a",
     verificationLevel: "community_verified",

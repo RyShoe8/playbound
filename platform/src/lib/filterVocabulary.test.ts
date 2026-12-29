@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { TAGS, FEATURES, normalizeTags } from "@/lib/gamePayload";
+import { TAGS, FEATURES, gamePayloadSchema, normalizeTags } from "@/lib/gamePayload";
+import { mapLabelsToFeatures, mapLabelsToGenresAndTags } from "@/lib/adminImportHelpers";
 import { games } from "@/lib/data/games";
 
 /**
@@ -47,6 +48,17 @@ describe("filter vocabulary", () => {
     expect(normalizeTags(["Mods", "MODS ", "Mod Support", "Free to Play", "Free To Play",
       " free-to-play ", "FREE   TO PLAY", "Classic", "Custom Mods"])).toEqual(["Classic", "Custom Mods"]);
     expect(normalizeTags([null, "Mods"])).toEqual([null]);
+  });
+
+  it("keeps Community Content only in features across imports and game saves", () => {
+    const labels = ["Community Content", " COMMUNITY   CONTENT ", "community-content", "community_content", "Community Tables"];
+    expect(FEATURES).toContain("Community Content");
+    expect(mapLabelsToGenresAndTags(labels).tags).toEqual(["Community Tables"]);
+    expect(mapLabelsToFeatures(labels.slice(1))).toEqual(["Community Content"]);
+    const saved = gamePayloadSchema.pick({ tags: true, features: true }).parse({
+      tags: labels, features: ["Community Content"],
+    });
+    expect(saved).toEqual({ tags: ["Community Tables"], features: ["Community Content"] });
   });
 
   it("is covered by the catalog the seed can vouch for", () => {

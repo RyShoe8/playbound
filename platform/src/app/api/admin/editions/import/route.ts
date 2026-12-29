@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getGame } from "@/lib/catalog";
+import { normalizeTags } from "@/lib/gamePayload";
 import { emptyEditionDraft, type EditionDraft } from "@/lib/editionDraft";
 import { stripHtml, tryFetchPageMeta, softTitleFromUrl } from "@/lib/pageMeta";
 import { parseSteamStoreMedia, MAX_SCREENSHOTS, MAX_VIDEOS } from "@/lib/fetchGameMedia";
@@ -275,7 +276,7 @@ async function fromWebsite(
         ...draft,
         shortDescription: description.slice(0, 300),
         description,
-        tags,
+        tags: normalizeTags(tags),
         branding: {
           logo: "",
           heroImage: meta.images[0] ?? "",

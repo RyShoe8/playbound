@@ -100,6 +100,9 @@ const FEATURE_ALIASES: Record<string, (typeof FEATURES)[number]> = {
   "partial controller support": "Controller Support",
   "controller support": "Controller Support",
   "steam workshop": "Mod Support",
+  "community content": "Community Content",
+  "community-content": "Community Content",
+  "community_content": "Community Content",
   "includes level editor": "Level Editor",
   "includes level editing tools": "Map Editor",
 };

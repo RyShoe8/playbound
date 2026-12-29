@@ -12,9 +12,10 @@ test("the launcher packages the website's catalog controls and uses the same rat
   assert.match(source("../../platform/src/components/DiscoverFilters.tsx"), /\/api\/hardware\/catalog\?/);
 });
 
-test("old offline catalogs keep descriptive tags without mod and price filters", () => {
-  const cached = ["Mods", "  free to play", "Free To Play", "Free-to-play", "Classic", "Mod Support"];
-  assert.deepEqual(cached.filter(isCatalogTag), ["Classic"]);
+test("old offline catalogs keep descriptive tags without duplicate feature and price filters", () => {
+  const cached = ["Mods", "  free to play", "Free To Play", "Free-to-play", "Classic", "Mod Support",
+    "Community Content", " COMMUNITY-content ", "Community Expansion"];
+  assert.deepEqual(cached.filter(isCatalogTag), ["Classic", "Community Expansion"]);
 });
 
 test("two builds of the same game count separately and duplicate rows count once", () => {
