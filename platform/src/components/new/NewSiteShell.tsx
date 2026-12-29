@@ -60,12 +60,13 @@ export function NewSiteShell() {
  <nav aria-label="Support" className="new-support">{feedback}</nav>
  <div className="new-account">{status==="loading"?null:session?.user?<><Link href="/profile" className="new-account-profile"><span className="new-avatar">{avatar}</span><span>{name}<MultiPassBadge name={session.user.username}/><small>My Profile</small></span></Link><details><summary aria-label="Account menu">•••</summary><div><Link href="/profile?section=profile">Account Settings</Link><SignOutButton label="Sign Out"/></div></details></>:<><Link href="/signup" className="new-button primary new-signup">Create a free account</Link><Link href="/login?callbackUrl=/">Sign in to PlayBound →</Link></>}</div>
  </aside>
- {/* On phones the list preferences appear only above the lists they change. */}
- <header className="new-topbar" data-lists={/^\/(discover|editions|mods|search)$/.test(pathname) || undefined}>
+ {/* On phones the catalog preferences live in the menu, reachable from every page. */}
+ <header className="new-topbar">
  <details key={pathname + (scope||"")} className="new-mobile-menu">
  <summary aria-label="Open navigation menu"><NavIcon name="menu" size={22}/></summary>
  <div className="new-mobile-menu-panel">
  <NewWordmark />
+ <div className="phone-only"><CatalogScope/></div>
  <nav aria-label="Mobile navigation">{mainLinks}{workspaceLinks}{feedback}</nav>
  <button type="button" onClick={()=>openDiscordInvite(SITE_DISCORD_INVITE)}><NavIcon name="discord" size={20}/>Join Discord ↗</button>
  {status==="loading"?null:session?.user?<><Link href="/profile">My Profile</Link><Link href="/profile?section=profile">Account Settings</Link><SignOutButton label="Sign Out"/></>:<><Link href="/login?callbackUrl=/">Sign In</Link><Link href="/signup">Create a Free Account</Link></>}

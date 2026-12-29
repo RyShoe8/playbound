@@ -105,7 +105,7 @@
 
   .new-topbar { padding:8px 0; }
   .new-topbar .pb-global-back, .new-topbar :is(.pb-top-profile,.pb-top-signin) { display:none; }
-  .new-topbar:not([data-lists]) .pb-scope { display:none; }
+  .new-topbar > .pb-scope { display:none; }
   .new-topbar .pb-top-actions { min-width:72px; justify-content:flex-end; }
   .new-topbar .pb-top-actions .new-signup { display:inline-flex; align-items:center; justify-content:center; min-height:44px; }
   .new-topbar form { height:44px; padding-inline:12px 0; border:1px solid #334356; border-radius:12px; background:#0c141f; }
@@ -123,9 +123,8 @@
   .new-topbar .pb-suggest {
     top:60px; max-height:min(45vh,22rem); max-height:min(48dvh,22rem);
   }
-  .new-topbar .pb-scope { min-width:0; flex-wrap:wrap; }
-  .new-topbar .pb-scope > div { max-width:100%; min-width:0; }
-  .new-topbar .pb-scope button { min-height:44px; white-space:normal; }
+  .new-mobile-menu-panel .pb-scope { flex-direction:column; align-items:stretch; gap:8px; margin:0 0 12px; }
+  .new-mobile-menu-panel .pb-scope button { flex:1 1 0; justify-content:center; min-height:44px; font-size:14px; }
   /* Every menu entry is its own tile, sub-pages included. */
   .new-mobile-menu-panel nav > div, .new-mobile-menu-panel nav > div > .pl-6 { display:contents; }
 

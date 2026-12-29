@@ -44,3 +44,9 @@ it("keeps navigation and search available without flashing guest links on first 
   expect(signedIn).toContain('href="/profile"');
   expect(signedIn).not.toContain('href="/signup"');
 });
+
+it("offers the catalog preferences in the mobile menu", () => {
+  const page = render("unauthenticated");
+  const menu = page.slice(page.indexOf("new-mobile-menu-panel"), page.indexOf("</details>", page.indexOf("new-mobile-menu-panel")));
+  expect(menu).toContain('aria-label="Catalog preferences"');
+});
