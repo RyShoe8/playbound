@@ -65,6 +65,20 @@ it("accepts a gallery shot under a pixel-art slug and still excludes trackers, i
   expect(isScreenshotCandidate("https://example.org/pixel/shot-123.webp")).toBe(false);
 });
 
+it("retains an edition’s clips and grid logo while only showing the matching gameplay in its banner", () => {
+  const row = reviewed.editions["openra/combined-arms"];
+  const parent = { ...game, slug: "openra", title: "OpenRA",
+    coverImage: "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/openra/cover-1786820561186.webp" };
+  const ed = { ...edition, gameSlug: parent.slug, slug: "combined-arms", name: row.title, id: row.id,
+    links: { github: row.product }, branding: { screenshots: row.original } } as Edition;
+  const visible = projectEditionArtwork(parent, ed);
+  expect(visible.branding.screenshots).toEqual([...row.original, ...row.screenshots]);
+  expect(visible.linkedArt?.wide).toBe(row.screenshots[0]);
+  expect(mediaRows(parent, [visible])[1]).toMatchObject({ count: 2, card: visible.linkedArt?.logo });
+  expect(projectEditionArtwork(parent, visible)).toEqual(visible);
+  expect(projectEditionArtwork(parent, { ...ed, branding: { screenshots: [] } }).linkedArt?.wide).toBeUndefined();
+});
+
 it("counts distinct reviewed single-frame GIFs once and ignores unknown animation", () => {
   const screenshots = [...stills, stills[0], "https://example.org/animated.gif"];
   expect(mediaRows({ ...game, screenshots }, [])[0].count).toBe(4);

@@ -219,7 +219,7 @@ function reviewedEditionArtwork(game: Game, edition: Edition) {
 // stored branding directly. Any host, path or query change ends the repair.
 export function projectEditionArtwork(game: Game, edition: Edition): Edition {
   const row = links[game.slug + "/" + edition.slug];
-  if (row?.source === "Steam" && game.status === "published" && !edition.virtual && game.slug === edition.gameSlug) {
+  if (row && game.status === "published" && !edition.virtual && game.slug === edition.gameSlug) {
     const original = { title: edition.name, ...editionIdentity(edition), cover: edition.branding.heroImage,
       shots: edition.branding.screenshots };
     const source = reviewedSource(original, edition);

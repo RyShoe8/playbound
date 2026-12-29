@@ -153,6 +153,23 @@
     }
   },
   "editions": {
+    "openra/combined-arms": {
+      "id": "6a85f310d820a85ba902b61e",
+      "title": "Combined Arms",
+      "product": "https://github.com/Inq8/CAmod",
+      "sources": [
+        "https://www.gamingonlinux.com/2023/12/combined-arms-the-big-retro-cc-and-red-alert-combo-10-is-out-now/",
+        "https://www.gamingonlinux.com/2024/04/combined-arms-openra-for-command-conquer-just-had-a-huge-upgrade/"
+      ],
+      "original": [
+        "https://media.moddb.com/images/mods/1/34/33634/Allied_HQ.gif",
+        "https://media.moddb.com/images/mods/1/34/33634/ava2.gif"
+      ],
+      "screenshots": [
+        "https://uploads.golmedia.net/uploads/articles/article_media/15326411591701802208gol1.jpg",
+        "https://uploads.golmedia.net/uploads/articles/article_media/997228061712845387gol1.jpg"
+      ]
+    },
     "brawlhalla/brawlhalla-steam": {
       "id": "6a88ee86c93b4739f9227680",
       "title": "Brawlhalla (Official Steam Edition)",

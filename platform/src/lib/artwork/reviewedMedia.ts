@@ -15,6 +15,7 @@ type EditionReview = {
   title: string;
   product: string;
   cover?: string;
+  original?: string[];
   screenshots: string[];
 };
 const games: Readonly<Record<string, GameReview>> = reviewed.games;
@@ -31,8 +32,13 @@ export function reviewedSource(src: MediaSource, ctx: Context): MediaSource {
     const row = editions[src.build];
     const link = links[src.build];
     if (!row || !ctx.id || row.id !== ctx.id || row.title !== src.title ||
-        ctx.visibility !== "public" || ctx.status !== "active" || src.cover || src.shots?.length ||
-        link?.source !== "Steam" || link.product !== row.product ||
+        ctx.visibility !== "public" || ctx.status !== "active" || src.cover) return src;
+    if (row.original) {
+      if (link?.source !== "Project" || (src.product && src.product !== row.product) ||
+          row.original.length !== src.shots?.length || !row.original.every((url, i) => url === src.shots?.[i])) return src;
+      return { ...src, shots: [...src.shots, ...row.screenshots] };
+    }
+    if (src.shots?.length || link?.source !== "Steam" || link.product !== row.product ||
         (src.product && /^\d+$/.test(src.product) && src.product !== row.product)) return src;
     return { ...src, cover: row.cover || src.cover, shots: row.screenshots.slice() };
   }
