@@ -10,7 +10,7 @@ function fn(name) {
     MAIN.indexOf(`\nasync function ${name}(`) + 1 ||
     MAIN.indexOf(`\nfunction ${name}(`) + 1;
   assert.ok(start > 0, `${name} not found — main.js has been restructured`);
-  let i = MAIN.indexOf("{", start);
+  let i = MAIN.indexOf(") {", start) + 2;
   let d = 0;
   for (; i < MAIN.length; i += 1) {
     if (MAIN[i] === "{") d += 1;
@@ -244,5 +244,110 @@ test("the old copy survives incomplete content and a successful retry stores the
   assert.equal(result.dir, job.game);
   assert.equal(job.installed[0].exe, path.join(job.game, "Bin32/FarCry.exe"));
   assert.equal(fs.readFileSync(path.join(job.game, "Pack/missions.vp"), "utf8"), "missions");
+  assert.deepEqual(fs.readdirSync(path.dirname(job.game)), ["a-mod"]);
+});
+
+// Run both download functions so a successful fetch alone cannot satisfy the test.
+function overlayDownload(t, { cached, upstream, publishedHash, unpinned = false }) {
+  const crypto = require("node:crypto");
+  const root = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "overlay-download-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const page = "https://www.moddb.com/mods/example/downloads/patch";
+  const signed = "https://cdn.dbolical.com/patch.zip?token=private";
+  const mirror = "https://cache.example.test/file?token=private";
+  const hash = crypto.createHash("md5").update("correct").digest("hex");
+  const attempts = [], requests = [], reports = [];
+  const moddb = {
+    ...require("./moddbDownload"),
+    resolveModdbDownload: async (url) => {
+      assert.equal(url, page);
+      requests.push("resolve");
+      return { url: signed, filename: "patch.zip", md5: publishedHash || hash };
+    },
+  };
+  const scope = {
+    fs, path, crypto, fsp: fs.promises,
+    console: { log() {} }, sendProgress() {},
+    app: { getPath: () => root }, getApiBase: () => "https://example.test",
+    require: (id) => { assert.equal(id, "./services/moddbDownload"); return moddb; },
+    fetch: async (url, opts) => {
+      if (url.endsWith("/api/telemetry/downloads")) {
+        reports.push(JSON.parse(opts.body));
+        return { ok: true };
+      }
+      attempts.push(new URL(url).searchParams.get("artifactId"));
+      const sources = [
+        { type: "public", url: page },
+        { type: "public", url: signed + "-expired" },
+        ...(cached ? [{ type: "r2", url: mirror, sourceId: "cache" }] : []),
+      ];
+      return { ok: true, json: async () => ({ sources }) };
+    },
+    downloadTo: async (url, file) => {
+      requests.push(url === mirror ? "cache" : "upstream");
+      assert.ok(url === mirror || url === signed);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, url === mirror ? cached : upstream);
+    },
+  };
+  const source = [fn("verifyChecksumMd5"), fn("downloadResilientArtifact"), fn("downloadOverlayStep"), "return downloadOverlayStep;"].join("\n");
+  const download = new Function(...Object.keys(scope), source)(...Object.values(scope));
+  const step = { url: page, fileName: "patch.zip", checksumMd5: unpinned ? null : hash };
+  const run = () => download("example", { editionId: "id", versionLabel: "v2" }, { editionSlug: "mod" }, step, 1);
+  return { run, requests, attempts, reports, page, root };
+}
+
+test("a valid cached patch needs no ModDB request and is looked up by exact edition", async (t) => {
+  const job = overlayDownload(t, { cached: "correct" });
+  await job.run();
+  assert.deepEqual(job.requests, ["cache"]);
+  assert.deepEqual(job.attempts, ["example--mod--extra-1--1-patch.zip"]);
+  assert.equal(job.reports[0].sourceUrl, null);
+  assert.equal(job.reports[0].result, "success");
+});
+
+test("an invalid mirror falls back to a fresh ModDB link, reporting only the permanent page", async (t) => {
+  const job = overlayDownload(t, { cached: "bad", upstream: "correct" });
+  await job.run();
+  assert.deepEqual(job.requests, ["cache", "resolve", "upstream"]);
+  assert.deepEqual(job.reports.map(r => r.result), ["checksum_failure", "success"]);
+  assert.equal(job.reports[1].sourceUrl, job.page);
+  assert.equal(job.reports[1].filename, "patch.zip");
+  assert.doesNotMatch(JSON.stringify(job.reports), /private/);
+});
+
+test("a replaced ModDB patch stops before downloading the wrong release", async (t) => {
+  const job = overlayDownload(t, { publishedHash: "1".repeat(32) });
+  await assert.rejects(job.run(), /checksum changed/);
+  assert.deepEqual(job.requests, ["resolve"]);
+  assert.deepEqual(job.reports.map(r => r.result), ["checksum_failure"]);
+});
+
+test("legacy overlays still check the publisher hash and discard invalid downloads", async (t) => {
+  const job = overlayDownload(t, { unpinned: true, upstream: "bad" });
+  await assert.rejects(job.run(), /checksum mismatch/);
+  assert.deepEqual(job.requests, ["resolve", "upstream"]);
+  assert.deepEqual(job.reports.map(r => r.result), ["checksum_failure"]);
+  assert.deepEqual(fs.readdirSync(path.join(job.root, "playbound-launcher")), []);
+});
+
+test("an installer that needs its final folder restores the previous edition on validation failure", async (t) => {
+  let complete = false;
+  const entry = { ...FAR_CRY_MOD, kind: "locate-then-nsis", baseRootFiles: ["Bin32/FarCry.exe"] };
+  const job = runInstall(t, entry, {
+    picked: "Far Cry",
+    extractArchive: async (file, dest) => {
+      assert.ok(dest === job.game || dest === path.join(job.game, "Mods"));
+      if (complete) await extractMod(file, dest);
+    },
+  });
+  job.write("games/far-cry/a-mod/working.txt", "previous");
+  await assert.rejects(job.run(), /did not install completely/);
+  assert.equal(fs.readFileSync(path.join(job.game, "working.txt"), "utf8"), "previous");
+  assert.deepEqual(job.installed, []);
+  assert.deepEqual(fs.readdirSync(path.dirname(job.game)), ["a-mod"]);
+  complete = true;
+  await job.run();
+  assert.equal(job.installed[0].exe, path.join(job.game, "Bin32", "FarCry.exe"));
   assert.deepEqual(fs.readdirSync(path.dirname(job.game)), ["a-mod"]);
 });

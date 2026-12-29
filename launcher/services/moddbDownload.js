@@ -44,12 +44,18 @@ function mirrorPath(html) {
   return href;
 }
 
-function assertCdnUrl(location) {
-  const u = new URL(location);
-  if (u.protocol !== "https:" || !/(^|\.)(dbolical|moddb)\.com$/i.test(u.hostname)) {
-    throw new Error("ModDB returned an unexpected download host");
+function isModdbSource(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    return u.protocol === "https:" && /(^|\.)(dbolical|moddb)\.com$/i.test(u.hostname);
+  } catch {
+    return false;
   }
-  return u.toString();
+}
+
+function assertCdnUrl(location) {
+  if (!isModdbSource(location)) throw new Error("ModDB returned an unexpected download host");
+  return new URL(location).toString();
 }
 
 /**
@@ -113,4 +119,4 @@ async function resolveModdbDownload(pageUrl, fetchImpl = defaultFetch(), redirec
   return { url: assertCdnUrl(new URL(landed, mirror).toString()), filename, md5 };
 }
 
-module.exports = { isModdbFilePage, parseModdbFilePage, mirrorPath, assertCdnUrl, resolveModdbDownload };
+module.exports = { isModdbSource, isModdbFilePage, parseModdbFilePage, mirrorPath, assertCdnUrl, resolveModdbDownload };

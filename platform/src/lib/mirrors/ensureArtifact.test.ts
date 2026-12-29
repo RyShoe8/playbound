@@ -91,6 +91,13 @@ describe("public source registered from a download", () => {
     );
   });
 
+  it("reuses an existing mirror identity on a repeat install", () => {
+    const id = artifactScopedSourceId("game--edition--patch", "direct-catalog", "public");
+    expect(artifactScopedSourceId("game--edition--patch", id, "public")).toBe(id);
+    expect(artifactScopedSourceId("game--edition", id, "public")).not.toBe(id);
+    expect(artifactScopedSourceId("game--edition", "r2-cache", "r2")).toBe("r2-cache");
+  });
+
   it("validates with the fields the telemetry payload carries", () => {
     const doc = new MirrorSource({
       sourceId: artifactScopedSourceId("0ad", "direct-catalog", "public"),

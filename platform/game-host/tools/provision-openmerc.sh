@@ -31,9 +31,9 @@ work="$(mktemp -d "$root/.openmerc-stage.XXXXXXXX")"
 trap 'rm -rf -- "$work"' EXIT
 curl --fail --location --retry 3 --connect-timeout 20 --max-time 600 \
   --silent --show-error \
-  'https://github.com/sidreshot/openMERC/releases/download/v0.2.2/openMERC-0.2.2-linux-x86_64.tar.gz' \
+  'https://github.com/sidreshot/openMERC/releases/download/v0.2.6/openMERC-0.2.6-linux-x86_64.tar.gz' \
   -o "$work/openmerc.tar.gz"
-printf '%s  %s\n' '880e3186e25007d51934261b89e1204f18c082c70c4ea484f8a3156e0446c8da' "$work/openmerc.tar.gz" | sha256sum --check --status
+printf '%s  %s\n' '9c2c591e5d0bb0e45e33de5bd6a451353383dd04aa885e8759a5abedc09a0e08' "$work/openmerc.tar.gz" | sha256sum --check --status
 tar -xzf "$work/openmerc.tar.gz" -C "$work" --no-same-owner
 mkdir -m 750 "$work/base"
 for file in pak0.pak pak1.pak pak2.pak pak3.pak gs.pak; do
@@ -49,4 +49,4 @@ find "$work" -type f -exec chmod 640 {} +
 chmod 550 "$work/openMerc-ded"
 mv -- "$work" "$dest"
 trap - EXIT
-echo "Private openMERC 0.2.2 dedicated files installed at $dest"
+echo "Private openMERC 0.2.6 dedicated files installed at $dest"

@@ -179,6 +179,44 @@ function assertExpectedPaths(gameDir, expectedPaths, { requireContent = false } 
   }
 }
 
+/**
+ * NSIS can persist its absolute install path. Keep the previous edition next
+ * to the destination until the installer and the final content checks pass.
+ */
+async function replaceInPlace(gameDir, install) {
+  const { renameWithRetry } = require("./main/renameWithRetry");
+  const previous = await fsp.lstat(gameDir).catch((error) => {
+    if (error.code !== "ENOENT") throw error;
+    return null;
+  });
+  if (!previous) return install(gameDir);
+  if (!previous.isDirectory()) throw new Error("Choose an edition folder without a link or file at its destination.");
+  const backup = await fsp.mkdtemp(gameDir + ".playbound-backup-");
+  const original = path.join(backup, "previous");
+  try {
+    await renameWithRetry(gameDir, original);
+  } catch (error) {
+    await fsp.rmdir(backup).catch(() => {});
+    throw error;
+  }
+  let result;
+  try {
+    result = await install(gameDir);
+  } catch (error) {
+    try {
+      await fsp.rm(gameDir, { recursive: true, force: true, maxRetries: 3 });
+      await renameWithRetry(original, gameDir);
+    } catch (restoreError) {
+      // Never clean up the only remaining good copy if Windows is holding a lock.
+      throw new Error(`Install failed. Your previous edition was kept at ${original}. Close the game before restoring it.`, { cause: restoreError });
+    }
+    await fsp.rmdir(backup).catch(() => {});
+    throw error;
+  }
+  await fsp.rm(backup, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
+  return result;
+}
+
 module.exports = {
-  overlaySteps, applyOverlayPackage, installerRunner, isNsisInstaller, findBaseRoot, assertExpectedPaths,
+  overlaySteps, replaceInPlace, applyOverlayPackage, installerRunner, isNsisInstaller, findBaseRoot, assertExpectedPaths,
 };

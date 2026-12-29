@@ -41,7 +41,9 @@ export function artifactScopedSourceId(
   sourceId: string,
   sourceType: DownloadTelemetryPayload["sourceType"]
 ) {
-  return sourceType === "public" ? `${artifactId}::${sourceId}` : sourceId;
+  // A source returned by the download resolver already has its artifact prefix.
+  if (sourceType !== "public" || sourceId?.startsWith(`${artifactId}::`)) return sourceId;
+  return `${artifactId}::${sourceId}`;
 }
 
 export async function recordDownloadTelemetry(

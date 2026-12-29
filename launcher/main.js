@@ -2924,7 +2924,10 @@ function publisherFallbackUrls(entry, dl) {
   return [url];
 }
 
-async function downloadResilientArtifact({ slug, artifactId: requestedArtifactId, version, directUrl, fallbackUrls = [], dest, expectedSha256, archiveSlug }) {
+async function downloadResilientArtifact({
+  slug, artifactId: requestedArtifactId, version, directUrl, fallbackUrls = [], dest,
+  expectedSha256, archiveSlug, resolveDirectUrl, verifyPackage, packageName,
+}) {
   const base = getApiBase();
   let resolved = null;
 
@@ -2951,7 +2954,13 @@ async function downloadResilientArtifact({ slug, artifactId: requestedArtifactId
    * HoloCure exposed this after its archive moved while the artifact row still
    * pointed at the previous location.
    */
-  const sources = Array.isArray(resolved?.sources) ? [...resolved.sources] : [];
+  let sources = Array.isArray(resolved?.sources) ? [...resolved.sources] : [];
+  // Try the archived edition before resolving an expiring ModDB link. Old
+  // public entries can contain either an expired URL or the HTML file page.
+  if (resolveDirectUrl) {
+    const { isModdbSource } = require("./services/moddbDownload");
+    sources = sources.filter((source) => source.type !== "public" || !isModdbSource(source.url));
+  }
   if (directUrl && !sources.some((source) => source?.url === directUrl)) {
     sources.push({ type: "public", url: directUrl, sourceId: "direct-catalog" });
   }
@@ -2967,16 +2976,20 @@ async function downloadResilientArtifact({ slug, artifactId: requestedArtifactId
   let lastErr = null;
 
   for (const source of sources) {
+    const resolvePage = resolveDirectUrl && source.url === directUrl;
     const startTime = Date.now();
     let bytesReceived = 0;
     try {
       console.log(`[Mirror Resilience] Trying source: ${source.type} (${source.sourceId || source.url})`);
-      await downloadTo(source.url, dest, 3, null, 0, archiveSlug);
+      const url = resolvePage ? await resolveDirectUrl() : source.url;
+      await downloadTo(url, dest, 3, null, 0, archiveSlug);
 
       // Verify checksum
       if (sha256) {
         await verifyChecksumSha256(dest, sha256);
       }
+
+      if (verifyPackage) await verifyPackage();
 
       const duration = Date.now() - startTime;
       const stats = await fsp.stat(dest).catch(() => ({ size: 0 }));
@@ -2995,8 +3008,8 @@ async function downloadResilientArtifact({ slug, artifactId: requestedArtifactId
           // already know about.
           gameSlug: slug || null,
           version: resolved?.artifact?.version || version || null,
-          filename: path.basename(dest),
-          sourceUrl: source.url || null,
+          filename: packageName || path.basename(dest),
+          sourceUrl: source.type === "public" ? source.url : null,
           attemptedAt: new Date(startTime).toISOString(),
           completedAt: new Date().toISOString(),
           result: "success",
@@ -3011,7 +3024,7 @@ async function downloadResilientArtifact({ slug, artifactId: requestedArtifactId
     } catch (err) {
       lastErr = err;
       const duration = Date.now() - startTime;
-      const isChecksum = String(err?.message || "").includes("checksum");
+      const isChecksum = /checksum/i.test(String(err?.message || ""));
 
       // Report failure telemetry
       void fetch(`${base}/api/telemetry/downloads`, {
@@ -3023,12 +3036,14 @@ async function downloadResilientArtifact({ slug, artifactId: requestedArtifactId
           sourceType: source.type,
           gameSlug: slug || null,
           version: resolved?.artifact?.version || version || null,
-          filename: path.basename(dest),
-          sourceUrl: source.url || null,
+          filename: packageName || path.basename(dest),
+          sourceUrl: source.type === "public" ? source.url : null,
           attemptedAt: new Date(startTime).toISOString(),
           completedAt: new Date().toISOString(),
           result: isChecksum ? "checksum_failure" : "connection_error",
-          failureType: err?.message || String(err),
+          failureType: resolvePage || source.type !== "public"
+            ? (isChecksum ? "Package checksum mismatch" : "Download failed")
+            : err?.message || String(err),
           bytesDownloaded: bytesReceived,
           downloadDuration: duration,
           checksumValid: isChecksum ? false : null,
@@ -7852,14 +7867,27 @@ async function installLocatedNsis(slug, entry, editionExtra, sourceDir) {
 /** Fetch one overlay package of an edition and check it against its published or pinned MD5. */
 async function downloadOverlayStep(slug, entry, editionExtra, step, index) {
   let overlay;
+  let resolveDirectUrl;
   if (step.url) {
     overlay = { url: step.url, name: step.fileName || "overlay.zip", version: entry.versionLabel || "located+overlay" };
     const moddb = require("./services/moddbDownload");
     if (moddb.isModdbFilePage(step.url)) {
-      const resolved = await moddb.resolveModdbDownload(step.url);
-      overlay.url = resolved.url;
-      overlay.name = resolved.filename || overlay.name;
-      overlay.md5 = resolved.md5;
+      // A pinned package has an independent identity even when the publisher
+      // is unavailable. Legacy recipes still need the page for their hash.
+      if (step.fileName && /^[a-f0-9]{32}$/i.test(step.checksumMd5 || "")) {
+        resolveDirectUrl = async () => {
+          const resolved = await moddb.resolveModdbDownload(step.url);
+          if (resolved.md5 && resolved.md5.toLowerCase() !== step.checksumMd5.toLowerCase()) {
+            throw new Error("The ModDB package checksum changed. Check for an updated edition before retrying.");
+          }
+          return resolved.url;
+        };
+      } else {
+        const resolved = await moddb.resolveModdbDownload(step.url);
+        overlay.name = resolved.filename || overlay.name;
+        overlay.md5 = resolved.md5;
+        resolveDirectUrl = async () => resolved.url;
+      }
     }
   } else {
     overlay = await resolveDownload(entry);
@@ -7877,9 +7905,13 @@ async function downloadOverlayStep(slug, entry, editionExtra, step, index) {
     artifactId: index ? `${slug}--${edition}--extra-${index}--${fileName}` : mainId,
     version: overlay.version,
     directUrl: overlay.url,
+    resolveDirectUrl,
+    packageName: baseName,
     dest: downloadPath,
+    verifyPackage: step.checksumMd5 || overlay.md5
+      ? () => verifyChecksumMd5(downloadPath, step.checksumMd5 || overlay.md5)
+      : undefined,
   });
-  if (step.checksumMd5 || overlay.md5) await verifyChecksumMd5(downloadPath, step.checksumMd5 || overlay.md5);
   return { step, overlay, downloadPath };
 }
 
@@ -8076,8 +8108,9 @@ async function installLocateThenZip(slug, entry, editionExtra, selectedAddons) {
   sendProgress({ phase: "extracting" });
   // Portable overlays can be built beside the old edition. Installers such as
   // NSIS may record absolute paths and must run in their final location.
-  const stageCopy = entry.kind === "locate-then-zip" && entry.expectedPaths?.length &&
+  const validatedEdition = entry.expectedPaths?.length &&
     editionExtra.editionSlug && editionExtra.editionSlug !== DEFAULT_EDITION_SLUG;
+  const stageCopy = validatedEdition && entry.kind === "locate-then-zip";
   async function prepareCopy(gameDir) {
     if (!stageCopy) await fsp.rm(gameDir, { recursive: true, force: true });
     await fsp.mkdir(path.dirname(gameDir), { recursive: true });
@@ -8181,7 +8214,9 @@ async function installLocateThenZip(slug, entry, editionExtra, selectedAddons) {
       await fsp.mkdir(path.dirname(gameDir), { recursive: true });
       stagingDir = await fsp.mkdtemp(gameDir + ".playbound-staging-");
     }
-    exe = await prepareCopy(stagingDir || gameDir);
+    exe = validatedEdition && entry.kind === "locate-then-nsis" && needsBaseRoot
+      ? await overlayPackages.replaceInPlace(gameDir, prepareCopy)
+      : await prepareCopy(stagingDir || gameDir);
     if (stagingDir) {
       const relativeExe = path.relative(stagingDir, exe);
       await promoteStagingDir(stagingDir, gameDir, null);
