@@ -590,7 +590,10 @@ it("requires a campaign result even when an edition has a debrief or a host plug
   }
 });
 
-it.each(["blackwake", "death-rover", "nazi-zombies-portable", "no-love-lost", "resonite", "snapshot-vr"])(
+it.each([
+  "blackwake", "death-rover", "nazi-zombies-portable", "no-love-lost", "resonite", "snapshot-vr",
+  "cubic-odyssey", "diaspora-shattered-armistice", "far-worlds", "parking-garage-rally-circuit", "zombie-panic",
+])(
   "%s needs a real match result even after a session starts", slug => {
     const check = reviewEntry(slug, {status:"todo", source:"Campaign setup", detail:"Online · Check result"});
     expect(check.status).toBe("todo");

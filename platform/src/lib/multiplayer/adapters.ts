@@ -122,6 +122,18 @@ export interface GameMultiplayerAdapter {
 /** Native services still need join guidance, without pretending a server was provisioned. */
 // Keep the label and the native join instructions together. These never provision a room.
 const nativeLobbies: Record<string, [string, ...string[]]> = {
+  // https://farworlds.com/support
+  "far-worlds": ["Far Worlds",
+    "Have one player open Far Worlds and share the party invite link in party chat. Everyone should use that same link.",
+    "Check the party list at camp before leaving. A party fits eight players. An open expedition only fits four."],
+  // https://diaspora.hard-light.net/faq.html
+  "diaspora-shattered-armistice": ["Diaspora: Shattered Armistice",
+    "Start the same version of Diaspora and choose multiplayer. For a shared mission, pick co-op instead of the single-player story.",
+    "Have one pilot host and share the game name. Join while the group is forming and confirm everyone has the same mission before the briefing."],
+  // https://zap-hosting.com/en/help/articles/cubic-odyssey-connect-to-server
+  "cubic-odyssey": ["Cubic Odyssey",
+    "For a private game, have one player load a galaxy in Private Online and invite the crew. Accept the invitation in the game or through your store client.",
+    "If you already have a dedicated server, choose Join Game, then Dedicated Servers. For a private server, choose Join Private and enter the current lobby key including DS-."],
   "dystopia": ["Dystopia",
     "Use the same Dystopia release. Open Browse Servers and share the name and map of a server with room for everyone.",
     "Join that server from the game. Check the player list and agree on Punks or Corps if the server lets you choose."],
