@@ -684,6 +684,8 @@ it.each([
 it.each([
   "arcane-merchant", "bigboard-games", "cityrt", "once-human",
   "path-of-exile", "ryzom", "tinywind", "where-winds-meet",
+  "albion-online", "eve-online", "guild-wars-2", "lord-of-the-rings-online",
+  "world-of-sea-battle", "city-of-heroes-homecoming", "star-wars-the-old-republic", "mesozoic-dawn",
 ] as const)("limits the %s result assessment to the exact party and release", slug => {
   const {steps, data, finding, ...release} = audit[slug].reviewedParty;
   const browser = release.kind === "browser";
@@ -691,14 +693,17 @@ it.each([
     launchMethods:browser ? ["browser"] : ["install"], browserPlayable:browser,
     launcherInstall:browser ? undefined : {enabled:true,...release} as Game["launcherInstall"]});
   const {client,adapterType} = getMultiplayerAdapter(slug);
-  expect(client?.inGameSteps).toEqual(steps);
-  const info = {registered:true,adapterType,partySteps:client?.inGameSteps};
+  // Mesozoic Dawn gets its instructions from the catalog. The previous
+  // one-line guide must not pass the reviewed invitation flow.
+  const partySteps = slug === "mesozoic-dawn" ? steps : client?.inGameSteps;
+  if (slug !== "mesozoic-dawn") expect(partySteps).toEqual(steps);
+  const info = {registered:true,adapterType,partySteps};
   const reg = {...none,adapter:()=>info};
   const input = {game:g,editions:[],modCount:0};
   const result = computeGameIntegrations(input,reg);
   expect(result.campaignReview).toMatchObject({level:"Unsupported",scoring:"none",data,finding});
   expect(result.systems.campaigns.status).toBe("na");
-  for(const update of [{partySteps:["Enter tournament"]},{optionalLan:true},{registered:false}]) {
+  for(const update of [{partySteps:["Enter tournament"]},{partySteps:["Pick the same server in the server list"]},{optionalLan:true},{registered:false}]) {
     expect(computeGameIntegrations(input,{...reg,adapter:()=>({...info,...update})}).systems.campaigns.status).toBe("todo");
   }
   const changes: Partial<Game>[] = browser ? [{website:release.url+"/new"}] : [
@@ -719,6 +724,7 @@ it.each([
 it.each([
   ["dystopia","17580"], ["pirates-vikings-and-knights-ii","17570"],
   ["pre-fortress-2","3555120"], ["zombie-panic","3825360"],
+  ["cs2d","666220"], ["soldat","638490"], ["nova-life-amboise","885570"],
 ])("reviews only the match client of %s for save applicability", (slug,steamAppId) => {
   const g = game({slug,steamAppId,features:["Multiplayer"],launcherInstall:{enabled:true,kind:"external",
     steamAppId,url:"https://store.steampowered.com/app/"+steamAppId+"/"}});

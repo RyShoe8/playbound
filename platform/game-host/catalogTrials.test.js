@@ -174,13 +174,17 @@ test("CS2D ignores stale or non-LAN reports and leaves the stock files intact", 
   const file = room.cs2dReadout;
   assert.equal(readCs2dStatus(file), null);
   assert.notEqual(r.resolveBinary(r.binaries, room), r.binaries[0]);
-  for (const bad of ["de_dust2 0 6 0", "de_dust2 7 6 1", "de_dust 0 6 1"]) {
+  const hook = fs.readFileSync(path.join(r.cwd(), "sys", "lua", "server.lua"), "utf8");
+  assert.match(hook, /player\(id,"bot"\)/);
+  for (const bad of ["de_dust2 0 6 1", "de_dust2 0 0 6 0", "de_dust2 7 0 6 1", "de_dust2 2 5 6 1", "de_dust 0 0 6 1"]) {
     fs.writeFileSync(file, bad);
     assert.equal(readCs2dStatus(file), null);
   }
-  fs.writeFileSync(file, "de_dust2 2 6 1");
-  fs.utimesSync(file, new Date(), new Date(Date.now() - 250));
-  assert.deepEqual(readCs2dStatus(file), {players:2, maxPlayers:6});
+  for (const [players, bots] of [[0,0],[0,5],[2,3],[1,5],[6,0]]) {
+    fs.writeFileSync(file, `de_dust2 ${players} ${bots} 6 1`);
+    fs.utimesSync(file, new Date(), new Date(Date.now() - 250));
+    assert.deepEqual(readCs2dStatus(file), {players, bots, maxPlayers:6});
+  }
   fs.utimesSync(file, 1, 1);
   assert.equal(readCs2dStatus(file), null);
   r.cleanupTestConfig();

@@ -195,10 +195,16 @@ export const catalogTrialsEnabled = process.env.PLAYBOUND_CATALOG_STAGING === "1
 
 // The UDP ping proves liveness but has no player count. Use CS2D's Lua
 // hook for the count, in a disposable copy of the stock game.
+// player(0,"table") includes bots. Never report a bot as an occupied
+// human seat. https://www.cs2d.com/help.php?luacat=player&luacmd=player
 const cs2dStatusHook = `function pb_check()
+  local players, bots = 0, 0
+  for _, id in ipairs(player(0,"table")) do
+    if player(id,"bot") then bots = bots + 1 else players = players + 1 end
+  end
   local f=io.open("pb-status.txt","w")
   if f then
-    f:write(map("name"), " ", #player(0,"table"), " ", game("sv_maxplayers"), " ", game("sv_lan"))
+    f:write(map("name"), " ", players, " ", bots, " ", game("sv_maxplayers"), " ", game("sv_lan"))
     f:close()
   end
 end
@@ -209,11 +215,11 @@ export function readCs2dStatus(file) {
     const stat = fs.lstatSync(file);
     const age = Date.now() - stat.mtimeMs;
     if (!stat.isFile() || stat.size > 64 || age < 0 || age > 3000) return null;
-    const match = /^de_dust2 (\d+) (\d+) 1$/.exec(fs.readFileSync(file, "utf8"));
+    const match = /^de_dust2 (\d+) (\d+) (\d+) 1$/.exec(fs.readFileSync(file, "utf8"));
     if (!match) return null;
-    const players = Number(match[1]), maxPlayers = Number(match[2]);
-    if (players > maxPlayers || maxPlayers < 2 || maxPlayers > 32) return null;
-    return { players, maxPlayers };
+    const players = Number(match[1]), bots = Number(match[2]), maxPlayers = Number(match[3]);
+    if (players + bots > maxPlayers || maxPlayers < 2 || maxPlayers > 32) return null;
+    return { players, bots, maxPlayers };
   } catch { return null; }
 }
 

@@ -96,7 +96,10 @@ export function campaignReview(slug: string, entry: IntegrationEntry, release?: 
     ...(story ? {preview:{name:story.name,summary:story.summary,chapters:story.chapters}} : {}),
     capture: scoring.capture,
     scoring: scoring.kind,
-    ...(party ? { data: party.data, finding: party.finding, next: party.finding + " " + row.next } : {}),
+    ...(party ? {
+      data: party.data, finding: party.finding, next: party.finding + " " + row.next,
+      ...("reference" in party && typeof party.reference === "string" && { reference: party.reference }),
+    } : {}),
     level: entry.status === "live" && entry.detail.includes("accepted match") ? "Verified"
       : party ? "Unsupported" : row.level as CampaignReview["level"],
   };

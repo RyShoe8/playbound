@@ -11,6 +11,21 @@ export function serverBots(recipe: string) {
   if (limited) return { kind: "mode", detail: limited } as const;
   if (none.has(recipe)) return { kind: "none", detail: "No automatic player bots in this server recipe." } as const;
 
+  // https://www.cs2d.com/help.php?cmd=bot_autofill
+  if (recipe === "cs2d") {
+    return { kind: "review", detail: "Test bot_autofill with bot_keepfreeslots on de_dust2. Auto fill ignores bot_count. Confirm a human can join and compare the separate Lua human and bot counts before offering a target." } as const;
+  }
+  // https://wiki.soldat.pl/index.php/In-game_Commands
+  if (recipe === "soldat") {
+    return { kind: "review", detail: "Use ADDBOT on ctf_Ash and check the REFRESHX human and bot totals separately. Test whether a bot leaves when a player joins. Team balancing alone does not reserve a seat." } as const;
+  }
+  if (recipe === "broke-protocol") {
+    return { kind: "review", detail: "Compare the connected player count with and without city NPCs. Verify a supported mode can replace an AI player with a joining human before offering slot fill." } as const;
+  }
+  if (recipe === "nova-life-amboise") {
+    return { kind: "review", detail: "Check the stock role-play server for AI that occupies and releases a player connection. Exclude shop NPCs and third-party plugins from the test." } as const;
+  }
+
   // iortcw MP/code/game/g_bot.c checks minimum players per team.
   if (recipe === "return-to-castle-wolfenstein") {
     return { kind: "review", detail: "Test bot_enable and bot_minplayers on a map with navigation data. Check both teams, a human taking a bot slot and human-only counts." } as const;

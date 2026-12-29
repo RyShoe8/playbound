@@ -1,4 +1,342 @@
 {
-  "id": null,
-  "operations": []
+  "id": "2026-12-29-optional-connect-and-group-joins",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "cs2d",
+      "expected": {
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Open Find Servers and use the Internet list. Share the server name, map and address with the party.",
+                "Refresh and join the same server. If the listing is missing, use Connect to IP with the address and port."
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "dedicatedServerPending": "CS2D 1.0.1.8 p1 passed private Linux startup and shutdown on de_dust2. UDP ping and fresh Lua reports confirmed 0/6 and 0/10. Verify remote joins and managed room isolation before rentals.",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 666220,
+            "label": "CS2D"
+          }
+        }
+      },
+      "set": {
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Open Find Servers and use the Internet list. Share the server name, map and address with the party.",
+                "Refresh and join the same server. If the listing is missing, use Connect to IP with the address and port."
+              ]
+            },
+            "virtualLan": {
+              "inGameSteps": [
+                "Wait for PlayBound Connect on every PC. The host opens New Game, selects a map, enables LAN mode and sets a server password.",
+                "Start the round and share the host’s NetBird IPv4 address, UDP port (normally 36963) and password privately.",
+                "Friends open Find Servers and join by IP. Enter that address and port even if the server list is empty."
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "dedicatedServerPending": "CS2D 1.0.1.8 p1 passed private Linux startup and shutdown on de_dust2. UDP ping and fresh Lua reports confirmed 0/6 and 0/10. Verify remote joins and managed room isolation before rentals.",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 666220,
+            "label": "CS2D"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "soldat",
+      "expected": {
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Open Join Game and request the server list. Choose a server with enough slots and share its name, IP and port.",
+                "Select the same server or enter its IP and port, then join. Wait for any custom map download before picking teams."
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "dedicatedServerPending": "Private VPS test passed at 6 and 10 slots with zero players. Soldat 2.8.2 on ctf_Ash. Isolate each configuration and restrict the admin port. Verify managed hosting before enabling rentals.",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 638490,
+            "label": "Soldat"
+          }
+        }
+      },
+      "set": {
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Open Join Game and request the server list. Choose a server with enough slots and share its name, IP and port.",
+                "Select the same server or enter its IP and port, then join. Wait for any custom map download before picking teams."
+              ]
+            },
+            "virtualLan": {
+              "inGameSteps": [
+                "Connect every PC to PlayBound Connect. The host selects LAN, picks a map and game mode, sets a password and leaves lobby registration off.",
+                "Click Start Game. Share the host’s NetBird IPv4 address, port (normally 23073) and password in the party.",
+                "Friends open Join Game, fill in IP, Port and Password, then click Join Game. No lobby search is needed."
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "dedicatedServerPending": "Private VPS test passed at 6 and 10 slots with zero players. Soldat 2.8.2 on ctf_Ash. Isolate each configuration and restrict the admin port. Verify managed hosting before enabling rentals.",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 638490,
+            "label": "Soldat"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "broke-protocol",
+      "expected": {
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Pick a community server together. Share its name and game mode since each server can run different jobs and mods.",
+                "Join the same listing and let its resources load. Complete any character setup and choose a meeting point in the city."
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "dedicatedServerPending": "Linux 1.44.4 loaded the Default map and stopped cleanly with 6 and 10 slots requested. Confirm hosting terms, master server connectivity and live capacity before enabling PlayBound hosting.",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 696370,
+            "label": "BROKE PROTOCOL"
+          }
+        }
+      },
+      "set": {
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Pick a community server together. Share its name and game mode since each server can run different jobs and mods.",
+                "Join the same listing and let its resources load. Complete any character setup and choose a meeting point in the city."
+              ]
+            },
+            "virtualLan": {
+              "inGameSteps": [
+                "The host needs the Broke Protocol server files on the PC running PlayBound Connect. Configure a private server in settings.json and start Server.bat on Windows.",
+                "Wait for the map to finish generating. Keep the server running and allow the game through the VPN interface (default UDP ports 5557 and 5558).",
+                "In Direct Connect, enter the host’s NetBird IPv4 address followed by a colon and the game port, normally 5557. The host can join on 127.0.0.1 with the same port."
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "dedicatedServerPending": "Linux 1.44.4 loaded the Default map and stopped cleanly with 6 and 10 slots requested. Confirm hosting terms, master server connectivity and live capacity before enabling PlayBound hosting.",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 696370,
+            "label": "BROKE PROTOCOL"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "nova-life-amboise",
+      "expected": {
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Open the multiplayer server list in Nova-Life. Agree on a role-play server and check its rules and access requirements before joining.",
+                "Join the same listing, finish character setup on that server and choose a meeting point in Amboise."
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "dedicatedServerPending": "Linux 1.69 reported 0/6 and 0/10 and shut down cleanly with a 5550 MiB test limit. A 4300 MiB limit caused an out-of-memory stop. Verify Steam, player joins, saves and memory under load.",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 885570,
+            "label": "Nova-Life: Amboise"
+          }
+        }
+      },
+      "set": {
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Open the multiplayer server list in Nova-Life. Agree on a role-play server and check its rules and access requirements before joining.",
+                "Join the same listing, finish character setup on that server and choose a meeting point in Amboise."
+              ]
+            },
+            "virtualLan": {
+              "inGameSteps": [
+                "The host needs a private Nova-Life server running on the PC connected to PlayBound Connect. Start the server and check the game port in its configuration.",
+                "Share the host’s NetBird IPv4 address and game port privately. Use the game port, often 7777, rather than the Steam or query port.",
+                "Open Multiplayer and enter the address and port directly. The host can use 127.0.0.1. Keep both the server and Connect running while you play."
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "dedicatedServerPending": "Linux 1.69 reported 0/6 and 0/10 and shut down cleanly with a 5550 MiB test limit. A 4300 MiB limit caused an out-of-memory stop. Verify Steam, player joins, saves and memory under load.",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 885570,
+            "label": "Nova-Life: Amboise"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "mesozoic-dawn",
+      "expected": {
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Pick the same server in the server list"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 4334840
+          }
+        }
+      },
+      "set": {
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Share the exact server name and make sure there’s room for the group. One player joins first and sends a game invite to the others.",
+                "Accept the invite, check you’re on the same server and agree on a landmark. If the invite never arrives, check whether game invites are blocked."
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 4334840
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "clone-hero",
+      "expected": {
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "One player opens Online and creates a lobby",
+                "Friends join the lobby and pick songs everyone has"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "couch": {
+            "mode": "local"
+          },
+          "originalMultiplayer": "online"
+        }
+      },
+      "set": {
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Scan your songs first and agree on the same chart and version. Open Online, then Join Server.",
+                "The first player in an empty server becomes host. Share the server name privately and check the speed setting before building the setlist."
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "couch": {
+            "mode": "local"
+          },
+          "originalMultiplayer": "online"
+        }
+      }
+    }
+  ]
 }

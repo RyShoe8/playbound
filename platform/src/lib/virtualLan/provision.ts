@@ -16,7 +16,7 @@ import {
   managementUrl,
   type NetBirdParty,
 } from "./client";
-import { getMultiplayerAdapter, getVirtualLanConfig, isVirtualLanGame } from "@/lib/multiplayer/adapters";
+import { getMultiplayerAdapter, getVirtualLanConfig, isVirtualLanGame, lanPartySteps } from "@/lib/multiplayer/adapters";
 import { resolvedHostMode } from "@/lib/multiplayer/hostModes";
 import {
   partyEventProps,
@@ -276,9 +276,7 @@ export function lanPayloadFromDoc(
     // The launcher writes the overlay adapter's name here so the player can
     // take the "use saved adapter" path instead of hunting a dropdown.
     adapterFile: config.adapterFile || null,
-    steps: gameSlug === "arma-3" && editionSlug === "cold-war-rearmed-iii"
-      ? ["Load the host's Cold War Rearmed III preset, required items and Missions pack before joining.", ...(config.inGameSteps || [])]
-      : config.inGameSteps || [],
+    steps: needsOverlay ? lanPartySteps(gameSlug, editionSlug, config.inGameSteps || []) : [],
     error: lan?.error || null,
   };
 }

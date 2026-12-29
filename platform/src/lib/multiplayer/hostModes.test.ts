@@ -1,6 +1,44 @@
 import { describe, it, expect } from "vitest";
 import { catalogIntegrationEntries, setCatalogIntegrations } from "@/lib/integrations/overlay";
 
+it.each([
+  ["quake-iii-arena", "cpma", "CPMA"], ["quake-iii-arena", "defrag", "DeFRaG"],
+  ["quake-iii-arena", "excessive-plus", "Excessive Plus"], ["quake-iii-arena", "osp2-be", "OSP2-BE"],
+  ["quake-iii-arena", "true-combat", "True Combat"], ["mount-and-blade-warband", "the-deluge", "The Deluge"],
+])("keeps the %s %s module reminder with the selected transport", (slug, edition, title) => {
+  const saved = catalogIntegrationEntries();
+  try {
+    const adapterType = slug === "quake-iii-arena" ? "direct-ip" : "official";
+    setCatalogIntegrations([[slug, {multiplayer: {
+      adapterType, virtualLan:{inGameSteps:["Host a game", "Join the host"]},
+      ...(adapterType === "direct-ip" && {selfHost:{port:27960,protocol:"udp",verified:true}}),
+    }}]]);
+    expect(getOfficialPartySteps(slug, null, edition)[0]).toContain(title);
+    expect(getOfficialPartySteps(slug, "self", edition)).toEqual([]);
+    const lan = lanPayloadFromDoc(slug, "self", null, edition);
+    expect(lan.enabled).toBe(true);
+    expect(lan.steps).toEqual([expect.stringContaining(title), "Host a game", "Join the host"]);
+    expect(lanPayloadFromDoc(slug, "self").steps).toEqual(["Host a game", "Join the host"]);
+    expect(getOfficialPartySteps(slug, null, "another-mod").join(" ")).not.toContain(title);
+  } finally {
+    setCatalogIntegrations(saved);
+  }
+});
+
+it.each([
+  ["freespace-upgrade", "FreeSpace Upgrade", "separate FreeSpace 2 Co-op Campaign"],
+  ["co-op-campaign", "FreeSpace 2 Co-op Campaign", "FreeSpace 2 COOP UP - Part 01"],
+  ["great-war-co-op", "The Great War Co-op", "FREESPACE COOP UP PART 1"],
+  ["silent-threat-reborn-co-op", "Silent Threat: Reborn Co-op", "Silent Threat: Reborn Part 1"],
+])("explains when pilots can join %s without sending single-player editions to the lobby", (edition, title, start) => {
+  const steps = getOfficialPartySteps("freespace-2", null, edition);
+  expect(steps[0]).toContain(title);
+  expect(steps[1]).toContain(start);
+  expect(steps.join(" ")).toMatch(/multiplayer pilot.*Ready Room.*Forming/);
+  expect(getOfficialPartySteps("freespace-2", null, "silent-threat-reborn")).toEqual([]);
+  expect(getOfficialPartySteps("freespace-2", "dedicated", edition)).toEqual([]);
+});
+
 it("uses the Rebellion 2 browser even when the party previously used the base game's LAN", () => {
   const slug = "star-wars-empire-at-war-gold-pack";
   const edition = "rebellion-2";

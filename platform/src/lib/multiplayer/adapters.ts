@@ -168,7 +168,7 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
   "diablo-hellfire": ["Diablo + Hellfire","For multiplayer, launch the original Diablo game on matching versions.","Agree on a connection method in Multiplayer. The retail Hellfire expansion has no standard multiplayer menu."],
   "eden-daoc-net-fight-for-your-realm": ["Eden: Dark Age of Camelot","Choose the same realm before making characters. Share character names with your party.","Meet in the same starting area and invite the other characters to your group."],
   "enshrouded": ["Enshrouded","Have the host share the server name and access password privately with the party.","Open Play, then Join, and search for that server. Use the password for your assigned role."],
-  "eve-online": ["EVE Online","Share the solar system and a meeting station in party chat.","Invite the other pilots to your fleet and confirm the destination before undocking."],
+  "eve-online": ["EVE Online","Share a solar system and the full station name. Wait until the other pilots appear in Local.","Right-click a pilot in Local and choose Invite to Fleet. Check the fleet roster and agree on the next gate before undocking."],
   "fishing-planet": ["Fishing Planet","Add each other in Fishing Planet and pick a waterway everyone has unlocked.","Create a Friends Only room. Friends should select that room at the same waterway before choosing a fishing spot."],
   "fistful-of-frags": ["Fistful Of Frags","Choose a server and share its name and map.","Find it in the server browser and join the same match."],
   "goose-goose-duck": ["Goose Goose Duck","Have one player create a private game.","Send the room code to the party and use it to join."],
@@ -195,7 +195,7 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
   "seven-kingdoms-ancient-adversaries": ["Seven Kingdoms: Ancient Adversaries","Use the same 7KAA version and sign in through the 7kfans.com multiplayer service.","Have one player create a listed game. Share the game name and join it through that service."],
   "sky-children-of-the-light": ["Sky: Children of the Light","Exchange a Sky Code privately and accept the friendship in Sky.","Meet at Home. Select your friend in the Friend Constellation and travel to them once their area is accessible to you."],
   "star-conflict": ["Star Conflict","Pick one host. Start the Steam version on that PC and wait for its local server to finish loading. The host signs in to localhost.","Friends need the host’s reachable server address. Selecting localhost on another PC opens a separate server. Return to the same host for your pilot progress."],
-  "star-trek-online": ["Star Trek Online","Meet on the same map and check the instance number.","Invite the other captains to your team before starting a mission."],
+  "star-trek-online": ["Star Trek Online","Invite the other captains to a team. Share the map name and instance number shown by the minimap.","Use the instance selector beside the map name to find your teammates. Check again after changing maps and wait for the team before starting a mission."],
   "star-wars-empire-at-war-gold-pack": ["Star Wars: Empire at War Gold Pack","Use the same multiplayer service and pick either Empire at War or Forces of Corruption. Match active mods.","On Steam, create an online game and share the lobby name. Join the same lobby and choose sides."],
   "star-wars-jedi-knight-jedi-academy": ["Star Wars Jedi Knight: Jedi Academy","Start Jedi Academy multiplayer on matching versions.","Select the same server in the browser and check that everyone has the required maps."],
   "steel-legions": ["Steel Legions","Use the same server and empire to play on the same side.","Share your position and mission in party chat. Meet on the map before starting the objective."],
@@ -522,8 +522,8 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     client: {
       inGameJoinPrompt: true,
       inGameSteps: [
-        "Update through the Homecoming launcher and sign in with your Homecoming game account.",
-        "Choose characters on the same Homecoming shard and invite your friends to a team in-game.",
+        "Update through the Homecoming launcher and sign in with your game account. Pick characters on the same shard and meet in the same zone.",
+        "Choose one team leader. Have them select each character and choose Invite to Team. Check the team window for everyone’s name.",
       ],
     },
     notes: "Homecoming operates the servers. PlayBound provides launch and party coordination, not private hosting or cross-shard matchmaking.",
@@ -2549,6 +2549,13 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "albion-online": {
     gameSlug: "albion-online",
+    client: {
+      inGameJoinPrompt: true,
+      inGameSteps: [
+        "Pick the same regional server and share the name of a town and its exit. Characters on different servers can’t meet.",
+        "Select a friend nearby, open their portrait menu and invite them to the party. Wait for their name to appear in the party list before leaving town.",
+      ],
+    },
     title: "Albion Online",
     tier: "tier3_official",
     adapterType: "official",
@@ -2558,6 +2565,13 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "guild-wars-2": {
     gameSlug: "guild-wars-2",
+    client: {
+      inGameJoinPrompt: true,
+      inGameSteps: [
+        "Choose characters in the same region. Right-click a friend’s name and select Invite to Party. Travel to the same waypoint.",
+        "If someone’s portrait is a silhouette, right-click a party member in the same zone and choose Join In. If that map is full, queue or meet in another copy.",
+      ],
+    },
     title: "Guild Wars 2",
     tier: "tier3_official",
     adapterType: "official",
@@ -2567,6 +2581,13 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "lord-of-the-rings-online": {
     gameSlug: "lord-of-the-rings-online",
+    client: {
+      inGameJoinPrompt: true,
+      inGameSteps: [
+        "Finish the introduction and select characters on the same world. Invite each other to a fellowship and pick a landmark in the leader’s zone.",
+        "If you’re at the landmark but can’t see the leader, check the layer indicator and switch to the leader’s layer when available.",
+      ],
+    },
     title: "The Lord of the Rings Online",
     tier: "tier3_official",
     adapterType: "official",
@@ -2585,6 +2606,13 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "world-of-sea-battle": {
     gameSlug: "world-of-sea-battle",
+    client: {
+      inGameJoinPrompt: true,
+      inGameSteps: [
+        "Agree on a port and a meeting point just outside it. Share captain names in party chat so you can recognize each other on the water.",
+        "Form a squadron and check who has joined before setting sail. If a captain disconnects, check the roster again before moving on.",
+      ],
+    },
     title: "World of Sea Battle",
     tier: "tier3_official",
     adapterType: "official",
@@ -2603,6 +2631,13 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "star-wars-the-old-republic": {
     gameSlug: "star-wars-the-old-republic",
+    client: {
+      inGameJoinPrompt: true,
+      inGameSteps: [
+        "Choose characters on the same server and faction. Invite each other to a group, then meet outside the story entrance.",
+        "For a same-class visit, enable Allow Access to Same-Class Story Areas in Preferences. Let the story owner enter first. Helpers may need their own turn for story credit.",
+      ],
+    },
     title: "Star Wars: The Old Republic",
     tier: "tier3_official",
     adapterType: "official",
@@ -3489,6 +3524,34 @@ export function usesEditionLobby(gameSlug: string, editionSlug?: string | null):
   return usesUnboundLobby(gameSlug, editionSlug) || usesRebellionLobby(gameSlug, editionSlug);
 }
 
+// These editions keep the base transport. Match the actual mod loaded on
+// both sides without offering its directions to the retail game or a sibling.
+const quakeMods = new Map([
+  ["cpma", "Challenge ProMode Arena (CPMA)"], ["defrag", "DeFRaG"],
+  ["excessive-plus", "Excessive Plus"], ["osp2-be", "OSP2-BE"], ["true-combat", "True Combat"],
+]);
+// The first mission labels in COOP UP differ from the edition titles.
+const freeSpaceMods = new Map<string, { title: string; first?: string }>([
+  ["freespace-upgrade", { title: "FreeSpace Upgrade" }],
+  ["co-op-campaign", { title: "FreeSpace 2 Co-op Campaign", first: "FreeSpace 2 COOP UP - Part 01" }],
+  ["great-war-co-op", { title: "The Great War Co-op", first: "FREESPACE COOP UP PART 1" }],
+  ["silent-threat-reborn-co-op", { title: "Silent Threat: Reborn Co-op", first: "Silent Threat: Reborn Part 1" }],
+]);
+
+function editionSetup(game: string, edition?: string | null) {
+  const mod = game === "quake-iii-arena" && quakeMods.get(edition ?? "");
+  if (mod) return "Everyone launches " + mod + " from Editions. Check the mod version and map pack against the server before joining.";
+  if (game === "mount-and-blade-warband" && edition === "the-deluge")
+    return "Select The Deluge in the Warband launcher. Check everyone has the same module version before opening Multiplayer.";
+}
+
+export function lanPartySteps(game: string, edition: string | null | undefined, steps: string[]): string[] {
+  const setup = game === "arma-3" && edition === "cold-war-rearmed-iii"
+    ? "Load the host's Cold War Rearmed III preset, required items and Missions pack before joining."
+    : editionSetup(game, edition);
+  return setup ? [setup, ...steps] : steps;
+}
+
 export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode | null, editionSlug?: string | null): string[] {
   if (gameSlug === "dune-2000" && editionSlug === "opend2k") return [
     "Everyone needs the same OpenD2K version and their own Dune 2000 files. Open Multiplayer, then Internet.",
@@ -3496,6 +3559,19 @@ export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode 
     "Paste the room code on the Internet tab, choose your house and select Ready.",
   ];
   if (hostMode !== null) return [];
+  // https://wiki.hard-light.net/index.php/Multiplayer_Getting_Started_Guide
+  const flight = gameSlug === "freespace-2" && freeSpaceMods.get(editionSlug ?? "");
+  if (flight) return [
+    "Launch " + flight.title + " on every PC. Match the release and enabled mods, select a multiplayer pilot and enter the Ready Room.",
+    flight.first
+      ? "For a new campaign, the host selects “" + flight.first + "” and shares the game name. Wait for the host to accept each debrief before continuing."
+      : "Host a multiplayer mission and share the game name. For the full story together, everyone needs the separate FreeSpace 2 Co-op Campaign edition.",
+    "Select the game while its status is Forming and click Join. If the briefing has started, ask the host to return to the lobby.",
+  ];
+  const setup = editionSetup(gameSlug, editionSlug);
+  if (setup) return [setup, gameSlug === "quake-iii-arena"
+    ? "Choose a server running this mod. To join by address, open the console and enter /connect followed by the server address and port."
+    : "Share the server name and look for The Deluge in the server list. A Native server runs a different module."];
   if (usesRebellionLobby(gameSlug, editionSlug)) return [
     "Both players open Rebellion 2 on the same version. In Multiplayer, one player selects Host Game.",
     "The other player selects Refresh, picks the host’s game, then selects Join Game. Take opposite sides and ready up.",

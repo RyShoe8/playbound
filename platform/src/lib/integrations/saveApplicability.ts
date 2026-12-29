@@ -128,6 +128,7 @@ const sessionOnly = new Set([
 // These games still need work. Never use these notes to infer support or
 // bypass a missing file rule. Reviewed against the catalog builds only.
 const saveReviewNotes = new Map<string, string>([
+  ["broke-protocol", "The online server owns character and apartment data. Check the Steam client’s separate single-player database with a fresh character, a purchase and an offline reload before enabling backups."],
   ["tung", "Steam 4341400 uses TUNG.exe. Compare Saved/SaveGames before and after collecting a note and restarting in the factory. Exclude settings and Steam achievements from the backup."],
   ["witchbrook", "Steam 1846700 lists Steam Cloud ahead of release. Verify the shipping save path and separate host world data from each visiting character."],
   ["death-rover", "Compare the prison shop balance before and after a full three-round match. Verify whether a local file or the Steam account restores purchases on another PC."],
@@ -174,6 +175,12 @@ export function saveReviewNote(slug: string): string {
 // A store's cloud flag can cover bindings and preferences. Keep the review
 // specific to the multiplayer game and reopen for alternate editions.
 const matchClients = new Map<string, [string, string]>([
+  // https://store.steampowered.com/app/666220/ and https://steamdb.info/app/666220/ufs/
+  ["cs2d", ["666220", "CS2D rounds finish on the server. Steam syncs sys/sta, which does not resume an interrupted round. Custom maps and server scripts are separate."]],
+  // https://steamdb.info/app/638490/ufs/ and https://wiki.soldat.pl/index.php/Profiles_and_Taunts
+  ["soldat", ["638490", "Soldat syncs profiles, controls and taunts through Steam. Those files cannot resume a match."]],
+  // https://yorkhost.fr/docs/en/novalife/importer-sauvegarde
+  ["nova-life-amboise", ["885570", "Rejoin the same server to continue with your character, money and job. The host stores these in life.db. Back up a private world on its server."]],
   // https://store.steampowered.com/app/17580/ and https://steamdb.info/app/17580/ufs/
   ["dystopia", ["17580", "A match ends with the map objectives. Steam syncs meatspace.cfg and cyberspace.cfg for controls. Neither resumes a match."]],
   // https://store.steampowered.com/app/17570/
