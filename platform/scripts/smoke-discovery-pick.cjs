@@ -77,7 +77,6 @@ const stubs = {
     'export const useCompatibilityFilter=()=>({mode:"all",device:{type:"desktop",isMobile:false}});',
   "@/hooks/useDiscoveryMode": 'export const useDiscoveryMode=()=>({mode:"ALL"});',
   "@/lib/telemetry": "const track=()=>{};export const useTelemetry=()=>({track});",
-  "@/lib/gamePayload": "export const TAGS=[],FEATURES=[];",
   "@/lib/multiplayer/support": "export const supportsMultiplayer=g=>g.isMultiplayer;",
   "@/components/icons":
     "export const Check=()=>null, ChevronRight=Check,SlidersHorizontal=Check,Search=Check,ChevronDown=Check;",
@@ -203,7 +202,8 @@ async function run() {
           assert.equal(Object.keys(report.measurements).length, 2);
           await button("Published").click();
           await button("Preview wide art for Cove").click();
-          await page.getByAltText("Ultrawide crop").waitFor();
+          // The preview renders before onLoad measures the fixture and selects its layout.
+          await page.getByRole("status").filter({ hasText: "200 × 320 · 16∶9 crop reaches" }).waitFor();
           assert.equal(await page.locator("tbody figure").count(), 6);
           for (const surface of ["TV","Launch screen","Ultrawide"])
             assert.equal(await page.getByAltText(surface+" crop",{exact:true}).evaluate(i=>i.style.objectFit),"scale-down");

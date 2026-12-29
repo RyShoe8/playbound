@@ -30,7 +30,30 @@ The shortcut helper watches one opted-in direct game PID while its window is for
 
 ## 1 · Artwork pilot
 
-### Public catalog follow-up · 28 December 2026
+### Latest artwork review · 28 December 2026
+
+The public feeds contain 378 games and 566 editions. Of those editions, 354 are virtual and inherit their game's art. This leaves 590 independent listings. The figures below include this artwork update.
+
+| Review result | Count |
+| --- | ---: |
+| Games in this update | 21 |
+| Editions in this update | 32 |
+| Editions still using a parent wide image | 20 |
+| Wide images meeting 2560 × 1440 after a 16∶9 crop | 28 |
+| Covers meeting 1200 × 1800 | 9 |
+| Displayed wide or cover dimensions still unknown | 0 |
+
+The 53 changes include 51 artwork selections, a replacement for the missing OpenMercs cover and three screenshot repairs for one DuneCity edition. The editor keeps the stored originals. Seven historical edition references remain inactive. Measured dimensions describe the files checked during this review. They do not establish ongoing availability or display rights.
+
+The original project logos now pair with [D1X-Rebirth in retro mode](https://github.com/dxx-rebirth/dxx-rebirth/blob/3701664cf381e2ddef28c79ee9aa304b3d08d293/d1x-rebirth/io.github.dxx_rebirth.dxx_rebirth.d1x-rebirth.metainfo.xml), [LegacyDDON’s White Dragon Temple](https://www.legacyddon.com/news/treasure-lots-pawns-and-clan-dungeons) and [BC46’s Omicron Alpha for Freelancer HD Edition](https://www.moddb.com/mods/freelancer-hd-edition/images/omicron-alpha). [Sake906’s UnMech3 combat scene](https://www.moddb.com/mods/unmech3/images/desoridge-1) replaces a parent fallback as well. All four images loaded without authentication with PlayBound as the referrer. Check display and cropping permissions before release.
+
+The next three scenes passed the same delivery check. [Gorasu’s FDFMOD briefing](https://www.moddb.com/mods/finnish-defence-forces-mod-13-for-arma-cold-war-assault-remastered/images/image-8) comes from the Cold War Assault Remastered package. [Armitxes’ test farm](https://www.curseforge.com/stardewvalley/mods/unlimited-players/gallery) shows nine players together. [Nemesis of Katarn](https://www.moddb.com/mods/nemesis-of-katarn/images/nemesis-of-katarn-sneak-peak105) uses theunbeholden’s ModDB screenshot. Its original 4∶3 frame includes small capture text along the top edge. Review the crop and permissions before release. JKHub returned HTTP 403 for all three Jedi Outcast campaign images, so The Dark Alliance and A Plot Is Brewing in the Outer Rim still use the parent image.
+
+The [Freedoom gallery](https://freedoom.github.io/screenshots.html) identifies the GZDoom screenshots and their terms. Retain the [project notice](../platform/public/library-owned/freedoom-COPYING.txt). PlayBound captured Phase 2 offline in [Zandronum](https://playbound.club/media/artwork/a4a2d9512fb0818a4fd1e59b49692ad8f99df3cc7e2a96265799e37302210929.webp) and from a bundled replay in [DSDA-Doom](https://playbound.club/media/artwork/9b9204c11874e370432cc56226bb4b5a6ea54a4b24ce80c69434a233df1771e7.webp). Both public WebP files matched the prepared 2560 × 1440 images byte for byte. The edition links use the verified originals. Keep the ČSLA II wallpapers out of the release unless the authors separately permit commercial use.
+
+Keep Paragon Engine and Populous Reincarnated on their existing shared artwork while checking for separate commercial permission under [EA’s content policy](https://help.ea.com/en/articles/security-and-rules/ea-content-policy/). The [Ur-Quan Masters 0.8 content notice](https://sources.debian.org/src/uqm-content/0.8.0%2Bdeb-1/debian/copyright) lists CC BY-NC-SA 2.5 and allows copies as part of a game distribution. Confirm rights for standalone catalog screenshots separately, including the Classic DOS presentation.
+
+### Previous catalog snapshot · 28 December 2026
 
 The refreshed launcher feeds contained 359 games and 546 editions. Review 210 stored editions independently. The other 336 were virtual listings that reuse the parent. Of the 569 independent listings, 36 editions still rely on a parent wide image. Some have a separate logo or poster. Seven historical edition links had no public match and were left inactive.
 

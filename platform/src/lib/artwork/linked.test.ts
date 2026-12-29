@@ -52,7 +52,32 @@ it("ships measured HTTPS links without storage credentials, Blob copies or image
   for (const [slug, source] of Object.entries<RecordLink>(records)) {
     expect(slug.includes("/")).toBe("editionId" in source);
     expect(source.wide != null || source.poster != null || source.logo != null).toBe(true);
-    for (const key of ["wide", "poster", "logo"] as const) {
+    if (source.screenshotRepairs) {
+      const repairs = source.screenshotRepairs;
+      expect(source.editionId).toBeTruthy();
+      expect(source.source).toBe("Project");
+      expect(new Set(repairs.map(r => r.index)).size).toBe(repairs.length);
+      expect(new Set(repairs.map(r => r.url)).size).toBe(repairs.length);
+      for (const { index, original, url, width, height } of repairs) {
+        expect(Number.isInteger(index) && index >= 0).toBe(true);
+        const image = new URL(url);
+        expect(image.protocol).toBe("https:");
+        expect(image.origin).toBe(new URL(original).origin);
+        expect(image.username + image.password + image.port + image.search + image.hash).toBe("");
+        expect(repairs.some(r => r.original === url)).toBe(false);
+        expect(width).toBeGreaterThanOrEqual(1000);
+        expect(height).toBeGreaterThanOrEqual(600);
+      }
+    }
+    if (source.coverRepair) {
+      const repair = source.coverRepair;
+      expect(source.editionId).toBeTruthy();
+      expect(source.source).toBe("Project");
+      expect(new URL(repair.original).pathname).toBe(source.coverPath);
+      expect(new URL(repair.url).origin).toBe(new URL(repair.original).origin);
+      expect(repair.url).not.toBe(repair.original);
+    }
+    for (const key of ["wide", "poster", "logo", "coverRepair"] as const) {
       const image = source[key];
       if (!image) continue;
       const url = new URL(image.url);
@@ -60,25 +85,79 @@ it("ships measured HTTPS links without storage credentials, Blob copies or image
       expect(url.username + url.password + url.search + url.hash + url.port).toBe("");
       expect(url.hostname).not.toContain("blob.vercel-storage.com");
       expect(image.width).toBeGreaterThanOrEqual(key === "wide" ? 1000 : 480);
-      expect(image.height).toBeGreaterThanOrEqual(key === "wide" ? 600 : key === "logo" ? 160 : 700);
+      expect(image.height).toBeGreaterThanOrEqual(key === "wide" || key === "coverRepair" ? 600 : key === "logo" ? 160 : 700);
       if ("product" in source && source.source === "Steam")
         expect(url.pathname).toContain("/apps/" + source.product + "/");
     }
   }
 });
 
-it.each(["descent/dxx-rebirth", "openra/crystallized-nexus"] as const)("uses only the reviewed project art for %s", key => {
+it.each([
+  "arma-cold-war-assault-remastered/fdfmod",
+  "mechwarrior-3/unmech3",
+  "openra/crystallized-nexus",
+  "star-wars-jedi-knight-ii/nemesis-of-katarn",
+  "stardew-valley/unlimited-players",
+] as const)("uses only the reviewed project art for %s", key => {
   const [gameSlug, slug] = key.split("/");
-  const row: RecordLink = records[key];
+  const row = records[key];
   const parent = { ...game, slug: gameSlug, coverImage: row.coverPath };
   const edition = { slug, gameSlug, id: row.editionId, name: row.title, status: "active", visibility: "public", branding: {} } as Edition;
   const art = editionArtwork(parent, edition);
-  if (row.logo) expect(art).toEqual({ logo: row.logo.url });
-  else expect(art).toEqual({ wide: row.wide?.url });
+  expect(art).toEqual({ wide: row.wide.url });
   expect(linkEvidence(gameSlug, slug, art)?.source).toBe("Project");
   expect(linkEvidence(gameSlug, slug, { logo: "https://example.com" })).toBeUndefined();
+  expect(editionArtwork(parent, { ...edition, visibility: "hidden" })).toBeUndefined();
+  expect(editionArtwork(parent, { ...edition, name: "Different build" })).toBeUndefined();
   expect(editionArtwork(parent, { ...edition, branding: { heroImage: "/custom.webp" } })).toBeUndefined();
   expect(editionArtwork(parent, { ...edition, id: "replacement" })).toBeUndefined();
+});
+
+it.each(["discovery", "crossfire"] as const)("keeps Freelancer's %s screenshot specific to its own edition", slug => {
+  const row = records[`freelancer/${slug}`];
+  const other = slug === "discovery" ? "crossfire" : "discovery";
+  const base = { ...game, slug: "freelancer", coverImage: row.coverPath };
+  const edition = {
+    slug, id: row.editionId, gameSlug: base.slug, name: row.title,
+    status: "active", visibility: "public", branding: {},
+  } as Edition;
+  expect(editionArtwork(base, edition)).toEqual({ wide: row.wide.url });
+  expect(editionArtwork(base, { ...edition, slug: other })).toBeUndefined();
+  expect(editionArtwork(base, { ...edition, id: "new-database-id" })).toBeUndefined();
+  expect(editionArtwork(base, { ...edition, branding: { heroImage: "/custom.webp" } })).toBeUndefined();
+});
+
+it("keeps the Freedoom gallery images specific to the base game and GZDoom", () => {
+  const parent = { ...game, slug: "freedoom", title: "Freedoom", coverImage: records.freedoom.coverPath };
+  const entry = records["freedoom/gzdoom"];
+  const edition = {
+    slug: "gzdoom", gameSlug: parent.slug, id: entry.editionId, name: entry.title,
+    status: "active", visibility: "public", branding: {},
+  } as Edition;
+  const linkedArt = gameArtwork(parent);
+  expect(linkedArt?.wide).toBe("https://freedoom.github.io/img/screenshots/p1_6.jpg");
+  expect(editionArtwork({ ...parent, linkedArt }, edition)?.wide).toBe("https://freedoom.github.io/img/screenshots/p2_7.jpg");
+  expect(editionArtwork({ ...parent, linkedArt }, { ...edition, slug: "zandronum" })).toBeUndefined();
+  expect(editionArtwork(parent, { ...edition, visibility: "hidden" })).toBeUndefined();
+});
+
+it.each(["zandronum", "dsda-doom"] as const)("uses the verified Freedoom capture only for %s", slug => {
+  const row = records[`freedoom/${slug}`];
+  const parent = { ...game, slug: "freedoom", title: "Freedoom", coverImage: records.freedoom.coverPath };
+  const edition = {
+    slug, gameSlug: parent.slug, id: row.editionId, name: row.title,
+    status: "active", visibility: "public", branding: {},
+  } as Edition;
+  const art = editionArtwork(parent, edition);
+  expect(art?.wide).toMatch(/^https:\/\/playbound\.club\/media\/artwork\/[a-f0-9]{64}\.webp$/);
+  expect(linkEvidence(parent.slug, slug, art)).toMatchObject({
+    source: "PlayBound capture", wide: { url: row.wide.url, width: 2560, height: 1440 },
+  });
+  expect(editionArtwork(parent, { ...edition, id: "replacement" })).toBeUndefined();
+  expect(editionArtwork(parent, { ...edition, visibility: "hidden" })).toBeUndefined();
+  expect(editionArtwork(parent, { ...edition, branding: { heroImage: "/curated.webp" } })).toBeUndefined();
+  vi.stubEnv("PLAYBOUND_WIDE_ART", "0");
+  expect(editionArtwork(parent, edition)).toBeUndefined();
 });
 
 it("uses gallery artwork only while the editor keeps that exact screenshot in place", () => {
@@ -134,4 +213,44 @@ it("rejects an otherwise identical game when the catalog points to a different S
   const base = { ...game, slug: "hollow-knight", title: row.title, coverImage: row.coverPath };
   expect(gameArtwork({ ...base, steamAppId: row.product })?.wide).toBe(row.wide.url);
   expect(gameArtwork({ ...base, steamAppId: "240" })).toBeUndefined();
+});
+
+it("keeps distinct SWG projects separate even when their original covers are the same", () => {
+  const parent = { ...game, slug: "star-wars-galaxies" };
+  const legends = records["star-wars-galaxies/legends"];
+  const restoration = records["star-wars-galaxies/restoration"];
+  const build = {
+    id: legends.editionId, gameSlug: parent.slug, slug: "legends", name: legends.title,
+    status: "active", visibility: "public", branding: { heroImage: legends.coverPath },
+  } as Edition;
+  expect(editionArtwork(parent, build)?.wide).toBe(legends.wide.url);
+  expect(editionArtwork(parent, { ...build, slug: "restoration" })).toBeUndefined();
+  expect(editionArtwork(parent, {
+    ...build, slug: "restoration", name: restoration.title, id: restoration.editionId,
+    branding: { heroImage: restoration.coverPath },
+  })?.wide).toBe(restoration.wide.url);
+});
+
+it.each([
+  "descent/dxx-rebirth",
+  "dragons-dogma-online/legacyddon",
+  "freelancer/freelancer-hd-fluf",
+] as const)("keeps the logo and scene together only for the matching %s edition", key => {
+  const [gameSlug, slug] = key.split("/");
+  const row = records[key];
+  const parent = { ...game, slug: gameSlug, coverImage: row.coverPath };
+  const edition = {
+    id: row.editionId, name: row.title, slug, gameSlug: parent.slug,
+    status: "active", visibility: "public", branding: {},
+  } as Edition;
+  const art = editionArtwork(parent, edition);
+  expect(art).toEqual({ logo: row.logo.url, wide: row.wide.url });
+  expect(linkEvidence(parent.slug, slug, art)).toMatchObject({
+    logo: row.logo, wide: row.wide, source: "Project",
+  });
+  expect(linkEvidence(parent.slug, slug, { logo: row.logo.url })).toBeUndefined();
+  expect(editionArtwork(parent, { ...edition, id: "replacement" })).toBeUndefined();
+  expect(editionArtwork(parent, { ...edition, visibility: "hidden" })).toBeUndefined();
+  expect(editionArtwork(parent, { ...edition, name: "Different build" })).toBeUndefined();
+  expect(editionArtwork(parent, { ...edition, branding: { heroImage: "/new-cover.jpg" } })).toBeUndefined();
 });

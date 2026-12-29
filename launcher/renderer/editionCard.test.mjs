@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { editionCardHtml } from "./editionCard.js";
+import { cardImage, editionCardHtml } from "./editionCard.js";
 
 test("an edition row shows only what differs from the original game", () => {
   const html = editionCardHtml(
@@ -32,4 +32,15 @@ test("uses only a resized edition-specific link for a build card", () => {
   const ed = {editionName:"Mod",linkedArt:{wide:"https://shared.fastly.steamstatic.com/blue.jpg"}};
   assert.match(editionCardHtml(ed,{game:base}), /_next\/image.*blue.jpg/);
   assert.match(editionCardHtml({...ed,linkedArt:undefined},{game:base}), /src="original.webp"/);
+});
+
+test("an unavailable edition cover can fall back to its own unoptimized project artwork", () => {
+  const cover = "https://project.example/cover.jpg";
+  const wide = "https://project.example/scene.webp";
+  const parent = { linkedArt: { wide: "https://parent.example/parent.webp" } };
+  assert.deepEqual(cardImage({ coverImage: cover, linkedArt: { wide } }, parent), { src: cover, fallback: wide });
+  assert.equal(cardImage({ linkedArt: { wide } }, parent).src, wide);
+  assert.equal(cardImage({ coverImage: cover }, parent).fallback, undefined);
+  assert.deepEqual(cardImage({ coverImage: cover, linkedArt: { wide, logo: "logo.png" } }),
+    { src: "logo.png", fallback: cover });
 });

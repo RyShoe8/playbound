@@ -19,11 +19,13 @@ export function editionVerificationLabel(ed) {
   return VERIFIED[ed.verificationLevel] || "";
 }
 
-function cardImage(ed, game = {}) {
+export function cardImage(ed, game = {}) {
   const fallback = ed.coverImage || ed.heroImage || game.coverImage || "";
   const wide = ed.linkedArt?.wide;
   const small = wide && resizedImageUrl(wide);
-  return { src: small && small !== wide ? small : ed.linkedArt?.logo || fallback, fallback };
+  const src = small && small !== wide ? small : ed.linkedArt?.logo || fallback || wide;
+  // A full-size project image is a last resort when the thumbnail is dead.
+  return { src, fallback: src === fallback ? wide : fallback };
 }
 
 export function editionCardHtml(ed, { game = {}, gameTitle = "", needsBase = false } = {}) {

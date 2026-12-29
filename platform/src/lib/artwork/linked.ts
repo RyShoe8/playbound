@@ -14,6 +14,8 @@ export type RecordLink = {
   wide?: Asset;
   poster?: Asset;
   logo?: Asset;
+  coverRepair?: Asset & { original: string };
+  screenshotRepairs?: (Asset & { index: number; original: string })[];
 };
 
 // Server projection only. Never put the full link index in a client component,
@@ -87,6 +89,34 @@ export function editionArtwork(game: Game, edition: Edition) {
   )
     return;
   return select(key, entry, edition.branding.screenshots);
+}
+
+// Repair a confirmed dead link in public responses only. The editor reads
+// stored branding directly. Any host, path or query change ends the repair.
+export function projectEditionArtwork(game: Game, edition: Edition): Edition {
+  const linkedArt = editionArtwork(game, edition);
+  if (!linkedArt) return edition;
+  const row = links[game.slug + "/" + edition.slug];
+  if (edition.virtual || edition.slug === "official" || !row) return { ...edition, linkedArt };
+
+  let branding = edition.branding;
+  if (row.coverRepair && branding.heroImage === row.coverRepair.original) {
+    branding = { ...branding, heroImage: row.coverRepair.url };
+  }
+  // Never add slots or move editor-selected screenshots. Preserve numbering
+  // for media links, even when a curator fixes just one broken image.
+  const shots = branding.screenshots;
+  if (shots?.length && row.screenshotRepairs) {
+    const replacements = row.screenshotRepairs.filter(({ index, original, url }) =>
+      shots[index] === original && !shots.includes(url)
+    );
+    if (replacements.length) {
+      const screenshots = [...shots];
+      for (const { index, url } of replacements) screenshots[index] = url;
+      branding = { ...branding, screenshots };
+    }
+  }
+  return { ...edition, branding, linkedArt };
 }
 
 // Only look up measurements after matching the active catalog record. An

@@ -1,5 +1,5 @@
 import { normalizeTags } from "./gamePayload";
-import { editionArtwork } from "./artwork/linked";
+import { projectEditionArtwork } from "./artwork/linked";
 import {unmech3Fixes} from "./data/unmech3Fixes";
 import {needsPcDisc} from "./access/discOnly";
 import { isAlternateEdition } from "./editionTypes";
@@ -841,10 +841,7 @@ export function listedEditionsFromStored(
   if (!sorted.some((e) => e.isDefault) && sorted[0]) {
     sorted[0] = { ...sorted[0], isDefault: true };
   }
-  return sorted.map(edition => {
-    const linkedArt = editionArtwork(game, edition);
-    return linkedArt ? { ...edition, linkedArt } : edition;
-  });
+  return sorted.map(edition => projectEditionArtwork(game, edition));
 }
 
 export async function listEditionsForGame(

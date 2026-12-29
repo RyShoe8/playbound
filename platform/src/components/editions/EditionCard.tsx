@@ -48,7 +48,9 @@ export function EditionCard({
   const discord = edition.links.discord;
   const fallback = edition.branding.heroImage || edition.branding.logo || game.coverImage;
   const wide = edition.linkedArt?.wide;
-  const art = wide && canOptimizeImage(wide) ? wide : edition.linkedArt?.logo || fallback;
+  const art = wide && canOptimizeImage(wide) ? wide : edition.linkedArt?.logo || fallback || wide;
+  // Match the launcher. Avoid downloading full-size art unless the cover fails.
+  const backup = art === fallback ? wide : fallback;
   const about = edition.shortDescription || edition.description;
   const known = new Set((game.features ?? []).map((feature) => feature.toLowerCase()));
   const added = (edition.features ?? []).filter((feature) => !known.has(feature.toLowerCase())).slice(0, 4);
@@ -64,7 +66,7 @@ export function EditionCard({
       <InfoButton title={edition.name} />
       <Link href={href} className="edition-art" tabIndex={-1} aria-hidden>
         {art ? (
-          <CoverImage src={art} logo={edition.linkedArt?.logo} fallback={fallback} alt={`${game.title}: ${edition.name} artwork`} sizes="(max-width: 640px) 100vw, 216px" />
+          <CoverImage src={art} logo={edition.linkedArt?.logo} fallback={backup} alt={`${game.title}: ${edition.name} artwork`} sizes="(max-width: 640px) 100vw, 216px" />
         ) : (
           <GameArt game={{...game, linkedArt: edition.linkedArt}} showTitle={false} className="absolute inset-0" />
         )}

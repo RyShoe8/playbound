@@ -364,6 +364,7 @@ async function renderSettingsView(requested) {
     <div class="settings-group" data-preference="help">
       <h2 class="settings-label">Artwork credits</h2>
       <p class="settings-hint">0 A.D. · Babylon Paradise by Wildfire Games · CC BY-SA 3.0</p>
+      <p class="settings-hint">Freedoom · Phase 1 and Phase 2 screenshots · © 2001–2024 Contributors to the Freedoom project</p>
       <button type="button" class="btn-secondary btn-sm" id="set-art-credits">Sources and licenses</button>
     </div>
     <div class="settings-group" data-preference="help">

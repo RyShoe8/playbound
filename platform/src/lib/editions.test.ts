@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import artwork from "./artwork/links.json";
 import {
   adminEditionCounts,
   deriveVirtualEdition,
@@ -256,6 +257,48 @@ describe("the base game beside its editions", () => {
     features: [],
     tags: [],
   } as unknown as Edition;
+
+  it("only replaces reviewed gallery URLs still in their original slots", () => {
+    const row = artwork["dune-legacy/dunecity"];
+    const game = { ...alienSwarm, slug: "dune-legacy", status: "published" } as Game;
+    const original = row.screenshotRepairs.map(r => r.original);
+    const fixed = row.screenshotRepairs.map(r => r.url);
+    const project = (screenshots: string[], id = row.editionId) => {
+      const edition = { ...reactiveDrop, gameSlug: game.slug, slug: "dunecity", id,
+        name: row.title, branding: { heroImage: row.wide.url, screenshots } };
+      return listedEditionsFromStored(game, [edition]).find(item => item.id === id)?.branding.screenshots;
+    };
+    expect(project(original)).toEqual(fixed);
+    expect(original).toEqual(row.screenshotRepairs.map(r => r.original));
+    expect(project([original[1], original[0], "/new.webp"])).toEqual([original[1], original[0], "/new.webp"]);
+    expect(project([original[0], "/new.webp"])).toEqual([fixed[0], "/new.webp"]);
+    expect(project([original[0], fixed[0]])).toEqual([original[0], fixed[0]]);
+    expect(project([])).toEqual([]);
+    expect(project(original, "another")).toEqual(original);
+  });
+
+  it("repairs only the exact missing edition cover in public listings and preserves stored branding", () => {
+    const { coverRepair, editionId, title } = artwork["mechwarrior-2-mercenaries/openmercs"];
+    const game = { ...alienSwarm, slug: "mechwarrior-2-mercenaries", status: "published" } as Game;
+    const edition = { ...reactiveDrop, id: editionId, gameSlug: game.slug, slug: "openmercs", name: title,
+      branding: { heroImage: coverRepair.original, screenshots: ["/shot.jpg"] } };
+    const cover = (row: Edition) => listedEditionsFromStored(game, [row], { includeHidden: true })
+      .find(item => item.slug === row.slug)?.branding;
+    vi.stubEnv("PLAYBOUND_WIDE_ART", "1");
+    try {
+      expect(cover(edition)).toEqual({ heroImage: coverRepair.url, screenshots: ["/shot.jpg"] });
+      expect(edition.branding.heroImage).toBe(coverRepair.original);
+      for (const heroImage of [coverRepair.original + "?v=2", coverRepair.original.replace("openmercs.com", "example.org"), "/new.webp"]) {
+        expect(cover({ ...edition, branding: { heroImage } })?.heroImage).toBe(heroImage);
+      }
+      expect(cover({ ...edition, id: "another" })).toEqual(edition.branding);
+      expect(cover({ ...edition, visibility: "hidden" })).toEqual(edition.branding);
+      vi.stubEnv("PLAYBOUND_WIDE_ART", "0");
+      expect(cover(edition)).toEqual(edition.branding);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 
   it("lists the base game plus the one edition, without storing a row for it", () => {
     const listed = listedEditionsFromStored(alienSwarm, [reactiveDrop]);
