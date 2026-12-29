@@ -1057,6 +1057,11 @@ async function occupiedSeedKeys(): Promise<Set<string>> {
   }));
 }
 
+/** Apply the same retirement rules as the per-game editor to bulk reads. */
+export function currentEditionRows(rows: Edition[]): Edition[] {
+  return [...groupByGame(rows)].flatMap(([slug, editions]) => filterRetiredEditions(slug, editions));
+}
+
 /**
  * Every public, stored edition across the catalog — for the sitemap.
  *
@@ -1082,8 +1087,7 @@ export async function listAllPublicEditions(): Promise<Edition[]> {
           !occupied.has(`${s.gameSlug}:${s.slug}`)
       )
       .map(seedToEdition);
-    const merged = groupByGame([...fromDb, ...seeds]);
-    return [...merged].flatMap(([slug, rows]) => filterRetiredEditions(slug, rows));
+    return currentEditionRows([...fromDb, ...seeds]);
   } catch (err) {
     console.error("[editions] listAllPublic failed:", err);
     return seedEditions
@@ -1100,11 +1104,11 @@ export async function listAllEditions(includeHidden = true, options?: { strict?:
     const seeds = seedEditions
       .filter((s) => !occupied.has(`${s.gameSlug}:${s.slug}`))
       .map(seedToEdition);
-    return [...fromDb, ...seeds].filter(e => !repeatsBaseGame(e.gameSlug, e.slug));
+    return currentEditionRows([...fromDb, ...seeds]);
   } catch (err) {
     console.error("[editions] listAllEditions failed:", err);
     if (options?.strict) throw err;
-    return seedEditions.map(seedToEdition);
+    return currentEditionRows(seedEditions.map(seedToEdition));
   }
 }
 

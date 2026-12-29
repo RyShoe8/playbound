@@ -28,6 +28,27 @@ async function verifyDirectory(dir) {
   }
 }
 
+async function readStableFile(file, initial) {
+  const handle = await fs.open(file, "r");
+  let bytes;
+  try {
+    const check = stat => {
+      if (["dev","ino","size","mtimeMs","ctimeMs"].some(field => stat[field] !== initial[field]))
+        throw new Error("Save changed during backup. Close the game and retry.");
+    };
+    check(await handle.stat());
+    bytes = Buffer.alloc(initial.size);
+    for (let offset = 0; offset < bytes.length;) {
+      const {bytesRead} = await handle.read(bytes, offset, bytes.length - offset, offset);
+      if (!bytesRead) throw new Error("Incomplete save file.");
+      offset += bytesRead;
+    }
+    check(await handle.stat());
+    check(await fs.lstat(file));
+  } finally { await handle.close(); }
+  return bytes;
+}
+
 async function readWorld(slug, file, metadataOnly = false, profiles, staged = false) {
   const special = Object.hasOwn(campaign.formats,slug);
   let ext = slug === legacy ? "story" : path.extname(file).slice(1).toLowerCase();
@@ -67,24 +88,11 @@ async function readWorld(slug, file, metadataOnly = false, profiles, staged = fa
     throw new Error("Select a regular save file up to 64 MB.");
   if (slug === legacy && (initial.size < 65536 || initial.size > 8 * 1024 * 1024))
     throw new Error("Unexpected Story Mode save size.");
+  const table = campaign.tables.get(slug);
+  if (table && (table.disk && !staged ? initial.size !== table.size : initial.size > 8192))
+    throw new Error("Unexpected scoreboard size.");
   if (metadataOnly) return {mtime:initial.mtime};
-  const handle = await fs.open(file, "r");
-  let bytes;
-  try {
-    const check = stat => {
-      if (["dev","ino","size","mtimeMs","ctimeMs"].some(field => stat[field] !== initial[field]))
-        throw new Error("Save changed during backup. Close the game and retry.");
-    };
-    check(await handle.stat());
-    bytes = Buffer.alloc(initial.size);
-    for (let offset = 0; offset < bytes.length;) {
-      const {bytesRead} = await handle.read(bytes, offset, bytes.length - offset, offset);
-      if (!bytesRead) throw new Error("Incomplete save file.");
-      offset += bytesRead;
-    }
-    check(await handle.stat());
-    check(await fs.lstat(file));
-  } finally { await handle.close(); }
+  const bytes = await readStableFile(file, initial);
 
   if (slug === vampire && bytes.length < 32) throw new Error("Incomplete Simon save.");
   if (slug === spacemen && (bytes.length < 32 || bytes.toString("latin1", 0, 4) !== "GVAS"))
@@ -223,7 +231,7 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
       const result = await ops[method](slug,scope,...args);
       assertCurrent();
       if (method === "list") return {...result, saveDir:null, saveDirExists:Boolean(file),
-        world:{slot, notice:selected.notice, manual:slug===campaign.norco, ...(folders.supports(slug) ? {folder:true} : {}), name:file ? (slug===campaign.containment ? path.join(path.basename(path.dirname(file)),path.basename(file)) : path.basename(file)) : null}, restoreNotice:selected.notice};
+        world:{slot, notice:selected.notice, ...(Object.hasOwn(campaign.formats,slug) ? {useRecoveryNotice:true} : {}), manual:slug===campaign.norco, ...(folders.supports(slug) ? {folder:true} : {}), name:file ? (slug===campaign.containment ? path.join(path.basename(path.dirname(file)),path.basename(file)) : path.basename(file)) : null}, restoreNotice:selected.notice};
       if (method==="syncStatus" && result.signedIn && slug===campaign.norco && file) {
         result.decision={action:result.remote?"conflict":"upload",reason:"Confirm this is still your Act One slot before uploading. The full game shares these saves."};
       } else if (method === "syncStatus" && result.signedIn && !localUpdatedAt) {
@@ -241,6 +249,21 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
           return {...result, ...await folders.recover(slug,path.join(stage,files[0]),folder,verifyDirectory,assertCurrent)};
         }
         const restored = await readWorld(slug, path.join(stage,files[0]),false,null,true);
+        const table = campaign.tables.get(slug);
+        if (table?.disk) {
+          // Rebuild locally, outside the snapshot and sync directory. The user
+          // can recover even if a previously linked disk has gone missing.
+          const disk = await worldPicker.pick(["adf"], file || undefined, slug);
+          if (!disk) return {status:"cancelled"};
+          assertCurrent();
+          await campaign.identify(slug, disk);
+          await verifyDirectory(path.dirname(disk));
+          const stat = await fs.lstat(disk);
+          if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1 || stat.size !== table.size)
+            throw new Error("Choose a regular disk image for " + table.title + ".");
+          const local = await readStableFile(disk, stat);
+          restored.bytes = require("./diskScores").recover(local, table, restored.bytes);
+        }
         const folder = await worldPicker.destination();
         if (!folder) return {status:"cancelled"};
         await verifyDirectory(folder);

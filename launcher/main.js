@@ -1863,7 +1863,7 @@ async function refreshRemoteCatalog(force = false) {
      * CDN bypass its cache, which cost every signed-in player 3–15 s per
      * refresh for a response identical to the anonymous, cached one (~0.35 s).
      */
-    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker=8`, {
+    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker=9`, {
       headers: catalogReadHeaders(),
       signal: AbortSignal.timeout(catalogRequestTimeoutMs(requestedTestingCatalog)),
     });
@@ -2407,7 +2407,7 @@ async function ensureCatalogEntry(slug, forceRemote = false) {
     return existing;
   }
   try {
-    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2&worldPicker=8`, {
+    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2&worldPicker=9`, {
       headers: launcherApiHeaders(),
     });
     if (!res.ok) return existing || null;
@@ -3268,7 +3268,8 @@ function exeHintFor(entry) {
   const bases = knownExecutablePathsFor(entry)
     .map((raw) => {
       try {
-        return path.basename(expandWinPath(String(raw)));
+        // Catalog entries can mix Windows and Unix paths on any host.
+        return path.win32.basename(expandWinPath(String(raw)));
       } catch {
         return "";
       }
@@ -6350,17 +6351,12 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
       const baseLutris = starcraftLutris.applies(entry) && editionMeta.editionSlug === DEFAULT_EDITION_SLUG;
       entry = { ...(entry || {}), ...fromEdition };
       if (baseLutris && entry.kind === "external" && !entry.urlLinux) entry.urlLinux = "https://lutris.net/games/starcraft/";
-    } else if (!entry?.kind || (entry.kind === "external" && !entry.knownExePaths?.length && !editionMeta.virtual)) {
-      // Use an edition's own hand-off only when its parent game has no
-      // installable or detectable PlayBound recipe. A game-level package is the one
-      // canonical Daggerfall installation, even though its historical edition
-      // metadata is still labelled Classic DOS.
+    } else if (!entry?.kind || (entry.kind === "external" && !editionMeta.virtual &&
+        (!entry.knownExePaths?.length || (editionSlug && ["official_download", "external_installer"].includes(editionMeta.installMethod))))) {
+      // Explicit publisher builds take precedence over a detectable parent
+      // storefront, while managed edition and game packages still win.
       if (editionMeta.installMethod === "official_download") {
-        const url =
-          editionMeta.installConfig?.official_download?.url ||
-          editionMeta.links?.website ||
-          editionMeta.installAction?.href;
-        if (url) return handoffEdition(url);
+        return handoffEdition(require("./services/downloadSelection").officialEditionUrl(editionMeta, process.platform));
       } else if (editionMeta.installMethod === "external_installer") {
         const url = editionMeta.installConfig?.external_installer?.url || editionMeta.installAction?.href;
         if (url) return handoffEdition(url);
@@ -13458,6 +13454,22 @@ const saveOperations = require("./services/saveOperations").createSaveOperations
       slug === "castlevania-revamped" ? "Castlevania_ReVamped" : "UnfortunateSpacemen/Saved/SaveGames"),
     async pick(extensions, defaultPath, slug) {
       const campaign = require("./services/campaignSlots");
+      const table = campaign.tables.get(slug);
+      if (table?.disk) {
+        const result = await dialog.showOpenDialog(win, {
+          properties: ["openFile"], title: "Choose a writable disk for " + table.title + " with the game closed",
+          defaultPath, filters: [{name:"Amiga disk", extensions:["adf"]}],
+        });
+        return result.canceled ? null : result.filePaths[0];
+      }
+      if (table) {
+        const result = await dialog.showOpenDialog(win, {
+          properties: ["openFile"], title: "Choose save.lua for " + table.title,
+          defaultPath: path.join(app.getPath("appData"), table.identity, "save.lua"),
+          filters: [{name:"Score table", extensions:["lua"]}],
+        });
+        return result.canceled ? null : result.filePaths[0];
+      }
       if (slug===campaign.norco) {
         const slots=[];
         for (const dir of [defaultPath,path.join(defaultPath,"SaveData")]) {

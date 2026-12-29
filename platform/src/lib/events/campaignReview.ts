@@ -1,35 +1,18 @@
 import { hasOperation } from "./campaignOperations";
 import { reviewStory } from "./campaignReviewStories";
-import { duelPlan } from "./campaignDuels";
+import { scoringPath } from "./campaignScoring";
 import audit from "./campaignAudit.json";
 import { seriesTemplates } from "./campaignFormats";
 import type { IntegrationEntry, campaignLevels } from "../integrations/types";
 
 export function resultCapture(slug:string) {
-  if(duelPlan(slug)) return "Hosted duel";
-  if(slug==="factorio" || slug==="mindustry" || slug==="openra" || slug==="wolfenstein-enemy-territory") return "Hosted pilot";
-  if(slug==="project-reality-bf2")return "Tracker replay";
-  if(slug==="dune-2000")return "Paired CnCNet reports";
-  if(slug==="no-more-room-in-hell")return "Source extraction events";
-  if(slug==="minecraft")return "Java advancement snapshots";
-  if(slug==="total-annihilation-commander-pack")return "Open Annihilation commander replay";
-  if(slug==="star-wars-jedi-knight-jedi-academy")return "OpenJK team score log";
-  if(slug==="unreal-tournament")return "UT 469 flag captures";
-  if(slug==="swat-4-gold-edition")return "SWAT 4 mission and civilian rescue outcomes";
-  if(slug==="dayz")return "DayZ timed survival and squad positions";
-  if(slug==="sonic-robo-blast-2-kart")return "SRB2Kart 1.6 starting grid and finish times";
-  if(slug==="goldeneye-source")return "GoldenEye team rounds and final map result";
-  if(slug==="valorant")return "Riot Sign On and match API";
-  if(["dota-2","league-of-legends"].includes(slug))return "Match API";
-  if(slug==="red-eclipse")return "Match history file";
-  if(["team-fortress-2","counter-strike-source"].includes(slug))return "Final server log";
-  if(seriesTemplates.some(t=>t.gameSlug===slug))return "Needs server export";
-  return "No reader";
+  return scoringPath(slug).capture;
 }
 export type CampaignReview = {
   level: typeof campaignLevels[number];
   format: string;
   capture: string;
+  scoring: ReturnType<typeof scoringPath>["kind"];
   preview?: Pick<typeof seriesTemplates[number],"name"|"summary"|"chapters">;
   data: string;
   queued?: boolean;
@@ -41,10 +24,11 @@ export type CampaignReview = {
   reviewed: string;
 };
 
-export function campaignReview(slug: string, entry: IntegrationEntry): CampaignReview | undefined {
+export function campaignReview(slug: string, entry: IntegrationEntry, installUrl?: string): CampaignReview | undefined {
   if (!Object.hasOwn(audit, slug) || (entry.status === "na" && entry.detail === "No network multiplayer route for campaigns")) return undefined;
 
   const row = audit[slug as keyof typeof audit];
+  const scoring = scoringPath(slug);
   // These assessments cover the current online join or shared-input path.
   // New host transports need their own result check, even before a reader exists.
   if ("onlineOnly" in row && row.onlineOnly && entry.status !== "live") {
@@ -52,17 +36,30 @@ export function campaignReview(slug: string, entry: IntegrationEntry): CampaignR
     const reviewed = entry.source === "Technical review " + row.reviewed && entry.detail.startsWith("Unsupported · Online · ");
     if (!scoped && !reviewed) return undefined;
   }
+  // Guest, teacher-entered and local scores apply only to the exact
+  // reviewed package and transport. A new reader reopens the assessment.
+  const scope = "onlinePackageOnly" in row ? {url:row.onlinePackageOnly, route:"Online"}
+    : "sharedScreenOnly" in row ? {url:row.sharedScreenOnly, route:"Shared screen"} : null;
+  if (scope) {
+    const setup = entry.status === "todo" && entry.source === "Campaign setup" &&
+      entry.detail.startsWith(scope.route + " · ");
+    const reviewed = entry.status === "na" && entry.source === "Technical review " + row.reviewed &&
+      entry.detail.startsWith("Unsupported · " + scope.route + " · ");
+    const accepted = entry.status === "live" && entry.detail.includes("accepted match");
+    if (!accepted && (scoring.kind !== "none" || installUrl !== scope.url || (!setup && !reviewed))) return undefined;
+  }
   const story = hasOperation(slug) || reviewStory(slug) ? seriesTemplates.find(t=>t.gameSlug===slug) : undefined;
   return {
     ...row,
     ...(story ? {preview:{name:story.name,summary:story.summary,chapters:story.chapters}} : {}),
-    capture: resultCapture(slug),
+    capture: scoring.capture,
+    scoring: scoring.kind,
     level: entry.status === "live" && entry.detail.includes("accepted match") ? "Verified" : row.level as CampaignReview["level"],
   };
 }
 
-export function reviewEntry(slug: string, entry: IntegrationEntry): IntegrationEntry {
-  const assessment = campaignReview(slug, entry);
+export function reviewEntry(slug: string, entry: IntegrationEntry, installUrl?: string): IntegrationEntry {
+  const assessment = campaignReview(slug, entry, installUrl);
   if (!assessment || entry.source !== "Campaign setup" || entry.status !== "todo") return entry;
 
   if (assessment.declined) {

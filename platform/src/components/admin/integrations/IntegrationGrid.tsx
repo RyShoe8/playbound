@@ -18,6 +18,13 @@ import {
 import { IntegrationStatusBadge } from "./IntegrationStatusBadge";
 import { PartyComparison } from "./PartyComparison";
 
+const scoringLabels = {
+  automatic: "Automatic scoring",
+  lookup: "Match lookup only",
+  file: "Offline files only",
+  none: "No automatic reader",
+};
+
 const CATALOG_STATUSES = ["all", "campaign scope", "published", "playtest", "ready", "testing", "draft", "watchlist"] as const;
 
 /** Games × systems. Click a game for its Status page; filter to find gaps. */
@@ -28,6 +35,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
   const [status, setStatus] = useState<IntegrationStatus | "gaps" | "any">("any");
 
   const [level, setLevel] = useState("");
+  const [scoring, setScoring] = useState("");
   const [capture, setCapture] = useState("");
   const reviewing = system === "campaigns";
   const [partyFilter, setPartyFilter] = useState<PartyFilter>("all");
@@ -52,6 +60,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
       status === "any" ? true : status === "gaps" ? s === "todo" || s === "failed" || s === "blocked" : s === status;
     const filtered = (coverage.get(party ? partyFilter : "all") ?? []).filter(
       (r) =>
+        (!reviewing || !scoring || r.campaignReview?.scoring === scoring) &&
         (!reviewing || !capture || r.campaignReview?.capture === capture) &&
         (!reviewing || !level || (level === "queued" ? r.campaignReview?.queued : assessment(r) === level)) &&
         (!q || r.title.toLowerCase().includes(q) || r.slug.includes(q)) &&
@@ -61,7 +70,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
       filtered.sort((a, b) => (a.campaignReview?.priority ?? Number.MAX_SAFE_INTEGER) - (b.campaignReview?.priority ?? Number.MAX_SAFE_INTEGER));
     }
     return filtered;
-  }, [coverage, party, partyFilter, query, system, status, reviewing, level, capture]);
+  }, [coverage, party, partyFilter, query, system, status, reviewing, level, capture, scoring]);
 
   const totals = useMemo(() => {
     const out = {} as Record<IntegrationSystem, number>;
@@ -120,9 +129,13 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
           setLevel(value);
         }}>
           <option value="">All assessments</option>
-          <option value="queued">Queued for implementation</option>
+          <option value="queued">Queued for result verification</option>
           <option value="Declined">Declined</option>
           {campaignLevels.map(label=><option key={label}>{label}</option>)}
+        </select>}
+        {reviewing && <select className={select} aria-label="Automatic scoring" value={scoring} onChange={e=>setScoring(e.target.value)}>
+          <option value="">All scoring methods</option>
+          {Object.entries(scoringLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}
         </select>}
         {reviewing && <select className={select} aria-label="Campaign result capture" value={capture} onChange={e=>setCapture(e.target.value)}>
           <option value="">All result sources</option>
@@ -136,12 +149,12 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
           ))}
         </select>
         <span className="text-xs text-muted-foreground">{countGames(rows)} games</span>
-        {reviewing && (level || capture || query || status!=="any") && <button type="button" className="text-sm underline" onClick={()=>{
-          setCapture("");setLevel("");setQuery("");setStatus("any");
+        {reviewing && (level || scoring || capture || query || status!=="any") && <button type="button" className="text-sm underline" onClick={()=>{
+          setScoring("");setCapture("");setLevel("");setQuery("");setStatus("any");
         }}>Clear filters</button>}
       </div>
 
-      {reviewing && <p className="text-sm text-muted-foreground">A game passes once it has a playable campaign with a complete checklist. Supported games have a technical path. Verified games have an accepted match on the matching build. Partial results need more data. Unsupported applies to the current setup.</p>}
+      {reviewing && <p className="text-sm text-muted-foreground">Only games with automatic scoring qualify for new campaigns. Match lookups and offline files are for review. Verified means PlayBound accepted a real result for the current build.</p>}
       <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full text-sm">
           <thead className="bg-secondary/60 text-left">
@@ -180,8 +193,9 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
                 </> : reviewing ? <>
                   <td className="whitespace-nowrap px-3 text-center font-semibold">{assessment(r)}</td>
                   <td className="px-2"><span className="capitalize">{r.campaignReview?.format ?? "—"}</span>
+                    {r.campaignReview && <div className="text-xs font-semibold">{scoringLabels[r.campaignReview.scoring]}</div>}
                     <div className="text-xs text-muted-foreground">{r.campaignReview?.capture}</div>
-                    {r.campaignReview?.queued && <strong className="text-xs text-primary">Queued for implementation</strong>}</td>
+                    {r.campaignReview?.queued && <strong className="text-xs text-primary">Queued for result verification</strong>}</td>
                   <td className="min-w-72 py-3 pr-3">
                     <IntegrationStatusBadge status={r.systems.campaigns.status} title={r.systems.campaigns.detail} />
                     <span className="ml-2">{r.systems.campaigns.detail}</span>

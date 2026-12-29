@@ -50,8 +50,17 @@ it("keeps one entry per account and an old tab can only stop its own game", asyn
   await POST(post("stop"), context("pixreveal"));
   expect(db.deleteOne).toHaveBeenCalledWith({_id:"player", slug:"pixreveal"});
 });
-it.each(["battle-drones", "bigboard", "property-rush", "zeldamon", "steel-legions"])("supports private check-ins for %s", async slug => {
-  db.game.mockResolvedValue({status:slug === "steel-legions" ? "testing" : "ready"});
+it.each(["bigboard-games", "hytale", "path-of-titans", "cossacks-anthology", "motocross-madness-2"])(
+  "records only explicit, expiring sessions for %s", async slug => {
+    expect((await GET(new Request(origin), context(slug))).status).toBe(200);
+    expect(db.updateOne).not.toHaveBeenCalled();
+    expect((await POST(post("start"), context(slug))).status).toBe(200);
+    expect(db.updateOne.mock.calls[0][1].$set).toMatchObject({slug, expiresAt: expect.any(Date)});
+    expect(db.countDocuments).toHaveBeenLastCalledWith({slug, expiresAt: {$gt: expect.any(Date)}});
+  },
+);
+it.each(["battle-drones", "bigboard", "property-rush", "zeldamon", "steel-legions", "pre-fortress-2"])("supports private check-ins for %s", async slug => {
+  db.game.mockResolvedValue({status:["steel-legions","pre-fortress-2"].includes(slug) ? "testing" : "ready"});
   db.user.mockResolvedValue({id:"player",includeTesting:true});
   expect((await POST(post("start"), context(slug))).status).toBe(200);
   expect(db.updateOne.mock.calls[0][1].$set.slug).toBe(`preview:${slug}`);
@@ -77,9 +86,12 @@ it.each(["ready","testing"])("isolates %s activity and blocks both reads and wri
   expect(db.countDocuments.mock.calls.at(-1)?.[0].slug).toBe("battle-drones");
   db.user.mockResolvedValue({id:"player",includeTesting:false});
 });
-it.each(["watchlist","draft","playtest"])("isolates %s admin sessions from testers and release counts", async status => {
-  const target = context("frontline-zero");
-  const url = origin + "/api/games/frontline-zero/checkin?scope=admin";
+it.each([
+  ["watchlist", "monster-hunter-frontier"], ["watchlist", "frontline-zero"],
+  ["draft", "frontline-zero"], ["playtest", "frontline-zero"],
+])("isolates %s admin sessions for %s from testers and release counts", async (status, slug) => {
+  const target = context(slug);
+  const url = origin + `/api/games/${slug}/checkin?scope=admin`;
   const start = () => new Request(url,{method:"POST",headers:{origin,"content-type":"application/json"},body:JSON.stringify({action:"start"})});
   const admin = { id:"admin1", adminSession:true, includeTesting:true };
   db.game.mockResolvedValue({status});
@@ -92,13 +104,13 @@ it.each(["watchlist","draft","playtest"])("isolates %s admin sessions from teste
   expect(db.updateOne).not.toHaveBeenCalled();
   db.user.mockResolvedValueOnce(admin);
   expect((await POST(start(),target)).status).toBe(200);
-  expect(db.updateOne).toHaveBeenCalledWith({_id:"admin:admin1"},{$set:expect.objectContaining({slug:"admin:frontline-zero"})},{upsert:true});
+  expect(db.updateOne).toHaveBeenCalledWith({_id:"admin:admin1"},{$set:expect.objectContaining({slug:`admin:${slug}`})},{upsert:true});
   db.game.mockResolvedValue({status:"published"});
   db.user.mockResolvedValueOnce(admin);
   expect((await POST(start(),target)).status).toBe(404);
   expect(db.updateOne).toHaveBeenCalledTimes(1);
   await GET(new Request(origin),target);
-  expect(db.countDocuments.mock.calls.at(-1)?.[0].slug).toBe("frontline-zero");
+  expect(db.countDocuments.mock.calls.at(-1)?.[0].slug).toBe(slug);
 });
 
 it.each(["watchlist","playtest","draft"])("keeps %s inaccessible even to testers", async status => {

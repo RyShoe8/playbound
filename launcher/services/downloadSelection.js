@@ -139,4 +139,19 @@ function nativePackageRoute(entry, platform = process.platform, arch = process.a
   return { ...entry, kind: "direct-zip", exeHint, checksumMd5: undefined, knownExePaths: [exeHint] };
 }
 
-module.exports = { nativePackageRoute, selectDownloadUrl, platformSteamRoute, steamStoreRoute, assertInstallableOnPlatform, downloadFileName, isPortableArchive };
+/** Official downloads open in the browser. Never substitute another OS's installer. */
+function officialEditionUrl(edition, platform = process.platform) {
+  const config = edition.installConfig?.official_download;
+  const key = { win32: "windows", darwin: "macos", linux: "linux" }[platform];
+  const override = config?.platformUrls?.[key];
+  const raw = override ?? (config?.url || edition.links?.website || edition.installAction?.href);
+  const invalid = () => new Error("No valid official download for this platform.");
+  if (typeof raw !== "string" || !/^https?:\/\/[^\s\\]+$/i.test(raw)) throw invalid();
+  const url = new URL(raw);
+  if (url.username || url.password || (override != null && url.protocol !== "https:")) throw invalid();
+  if (platform !== "win32" && /\.(exe|msi)$/i.test(url.pathname)) throw invalid();
+  if (platform !== "darwin" && /\.(dmg|pkg)$/i.test(url.pathname)) throw invalid();
+  return raw;
+}
+
+module.exports = { officialEditionUrl, nativePackageRoute, selectDownloadUrl, platformSteamRoute, steamStoreRoute, assertInstallableOnPlatform, downloadFileName, isPortableArchive };

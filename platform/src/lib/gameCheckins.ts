@@ -11,6 +11,14 @@ const manualSessions = [
   "mechwarrior-2-mercenaries", "hindstrike-homebrew-retroarch",
   "medieval-lands",
   "mechwarrior-3",
+  // Table codes, private worlds, community launchers and legacy disc
+  // sessions do not provide a complete public server population.
+  "bigboard-games",
+  "hytale",
+  "path-of-titans",
+  "monster-hunter-frontier",
+  "cossacks-anthology",
+  "motocross-madness-2",
   "bfme-arena",
   "gartic-phone-the-telephone-game",
   "graalonline",
@@ -43,6 +51,8 @@ const supported = new Set([
   "eden-daoc-net-fight-for-your-realm", "mechwarrior-living-legends", "populous-reincarnated",
   // Steel Legions uses a Java micro-client, so a Java process is ambiguous.
   "steel-legions",
+  // Wings installs a Source mod. The SDK's player total covers other mods too.
+  "pre-fortress-2",
   "poolsim", "property-rush", "tinywind", "warframe-mobile", "zeldamon",
 ]);
 

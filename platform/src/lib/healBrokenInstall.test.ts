@@ -29,3 +29,16 @@ it("does not override disabled installs or similar domains", async () => {
   }
   expect(probeDirectUrl).not.toHaveBeenCalled();
 });
+
+it("does not replace an itch.io upload with a GitHub archive", async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  try {
+    expect(await withAutoHealGame(broken, {
+      kind: "itch-zip", repo: "example/game", url: "https://example.itch.io/game",
+    })).toBe(broken);
+    expect(fetch).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

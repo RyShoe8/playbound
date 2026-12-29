@@ -1,3 +1,4 @@
+import {matchClaim} from "./campaignMatchClaim.server";
 import {descriptor,maps} from "./campaignValorantPlan";
 export {planValorant} from "./campaignValorantPlan";
 import {z} from "zod";
@@ -68,8 +69,9 @@ export async function valorantTick(table:mongoose.mongo.Collection<CampaignDocum
   const me=c.players.find(p=>p.id===actor?.id);
   if(actor&&!me)throw Error("Campaign members only");
   const save=async(next=c)=>{
+    const claim=next.next>c.next && await matchClaim(table,c.eventId,next.chapters[c.next].evidence!);
     const seq=r.seq++;
-    const result=await table.updateOne({_id:c.eventId,"campaign.revision":c.revision,"runner.seq":seq},{$set:{runner:r,campaign:next}});
+    const result=await table.updateOne({_id:c.eventId,"campaign.revision":c.revision,"runner.seq":seq},{$set:{runner:r,campaign:next},...(claim?{$addToSet:{providerMatchKeys:claim}}:{})});
     if(!result.matchedCount)throw Error("Campaign changed");
     c=next;
   };
@@ -113,7 +115,8 @@ export async function valorantTick(table:mongoose.mongo.Collection<CampaignDocum
             try{accepted=await scoreValorant(c,seats,id,val.region,began,now);break;}catch{ /* Different lobby, incomplete, or delayed. */ }
           }
           if(accepted){
-            if(!(await linkedRoster(c,began)))throw Error("Riot links required");
+            const fresh=await linkedRoster(c,began);
+            if(!fresh || fresh.some((seat,i)=>seat.account!==seats[i].account))throw Error("Riot links required");
             delete val.start;r.ready={};r.ended=accepted.next===accepted.chapters.length;
             r.completionPending=r.ended;r.message=undefined;
             await save(accepted);
@@ -123,7 +126,8 @@ export async function valorantTick(table:mongoose.mongo.Collection<CampaignDocum
           }
         }
       }catch(error){
-        if((error as Error).message==="Campaign changed")throw error;
+        // Never save the in-memory completion flags after a failed claim.
+        if(!val.start || (error as Error).message==="Campaign changed")throw error;
         r.message="Checking Riot again in one minute.";await save();
       }
     }

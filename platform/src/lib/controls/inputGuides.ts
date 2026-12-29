@@ -38,6 +38,38 @@ function metalSlug(edition: 2 | 4): Guide {
 }
 
 const pcPadGuides: Record<string, Guide> = {
+  "cubic-odyssey": padGuide(3400000,
+    "Start on foot. Try scanning a resource, mining it and switching slots before takeoff. Check the flight prompts separately for warp and stabilization.",
+    { ...shooter, LT: "Secondary fire", A: "Jump", B: "Crouch", X: "Interact", Y: "Scanner",
+      LB: "Previous slot", RB: "Next slot", "Left stick press": "Run", View: "Inventory", "D-pad up": "Map" }),
+  "path-of-titans": {
+    mode: "setup", sourceUrl: "https://support.alderongames.com/hc/en-us/articles/4405227170969-Gameplay-F-A-Q",
+    notes: "Suggested Xbox layout. Assign abilities for the dinosaur you are playing. Check precise movement while circling a nearby object before entering combat.",
+    bindings: [
+      { input: "Left stick", action: "Move" }, { input: "Right stick", action: "Look around" },
+      { input: "Left stick press", action: "Sprint" }, { input: "LT", action: "Precise movement" },
+      { input: "RT", action: "Primary attack" }, { input: "X", action: "Interact or gather" },
+      { input: "View", action: "Map" },
+    ],
+  },
+  blackwake: padGuide(420290,
+    "Partial support. Practice loading, aiming and firing a cannon before joining a crew. Keep the keyboard available for crew chat and orders.",
+    { ...shooter, LT: "Aim", X: "Interact with cannon", Y: "Switch equipment", A: "Jump", RB: "Reload" }),
+  cs2d: padGuide(666220,
+    "Partial support. Aim on the map with the right stick. Try buying a weapon, firing, then reloading on an empty server before joining a team.",
+    { "Left stick": "Move", "Right stick": "Aim cursor", RT: "Attack", LT: "Secondary attack",
+      X: "Reload", A: "Use", Y: "Switch weapon", View: "Buy menu" }),
+  dysterra: padGuide(1527890,
+    "Partial support. Test gathering and looting in a solo world. Keep the mouse nearby for inventory management and building.",
+    { ...shooter, LT: "Aim", X: "Interact or gather", Y: "Switch weapon", RB: "Reload",
+      A: "Jump", B: "Crouch", View: "Inventory" }),
+  "no-love-lost": padGuide(1873120,
+    "Partial support. Practice swapping between your weapon and hoverboard before heading for extraction. Keep the keyboard nearby for menus.",
+    { ...shooter, LT: "Aim", X: "Interact", Y: "Switch weapon", A: "Jump", RB: "Reload", LB: "Hoverboard" }),
+  "pre-fortress-2": padGuide(3555120,
+    "For the Steam version with partial controller support. The standalone mod can differ. Leave room for both grenade types and check your class loadout after spawning.",
+    { ...shooter, LT: "Secondary attack", LB: "First grenade", RB: "Second grenade",
+      A: "Jump", B: "Crouch", X: "Reload", Y: "Switch weapon" }),
   zeldamon: {
     mode: "native", sourceUrl: "https://zeldamon.pages.dev/src/input.js",
     notes: "Press a button with the game tab focused. Labels use Xbox positions. The bottom face button confirms and either adjacent face button backs out.",
@@ -146,6 +178,24 @@ function desktopGuide(label: string, sourceUrl: string, notes: string,
 
 export const inputGuides: Readonly<Record<string, Guide>> = {
   ...pcPadGuides,
+  "motocross-madness-2": {
+    mode: "wheel", bindings: [],
+    notes: "For the original PC release, check the steering axis on level ground. Practice shifting weight with the pedals before landing a jump.",
+  },
+  "slipstream-5000": {
+    mode: "flightstick", bindings: [],
+    notes: "Choose joystick control and center the stick before the race. Pull back to climb. Keep the keyboard nearby to change weapons.",
+  },
+  soldat: desktopGuide(
+    "Soldat manual · Default controls", "https://static.soldat.pl/man/manual-en.html#KLAWISZE",
+    "Keep aim independent of movement. Try a backwards jump followed by jets for a backflip. Use the keyboard for chat.",
+    [
+      ["A / D", "Run left or right", "Left stick horizontal"], ["Mouse", "Aim", "Right stick"],
+      ["W", "Jump", "A"], ["S", "Crouch", "B"], ["X", "Go prone", "D-pad down"],
+      ["Left mouse button", "Fire", "RT"], ["Right mouse button", "Fly with jets", "LT"],
+      ["E", "Throw grenade", "RB"], ["Q", "Switch weapon", "Y"], ["R", "Reload", "X"],
+    ]),
+
   // Steam build 26778537, sharedassets0.assets, Default Input > Player.
   // The separate Unity sample actions are not the game's bindings.
   "sport-animals": desktopGuide(

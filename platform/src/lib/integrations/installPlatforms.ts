@@ -1,3 +1,4 @@
+import { validPlatformDownload } from "../officialDownload";
 /**
  * Does every claimed platform have a configured acquisition/play route?
  *
@@ -52,6 +53,7 @@ export type InstallCheckGame = {
 };
 
 export type InstallCheckEdition = {
+  gameSlug?: string;
   visibility?: string;
   slug?: string;
   name: string;
@@ -62,6 +64,7 @@ export type InstallCheckEdition = {
   platforms?: string[];
   installConfig?: {
     playbound_installer?: Recipe | null;
+    external_installer?: { url?: string } | null;
     official_download?: { url?: string; platformUrls?: Record<string, string> } | null;
     steam?: { appId?: string };
     gog?: { productUrl?: string };
@@ -213,9 +216,31 @@ function activeEditions(editions: InstallCheckEdition[]): InstallCheckEdition[] 
   return editions.filter((e) => e.status !== "archived" && e.status !== "deprecated");
 }
 
+// installGameInner resolves this core before looking for a platform archive.
+// Keep the edition and per-platform reports on the same launcher path.
+export function usesManagedCore(gameSlug: string | undefined, edition: InstallCheckEdition): boolean {
+  return gameSlug === "mrboom" && edition.slug === "retroarch" && !edition.virtual && edition.status === "active" &&
+    (!edition.visibility || edition.visibility === "public") &&
+    edition.installConfig?.playbound_installer?.enabled !== false;
+}
+
 export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallCheckEdition[] = []): PlatformInstallEntry[] {
   const claimed = [...new Set((game.platforms ?? []).map(toInstallPlatform).filter((p): p is InstallPlatform => Boolean(p)))];
-  const live = activeEditions(editions);
+  // A console original can have desktop ports. Evaluate only their own
+  // installers, never the console store page as a PC download.
+  const consoleOnly = !claimed.length && game.platforms?.some(p => /^(PlayStation|Xbox)$/i.test(p));
+  const live = activeEditions(editions).filter(ed => !consoleOnly || (
+    ed.gameSlug === game.slug && ed.status === "active" && ed.visibility === "public" &&
+    !ed.virtual && ed.platforms?.length
+  ));
+  if (consoleOnly) {
+    for (const edition of live) {
+      for (const label of edition.platforms ?? []) {
+        const os = toInstallPlatform(label);
+        if (os && ["windows", "macos", "linux"].includes(os) && !claimed.includes(os)) claimed.push(os);
+      }
+    }
+  }
   const editionsFor = (platform: InstallPlatform) => live.filter((e) => !e.platforms?.length || e.platforms.some((p) => toInstallPlatform(p) === platform));
   const browserOnly = Boolean(game.browserPlayable || (game.launchMethods ?? []).includes("browser")) && !(game.launchMethods ?? []).includes("install");
 
@@ -249,7 +274,7 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
     const candidates: Array<Verdict & { source: string }> = [];
     // The install endpoint falls back to an external publisher/store handoff.
     // Keep explicit disabled recipes disabled, just as the endpoint does.
-    const effectiveRecipe = game.launcherInstall ?? (hasDestination(game.website)
+    const effectiveRecipe = consoleOnly ? null : game.launcherInstall ?? (hasDestination(game.website)
       ? { enabled: true, kind: "external", url: game.website } : null);
     // The launcher reads the matching GOG primary task from store inventory.
     // A generic DOSBox.exe hint could select a different game.
@@ -279,9 +304,7 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
       if (edition.visibility === "hidden") continue;
       // installGameInner handles this exact edition before resolving any
       // standalone download. It needs only the runtime and the libretro core.
-      if (game.slug === "mrboom" && edition.slug === "retroarch" && !edition.virtual && edition.status === "active" &&
-          (!edition.visibility || edition.visibility === "public") &&
-          edition.installConfig?.playbound_installer?.enabled !== false) {
+      if (usesManagedCore(game.slug, edition)) {
         candidates.push({
           status: "live",
           detail: "RetroArch edition with the Mr. Boom core (x86-64). No game file required.",
@@ -299,10 +322,16 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
         const v = desktopRecipeVerdict({ enabled: true, ...(edition.installConfig?.playbound_installer ?? {}) }, platform);
         if (v) candidates.push({ ...v, detail: `${v.detail} (${edition.name} edition)`, source: "edition installConfig" });
       }
+      if (consoleOnly && edition.installMethod === "external_installer") {
+        const url = edition.installConfig?.external_installer?.url;
+        if (url && hasDestination(url) && validPlatformDownload(url, platform)) {
+          candidates.push({ status: "todo", detail: edition.name + " offers manual setup. Verify installed-copy detection and first launch.", source: "edition installConfig" });
+        }
+      }
       if (edition.installMethod === "official_download") {
         const od = edition.installConfig?.official_download;
-        const url = od?.platformUrls?.[platform] ?? (platform === "windows" ? od?.url : undefined);
-        if (hasDestination(url)) candidates.push({ status: "live", detail: `Official download (${edition.name} edition)`, source: "edition installConfig" });
+        const override = od?.platformUrls?.[platform];
+        if (override != null ? validPlatformDownload(override, platform) : platform === "windows" && hasDestination(od?.url)) candidates.push({ status: "live", detail: `Official download (${edition.name} edition)`, source: "edition installConfig" });
       }
     }
     const pick = best(candidates);

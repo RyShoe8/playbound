@@ -2,6 +2,19 @@
 
 In [Integration status](https://playbound.club/admin/games/integrations), choose **Campaign verification**. The campaign view includes Published, Ready and Testing together. Filter by result source to work through games that share a reader. Open a game for the next check. The report reads the catalog and does not change publishing, hosting, sales or campaign creation permissions.
 
+## Check automatic scoring before writing a campaign
+
+Filter by **Automatic scoring** first. The scoring method describes what PlayBound can collect today. The separate technical assessment describes whether an integration is feasible. Check the current host build, configured provider and live account flow before authoring new chapters.
+
+| Scoring method | Decision |
+| --- | --- |
+| Automatic scoring | Test a complete game, a disconnect and replay of the same result. Confirm the active edition, build and signed-in roster. |
+| Match lookup only | Connect the lobby and its reserved players to the provider. A match ID typed in later is insufficient. |
+| Offline files only | Connect the recorder to the trusted host. Keep existing private fixtures for regression tests. |
+| No automatic reader | Establish an authoritative result source and implement its reader first. Leave the campaign off the shelf. |
+
+Run `npx vitest run src/lib/events/campaignScoring.test.ts` from the platform folder to check every card against its registration. The eleven existing tester scorecards are limited to their specific game and edition. The server rejects new manual-only registrations. A provider match can advance only one campaign. A retry of the same attempt returns the original progress.
+
 ## Campaign testing
 
 In [Admin → Events](https://playbound.club/admin/events#campaigns), filter by **Campaign testing**. Only admins and accounts with tester access can open these previews or use their scorecards. The Active switch allows new tests. It cannot publish a campaign that still relies on a party leader to report results.
@@ -14,9 +27,25 @@ On the [campaign page](https://playbound.club/events?filter=campaign), select **
 
 The leader confirms a winner, a clear or a retry at the end of each stage. To resume later, bring the same people back on the same edition. Switching a campaign off in Admin stops new runs and replays. Current groups can still finish. An unranked scorecard lives in `campaign_playtests`. Only trusted match reports count toward integration verification, ranked progress and awards.
 
+### Offline result checks
+
+From the platform directory, use the reservation format below with the official edition. Both commands run locally and store nothing.
+
+```sh
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$FINAL_LOG" "$ROOM_JSON"
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$MATCHES_JSON"
+```
+
+- **Counter-Strike: Source and Team Fortress 2** use the first command. Supply the collector’s last two team totals followed by the log close line. Check a full 15 rounds on de_dust2, de_inferno or de_nuke (CT and TERRORIST) or first to two on koth_viaduct, koth_sawmill or koth_king (Red and Blue). Keep sides fixed. The private room record must independently report `game`, `map`, `build`, `attempt`, `match`, `started` and `ended` in Unix milliseconds for the two times, `completed: true` and a `slots` array. Each slot has a numeric `slot`, SteamID64 string `account`, `side` and `bot: false`. Discard warmups, restarts and substitutions before collecting a completed game.
+- **Red Eclipse** uses the second command with the server’s [GET /matches](https://redeclipse.net/docs/Web-API-Guide) array. Record the reserved map and end time in seconds as `map-ended` for the match ID. Play standard team deathmatch with one signed-in player per side (`alpha` and `omega`) and no mutators. A draw requires another game.
+
+- **Rainbow Six Siege** uses the second command with the complete match folder exported to JSON by [r6-dissect](https://github.com/redraskal/r6-dissect). Use `rainbow-six-siege`, `official`, the numeric code version as a string, map name and match UUID. Bind ten distinct profile UUIDs to the two team indices (`"0"` and `"1"`). The check accepts online custom Bomb matches with 12 regulation rounds and three available overtime rounds. It requires a consistent first-to-seven finish in regulation. It rejects partial exports, changes to the roster and overtime. The timestamps establish round starts only, so the command returns `finishTimeVerified: false`.
+
+These checks test the file formats. Production still needs a trusted collector that binds the server, build, players and result to one attempt and prevents reuse. Keep these games off the campaign shelf until then.
+
 ## Next campaign integrations
 
-Choose **Queued for implementation** in the assessment filter. A queued game keeps its technical assessment until the evidence changes. Remove its `queued` flag from the audit once implemented.
+Choose **Queued for result verification** in the assessment filter. A queued game keeps its technical assessment until the evidence changes. Remove its `queued` flag from the audit once implemented.
 
 1. **Project Reality: BF2 — Last Convoy**. Play three conquest rounds. The offline reader matched two sample seats and recovered the 189–0 result from the [Black Gold recording](https://github.com/yossizap/realitytracker/tree/HEAD/examples). Verify live party identities on a private server.
 2. **Dune 2000 — The Second Claim**. Compare both commanders’ CnCNet reports for each duel. Collect a matching pair of real private game files and confirm the identity, match and tick fields.
@@ -43,6 +72,24 @@ The Campaigns check passes once a game or edition has one campaign with everythi
 | Not applicable | No network multiplayer route is known for this title or its editions. |
 
 Keep one research record per catalog slug in [campaignAudit.json](../src/lib/events/campaignAudit.json). References may establish only the game or mode. Cite a primary technical source where available. Record the intended mode, what to inspect and the narrowest unresolved test. Never write Verified there.
+
+### Online guest results
+
+Use `onlinePackageOnly` to limit an unsupported assessment to a specific URL and the online route alone. A new edition, transport, URL or reader reopens the check. Revisit the finding when the site changes at the same URL. An N/A entry counts toward coverage and never grants campaign credit.
+
+### Shared-screen results
+
+For a reviewed shared-screen release, `sharedScreenOnly` records the exact
+install URL. The assessment applies only when shared screen is the sole
+route and there is no separate active edition. A changed package URL,
+network route, extra edition or trusted result takes precedence. Revisit
+the review when a store updates a game in place.
+
+[Steam Remote Play](https://partner.steamgames.com/doc/api/ISteamRemotePlay)
+identifies streaming sessions. [Steam leaderboards](https://partner.steamgames.com/doc/api/ISteamUserStats)
+record individual scores. Neither establishes which local controller
+belonged to each player at a specific finish. An unsupported assessment
+covers automated campaign scoring only. It leaves couch play available.
 
 ## What to collect
 

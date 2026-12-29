@@ -21,6 +21,32 @@ export function withSaveDefaults(slug: string, recipe: LauncherInstall): Launche
     } as const;
     return {...recipe, fixes:{...recipe.fixes,saves:{win32:rule}}};
   }
+  if (slug === "1942") {
+    if (recipe.kind !== "itch-zip" || recipe.url !== "https://retrodnagames.itch.io/amiga-1942" ||
+        recipe.uploadId !== "20487995" || recipe.versionLabel !== "1.0.4" ||
+        recipe.fileName !== "1942_release_v1.0.4.adf" || recipe.urlMac || recipe.urlLinux ||
+        (recipe.fixes && (!Object.keys(recipe.fixes).length || Object.hasOwn(recipe.fixes, "saves")))) return recipe;
+    const rule = {
+      path: { directory: { requires: "picked-world", game: slug },
+        notice: "In 1942 v1.0.4, select END after entering your name, then close the game and choose its writable .adf. Only five scores, names and stages sync. Restore uses a matching local disk to create Recovered.adf in a new folder. Keep your original. Emulator states and redirected writes are excluded." },
+      verified: "RetroDNA upload 20487995. PUAE on Linux saved a 2,400-point run on a test leaderboard. A clean disk restored through mock cloud storage matched the played disk byte for byte. Verified all five entries on reboot.",
+    } as const;
+    // A null catalog fixes field currently suppresses the legacy Kickstart
+    // prompt. Preserve that choice even after an old client strips saves.
+    const amigaKickstart = recipe.fixes === null ? "aros" : "1.3";
+    return {...recipe, fixes: {amigaKickstart, ...recipe.fixes, saves: {win32:rule, darwin:rule, linux:rule}}};
+  }
+  if (slug === "blue-revolver-demo") {
+    if (recipe.kind !== "itch-zip" || recipe.url !== "https://woofycakes.itch.io/blue-revolver-v05" ||
+        recipe.uploadId !== "102019" || recipe.versionLabel !== "0.51" ||
+        (recipe.fixes && (!Object.keys(recipe.fixes).length || Object.hasOwn(recipe.fixes, "saves")))) return recipe;
+    const rule = {
+      path: { directory: { requires: "picked-world", game: slug },
+        notice: "Windows demo 0.51 only. Select %APPDATA%/blue-revolver-v05/save.lua. Only scores, initials and clear flags are backed up. Recovery exports Recovered-scores.txt. Close the demo and keep your original before copying the recovered text into save.lua." },
+      verified: "Windows upload 102019, framework/savegame.lua and game/states/highscores.lua. Synthetic round-trip tests only. In-game recovery unverified.",
+    } as const;
+    return {...recipe, fixes: {...recipe.fixes, saves: {win32:rule}}};
+  }
   if (slug==="marble-blast" || slug==="norco-act-one" || slug==="wings-of-dawn") {
     if (recipe.fixes && (!Object.keys(recipe.fixes).length || Object.hasOwn(recipe.fixes,"saves"))) return recipe;
     const [kind,url,notice] = {

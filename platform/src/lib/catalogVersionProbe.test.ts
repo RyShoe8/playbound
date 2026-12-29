@@ -187,6 +187,32 @@ describe("probeGithubZip", () => {
 });
 
 describe("probeGameInstall", () => {
+  const desktop = { kind: "github-zip", repo: "TES3MP/TES3MP", assetPattern: "^tes3mp\\.Win64\\.release\\.[0-9.]+\\.zip$", versionLabel: "tes3mp-0.8.1" };
+  const latest = { tag_name: "tes3mp-0.8.1-vr", assets: [{ name: "tes3mp.Win64.release.0.8.1.VR.client.zip" }] };
+  const stable = { tag_name: "tes3mp-0.8.1", assets: [{ name: "tes3mp.Win64.release.0.8.1.zip", browser_download_url: "https://example.org/client.zip" }] };
+  it("selects the same stable desktop asset as the launcher when latest is VR", async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(response({ok: true, status: 200, body: latest}))
+      .mockResolvedValueOnce(response({ok: true, status: 200, body: [
+        latest, {...stable, tag_name: "preview", prerelease: true}, {...stable, tag_name: "draft", draft: true}, stable,
+      ]}));
+    vi.stubGlobal("fetch", fetch);
+    expect(await probeGameInstall(desktop)).toMatchObject({
+      status: "ok", detectedVersion: stable.tag_name, patch: {url: stable.assets[0].browser_download_url},
+    });
+    expect(fetch.mock.calls[1][0]).toMatch(/releases\?per_page=10$/);
+  });
+  it.each([200, 429])("keeps the game package intact after an unmatched or throttled lookback (%s)", async status => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(response({ok: true, status: 200, body: latest}))
+      .mockResolvedValueOnce(response({ok: status === 200, status, body: [latest]}));
+    vi.stubGlobal("fetch", fetch);
+    const result = await probeGameInstall(desktop);
+    expect(result).toMatchObject({status: "skipped", detectedVersion: desktop.versionLabel});
+    expect(result.patch).toBeUndefined();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
   it.each(["direct-installer", "direct-zip"])("propagates inconclusive transport checks for %s", async (kind) => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")));
     expect((await probeGameInstall({ kind, url: "https://cdn.test/game.zip", versionLabel: "v1" })).status).toBe("skipped");
@@ -199,5 +225,36 @@ describe("probeGameInstall", () => {
     expect(r.status).toBe("skipped");
     expect(r.detectedVersion).toBe("Anonymous SteamCMD");
     expect(r.note).toMatch(/anonymous SteamCMD/i);
+  });
+});
+
+describe("pinned itch.io packages", () => {
+  const install = { kind: "itch-zip", url: "https://retrodnagames.itch.io/amiga-1942",
+    uploadId: "20487995", versionLabel: "1.0.4" };
+  const html = (body: string, status = 200) => new Response(body, { status, headers: { "content-type": "text/html" } });
+
+  it("checks the exact upload even when the project page and other downloads still work", async () => {
+    const page = `<a data-upload_id="20487998">HDD</a><a data-upload_id='20487995'>Floppy</a>`;
+    const fetch = vi.fn().mockResolvedValueOnce(html(page)).mockResolvedValueOnce(html(page));
+    vi.stubGlobal("fetch", fetch);
+    expect(await probeGameInstall(install)).toMatchObject({status: "ok", detectedVersion: "1.0.4"});
+    const missing = await probeGameInstall({...install, uploadId: "20364440", repo: "example/game"});
+    expect(missing.status).toBe("broken");
+    expect(missing.note).toContain("20364440");
+    expect(missing.patch).toBeUndefined();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([403, 429, 502, 200])("leaves the recipe alone without a usable list (%s)", async status => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(html("Unavailable", status)));
+    expect(await probeGameInstall(install)).toMatchObject({status: "skipped", detectedVersion: "1.0.4"});
+  });
+
+  it("does not diagnose truncated content or follow unexpected hosts", async () => {
+    const fetch = vi.fn().mockResolvedValue(html('<a data-upload_id="123">' + " ".repeat(2_000_000)));
+    vi.stubGlobal("fetch", fetch);
+    expect((await probeGameInstall(install)).status).toBe("skipped");
+    expect((await probeGameInstall({...install, url:"https://abc.itch.io.example.org/"})).status).toBe("skipped");
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 });

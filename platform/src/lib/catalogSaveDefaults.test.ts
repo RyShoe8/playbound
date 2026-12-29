@@ -153,3 +153,46 @@ test("keeps GOG classic saves separate from other editions and titles", () => {
   }
   expect(JSON.stringify(withSaveDefaults(slug, { ...recipe, url: "https://www.gog.com/en/game/stalker_clear_sky?ref=game" }).fixes)).toContain("Stalker-STCS/savedgames");
 });
+
+test("BLUE REVOLVER score backup requires the exact Windows demo and picker v9", () => {
+  const slug = "blue-revolver-demo";
+  const src = {enabled:true, kind:"itch-zip" as const, url:"https://woofycakes.itch.io/blue-revolver-v05",
+    uploadId:"102019", versionLabel:"0.51"};
+  const recipe = withSaveDefaults(slug,src);
+  expect(launchFixesSchema.safeParse(recipe.fixes).success).toBe(true);
+  for (const change of [{enabled:false}, {uploadId:"102018"}, {versionLabel:"1.0"}, {url:"https://example.org"}]) {
+    expect(withSaveDefaults(slug,{...src,...change}).fixes).toBeUndefined();
+  }
+  expect(withSaveDefaults(slug,{...src,fixes:{saves:false}}).fixes?.saves).toBe(false);
+  const client = (v:number) => installerRecipeForClient(recipe,
+    new Request("https://playbound.club/?installCapabilities=platform-routes-v2&worldPicker="+v));
+  expect(client(8).fixes?.saves).toBeUndefined();
+  expect(Object.keys(client(9).fixes?.saves || {})).toEqual(["win32"]);
+  expect(recipe.fixes?.saves).toMatchObject({win32:{path:{directory:{requires:"picked-world",game:slug}}}});
+});
+
+test("1942 saves require the reviewed ADF, picker v9 and no admin override", () => {
+  const src = {enabled:true, kind:"itch-zip" as const, url:"https://retrodnagames.itch.io/amiga-1942",
+    uploadId:"20487995", versionLabel:"1.0.4", fileName:"1942_release_v1.0.4.adf"};
+  const recipe = withSaveDefaults("1942",src);
+  expect(launchFixesSchema.safeParse(recipe.fixes).success).toBe(true);
+  for (const change of [{enabled:false}, {uploadId:"20487994"}, {versionLabel:"1.0.2"},
+    {url:"https://example.org"}, {fileName:"1942_hd_release_v1.0.4.lha"}, {urlLinux:"https://example.org/linux"}]) {
+    expect(withSaveDefaults("1942",{...src,...change}).fixes).toBeUndefined();
+  }
+  expect(withSaveDefaults("1942",{...src,fixes:{}}).fixes).toEqual({});
+  expect(withSaveDefaults("1942",{...src,fixes:{saves:false}}).fixes?.saves).toBe(false);
+  const client = (v:number) => installerRecipeForClient(recipe,
+    new Request("https://playbound.club/?installCapabilities=platform-routes-v2&worldPicker="+v));
+  expect(client(8).fixes?.saves).toBeUndefined();
+  expect(Object.keys(client(9).fixes?.saves || {}).sort()).toEqual(["darwin","linux","win32"]);
+  for (const fixes of [null, undefined, {amigaKickstart:"aros" as const}, {amigaKickstart:"1.3" as const}]) {
+    const stored = withSaveDefaults("1942",{...src,fixes});
+    for (const v of [8,9]) {
+      const launcherInstall = installerRecipeForClient(stored,new Request("https://playbound.club/?worldPicker="+v));
+      const entry = toLauncherCatalogEntry({slug:"1942", title:"1942", tagline:"", sizeMB:1,
+        art:{from:"#000",to:"#fff"}, launcherInstall});
+      expect(entry.fixes?.amigaKickstart).toBe(fixes === null ? "aros" : fixes?.amigaKickstart ?? "1.3");
+    }
+  }
+});

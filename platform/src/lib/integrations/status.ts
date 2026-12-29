@@ -87,7 +87,7 @@ function reviewGameEditions(slug: string, editions: Edition[], basePlatforms: st
   const checks = editions
     .filter(ed => (!ed.status || ed.status === "active") && isReachable(ed) &&
       !ed.virtual && (!ed.gameSlug || ed.gameSlug === slug))
-    .map(edition => ({ edition, ...editionReview([edition], basePlatforms) }));
+    .map(edition => ({ edition, ...editionReview([edition], basePlatforms, slug) }));
   const alternates = checks.filter(({ edition }) => isAlternateEdition(edition));
   const editionIssues = alternates
     .map(({ edition, gaps }) => ({
@@ -241,6 +241,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     : enhancementKeys.has("cloud_saves")
       ? e("live", slug==="resident-evil-containment" ? "Windows v1.3 only. Link a savedatN.dat file and restore separately to the same episode. In-game loading unverified."
         : slug==="poco" ? "Steam Windows folder picker available for recognized saves. Verify actual file names and in-game restore."
+        : slug==="1942" ? "RetroDNA v1.0.4 high scores only. Link the writable ADF and restore to a separate disk copy."
+        : slug==="blue-revolver-demo" ? "Windows demo 0.51 scoreboard only. Link save.lua and recover as a separate text file. In-game restore unverified."
         : slug==="marble-blast" ? "Gold scores only. Manual text merge on recovery."
         : slug==="wings-of-dawn" ? "EX17 campaign only. Keep the pilot and rename the exported file."
         : slug==="norco-act-one" ? "Manual backup of one selected demo slot. Shares storage with the full game."
@@ -431,7 +433,9 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     ? e("todo", [...routes].join(", ") + " · Check for repeatable objectives and teams. Verify a trusted API, log or replay reports match ID, map, players, bots, finish time and winner or draw.", "Campaign setup")
     : e("na", "No network multiplayer route for campaigns"));
 
-  systems.campaigns = reviewEntry(slug, systems.campaigns);
+  const campaignInstallUrl = game.launcherInstall?.enabled && !editions.some(ed => ed.gameSlug === slug && !ed.virtual)
+    ? game.launcherInstall.url ?? undefined : undefined;
+  systems.campaigns = reviewEntry(slug, systems.campaigns, campaignInstallUrl);
 
   // Player counter
   // A browser link or store page cannot report a running process.
@@ -538,7 +542,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     catalogStatus: game.status ?? "published",
     partyCheck,
     systems,
-    campaignReview: campaignReview(slug, systems.campaigns),
+    campaignReview: campaignReview(slug, systems.campaigns, campaignInstallUrl),
     editionIssues: reviewedEditions.editionIssues,
     artworkReview:[
       !game.coverImage&&"Cover",!game.screenshots?.some(Boolean)&&"Screenshots",!game.videos?.some(Boolean)&&"Video",

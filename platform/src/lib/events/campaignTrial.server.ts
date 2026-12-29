@@ -8,6 +8,7 @@ import { getGame } from "@/lib/catalog";
 import { getEditionBySlug } from "@/lib/editions";
 import { isPublicPartyEdition } from "@/lib/multiplayer/catalogParty";
 import { createParty } from "@/lib/playTogether/party";
+import { managedCard } from "./campaignScoring";
 import { trialActive } from "./campaignAvailability.server";
 import { canAccessTesting } from "@/lib/requestIncludesTesting";
 import { isTrial,trialInfo } from "../../../public/library-owned/campaignTrials.mjs";
@@ -39,7 +40,7 @@ const fail=(error:string,status=409)=>({error,status});
 // Do not persist names, chat, player identifiers, server addresses or telemetry.
 export async function runTrial(user:string, input:Command) {
   const card=previewCards.find(c=>c.key===input.key);
-  if(!card || !isTrial(card))return fail("Unknown playtest.",404);
+  if(!card || !isTrial(card) || !managedCard(card))return fail("Unknown playtest.",404);
   if(!await campaignTester(user))return fail("This campaign is in testing.",403);
   const game=await getGame(card.slug);
   if(!game)return fail("Game unavailable.",404);

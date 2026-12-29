@@ -7,7 +7,9 @@ export function installerRecipeForClient(recipe: LauncherInstall, request: Reque
   const picker = params.get("worldPicker");
   if (recipe.fixes?.saves && Object.values(recipe.fixes.saves).some(value => {
     const dir = value?.path?.directory;
-    if (dir?.requires !== "picked-world" || picker === "8") return false;
+    if (dir?.requires !== "picked-world" || picker === "9") return false;
+    if (dir.game === "1942" || dir.game === "blue-revolver-demo") return true;
+    if (picker === "8") return false;
     if (dir.game === "poco" || dir.game === "unfortunate-spacemen") return true;
     if (picker === "7") return false;
     if (dir.game === "resident-evil-containment") return true;

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import artwork from "./artwork/links.json";
 import {
   adminEditionCounts,
+  currentEditionRows,
   deriveVirtualEdition,
   listedEditionsFromStored,
   listEditionsForGames,
@@ -357,4 +358,15 @@ it("distinguishes Enhanced from the classic Quake II edition without changing it
   const game = { ...seedGames[0], slug: "quake-ii-enhanced" };
   expect(deriveVirtualEdition(game)).toMatchObject({ name: "Quake II Enhanced (2023)", slug: "official", isDefault: true });
   expect(deriveVirtualEdition({...game,slug:"other"}).name).toBe("Official");
+});
+
+it("matches per-game retirement rules without discarding active unlisted editions", () => {
+  const gameSlug = "privateer-gemini-gold";
+  const current = {gameSlug, slug: "openprivateer", visibility: "public"} as Edition;
+  const retired = {...current, slug: "gemini-gold-unix"};
+  const other = {...retired, gameSlug: "other", visibility: "unlisted"} as Edition;
+  expect(currentEditionRows([retired, current, other])).toEqual([current, other]);
+  expect(currentEditionRows([retired, current])).toEqual(
+    mergeStoredAndSeedEditions(gameSlug, [retired, current], new Set())
+  );
 });

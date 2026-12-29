@@ -102,25 +102,28 @@ export function logRound(slug:string,b:Binding,segment:LogSegment):Round {
       }
     }
   }else if(slug==="team-fortress-2"||slug==="counter-strike-source"){
-    const totals=new Map<string,number>();
-    const sides=slug==="team-fortress-2"?["Red","Blue"]:["CT","TERRORIST"];
-    let closed=false;
-    for(const line of rows){
-      const message=line.replace(/^L \d\d\/\d\d\/\d{4} - \d\d:\d\d:\d\d: /,"");
-      const team=/^Team "([^"]+)" scored "(\d+)" with "(\d+)" players?$/.exec(message);
-      if(team){
-        if(!sides.includes(team[1])||scores.has(team[1])||closed)throw Error("Ambiguous final scores");
-        scores.set(team[1],Number(team[2]));
-        totals.set(team[1],Number(team[3]));
-      }
-      if(/^Log file closed\.?$/.test(message))closed=true;
-      if(/^(?:World triggered "Round_Start"|Started map |Loading map )/.test(message))throw Error("Segment crosses rounds");
-    }
-    if(!closed||!sides.every(s=>totals.get(s)===b.roster.filter(p=>p.side===s).length))throw Error("Incomplete Source log");
+    for(const [side,points] of sourceFinal(slug,b,segment.body)) scores.set(side,points);
     for(const key of segment.connections.keys())add(key);
   }else throw Error("No final log parser");
   if(scores.size!==2||seats.size!==b.roster.length||[...seats.values()].some(s=>!scores.has(s.side)))throw Error("Incomplete log");
   const [[a,x],[d,y]]=[...scores];
   return {match:segment.match,attempt:segment.attempt,started:segment.started,ended:segment.ended,build:segment.build,
     map:segment.map,players:[...seats.values()],result:{kind:"teams",winner:x===y?null:x>y?a:d}};
+}
+
+// The collector sends only the two final totals and the close marker.
+// Keep the score values for offline checks of the configured round limit.
+export function sourceFinal(game:string,b:Binding,body:string){
+  const sides=game==="team-fortress-2"?["Red","Blue"]:["CT","TERRORIST"];
+  const rows=body.trim().split(/\r?\n/).map(line=>line.replace(/^L \d\d\/\d\d\/\d{4} - \d\d:\d\d:\d\d: /,""));
+  if(rows.length!==3 || !/^Log file closed\.?$/.test(rows[2]) || b.roster.some(p=>p.bot))
+    throw Error("Incomplete Source log");
+  const scores=new Map<string,number>();
+  for(const line of rows.slice(0,2)){
+    const team=/^Team "([^"]+)" scored "(\d{1,6})" with "(\d{1,3})" players?$/.exec(line);
+    if(!team || !sides.includes(team[1]) || scores.has(team[1]) || !Number(team[3]) ||
+      Number(team[3])!==b.roster.filter(p=>p.side===team[1]).length)throw Error("Ambiguous final scores");
+    scores.set(team[1],Number(team[2]));
+  }
+  return scores;
 }

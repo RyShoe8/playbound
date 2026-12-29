@@ -1594,6 +1594,22 @@ function InstallMethodFields({
             value={config.official_download?.url ?? ""}
             onChange={(v) => patchConfig("official_download", { url: v })}
           />
+          {["Windows", "macOS", "Linux"].map((os) => {
+            const key = os.toLowerCase();
+            return (
+              <Field
+                key={key}
+                label={os + " download URL (optional, HTTPS)"}
+                value={config.official_download?.platformUrls?.[key] ?? ""}
+                onChange={(value) => {
+                  const platformUrls = { ...config.official_download?.platformUrls };
+                  if (value.trim()) platformUrls[key] = value;
+                  else delete platformUrls[key];
+                  patchConfig("official_download", { platformUrls });
+                }}
+              />
+            );
+          })}
           <div>
             <label className={label}>Download size (MB)</label>
             <SizeInput

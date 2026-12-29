@@ -111,3 +111,17 @@ describe("owned-base mod recipes", () => {
     expect(parse({ extraOverlays: [{ url: "https://example.test/p.zip", installerName: "a\\b.exe" }] }).success).toBe(false);
   });
 });
+
+it("preserves OS downloads and rejects unsafe or incompatible publisher overrides", () => {
+  const draft = (linux:string) => ({
+    gameSlug:"game-x",slug:"publisher",type:"official",name:"Publisher",shortDescription:"x",description:"x",
+    installMethod:"official_download",
+    installConfig:{official_download:{url:"https://publisher.test",platformUrls:{linux,macos:"https://publisher.test/app.dmg"}}},
+  });
+  const value = draft("https://publisher.test/download?id=64");
+  expect(editionUpdateSchema.parse(value).installConfig?.official_download?.platformUrls)
+    .toEqual(value.installConfig.official_download.platformUrls);
+  for (const bad of ["javascript:alert(1)","https://u:p@publisher.test/","https://publisher.test/win.exe","http://publisher.test"]) {
+    expect(editionUpdateSchema.safeParse(draft(bad)).success).toBe(false);
+  }
+});

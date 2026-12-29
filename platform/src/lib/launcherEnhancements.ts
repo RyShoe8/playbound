@@ -195,7 +195,7 @@ const passSaves = savePlan(true);
 const storageLimits = `Free accounts get ${freeSaves.maxAccountBytes / MB} MB of cloud storage across all games. Multi Pass includes ${passSaves.maxAccountBytes / (1024 * MB)} GB, with up to ${passSaves.maxBytes / MB} MB per backup.`;
 
 function cloudSaveInstructions(slug: string) {
-  if (["marble-blast", "wings-of-dawn", "norco-act-one", "resident-evil-containment"].includes(slug)) {
+  if (["1942", "blue-revolver-demo", "marble-blast", "wings-of-dawn", "norco-act-one", "resident-evil-containment"].includes(slug)) {
     return "Open Cloud Saves in your Library and choose what to back up. When you restore, PlayBound gives you a separate copy.";
   }
   if (["poco", "minecraft", "gemrb", "veloren", "dont-starve-together"].includes(slug)) {

@@ -132,7 +132,7 @@ const sessionOnly = new Set([
 const saveReviewNotes = new Map<string, string>([
   // https://steamdb.info/app/2448570/ufs/ and https://www.pcgamingwiki.com/wiki/Total_Annihilation
   ["hand-to-hand-wizardry", "VFS VGX3 uses in-session respawn checkpoints. Verify persistence on the Epic build before syncing. Never back up Unity settings as game progress."],
-  ["1942", "RetroDNA saves high scores on disk. Identify a score-only file or delta for the installed Amiga version. Never upload the original disk image."],
+  ["1942", "Check the RetroDNA 1.0.4 ADF upload and any disabled save rule. Other versions require separate score layout verification. Never upload the disk image."],
   ["defilade", "Check the Windows rule for Godot/app_userdata/Defilade/saved_games. Keep preferences and the defilade_solo_save mod out of the backup."],
   ["poco", "Windows Steam app 3454610 uses LocalLow/Micah Boursier/Poco. Check the platform, installer and any disabled save rule. Do not sync the publisher folder."],
   ["verde-station", "Check VerdeStation.exe for resume points after relaunch. Restart persistence was reported on Steam (451850020331498464). Verify the file or registry key separately from settings."],

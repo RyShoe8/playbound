@@ -116,6 +116,11 @@ test("multiple knownExePaths all become alternatives", () => {
   assert.equal(hint, "Game.exe|Game64.exe");
 });
 
+test("cross-platform hints keep the file name for each platform", () => {
+  const hint = exeHintFor({ knownExePaths: ["C:\\Games\\example.exe", "/Applications/Example.app", "bin/example"] });
+  assert.equal(hint, "example.exe|Example.app|example");
+});
+
 test("Shattered Pixel Dungeon picks its root Windows launcher over dependency JARs", () => {
   // The official v4.0.0 Windows ZIP places the native launcher at root and
   // dependencies under app/. The old broad hint matched shatteredNews.jar;

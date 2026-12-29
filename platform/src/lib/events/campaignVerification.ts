@@ -1,3 +1,4 @@
+import {automaticCard} from "./campaignScoring";
 import {routeTemplates,routeFor} from "./campaignRoutes";
 import { seriesTemplates, sharedObjective } from "./campaignFormats";
 import { campaignTemplate } from "./campaignTemplates";
@@ -74,6 +75,10 @@ export function verifyCampaign(plan: Plan, route: Route, reports: Record<string,
   } else if (!route.build || route.build !== plan.build) {
     return entry("blocked", "Verify the game build against the result reader for " + plan.build + ".");
   }
+  const cardKey=plan.gameSlug==="openra" && plan.template.key==="northline-duel" ? "northline" : plan.template.key;
+  const card=previewCards.find(c=>c.slug===plan.gameSlug && c.key===cardKey);
+  if(!card || !automaticCard(card))
+    return entry("todo","Connect automatic scoring before starting a campaign.");
   const gaps = checklistGaps(plan.gameSlug, plan.template.key);
   if (gaps.length) return entry("todo", "Finish the campaign checklist: " + gaps.join(", ") + ".");
   // A complete campaign passes. Real matches test it in the wild, and the
@@ -106,19 +111,24 @@ export function campaignCheck(
     // One finished campaign is enough for the game.
     checks.push({...sample,detail});
   }
-  if (provider) checks.push(provider.issue
+  if (provider && slug==="valorant") {
+    const build=detectedBuild("official");
+    const date=build && reports?.[[slug,"official",build,"series-valorant-v1","series-valorant",1].join("|")];
+    const gaps=checklistGaps(slug,"series-valorant");
+    checks.push(provider.issue
     ? { status: "blocked", source: "Match provider", detail: "Online · official · " + provider.name + " · " + provider.issue + "." }
-    : { status: "live", source: "Match provider", detail: "Online · official · " + provider.name + " · ready to play" });
-  if (!checks.length && reports) {
-    for (const t of seriesTemplates.filter(t=>t.gameSlug===slug)) {
-      for (const editionSlug of t.editions) {
-        const build = detectedBuild(editionSlug);
-        if (!build) continue;
-        const source = "series-"+slug+"-v1";
-        const date = reports[[slug,editionSlug,build,source,t.key,t.version].join("|")];
-        if (date) checks.push({status:"live",source,detail:t.name+" · "+editionSlug+" · "+build+" · accepted match "+date});
-      }
-    }
+    : gaps.length ? {status:"todo",source:"Match provider",detail:"Missing "+gaps.join(", ")}
+    : { status: "live", source: "Match provider", detail: "Online · official · " + provider.name +
+      (date ? " · "+build+" · accepted match "+date : " · ready to play") });
+  }
+  // A private lookup can prove a result without a campaign available to start.
+  if (!checks.length && reports && slug==="league-of-legends") {
+    const t=seriesTemplates.find(t=>t.gameSlug===slug)!;
+    const build=detectedBuild("official");
+    const source="series-"+slug+"-v1";
+    const date=build && reports[[slug,"official",build,source,t.key,t.version].join("|")];
+    if(date)checks.push({status:"todo",source,
+      detail:t.name+" · official · "+build+" · provider result "+date+" · connect automatic room scoring before release."});
   }
   if (!checks.length) return undefined;
   const result = checks.find(c => c.status === "live") ?? checks.find(c => c.status === "blocked") ?? checks[0];

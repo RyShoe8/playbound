@@ -1,8 +1,9 @@
+import { matchClaim } from "./campaignMatchClaim.server";
 import type { mongo } from "mongoose";
 import type { RecapTicket } from "./recapPolicy";
 import { applyFinal, beginChapter, planFromTemplate, type Campaign, type ResultReader } from "./campaign";
 
-export type CampaignDocument = { _id:string; campaign:Campaign; joinCode?:string; /** What each player picked after each mission. */ choices?:Record<string,Record<string,"time"|"room"|"go">>; videoRequests?:Record<string,RecapTicket>; series?:{linkedAt?:number;verifiedAttempts?:string[];goals:(import("./campaignFormats").Goal|null)[];reservation?:import("./campaignSeries.server").Reservation}; runner?:import("./campaignAutomation").Runner };
+export type CampaignDocument = { _id:string; providerMatchKeys?:string[]; campaign:Campaign; joinCode?:string; /** What each player picked after each mission. */ choices?:Record<string,Record<string,"time"|"room"|"go">>; videoRequests?:Record<string,RecapTicket>; series?:{linkedAt?:number;verifiedAttempts?:string[];goals:(import("./campaignFormats").Goal|null)[];reservation?:import("./campaignSeries.server").Reservation}; runner?:import("./campaignAutomation").Runner };
 
 // Only the server running the match supplies a reader, never the event editor.
 // Keep the attempt id across process restarts so a replay can resume from disk.
@@ -19,7 +20,11 @@ export function campaignRepository(table:mongo.Collection<CampaignDocument>) {
     }
     if (next.eventId!==previous.eventId || next.revision!==previous.revision+1)
       throw Error("Unexpected campaign version");
-    const write=await table.updateOne({_id:previous.eventId,"campaign.revision":previous.revision},{$set:{campaign:next}, ...(verifiedAttempt ? {$addToSet:{"series.verifiedAttempts":verifiedAttempt}} : {})});
+    const claim=verifiedAttempt && await matchClaim(table,previous.eventId,next.chapters[previous.next].evidence!);
+    const write=await table.updateOne({_id:previous.eventId,"campaign.revision":previous.revision},{
+      $set:{campaign:next},
+      ...(claim ? {$addToSet:{"series.verifiedAttempts":verifiedAttempt!,providerMatchKeys:claim}} : {})
+    });
     if (!write.matchedCount) throw Error("Another session changed this campaign. Reload to continue.");
   }
   async function load(eventId:string) {

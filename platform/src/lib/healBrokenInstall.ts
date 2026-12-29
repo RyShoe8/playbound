@@ -219,7 +219,9 @@ async function healBrokenGameInstall(opts: {
 }): Promise<ProbeResult | null> {
   const kind = opts.kind || "";
   if (opts.enabled === false) return null;
-  if (!kind || kind === "external") return null;
+  // A GitHub fallback cannot determine which of several itch.io uploads
+  // replaces an explicitly selected package.
+  if (!kind || kind === "external" || kind === "itch-zip") return null;
 
   if (opts.url && RETIRED_MRBOOM_HOST.test(opts.url)) {
     // Later releases contain source archives only. Never substitute those for the Windows build.
