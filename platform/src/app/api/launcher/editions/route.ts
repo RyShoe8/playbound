@@ -104,7 +104,7 @@ export async function GET(req: Request) {
           verifiedAt: edition.verifiedAt,
           tags: edition.tags || [],
           features: edition.features || [],
-          controls: launcherEditionControls(game.slug, edition),
+          controls: launcherEditionControls(game.slug, edition, game.platforms),
           hasControllerSupport:
             supportsController(edition) ||
             (!requiredSlug && edition.hasControllerSupport !== false && supportsController(game)),

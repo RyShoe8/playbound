@@ -19,5 +19,7 @@ it("uses published, visible parent games for both the Party panel and status row
   expect(html.match(/\/visible\/status/g)).toHaveLength(1);
   expect(html).toContain("/needs-work/status");
   expect(html).not.toContain("testing-only");
-  expect(html).not.toContain("off-site");
+  expect(html).toContain("1 published game outside the public catalog");
+  expect(html).toContain("/off-site/status");
+  expect(html).toContain("Preview evidence scoring");
 });

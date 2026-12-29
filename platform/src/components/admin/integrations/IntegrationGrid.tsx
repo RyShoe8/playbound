@@ -1,5 +1,6 @@
 "use client";
-import { countGames } from "@/lib/catalogCounts";
+import { countGames, uniqueGames } from "@/lib/catalogCounts";
+import { inQueue, previewReport, queues, reviewCounts, reviewedSession, type WorkQueue } from "@/lib/integrations/evidenceReview";
 import { partyCoverage, partyLabels, type PartyFilter } from "@/lib/multiplayer/partyCoverage";
 
 import { useMemo, useState } from "react";
@@ -30,6 +31,8 @@ const CATALOG_STATUSES = ["all", "campaign scope", "published", "playtest", "rea
 /** Games × systems. Click a game for its Status page; filter to find gaps. */
 export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] }) {
   const [query, setQuery] = useState("");
+  const [queue, setQueue] = useState<WorkQueue>("all");
+  const [preview, setPreview] = useState(false);
   const [catalogStatus, setCatalogStatus] = useState<(typeof CATALOG_STATUSES)[number]>("published");
   const [system, setSystem] = useState<IntegrationSystem | "any">("any");
   const [status, setStatus] = useState<IntegrationStatus | "gaps" | "any">("any");
@@ -43,7 +46,13 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
   const scope = useMemo(() => reports.filter(r => catalogStatus === "all" || r.catalogStatus === catalogStatus ||
     (catalogStatus === "campaign scope" && ["published","ready","testing"].includes(r.catalogStatus))), [reports, catalogStatus]);
   const coverage = useMemo(() => partyCoverage(scope, catalogStatus === "published"), [scope, catalogStatus]);
+  const omitted = useMemo(() => {
+    if (catalogStatus !== "published") return [];
+    const visible = new Set(coverage.get("all")?.map(r => r.slug));
+    return uniqueGames(scope).filter(r => !visible.has(r.slug));
+  }, [scope, coverage, catalogStatus]);
   function showParty(group: PartyFilter) {
+    setQueue("all");
     setSystem("party");
     setPartyFilter(group);
     setStatus("any");
@@ -53,24 +62,30 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
     (r.systems.campaigns.status === "na" ? "Not applicable" : "Needs review");
 
   const captures = [...new Set(reports.flatMap(r => r.campaignReview ? [r.campaignReview.capture] : []))].sort();
-  const rows = useMemo(() => {
+  const filteredReports = useMemo(() => {
     const q = query.trim().toLowerCase();
     const systems = system === "any" ? INTEGRATION_SYSTEMS : [system];
     const matches = (s: IntegrationStatus) =>
       status === "any" ? true : status === "gaps" ? s === "todo" || s === "failed" || s === "blocked" : s === status;
     const filtered = (coverage.get(party ? partyFilter : "all") ?? []).filter(
       (r) =>
+        inQueue(r, queue) &&
         (!reviewing || !scoring || r.campaignReview?.scoring === scoring) &&
         (!reviewing || !capture || r.campaignReview?.capture === capture) &&
-        (!reviewing || !level || (level === "queued" ? r.campaignReview?.queued : assessment(r) === level)) &&
+        (!reviewing || !level || (level === "queued" ? r.campaignReview?.queued && !r.campaignReview.declined : assessment(r) === level)) &&
         (!q || r.title.toLowerCase().includes(q) || r.slug.includes(q)) &&
-        (status === "any" || systems.some((s) => matches(r.systems[s].status)))
+        (status === "any" || systems.some((s) => matches((preview && s === "tested" ? reviewedSession(r) : r.systems[s]).status)))
     );
     if (reviewing && level === "queued") {
       filtered.sort((a, b) => (a.campaignReview?.priority ?? Number.MAX_SAFE_INTEGER) - (b.campaignReview?.priority ?? Number.MAX_SAFE_INTEGER));
     }
     return filtered;
-  }, [coverage, party, partyFilter, query, system, status, reviewing, level, capture, scoring]);
+  }, [coverage, party, partyFilter, query, system, status, reviewing, level, capture, scoring, queue, preview]);
+  const comparison = useMemo(() => filteredReports.map(previewReport), [filteredReports]);
+  const rows = preview ? comparison : filteredReports;
+  const configured = useMemo(() => reviewCounts(filteredReports), [filteredReports]);
+  const reviewed = useMemo(() => reviewCounts(comparison), [comparison]);
+  const counts = preview ? reviewed : configured;
 
   const totals = useMemo(() => {
     const out = {} as Record<IntegrationSystem, number>;
@@ -98,8 +113,18 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
           ))}
         </div>
         {catalogStatus === "published" && <PartyComparison eligible={coverage.get("launchable") ?? []} />}
+        {!!omitted.length && <details className="text-sm">
+          <summary className="cursor-pointer">{omitted.length} published {omitted.length===1 ? "game" : "games"} outside the public catalog</summary>
+          {omitted.map(r => <p key={r.slug} className="mt-1">
+            <Link className="underline" prefetch={false} href={`/admin/games/${r.slug}/status`}>{r.title}</Link>
+            {" · "}{r.partyCheck?.state === "excluded" && r.partyCheck.detail || "Excluded by the public catalog visibility rules"}
+          </p>)}
+        </details>}
       </section>}
       <div className="flex flex-wrap items-center gap-2">
+        <select className={select} aria-label="Work queue" value={queue} onChange={e=>setQueue(e.target.value as WorkQueue)}>
+          {Object.entries(queues).map(([id,name]) => <option key={id} value={id}>{name}</option>)}
+        </select>
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -150,11 +175,20 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
         </select>
         <span className="text-xs text-muted-foreground">{countGames(rows)} games</span>
         {reviewing && (level || scoring || capture || query || status!=="any") && <button type="button" className="text-sm underline" onClick={()=>{
-          setScoring("");setCapture("");setLevel("");setQuery("");setStatus("any");
+          setScoring("");setCapture("");setLevel("");setQuery("");setStatus("any");setQueue("all");
         }}>Clear filters</button>}
       </div>
 
       {reviewing && <p className="text-sm text-muted-foreground">Only games with automatic scoring qualify for new campaigns. Match lookups and offline files are for review. Verified means PlayBound accepted a real result for the current build.</p>}
+      <section className="space-y-2 rounded-xl border border-border p-4 text-sm" aria-label="Evidence comparison">
+        <div className="flex flex-wrap justify-between gap-2">
+          <strong>Complete checklists · {configured.complete} current · {reviewed.complete} with gameplay evidence</strong>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={preview} onChange={e=>setPreview(e.target.checked)} />Preview evidence scoring</label>
+        </div>
+        <p>{counts.live} of {counts.applicable} applicable checks live · {counts.excluded} not applicable · {configured.editions} pending editions · {configured.sessions} base games with reviewed play</p>
+        <p className="text-muted-foreground">Current checklist gaps · {configured.campaignOnly} campaign only · {configured.declinedOnly} declined campaign only · {configured.other} other work. The preview replaces the legacy Tested flag with reviewed play on the current build. Work queues and availability stay unchanged.</p>
+        {filteredReports.some(r=>r.evidence?.unavailable) && <p role="alert">Playtest records unavailable. Retry before making decisions.</p>}
+      </section>
       <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full text-sm">
           <thead className="bg-secondary/60 text-left">
@@ -191,7 +225,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
                     </div>
                   </td>
                 </> : reviewing ? <>
-                  <td className="whitespace-nowrap px-3 text-center font-semibold">{assessment(r)}</td>
+                  <td className="whitespace-nowrap px-3 text-center font-semibold">{r.evidence?.campaign ?? assessment(r)}</td>
                   <td className="px-2"><span className="capitalize">{r.campaignReview?.format ?? "—"}</span>
                     {r.campaignReview && <div className="text-xs font-semibold">{scoringLabels[r.campaignReview.scoring]}</div>}
                     <div className="text-xs text-muted-foreground">{r.campaignReview?.capture}</div>

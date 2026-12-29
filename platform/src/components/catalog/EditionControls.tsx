@@ -7,7 +7,7 @@ import type { Edition } from "@/lib/editionTypes";
 export async function EditionControls({ game, edition }: { game: Game; edition: Edition }) {
   const platforms = edition.platforms?.length ? edition.platforms : game.platforms;
   if (!platforms?.includes("Windows")) return null;
-  const guide = editionGuide(game.slug,edition);
+  const guide = editionGuide(game.slug,edition,platforms);
   const fallback = guide ? (
     <details id="edition-controls" className="scroll-mt-28 rounded-xl border border-border bg-card px-5 open:pb-4">
       <summary className="cursor-pointer py-4 font-semibold">{guide.title}</summary>

@@ -45,7 +45,7 @@ export function reasonForReview(item: PublicEvidence, subject: Subject, context?
   const incompatible = (list?: string[]) => scope.platform !== "All" && list?.length && !list.includes(scope.platform);
   if (incompatible(platforms) || incompatible(base?.platforms)) return "Platform changed";
   const gameVersion = game.launcherInstall?.detectedVersion || game.launcherInstall?.versionLabel;
-  const version = mod ? mod.detectedVersion : edition ? edition.version : gameVersion;
+  const version = mod ? mod.detectedVersion : edition ? (item.playSession && edition.detectedVersion || edition.version) : gameVersion;
   if (item.version && version !== item.version && (scope.topic !== "release" || item.archive)) return "Build changed";
   if (item.archive) {
     if (edition?.detectedVersion && edition.detectedVersion.replace(/^v/i,"") !== item.version.replace(/^v/i,""))

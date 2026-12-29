@@ -27,7 +27,7 @@ export default async function AdminGameStatusPage({ params }: { params: Promise<
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight">{report.title}</h1>
           <p className="mt-1 text-muted-foreground">
-            {report.done} of {report.total} systems live or not applicable · {report.catalogStatus}
+            Current checklist · {report.done} of {report.total} systems live or not applicable · {report.catalogStatus}
           </p>
         </div>
         <div className="flex flex-wrap items-start gap-2">

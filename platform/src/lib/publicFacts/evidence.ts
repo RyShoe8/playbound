@@ -53,6 +53,8 @@ export function subjectPath(s: Scope) {
 }
 
 export const evidenceSchema = z.object({
+  playSession: z.literal(true).optional(),
+  distribution: publicText(90).optional(),
   answer: publicText(700), limitations: publicText(500), details: z.array(publicText(700)).max(12),
   source: url, sourceLabel: publicText(100), kind: z.enum(["tested", "documented", "reported", "configured", "editorial"]),
   version: z.union([z.literal(""),publicText(100)]), observed: z.iso.date(), expires: z.iso.date(),
@@ -88,6 +90,11 @@ export function validDates(e: Evidence, now: Date) {
 export function checkEvidence(scope: Scope, e: Evidence, now: Date) {
   if (!validDates(e, now)) throw new Error("Check dates. Evidence must be current, with at most 90 days between observation and expiry.");
   if (e.kind === "tested" && (!e.version || scope.platform === "All")) throw new Error("A test needs its exact platform and build.");
+  if (e.playSession && (e.kind !== "tested" || !e.distribution || scope.entity === "mod" || scope.topic === "release" || !e.details.length ||
+      /^(latest|nightly|current|unknown)$/i.test(e.version))) {
+    throw new Error("A play session requires a tested game or edition, its distribution, exact build and platform, and a description of the gameplay checked.");
+  }
+  if (e.distribution && !e.playSession) throw new Error("Only include a distribution with a gameplay session.");
   if (e.kind === "reported" && ["recommendation", "saves", "ownership", "fixes", "conflicts", "dependencies"].includes(scope.topic))
     throw new Error("These instructions require stronger evidence than a community report.");
   if (e.kind === "tested" && !e.details.length) throw new Error("Record the action and observed result.");

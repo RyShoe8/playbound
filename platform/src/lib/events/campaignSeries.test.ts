@@ -8,6 +8,7 @@ import { MongoMemoryServer } from "mongodb-memory-server";
 import { planValorant,scoreValorant } from "./valorant.server";
 import {beginChapter} from "./campaign";
 import { campaignSeries } from "./campaignSeries.server";
+import { trialCapture } from "../../../game-host/campaignTrialCapture";
 import { campaignSummary } from "./campaign";
 import { campaignCheck } from "./campaignVerification";
 import { seriesGames, seriesTemplates, seriesDefinition, sharedObjective, type Round } from "./campaignFormats";
@@ -42,6 +43,60 @@ function fixture(game:typeof seriesGames[number],eventId:string, sides=["red","b
   const body={match:"123",map,started:start,ended:start+5000,build,attempt:reservation.attempt,players:roster};
   return {input,reservation,body};
 }
+it.each(["red-eclipse","team-fortress-2"] as const)("binds %s trial rooms to a linked roster across all three chapters",async game=>{
+  const id="host-"+game, tf=game==="team-fortress-2";
+  const sides=tf?["Red","Blue","Red","Blue"]:["alpha","omega"];
+  const {input,reservation}=fixture(game,id,sides);
+  const {roster}=reservation;
+  const map=tf?"koth_king":"bloodlust";
+  roster.forEach((p,i)=>p.account=tf?"7656119800000000"+i:"account-"+i);
+  const accounts=new Map(roster.map(p=>[p.id,p.account]));
+  let active:unknown;
+  const series=campaignSeries(table,async(_,user)=>accounts.get(user)??null,trialCapture(()=>active));
+  const schedule=input.schedule.map((_,i)=>({startsAt:new Date(start+i*120000).toISOString(),mapId:map}));
+  const clock=vi.spyOn(Date,"now").mockReturnValue(start);
+  try{
+    let state=await series.create({...input,schedule});
+    for(let i=0;i<3;i++) {
+      const attempt=id+"-"+i, instance="process-"+i, host={id:"room",instance};
+      const started=start+120000*i,ended=started+60000;
+      clock.mockReturnValue(started);
+      await series.reserve(id,state.revision,{...reservation,startedAfter:started,map,attempt,match:attempt,host});
+      const slots=roster.map(({account,side},j)=>({slot:j+1,account,side,bot:false}));
+      const end={attempt,instance,started,ended,map,build:input.build,completed:true,uninterrupted:true,slots};
+      const history=[{map,ended:ended/1000,duration:60,modeid:2,mutators:0,
+        teams:[{team:"alpha",score:3},{team:"omega",score:2}],
+        players:slots.map(p=>({handle:p.account,team:p.side,frags:2,deaths:1,bot:false}))}];
+      const scores='Team "Red" scored "2" with "2" players\nTeam "Blue" scored "1" with "2" players\nLog file closed.';
+      const observer={closedMatch:()=>end,finalScores:async()=>scores,matchHistory:async()=>history};
+      const room={gameSlug:game,editionSlug:"official",attempt,instance,build:input.build,map,testSpawn:true,observer};
+      clock.mockReturnValue(ended+100);
+      for(const delta of [{instance:"old"},{build:"other"},{attempt:"old"},{testSpawn:false}]) {
+        active={...room,...delta};
+        await expect(series.finish(id,attempt)).rejects.toThrow();
+      }
+      active=room;
+      await expect(series.finish(id,attempt,async()=>{throw Error("caller");})).rejects.toThrow("Reserved host");
+      end.uninterrupted=false;
+      await expect(series.finish(id,attempt)).rejects.toThrow();
+      end.uninterrupted=true;
+      slots[0].side=sides[1];
+      history[0].players[0].team=sides[1];
+      await expect(series.finish(id,attempt)).rejects.toThrow();
+      slots[0].side=sides[0];
+      history[0].players[0].team=sides[0];
+      accounts.set("user0","switched");
+      await expect(series.finish(id,attempt)).rejects.toThrow("Account changed");
+      accounts.set("user0",roster[0].account);
+      state=await series.finish(id,attempt);
+      expect(state.next).toBe(i+1);
+      expect(state.chapters[i].evidence?.winner).toBe("team-"+sides[0]);
+      expect((await series.finish(id,attempt)).revision).toBe(state.revision);
+    }
+    expect((await table.findOne({_id:id}))?.series?.verifiedAttempts).toBeUndefined();
+  } finally {clock.mockRestore();}
+});
+
 // Run every chapter through the server reader and persistence path. These
 // controlled fixtures exercise scoring but must never grant production credit.
 it.each([

@@ -61,6 +61,12 @@ describe("catalog party eligibility", () => {
     const edition = { slug: "populous-reincarnated", features: ["Multiplayer"], status: "active", visibility: "public",
       installMethod: "external_installer", installConfig: { external_installer: { url: "https://www.popre.net/downloads.php" } } } as Edition;
     expect(catalogParty(parent, [edition])).toMatchObject({ state: "together", launchable: true, modes: [] });
+    const direct = (url:string) => ({...edition, installConfig:{external_installer:{url}}});
+    expect(catalogParty(parent, [direct("https://www.popre.net/files/popmm.exe")]))
+      .toMatchObject({state:"together", launchable:true, modes:[]});
+    for (const url of ["https://www.popre.net/files/other.exe","https://other.example/files/popmm.exe","http://www.popre.net/files/popmm.exe"]) {
+      expect(catalogParty(parent,[direct(url)]).launchable).toBe(false);
+    }
     expect(partyLaunchEdition(slug, "official")).toBe(edition.slug);
     expect(getOfficialPartySteps(slug, null, "official")).toEqual([]);
     expect(getOfficialPartySteps(slug, null, edition.slug).join(" ")).toContain("hut number");

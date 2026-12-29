@@ -1,6 +1,11 @@
 import { activatableControlProfileCoverage } from "@/lib/controlProfiles/service";
 import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
+import CatalogEvidence from "@/lib/models/CatalogEvidence";
+import EditionModel from "@/lib/models/Edition";
+import type { RecordState } from "../publicFacts/evidence";
+import { sessionEvidence } from "./reviewSessions";
+import { isAlternateEdition, isReachable, verificationPending } from "@/lib/editionTypes";
 import { toGame } from "@/lib/catalog";
 import { normalizeStatus } from "@/lib/catalogStatus";
 import { listAllEditions, listAllEditionsForGame, listedEditionsFromStored } from "@/lib/editions";
@@ -33,19 +38,36 @@ export async function loadIntegrationReports(
   await dbConnect();
   // The registry lookups read the catalog overlay; make sure it is current.
   await refreshCatalogIntegrations();
-  const [docs, editions, modCounts, inventory, coverage, reports] = await Promise.all([
+  const now = new Date();
+  const [docs, editions, modCounts, inventory, coverage, reports, evidence, stored] = await Promise.all([
     CatalogGame.find(opts.slug ? { slug: opts.slug } : {})
       .select(SKIP)
       .sort({ title: 1 })
       .lean(),
     opts.slug ? listAllEditionsForGame(opts.slug, { strict: true }) : listAllEditions(true, { strict: true }),
     modCountsByGame({ includeUnpublished: true }),
-    process.env.ARENA_STATUS_LEGACY === "1" ? null : loadServerInventory(),
+    process.env.ARENA_STATUS_LEGACY === "1" ? null : loadServerInventory().catch(() => null),
     activatableControlProfileCoverage().catch(
       () => ({}) as Record<string, never>,
     ),
     campaignReportDates().catch(() => null),
+    CatalogEvidence.find({
+      ...(opts.slug ? { "scope.game":opts.slug } : {}),
+      "live.playSession":true, "live.expires":{$gt:now.toISOString().slice(0,10)},
+    }).select("scope live").lean().exec().catch(() => null),
+    // The normal edition mapper fills missing flags. Only the lean projection
+    // distinguishes old records from an explicit true or false.
+    EditionModel.find(opts.slug ? {gameSlug:opts.slug} : {}).select("gameSlug slug verified -_id")
+      .lean().exec().catch(() => null),
   ]);
+  const flags = new Map(stored?.map(ed=>[ed.gameSlug+"/"+ed.slug,ed.verified] as const));
+  const sessionRows = new Map<string,RecordState[]>();
+  for (const row of evidence ?? []) {
+    if (!row.scope?.game) continue;
+    const list = sessionRows.get(row.scope.game) ?? [];
+    list.push(row);
+    sessionRows.set(row.scope.game,list);
+  }
   const editionsByGame = new Map<string, Edition[]>();
   for (const edition of editions) {
     const list = editionsByGame.get(edition.gameSlug) ?? [];
@@ -88,7 +110,11 @@ export async function loadIntegrationReports(
     ) {
       const ok =
         options.length > 0 && options.every((r) => r.ready && r.verified);
-      report.systems.dedicatedServer = {
+      report.systems.dedicatedServer = !inventory || inventory.stale || inventory.degraded ? {
+        status: "blocked",
+        detail: "Server inventory unavailable or stale. Refresh before changing support.",
+        source: "VPS inventory",
+      } : {
         status: ok
           ? "live"
           : options.some((r) => !r.ready)
@@ -101,6 +127,19 @@ export async function loadIntegrationReports(
         isDoneStatus(s.status),
       ).length;
     }
+    const family = editionsByGame.get(game.slug) ?? [];
+    report.evidence = {
+      campaign: report.systems.campaigns.status !== "live" ? null : reports === null ? "History unavailable" :
+        report.systems.campaigns.detail.includes("accepted match ") ? "Result verified" : "Ready to test",
+      unavailable: evidence === null,
+      sessions: sessionEvidence(game, family, sessionRows.get(game.slug) ?? [], now),
+      editions: family.filter(ed=>ed.status==="active" && isReachable(ed) && isAlternateEdition(ed)).map(ed=>({
+        slug:ed.slug, name:ed.name, version:ed.detectedVersion || ed.version || "",
+        platforms:ed.platforms?.length ? ed.platforms : game.platforms ?? [], pending:verificationPending(ed),
+        flag:stored === null ? "Unavailable" : !flags.has(game.slug+"/"+ed.slug) ? "No database row" :
+          flags.get(game.slug+"/"+ed.slug) === true ? "Set" : flags.get(game.slug+"/"+ed.slug) === false ? "Pending" : "Missing",
+      })),
+    };
     return report;
   });
 }

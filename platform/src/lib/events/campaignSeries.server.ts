@@ -4,6 +4,7 @@ import { campaignRepository, type CampaignDocument } from "./campaignRepository"
 import { seriesReader, type Binding, type Recording } from "./campaignReaders";
 import { seriesTemplates, type SeriesGame, type Goal } from "./campaignFormats";
 import { fetchSeriesMatch } from "./campaignProvider.server";
+import { checkHostReservation, readHostFinal, type HostReader, type HostRoom } from "./campaignHosted.server";
 import { kartSlug,kartTrack } from "./campaignKart.server";
 import { gesMap,gesSlug } from "./campaignGoldenEye.server";
 import { dayzMap,dayzGoals } from "./campaignDayZ.server";
@@ -13,7 +14,7 @@ type Series = {
   eventId:string; organizerId:string; gameSlug:SeriesGame; editionSlug:string; build:string;
   players:Campaign["players"]; schedule:Fixture[];
 };
-export type Reservation = Omit<Binding,"goal"|"endedBy"> & { region?:string };
+export type Reservation = Omit<Binding,"goal"|"endedBy"> & { region?:string; host?:HostRoom };
 function descriptor(c: Pick<Campaign,"gameSlug"|"editionSlug"|"build">):ResultReader{
   return {gameSlug:c.gameSlug,editionSlug:c.editionSlug,build:c.build,source:"series-"+c.gameSlug+"-v1",
     async readFinal(){throw Error("A reserved result is required");}};
@@ -22,7 +23,7 @@ function descriptor(c: Pick<Campaign,"gameSlug"|"editionSlug"|"build">):ResultRe
 // Trusted server callers only. No public endpoint accepts identities, scores
 // or a provider credential. Keep reservations out of player-facing responses.
 export function campaignSeries(table:mongo.Collection<CampaignDocument>,
-  resolveAccount?:(game:string,userId:string)=>Promise<string|null>){
+  resolveAccount?:(game:string,userId:string)=>Promise<string|null>, readHost?:HostReader){
   const repo=campaignRepository(table);
   async function load(id:string){
     const d=await table.findOne({_id:id});
@@ -83,6 +84,10 @@ export function campaignSeries(table:mongo.Collection<CampaignDocument>,
         c.chapters.some(ch=>ch.attempts.includes(b.attempt)||ch.evidence?.matchId===b.match))throw Error("Invalid reservation");
       if(!b.match.trim()||!b.attempt.trim()||b.roster.some(p=>!p.account.trim()||!p.side.trim()))throw Error("Missing match or participant");
       const next=beginChapter(c,b.attempt,descriptor(c));
+      if(b.host){
+        if(!readHost || !resolveAccount) throw Error("Trusted host and linked accounts required");
+        checkHostReservation({...b,endedBy:Date.now(),game:c.gameSlug,edition:c.editionSlug},b.host);
+      }
       // Record when the server established the roster. Backfilled reservations
       // and supplied recordings may be evaluated but cannot establish live proof.
       let linkedAt:number|undefined;
@@ -104,6 +109,18 @@ export function campaignSeries(table:mongo.Collection<CampaignDocument>,
       if(c.chapters.some(ch=>ch.evidence?.attempt===attempt))return c;
       const b=series.reservation;
       if(!b||b.attempt!==attempt)throw Error("Missing reservation");
+      if(b.host){
+        if(collect || !readHost || !resolveAccount || !series.linkedAt) throw Error("Reserved host capture required");
+        const final=await readHost(b.host,attempt);
+        const accounts=await Promise.all(b.roster.map(p=>resolveAccount(c.gameSlug,p.id)));
+        if(accounts.some((account,i)=>account!==b.roster[i].account))throw Error("Account changed during match");
+        const binding={...b,startedAfter:Math.max(b.startedAfter,series.linkedAt),endedBy:Date.now(),game:c.gameSlug,edition:c.editionSlug};
+        const {match,record}=readHostFinal(binding,b.host,final);
+        if(c.chapters.some(ch=>ch.evidence?.matchId===match))throw Error("Duplicate host match");
+        const reader=seriesReader(c,{...binding,match},async()=>record);
+        // Private rehearsals only. No verifiedAttempts or production match credit.
+        return repo.finish(id,attempt,reader,false);
+      }
       // The League payload independently reports the game build. Other
       // providers require an additional build witness before promotion.
       const verified=!collect && !!series.linkedAt && c.gameSlug==="league-of-legends";

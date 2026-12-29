@@ -14,6 +14,7 @@ function Preview({ data }: { data: Evidence }) {
     {data.details.map((line, i) => <p key={i}>{line}</p>)}
     <p className="text-muted-foreground">{data.limitations}</p>
     <p>{kinds[data.kind]} · {data.version || "No build specified"} · {data.observed} to {data.expires}</p>
+    {data.playSession && <strong>Gameplay session · {data.distribution}</strong>}
     <p>{data.sourceLabel} · {data.source}</p>
     {data.audience && <p>Intended for {data.audience}</p>}
     {data.archive && <p>File · {data.archive.name} · SHA-256 {data.archive.sha256}</p>}
@@ -75,6 +76,8 @@ export function EvidenceDesk({ writable, user }: { writable: boolean; user: stri
       },
       input: {
         answer: read("answer"), limitations: read("limitations"), kind: read("kind"), source: read("source"),
+        playSession: values.has("playSession") ? true : undefined,
+        distribution: values.has("playSession") ? read("distribution") : undefined,
         sourceLabel: read("sourceLabel"), version: read("version"), observed: read("observed"), expires: read("expires"),
         guide: values.has("guide"), recommendedEdition: read("recommendedEdition") || undefined,
         audience: read("audience") || undefined, baseVersion: read("baseVersion") || undefined,
@@ -123,6 +126,8 @@ export function EvidenceDesk({ writable, user }: { writable: boolean; user: stri
         <label className="block">Limitations or trade-offs<textarea required name="limitations" className={field} defaultValue={data?.limitations}/></label>
         <div className="grid grid-cols-2 gap-3">
           <label>Evidence<select name="kind" className={field} defaultValue={data?.kind ?? "documented"}>{Object.entries(kinds).map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select></label>
+          <label className="text-sm"><input name="playSession" type="checkbox" defaultChecked={data?.playSession === true} /> I played this build on the selected platform. Describe what you played in Details. A file check or menu launch alone does not qualify.</label>
+          <label>Game source for playtest<input className={field} name="distribution" placeholder="GOG, Steam, publisher download…" maxLength={90} defaultValue={data?.distribution}/></label>
           {(["version","sourceLabel","source","observed","expires","recommendedEdition"] as const).map((key,i) =>
             <label key={key}>{["Build","Source name","Public HTTPS URL","Checked","Expires","Recommended edition slug"][i]}
               <input className={field} type={key === "source" ? "url" : key === "observed" || key === "expires" ? "date" : "text"}

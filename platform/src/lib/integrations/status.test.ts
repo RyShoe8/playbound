@@ -491,7 +491,7 @@ it("does not turn an editorial review date into gameplay evidence", () => {
     game: game({ qualityBar: { ...qualityBar, activelyMaintained } }), editions: [], modCount: 0,
   }, none).systems.tested;
   expect(check(false).detail).toContain("No session confirmed");
-  expect(check(true).detail).toBe("Tested by PlayBound");
+  expect(check(true)).toEqual(check(false));
   expect(check(true).detail).not.toContain(qualityBar.lastVerified);
 });
 
@@ -696,6 +696,11 @@ it("covers the reviewed openMERC builds without claiming gamepad support for the
   expect(launcherEditionControls(slug,{...port,virtual:true})).toBeUndefined();
   expect(check({detectedVersion:"v0.2.6"}).detail).toContain("Standard Buttons");
   expect(check({detectedVersion:"v0.2.7"}).status).toBe("todo");
+  const inherited={...port,platforms:[],detectedVersion:"openMERC v0.2.6"};
+  expect(launcherEditionControls(slug,inherited,["Windows"])?.guideMode).toBe("native");
+  expect(launcherEditionControls(slug,inherited,["Linux"])).toBeUndefined();
+  expect(launcherEditionControls(slug,{...inherited,platforms:["Linux"]},["Windows"])).toBeUndefined();
+  expect(launcherEditionControls(slug,{...inherited,detectedVersion:"0.2.6-beta"},["Windows"])).toBeUndefined();
   expect(check({slug:"other"}).status).toBe("todo");
   expect(check({installConfig:{}}).status).toBe("todo");
   expect(base.hasControllerSupport).toBe(false);

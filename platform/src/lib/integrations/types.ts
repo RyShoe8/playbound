@@ -134,6 +134,13 @@ export type PlatformInstallEntry = IntegrationEntry & { platform: InstallPlatfor
 
 export const campaignLevels = ["Verified","Supported","Partial","Unsupported","Not applicable","Needs review"] as const;
 export type GameIntegrationReport = {
+  evidence?: {
+    sessions: { edition: string | null; platform: string; version: string; observed: string; distribution: string }[];
+    unavailable: boolean;
+    editions: { slug: string; name: string; version: string; pending: boolean; platforms: string[];
+      flag: "Set" | "Pending" | "Missing" | "No database row" | "Unavailable" }[];
+    campaign: "Result verified" | "Ready to test" | "History unavailable" | null;
+  };
   partyCheck?: import("../multiplayer/partyCoverage").PartyCheck;
   campaignReview?: import("../events/campaignReview").CampaignReview;
   editionIssues?: { id: string; name: string; gaps: string[]; pending: boolean }[];

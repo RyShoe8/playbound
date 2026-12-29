@@ -303,12 +303,14 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     ((!controller && !input.controlProfiles?.base) || (!input.controlProfiles?.base && !pad?.supported) || (slug === "resident-evil" && !["official", "base"].includes(ed.slug)) ||
       (slug === "simcity-2000" && ed.slug === "opensc2k") || (slug === "minecraft" && ["java", "minecraft-java"].includes(ed.slug))) &&
     !input.controlProfiles?.editionSlugs.includes(ed.slug));
-  const missing = needsGuide.filter(ed=>!editionGuide(slug,ed));
+  const missing = needsGuide.filter(ed=>!editionGuide(slug,ed,game.platforms));
   if (needsGuide.length && !missing.length && systems.controls.status === "live") {
-    systems.controls = e("live", [systems.controls.detail, ...needsGuide.map(ed=>editionGuide(slug,ed)?.title)].join(" · "), "controls / edition guide");
+    systems.controls = e("live", [systems.controls.detail, ...needsGuide.map(ed=>editionGuide(slug,ed,game.platforms)?.title)].join(" · "), "controls / edition guide");
   }
   if (missing.length && systems.controls.status === "live") {
-    systems.controls = e("todo", "Check edition controller support for " + missing.map(ed => ed.name).join(", "), "editions");
+    systems.controls = e("todo", "Check edition controller support for " + missing.map(ed =>
+      [ed.name, ed.detectedVersion || ed.installConfig?.playbound_installer?.versionLabel || ed.version || "Build unknown",
+        (ed.platforms?.length ? ed.platforms : game.platforms)?.join(", ") || "Platforms unknown"].join(" · ")).join(" / "), "editions");
   }
 
   const listing = game.controls?.unlistedControllerSource;
@@ -495,14 +497,12 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     ? e("todo", `Missing ${readiness.missing.join(", ")}`, "editorial fields")
     : e("live", `Complete (${words(game.longDescription)} word long description)`, "editorial fields");
 
-  // The release gate applies across the catalog. lastVerified dates the
-  // editorial assessment and must never be presented as a gameplay session.
+  // Retain the legacy score for comparison. Only independently reviewed
+  // gameplay evidence can confirm a session in the evidence view.
   systems.tested = e(
     "live",
-    game.qualityBar?.activelyMaintained
-      ? "Tested by PlayBound"
-      : "PlayBound requires a playtest before publication. No session confirmed in this assessment.",
-    "qualityBar.activelyMaintained"
+    "Legacy checklist. No session confirmed by this field. See gameplay evidence.",
+    "legacy checklist"
   );
 
   // Soundtrack

@@ -393,9 +393,9 @@ function novaTrial(gamesRoot) {
   };
 }
 
-function trial(root, relative, port, launch) {
+function trial(root, relative, port, launch, paired = false) {
   return {
-    privateTrial: true, portStart: port, portEnd: port + 1, portSpan: 2, portStride: 2,
+    privateTrial: true, portStart: port, portEnd: port + (paired ? 3 : 1), portSpan: 2, portStride: 2,
     protocol: "both", binaries: [path.join(root, relative)], cwd: () => root,
     startupReadyTimeoutMs: 60000,
     readinessRequirement: "return the expected capacity from a private server query",
@@ -403,9 +403,9 @@ function trial(root, relative, port, launch) {
     startupTestBlocker: () => isolatedNetwork() ? null : "Run this test inside a private network namespace",
     spawnEnv: () => ({ HOME: root }),
     args(requested, ctx) {
-      const slots = requireTrial(requested, ctx, port);
+      const slots = requireTrial(requested, ctx, paired && requested === port + 2 ? port + 2 : port);
       if (!isolatedNetwork()) throw Error("Private network namespace required");
-      return launch(slots, ctx);
+      return launch(slots, ctx, requested);
     },
     async waitReady(room, child, timeout, query) {
       const until = Date.now() + timeout;
@@ -419,7 +419,7 @@ function trial(root, relative, port, launch) {
   };
 }
 
-export function catalogTrials(gamesRoot) {
+export function catalogTrials(gamesRoot, { pair = null } = {}) {
   const cube = path.join(gamesRoot, "cube-2-sauerbraten");
   const urban = path.join(gamesRoot, "urban-terror", "UrbanTerror43");
   const srb = path.join(gamesRoot, "srb2");
@@ -467,18 +467,18 @@ export function catalogTrials(gamesRoot) {
       },
     },
     srb2: {
-      ...trial(srb, "lsdlsrb2", 28224, slots => [
-        "-dedicated", "-nofork", "-port", "28224", "-bindaddr", "127.0.0.1", "-noaudio",
+      ...trial(srb, "lsdlsrb2", 28224, (slots, _, port) => [
+        "-dedicated", "-nofork", "-port", String(port), "-bindaddr", "127.0.0.1", "-noaudio",
         "+advertise", "0", "+maxplayers", String(slots), "+map", "map01",
-      ]),
+      ], pair === "srb2"),
       spawnEnv: () => ({ HOME: srb, LD_LIBRARY_PATH: path.join(srb, "runtime") }),
     },
     "dr-robotniks-ring-racers": {
-      ...trial(ring, "ringracers", 28226, slots => [
-        "-dedicated", "-nofork", "-port", "28226", "-bindaddr", "127.0.0.1", "-noaudio",
+      ...trial(ring, "ringracers", 28226, (slots, _, port) => [
+        "-dedicated", "-nofork", "-port", String(port), "-bindaddr", "127.0.0.1", "-noaudio",
         "+advertise", "0", "+maxconnections", String(slots), "+maxplayers", String(slots),
         "+map", "RR_ROBOTNIKCOASTER",
-      ]),
+      ], pair === "dr-robotniks-ring-racers"),
       spawnEnv: () => ({ HOME: ring, LD_LIBRARY_PATH: path.join(ring, "runtime") }),
     },
     soldat: {

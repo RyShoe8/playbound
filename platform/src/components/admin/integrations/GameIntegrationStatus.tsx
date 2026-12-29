@@ -6,11 +6,28 @@ import {
   type GameIntegrationReport,
 } from "@/lib/integrations/types";
 import { IntegrationStatusBadge } from "./IntegrationStatusBadge";
+import { previewReport, reviewCounts } from "@/lib/integrations/evidenceReview";
 
 /** One game's checklist: every system, its state, and what it is missing. */
-export function GameIntegrationStatus({ report }: { report: GameIntegrationReport }) {
+export function GameIntegrationStatus({ report: current }: { report: GameIntegrationReport }) {
+  const report = previewReport(current);
+  const evidence = report.evidence;
+  const counts = reviewCounts([report]);
   return (
     <div className="space-y-6">
+      <section className="space-y-2 rounded-xl border border-border p-4 text-sm">
+        <h2 className="text-lg font-bold">Gameplay evidence preview</h2>
+        <p>{counts.live} of {counts.applicable} applicable checks live · {counts.excluded} not applicable · {report.done}/{report.total} including exclusions</p>
+        <p>Base game · {report.systems.tested.detail}</p>
+        {evidence?.editions.map(e => {
+          const tests = evidence.sessions.filter(s=>s.edition === e.slug);
+          return <div className="border-t border-border pt-2" key={e.slug}>
+            <strong>{e.name}</strong> · {e.version || "Build unknown"} · {e.platforms.join(", ") || "Platforms unknown"} · Verification flag · {e.flag}
+            <p className="text-muted-foreground">{evidence.unavailable ? "Evidence unavailable" : tests.length ? tests.map(s=>[s.platform,s.distribution,s.version,s.observed].join(" · ")).join(" / ") : "No reviewed session for this build"}</p>
+          </div>;
+        })}
+        <Link className="inline-block text-primary underline" href="/admin/catalog-evidence" prefetch={false}>Review catalog evidence</Link>
+      </section>
       <section className="space-y-2">
         <h2 className="text-lg font-bold">One-click install by platform</h2>
         {report.installPlatforms.length ? (
@@ -38,7 +55,7 @@ export function GameIntegrationStatus({ report }: { report: GameIntegrationRepor
                 <span className="font-semibold">{INTEGRATION_SYSTEM_LABELS[s]}</span>
                 <span><IntegrationStatusBadge status={entry.status} /></span>
                 <span className="text-muted-foreground">
-                  {entry.detail}
+                  {s === "campaigns" && evidence?.campaign && <strong>{evidence.campaign} · </strong>}{entry.detail}
                   {s === "editions" && !!report.editionIssues?.length && (
                     <details id="edition-checks" open className="mt-2 scroll-mt-24">
                       <summary className="cursor-pointer font-medium text-primary">Review editions ({report.editionIssues.length})</summary>

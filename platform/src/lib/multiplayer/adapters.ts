@@ -277,7 +277,7 @@ const optionalLan = new Map<string, string[]>([
 
 nativeLobbies["populous-the-beginning"] = [
   "Populous: The Beginning",
-  "Install the PopRe Matchmaker and point it at your GOG Populous folder.",
+  "Install PopRe Matchmaker once and choose your GOG Populous folder. Then open Matchmaker, sign in and join the same lobby as your party leader.",
   ...nativeLobbies["populous-reincarnated"].slice(1),
 ];
 

@@ -192,7 +192,8 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
         !!game.editions?.some(ed => ed.slug === matchmaker &&
           ed.status === "active" && ed.visibility === "public" && editionSupportsPartyPlay(ed) &&
           ed.installMethod === "external_installer" &&
-          ed.installConfig?.external_installer?.url === "https://www.popre.net/downloads.php");
+          ["https://www.popre.net/downloads.php", "https://www.popre.net/files/popmm.exe"]
+            .includes(ed.installConfig?.external_installer?.url ?? ""));
     }
     // An external parent can be an ownership prerequisite. The edition
     // supplies the actual desktop client, e.g. Reborn or OpenRCT2.

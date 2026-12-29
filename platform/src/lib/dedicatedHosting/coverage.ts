@@ -7,6 +7,38 @@ type Report = {
   catalogStatus: string;
   systems: { dedicatedServer: { status: string } };
 };
+export function hostingMachines(data:PlannerData) {
+  return data.games.map((g) => {
+    const ubuntu = machinePackage(g, { os: "ubuntu" }, true);
+    const windows = machinePackage(g, { os: "windows" }, true);
+    const arena = [
+      ...new Set(
+        data.plans
+          .filter((p) =>
+            p.sizes[g.key]?.some((size) =>
+              p.packages.some((pkg) => pkg.price > 0 && pkg.slots >= size),
+            ),
+          )
+          .map((p) => p.tier),
+      ),
+    ];
+    return {
+      key: g.key,
+      slug: g.slug,
+      name: g.edition
+        ? g.name.startsWith(g.title)
+          ? g.name
+          : g.title + " · " + g.name
+        : g.title,
+      arena,
+      ubuntu: Boolean(ubuntu && !ubuntu.files),
+      ubuntuPrepared: Boolean(ubuntu?.files),
+      windowsTrial: Boolean(windows?.files),
+      windows: Boolean(windows && !windows.files),
+    };
+  });
+}
+
 export function auditHosting(
   reports: Report[],
   data: PlannerData,
@@ -69,35 +101,7 @@ export function auditHosting(
     for (const slug of expected)
       if (!seen.has(slug)) note(slug, "Missing " + label);
   }
-  const machines = data.games.map((g) => {
-    const ubuntu = machinePackage(g, { os: "ubuntu" }, true);
-    const windows = machinePackage(g, { os: "windows" }, true);
-    const arena = [
-      ...new Set(
-        data.plans
-          .filter((p) =>
-            p.sizes[g.key]?.some((size) =>
-              p.packages.some((pkg) => pkg.price > 0 && pkg.slots >= size),
-            ),
-          )
-          .map((p) => p.tier),
-      ),
-    ];
-    return {
-      key: g.key,
-      slug: g.slug,
-      name: g.edition
-        ? g.name.startsWith(g.title)
-          ? g.name
-          : g.title + " · " + g.name
-        : g.title,
-      arena,
-      ubuntu: Boolean(ubuntu && !ubuntu.files),
-      ubuntuPrepared: Boolean(ubuntu?.files),
-      windowsTrial: Boolean(windows?.files),
-      windows: Boolean(windows && !windows.files),
-    };
-  });
+  const machines = hostingMachines(data);
   const gamesFor = (product: "forge" | "orbit") =>
     countGames(data.games.filter(game => !!optionSupport(data, game, product)));
   return {
