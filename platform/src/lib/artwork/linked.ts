@@ -215,11 +215,11 @@ function reviewedEditionArtwork(game: Game, edition: Edition) {
   return withScene(game, select(key, entry, edition.branding.screenshots), edition);
 }
 
-// Repair a confirmed dead link in public responses only. The editor reads
-// stored branding directly. Any host, path or query change ends the repair.
+// Resolve the display gallery before selecting a scene or applying a layout.
+// The catalog editor continues to read stored branding directly.
 export function projectEditionArtwork(game: Game, edition: Edition): Edition {
   const row = links[game.slug + "/" + edition.slug];
-  if (row && game.status === "published" && !edition.virtual && game.slug === edition.gameSlug) {
+  if (game.status === "published" && !edition.virtual && game.slug === edition.gameSlug) {
     const original = { title: edition.name, ...editionIdentity(edition), cover: edition.branding.heroImage,
       shots: edition.branding.screenshots };
     const source = reviewedSource(original, edition);

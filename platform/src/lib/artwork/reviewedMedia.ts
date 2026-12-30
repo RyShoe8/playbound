@@ -1,5 +1,6 @@
 import type { MediaSource } from "./selection";
 import reviewed from "./reviewedMedia.json";
+import projectGalleries from "./projectGalleries.json";
 import { experienceRollout } from "../experienceRollout";
 import records from "./links.json";
 
@@ -20,6 +21,7 @@ type EditionReview = {
 };
 const games: Readonly<Record<string, GameReview>> = reviewed.games;
 const editions: Readonly<Record<string, EditionReview>> = reviewed.editions;
+const galleries: Readonly<Record<string, Required<EditionReview>>> = projectGalleries;
 
 type Context = { slug: string; status?: string; id?: string; visibility?: string };
 const links: Readonly<Record<string, { source: string; product?: string }>> = records;
@@ -29,6 +31,17 @@ const links: Readonly<Record<string, { source: string; product?: string }>> = re
 export function reviewedSource(src: MediaSource, ctx: Context): MediaSource {
   if (!experienceRollout().wideArt) return src;
   if (src.build) {
+    // A project can have a gallery without a linked card. Bind it to the
+    // original release, including the complete ordered list of editor picks.
+    const gallery = galleries[src.build];
+    if (gallery) {
+      const original = src.shots ?? [];
+      if (ctx.id !== gallery.id || ctx.status !== "active" || ctx.visibility !== "public" ||
+          src.title !== gallery.title || src.product !== gallery.product ||
+          (src.cover || "") !== gallery.cover || original.length !== gallery.original.length ||
+          !gallery.original.every((url, index) => original[index] === url)) return src;
+      return { ...src, shots: [...original, ...gallery.screenshots] };
+    }
     const row = editions[src.build];
     const link = links[src.build];
     if (!row || !ctx.id || row.id !== ctx.id || row.title !== src.title ||

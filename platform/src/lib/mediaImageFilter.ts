@@ -74,7 +74,12 @@ export function isScreenshotCandidate(
   const path = host.endsWith(".public.blob.vercel-storage.com")
     ? u.pathname.replace(/^\/games\/[^/]+\/(?=shot-[\w-]+\.)/, "/")
     : u.pathname;
-  const haystack = path + u.search;
+  // Flathub encodes the application's reverse domain in the path. In
+  // com.github.* the "github" segment is a namespace, not a social icon.
+  const assetPath = host === "dl.flathub.org"
+    ? path.replace(/^\/media\/(?:io|com)\/github\/[\w.-]+\/[a-f0-9]{32}\/(?=screenshots\/image-\d+_orig\.png$)/, "/")
+    : path;
+  const haystack = assetPath + u.search;
   if (SKIP_PATH_RE.test(haystack) || TINY_DIM_RE.test(haystack)) return false;
 
   if (NON_RASTER_EXT_RE.test(haystack)) return false;
