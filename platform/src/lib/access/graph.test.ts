@@ -5,6 +5,23 @@ import type { Edition } from "../editionTypes";
 import { editionPayloadSchema } from "../editionPayload";
 
 describe("external edition prerequisites", () => {
+  it("keeps the game's access requirement for a port using original discs", () => {
+    const recipe = { fixes: { javaClasspath: { jar: "port.jar", javaMajor: 25, originalMedia: true,
+      targets: [{ platform: "win32", arch: "x64", digest: "a".repeat(64), mainClass: "game.Main" }] } } };
+    const config = { external_installer: { url: "https://publisher.test/port" }, playbound_installer: recipe };
+    const payload = { gameSlug: "original", slug: "port", name: "Port", isStandalone: false,
+      installMethod: "external_installer", installConfig: config };
+    const ed = editionPayloadSchema.parse(payload) as Edition;
+    expect(editionNeedsBase(ed)).toBe(false);
+    expect(editionDependencies("original", false, ed)).toEqual(["game:original"]);
+    expect(editionNeedsBase({ ...ed, installConfig: { external_installer: config.external_installer } })).toBe(true);
+    expect(editionNeedsBase({ ...ed, installConfig: { ...ed.installConfig,
+      playbound_installer: { ...ed.installConfig.playbound_installer, requiresBaseDir: true } } })).toBe(true);
+    for (const change of [{ jar: "../outside.jar" }, { targets: [] }, { command: "unsupported" }]) {
+      expect(editionPayloadSchema.safeParse({ ...payload, installConfig: { ...config,
+        playbound_installer: { fixes: { javaClasspath: { ...recipe.fixes.javaClasspath, ...change } } } } }).success).toBe(false);
+    }
+  });
   const input = {
     gameSlug: "homeworld-remastered-collection", slug: "rise-of-hiigara", name: "Rise of Hiigara",
     installMethod: "external_installer",

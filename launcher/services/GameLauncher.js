@@ -129,12 +129,14 @@ class GameLauncher {
     const env = {
       ...(process.env || {}),
       ...(xrEngineEnvironment(launchPath, opts.gameSlug) || {}),
+      ...opts.javaLaunch?.env,
       ...(opts.env && typeof opts.env === "object" ? opts.env : {}),
     };
 
     if (/\.jar$/i.test(launchPath)) {
-      const javaBin = this.assertJavaReady();
-      const child = spawn(javaBin, ["-jar", launchPath, ...args], {
+      const javaBin = opts.javaLaunch?.bin || this.assertJavaReady();
+      const command = opts.javaLaunch?.args || ["-jar", launchPath];
+      const child = spawn(javaBin, [...command, ...args], {
         cwd: path.dirname(launchPath),
         detached: true,
         stdio: ["ignore", "ignore", "pipe"],

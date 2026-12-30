@@ -23,6 +23,7 @@ Every key is optional.
 | `requiresSteam` | Check for the Steam desktop app before a separate download, globally or by platform | `{ "win32": true }` |
 | `exeHint` | Which binary to pick at install, once or per platform | `{ "win32": "Game.exe" }` |
 | `extraExePaths` | Extra places to find an existing install | `["%ProgramFiles(x86)%\\7kaa\\7kaa.exe"]` |
+| `javaClasspath` | Identify an original-media port after publisher setup and start its reviewed Java entry point | See [prepared Java editions](#prepared-java-editions) |
 | `storeFolderNames` | Extra store folder names to search (GOG "Collection" folders) | `["fearplatinumcollection"]` |
 | `preferExe` | Switch to a better binary in the install folder | `[{ "names": ["daemon.exe"], "pattern": "daemon" }]` |
 | `args` | Add or strip launch arguments | `[{ "add": ["-x"], "unlessPresent": "-x" }]` |
@@ -573,6 +574,30 @@ Native acceptance is in launcher/scripts/check-mac-unreal-install.js and the
 Check native Mac game installation workflow. Local mocked tests do not prove
 native engine compatibility. Do not activate a catalog recipe before native
 acceptance succeeds.
+
+## Prepared Java editions
+
+Use `installConfig.playbound_installer.fixes.javaClasspath` only on an
+`external_installer` edition that imports original media itself. Keep the
+ownership dependency. Leave the installer kind unset. The player installs
+the publisher's package, starts it once to import the data and prepare the
+runtime, then selects that folder in PlayBound. It remains a player-owned
+installation. Older launchers can use the publisher's launch file manually.
+
+Review each publisher archive independently. Record the exact root JAR,
+Java major version and one target per platform and CPU. Each target has a
+main class and a digest from `javaClasspath.distribution`. The digest covers
+the relative names, order and SHA-256 hashes of the game and every library.
+The only input read from launch.bat or launch is the ordered list after
+`-cp`. There is no shell evaluation. Check the actual Java options against
+the preset before using it. Always rerun the checks after an upstream update.
+The publisher's local runtime must already exist under jdk<major>. Removing
+the fix revokes the prepared launch on refresh and leaves the folder alone.
+
+For [Severed Chains 3.0.0](https://github.com/Legend-of-Dragoon-Modding/Severed-Chains/releases/tag/release-3.0.0)
+the Windows x64 classpath and both Linux and macOS architectures were checked
+against release archives. Windows passed Corretto 25's dry run. These checks
+do not verify a playable title screen with original media.
 
 ## Paired editions
 

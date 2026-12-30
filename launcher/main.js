@@ -5198,7 +5198,7 @@ async function applyControllerConfig(slug, installDir, opts = {}) {
 
 function markInstalled(
   slug,
-  { version, exe, dir, importedExisting, editionSlug, editionName, editionType, connectArgs, launchArgs, features, tags, hasControllerSupport }
+  { version, exe, dir, importedExisting, editionSlug, editionName, editionType, editionFixes, connectArgs, launchArgs, features, tags, hasControllerSupport }
 ) {
   stopExeScan(slug);
   if (!validGameTarget(slug, exe)) throw new Error("This launcher belongs to another game. Use Locate to select this game’s executable.");
@@ -5215,6 +5215,7 @@ function markInstalled(
   const prev = game.editions[ed] || {};
   game.editions[ed] = {
     ...(importedExisting || (prev.importedExisting && prev.exe === exe) ? { importedExisting: true } : {}),
+    ...(editionFixes && { editionFixes }),
     version,
     exe,
     dir,
@@ -6343,6 +6344,36 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
 
   // A store or fan-server edition is its own destination, even when the parent
   // game has an installer: choosing it must never install the parent instead.
+  const javaPackage = require("./services/launchFixes/javaClasspath");
+  const media = javaPackage.mediaRecipe(editionMeta);
+  if (editionSlug && editionMeta?.editionSlug === editionSlug && media && !editionMeta.virtual) {
+    const config = editionMeta.installConfig;
+    const publisher = config.external_installer;
+    javaPackage.targetFor(media, process.platform, process.arch);
+    const { response } = await askBranded({
+      type: "info", title: editionMeta.editionName, eyebrow: "Original game required", icon: "runtime",
+      message: "Have you finished the publisher’s setup?",
+      detail: [publisher.instructions, "Use your own game data. After the first launch, close the game and choose its extracted folder. PlayBound will use the Java runtime in that folder. Only select a trusted copy."].filter(Boolean).join("\n\n"),
+      buttons: ["Choose game folder", "Get the port", "Cancel"], defaultId: 0, cancelId: 2,
+    });
+    if (signal?.aborted) return { status: "cancelled" };
+    if (response === 1) return handoffEdition(publisher.url);
+    if (response !== 0) return { status: "cancelled" };
+    const selected = await dialog.showOpenDialog(win, {
+      title: "Select the extracted " + editionMeta.editionName + " folder", properties: ["openDirectory"],
+    });
+    if (selected.canceled || !selected.filePaths.length || signal?.aborted) return { status: "cancelled" };
+    const dir = await fs.promises.realpath(selected.filePaths[0]);
+    const exe = path.join(dir, media.jar);
+    await javaPackage.prepare(exe, media);
+    if (signal?.aborted) return { status: "cancelled" };
+    rememberLocatedRoot(exe);
+    const version = editionMeta.version || "located";
+    markInstalled(slug, { dir, exe, version, importedExisting: true, editionSlug,
+      editionName: editionMeta.editionName, editionType: editionMeta.editionType,
+      editionFixes: config.playbound_installer.fixes });
+    return { status: "installed", exe, editionSlug, version };
+  }
   if ((editionSlug || !entry?.kind) && ["steam", "gog", "epic", "browser", "manual"].includes(editionMeta?.installMethod)) {
     // The launcher only opens Epic store pages, never Epic's launch commands.
     const epicSlug = editionMeta.installMethod === "epic" && editionMeta.installConfig?.epic?.productSlug;
@@ -11342,6 +11373,11 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
   // Pin the actual resolved target/argv before every tracked process creation,
   // including elevation/Java retries and direct launch callers.
   opts = { ...opts, editionSlug: opts.editionSlug || loadState()[slug]?.editionSlug || DEFAULT_EDITION_SLUG };
+  const fixes = catalogFixes.mergeFixes(catalogEntry(slug)?.fixes,
+    loadState()[slug]?.editions?.[opts.editionSlug]?.editionFixes);
+  const javaLaunch = fixes?.javaClasspath && exactImport && /\.jar$/i.test(exePath)
+    ? await require("./services/launchFixes/javaClasspath").prepare(exePath, fixes.javaClasspath)
+    : null;
   await saveOperations.captureLaunch(slug, opts.editionSlug, saveContextFor(slug, opts.editionSlug, {
     executable: exePath, args, cwd: opts.cwd || GameLauncher.resolveWorkingDirectory(exePath, slug),
     retroArchLaunch: opts.retroArchSaveLaunch ? { ...opts.retroArchSaveLaunch, args } : null,
@@ -11350,10 +11386,7 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
   try {
     child = GameLauncher.spawnGame(exePath, args, {
       gameSlug: slug,
-      fixes: catalogFixes.mergeFixes(
-        catalogEntry(slug)?.fixes,
-        loadState()[slug]?.editions?.[opts.editionSlug]?.editionFixes
-      ),
+      fixes, javaLaunch,
       needsDosBox: Boolean(catalogEntry(slug)?.needsDosBox),
       /*
        * Never inferred from a failure — Windows reports "needs elevation" and

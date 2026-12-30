@@ -122,6 +122,21 @@ export interface GameMultiplayerAdapter {
 /** Native services still need join guidance, without pretending a server was provisioned. */
 // Keep the label and the native join instructions together. These never provision a room.
 const nativeLobbies: Record<string, [string, ...string[]]> = {
+  "clone-hero": ["Clone Hero",
+    "Make sure everyone has scanned the same songs and is on the same Clone Hero version.",
+    "Open Online and agree on a public server with room. Join the same lobby and pick a chart everyone has."],
+  "easy-red-2": ["Easy Red 2",
+    "The host chooses a mission in Multiplayer, creates a lobby and shares its exact name with the party.",
+    "Search for the full lobby name, especially for a private game. Check that everyone has the mission and its required content."],
+  "return-of-reckoning": ["Return of Reckoning",
+    "Choose characters on the same realm. Share character names and agree on a meeting point in a zone everyone can reach.",
+    "The leader types /invite followed by each character’s name. Accept in-game and check the party list before leaving the meeting point."],
+  "the-riftbreaker": ["The Riftbreaker",
+    "Update to the same build. Have one player host a co-op game and share the lobby details privately.",
+    "Join from Multiplayer or use the host’s invite. Wait until everyone is in the lobby before loading the base."],
+  "path-of-titans": ["Path of Titans",
+    "Add your friends using their Alderon IDs. Have one player join a server that has room for the group.",
+    "Join that friend from the Friends list. Pick compatible dinosaurs and send group invitations once everyone is in the world."],
   // https://farworlds.com/support
   "far-worlds": ["Far Worlds",
     "Have one player open Far Worlds and share the party invite link in party chat. Everyone should use that same link.",
@@ -2466,6 +2481,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   palia: {
     gameSlug: "palia",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Add each other by character name in the Social panel and join a party.",
+      "If you cannot see a friend, use Server Sync beside their name. Check that you are both on the same map.",
+    ] },
     title: "Palia",
     tier: "tier3_official",
     adapterType: "official",
@@ -2481,6 +2500,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
    */
   "final-fantasy-xi": {
     gameSlug: "final-fantasy-xi",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Launch HorizonXI and share your character names. Pick a meeting place that everyone can reach from their starting city.",
+      "Use /pcmd add followed by the character name. Each player accepts the party invitation before the group heads out.",
+    ] },
     title: "Final Fantasy XI (HorizonXI)",
     tier: "tier3_official",
     adapterType: "official",
@@ -2534,6 +2557,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   everquest: {
     gameSlug: "everquest",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Check the server first. Live EverQuest, Project 1999 and Project Quarm have separate characters. Everyone needs the same service and server.",
+      "Meet in the same zone. The leader can target a player and choose Invite. Accept the invitation and check the group window.",
+    ] },
     title: "EverQuest",
     tier: "tier3_official",
     adapterType: "official",
@@ -2543,6 +2570,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "star-wars-galaxies": {
     gameSlug: "star-wars-galaxies",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Choose the same community server first. Legends, Restoration and Infinity each have their own launcher and characters.",
+      "Share character names and a starport. Have the leader invite everyone to a group, then accept with /join.",
+    ] },
     title: "Star Wars Galaxies: An Empire Divided",
     tier: "tier3_official",
     adapterType: "official",
@@ -2552,6 +2583,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "asherons-call": {
     gameSlug: "asherons-call",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Launch the same server edition. A character on Coldeve cannot meet one on Seedsow. Pick a town and meet by its lifestone.",
+      "One player creates a fellowship. Select each nearby character and recruit them, then check the fellowship panel.",
+    ] },
     title: "Asheron's Call",
     tier: "tier3_official",
     adapterType: "official",
@@ -2609,6 +2644,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "dc-universe-online": {
     gameSlug: "dc-universe-online",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Select characters on the same server and faction. Use the Social menu to add each other by character name.",
+      "Invite your friends to a group. Check that everyone is in the same phase before meeting in the open world.",
+    ] },
     title: "DC Universe Online",
     tier: "tier3_official",
     adapterType: "official",
@@ -2634,6 +2673,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "old-school-runescape": {
     gameSlug: "old-school-runescape",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Share the world number and a landmark in party chat. Pick a world everyone can enter and avoid PvP worlds unless everyone agrees.",
+      "Use the World Switcher to meet on that world. Check the Friends List if someone is still on a different world.",
+    ] },
     title: "Old School RuneScape",
     tier: "tier3_official",
     adapterType: "official",
@@ -2926,6 +2969,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "rainbow-six-siege": {
     gameSlug: "rainbow-six-siege",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Open Ubisoft Connect and add your squadmates using their Ubisoft names.",
+      "Send squad invites from Siege. Check crossplay settings and pick a playlist everyone in the squad can enter.",
+    ] },
     title: "Tom Clancy's Rainbow Six Siege",
     tier: "tier3_official",
     adapterType: "official",
@@ -2951,6 +2998,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "war-thunder": {
     gameSlug: "war-thunder",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "In the hangar, find each pilot in Contacts and invite them to your squad.",
+      "Agree on a mode and a vehicle lineup. Squadmates ready up first, then the leader starts the search.",
+    ] },
     title: "War Thunder",
     tier: "tier3_official",
     adapterType: "official",
@@ -2960,6 +3011,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "quake-champions": {
     gameSlug: "quake-champions",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Leave matchmaking and return to the main menu. Add each player by their Quake Champions name.",
+      "Open Friends and use the invite button beside each player. Wait for the party to form before searching for a match.",
+    ] },
     title: "Quake Champions",
     tier: "tier3_official",
     adapterType: "official",
@@ -2969,6 +3024,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   enlisted: {
     gameSlug: "enlisted",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "In the main menu, use Contacts to find each player by their in-game name and invite them to your group.",
+      "Choose the same army and a compatible mode. Check that the whole group is ready before entering battle.",
+    ] },
     title: "Enlisted",
     tier: "tier3_official",
     adapterType: "official",
@@ -2987,6 +3046,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "strikers-club": {
     gameSlug: "strikers-club",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Share your in-game names and have one player invite the others to a party in Strikers Club.",
+      "Check the roster together before the leader queues. Agree on who will cover goal and who will push forward.",
+    ] },
     title: "Strikers Club",
     tier: "tier3_official",
     adapterType: "official",
@@ -2996,6 +3059,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "slapshot-rebound": {
     gameSlug: "slapshot-rebound",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "For a private match, have one skater create a custom game. Share its name and password in party chat.",
+      "Join that custom game and pick sides. If you want to play on the same team in matchmaking, form a party instead.",
+    ] },
     title: "Slapshot: Rebound",
     tier: "tier3_official",
     adapterType: "official",
@@ -3005,6 +3072,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   brawlhalla: {
     gameSlug: "brawlhalla",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Choose Custom Game Room and create a private room. Share the room number in party chat.",
+      "Choose Join Room and enter that number. Check teams and rules together before everyone locks in a Legend.",
+    ] },
     title: "Brawlhalla",
     tier: "tier3_official",
     adapterType: "official",
@@ -3031,6 +3102,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   valorant: {
     gameSlug: "valorant",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Share your Riot ID, including the part after #. Sign in on the same regional shard and add each other in VALORANT.",
+      "Invite everyone to one party. If Competitive is unavailable for this group, choose an eligible mode together.",
+    ] },
     title: "Valorant",
     tier: "tier3_official",
     adapterType: "official",
@@ -3040,6 +3115,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "league-of-legends": {
     gameSlug: "league-of-legends",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Use the same League server. Add your teammates by Riot ID, including the tag after #.",
+      "Pick a queue and invite your friends from the lobby. Wait for everyone to join before selecting Find Match.",
+    ] },
     title: "League of Legends",
     tier: "tier3_official",
     adapterType: "official",
@@ -3049,6 +3128,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "dota-2": {
     gameSlug: "dota-2",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "In Dota, open the friends list and invite the other players to your party.",
+      "Agree on a game mode and matchmaking region. For a Workshop game, join the same Arcade lobby instead.",
+    ] },
     title: "Dota 2",
     tier: "tier3_official",
     adapterType: "official",
@@ -3058,6 +3141,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   warframe: {
     gameSlug: "warframe",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Set matchmaking to Invite Only. Use the plus beside your squad or type /invite followed by a Tenno’s name.",
+      "Once everyone appears in the squad, select a mission on the Star Chart and wait for the votes.",
+    ] },
     title: "Warframe",
     tier: "tier3_official",
     adapterType: "official",
@@ -3067,6 +3154,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "apex-legends": {
     gameSlug: "apex-legends",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Open Friends in the lobby. Use Find Friend to look up each player by their EA Public ID.",
+      "Invite the squad from your friends list. Check that everyone appears in the lobby before the leader selects a mode.",
+    ] },
     title: "Apex Legends",
     tier: "tier3_official",
     adapterType: "official",
@@ -3076,6 +3167,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "genshin-impact": {
     gameSlug: "genshin-impact",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Everyone needs Adventure Rank 16 and the same server. Pick a host whose World Level is no higher than anyone else’s.",
+      "In Friends, find the host and request to join. The host accepts each request. A quest can temporarily lock co-op.",
+    ] },
     title: "Genshin Impact",
     tier: "tier3_official",
     adapterType: "official",
@@ -3565,6 +3660,12 @@ export function lanPartySteps(game: string, edition: string | null | undefined, 
 }
 
 export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode | null, editionSlug?: string | null): string[] {
+  // These public world pickers still leave the final rendezvous to the players.
+  // Use the selected catalog adapter so an override can replace or revoke it.
+  if (hostMode === "public" && (gameSlug === "old-school-runescape" || gameSlug === "asherons-call")) {
+    const world = getMultiplayerAdapter(gameSlug);
+    return world.adapterType === "official" ? world.client?.inGameSteps ?? [] : [];
+  }
   if (gameSlug === "dune-2000" && editionSlug === "opend2k") return [
     "Everyone needs the same OpenD2K version and their own Dune 2000 files. Open Multiplayer, then Internet.",
     "The host chooses a mode and map, selects Host private game and shares the room code in party chat.",

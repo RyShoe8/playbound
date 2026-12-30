@@ -1,4 +1,62 @@
 {
-  "id": null,
-  "operations": []
+  "id": "severed-chains-original-media-3-0-0",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "the-legend-of-dragoon/severed-chains",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null,
+        "installConfig.external_installer.instructions": "Choose your platform and extract the archive to a writable folder outside Program Files. Copy backups of your four North American discs into isos. Run launch.bat on Windows or launch on macOS or Linux as a regular user. Allow time for Java and asset extraction."
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "javaClasspath": {
+            "jar": "lod-game-ab5dfe5ba6d4c07464a2f0e67985b9e77e2f7bdb.jar",
+            "javaMajor": 25,
+            "originalMedia": true,
+            "targets": [
+              {
+                "platform": "linux",
+                "arch": "x64",
+                "mainClass": "legend.game.Main",
+                "digest": "fa8f5de1545c55249cd396645c34a9ae3d8f311cd889c22f5c90bd5cdfd46a46",
+                "joml": true
+              },
+              {
+                "platform": "linux",
+                "arch": "arm64",
+                "mainClass": "legend.game.Main",
+                "digest": "94d88987eeb090ca2ab789d121353dd3cade912a6899ef74f2d63cd6841ba12b",
+                "joml": true
+              },
+              {
+                "platform": "darwin",
+                "arch": "x64",
+                "mainClass": "legend.game.Main",
+                "digest": "3f22483cc3be3b7e02490c0a964681da13ee6174a59d837a0c33c5d5d1627eae",
+                "joml": true,
+                "firstThread": true
+              },
+              {
+                "platform": "darwin",
+                "arch": "arm64",
+                "mainClass": "legend.game.Main",
+                "digest": "81a53dc79a61afa9fb8b4e96d14d9e960095e14c3a4dcfff6e2d1e5c1c902efc",
+                "joml": true,
+                "firstThread": true
+              },
+              {
+                "platform": "win32",
+                "arch": "x64",
+                "mainClass": "legend.game.MainWindows",
+                "digest": "5d481373ded33866889053b1cae4657028549315792df723c8b534784971d68f",
+                "joml": true
+              }
+            ]
+          }
+        },
+        "installConfig.external_installer.instructions": "Download Severed Chains 3.0.0 for your computer. Extract the full archive to a writable folder. Put backups of your four North American discs in isos. Run launch.bat on Windows or launch on macOS or Linux as a regular user. Let the port install Java 25 and import the discs. Once you reach the title screen, close the game. In PlayBound, choose the extracted folder if prompted. On older launchers, keep using the publisher’s launch file."
+      }
+    }
+  ]
 }

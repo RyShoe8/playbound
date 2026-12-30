@@ -4,6 +4,8 @@ function needsBase(ed) {
   if (!ed || ed.virtual || ed.editionSlug === "official") return false;
   const recipe = ed.installConfig?.playbound_installer;
   if (recipe?.requiresBaseDir || recipe?.kind?.startsWith("locate-then-")) return true;
+  // Original media is imported by the publisher, not a PC base installation.
+  if (require("./launchFixes/javaClasspath").mediaRecipe(ed)) return false;
   if (typeof ed.requiresBaseGame === "boolean") return ed.requiresBaseGame;
   // Older feeds did not send the standalone flag. Never assume an unknown
   // community build can install into an empty folder.

@@ -381,6 +381,22 @@ export const launchFixesSchema = z
     requiresSteam: perPlatform(z.boolean()).optional(),
     // Use only the matching GOG primary task's installed DOSBox config pair.
     gogDosBox: z.boolean().optional(),
+    // Prepared by the publisher's setup, with original media supplied by the
+    // owner. No shell command, runtime path or arbitrary Java arguments.
+    javaClasspath: z.object({
+      jar: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.+-]{0,130}\.jar$/),
+      javaMajor: z.number().int().min(17).max(30),
+      originalMedia: z.literal(true),
+      targets: z.array(z.object({
+        platform: z.enum(PLATFORMS),
+        arch: z.enum(["x64", "arm64"]),
+        mainClass: z.string().max(140).regex(/^[a-zA-Z][\w]*(?:\.[a-zA-Z][\w]*)+$/),
+        digest: z.string().regex(/^[a-f0-9]{64}$/),
+        firstThread: z.boolean().optional(),
+        joml: z.boolean().optional(),
+      }).strict()).min(1).max(6).refine(rows =>
+        new Set(rows.map(t => t.platform + t.arch)).size === rows.length, "Duplicate Java target"),
+    }).strict().optional(),
     macUnrealAssets: z.object({
       appName: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,116}\.app$/),
       binaryName: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,120}$/).refine(v => !v.endsWith(".")),

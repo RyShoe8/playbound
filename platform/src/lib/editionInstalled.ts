@@ -7,6 +7,11 @@ export function isBaseRelease(e: Edition) {
 // The license is still required for access. Only the local installation is optional.
 export function hasIndependentInstaller(e: Edition) {
   const recipe = e.installConfig?.playbound_installer;
+  const publisher = e.installConfig?.external_installer;
+  const media = recipe?.fixes?.javaClasspath;
+  if (e.installMethod === "external_installer" && publisher?.url?.startsWith("https://") &&
+      !publisher.requiredGameSlug && !recipe?.kind && !recipe?.requiresBaseDir &&
+      media?.originalMedia === true && media.targets?.length) return true;
   return e.installMethod === "playbound_installer" && recipe?.kind === "direct-installer" &&
     recipe.verifiesOwnership === true && !recipe.requiresBaseDir;
 }

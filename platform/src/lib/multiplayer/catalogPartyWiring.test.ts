@@ -1,10 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { getMultiplayerAdapter, getVirtualLanConfig, getOfficialPartySteps } from "./adapters";
-import { couchOnlyGameSlugs, hostModesFor, resolvedHostMode } from "./hostModes";
+import { couchOnlyGameSlugs, defaultHostMode, hostModesFor, resolvedHostMode } from "./hostModes";
 import { COUCH_PARTY_SLUGS, guidedPartySlugs, isPartyAdapterSlug } from "./partyAdapterSlugs";
 import { partyMaxPlayersBySlug } from "@/lib/data/partyMaxPlayers";
 
 describe("curated online services and local co-op", () => {
+  it.each([
+    ["old-school-runescape", "runelite", "World Switcher"],
+    ["asherons-call", "coldeve", "fellowship"],
+    ["brawlhalla", "official", "room number"],
+    ["everquest", "project-quarm", "Project Quarm"],
+    ["star-wars-galaxies", "restoration", "Restoration"],
+    ["war-thunder", "gaijin-client", "squad"],
+    ["dota-2", "dota-2-workshop", "Arcade"],
+  ])("shows the %s handoff for the selected edition's default mode", (slug, edition, clue) => {
+    expect(getOfficialPartySteps(slug, defaultHostMode(slug, edition), edition).join(" ")).toContain(clue);
+    for (const mode of ["self", "dedicated", "couch"] as const) {
+      expect(getOfficialPartySteps(slug, mode, edition)).toEqual([]);
+    }
+  });
   it.each([...guidedPartySlugs])("offers %s with actual native steps and no managed-room prompts", slug => {
     expect(isPartyAdapterSlug(slug)).toBe(true);
     expect(getOfficialPartySteps(slug, null).length).toBeGreaterThan(0);
