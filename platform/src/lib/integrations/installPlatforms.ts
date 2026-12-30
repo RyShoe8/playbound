@@ -140,10 +140,9 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
   const platformUrl = platform === "linux" ? recipe.urlLinux : platform === "macos" ? recipe.urlMac : null;
   if (platformUrl && /^https:\/\/store\.steampowered\.com\/app\/\d+(?:\/|$)/i.test(platformUrl)) {
     if (platform === "macos") {
-      const bundle = hasMacBundlePath(recipe.fixes?.extraExePaths);
-      return bundle
-        ? { status: "live", detail: "Install the Mac release through Steam. PlayBound looks for the configured app bundle." }
-        : { status: "todo", detail: "Steam has a Mac link. Verify detection of its installed app bundle." };
+      return { status: "live", detail: hasMacBundlePath(recipe.fixes?.extraExePaths)
+        ? "Install the Mac release through Steam. PlayBound looks for the configured app bundle."
+        : "Install the Mac release through Steam. PlayBound checks your Steam library for the game." };
     }
     return { status: "live", detail: "Platform-specific Steam install and library detection; Linux launch uses Steam's selected compatibility runtime" };
   }

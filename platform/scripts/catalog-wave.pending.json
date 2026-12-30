@@ -1,15 +1,13 @@
 {
-  "id": "native-store-paths-3-published-games-dec29",
+  "id": "alternate-store-folders-3-published-games-dec30",
   "operations": [
     {
       "kind": "game",
       "key": "flatout-2",
       "expected": {
-        "launcherInstall.urlLinux": null,
         "launcherInstall.fixes.extraExePaths": null
       },
       "set": {
-        "launcherInstall.urlLinux": "https://www.gog.com/en/game/flatout_2",
         "launcherInstall.fixes.extraExePaths": {
           "linux": [
             "%HOME%/GOG Games/FlatOut 2/start.sh"
@@ -21,11 +19,9 @@
       "kind": "game",
       "key": "homeworld-remastered-collection",
       "expected": {
-        "launcherInstall.urlMac": null,
         "launcherInstall.fixes.extraExePaths": null
       },
       "set": {
-        "launcherInstall.urlMac": "https://store.steampowered.com/app/244160/Homeworld_Remastered_Collection/",
         "launcherInstall.fixes.extraExePaths": {
           "darwin": [
             "{steamLibrary}/steamapps/common/Homeworld/HomeworldRemastered.app",
