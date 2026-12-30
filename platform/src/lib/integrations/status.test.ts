@@ -756,6 +756,34 @@ it("distinguishes the Fishing Planet friends room from entry in a scored competi
   }
 });
 
+it("distinguishes a hidden copy of the official installer from another playable release", () => {
+  const slug = "world-of-sea-battle";
+  const {steps, url} = audit[slug].reviewedParty;
+  const fileName = "WorldOfSeaBattle-Setup.exe";
+  const base = game({slug,platforms:["Windows"],features:["Multiplayer"],tags:["Online"],
+    launcherInstall:{enabled:true,kind:"direct-installer",url,fileName}});
+  const reg = {...none, adapter:()=>({registered:true,adapterType:"official" as const,partySteps:steps})};
+  const mirror = {gameSlug:slug,slug:"official",status:"active",type:"official",visibility:"hidden",isDefault:true,
+    installMethod:"official_download",installConfig:{official_download:{url,fileName}}} as Edition;
+  const check = (editions: Edition[], g = base) =>
+    computeGameIntegrations({game:g,editions,modCount:0},reg).systems.campaigns;
+  expect(check([mirror])).toEqual(check([]));
+  expect(check([mirror])).toMatchObject({status:"na",source:expect.stringContaining("Technical review")});
+  const other = url + "?edition=other";
+  for (const change of [
+    {slug:"alternative"}, {visibility:"public"}, {isDefault:false}, {status:"testing"}, {type:"community"},
+    {serverName:"Season 2"}, {platforms:["macos"]}, {installMethod:"playbound_installer"},
+    {installConfig:{}}, {installConfig:{official_download:{url:other}}},
+    {installConfig:{official_download:{url,fileName:"alternate.exe"}}},
+    {installConfig:{official_download:{url,platformUrls:{linux:other}}}},
+    {installConfig:{official_download:{url},steam:{appId:"123"}}},
+  ]) expect(check([{...mirror,...change} as Edition]).status).toBe("todo");
+  expect(check([mirror,{...mirror,slug:"other"}]).status).toBe("todo");
+  for (const change of [{launchArgs:["--realm"]}, {urlMac:other}, {url:other}]) {
+    expect(check([mirror],{...base,launcherInstall:{...base.launcherInstall!,...change}}).status).toBe("todo");
+  }
+});
+
 it("recognizes a duplicate hidden browser destination while keeping alternate editions under review", () => {
   const slug = "pixreveal", website = "https://pixreveal.com";
   const base = game({slug,website,platforms:["Web"],browserPlayable:true,launchMethods:["browser"],

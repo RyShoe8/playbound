@@ -119,6 +119,26 @@ function reviewGameEditions(slug: string, editions: Edition[], basePlatforms: st
   };
 }
 
+// Old imports sometimes stored the same base launch as a hidden default.
+// Never infer that two releases play together just because their titles match.
+function mirrorsBaseLaunch(game: Game, ed: Edition, browserOnly: boolean): boolean {
+  if (ed.status !== "active" || ed.visibility !== "hidden" || !ed.isDefault || ed.type !== "official") return false;
+  if (browserOnly) return !!game.browserPlayable && !!game.website &&
+    ed.installMethod === "browser" && ed.installConfig?.browser?.playUrl === game.website;
+
+  const base = game.launcherInstall;
+  const download = ed.installConfig?.official_download;
+  if (!base?.enabled || base.kind !== "direct-installer" || !base.url?.startsWith("https://") ||
+      ed.installMethod !== "official_download" || ed.slug !== "official" || ed.serverName ||
+      download?.url !== base.url || base.launchArgs?.length || base.archiveInstallerName) return false;
+  if (game.platforms?.length !== 1 || game.platforms[0].toLowerCase() !== "windows" ||
+      ed.platforms?.some(p => p.toLowerCase() !== "windows") ||
+      base.urlMac || base.urlMacX64 || base.urlLinux || base.urlLinuxArm64 || base.urlWinArm64) return false;
+  return (!download.fileName || download.fileName === base.fileName) && !download.checksum &&
+    !Object.values(download.platformUrls ?? {}).some(Boolean) &&
+    Object.keys(ed.installConfig).every(k => k === "official_download");
+}
+
 export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLookups): GameIntegrationReport {
   const { game, modCount } = input;
   const editions = input.editions.filter((ed) => ed.status !== "archived");
@@ -450,15 +470,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   // Browser-only games launch the website, even when a superseded desktop
   // recipe remains in storage. Mirror the actual destination, not the recipe.
   const browserOnly = game.launchMethods?.includes("browser") && !game.launchMethods.includes("install");
-  // Older web imports also stored the same URL as a hidden default edition.
-  // A separate playable edition or a different destination needs its own review.
-  const otherRelease = editions.some(ed => {
-    if (ed.gameSlug !== slug || ed.virtual) return false;
-    const samePage = browserOnly && game.browserPlayable && !!game.website &&
-      ed.status === "active" && ed.visibility === "hidden" && ed.isDefault && ed.type === "official" &&
-      ed.installMethod === "browser" && ed.installConfig?.browser?.playUrl === game.website;
-    return !samePage;
-  });
+  const otherRelease = editions.some(ed => ed.gameSlug === slug && !ed.virtual &&
+    !mirrorsBaseLaunch(game, ed, !!browserOnly));
   const campaignRelease = otherRelease
     ? undefined
     : browserOnly ? game.website : game.launcherInstall?.enabled ? game.launcherInstall : undefined;
