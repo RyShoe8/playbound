@@ -2,6 +2,7 @@ import CatalogGame from "@/lib/models/CatalogGame";
 import dbConnect from "@/lib/db";
 import { launcherInstallBySlug } from "@/lib/data/launcherInstall";
 import { games } from "@/lib/data/games";
+import { launcherEdition } from "./editionArtifact";
 import {
   compareSemVer,
   launcherPlatformFromArtifactId,
@@ -94,7 +95,7 @@ export async function filterCurrentArtifacts<T extends MinimalArtifact>(
   const editionArtifacts = new Set<string>();
 
   for (const art of artifacts) {
-    if (art.artifactType === "edition") {
+    if (art.artifactType === "edition" || launcherEdition(art)) {
       if (art.gameSlug && activeGameMap.has(art.gameSlug)) {
         editionArtifacts.add(art.artifactId);
       }
@@ -137,7 +138,7 @@ export async function filterCurrentArtifacts<T extends MinimalArtifact>(
       // Keep in-flight releases visible even if semver ranking already moved on.
       return art.vpsStatus === "uploading" || art.r2Status === "uploading";
     }
-    if (art.artifactType === "edition") {
+    if (art.artifactType === "edition" || editionArtifacts.has(art.artifactId)) {
       return editionArtifacts.has(art.artifactId);
     }
     if (art.gameSlug && art.artifactType !== "mod" && art.artifactType !== "tool") {

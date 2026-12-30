@@ -3,6 +3,21 @@ vi.mock("@/lib/gameHost/client", () => ({ resolveModdbOnHost: vi.fn() }));
 import { resolveModdbOnHost } from "@/lib/gameHost/client";
 import { isModdbArchiveSource, resolveModdbArchiveSource } from "./moddbArchiveSource";
 const page = "https://www.moddb.com/games/example/downloads/windows";
+it("accepts an edition's local zip name only with a matching publisher checksum, format and final filename", async () => {
+  const expected = "c".repeat(32);
+  const result = { url: "https://cdn.dbolical.com/fcam.1.zip", filename: "fcam.1.zip", md5: expected, sizeBytes: 10, id: "1", title: "Mod" };
+  const check = () => resolveModdbArchiveSource(page, "fcam-1.999.zip", undefined, expected);
+  vi.mocked(resolveModdbOnHost).mockResolvedValueOnce(result)
+    .mockResolvedValueOnce({ ...result, md5: "d".repeat(32) })
+    .mockResolvedValueOnce({ ...result, filename: "fcam.exe", url: "https://cdn.dbolical.com/fcam.exe" })
+    .mockResolvedValueOnce({ ...result, url: "https://cdn.dbolical.com/another.zip" })
+    .mockResolvedValueOnce(result);
+  expect(await check()).toBe(result.url);
+  await expect(check()).rejects.toThrow("checksum");
+  await expect(check()).rejects.toThrow("no longer matches");
+  await expect(check()).rejects.toThrow("unexpected archive");
+  await expect(resolveModdbArchiveSource(page, "other.zip")).rejects.toThrow("no longer matches");
+});
 it("resolves fresh links through the agent on every production attempt", async () => {
   const resolver = vi.mocked(resolveModdbOnHost);
   resolver.mockResolvedValueOnce({url:"https://cdn.dbolical.com/game.zip?e=1",filename:"game.zip",md5:"a".repeat(32),sizeBytes:10,id:"1",title:"Game"})

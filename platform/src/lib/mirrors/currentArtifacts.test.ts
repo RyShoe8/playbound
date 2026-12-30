@@ -11,6 +11,13 @@ vi.mock("@/lib/data/launcherInstall", () => ({ launcherInstallBySlug: {} }));
 const addon = {
   artifactId: "addon", gameSlug: "stalker-lost-alpha", version: "1.4007", filename: "LAR_v.1.0.7z",
 };
+
+it("keeps earlier edition telemetry separate from the current base game", async () => {
+  catalog.rows = [{ slug: "far-cry", launcherInstall: { versionLabel: "1" } }];
+  const base = { artifactId: "far-cry", gameSlug: "far-cry", artifactType: "game", version: "1", filename: "base.exe" };
+  const edition = { ...base, artifactId: "far-cry--addon-mod--1--extra.zip", filename: "extra.zip" };
+  expect(await filterCurrentArtifacts([edition, base])).toEqual([edition, base]);
+});
 const fullGame = { ...addon, artifactId: "standalone", filename: "lostalphadc14007.zip" };
 beforeEach(() => {
   catalog.rows = [{ slug: addon.gameSlug, launcherInstall: {

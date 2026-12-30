@@ -8,7 +8,7 @@ import MirrorJob from "@/lib/models/MirrorJob";
 import CatalogGame from "@/lib/models/CatalogGame";
 import Edition from "@/lib/models/Edition";
 import CatalogMod from "@/lib/models/CatalogMod";
-import { editions as seedEditions } from "@/lib/data/editions";
+import { editionForArtifact, editionPackage, isEditionRow, type PackageRow } from "./editionArtifact";
 import { mods as seedMods } from "@/lib/data/mods";
 import { launcherInstallBySlug } from "@/lib/data/launcherInstall";
 import { ensureArtifact, ensurePublicSource } from "@/lib/mirrors/ensureArtifact";
@@ -102,14 +102,36 @@ async function resolveSourceForgeDownloadUrl(pageOrDownloadUrl: string): Promise
  * source URL. The catalog recipe is an explicit, read-only fallback for that
  * exact game, edition, or mod; it does not alter the game, the artifact, or any source record.
  */
-export async function catalogArchiveSourceUrl(
-  gameSlug: string | null | undefined,
-  editionSlug?: string | null | undefined,
-  modSlug?: string | null | undefined
-): Promise<string | null> {
-  const slug = String(gameSlug || "").trim();
-  const eSlug = String(editionSlug || "").trim();
-  const mSlug = String(modSlug || "").trim();
+export async function catalogArchiveSource(row: PackageRow): Promise<{ url: string; checksumMd5?: string } | undefined> {
+  const slug = editionForArtifact(row);
+  if (slug) {
+    const doc = await Edition.findOne({ gameSlug: row.gameSlug, slug }).select("installMethod installConfig").lean();
+    if (!doc || (doc.installMethod && doc.installMethod !== "playbound_installer")) return;
+    const source = editionPackage(row, doc.installConfig);
+    if (!source) return;
+    const host = new URL(source.url).hostname;
+    if (/(^|\.)itch\.io$/i.test(host)) {
+      const url = await resolveItchDownloadUrl(source.url);
+      return url ? { ...source, url } : undefined;
+    }
+    if (/(^|\.)sourceforge\.net$/i.test(host)) {
+      const url = await resolveSourceForgeDownloadUrl(source.url);
+      return url ? { ...source, url } : undefined;
+    }
+    return source;
+  }
+  // An unidentified or removed edition must never pull the base installer.
+  if (isEditionRow(row)) return;
+  const url = await gameOrModSource(String(row.gameSlug || "").trim(), modForArtifact(row));
+  if (url) return { url };
+}
+
+function modForArtifact(row: PackageRow) {
+  if (row.artifactType !== "mod") return;
+  return row.relativePath?.match(/\/mods\/([^/]+)/)?.[1] || row.artifactId.match(/^([^-]+)-mod-([^-]+)/)?.[2];
+}
+
+async function gameOrModSource(slug: string, mSlug?: string): Promise<string | null> {
   if (!slug && !mSlug) return null;
 
   if (mSlug) {
@@ -123,25 +145,6 @@ export async function catalogArchiveSourceUrl(
     }
     const website = String(doc?.website || seed?.website || "").trim();
     if (website && /^https:\/\//i.test(website)) return website;
-  }
-
-  if (eSlug) {
-    const doc = await Edition.findOne({ gameSlug: slug, slug: eSlug }).select("installConfig").lean();
-    const config = (doc?.installConfig || {}) as { url?: string; repo?: string; urlMac?: string; urlLinux?: string };
-    const seed = seedEditions.find((e) => e.gameSlug === slug && e.slug === eSlug);
-    const seedConfig = seed?.installConfig as { url?: string; repo?: string } | undefined;
-    const url = String(config.url || seedConfig?.url || "").trim();
-    if (/^https:\/\//i.test(url)) {
-      if (/itch\.io/i.test(url)) {
-        const direct = await resolveItchDownloadUrl(url);
-        if (direct) return direct;
-      }
-      if (/sourceforge\.net/i.test(url)) {
-        const direct = await resolveSourceForgeDownloadUrl(url);
-        if (direct) return direct;
-      }
-      return url;
-    }
   }
 
   const doc = await CatalogGame.findOne({ slug }).select("launcherInstall").lean();
@@ -443,18 +446,6 @@ async function syncArtifactToR2(
   const vpsBase = (settings.vpsMirrorBaseUrl || "https://mirror.playbound.club").replace(/\/+$/, "");
   const vpsUrl = `${vpsBase}/${cleanRel}`;
 
-  let editionSlug: string | undefined;
-  let modSlug: string | undefined;
-  if (artifact.artifactType === "edition") {
-    const match = artifact.relativePath?.match(/\/editions\/([^/]+)\//) ||
-      artifact.artifactId?.match(/^([^-]+)-edition-([^-]+)/);
-    if (match) editionSlug = match[1] || match[2];
-  } else if (artifact.artifactType === "mod") {
-    const match = artifact.relativePath?.match(/\/mods\/([^/]+)/) ||
-      artifact.artifactId?.match(/^([^-]+)-mod-([^-]+)/);
-    if (match) modSlug = match[1] || match[2] || artifact.artifactId;
-  }
-
   try {
     let res: Response | null = null;
     if (artifact.s3ArchiveStatus === "verified") {
@@ -478,11 +469,14 @@ async function syncArtifactToR2(
 
     // Fallback 1: check catalog archive source URL (e.g. HoloCure package on VPS mirror)
     if (!res || !res.ok) {
-      const catalogUrl = await catalogArchiveSourceUrl(artifact.gameSlug, editionSlug, modSlug);
-      if (catalogUrl && /^https?:\/\//i.test(catalogUrl)) {
+      const source = await catalogArchiveSource(artifact);
+      if (source?.url) {
         try {
-          const catRes = await fetch(catalogUrl, { signal: AbortSignal.timeout(60000) });
-          if (catRes.ok) {
+          const url = isModdbArchiveSource(source.url)
+            ? await resolveModdbArchiveSource(source.url, artifact.filename, undefined, source.checksumMd5)
+            : source.url;
+          const catRes = await fetch(url, { signal: AbortSignal.timeout(60000) });
+          if (catRes.ok && !/text\/html/i.test(catRes.headers.get("content-type") || "")) {
             res = catRes;
           }
         } catch {
@@ -499,6 +493,8 @@ async function syncArtifactToR2(
       for (const s of altSources) {
         if (s.url && /^https?:\/\//i.test(s.url)) {
           try {
+            // A stale ModDB link cannot replace the checked edition package above.
+            if (isModdbArchiveSource(s.url) && isEditionRow(artifact)) continue;
             let altUrl = s.url;
             if (/itch\.io/i.test(altUrl)) {
               const direct = await resolveItchDownloadUrl(altUrl);
@@ -508,7 +504,7 @@ async function syncArtifactToR2(
               if (direct) altUrl = direct;
             }
             const altRes = await fetch(altUrl, { signal: AbortSignal.timeout(60000) });
-            if (altRes.ok) {
+            if (altRes.ok && !/text\/html/i.test(altRes.headers.get("content-type") || "")) {
               res = altRes;
               break;
             }
@@ -821,17 +817,11 @@ async function archiveArtifact(
       sourceLabel = "R2 hot cache";
     }
   }
-  let editionSlug: string | undefined;
-  let modSlug: string | undefined;
-  if (artifact.artifactType === "edition") {
-    const match = artifact.relativePath?.match(/\/editions\/([^/]+)\//) ||
-      artifact.artifactId?.match(/^([^-]+)-edition-([^-]+)/);
-    if (match) editionSlug = match[1] || match[2];
-  } else if (artifact.artifactType === "mod") {
-    const match = artifact.relativePath?.match(/\/mods\/([^/]+)/) ||
-      artifact.artifactId?.match(/^([^-]+)-mod-([^-]+)/);
-    if (match) modSlug = match[1] || match[2] || artifact.artifactId;
-  }
+  const modSlug = modForArtifact(artifact);
+  const isEdition = isEditionRow(artifact);
+  const current = artifact;
+  let lookup: ReturnType<typeof catalogArchiveSource> | undefined;
+  const readSource = () => (lookup ??= catalogArchiveSource(current));
 
   /*
    * Explicit sourceUrl from the admin Archive action wins first. Catalog URLs
@@ -854,12 +844,13 @@ async function archiveArtifact(
    * package.
    */
   if (!sourceUrl && (artifact.gameSlug || modSlug) && artifact.filename) {
-    const catalogUrl = await catalogArchiveSourceUrl(artifact.gameSlug, editionSlug, modSlug);
+    const catalogUrl = (await readSource())?.url;
     if (catalogUrl) {
       try {
         const catalogPath = decodeURIComponent(new URL(catalogUrl).pathname);
         const catalogFilename = catalogPath.split("/").pop() || "";
         const isMatch =
+          isEdition || // editionPackage already checked the exact local filename
           catalogFilename === artifact.filename ||
           catalogFilename.endsWith(`-${artifact.filename}`) ||
           catalogFilename.toLowerCase().endsWith(artifact.filename.toLowerCase()) ||
@@ -894,7 +885,7 @@ async function archiveArtifact(
      * Recover only within the same game and exact filename: no mirror record
      * is written, and a different game's source can never be selected.
      */
-    if (!source && artifact.gameSlug && artifact.filename) {
+    if (!source && !isEdition && artifact.gameSlug && artifact.filename) {
       const siblings = await Artifact.find({
         gameSlug: artifact.gameSlug,
         filename: artifact.filename,
@@ -915,7 +906,7 @@ async function archiveArtifact(
     if (candidate.startsWith("https://") && !/itch\.io|hwcdn\.net/i.test(candidate)) {
       sourceUrl = candidate;
     } else {
-      const catalogUrl = await catalogArchiveSourceUrl(artifact.gameSlug, editionSlug, modSlug);
+      const catalogUrl = (await readSource())?.url;
       if (catalogUrl && !/itch\.io|hwcdn\.net/i.test(catalogUrl)) {
         sourceUrl = catalogUrl;
         sourceLabel = artifact.artifactType === "mod" ? "catalog mod source" : "current catalog download";
@@ -932,8 +923,11 @@ async function archiveArtifact(
 
   if (sourceUrl && isModdbArchiveSource(sourceUrl)) {
     try {
-      const page = await catalogArchiveSourceUrl(artifact.gameSlug, editionSlug, modSlug);
-      sourceUrl = await resolveModdbArchiveSource(page || sourceUrl, artifact.filename);
+      const source = await readSource();
+      if (isEdition && (!source || !isModdbArchiveSource(source.url))) {
+        throw new Error("No matching ModDB package in the current edition. Check the edition, version and filename.");
+      }
+      sourceUrl = await resolveModdbArchiveSource(source?.url || sourceUrl, artifact.filename, undefined, source?.checksumMd5);
       sourceLabel = "fresh ModDB download for the exact package";
     } catch (error) {
       const message = error instanceof Error ? error.message : "Could not refresh the ModDB archive source";

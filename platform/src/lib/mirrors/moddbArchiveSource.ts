@@ -8,19 +8,33 @@ export function isModdbArchiveSource(value: string): boolean {
   } catch { return false; }
 }
 
-export async function resolveModdbArchiveSource(page: string, filename: string, request?: typeof fetch): Promise<string> {
+export async function resolveModdbArchiveSource(page: string, filename: string, request?: typeof fetch, checksumMd5?: string): Promise<string> {
   const url = new URL(page);
   if (url.protocol !== "https:" || !/^(www\.)?moddb\.com$/i.test(url.hostname) ||
       !/^\/(games|mods|addons|engines)\/[^/]+\/downloads\/[^/]+\/?$/.test(url.pathname)) {
     throw new Error("This ModDB download link has expired. A permanent ModDB file page or a freshly staged package is required to archive it.");
   }
+  // A curated overlay can use a local alias. Accept it only when the exact
+  // package page still publishes the pinned checksum and archive format.
+  const checkFile = (actual: string, md5?: string) => {
+    if (checksumMd5 !== undefined && (!/^[0-9a-f]{32}$/i.test(checksumMd5) ||
+        checksumMd5.toLowerCase() !== md5?.toLowerCase())) {
+      throw new Error("ModDB checksum changed. Review the edition before archiving this package.");
+    }
+    const extension = filename.match(/\.(zip|7z|rar)$/i)?.[0].toLowerCase();
+    if (!actual || /[\\/\x00-\x1f]/.test(actual) || (actual !== filename &&
+        !(checksumMd5 && extension && actual.toLowerCase().endsWith(extension)))) {
+      throw new Error("ModDB file no longer matches this archive artifact; refusing to copy a different package.");
+    }
+  };
   // Chromium networking matches the working launcher resolver. Node fetch is
   // rejected by ModDB even when the permanent file page is healthy.
   if (!request) {
-    const result = await resolveModdbOnHost(page, filename);
+    const result = await resolveModdbOnHost(page, checksumMd5 ? undefined : filename);
+    checkFile(result.filename, result.md5);
     const target = new URL(result.url);
-    if (result.filename !== filename || !isModdbArchiveSource(result.url) ||
-        decodeURIComponent(target.pathname.split("/").pop() || "") !== filename) {
+    if (!isModdbArchiveSource(result.url) ||
+        decodeURIComponent(target.pathname.split("/").pop() || "") !== result.filename) {
       throw new Error("ModDB returned an unexpected archive host or filename");
     }
     return result.url;
@@ -34,7 +48,7 @@ export async function resolveModdbArchiveSource(page: string, filename: string, 
   };
   const html = await readPage(page);
   const actual = html.match(/<h5>\s*Filename\s*<\/h5>\s*<span class="summary">([^<]+)<\/span>/i)?.[1]?.trim();
-  if (actual !== filename) throw new Error("ModDB file no longer matches this archive artifact; refusing to copy a different package.");
+  checkFile(actual || "", html.match(/<h5>\s*MD5 Hash\s*<\/h5>\s*<span class="summary">\s*([a-f0-9]{32})\s*<\/span>/i)?.[1]);
   const id = html.match(/\/downloads\/start\/(\d+)/)?.[1];
   if (!id) throw new Error("ModDB file page has no download link");
   const start = `https://www.moddb.com/downloads/start/${id}`;
@@ -48,7 +62,7 @@ export async function resolveModdbArchiveSource(page: string, filename: string, 
   const location = response.headers.get("location");
   if (response.status < 300 || response.status >= 400 || !location) throw new Error(`ModDB mirror did not provide a fresh download (HTTP ${response.status})`);
   const result = new URL(location, start);
-  if (!isModdbArchiveSource(result.href) || decodeURIComponent(result.pathname.split("/").pop() || "") !== filename) {
+  if (!isModdbArchiveSource(result.href) || decodeURIComponent(result.pathname.split("/").pop() || "") !== actual) {
     throw new Error("ModDB returned an unexpected archive host or filename");
   }
   return result.href;

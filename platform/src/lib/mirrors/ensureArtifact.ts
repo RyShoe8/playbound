@@ -1,5 +1,6 @@
 import Artifact, { type ArtifactType } from "@/lib/models/Artifact";
 import MirrorSource from "@/lib/models/MirrorSource";
+import { launcherEdition } from "./editionArtifact";
 
 /**
  * Find an artifact, or register it the first time something downloads it.
@@ -48,34 +49,33 @@ export async function ensureArtifact(input: {
     return existing;
   }
 
+  const edition = launcherEdition({ ...input, artifactId });
+  const filename = input.filename || artifactId;
+  const gameRoot = `games/${input.gameSlug}`;
+  // Keep the original filename for download headers. Only new rows get a
+  // path here, so older archives and their existing keys stay in place.
+  let relativePath: string;
+  if (edition) {
+    relativePath = `${gameRoot}/editions/${edition.slug}/${encodeURIComponent(edition.release)}/${filename}`;
+  } else if (!input.gameSlug) {
+    relativePath = input.filename ? `artifacts/${artifactId}/${filename}` : `artifacts/${artifactId}`;
+  } else if (input.artifactType === "edition") {
+    relativePath = `${gameRoot}/editions/${input.version || "default"}/${filename}`;
+  } else if (input.artifactType === "mod") {
+    relativePath = `${gameRoot}/mods/${filename}`;
+  } else {
+    relativePath = `${gameRoot}/${input.version || "unknown"}/${filename}`;
+  }
   return Artifact.create({
     artifactId,
     gameSlug: input.gameSlug || null,
     version: input.version || "unknown",
-    artifactType: input.artifactType || "game",
-    filename: input.filename || artifactId,
+    artifactType: edition ? "edition" : input.artifactType || "game",
+    filename,
     sizeBytes: input.sizeBytes || 0,
     sha256: input.sha256 || "",
     sha512: input.sha512 || "",
-    relativePath: input.gameSlug
-      ? input.artifactType === "edition"
-        ? `games/${input.gameSlug}/editions/${input.version || "default"}/${input.filename || artifactId}`
-        : input.artifactType === "mod"
-          ? `games/${input.gameSlug}/mods/${input.filename || artifactId}`
-          : `games/${input.gameSlug}/${input.version || "unknown"}/${input.filename || artifactId}`
-      : /*
-         * Keep the real filename in the key.
-         *
-         * Every game branch above already ends in the filename; this one did
-         * not, so a launcher artifact was stored as
-         * "artifacts/playbound-launcher-windows-0.3.51" and the download
-         * redirect handed browsers a name with no .exe on it. Rows created
-         * before this keep their old path — ensureArtifact only sets it on
-         * insert — so nothing already mirrored moves.
-         */
-        input.filename
-        ? `artifacts/${artifactId}/${input.filename}`
-        : `artifacts/${artifactId}`,
+    relativePath,
     licenseStatus: "unknown",
     // Nothing is mirrored until someone decides it should be — this row is a
     // record that the download happened, not a promise that we host it.

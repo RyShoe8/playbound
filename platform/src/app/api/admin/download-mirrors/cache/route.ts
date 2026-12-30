@@ -4,12 +4,13 @@ import dbConnect from "@/lib/db";
 import Artifact from "@/lib/models/Artifact";
 import MirrorSource from "@/lib/models/MirrorSource";
 import {
-  catalogArchiveSourceUrl,
+  catalogArchiveSource,
   evictSupersededLauncherVersionsFromR2,
   refreshUploadingVpsArtifacts,
   refreshUploadingS3Artifacts,
 } from "@/lib/mirrors/cacheManager";
 import { filterCurrentArtifacts } from "@/lib/mirrors/currentArtifacts";
+import { launcherEdition } from "@/lib/mirrors/editionArtifact";
 import { launcherPlatformFromArtifactId, pickLatestLauncherArtifact } from "@/lib/mirrors/semver";
 import { syncUploadedPackageArtifacts } from "@/lib/mirrors/uploadedPackages";
 
@@ -64,18 +65,7 @@ export async function GET() {
       const archiveSource = [...artSources]
         .filter((source) => /^https:\/\//i.test(String(source.url || "")))
         .sort((a, b) => a.priority - b.priority || a.createdAt.getTime() - b.createdAt.getTime())[0];
-      let editionSlug: string | undefined;
-      let modSlug: string | undefined;
-      if (a.artifactType === "edition") {
-        const match = (a as { relativePath?: string }).relativePath?.match(/\/editions\/([^/]+)\//) ||
-          a.artifactId?.match(/^([^-]+)-edition-([^-]+)/);
-        if (match) editionSlug = match[1] || match[2];
-      } else if (a.artifactType === "mod") {
-        const match = (a as { relativePath?: string }).relativePath?.match(/\/mods\/([^/]+)/) ||
-          a.artifactId?.match(/^([^-]+)-mod-([^-]+)/);
-        if (match) modSlug = match[1] || match[2] || a.artifactId;
-      }
-      const archiveSourceUrl = archiveSource?.url || await catalogArchiveSourceUrl(a.gameSlug, editionSlug, modSlug);
+      const archiveSourceUrl = archiveSource?.url || (await catalogArchiveSource(a))?.url;
       const activeSources = artSources.filter((source) => source.enabled);
       let publicHealth = "None";
       if (activeSources.some((source) => source.healthStatus === "healthy")) publicHealth = "Good";
@@ -94,7 +84,7 @@ export async function GET() {
         id: a.artifactId,
         gameSlug: a.gameSlug,
         version: a.version,
-        artifactType: a.artifactType,
+        artifactType: launcherEdition(a) ? "edition" : a.artifactType,
         filename: a.filename,
         sizeBytes: a.sizeBytes,
         score: a.r2PromotionScore,

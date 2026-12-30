@@ -16,6 +16,24 @@ afterAll(async () => {
   await mongo?.stop();
 });
 
+it("keeps base, edition and numbered patch downloads distinct when the launcher omits artifactType", async () => {
+  const gameSlug = "example-game";
+  const ids = [
+    [gameSlug, "base.zip", "game", "games/example-game/1/base.zip"],
+    [gameSlug + "--co-op--1--base.zip", "base.zip", "edition", "games/example-game/editions/co-op/1/base.zip"],
+    [gameSlug + "--co-op--extra-1--1-fix.zip", "fix.zip", "edition", "games/example-game/editions/co-op/extra-1/fix.zip"],
+  ];
+  for (const [artifactId, filename, artifactType, relativePath] of ids) {
+    await recordDownloadTelemetry({
+      artifactId, filename, gameSlug, version: "1", sourceId: "direct-catalog",
+      sourceType: "public", sourceUrl: "https://example.com/" + filename, result: "success", bytesDownloaded: 2048,
+    });
+    expect(await Artifact.findOne({ artifactId }).lean()).toMatchObject({
+      filename, gameSlug, artifactType, relativePath, sizeBytes: 2048, mirrorEnabled: false, redistributionAllowed: false,
+    });
+  }
+});
+
 it("does not freeze the package size at a failed download's partial byte count", async () => {
   const input = {
     artifactId: "lost-alpha-size-regression", sourceId: "direct-catalog",
