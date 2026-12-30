@@ -2,6 +2,7 @@ import { capacity, systemSections } from "@/lib/hardware/display";
 import { effectiveHardwareRequirements, hasStructuredRequirements } from "@/lib/hardware/mergeRequirements";
 import type { RequirementSpec, RequirementProvenance } from "@/lib/hardware/types";
 import { originalMultiplayer } from "@/lib/launcherEnhancements";
+import { editionLobbyClients } from "@/lib/multiplayer/partyClients";
 import { externalPrerequisite } from "@/lib/editionInstalled";
 import { getOfficialPartySteps, getMultiplayerAdapter, MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
 import type { Subject } from "./context";
@@ -18,6 +19,8 @@ function adapterTypeLabel(type: string) {
 }
 
 export function multiplayerFacts({ game }: Subject) {
+  // The co-op guide belongs to the edition. Keep the retail game's page solo.
+  if (Object.hasOwn(editionLobbyClients, game.slug)) return;
   if (!Object.hasOwn(MULTIPLAYER_ADAPTERS, game.slug)) return;
   const original = originalMultiplayer(game.slug);
   const type = getMultiplayerAdapter(game.slug).adapterType;

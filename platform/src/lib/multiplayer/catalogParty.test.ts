@@ -16,6 +16,35 @@ const game = {
 } as Game;
 
 describe("catalog party eligibility", () => {
+  it.each([
+    ["kerbal-space-program","luna-multiplayer",{kind:"locate-then-zip",overlayUrl:"https://github.com/LunaMultiplayer/LunaMultiplayer/releases/download/0.29.2/LunaMultiplayer-Client-Release.zip"},"science",undefined],
+    ["star-wars-knights-of-the-old-republic","kjk-co-op",{kind:"github-zip",repo:"kjk-engine/kjk"},"lobby code",3],
+    ["star-wars-knights-of-the-old-republic-ii-the-sith-lords","kjk-co-op",{kind:"github-zip",repo:"kjk-engine/kjk"},"lobby code",3],
+    ["wing-commander-35th-anniversary-edition","wing-commander-rtx",{kind:"direct-zip",url:"https://wingcommanderrtx.com/download/Wing-Commander-RTX.zip"},"F9",4],
+  ] as const)("uses the edition lobby exclusively for %s", (slug, client, recipe, clue, limit) => {
+    const parent = { ...game, slug, multiplayer:false, features:["Singleplayer"],
+      launcherInstall:{enabled:true,kind:"external" as const,url:"https://www.gog.com/en/game/base"} };
+    const edition = {gameSlug:slug,slug:client,status:"active",visibility:"public",features:["Multiplayer"],
+      installMethod:"playbound_installer",installConfig:{playbound_installer:recipe}} as Edition;
+    const check = (ed:Partial<Edition>) => catalogParty(parent,[{...edition,...ed}]);
+    expect(catalogParty(parent)).toMatchObject({state:"solo",launchable:false});
+    expect(check({})).toMatchObject({state:"together",launchable:true,modes:[]});
+    for(const change of [
+      {visibility:"hidden"}, {status:"archived"}, {slug:"official"}, {features:["Singleplayer"]},
+      {installConfig:{}}, {installMethod:"manual"}, {installConfig:{playbound_installer:{kind:"locate-then-zip",overlayUrl:"http://example.org/bad"}}},
+      {installConfig:{playbound_installer:{kind:"locate-then-zip",overlayUrl:"https://example.org/placeholder"}}},
+    ]) expect(check(change as Partial<Edition>).launchable).toBe(false);
+    expect(catalogParty({...parent,integrations:{party:{enabled:false}}},[edition]).launchable).toBe(false);
+    expect(partyLaunchEdition(slug,"official")).toBe(client);
+    expect(preferredPartyEditionSlug([edition],"official",slug)).toBe(client);
+    expect(preferredPartyEditionSlug([{slug:"official"},{slug:"other"}],null,slug)).toBeNull();
+    expect(getOfficialPartySteps(slug,null,client).join(" ")).toContain(clue);
+    expect(getOfficialPartySteps(slug,null)).toEqual([]);
+    expect(getOfficialPartySteps(slug,null,"official")).toEqual([]);
+    expect(getOfficialPartySteps(slug,"self",client)).toEqual([]);
+    expect(partyMaxPlayersBySlug[slug]).toBe(limit);
+  });
+
   it("keeps OpenD2K room codes separate from the original Dune 2000 lobby", () => {
     const slug = "dune-2000";
     const edition = partyLaunchEdition(slug, "opend2k");

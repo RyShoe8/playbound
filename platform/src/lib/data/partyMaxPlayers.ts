@@ -5,6 +5,9 @@
  * from larger parties; unknown slugs fall back to PARTY_MAX_SIZE in fitsPartySize.
  */
 export const partyMaxPlayersBySlug: Readonly<Record<string, number>> = {
+  "star-wars-knights-of-the-old-republic": 3,
+  "star-wars-knights-of-the-old-republic-ii-the-sith-lords": 3,
+  "wing-commander-35th-anniversary-edition": 4,
   "gangsters-organized-crime": 4,
   "offroad-recomp": 4,
   "formula-max": 4,

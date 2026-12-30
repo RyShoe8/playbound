@@ -13,6 +13,7 @@ import { sharedCacheGet, sharedCacheSet } from "@/lib/realtime/sharedCache";
 import { modBaseGameSlugsForCatalogGame } from "@/lib/catalogGameAliases";
 import { BASE_EDITION_KEY, isBaseEditionSlug, libraryHasRequiredEdition } from "@/lib/playTogether/editionMatch";
 import { preferredPartyEditionSlug, requiredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
+import { editionLobbyClients } from "@/lib/multiplayer/partyClients";
 import { editionVersionFromRow, editionsFromRow, primaryEditionFromRow } from "@/lib/library/installedEditions";
 import { memberVersionGaps } from "@/lib/playTogether/versionPreflight";
 import { resolveUsernames } from "./people";
@@ -255,7 +256,10 @@ async function checkConfigSyncUncached(
     && isBaseEditionSlug(typeof doc.editionSlug === "string" ? doc.editionSlug : null)
     && !(doc.modSlugs as string[] | undefined)?.length
     && supportsLauncherParty({ ...gameForEditions, launcherInstall: null }));
-  const multiplayerSlugs =
+  // A single listed edition can still be a different game client from the
+  // store copy installed by the host. Never match the solo executable here.
+  const lobbyClient = editionLobbyClients[String(doc.gameSlug || "")];
+  const multiplayerSlugs = lobbyClient ? new Set([lobbyClient]) :
     gameEditions.length > 1
       ? requiredEdition && gameEditions.some((edition) => edition.slug === requiredEdition)
         ? new Set([requiredEdition])
@@ -348,7 +352,7 @@ async function checkConfigSyncUncached(
    */
   const matchesEdition = (installed: Set<string>) => requiresBase
     ? [...installed].some(qualifies)
-    : libraryHasRequiredEdition(installed, editionSlug);
+    : libraryHasRequiredEdition(installed, lobbyClient || editionSlug);
   const hostRow = hostId && hostEditionsAll && matchesEdition(hostEditionsAll)
     ? rowByUser.get(hostId) : undefined;
   const hostEditionVersion = hostRow ? editionVersionFromRow(hostRow, editionSlug) : null;
@@ -376,7 +380,8 @@ async function checkConfigSyncUncached(
       userId: uid,
       username: nameById.get(uid) || "Player",
       hasGame,
-      hasEdition: Boolean(browserSession || (hasGame && ((inThisGame && !requiresBase) || matchesEdition(editions)))),
+      // Presence carries the parent game ID, not the selected multiplayer port.
+      hasEdition: Boolean(browserSession || (hasGame && ((inThisGame && !requiresBase && !lobbyClient) || matchesEdition(editions)))),
       // Only meaningful once they have the game; otherwise the game is the ask.
       missingMods: hasGame ? modSlugs.filter((slug) => !theirMods.has(slug)) : modSlugs,
       isHost,

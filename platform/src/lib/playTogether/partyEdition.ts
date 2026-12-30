@@ -1,5 +1,5 @@
 import { editionSupportsPartyPlay } from "@/lib/multiplayer/support";
-import { editionPartyClients } from "@/lib/multiplayer/partyClients";
+import { editionLobbyClients, editionPartyClients } from "@/lib/multiplayer/partyClients";
 
 export type PartyEditionOption = {
   slug: string;
@@ -36,7 +36,8 @@ export function requiredPartyEditionSlug(gameSlug?: string | null): string | nul
 /** Keep the party creation form and server on the same network client. */
 export function partyLaunchEdition(gameSlug?: string | null, requested?: string | null) {
   const required = requiredPartyEditionSlug(gameSlug);
-  if (gameSlug === "stalker-anomaly" || gameSlug === "populous-the-beginning" || required === "official") return required;
+  if (gameSlug === "stalker-anomaly" || gameSlug === "populous-the-beginning" || required === "official" ||
+      (gameSlug && Object.hasOwn(editionLobbyClients, gameSlug))) return required;
   return requested || required;
 }
 
@@ -54,6 +55,7 @@ export function preferredPartyEditionSlug(
   if (requiredSlug && editions.some((edition) => edition.slug === requiredSlug)) {
     return requiredSlug;
   }
+  if (gameSlug && Object.hasOwn(editionLobbyClients, gameSlug)) return null;
   if (requiredSlug === "hx-coop" && editions.some(e => e.slug === "playbound-hx-coop")) return "playbound-hx-coop";
   if (editions.length <= 1) return null;
 

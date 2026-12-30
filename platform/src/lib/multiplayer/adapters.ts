@@ -322,6 +322,28 @@ nativeLobbies["populous-the-beginning"] = [
   ...nativeLobbies["populous-reincarnated"].slice(1),
 ];
 
+// These instructions apply only to the selected online client in editionPartyClients.
+// https://github.com/kjk-engine/kjk/blob/main/README.md
+nativeLobbies["star-wars-knights-of-the-old-republic"] = [
+  "KJK Co-op",
+  "Everyone needs the same KJK version, game and enabled mods. Up to three people can play together.",
+  "The player keeping the save chooses Host, then starts a new game or loads a save. Share the lobby code in party chat.",
+  "Choose Join, enter the code and type your name. Press Y when you’re ready to leave an area.",
+];
+nativeLobbies["star-wars-knights-of-the-old-republic-ii-the-sith-lords"] = nativeLobbies["star-wars-knights-of-the-old-republic"];
+// https://www.wingcommanderrtx.com/manual/
+nativeLobbies["wing-commander-35th-anniversary-edition"] = [
+  "Wing Commander RTX",
+  "Open Wing Commander RTX. In the bar or barracks, press F9 or choose Co-op from Options.",
+  "One pilot hosts and shares the four-letter code in party chat. Join by code and enter the host’s password if the lobby is locked. Up to four pilots can fly.",
+];
+// https://lunamultiplayer.com/
+nativeLobbies["kerbal-space-program"] = [
+  "Luna Multiplayer",
+  "Launch Luna Multiplayer with matching KSP, Luna and mod versions. Leave the original single-player copy closed.",
+  "Pick a server with enough room in Luna’s server list. Share its name in party chat and join the same server. Check the game mode before spending shared funds or science.",
+];
+
 const guidedParties = Object.fromEntries(
   Object.entries(nativeLobbies).map(([gameSlug, [title, ...inGameSteps]]) => [gameSlug, {
     gameSlug, title,

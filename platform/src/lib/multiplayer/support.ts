@@ -56,7 +56,7 @@ import { guidedPartySlugs, isCouchPartySlug, isPartyAdapterSlug } from "./partyA
 import { catalogIntegrations } from "../integrations/overlay";
 import type { EditionInstallConfig } from "../editionTypes";
 import { desktopRecipeVerdict } from "../integrations/installPlatforms";
-import { editionPartyClients } from "./partyClients";
+import { editionLobbyClients, editionPartyClients } from "./partyClients";
 import { gogPresenceProduct, usesGogDosBox } from "../gogPresence";
 import type { LaunchFixes } from "../launchFixes";
 
@@ -82,6 +82,12 @@ export function isEditionDrivenPartyGame(slug?: string | null): boolean {
     || Boolean(slug && Object.hasOwn(editionPartyClients, slug));
 }
 
+function hasMultiplayerEdition(game: MultiplayerInput) {
+  if (!isEditionDrivenPartyGame(game.slug)) return false;
+  const required = game.slug && editionLobbyClients[game.slug];
+  return game.editions?.some(ed => (!required || ed.slug === required) && editionSupportsPartyPlay(ed));
+}
+
 // A dedicated game can be picked by a party even if its catalog tags are
 // incomplete. Keep edition-only recipes tied to the matching playable build.
 function dedicatedParty(game: MultiplayerInput): boolean {
@@ -96,7 +102,7 @@ function dedicatedParty(game: MultiplayerInput): boolean {
 export function supportsOnlineMultiplayer(game: MultiplayerInput | null | undefined): boolean {
   if (!game) return false;
   if (dedicatedParty(game)) return true;
-  if (isEditionDrivenPartyGame(game.slug) && game.editions?.some(editionSupportsPartyPlay)) return true;
+  if (hasMultiplayerEdition(game)) return true;
   if ((game as { isMultiplayer?: boolean }).isMultiplayer === false || game.multiplayer === false) return false;
   // A Connect adapter (virtual LAN, direct IP, managed server) is proof enough.
   if (isPartyAdapterSlug(game.slug)) return true;
@@ -123,7 +129,7 @@ export function hasServerLaunchMethod(game: { launchMethods?: string[] } | null 
 export function supportsMultiplayer(game: MultiplayerInput | null | undefined): boolean {
   if (!game) return false;
   if (dedicatedParty(game)) return true;
-  if (isEditionDrivenPartyGame(game.slug) && game.editions?.some(editionSupportsPartyPlay)) return true;
+  if (hasMultiplayerEdition(game)) return true;
   if (typeof (game as { isMultiplayer?: boolean })?.isMultiplayer === "boolean") {
     return Boolean((game as { isMultiplayer?: boolean }).isMultiplayer);
   }
@@ -168,6 +174,11 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
   if ((game.integrations?.party ?? catalogIntegrations(game.slug)?.party)?.enabled === false) return false;
   if (!supportsMultiplayer(game)) return false;
   const install = game.launcherInstall;
+  const lobby = game.slug && editionLobbyClients[game.slug];
+  if (lobby) {
+    return Boolean(install?.enabled && install.kind && game.editions?.some(ed =>
+      ed.slug === lobby && editionSupportsPartyPlay(ed) && partyInstaller(ed)));
+  }
   if (game.slug === "rimworld") return Boolean(install?.enabled && install.kind &&
     game.editions?.some(ed => ed.slug === "rimworld-together"));
   if (game.browserPlayable && (!install?.enabled || install.kind === "external")) {
@@ -287,7 +298,15 @@ function partyInstaller(ed: EditionMultiplayerInput) {
   if (!li?.kind || desktopRecipeVerdict(li, "windows")?.status !== "live") return false;
   const repo = /^[\w.-]+\/[\w.-]+$/.test(li.repo || "");
   if (/^github-(zip|installer|jar|release)$/.test(li.kind)) return repo;
-  if (/^locate-then-(zip|nsis)$/.test(li.kind)) return repo || /^https:\/\//i.test(li.url || "");
+  if (/^locate-then-(zip|nsis)$/.test(li.kind)) {
+    const url = li.kind === "locate-then-zip" ? li.overlayUrl || li.url : li.url;
+    if (!url) return repo;
+    try {
+      const file = new URL(url);
+      return file.protocol === "https:" && !file.username && !file.password &&
+        desktopRecipeVerdict({kind:"direct-zip",url}, "windows")?.status === "live";
+    } catch { return false; }
+  }
   return /^(direct-(zip|7z|installer|exe)|itch-zip)$/.test(li.kind);
 }
 
