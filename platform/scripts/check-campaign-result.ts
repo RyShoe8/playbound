@@ -5,6 +5,7 @@ import { checkHawakeningHistory, lookupHawakening } from "../src/lib/events/camp
 import { checkPlanetSideCapture } from "../src/lib/events/campaignPlanetSide";
 import { checkHypersomniaFinal } from "../src/lib/events/campaignHypersomnia.server";
 import { checkSiegeReplay } from "../src/lib/events/campaignSiege";
+import { checkLibreCorsa } from "../src/lib/events/campaignLibreCorsa";
 import { z } from "zod";
 import { beginChapter, planFromTemplate, applyFinal, type ResultReader } from "../src/lib/events/campaign";
 import { seriesReader, type Recording } from "../src/lib/events/campaignReaders";
@@ -36,6 +37,16 @@ async function check(){
     throw Error("Usage: tsx scripts/check-campaign-result.ts file.json [--lookup | --prepare-rescue directory | --prepare-kart directory | --prepare-goldeneye directory | --capture files...]");
   const b=input.parse(JSON.parse(readPrivateFile(file,25*1024*1024).toString("utf8").replace(/^\uFEFF/,"")));
   if (!!b.record === !!option)throw Error("Choose exactly one input source");
+  if (b.game==="librecorsa") {
+    if (b.edition !== "official" || option !== "--capture" || rest.length !== 2 || b.record) {
+      throw Error("Provide the final LibreCorsa host JSON and the independently recorded starting grid");
+    }
+    const read = (file: string, max: number) =>
+      JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(readPrivateFile(file,max)));
+    const review = checkLibreCorsa(b, read(rest[0], 4*1024*1024), read(rest[1], 65536));
+    console.log(JSON.stringify({mode:"review only",game:b.game,edition:b.edition,...review,stored:false}));
+    return;
+  }
   if (b.game==="hawken-hawkening") {
     if (b.edition!=="official" || !(option==="--lookup" || (option==="--capture" && rest.length===1)))
       throw Error("Use the official Hawakening client with --lookup or --capture and a pilot history page");

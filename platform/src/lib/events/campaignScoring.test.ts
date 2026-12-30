@@ -9,8 +9,8 @@ import { seriesTemplates } from "./campaignFormats";
 const checks={
   automatic:["valorant"],
   lookup:["hawken-hawkening","league-of-legends","dota-2"],
-  file:["battlefield-1943","f-e-a-r-platinum","unreal-tournament","goldeneye-source","sonic-robo-blast-2-kart","no-more-room-in-hell"],
-  none:["battlefield-1942-anthology","librecorsa","re-volt-rvgl","guild-wars-2","old-school-runescape",
+  file:["battlefield-1943","f-e-a-r-platinum","unreal-tournament","goldeneye-source","sonic-robo-blast-2-kart","no-more-room-in-hell","librecorsa"],
+  none:["battlefield-1942-anthology","re-volt-rvgl","guild-wars-2","old-school-runescape",
     "path-of-exile","eve-online","ryzom","albion-online","hearthstone","star-trek-online","star-wars-the-old-republic","apex-legends"],
 };
 const cases=Object.entries(checks).flatMap(([kind,slugs])=>slugs.map(slug=>({kind,slug})));

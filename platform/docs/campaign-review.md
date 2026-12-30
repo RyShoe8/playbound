@@ -29,13 +29,15 @@ The leader confirms a winner, a clear or a retry at the end of each stage. To re
 
 ### Offline result checks
 
-From the platform directory, use the reservation format below with the official edition. Both commands run locally and store nothing.
+From the platform directory, use the reservation format below with the official edition. These commands run locally and store nothing.
 
 ```sh
 node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$FINAL_LOG" "$ROOM_JSON"
 node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$MATCHES_JSON"
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$RACE_JSON" "$GRID_JSON"
 ```
 
+- **LibreCorsa** uses the third command for offline review only. Use `librecorsa`, `official`, the build, track ID and race ID from the [league export](https://github.com/librecorsa/librecorsa/blob/main/docs/LEAGUES.md). Before the race, record each car number and PlayBound account independently in a private grid file such as `{"attempt":"a1","raceId":"r1","entries":[{"number":"07","account":"a"},{"number":"7","account":"b"}]}`. Preserve leading zeroes. Use the final private room export for a fixed number of laps with human finishers on the same lap. The check compares the grid and finishing order against the reservation. The export time cannot establish the finish time or identify the host. The check cannot award credit.
 - **Counter-Strike: Source and Team Fortress 2** use the first command. Supply the collector’s last two team totals followed by the log close line. Check a full 15 rounds on de_dust2, de_inferno or de_nuke (CT and TERRORIST) or first to two on koth_viaduct, koth_sawmill or koth_king (Red and Blue). Keep sides fixed. The private room record must independently report `game`, `map`, `build`, `attempt`, `match`, `started` and `ended` in Unix milliseconds for the two times, `completed: true` and a `slots` array. Each slot has a numeric `slot`, SteamID64 string `account`, `side` and `bot: false`. Discard warmups, restarts and substitutions before collecting a completed game.
 - **Red Eclipse** uses the second command with the server’s [GET /matches](https://redeclipse.net/docs/Web-API-Guide) array. Record the reserved map and end time in seconds as `map-ended` for the match ID. Play standard team deathmatch with one signed-in player per side (`alpha` and `omega`) and no mutators. A draw requires another game.
 

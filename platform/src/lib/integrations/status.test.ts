@@ -686,6 +686,7 @@ it.each([
   "path-of-exile", "ryzom", "tinywind", "where-winds-meet",
   "albion-online", "eve-online", "guild-wars-2", "lord-of-the-rings-online",
   "world-of-sea-battle", "city-of-heroes-homecoming", "star-wars-the-old-republic", "mesozoic-dawn",
+  "return-of-reckoning", "star-trek-online",
 ] as const)("limits the %s result assessment to the exact party and release", slug => {
   const {steps, data, finding, ...release} = audit[slug].reviewedParty;
   const browser = release.kind === "browser";

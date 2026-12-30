@@ -48,6 +48,7 @@ export function scoringPath(slug:string) {
   if(slug==="planetside-2")return {kind:"file",capture:"Census facility control and squad captures"} as const;
   if(slug==="hypersomnia")return {kind:"file",capture:"Signed two-team tournament final"} as const;
   if(slug==="rainbow-six-siege")return {kind:"file",capture:"Siege custom Bomb replay (regulation only)"} as const;
+  if(slug==="librecorsa")return {kind:"file",capture:"Final private race JSON and independent grid (review only)"} as const;
   const file=existingChecks.get(slug) ?? (slug==="red-eclipse"?"Match history file":
     ["team-fortress-2","counter-strike-source"].includes(slug)?"Final server log":undefined);
   if(file)return {kind:"file",capture:file} as const;
