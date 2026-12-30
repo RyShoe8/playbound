@@ -111,12 +111,26 @@ function hasDestination(value: string | null | undefined): boolean {
   }
 }
 
-/** Mirror the launcher's per-platform extraExePaths lookup for installed Mac bundles. */
+/** Mirror catalogFixes.extraExePaths, including explicit empty overrides. */
+function extraPaths(value: unknown, platform: "darwin" | "linux"): string[] {
+  const paths = value as { darwin?: unknown; linux?: unknown; default?: unknown } | null;
+  const selected = Array.isArray(value) ? value : paths?.[platform] ?? paths?.default;
+  return Array.isArray(selected) ? selected.filter((v): v is string => typeof v === "string") : [];
+}
+
 function hasMacBundlePath(value: unknown): boolean {
-  const paths = value as { darwin?: unknown; default?: unknown } | null;
-  const selected = Array.isArray(value) ? value : paths?.darwin ?? paths?.default;
-  return Array.isArray(selected) && selected.some(file => typeof file === "string" &&
+  return extraPaths(value, "darwin").some(file =>
     /^(?:%HOME%)?\/(?:[^/\\*]+\/)*[^/\\*]+\.app$/i.test(file) && !file.split("/").includes(".."));
+}
+
+function hasGogLinuxLauncher(recipe: Recipe): boolean {
+  const product = /^https:\/\/www\.gog\.com\/(?:[a-z]{2}\/)?game\/([a-z0-9_]+)\/?$/.exec(recipe.urlLinux || recipe.url || "");
+  if (!product) return false;
+  const key = product[1].replaceAll("_", "");
+  return extraPaths(recipe.fixes?.extraExePaths, "linux").some(file => {
+    const match = /^%HOME%\/GOG Games\/([a-zA-Z0-9][a-zA-Z0-9 -]*)\/start\.sh$/.exec(file);
+    return match && match[1].toLowerCase().replace(/[ -]/g, "") === key;
+  });
 }
 
 /** What one recipe offers on one desktop platform. */
@@ -125,6 +139,12 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
   const kind = recipe.kind;
   const platformUrl = platform === "linux" ? recipe.urlLinux : platform === "macos" ? recipe.urlMac : null;
   if (platformUrl && /^https:\/\/store\.steampowered\.com\/app\/\d+(?:\/|$)/i.test(platformUrl)) {
+    if (platform === "macos") {
+      const bundle = hasMacBundlePath(recipe.fixes?.extraExePaths);
+      return bundle
+        ? { status: "live", detail: "Install the Mac release through Steam. PlayBound looks for the configured app bundle." }
+        : { status: "todo", detail: "Steam has a Mac link. Verify detection of its installed app bundle." };
+    }
     return { status: "live", detail: "Platform-specific Steam install and library detection; Linux launch uses Steam's selected compatibility runtime" };
   }
   if (platform === "linux" && /^https:\/\/dl\.flathub\.org\/repo\/appstream\/[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_-]*){2,}\.flatpakref$/.test(platformUrl || recipe.urlLinuxArm64 || "")) {
@@ -132,6 +152,9 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
   }
   if (kind === "external") {
     if (!hasDestination(recipe.url)) return { status: "failed", detail: "External install needs a real store or publisher URL" };
+    if (platform === "linux" && hasGogLinuxLauncher(recipe)) {
+      return { status: "live", detail: "Install the Linux package from GOG. PlayBound looks for this game’s start.sh in the default GOG Games folder. Use Locate for a custom folder." };
+    }
     const steam = /^\d+$/.test(recipe.steamAppId ?? "") ||
       /^https?:\/\/store\.steampowered\.com\/app\/\d+(?:\/|$)/i.test(recipe.url ?? "") ||
       /^steam:\/\/(?:install|store|run|rungameid)\/\d+/i.test(recipe.url ?? "");

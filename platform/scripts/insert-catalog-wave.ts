@@ -177,7 +177,9 @@ export async function validateWaveValues(wave: Wave): Promise<void> {
         const originalMultiplayer = op.kind === "game" && field === "integrations.originalMultiplayer";
         const integrationChild = playerCounter || originalMultiplayer;
         if (field.startsWith("integrations.") && !integrationChild) throw new Error(`Unknown schema field ${field}`);
-        if (!Model.schema.path(field) && !integrationChild) throw new Error(`Unknown schema field ${field}`);
+        const installPaths = op.kind === "game" && field === "launcherInstall.fixes.extraExePaths";
+        if (!Model.schema.path(field) && !integrationChild && !installPaths) throw new Error(`Unknown schema field ${field}`);
+        if (installPaths) launchFixesSchema.parse({ extraExePaths: op.set[field] });
         // Allow these exact Mixed children so a correction preserves all
         // unrelated multiplayer, save, and party integrations.
         if (playerCounter && op.set[field] !== null) playerCounterConfigSchema.parse(op.set[field]);
@@ -214,6 +216,27 @@ export async function validateWaveValues(wave: Wave): Promise<void> {
 
 // Optional integration children must be absent when cleared. A literal null
 // invalidates the strict integration schema, hiding unrelated sibling settings.
+export function installPathsPatch(op: Operation, current: Record<string, unknown>): Operation {
+  const key = "launcherInstall.fixes.extraExePaths";
+  if (op.kind !== "game" || !Object.hasOwn(op.set, key)) return op;
+  const install = current.launcherInstall;
+  if (!isRecord(install) || install.enabled !== true || install.kind !== "external") {
+    throw new Error(op.key + ": review the current store install before adding paths");
+  }
+  // Only initialize a null/missing fixes block. If a save rule or any other
+  // fix appears between the read and update, the parent guard fails closed.
+  if (install.fixes != null) {
+    if (!isRecord(install.fixes)) throw new Error(op.key + ": invalid existing fixes");
+    return op;
+  }
+  if (op.expected[key] !== null) throw new Error(op.key + ": expected an existing path rule");
+  const set = { ...op.set }, expected = { ...op.expected };
+  delete set[key];
+  delete expected[key];
+  return { ...op, expected: { ...expected, "launcherInstall.fixes": null },
+    set: { ...set, "launcherInstall.fixes": { extraExePaths: op.set[key] } } };
+}
+
 export function hardwarePatch(op: Operation, current: Record<string, unknown>): Operation {
   // Mongo cannot set a dotted subfield under an explicit null. Initialize
   // only the empty document and guard the parent against concurrent edits.
@@ -370,7 +393,8 @@ async function main() {
       stale.push(`${op.kind}:${op.key} changed since review at [${changed.join(", ")}]; stored ${JSON.stringify(stored)}`);
       continue;
     }
-    pending.push({ op: communityLinksPatch(controlsPatch(hardwarePatch(op, current), current), current), current });
+    const scoped = installPathsPatch(op, current);
+    pending.push({ op: communityLinksPatch(controlsPatch(hardwarePatch(scoped, current), current), current), current });
   }
   if (stale.length > 0) {
     for (const line of stale) console.error(`Error: ${line}`);

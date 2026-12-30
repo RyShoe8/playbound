@@ -20,6 +20,21 @@ const roots = {
 };
 const P = (...parts) => path.normalize(path.join(...parts));
 
+test("store paths use the selected desktop and disappear after an edition override or revocation", () => {
+  const game = { extraExePaths: {
+    linux: ["%HOME%/GOG Games/FlatOut 2/start.sh"],
+    darwin: ["{steamLibrary}/steamapps/common/Homeworld/HomeworldRemastered.app", "/Applications/HomeworldRemastered.app"],
+  } };
+  const paths = (fixes, platform) => cf.extraExePaths(fixes, { platform, roots, steamLibraryRoots: () => ["/volume/Steam"] });
+  assert.deepEqual(paths(game, "linux"), [P("/u/GOG Games/FlatOut 2/start.sh")]);
+  assert.deepEqual(paths(game, "darwin"), [
+    P("/volume/Steam/steamapps/common/Homeworld/HomeworldRemastered.app"), P("/Applications/HomeworldRemastered.app"),
+  ]);
+  assert.deepEqual(paths(game, "win32"), []);
+  assert.deepEqual(paths(cf.mergeFixes(game, { extraExePaths: { linux: [] } }), "linux"), []);
+  assert.deepEqual(paths({}, "darwin"), []);
+});
+
 test("catalog keys pass the catalog wave's key rule", () => {
   const bad = [];
   (function walk(v, at) {

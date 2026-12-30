@@ -2,6 +2,21 @@ import { describe, expect, it } from "vitest";
 import { checkInstallPlatforms, desktopRecipeVerdict } from "./installPlatforms";
 
 describe("checkInstallPlatforms", () => {
+  it("recognizes only a matching Linux GOG launcher and respects a disabled platform path", () => {
+    const urlLinux = "https://www.gog.com/en/game/flatout_2";
+    const paths = ["%HOME%/GOG Games/FlatOut 2/start.sh"];
+    const recipe = { url: "goggalaxy://openGameView/1207660523", kind: "external", urlLinux };
+    const check = (extraExePaths: unknown, url = urlLinux) => desktopRecipeVerdict({
+      ...recipe, urlLinux: url, fixes: { extraExePaths },
+    }, "linux")?.status;
+    expect(check({linux: paths})).toBe("live");
+    expect(check({default: paths, linux: []})).toBe("todo");
+    expect(check({linux: paths}, "https://www.gog.com/en/game/slipstream_5000")).toBe("todo");
+    expect(check({linux: paths}, "https://example.org/")).toBe("todo");
+    expect(check({darwin: paths})).toBe("todo");
+    expect(check(["%HOME%/GOG Games/../start.sh", "start.sh", "%HOME%/GOG Games/*/start.sh"])).toBe("todo");
+    expect(desktopRecipeVerdict({ ...recipe, fixes: { extraExePaths: { linux: paths } } }, "windows")?.status).toBe("todo");
+  });
   it("uses the selected bundle paths only on the matching desktop platform", () => {
     const url = "https://www.gog.com/en/game/syndicate_wars";
     const bundle = "/Applications/Syndicate Wars™.app";

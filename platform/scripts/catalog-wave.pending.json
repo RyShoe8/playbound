@@ -1,4 +1,60 @@
 {
-  "id": null,
-  "operations": []
+  "id": "native-store-paths-3-published-games-dec29",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "flatout-2",
+      "expected": {
+        "launcherInstall.urlLinux": null,
+        "launcherInstall.fixes.extraExePaths": null
+      },
+      "set": {
+        "launcherInstall.urlLinux": "https://www.gog.com/en/game/flatout_2",
+        "launcherInstall.fixes.extraExePaths": {
+          "linux": [
+            "%HOME%/GOG Games/FlatOut 2/start.sh"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "homeworld-remastered-collection",
+      "expected": {
+        "launcherInstall.urlMac": null,
+        "launcherInstall.fixes.extraExePaths": null
+      },
+      "set": {
+        "launcherInstall.urlMac": "https://store.steampowered.com/app/244160/Homeworld_Remastered_Collection/",
+        "launcherInstall.fixes.extraExePaths": {
+          "darwin": [
+            "{steamLibrary}/steamapps/common/Homeworld/HomeworldRemastered.app",
+            "%HOME%/Library/Application Support/Steam/steamapps/common/Homeworld/HomeworldRemastered.app",
+            "/Applications/HomeworldRemastered.app",
+            "%HOME%/Applications/HomeworldRemastered.app"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "slipstream-5000",
+      "expected": {
+        "launcherInstall.fixes.extraExePaths": null
+      },
+      "set": {
+        "launcherInstall.fixes.extraExePaths": {
+          "linux": [
+            "%HOME%/GOG Games/Slipstream 5000/start.sh"
+          ],
+          "darwin": [
+            "/Applications/Slipstream 5000.app",
+            "%HOME%/Applications/Slipstream 5000.app",
+            "/Applications/GOG Galaxy/Games/Slipstream 5000/Slipstream 5000.app",
+            "%HOME%/GOG Games/Slipstream 5000/Slipstream 5000.app"
+          ]
+        }
+      }
+    }
+  ]
 }

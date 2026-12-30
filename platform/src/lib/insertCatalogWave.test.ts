@@ -1,7 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { controlsPatch, hardwarePatch, catalogFieldUpdate, expectedFilter, isEmptyValue, parseWave, parsePendingWave, validateWaveValues } from "../../scripts/insert-catalog-wave";
+import { controlsPatch, hardwarePatch, installPathsPatch, catalogFieldUpdate, expectedFilter, isEmptyValue, parseWave, parsePendingWave, validateWaveValues } from "../../scripts/insert-catalog-wave";
+
+it("patches only reviewed store paths and protects existing fixes on initialization", async () => {
+  const child = "launcherInstall.fixes.extraExePaths";
+  const paths = { linux: ["%HOME%/GOG Games/Example/start.sh"] };
+  const op = { kind: "game" as const, key: "demo", expected: { [child]: null }, set: { [child]: paths } };
+  const store = { enabled: true, kind: "external" };
+  await validateWaveValues({ id: "test-paths", operations: [op] });
+  const fixes = { saves: { win32: {} } };
+  expect(installPathsPatch(op, { launcherInstall: { ...store, fixes } })).toEqual(op);
+  const init = installPathsPatch(op, { launcherInstall: { ...store, fixes: null } });
+  expect(init.expected).toEqual({ "launcherInstall.fixes": null });
+  expect(init.set).toEqual({ "launcherInstall.fixes": { extraExePaths: paths } });
+  expect(() => installPathsPatch(op, { launcherInstall: { ...store, kind: "direct-zip" } })).toThrow();
+  await expect(validateWaveValues({ id: "test-paths", operations: [
+    { ...op, set: { [child]: { linux: [42] } } },
+  ] })).rejects.toThrow();
+});
 
 it("keeps exact array equality when Mongoose casts nested Mixed fields", async () => {
   const Game=(await import("./models/CatalogGame")).default;
