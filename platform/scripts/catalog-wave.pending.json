@@ -1,24 +1,4 @@
 {
-  "id": "faf-windows-client-location-20261230",
-  "operations": [
-    {
-      "kind": "edition",
-      "key": "supreme-commander-gold-edition/forged-alliance-forever",
-      "expected": {
-        "installConfig.playbound_installer.fixes": null
-      },
-      "set": {
-        "installConfig.playbound_installer.fixes": {
-          "exeHint": {
-            "win32": "faf-client.exe"
-          },
-          "extraExePaths": {
-            "win32": [
-              "%ProgramFiles%\\FAF Client\\faf-client.exe"
-            ]
-          }
-        }
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
