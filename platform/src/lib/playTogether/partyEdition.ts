@@ -1,5 +1,5 @@
 import { editionSupportsPartyPlay } from "@/lib/multiplayer/support";
-import { editionPartyClients } from "@/lib/multiplayer/partyClients";
+import { editionPartyClients, hasSteamPartyClients, matchesPartyClient } from "@/lib/multiplayer/partyClients";
 import type { Edition } from "@/lib/editionTypes";
 
 /** A browser edition can still require user-provided data files. The
@@ -71,6 +71,7 @@ export function partyEditionOptions<T extends PartyEditionOption>(
     return match;
   }
   const network = visible.filter(editionSupportsPartyPlay);
+  if (gameSlug && hasSteamPartyClients(gameSlug)) return network.filter(ed => matchesPartyClient(gameSlug, ed));
   // A synthesized Official entry can inherit the base game's party route.
   // Never offer arbitrary solo builds because a feature tag is missing.
   return network.length ? network : visible.filter(e => e.virtual && e.slug === "official");

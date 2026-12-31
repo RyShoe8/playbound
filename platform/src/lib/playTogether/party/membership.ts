@@ -18,7 +18,9 @@ import { cleanupPartyDiscordVoice, type PartyVoiceFollowup } from "@/lib/playTog
 import { releasePartyHost } from "@/lib/gameHost/provision";
 import { releasePartyLan } from "@/lib/virtualLan/provision";
 import { canJoinMachineServer, defaultHostMode, isValidHostMode, type PartyHostMode } from "@/lib/multiplayer/hostModes";
-import { partyLaunchEdition } from "@/lib/playTogether/partyEdition";
+import { partyLaunchEdition, preferredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
+import { hasSteamPartyClients } from "@/lib/multiplayer/partyClients";
+import { listEditionsForGame } from "@/lib/editions";
 import { capacitySource, getPartySlotContext } from "@/lib/entitlements/pool";
 import { subscriptionsHeldBy } from "@/lib/entitlements/subscriber";
 import { baseSeats, canSeatAnother, joinNeedsBoost, partySizeLimit } from "@/lib/entitlements/slots";
@@ -84,7 +86,14 @@ export async function createParty(opts: {
   }
   const game = gameSlug ? await getGame(gameSlug, { includeTesting: true }) : null;
   if (gameSlug && !game) return { error: "Game not found", status: 404 };
-  const partyEditionSlug = partyLaunchEdition(gameSlug, opts.editionSlug);
+  let partyEditionSlug = partyLaunchEdition(gameSlug, opts.editionSlug);
+  if (game && hasSteamPartyClients(gameSlug)) {
+    const choice = preferredPartyEditionSlug(await listEditionsForGame(game), partyEditionSlug, gameSlug);
+    if (!choice || (partyEditionSlug && partyEditionSlug !== "official" && partyEditionSlug !== choice)) {
+      return { error: "Choose an available multiplayer edition.", status: 400 };
+    }
+    partyEditionSlug = choice;
+  }
 
   if (opts.machineServer && (opts.hostMode !== "public" || !canJoinMachineServer(gameSlug, partyEditionSlug))) {
     return { error: "This game cannot join by address.", status: 400 };

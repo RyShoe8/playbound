@@ -371,6 +371,11 @@ export function applyConfigSync(
   return {
     ...party,
     configSync: outcome.sync,
+    // A party created on the game card can inherit the host's edition only
+    // after the library lookup. Both clients must show that edition's steps.
+    ...(party.gameSlug && !party.editionSlug && outcome.sync.editionSlug
+      ? { inGameSteps: getOfficialPartySteps(party.gameSlug, party.hostMode ?? null, outcome.sync.editionSlug) }
+      : {}),
     selfPlaying,
     readiness: readinessFor(party, outcome.sync),
     actions: actionsFor(party, viewerUserId),

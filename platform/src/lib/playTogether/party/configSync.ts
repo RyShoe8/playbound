@@ -7,6 +7,7 @@ import LibraryModEntry from "@/lib/models/LibraryModEntry";
 import Presence from "@/lib/models/Presence";
 import { getGame } from "@/lib/catalog";
 import { listEditionsForGame } from "@/lib/editions";
+import { hasSteamPartyClients } from "@/lib/multiplayer/partyClients";
 import { type ConfigSyncMember, type ConfigSyncResult } from "@/lib/playTogether/types";
 import { STALE_AFTER_MS } from "@/lib/presence/types";
 import { sharedCacheGet, sharedCacheSet } from "@/lib/realtime/sharedCache";
@@ -261,9 +262,14 @@ async function checkConfigSyncUncached(
   const eligible = new Set(options.map(e => e.slug));
   const selectedPacks = gameSlug === "arma-cold-war-assault-remastered";
   const preferred = preferredPartyEditionSlug(gameEditions, selected, gameSlug);
+  // A standalone Steam game can be withdrawn while a party is open. Do not
+  // silently substitute its sibling, or accept presence in the solo parent.
+  if (hasSteamPartyClients(gameSlug) && (!preferred || (selected && !eligible.has(selected)))) {
+    return { error: "Multiplayer edition unavailable. Choose another edition.", status: 404 };
+  }
   // Keep the edition that supplied the party's host mode, address and
   // install link. A default installation is useful only before selection.
-  const pinned = requiresBase ? "official" : selectedPacks ? selected
+  const pinned = hasSteamPartyClients(gameSlug) ? preferred : requiresBase ? "official" : selectedPacks ? selected
     : requiredEdition ? preferred ?? requiredEdition
     : selected && eligible.has(selected) ? selected : null;
   const hostEditionsAll = hostId ? installedByUser.get(hostId) : undefined;

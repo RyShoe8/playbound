@@ -56,7 +56,7 @@ import { guidedPartySlugs, isCouchPartySlug, isPartyAdapterSlug } from "./partyA
 import { catalogIntegrations } from "../integrations/overlay";
 import type { EditionInstallConfig } from "../editionTypes";
 import { desktopRecipeVerdict } from "../integrations/installPlatforms";
-import { editionLobbyClients, editionPartyClients } from "./partyClients";
+import { editionLobbyClients, editionPartyClients, hasSteamPartyClients, matchesPartyClient } from "./partyClients";
 import { gogPresenceProduct, usesGogDosBox } from "../gogPresence";
 import type { LaunchFixes } from "../launchFixes";
 
@@ -79,13 +79,14 @@ type MultiplayerInput = {
  */
 export function isEditionDrivenPartyGame(slug?: string | null): boolean {
   return slug === "stalker-anomaly" || slug === "rimworld" || slug === "daggerfall" || slug === "resident-evil"
-    || Boolean(slug && Object.hasOwn(editionPartyClients, slug));
+    || hasSteamPartyClients(slug) || Boolean(slug && Object.hasOwn(editionPartyClients, slug));
 }
 
 function hasMultiplayerEdition(game: MultiplayerInput) {
   if (!isEditionDrivenPartyGame(game.slug)) return false;
   const required = game.slug && editionLobbyClients[game.slug];
-  return game.editions?.some(ed => (!required || ed.slug === required) && editionSupportsPartyPlay(ed));
+  return game.editions?.some(ed => (!required || ed.slug === required) &&
+    matchesPartyClient(game.slug!, ed) && editionSupportsPartyPlay(ed));
 }
 
 // A dedicated game can be picked by a party even if its catalog tags are
@@ -174,6 +175,7 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
   if ((game.integrations?.party ?? catalogIntegrations(game.slug)?.party)?.enabled === false) return false;
   if (!supportsMultiplayer(game)) return false;
   const install = game.launcherInstall;
+  if (hasSteamPartyClients(game.slug)) return !!hasMultiplayerEdition(game);
   const lobby = game.slug && editionLobbyClients[game.slug];
   if (lobby) {
     return Boolean(install?.enabled && install.kind && game.editions?.some(ed =>
@@ -279,6 +281,7 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
 }
 
 export type EditionMultiplayerInput = {
+  gameSlug?: string;
   status?: string;
   visibility?: string;
   installMethod?: string;
@@ -359,6 +362,7 @@ export function editionSupportsPartyPlay(
   edition: EditionMultiplayerInput | null | undefined
 ): boolean {
   if (!edition) return false;
+  if (edition.gameSlug && !matchesPartyClient(edition.gameSlug, edition)) return false;
   const feat = (edition.features || []).map((f) => f.toLowerCase());
   if (feat.some((f) => /multi[-\s]?player/.test(f))) return true;
   // Private-server editions are party-shaped even without the feature tag.

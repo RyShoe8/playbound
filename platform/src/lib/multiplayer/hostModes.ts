@@ -411,6 +411,9 @@ export function couchPayloadFromDoc(
 export function hostModeOptions(gameSlug: string, editionSlug?: string | null): HostModeOption[] {
   const availableModes = new Set(hostModesFor(gameSlug, editionSlug));
   const couchHint: Record<string, string> = {
+    "samurai-shodown-iv-amakusas-revenge": "Start the arcade game on the host. Have your guest join the stream as player two, then press Start on their controller to challenge you.",
+    "the-last-blade-2": "Choose local versus on the host. Your guest joins the stream with the second controller.",
+    "the-king-of-fighters-97-global-match": "Open local versus and let your guest join the stream as player two. Pick your teams on the host’s screen.",
     trackmania: "Use Local and choose Hotseat to take turns or Split Screen for simultaneous racing. Check that the host account has access to the mode.",
     "heroes-of-might-and-magic-3-complete": "Start a Hot Seat game. Assign each person a human color and take turns on the host’s screen. Everyone can see the current player’s map.",
     "flatout-2": "Choose Party Mode for turn-based stunt events on one screen. Regular races use separate copies.",

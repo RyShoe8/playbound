@@ -20,6 +20,7 @@ import { releasePartyHost } from "@/lib/gameHost/provision";
 import { releasePartyLan } from "@/lib/virtualLan/provision";
 import { defaultHostMode, isValidHostMode, resolvedHostMode } from "@/lib/multiplayer/hostModes";
 import { partyEditionOptions, preferredPartyEditionSlug, requiredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
+import { hasSteamPartyClients } from "@/lib/multiplayer/partyClients";
 import { checkConfigSync } from "./configSync";
 import { parsePublicServer, preloadPartyGame, provisionPartyConnectInBackground, resetPartyConnectState } from "./connect";
 import { resolvePartyPeople } from "./people";
@@ -86,6 +87,7 @@ export async function setPartyGame(
   // A per-game edition slug (especially "official") is not transferable.
   // Preserve an existing valid choice only when repairing the same game.
   const editionSlug=preferredPartyEditionSlug(editions,switchingGame?null:doc.editionSlug,slug);
+  if (!editionSlug && hasSteamPartyClients(slug)) return {error:"No multiplayer edition is available.",status:400};
   if(switchingGame || (editionSlug??null)!==(doc.editionSlug??null)){
     doc=await changeTarget(doc,{
       gameSlug:slug,importedSlug:null,editionSlug,modSlugs:[],versionSelectedByHost:false,
@@ -396,7 +398,7 @@ export async function setPartyEdition(
     return { error: "Choose xrRazom Slim for an Anomaly party.", status: 400 };
   if (doc.gameSlug === "star-wars-dark-forces-remaster" && slug !== "co-op-edition")
     return { error: "Choose the Co-op Edition for a Dark Forces party.", status: 400 };
-  if (slug || requiredPartyEditionSlug(game.slug)) {
+  if (slug || requiredPartyEditionSlug(game.slug) || hasSteamPartyClients(game.slug)) {
     const editions = await listEditionsForGame(game);
     if (slug && !editions.some((edition) => edition.slug === slug)) {
       return { error: "Edition not found", status: 404 };

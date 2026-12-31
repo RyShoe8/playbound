@@ -5,6 +5,8 @@ export const LOCAL_COUCH_GAMES = new Set([
   "sensible-world-of-soccer",
   "supertux",
   "smith-and-winston",
+  // This GOG arcade build has local versus. A guest needs the host's stream.
+  "samurai-shodown-iv-amakusas-revenge",
   "zombies-ate-my-neighbors-and-ghoul-patrol",
   "metal-slug-2",
   "metal-slug-4",
@@ -76,7 +78,6 @@ export const ONLINE_COUCH_GAMES = new Set([
   "quake-ii-enhanced",
   "regular-human-basketball",
   "srb2",
-  "samurai-shodown-iv-amakusas-revenge",
   "supertuxkart",
   "battle-for-wesnoth",
   "the-king-of-fighters-97-global-match",

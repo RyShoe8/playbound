@@ -19,6 +19,25 @@ import { checkConfigSync } from "./configSync";
 
 afterEach(() => { selection.game = ""; selection.editions = []; });
 
+it("never substitutes a sibling Steam app if a pinned co-op client disappears", async () => {
+  const gameSlug = selection.game = "scp-containment-breach";
+  const client = (slug: string, appId: string) => ({
+    gameSlug, slug, installMethod: "steam", installConfig: { steam: { appId } },
+    status: "active", visibility: "public", features: ["Multiplayer"],
+  });
+  const host = { userId: "host", installed: true, editionSlug: "multiplayer", installedEditions: ["multiplayer"] };
+  library.splice(0, library.length, host, { ...host, userId: "guest" });
+  const sync = () => checkConfigSync("scp", { fresh: true, doc: {
+    gameSlug, editionSlug: "labrat", leaderId: "host", members: [{ userId: "host" }, { userId: "guest" }],
+  } });
+  selection.editions = [client("multiplayer", "1782380")];
+  expect(await sync()).toMatchObject({ status: 404 });
+  selection.editions.push(client("labrat", "1402020"));
+  expect(await sync()).toMatchObject({ sync: { editionSlug: "labrat", allInSync: false } });
+  host.installedEditions.push("labrat");
+  expect(await sync()).toMatchObject({ sync: { editionSlug: "labrat", allInSync: true } });
+});
+
 it("opens a public browser edition without marking the desktop game installed", async () => {
   selection.game = "example";
   const config = { browser: { playUrl: "https://example.org/play" } };

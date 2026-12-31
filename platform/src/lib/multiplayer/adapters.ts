@@ -13,6 +13,7 @@
 
 import { catalogIntegrationEntries, catalogIntegrations } from "@/lib/integrations/overlay";
 import { editionPartyClients } from "./partyClients";
+import { editionPartyGuides, nativePartyGuides, nativeVersusGuides, shardNames } from "./partyGuides";
 
 export type MultiplayerAdapterType =
   | "playbound-native"
@@ -122,9 +123,10 @@ export interface GameMultiplayerAdapter {
 /** Native services still need join guidance, without pretending a server was provisioned. */
 // Keep the label and the native join instructions together. These never provision a room.
 const nativeLobbies: Record<string, [string, ...string[]]> = {
+  ...nativePartyGuides,
   "clone-hero": ["Clone Hero",
-    "Make sure everyone has scanned the same songs and is on the same Clone Hero version.",
-    "Open Online and agree on a public server with room. Join the same lobby and pick a chart everyone has."],
+    "Update Clone Hero and scan the same chart files on each PC. The first person to join an empty server becomes the host.",
+    "In Online, join the same server. Choose a song everyone has, then agree on speed and game mode before picking instruments."],
   "easy-red-2": ["Easy Red 2",
     "The host chooses a mission in Multiplayer, creates a lobby and shares its exact name with the party.",
     "Search for the full lobby name, especially for a private game. Check that everyone has the mission and its required content."],
@@ -185,13 +187,13 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
   "zero-k": ["Zero-K","Choose Multiplayer, Custom Game, then Host Game. Set a password and share the room name and password privately.",
     "Friends open Custom Game and join that room. Check teams and wait for all map and game downloads before starting."],
   "7-days-to-die": ["7 Days to Die","Launch the same game version and install the server's required mods.","Open Join a Game. Use Connect to IP with the host and port shared in your party."],
-  "among-us": ["Among Us","Choose one region and have one player create a private online room.","Share the code in party chat. Everyone joins by code in that region."],
+  "among-us": ["Among Us","Choose the same server region. The host picks Classic or Hide n Seek and creates a private room.","Send the room code privately. Enter it in that region and confirm the player list before the host starts."],
   "ark-survival-ascended": ["ARK: Survival Ascended","Launch ARK: Survival Ascended on the same build as the host.","Open Join Game, choose Unofficial and search for the session name. Allow time for the server's required mods to download."],
   "ark-survival-evolved": ["ARK: Survival Evolved","Launch ARK: Survival Evolved and select the map used by the server.","In Join ARK, find the host's session under Unofficial. Share its exact session name with the party."],
   "arma-3": ["Arma 3","Share the server address and required mod preset.","Use the Arma 3 launcher to join the same server with the matching mods."],
   "dark-age-of-camelot": ["Dark Age of Camelot","Pick the same edition first: the official game, Eden and Blackthorn are separate worlds. Then choose the same realm before making characters.","Share character names in party chat, meet in the same starting area and invite each other to a group."],
   "dayz": ["DayZ","Share the server name, region and address with the party. Check that everyone is on the same branch.","Find the same server in the DayZ launcher and let it set up the required mods before joining."],
-  "descent": ["Descent","For a DXX-Rebirth match, use the same engine version and mission files.","Create a network game on the Online Tracker. Share the game name and join it from the tracker."],
+  "descent": ["Descent","For the original game, match your DOS network setup and mission files. Select Multiplayer on each copy.","One pilot starts a network game. The others join that game before the host starts the level. The DXX-Rebirth tracker needs the DXX-Rebirth edition."],
   "diablo-hellfire": ["Diablo + Hellfire","For multiplayer, launch the original Diablo game on matching versions.","Agree on a connection method in Multiplayer. The retail Hellfire expansion has no standard multiplayer menu."],
   "eden-daoc-net-fight-for-your-realm": ["Eden: Dark Age of Camelot","Choose the same realm before making characters. Share character names with your party.","Meet in the same starting area and invite the other characters to your group."],
   "enshrouded": ["Enshrouded","Have the host share the server name and access password privately with the party.","Open Play, then Join, and search for that server. Use the password for your assigned role."],
@@ -227,7 +229,7 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
   "star-wars-jedi-knight-jedi-academy": ["Star Wars Jedi Knight: Jedi Academy","Start Jedi Academy multiplayer on matching versions.","Select the same server in the browser and check that everyone has the required maps."],
   "steel-legions": ["Steel Legions","Use the same server and empire to play on the same side.","Share your position and mission in party chat. Meet on the map before starting the objective."],
   "supreme-commander-gold-edition": ["Supreme Commander Gold Edition","Choose Supreme Commander or Forged Alliance together. Use the same service and match mods.","Create a multiplayer game and send the lobby name. Join that lobby, pick factions and ready up."],
-  "sven-co-op": ["Sven Co Op","Choose a server with enough free slots for the group.","Share the server name and map and join it from the server browser."],
+  "sven-co-op": ["Sven Co-op","Pick a server with room for everyone. Check the current level before choosing a campaign already in progress.","Share the server name and map. Join through the server browser and let everyone finish any custom map downloads before moving on."],
   "swat-4-gold-edition": ["SWAT 4 Gold Edition","Agree on SWAT 4 or The Stetchkov Syndicate and match game versions and mods.","Share the reachable server address privately. Choose Join Game, then Direct IP, and enter the address."],
   "the-ur-quan-masters": ["The Ur-Quan Masters","Use matching netplay builds. In Super Melee, make the remote side a network player.","One player waits for an incoming connection. The other enters the agreed host and port, then selects Connect to remote host."],
   "ultimate-chicken-horse": ["Ultimate Chicken Horse","Host an online lobby and share the invitation code privately.","Use the code to join the same lobby before choosing a level."],
@@ -355,6 +357,11 @@ const guidedParties = Object.fromEntries(
 
 export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
   ...guidedParties,
+  "scp-containment-breach": {
+    gameSlug: "scp-containment-breach", title: "SCP: Containment Breach",
+    tier: "tier3_official", adapterType: "official", protocol: "official",
+    notes: "Select Multiplayer or Labrat in Steam. The original game is single-player.",
+  },
   firestorm: {
     ...guidedParties.firestorm,
     // UDK.exe <address>:<port>, https://wiki.totemarts.games/wiki/Command_Line
@@ -369,7 +376,7 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     client: {
       inGameJoinPrompt: true,
       inGameSteps: [
-        "Launch Blastlane Racers on each player's PC and join the same online match using the game's multiplayer menu.",
+        "Open online multiplayer and group up with your Steam friends. Check all your friends are in before starting. Up to four people race, with CPU cars filling the field.",
         "For shared-screen racing instead, select Couch play in PlayBound. The host runs the game and remote players join the stream as controllers.",
       ],
     },
@@ -530,7 +537,7 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       inGameJoinPrompt: true,
       inGameSteps: [
         "Everyone must use the same current Initial Unity: Reborn release.",
-        "Launch the game and meet through its online battle menus. PlayBound coordinates the party but does not host this game's online service.",
+        "Choose an online battle together and confirm the other driver’s name and course. A time attack ghost is a recorded run.",
       ],
     },
     notes: "Official project documents online head-to-head battles. No documented dedicated-server package or direct-IP launch arguments.",
@@ -764,7 +771,7 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
   "core-keeper": {
     gameSlug: "core-keeper", title: "Core Keeper", tier: "tier3_official",
     adapterType: "official", protocol: "official",
-    client: { inGameJoinPrompt: true, inGameSteps: ["Join Game → Join by IP; enter the PlayBound server address and port"] },
+    client: { inGameJoinPrompt: true, inGameSteps: ["Select Join Game, then Join by IP. Enter the server address and port from your party.", "Match the server’s version and required mods before choosing a character."] },
     notes: "Dedicated server accepts direct IP connections; the game also supports a Game ID path.",
   },
   barotrauma: {
@@ -807,8 +814,8 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     client: {
       inGameJoinPrompt: true,
       inGameSteps: [
-        "Everyone: sign in to your own free Project Celeste account in the Celeste launcher",
-        "Leader: add your party as friends in-game, then invite them to a co-op quest or a PvP match",
+        "Sign in to Project Celeste, choose a civilization and share your in-game names with the party.",
+        "Add each other as friends. The host picks a quest that allows co-op and invites the other player. For a competitive game, agree on a PvP match instead.",
       ],
     },
   },
@@ -1681,7 +1688,7 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     client: {
       launchArguments: ["--multiplay=out,10,{host},{port}"],
     },
-    notes: "fgms multiplayer; no Ubuntu 24.04 fgms package on the VPS yet.",
+    notes: "FGMS relays aircraft positions. Pilots choose callsigns and a common starting location.",
   },
 
   /*
@@ -1860,8 +1867,8 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       protocol: "udp",
       verified: true,
       inGameSteps: [
-        "Host: Multiplayer → Host Network Game",
-        "Friends: Multiplayer → Join (or automatically connects via +connect)",
+        "Match SRB2 versions and add-ons. The host chooses Multiplayer, then Host Network Game. Choose Unlisted for a private gathering.",
+        "Join through PlayBound. If the game asks for a destination, use the host’s PlayBound Connect address and port in Multiplayer.",
       ],
     },
     virtualLan: {
@@ -3356,9 +3363,8 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     protocol: "official",
     client: {
       inGameSteps: [
-        "Launch the game client from the PlayBound Launcher.",
-        "Sign in or register your trainer account on the title screen.",
-        "Meet up in the shared world to trade, battle, or group up for co-op battles and crew wars.",
+        "Open Pokémon Blaze Online and sign in with your own trainer account. Meet on the same map and compare trainer names.",
+        "Select the other trainer and invite them to your party. For shared adventure battles, pair up as a Co-op Duo.",
       ],
     },
     notes:
@@ -3652,6 +3658,10 @@ function usesRebellionLobby(gameSlug: string, editionSlug?: string | null): bool
 // These clients arrange their own sessions. A stock server picker or the
 // parent game's listen-server command would target a different game.
 const clientLobbies = new Map<string, string[]>([
+  ["supreme-commander-gold-edition:forged-alliance-forever", [
+    "Launch Forged Alliance Forever and sign in. Point the FAF client to your installed Forged Alliance game.",
+    "One commander hosts a custom game in FAF. Share the game name and join through the FAF client. Let maps and mods finish downloading before you ready up.",
+  ]],
   ["alien-swarm:lambda-wars", [
     "Launch Lambda Wars in Steam. Have one player create a multiplayer lobby and share its name.",
     "Join that lobby and choose a team before the host starts. Check that nobody who wants to play is spectating.",
@@ -3711,6 +3721,9 @@ function editionSetup(game: string, edition?: string | null) {
 }
 
 export function lanPartySteps(game: string, edition: string | null | undefined, steps: string[]): string[] {
+  if (game === "star-wars-jedi-knight-jedi-academy" && edition === "movie-battles-ii") {
+    return ["Launch Movie Battles II on matching builds first. Choose a map installed on every PC.", ...steps];
+  }
   const setup = game === "arma-3" && edition === "cold-war-rearmed-iii"
     ? "Load the host's Cold War Rearmed III preset, required items and Missions pack before joining."
     : editionSetup(game, edition);
@@ -3718,6 +3731,38 @@ export function lanPartySteps(game: string, edition: string | null | undefined, 
 }
 
 export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode | null, editionSlug?: string | null): string[] {
+  const cfg = catalogIntegrations(gameSlug);
+  if (cfg?.party?.enabled === false) return [];
+  const retail = !editionSlug || editionSlug === "official" || editionSlug === "base";
+  const key = gameSlug + ":" + editionSlug;
+  const custom = cfg?.multiplayer;
+  const guide = editionPartyGuides.get(key);
+  if (!hostMode && guide && custom?.adapterType === "official" && custom.client?.inGameSteps?.length) {
+    return custom.client.inGameSteps;
+  }
+  if (!hostMode && guide && getMultiplayerAdapter(gameSlug).adapterType === "official") return [...guide];
+  const shard = shardNames.get(key);
+  if (!custom && shard && (!hostMode || hostMode === "public")) {
+    const rendezvous = gameSlug === "asherons-call"
+      ? "Meet by the same town’s lifestone and recruit each other into a fellowship."
+      : "Choose the same realm before creating characters. Swap character names and invite each other to a group.";
+    return ["Everyone needs a character on " + shard + ". Check the selected server before signing in.", rendezvous];
+  }
+  if (!custom && gameSlug === "zero-k" && hostMode === "public") return [
+    "Open Multiplayer and find the battle selected in your party. Check the room name, map and game mode.",
+    "Join that battle and choose a team. Make sure everyone is playing before you ready up.",
+  ];
+  if (gameSlug === "core-keeper" && hostMode === "dedicated") {
+    return getMultiplayerAdapter(gameSlug).client?.inGameSteps ?? [];
+  }
+  if (!custom && gameSlug === "flightgear" && (hostMode === "public" || hostMode === "dedicated")) return [
+    "Pick a different callsign for each pilot. Choose the same airport and share the ICAO code and parking positions before launching.",
+    "Join the selected server and look for your crew in the pilot list. Agree on a runway and take turns entering it.",
+  ];
+  if (!custom && gameSlug === "srb2" && hostMode === "public") return [
+    "Match the SRB2 version and add-ons. Join the same server from the party and check the zone and mode.",
+    "If joining manually, use Multiplayer and select that server or enter its address and port.",
+  ];
   // These public world pickers still leave the final rendezvous to the players.
   // Use the selected catalog adapter so an override can replace or revoke it.
   if (hostMode === "public" && (gameSlug === "old-school-runescape" || gameSlug === "asherons-call")) {
@@ -3734,6 +3779,8 @@ export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode 
     "Pick a Classified server with room for the group. Share its name and join it from the game's server browser.",
   ];
   if (hostMode !== null) return [];
+  const versus = nativeVersusGuides.get(gameSlug);
+  if (retail && versus && !custom) return [...versus];
   const lobby = clientLobby(gameSlug, editionSlug);
   if (lobby) return [...lobby];
   const utMod = gameSlug === "unreal-tournament-2004" && ut2004Mods.get(editionSlug ?? "");
@@ -3762,6 +3809,9 @@ export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode 
     "Start Zero Hour Unbound on the same build with matching mods. Have one player host a game.",
     "Join the host's game through https://zerohourunbound.com/play and let the browser open Unbound.",
   ];
+  // The fallback describes retail play. It must not turn a solo expansion
+  // (including a similarly named campaign) into a multiplayer client.
+  if (!retail && (Object.hasOwn(nativePartyGuides, gameSlug) || gameSlug === "diablo-hellfire")) return [];
   if (gameSlug === "resident-evil" && editionSlug !== "shattered") return [];
   if (editionPartyClients[gameSlug] && editionSlug !== editionPartyClients[gameSlug]) return [];
   const adapter = getMultiplayerAdapter(gameSlug);
