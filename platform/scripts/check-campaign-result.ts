@@ -6,6 +6,7 @@ import { checkPlanetSideCapture } from "../src/lib/events/campaignPlanetSide";
 import { checkHypersomniaFinal } from "../src/lib/events/campaignHypersomnia.server";
 import { checkSiegeReplay } from "../src/lib/events/campaignSiege";
 import { checkLibreCorsa } from "../src/lib/events/campaignLibreCorsa";
+import { checkZeroKDuel } from "../src/lib/events/campaignZeroK.server";
 import { z } from "zod";
 import { beginChapter, planFromTemplate, applyFinal, type ResultReader } from "../src/lib/events/campaign";
 import { seriesReader, type Recording } from "../src/lib/events/campaignReaders";
@@ -37,6 +38,15 @@ async function check(){
     throw Error("Usage: tsx scripts/check-campaign-result.ts file.json [--lookup | --prepare-rescue directory | --prepare-kart directory | --prepare-goldeneye directory | --capture files...]");
   const b=input.parse(JSON.parse(readPrivateFile(file,25*1024*1024).toString("utf8").replace(/^\uFEFF/,"")));
   if (!!b.record === !!option)throw Error("Choose exactly one input source");
+  if (b.game === "zero-k") {
+    if (b.edition !== "official" || option !== "--capture" || rest.length !== 2) {
+      throw Error("Provide the official Zero-K duel page with winners and its .sdfz replay");
+    }
+    const page = readPrivateFile(rest[0], 1024 * 1024).toString("utf8");
+    const review = checkZeroKDuel(b, page, readPrivateFile(rest[1], 16 * 1024 * 1024));
+    console.log(JSON.stringify({mode:"review only", game:b.game, edition:b.edition, ...review, stored:false}));
+    return;
+  }
   if (b.game==="librecorsa") {
     if (b.edition !== "official" || option !== "--capture" || rest.length !== 2 || b.record) {
       throw Error("Provide the final LibreCorsa host JSON and the independently recorded starting grid");

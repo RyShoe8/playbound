@@ -75,6 +75,23 @@ The Campaigns check passes once a game or edition has one campaign with everythi
 
 Keep one research record per catalog slug in [campaignAudit.json](../src/lib/events/campaignAudit.json). References may establish only the game or mode. Cite a primary technical source where available. Record the intended mode, what to inspect and the narrowest unresolved test. Never write Verified there.
 
+### Zero-K duel review
+
+For an official human duel, save the [battle detail page with winners visible](https://zero-k.info/Battles/Detail/2564922?ShowWinners=True)
+and its original manual replay download. Use a reservation made independently of the evidence.
+Set `game` to `zero-k`, `edition` to `official`, `match` to the decimal battle ID and `build` to
+the full game version including `Zero-K v`. Use the exact map name, UTC millisecond time bounds
+and each player's numeric Zero-K profile ID as the account string.
+
+```sh
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$BATTLE_HTML" "$REPLAY_SDFZ"
+```
+
+The offline check compares the report with the [Spring demo header](https://github.com/beyond-all-reason/spring/blob/BAR105/rts/System/LoadSave/demofile.h),
+starting roster and winning ally. It rejects unsupported page formats, mismatched clients, draws, bots
+and unfinished recordings. It never awards credit. Account ownership, attempt binding and the exact
+finish time still need independent verification. Keep captures private because replays include player data.
+
 ### Online guest results
 
 Use `onlinePackageOnly` to limit an unsupported assessment to a specific URL and the online route alone. A new edition, transport, URL or reader reopens the check. Revisit the finding when the site changes at the same URL. An N/A entry counts toward coverage and never grants campaign credit.
