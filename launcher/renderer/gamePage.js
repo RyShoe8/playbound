@@ -4,6 +4,8 @@
  * to the title everywhere else. Styles: gamePage.css.
  */
 
+import { prependEditionTile } from "./editionTile.js";
+
 const CORE_TABS = ["overview", "editions", "mods", "achievements", "servers", "controls", "guides", "reviews"];
 const EDITION_TABS = ["overview","servers","install","controls","mods","achievements","guides","reviews"];
 
@@ -13,6 +15,7 @@ function mountTitle(container, nav, detail, parent) {
   if(!heading)return;
   page.classList.add("play-desk");
   const edition=nav.id==="edition-detail-tabs";
+  if (edition) prependEditionTile(heading.querySelector("h1")?.parentElement, detail);
   const mod=nav.id==="mod-detail-tabs";
   const source=parent?.screenshots?.[0]||detail.screenshots?.[0]||detail.heroImage||detail.coverImage||parent?.coverImage;
   if(source){

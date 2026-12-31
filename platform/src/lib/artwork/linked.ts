@@ -29,6 +29,8 @@ const galleries: Readonly<Record<string, RecordLink & { index: number; wide: Ass
 );
 const links: Readonly<Record<string, RecordLink>> = { ...galleries, ...records };
 export type LinkedArt = {
+  /** Small portrait for headings and library rows. Never use as a full-size cover. */
+  tile?: string;
   cardThumbnail?: boolean;
   cardPath?: string;
   wide?: string;
@@ -59,6 +61,8 @@ export type Scene = {
   lightLogoBackdrop?: boolean;
   posterIndex?: number;
   parentPoster?: boolean;
+  // A project's portrait tile belongs to one release, never to its parent gallery.
+  tile?: { website: string; version: string; image: Asset };
   poster?: Asset;
 };
 
@@ -97,6 +101,9 @@ function withScene(game: ArtGame, previous?: LinkedArt, edition?: Edition): Link
     if (!selected || (selected !== expected && selected !== delivered.get(expected))) return previous;
   }
   if (scene.linkedWide && previous?.wide !== scene.linkedWide) return previous;
+  const tile = scene.tile && edition?.links?.website === scene.tile.website &&
+    edition.version === scene.tile.version ? scene.tile.image : undefined;
+  if (scene.tile && !tile && !scene.wide && !scene.linkedWide && !scene.logo && !scene.poster) return previous;
   if (scene.poster) {
     const poster = scene.parentPoster
       ? game.linkedArt?.poster || game.coverImage
@@ -110,6 +117,7 @@ function withScene(game: ArtGame, previous?: LinkedArt, edition?: Edition): Link
     ...(scene.logo && { logo: scene.logo.url }),
     ...(scene.logo && scene.lightLogoBackdrop && { logoBackdrop: "light" as const }),
     ...(scene.poster && { poster: scene.poster.url }),
+    ...(tile && { tile: tile.url }),
   };
 }
 
@@ -268,14 +276,16 @@ export function linkEvidence(gameSlug: string, editionSlug: string | undefined, 
     }
     const wide = scene.wide ?? original?.wide;
     const logo = scene.logo ?? original?.logo;
+    const tile = scene.tile && art.tile === scene.tile.image.url ? scene.tile : undefined;
     const poster = scene.poster ?? original?.poster;
     if (wide?.url === art.wide && logo?.url === art.logo && poster?.url === art.poster) {
       // Adding a parent poster doesn't turn a project's wide image into a gallery screenshot.
       const source = !scene.wide && original?.wide
         ? original.source
-        : !wide && scene.logo ? "Project"
+        : !wide && (scene.logo || tile) ? "Project"
         : scene.editionId && !scene.editionGallery ? "Base game gallery" : "Catalog gallery";
-      return { source: scene.source ?? source, product: original?.product ?? scene.steamId, wide, logo, poster };
+      return { source: scene.source ?? source, product: original?.product ?? tile?.website ?? scene.steamId,
+        wide, logo, poster, ...(tile && { tile: tile.image }) };
     }
   }
   if (entry && entry.wide?.url === art.wide && entry.poster?.url === art.poster && entry.logo?.url === art.logo) {

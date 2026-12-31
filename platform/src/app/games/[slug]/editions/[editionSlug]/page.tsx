@@ -468,6 +468,7 @@ async function EditionContent({
 
       {/* ── Heading and tabs ───────────────────────────────────── */}
       <GameHeading
+        tile={edition.linkedArt?.tile}
         artwork={screenshots.find(Boolean) || heroImage || game.coverImage}
         meta={<><span className="pb-edition-id">{editionIdentifier(edition)}</span>{edition.developerName && <span>{edition.developerName}</span>}<Link href={"/games/"+game.slug}>{game.title}</Link></>}
         title={edition.name}

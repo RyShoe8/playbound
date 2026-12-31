@@ -3,6 +3,23 @@
  * top, media beside a summary card, and panels below. The website's version of
  * the same page is platform/src/app/game-page.css. Behaviour: gamePage.js.
  */
+.play-desk .game-heading > div:has(> .edition-tile) {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  column-gap:clamp(10px,1.3cqi,16px);
+  align-content:center;
+}
+.play-desk .game-heading .edition-tile {
+  grid-row:1 / 4;
+  align-self:center;
+  width:clamp(44px,6cqi,64px);
+  height:auto;
+  aspect-ratio:2/3;
+  object-fit:contain;
+  border-radius:6px;
+  box-shadow:0 3px 12px #0006;
+}
+
 #app #content .game-studio {
   --inset: clamp(4px, .8cqi, 12px);
   --panel: linear-gradient(145deg, #172230, #121d2a);

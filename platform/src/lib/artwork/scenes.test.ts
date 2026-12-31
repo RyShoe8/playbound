@@ -52,6 +52,7 @@ it.each(Object.keys(catalog))("keeps the reviewed scene tied to its original gal
   const editionShots: string[] = [];
   const edition = {
     id: row.editionId, slug: editionSlug, gameSlug: slug, name: row.title,
+    version: row.tile?.version, links: { website: row.tile?.website },
     status: "active", visibility: "public", branding: { heroImage: row.editionCover, screenshots: editionShots },
   } as Edition;
   const shots = row.editionGallery ? editionShots : screenshots;
@@ -61,6 +62,23 @@ it.each(Object.keys(catalog))("keeps the reviewed scene tied to its original gal
   const project = (parent = game, child = edition) => editionSlug ? editionArtwork(parent, child) : gameArtwork(parent);
   const art = project();
   const evidence = linkEvidence(slug, editionSlug, art);
+  if (row.tile) {
+    const { image, website } = row.tile;
+    expect(image.height).toBeGreaterThan(image.width);
+    expect(image.width).toBeGreaterThanOrEqual(144);
+    expect(new URL(image.url).protocol).toBe("https:");
+    expect(art?.tile).toBe(image.url);
+    expect(art?.poster).not.toBe(image.url);
+    expect(evidence?.product).toBe(website);
+    expect(evidence && "tile" in evidence && evidence.tile).toEqual(image);
+    for (const change of [{ version: "next" }, { links: {} }, { links: { website: "https://example.org/" } }]) {
+      const other = project(game, { ...edition, ...change });
+      expect(other?.tile).toBeUndefined();
+      expect(other?.wide).toBe(art?.wide);
+    }
+    expect(project(game, { ...edition, virtual: true })?.tile).toBeUndefined();
+    expect(project(game, { ...edition, status: "archived" })?.tile).toBeUndefined();
+  }
   if (row.lightLogoBackdrop) {
     expect(row.logo).toBeDefined();
     expect(art?.logoBackdrop).toBe("light");

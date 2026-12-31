@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, Download, ExternalLink, FolderOpen, LibraryBig, Play, Trash2, UserPlus, Users, Star } from "@/components/icons";
 import { editionCountFor, preferredInstall } from "@/lib/library/installedEditions";
+import { EditionTile } from "@/components/editions/EditionTile";
 import type { Game } from "@/lib/data/types";
 import {
   launcherInstallUrl,
@@ -117,6 +118,7 @@ const mobileOsSnapshot = () => parseMobileOs(navigator.userAgent);
 const serverMobileOs = () => "other" as const;
 
 export type LibraryEditionItem = {
+  tile?: string;
   publicActive?: boolean;
   slug: string;
   name: string;
@@ -809,6 +811,7 @@ function DesktopLibraryRow({
                     className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-card/70 px-3 py-1.5 text-xs border border-border/40"
                   >
                     <div className="flex items-center gap-1.5 min-w-0">
+                      {editionsOpen && ed.tile && <EditionTile src={ed.tile} compact />}
                       <Link
                         href={ed.href || `/games/${game.slug}`}
                         className="font-semibold truncate text-foreground hover:underline"
@@ -1283,7 +1286,12 @@ export function LibraryGrid({
                   <Link href={"/games/"+slug}>Game overview →</Link>
                   {game.controls?.schemes?.length?<Link href={"/games/"+slug+"?tab=controls"}>Controls</Link>:null}
                   {!!modsByBase[slug]?.length&&<Link href={"/games/"+slug+"?tab=mods"}>Mods</Link>}
-                  {editions.filter(ed=>ed.href).map(ed=><Link key={ed.slug} href={ed.href!}>{ed.name} →</Link>)}</nav>}
+                  {editions.filter(ed=>ed.href).map(ed=>(
+                    <Link key={ed.slug} href={ed.href!} className={ed.tile ? "inline-flex items-center gap-2" : undefined}>
+                      {ed.tile && <EditionTile src={ed.tile} compact />}
+                      {ed.name} →
+                    </Link>
+                  ))}</nav>}
               </>}
             </div>;
           })}

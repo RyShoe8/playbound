@@ -211,6 +211,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   );
 
   const editionsByGame: Record<string, {
+    tile?: string;
     publicActive: boolean;
     slug: string;
     name: string;
@@ -228,6 +229,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
     const publicOnly = all.filter(edition => edition.visibility === "public");
     const editions = publicOnly.length ? publicOnly : all.slice(0, 1);
     editionsByGame[game.slug] = editions.map(e => ({
+      tile: e.linkedArt?.tile,
       publicActive: isPublicPartyEdition(e),
       slug: e.slug,
       name: e.name,

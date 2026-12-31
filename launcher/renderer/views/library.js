@@ -5,6 +5,7 @@ import { discovery, reviewScan, imported } from "../libraryDiscovery.js";
 import {partyAllowed,watchPartyAccess,bindExclusiveAccess} from "../passAccess.mjs";
 import { partyStore } from "../partyStore.js";
 import { bindCoverFallback, resetCoverLoader } from "../libraryArt.js";
+import { prependEditionTile } from "../editionTile.js";
 export { recentArt } from "../libraryArt.js";
 import {covers} from "../artCache.mjs";
 import {itemSupportsController} from "../controllerTag.js";
@@ -1888,6 +1889,7 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
           }
         `;
         bindEditionLink(infoDiv.querySelector(".library-edition-row-name"), game, ed);
+        prependEditionTile(infoDiv, ed.catalogRecord, true);
         row.appendChild(infoDiv);
 
         const rowActions = document.createElement("div");
