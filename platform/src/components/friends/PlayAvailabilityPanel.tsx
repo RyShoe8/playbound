@@ -68,7 +68,7 @@ export function PlayAvailabilityPanel({ games = [], compact = false, onWindows, 
     if (busy) return "Already saving.";
     setBusy(true); setError(""); setNotice("");
     try {
-      const response = await fetch("/api/friends/availability", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) });
+      const response = await fetch("/api/friends/availability", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...next, showNameOnDiscord: undefined }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not save availability");
       setEventTime(""); setEditOpen(false); setAvailability(data.availability); setDraft(data.availability); setNotice(data.availability.publishLooking ? "Saved. You’ll appear in Looking to Party during your play windows." : "Availability saved. Only your friends can see it."); setNow(Date.now());
@@ -125,11 +125,7 @@ export function PlayAvailabilityPanel({ games = [], compact = false, onWindows, 
       <p className="text-sm text-muted-foreground">Your full schedule stays friends-only. One-time windows expire automatically. Your usual week stays saved until you change it. Appear offline and Hide activity also hide availability and automatic Looking to Party listings.</p>
       <label className="grid max-w-sm gap-1 text-sm">Weekly timezone<input className={field} value={draft.timezone} onChange={event => setDraft({ ...draft, timezone: event.target.value })} placeholder="America/Chicago" /></label>
       <h3 className="font-semibold">My usual week</h3>
-      <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1 size-4 shrink-0 accent-primary" checked={!!draft.publishLooking} onChange={event => setDraft({ ...draft, publishLooking: event.target.checked, showNameOnDiscord: event.target.checked })} /><span>Show me in Looking to Party during my play windows<small className="mt-1 block text-muted-foreground">Signed-in players can see your name and installed games while you’re available. Your full schedule stays friends-only. Save below to apply.</small></span></label>
-      {draft.publishLooking && <label className="flex items-start gap-3 pl-6 text-sm">
-        <input type="checkbox" className="mt-1 size-4 shrink-0 accent-primary" checked={!!draft.showNameOnDiscord} onChange={event => setDraft({ ...draft, showNameOnDiscord: event.target.checked })} />
-        Show my PlayBound username in Discord’s #find-players during these windows
-      </label>}
+      <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1 size-4 shrink-0 accent-primary" checked={!!draft.publishLooking} onChange={event => setDraft({ ...draft, publishLooking: event.target.checked })} /><span>Show me in Looking to Party during my play windows<small className="mt-1 block text-muted-foreground">Signed-in players can see your name and installed games while you’re available, and your username appears in #find-players on the PlayBound Discord unless you hide it in Privacy. Your full schedule stays friends-only. Save below to apply.</small></span></label>
       <p className="text-xs text-muted-foreground">Choose daytime or evening windows. For overnight availability, use a window on each day.</p>
       {draft.weekly.map((slot,i) => {
         const change = (patch: Partial<typeof slot>) => setDraft({...draft,weekly:draft.weekly.map((s,j)=>i===j?{...s,...patch}:s)});

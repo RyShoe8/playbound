@@ -4,7 +4,9 @@ import { after, NextResponse } from "next/server";
 import { getFriendsUserId } from "@/lib/friendsAuth";
 import { availabilitySchema } from "@/lib/friends/availabilitySchema";
 import { availabilityForFriends } from "@/lib/friends/availabilityService";
+import { keepDiscordNameChoice } from "@/lib/friends/discordName";
 import PlayAvailability from "@/lib/models/PlayAvailability";
+import User from "@/lib/models/User";
 import dbConnect from "@/lib/db";
 import { revalidateMultiplayerActivity } from "@/lib/multiplayer/activity";
 const headers = { "Cache-Control": "private, no-store" };
@@ -32,7 +34,11 @@ export async function PUT(req: Request) {
   const parsed = availabilitySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400, headers });
   await dbConnect();
-  await PlayAvailability.updateOne({ userId: id }, { $set: parsed.data }, { upsert: true, runValidators: true });
+  const { showNameOnDiscord, ...saved } = parsed.data;
+  // The name choice lives in privacy settings now. Unticking an older launcher's box still counts.
+  if (saved.publishLooking && showNameOnDiscord === false) await User.updateOne({ _id: id }, { $set: { "preferences.showNameOnDiscord": false } });
+  await keepDiscordNameChoice(id, await PlayAvailability.findOne({ userId: id }).select("publishLooking showNameOnDiscord").lean<{ publishLooking?: boolean; showNameOnDiscord?: boolean }>());
+  await PlayAvailability.updateOne({ userId: id }, { $set: saved, $unset: { showNameOnDiscord: 1 } }, { upsert: true, runValidators: true });
   revalidateMultiplayerActivity();
   matchAfterSave();
   return NextResponse.json({ success: true, availability: parsed.data }, { headers });

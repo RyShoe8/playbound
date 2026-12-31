@@ -145,7 +145,7 @@ function LfgGamePicker({
       <div>
         <h4 className="font-bold">What do you want to play?</h4>
         <p className="text-sm text-muted-foreground">
-          Pick games or leave this blank if you’re up for anything. Your PlayBound username and game picks appear in #find-players on the PlayBound Discord for up to an hour.
+          Pick games or leave this blank if you’re up for anything. Your PlayBound username and game picks appear in #find-players on the PlayBound Discord for up to an hour. You can hide your name in Friends → Privacy.
         </p>
       </div>
 
@@ -231,6 +231,7 @@ export function FriendsView({
   const [allowPlayInvites, setAllowPlayInvites] = useState(true);
   const [notifyFriendActivity, setNotifyFriendActivity] = useState(true);
   const [findable, setFindable] = useState(false);
+  const [nameOnDiscord, setNameOnDiscord] = useState(true);
   const section = useWorkspaceSection("friends");
   const [more, setMore] = useState(false);
   const [query, setQuery] = useState("");
@@ -305,6 +306,7 @@ export function FriendsView({
           setAllowPlayInvites(data.allowPlayInvites !== false);
           setNotifyFriendActivity(data.notifyFriendActivity !== false);
           setFindable(Boolean(data.findableByGames));
+          setNameOnDiscord(data.showNameOnDiscord !== false);
         })
         .catch(() => {});
       void fetch("/api/play-together")
@@ -377,6 +379,9 @@ export function FriendsView({
       if (patch.findableByGames !== undefined) {
         setFindable(patch.findableByGames);
       }
+      if (patch.showNameOnDiscord !== undefined) {
+        setNameOnDiscord(patch.showNameOnDiscord);
+      }
       return true;
     } finally {
       setAppearBusy(false);
@@ -421,7 +426,7 @@ export function FriendsView({
       const res = await fetch("/api/presence/lfg", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ enabled: true, gameSlugs, showNameOnDiscord: true }),
+        body: JSON.stringify({ enabled: true, gameSlugs }),
       });
       if (res.ok) {
         setLfgActive(true);
@@ -659,6 +664,13 @@ export function FriendsView({
               checked={findable}
               disabled={appearBusy}
               onChange={() => void patchVisibility({ findableByGames: !findable })}
+            />
+            <PrivacyToggle
+              label="Show my name in Discord"
+              description="Your PlayBound username appears in #find-players when you're looking to play"
+              checked={nameOnDiscord}
+              disabled={appearBusy}
+              onChange={() => void patchVisibility({ showNameOnDiscord: !nameOnDiscord })}
             />
           </div>
       </div>

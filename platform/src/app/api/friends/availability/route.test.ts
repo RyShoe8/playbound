@@ -4,7 +4,8 @@ vi.mock("next/server", async (original) => ({ ...await original<typeof import("n
 vi.mock("@/lib/friendsAuth", () => ({ getFriendsUserId: mocks.auth }));
 vi.mock("@/lib/db", () => ({ default: mocks.db }));
 vi.mock("@/lib/multiplayer/activity", () => ({ revalidateMultiplayerActivity: vi.fn() }));
-vi.mock("@/lib/models/PlayAvailability", () => ({ default: { updateOne: mocks.update } }));
+vi.mock("@/lib/models/PlayAvailability", () => ({ default: { updateOne: mocks.update,
+  findOne: () => ({ select: () => ({ lean: async () => null }) }) } }));
 vi.mock("@/lib/friends/availabilityService", () => ({ availabilityForFriends: mocks.friends }));
 import { GET, PUT, PATCH } from "./route";
 import { emptyAvailability } from "@/lib/friends/availability";
@@ -21,7 +22,7 @@ it("scopes writes to the authenticated user, ignoring a supplied user ID", async
   const response = await PUT(new Request("https://test/api/friends/availability", { method: "PUT", body: JSON.stringify({ ...emptyAvailability(), userId: "someone-else" }) }));
   expect(response.status).toBe(200);
   expect(mocks.after).toHaveBeenCalledOnce();
-  expect(mocks.update).toHaveBeenCalledWith({ userId: "owner" }, { $set: { ...emptyAvailability(), publishLooking: false, showNameOnDiscord: false } }, { upsert: true, runValidators: true });
+  expect(mocks.update).toHaveBeenCalledWith({ userId: "owner" }, { $set: { ...emptyAvailability(), publishLooking: false }, $unset: { showNameOnDiscord: 1 } }, { upsert: true, runValidators: true });
 });
 it("rejects invalid data without a write", async () => {
   mocks.auth.mockResolvedValue("owner");

@@ -93,6 +93,8 @@ const UserSchema = new Schema({
     hideActivityFromFriends: { type: Boolean, default: false },
     /** When false, friends cannot send play invites. */
     allowPlayInvites: { type: Boolean, default: true },
+    /** When false, Discord's #find-players counts this player without naming them. Unset means shown. */
+    showNameOnDiscord: { type: Boolean },
     /** When false, skip friend-started-playing / LFG notifications. */
     notifyFriendActivity: { type: Boolean, default: true },
     /**

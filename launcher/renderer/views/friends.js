@@ -244,7 +244,7 @@ function currentUserId(party) {
 }
 
 /*
- * Activity privacy — the site's five switches, in the same order and words.
+ * Activity privacy — the site's switches, in the same order and words.
  * Replaces a separate "Appear offline" header button that duplicated the
  * first of them.
  */
@@ -254,6 +254,7 @@ const PRIVACY_TOGGLES = [
   { key: "allowPlayInvites", label: "Allow play invites", description: "Friends can invite you to play", fallback: true },
   { key: "notifyFriendActivity", label: "Play activity notifications", description: "Friendsâ€™ activity and Play Together matches", fallback: true },
   { key: "findableByGames", label: "Let players find me by game", description: "Signed-in players can find you by the games in your library", fallback: false },
+  { key: "showNameOnDiscord", label: "Show my name in Discord", description: "Your PlayBound username appears in #find-players when you're looking to play", fallback: true },
 ];
 
 function wireActivityPrivacy() {
@@ -688,7 +689,7 @@ async function renderFriendsView({partyId} = {}) {
           <div>
             <h2 style="margin: 0; font-size: 16px; font-weight: bold;">What do you want to play?</h2>
             <p class="view-sub" style="margin: 4px 0 0; font-size: 13px;">
-              Pick games or leave this blank if you’re up for anything. Your PlayBound username and game picks appear in #find-players on the PlayBound Discord for up to an hour.
+              Pick games or leave this blank if you’re up for anything. Your PlayBound username and game picks appear in #find-players on the PlayBound Discord for up to an hour. You can hide your name in Friends → Privacy.
             </p>
           </div>
           <div id="lfg-chosen" class="card-tags" style="margin: 0;"></div>

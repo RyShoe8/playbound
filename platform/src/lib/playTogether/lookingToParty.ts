@@ -5,6 +5,8 @@ import LibraryEntry from "@/lib/models/LibraryEntry";
 import User from "@/lib/models/User";
 import { listGames } from "@/lib/catalog";
 import { publicAvailability } from "@/lib/friends/publicAvailability";
+import { showsNameOnDiscord } from "@/lib/friends/discordName";
+import PlayAvailability from "@/lib/models/PlayAvailability";
 import { scheduledLookingEnd } from "@/lib/friends/availability";
 
 /**
@@ -39,7 +41,6 @@ async function visibleLookingPresences(now = Date.now()) {
     const picks = preferences.mode === "games" ? [...new Set(preferences.games)] : [];
     return [{
       userId, lookingForPlayersUntil: new Date(end), lookingForPlayersGameIds: picks,
-      showNameOnDiscord: availability.showNameOnDiscord === true,
     }];
   });
 
@@ -84,9 +85,11 @@ export async function getLookingToPartyCounts(): Promise<{
 /** Keep the public counts anonymous. Only the Discord sync needs names. */
 export async function discordLookingToParty(now: number) {
   const { presences, users } = await visibleLookingPresences(now);
-  const shared = new Set(presences.filter(p => p.showNameOnDiscord).map(p => p.userId));
+  const schedules = users.length ? await PlayAvailability.find({ userId: { $in: users.map(user => user._id) }, showNameOnDiscord: false })
+    .select("userId publishLooking showNameOnDiscord").lean<{ userId: unknown; publishLooking?: boolean; showNameOnDiscord?: boolean }[]>() : [];
+  const scheduleOf = new Map(schedules.map(row => [String(row.userId), row]));
   const usernames = users
-    .filter(user => shared.has(String(user._id)))
+    .filter(user => showsNameOnDiscord((user as { preferences?: { showNameOnDiscord?: boolean } }).preferences?.showNameOnDiscord, scheduleOf.get(String(user._id))))
     .map(user => String(user.username ?? "").trim())
     // Keep international names, but omit contact details, mention syntax and generated placeholders.
     .filter(name => /^[\p{L}\p{M}\p{N}_ '’-]{3,20}$/u.test(name) && !/^pb_[0-9a-f]{12}$/i.test(name))
