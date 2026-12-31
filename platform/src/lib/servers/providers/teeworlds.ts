@@ -39,9 +39,18 @@ export function parseTeeworldsServers(servers: DdnetServerAddress[]): GameServer
   for (const s of servers) {
     const info = s.info;
     if (!info || !info.name) continue;
-    const addrs = s.addresses || [];
-    const parsed = addrs.length > 0 ? parseAddress(addrs[0]) : null;
+    const addrs = Array.isArray(s.addresses) ? s.addresses : [];
+    const endpoints = addrs.flatMap(address => {
+      if (typeof address !== "string") return [];
+      const endpoint = parseAddress(address);
+      if (!endpoint) return [];
+      const gameVersion = address.match(/^tw-0\.[67](?=\+udp:\/\/)/)?.[0];
+      return [{ ...endpoint, gameVersion }];
+    });
+    const parsed = endpoints.find(e => e.gameVersion) ?? endpoints[0];
     if (!parsed) continue;
+    // Count the population once, even when both clients can use the room.
+    const alternate = endpoints.find(e => e.gameVersion && e.gameVersion !== parsed.gameVersion);
 
     const countryCode = s.location?.split(":")[1]?.toUpperCase() || null;
     const playerCount = Array.isArray(info.clients) ? info.clients.length : 0;
@@ -57,14 +66,26 @@ export function parseTeeworldsServers(servers: DdnetServerAddress[]): GameServer
       maxPlayers,
       map: mapName,
       gameType: info.game_type || "dm",
-      gameVersion: addrs[0]?.match(/^tw-0\.[67](?=\+)/)?.[0],
+      gameVersion: parsed.gameVersion,
+      ...(alternate?.gameVersion && { alternateEndpoint: { ...alternate, gameVersion: alternate.gameVersion } }),
       location: countryCode ? { countryCode } : null,
       protected: Boolean(info.passworded),
     });
   }
 
   list.sort((a, b) => (b.players ?? 0) - (a.players ?? 0));
-  return list.slice(0, MAX_SERVERS);
+  // Avoid letting a full page of busy DDNet-only rooms hide every stock
+  // server (or vice versa). Preserve the existing directory size limit.
+  const keep = new Set<GameServer>();
+  for (const protocol of ["tw-0.6", "tw-0.7"]) {
+    const first = list.find(s => s.gameVersion === protocol || s.alternateEndpoint?.gameVersion === protocol);
+    if (first) keep.add(first);
+  }
+  for (const room of list) {
+    if (keep.size >= MAX_SERVERS) break;
+    keep.add(room);
+  }
+  return list.filter(room => keep.has(room));
 }
 
 export async function fetchTeeworldsServers(): Promise<GameServer[]> {

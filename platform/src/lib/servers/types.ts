@@ -26,6 +26,8 @@ export type GameServer = {
   /** Facts supplied by a live directory or room, never inferred from the display name. */
   acceptingPlayers?: boolean;
   gameVersion?: string;
+  /** The same room may advertise a second protocol, sometimes on another port. */
+  alternateEndpoint?: { gameVersion: string; host: string; port: number };
   populationCheckedAt?: string;
   map: string | null;
   gameType: string | null;

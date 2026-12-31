@@ -58,6 +58,16 @@ function matchesRoom(slug: string, edition: string, s: GameServer, hosted: boole
   return true;
 }
 
+function endpointsForClient(slug: string, client: string, rows: GameServer[]) {
+  if (slug !== "teeworlds" && slug !== "ddnet") return rows;
+  const protocol = client === "ddnet" ? "tw-0.6" : "tw-0.7";
+  return rows.map(row => {
+    const alt = row.alternateEndpoint;
+    if (row.sourceType === "playbound_hosted" || alt?.gameVersion !== protocol) return row;
+    return { ...row, ...alt, id: alt.host + ":" + alt.port, alternateEndpoint: undefined };
+  });
+}
+
 /** Manual selection allows passworded and empty rooms. Use the same client
  * protocol checks as automatic joins, without their occupancy restrictions. */
 export function partyServerList(slug: string, edition: string | null, rows: GameServer[]) {
@@ -68,7 +78,7 @@ export function partyServerList(slug: string, edition: string | null, rows: Game
   // different client (e.g. Classified and Open Fortress vs stock TF2).
   const otherDirectory = supportsPulseSelection(slug, client) &&
     !pulseDirectory(slug, client) && Boolean(pulseDirectory(slug, "official"));
-  return rows.filter(row => {
+  return endpointsForClient(slug, client, rows).filter(row => {
     if (row.editionSlug && pulseEdition(slug, row.editionSlug) !== client) return false;
     const hosted = row.sourceType === "playbound_hosted";
     if (otherDirectory) return hosted && matchesRoom(slug, client, row, true);
@@ -88,7 +98,7 @@ export function eligiblePulseServers(
   const expected = pulseEdition(slug, edition);
   const directory = pulseDirectory(slug, edition);
   const seen = new Set<string>();
-  return result.servers.filter(server => {
+  return endpointsForClient(slug, expected, result.servers).filter(server => {
     const hosted = server.sourceType === "playbound_hosted";
     if (hosted) {
       if (!server.acceptingPlayers || !recent(server.populationCheckedAt, now)) return false;
