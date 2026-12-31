@@ -55,7 +55,6 @@ const PresenceSchema = new Schema(
     lookingForPlayersUntil: { type: Date, default: null, index: true },
     lookingForPlayersGameId: { type: String, default: null },
     lookingForPlayersGameIds: { type: [String], default: [] },
-    lookingForPlayersDiscordName: { type: Boolean, default: false },
 
     /** Phase 4: current party the user is in. Cleared when party ends or user leaves. */
     currentPartyId: {
@@ -99,7 +98,6 @@ export type PresenceDoc = {
   lookingForPlayersUntil?: Date | null;
   lookingForPlayersGameId?: string | null;
   lookingForPlayersGameIds?: string[];
-  lookingForPlayersDiscordName?: boolean;
   currentPartyId?: string | null;
   startedAt: Date;
   lastHeartbeat: Date;

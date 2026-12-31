@@ -1,5 +1,5 @@
 import { checkInviteRecipient } from "@/lib/playTogether/invites";
-import { PATCH as savePreferences } from "@/app/api/friends/availability/route";
+import { PATCH as savePreferences, PUT as saveAvailability } from "@/app/api/friends/availability/route";
 import { POST as sendFriendMessage } from "@/app/api/friends/message/route";
 import Notification from "@/lib/models/Notification";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
@@ -14,6 +14,7 @@ import PlatformEvent from "@/lib/models/PlatformEvent";
 import Presence from "@/lib/models/Presence";
 import { discordLookingToParty, getLookingToPartyCounts, listLookingToParty } from "@/lib/playTogether/lookingToParty";
 import { POST as setLooking } from "@/app/api/presence/lfg/route";
+import { GET as getVisibility, PATCH as setVisibility } from "@/app/api/presence/visibility/route";
 import { sweepStalePresence } from "@/lib/presence/server";
 vi.mock("@/lib/db", () => ({ default: async () => undefined }));
 vi.mock("next/server", async (original) => ({ ...await original<typeof import("next/server")>(), after: vi.fn() }));
@@ -24,6 +25,7 @@ vi.mock("@/lib/editions", () => ({
   }),
 }));
 vi.mock("@/lib/catalog", () => ({ getGame: async () => ({ slug: "openra", features: ["Multiplayer"] }), listGames: async () => [{ slug: "openra", title: "OpenRA" }] }));
+vi.mock("@/lib/presenceAuth", () => ({ getPresenceUserId: async () => owner }));
 vi.mock("@/lib/friendsAuth", () => ({ getFriendsUserId: async () => owner }));
 vi.mock("@/lib/multiplayer/activity", () => ({ revalidateMultiplayerActivity: vi.fn() }));
 let mongo: MongoMemoryServer;
@@ -66,16 +68,50 @@ it("creates a normal unlisted event without publishing a public listing", async 
   expect(await PlatformEvent.countDocuments({ visibility: { $ne: "unlisted" } })).toBe(0);
   expect(await User.countDocuments()).toBe(7);
 });
-it("uses the signed-in player's name only when the current request shares it with Discord", async () => {
-  const set = async (body: object) => {
-    const response = await setLooking(new Request("https://test/api/presence/lfg", { method: "POST", body: JSON.stringify(body) }));
-    expect(response.status).toBe(200);
-    return (await discordLookingToParty(Date.now())).usernames;
+it("names the signed-in player on Discord by default and lets them turn it off in privacy", async () => {
+  const names = async () => (await discordLookingToParty(Date.now())).usernames;
+  const look = (body: object) => setLooking(new Request("https://test/api/presence/lfg", { method: "POST", body: JSON.stringify(body) }));
+  const setting = async (show?: boolean) => (await (show === undefined ? getVisibility(new Request("https://test"))
+    : setVisibility(new Request("https://test", { method: "PATCH", body: JSON.stringify({ showNameOnDiscord: show }) })))).json();
+  expect((await setting()).showNameOnDiscord).toBe(true);
+  await look({ enabled: true, username: "someone_else" });
+  expect(await names()).toEqual(["owner"]);
+  expect(await setting(false)).toMatchObject({ showNameOnDiscord: false, allowPlayInvites: true });
+  expect(await names()).toEqual([]);
+  expect((await availabilityForFriends(owner)).availability.showNameOnDiscord).toBe(false);
+  await look({ enabled: true, showNameOnDiscord: true });
+  expect(await names()).toEqual([]);
+  await setting(true);
+  expect(await names()).toEqual(["owner"]);
+  await look({ enabled: false });
+  expect(await names()).toEqual([]);
+});
+it("keeps an earlier schedule opt-out when the schedule is saved or stopped", async () => {
+  const pref = async () => (await User.findById(owner).lean<{ preferences?: { showNameOnDiscord?: boolean } }>())?.preferences?.showNameOnDiscord;
+  const window = () => ({ startsAt: new Date(Date.now() - 60_000).toISOString(), endsAt: new Date(Date.now() + 3600_000).toISOString() });
+  const put = (body: object) => saveAvailability(new Request("https://test", { method: "PUT",
+    body: JSON.stringify({ timezone: "UTC", weekly: [], window: window(), ...body }) }));
+  const reset = async (schedule: object) => {
+    await User.updateOne({ _id: owner }, { $unset: { "preferences.showNameOnDiscord": 1 } });
+    await PlayAvailability.updateOne({ userId: owner }, { $set: { window: window(), ...schedule } });
   };
-  expect(await set({ enabled: true, showNameOnDiscord: true, username: "someone_else" })).toEqual(["owner"]);
-  expect(await set({ enabled: true })).toEqual([]);
-  expect(await set({ enabled: true, showNameOnDiscord: true })).toEqual(["owner"]);
-  expect(await set({ enabled: false })).toEqual([]);
+  await reset({ publishLooking: true, showNameOnDiscord: false });
+  await put({ publishLooking: false });
+  expect(await pref()).toBe(false);
+  await reset({ publishLooking: true, showNameOnDiscord: false });
+  await setLooking(new Request("https://test", { method: "POST", body: JSON.stringify({ enabled: false }) }));
+  expect(await pref()).toBe(false);
+  // The box was off by default for anyone who never shared a schedule, so that is not a choice.
+  await reset({ publishLooking: false, showNameOnDiscord: false });
+  await put({ publishLooking: true });
+  expect(await pref()).toBeUndefined();
+  expect((await discordLookingToParty(Date.now())).usernames).toEqual(["owner"]);
+  // Unticking the box in an older launcher still turns it off, even over an earlier yes.
+  await User.updateOne({ _id: owner }, { $set: { "preferences.showNameOnDiscord": true } });
+  await put({ publishLooking: true, showNameOnDiscord: false });
+  expect(await pref()).toBe(false);
+  await User.updateOne({ _id: owner }, { $unset: { "preferences.showNameOnDiscord": 1 } });
+  await PlayAvailability.updateOne({ userId: owner }, { $set: { publishLooking: false, window: null } });
 });
 it("lists only opted-in active windows, deduplicates manual LFG, and removes expired users", async () => {
   const now = Date.now();

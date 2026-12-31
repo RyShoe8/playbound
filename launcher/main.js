@@ -17061,6 +17061,7 @@ const VISIBILITY_KEYS = [
   "allowPlayInvites",
   "notifyFriendActivity",
   "findableByGames",
+  "showNameOnDiscord",
 ];
 
 ipcMain.handle("set-presence-visibility", async (_event, patch = {}) => {
@@ -17107,7 +17108,6 @@ ipcMain.handle("set-lfg", async (_event, enabled, gameSlugOrSlugs) => {
       method: "POST",
       body: {
         enabled: Boolean(enabled),
-        showNameOnDiscord: Boolean(enabled),
         gameSlug: enabled ? gameSlug : null,
         gameSlugs: enabled ? gameSlugs : [],
       },

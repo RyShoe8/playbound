@@ -74,7 +74,7 @@ it("names the player on the existing card, keeps public counts anonymous and rem
   const now = Date.now();
   await Presence.create({
     userId: ids[0], lookingForPlayersUntil: new Date(now + 60_000),
-    lookingForPlayersGameIds: ["openra", "draft-game"], lookingForPlayersDiscordName: true,
+    lookingForPlayersGameIds: ["openra", "draft-game"],
   });
   expect(await discordCards(now)).toEqual([expect.objectContaining({
     key: "looking", title: "Alex is looking to play", text: "OpenRA",
@@ -84,25 +84,26 @@ it("names the player on the existing card, keeps public counts anonymous and rem
   expect(await discordCards(now + 60_000)).toEqual([]);
 });
 
-it("combines manual and scheduled listings and counts older requests anonymously", async () => {
+it("names manual and scheduled players unless they turned their Discord name off", async () => {
   const now = Date.now();
   const endsAt = new Date(now + 60_000);
   await PlayAvailability.create({ userId: ids[1], timezone: "UTC", publishLooking: true,
     window: { startsAt: new Date(now - 1000), endsAt } });
   await Presence.create({ userId: ids[0], lookingForPlayersUntil: endsAt });
   const title = async () => (await discordCards(now))[0].title;
-  expect(await title()).toBe("2 people are looking to play");
-  await PlayAvailability.updateOne({ userId: ids[1] }, { showNameOnDiscord: true });
-  expect(await title()).toBe("Blake and 1 other are looking to play");
-  await Presence.updateOne({ userId: ids[0] }, { lookingForPlayersDiscordName: true });
   expect(await title()).toBe("Alex and Blake are looking to play");
-  await Presence.create({ userId: ids[1], lookingForPlayersUntil: endsAt });
-  expect(await title()).toBe("Alex and 1 other are looking to play");
+  await User.updateOne({ _id: ids[0] }, { $set: { "preferences.showNameOnDiscord": false } });
+  expect(await title()).toBe("Blake and 1 other are looking to play");
+  // The old box on the schedule still counts until the player uses the privacy setting.
+  await PlayAvailability.updateOne({ userId: ids[1] }, { showNameOnDiscord: false });
+  expect(await title()).toBe("2 people are looking to play");
+  await User.updateOne({ _id: ids[1] }, { $set: { "preferences.showNameOnDiscord": true } });
+  expect(await title()).toBe("Blake and 1 other are looking to play");
 });
 
 it.each(["preferences.appearOffline", "preferences.hideActivityFromFriends", "disabled"])(
   "keeps players with %s off the card even if they shared their name", async field => {
-    await Presence.create({ userId: ids[0], lookingForPlayersUntil: new Date(Date.now() + 60_000), lookingForPlayersDiscordName: true });
+    await Presence.create({ userId: ids[0], lookingForPlayersUntil: new Date(Date.now() + 60_000) });
     await User.collection.updateOne({ _id: new Types.ObjectId(ids[0]) }, { $set: { [field]: true } });
     expect(await discordCards()).toEqual([]);
   }
@@ -113,7 +114,7 @@ it("fits a busy group into one Discord title and includes international names", 
     username: i === 0 ? "Ana María" : `Player_${i.toString().padStart(13, "0")}`, email: `player${i}@example.test`,
   })));
   await Presence.insertMany(Object.values(users.insertedIds).map(userId => ({
-    userId, lookingForPlayersUntil: new Date(Date.now() + 60_000), lookingForPlayersDiscordName: true,
+    userId, lookingForPlayersUntil: new Date(Date.now() + 60_000),
   })));
   const cards = await discordCards();
   expect(cards).toHaveLength(1);
@@ -123,7 +124,7 @@ it("fits a busy group into one Discord title and includes international names", 
 
 it.each(["@everyone", "pb_123456abcdef", "alex@example.test"])("keeps %s out of Discord titles", async username => {
   await User.collection.updateOne({ _id: new Types.ObjectId(ids[0]) }, { $set: { username } });
-  await Presence.create({ userId: ids[0], lookingForPlayersUntil: new Date(Date.now() + 60_000), lookingForPlayersDiscordName: true });
+  await Presence.create({ userId: ids[0], lookingForPlayersUntil: new Date(Date.now() + 60_000) });
   expect((await discordCards())[0]).toMatchObject({ title: "1 person is looking to play", text: "Up for anything" });
 });
 

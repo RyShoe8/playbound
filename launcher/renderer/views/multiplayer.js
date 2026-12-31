@@ -312,7 +312,7 @@ function paintMultiplayerView(container) {
               <span class="dot" style="background:#fbbf24;"></span> Looking to Party Matchmaking
             </div>
             <h3>What games do you want to play right now?</h3>
-            <p>Your PlayBound username and game picks appear in #find-players on the PlayBound Discord for up to an hour. Signed-in players can also see your installed games. ${_cachedActivity?.roomOffers ? "Pick games for public room suggestions." : "Pick games to find other players."}</p>
+            <p>Your PlayBound username and game picks appear in #find-players on the PlayBound Discord for up to an hour. You can hide your name in Friends → Privacy. Signed-in players can also see your installed games. ${_cachedActivity?.roomOffers ? "Pick games for public room suggestions." : "Pick games to find other players."}</p>
           </div>
           <button type="button" class="mp-drawer-close" id="mp-close-ltp-drawer">${uiIcon("x")}</button>
         </div>

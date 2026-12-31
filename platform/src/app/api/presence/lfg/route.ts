@@ -1,4 +1,5 @@
 import PlayAvailability from "@/lib/models/PlayAvailability";
+import { keepDiscordNameChoice } from "@/lib/friends/discordName";
 import { scheduledLookingEnd } from "@/lib/friends/availability";
 import { serializeAvailability } from "@/lib/friends/availabilityService";
 import { NextResponse } from "next/server";
@@ -21,7 +22,6 @@ export async function POST(req: Request) {
   try {
     const body = (await req.json()) as {
       enabled?: boolean;
-      showNameOnDiscord?: boolean;
       gameSlug?: string | null;
       gameSlugs?: string[] | null;
     };
@@ -32,6 +32,7 @@ export async function POST(req: Request) {
       // Stop the active listing while preserving the audience of future weekly windows.
       const saved = await PlayAvailability.findOne({userId}).lean();
       if (saved?.publishLooking) {
+        await keepDiscordNameChoice(userId, saved);
         const until = scheduledLookingEnd(serializeAvailability(saved));
         if (until) await PlayAvailability.updateOne({userId,updatedAt:saved.updatedAt}, {
           $set: saved.weekly?.length ? { pausedUntil:new Date(until) } : { publishLooking:false },
@@ -42,7 +43,6 @@ export async function POST(req: Request) {
         {
           $set: {
             lookingForPlayersUntil: null,
-            lookingForPlayersDiscordName: false,
             lookingForPlayersGameId: null,
             lookingForPlayersGameIds: [],
           },
@@ -80,8 +80,6 @@ export async function POST(req: Request) {
       {
         $set: {
           lookingForPlayersUntil: expiresAt,
-          // Older clients only advertised visibility to signed-in players.
-          lookingForPlayersDiscordName: body.showNameOnDiscord === true,
           lookingForPlayersGameId: primarySlug,
           lookingForPlayersGameIds: gameSlugs,
           lastHeartbeat: new Date(),

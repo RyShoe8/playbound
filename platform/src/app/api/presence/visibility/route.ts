@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import dbConnect from "@/lib/db";
 import User from "@/lib/models/User";
+import { discordNameSetting } from "@/lib/friends/discordName";
 import { getPresenceUserId } from "@/lib/presenceAuth";
 import { trackServerEvent } from "@/lib/telemetry/server/trackServerEvent";
 
@@ -11,6 +12,7 @@ const schema = z.object({
   allowPlayInvites: z.boolean().optional(),
   notifyFriendActivity: z.boolean().optional(),
   findableByGames: z.boolean().optional(),
+  showNameOnDiscord: z.boolean().optional(),
 });
 
 /** GET /api/presence/visibility — current social privacy preferences. */
@@ -29,6 +31,7 @@ export async function GET(req: Request) {
     allowPlayInvites: prefs.allowPlayInvites !== false,
     notifyFriendActivity: prefs.notifyFriendActivity !== false,
     findableByGames: Boolean(prefs.findableByGames),
+    showNameOnDiscord: await discordNameSetting(userId, prefs.showNameOnDiscord),
   });
 }
 
@@ -46,7 +49,8 @@ export async function PATCH(req: Request) {
       body.hideActivityFromFriends === undefined &&
       body.allowPlayInvites === undefined &&
       body.notifyFriendActivity === undefined &&
-      body.findableByGames === undefined
+      body.findableByGames === undefined &&
+      body.showNameOnDiscord === undefined
     ) {
       return NextResponse.json({ error: "No fields to update" }, { status: 400 });
     }
@@ -67,6 +71,10 @@ export async function PATCH(req: Request) {
       $set["preferences.findableByGames"] = body.findableByGames;
     }
 
+    if (body.showNameOnDiscord !== undefined) {
+      $set["preferences.showNameOnDiscord"] = body.showNameOnDiscord;
+    }
+
     await User.findByIdAndUpdate(userId, { $set });
     if (body.appearOffline !== undefined) {
       void trackServerEvent({
@@ -84,6 +92,7 @@ export async function PATCH(req: Request) {
       allowPlayInvites: prefs.allowPlayInvites !== false,
       notifyFriendActivity: prefs.notifyFriendActivity !== false,
       findableByGames: Boolean(prefs.findableByGames),
+      showNameOnDiscord: await discordNameSetting(userId, prefs.showNameOnDiscord),
     });
   } catch (err) {
     if (err instanceof z.ZodError) {
