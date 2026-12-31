@@ -811,7 +811,7 @@ function DesktopLibraryRow({
                     className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-card/70 px-3 py-1.5 text-xs border border-border/40"
                   >
                     <div className="flex items-center gap-1.5 min-w-0">
-                      {editionsOpen && ed.tile && <EditionTile src={ed.tile} compact />}
+                      {editionsOpen && ed.tile && <EditionTile src={ed.tile} title={ed.name} compact />}
                       <Link
                         href={ed.href || `/games/${game.slug}`}
                         className="font-semibold truncate text-foreground hover:underline"
@@ -1288,7 +1288,7 @@ export function LibraryGrid({
                   {!!modsByBase[slug]?.length&&<Link href={"/games/"+slug+"?tab=mods"}>Mods</Link>}
                   {editions.filter(ed=>ed.href).map(ed=>(
                     <Link key={ed.slug} href={ed.href!} className={ed.tile ? "inline-flex items-center gap-2" : undefined}>
-                      {ed.tile && <EditionTile src={ed.tile} compact />}
+                      {ed.tile && <EditionTile src={ed.tile} title={ed.name} compact />}
                       {ed.name} →
                     </Link>
                   ))}</nav>}

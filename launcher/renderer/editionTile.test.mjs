@@ -29,13 +29,13 @@ test("a release tile never substitutes the cover, logo or gallery", () => {
 for (const compact of [false, true]) {
   test("renders a single " + (compact ? "library" : "heading") + " tile and removes it on error", () => {
     const parent = container();
-    const edition = { linkedArt: { tile: "https://example.com/edition.png" } };
+    const edition = { [compact ? "name" : "editionName"]: "Inferno", linkedArt: { tile: "https://example.com/edition.png" } };
     prependEditionTile(parent, edition, compact);
     prependEditionTile(parent, edition, compact);
     assert.equal(parent.children.length, 1);
     const [image] = parent.children;
+    assert.equal(image.alt, "Inferno cover art");
     assert.equal(image.src, edition.linkedArt.tile);
-    assert.equal(image.alt, "");
     assert.equal(image.loading, "lazy");
     assert.deepEqual([image.width, image.height], compact ? [28, 42] : [64, 96]);
     image.dispatchEvent(new Event("error"));

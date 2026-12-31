@@ -5,7 +5,7 @@ export function prependEditionTile(parent, edition, compact = false) {
   if (!parent || !src || parent.querySelector(".edition-tile")) return;
   const image = parent.ownerDocument.createElement("img");
   image.className = "edition-tile";
-  image.alt = "";
+  image.alt = `${edition.editionName || edition.name || "Edition"} cover art`;
   image.width = compact ? 28 : 64;
   image.height = compact ? 42 : 96;
   image.loading = "lazy";

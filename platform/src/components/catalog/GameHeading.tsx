@@ -15,7 +15,7 @@ export function GameHeading({ crumbs, title, children, artwork, meta, tile }: {
     <header className="game-heading">
       {artwork && <span aria-hidden="true" className="desk-backdrop" style={{ backgroundImage: "url("+JSON.stringify(artwork)+")" }} />}
       <div>
-        {tile && <EditionTile src={tile} />}
+        {tile && <EditionTile src={tile} title={title} />}
         <p className="game-kicker desk-crumbs">
           {crumbs.map((crumb, index) => (
             <Fragment key={crumb.href}>
