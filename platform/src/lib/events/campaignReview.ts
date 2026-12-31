@@ -44,7 +44,7 @@ function packageKey(value: unknown) {
   });
 }
 
-export function reviewedCampaignEditions(slug: string, editions: Edition[]) {
+export function reviewedCampaignEditions(slug: string, editions: Edition[], basePlatforms: readonly string[]) {
   const row = Object.hasOwn(audit, slug) ? audit[slug as keyof typeof audit] : undefined;
   const party = row && "reviewedParty" in row ? row.reviewedParty : null;
   if (!party || typeof party !== "object" || !("clients" in party)) return editions.length === 0;
@@ -54,7 +54,10 @@ export function reviewedCampaignEditions(slug: string, editions: Edition[]) {
   for (const ed of editions) {
     if (ed.gameSlug !== slug || ed.status !== "active" || ed.visibility !== "public" ||
         !ed.verified || !expected.has(ed.slug)) return false;
-    const client = { method: ed.installMethod, platforms: ed.platforms, config: ed.installConfig };
+    // The launcher inherits the base platforms when an edition has no
+    // override. Compare the resulting list, including inherited changes.
+    const platforms = ed.platforms?.length ? ed.platforms : basePlatforms;
+    const client = { method: ed.installMethod, platforms, config: ed.installConfig };
     if (packageKey(client) !== packageKey(expected.get(ed.slug))) return false;
     expected.delete(ed.slug);
   }

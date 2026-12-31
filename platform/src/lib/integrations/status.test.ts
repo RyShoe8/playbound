@@ -696,6 +696,14 @@ it.each(["everquest","old-school-runescape"] as const)("requires every reviewed 
   const reg = { ...none, adapter:()=>info };
   const check = (rows: Edition[]) => computeGameIntegrations({ game:g, editions:rows, modCount:0 },reg).systems.campaigns;
   expect(check([...editions].reverse())).toMatchObject({status:"na",detail:expect.stringContaining("Unsupported")});
+  const inherited = editions.map(ed => ({ ...ed, platforms: undefined }));
+  const inheritedStatus = (platforms: string[]) => computeGameIntegrations({
+    game:{ ...g, platforms }, editions:inherited, modCount:0,
+  },reg).systems.campaigns.status;
+  const platforms = editions[0].platforms!;
+  expect(inheritedStatus(platforms)).toBe("na");
+  expect(inheritedStatus([...platforms, "Linux"])).toBe("todo");
+  expect(inheritedStatus([])).toBe("todo");
   const [first,...others] = editions;
   for (const change of [{installConfig:{}},{verified:false},{visibility:"hidden"},{platforms:["Other"]},
     {features:["Multiplayer","Dedicated Servers"]}]) {

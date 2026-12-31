@@ -472,7 +472,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   const browserOnly = game.launchMethods?.includes("browser") && !game.launchMethods.includes("install");
   const otherReleases = editions.filter(ed => ed.gameSlug === slug && !ed.virtual &&
     !mirrorsBaseLaunch(game, ed, !!browserOnly));
-  const campaignRelease = !reviewedCampaignEditions(slug, otherReleases)
+  const campaignRelease = !reviewedCampaignEditions(slug, otherReleases, game.platforms ?? [])
     ? undefined
     : browserOnly ? game.website : game.launcherInstall?.enabled ? game.launcherInstall : undefined;
   const officialSteps = adapter.registered && adapter.adapterType === "official" && !adapter.optionalLan
