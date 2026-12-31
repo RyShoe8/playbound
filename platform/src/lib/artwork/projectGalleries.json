@@ -101,7 +101,9 @@
       "https://keeperfx.net/screenshots/1-eversmile.png",
       "https://keeperfx.net/screenshots/3-reaper-in-chair.png",
       "https://keeperfx.net/screenshots/keeperfx-drag-rooms.png",
-      "https://keeperfx.net/screenshots/keeperfx-shift-room-creation.png"
+      "https://keeperfx.net/screenshots/keeperfx-shift-room-creation.png",
+      "https://keeperfx.net/screenshots/2-tulipscent.png",
+      "https://keeperfx.net/screenshots/4-puzzlebox.png"
     ]
   },
   "earth-2140-trilogy/opene2140": {
@@ -140,12 +142,15 @@
     "cover": "",
     "original": [],
     "sources": [
-      "https://freedoom.github.io/"
+      "https://freedoom.github.io/",
+      "https://freedoom.github.io/screenshots.html"
     ],
     "screenshots": [
       "https://freedoom.github.io/img/screenshots/p2_5.jpg",
       "https://freedoom.github.io/img/screenshots/p2_8.jpg",
-      "https://freedoom.github.io/img/screenshots/p2_6.jpg"
+      "https://freedoom.github.io/img/screenshots/p2_6.jpg",
+      "https://freedoom.github.io/img/screenshots/p1_5.jpg",
+      "https://freedoom.github.io/img/screenshots/p1_7.jpg"
     ]
   },
   "freelancer/freelancer-hd-fluf": {
@@ -209,13 +214,17 @@
     "cover": "",
     "original": [],
     "sources": [
-      "https://vcmi.eu"
+      "https://vcmi.eu",
+      "https://flathub.org/apps/eu.vcmi.VCMI"
     ],
     "screenshots": [
       "https://vcmi.eu/img/screenshots/main_page/Antagarich%20Burning%20Battle.webp",
       "https://vcmi.eu/img/screenshots/main_page/Town%20Screen%20with%20Radial%20Menu.webp",
       "https://vcmi.eu/img/screenshots/main_page/Quick%20Hero%20Select%20Bastion.webp",
-      "https://vcmi.eu/img/screenshots/main_page/Town%20and%20Unit.webp"
+      "https://vcmi.eu/img/screenshots/main_page/Town%20and%20Unit.webp",
+      "https://dl.flathub.org/media/eu/vcmi/VCMI/d9ecc08cc5eed7f1efa6db3fe9ee173e/screenshots/image-5_orig.png",
+      "https://dl.flathub.org/media/eu/vcmi/VCMI/d9ecc08cc5eed7f1efa6db3fe9ee173e/screenshots/image-6_orig.png",
+      "https://vcmi.eu/img/screenshots/main_page/Siege.webp"
     ]
   },
   "mechwarrior-3/unmech3": {
@@ -316,11 +325,13 @@
     "cover": "",
     "original": [],
     "sources": [
-      "https://crspytopgn.github.io/opensgolf/"
+      "https://crspytopgn.github.io/opensgolf/",
+      "https://github.com/crspytopgn/opensgolf"
     ],
     "screenshots": [
       "https://crspytopgn.github.io/opensgolf/start-walk.jpg?v=0.9.29-c4d3b40ea4",
-      "https://crspytopgn.github.io/opensgolf/start-bg.jpg?v=0.9.29-c4d3b40ea4"
+      "https://crspytopgn.github.io/opensgolf/start-bg.jpg?v=0.9.29-c4d3b40ea4",
+      "https://raw.githubusercontent.com/crspytopgn/opensgolf/f9347e80ac1e8254e5a65aa725f99b88f273643c/docs/images/golfers.jpg"
     ]
   },
   "swat-4-gold-edition/swat-elite-force": {
@@ -368,7 +379,10 @@
       "https://images.steamusercontent.com/ugc/12520753172322705775/144BAD679DE0B3B16D838497C35093CF2EC8F6DE/",
       "https://images.steamusercontent.com/ugc/766108101320603114/CB66B7206A67178B14B2FACD908720B3C9F035F2/",
       "https://thrawnsrevenge.com/assets/images/screenshots/gallery-01.jpg",
-      "https://images.steamusercontent.com/ugc/766108101321271257/EF72E5A5DD52042416D7C34E9A9C6275219FF0C4/"
+      "https://images.steamusercontent.com/ugc/766108101321271257/EF72E5A5DD52042416D7C34E9A9C6275219FF0C4/",
+      "https://images.steamusercontent.com/ugc/17793064272555740272/057EBB7041E06E235A947F811C6A326EC6EF4560/",
+      "https://images.steamusercontent.com/ugc/10516506294369244147/296B0C3550DBFAE8343B1EEEADAFB4FE77E05055/",
+      "https://images.steamusercontent.com/ugc/11754253385151803688/D09A23404538F7A8C02B8EC4CD148E51CAE25DFE/"
     ]
   },
   "star-wars-galaxies/infinity": {
@@ -382,7 +396,10 @@
     ],
     "screenshots": [
       "https://www.swginfinity.com/images/hero5.jpg",
-      "https://www.swginfinity.com/images/hero1.jpg"
+      "https://www.swginfinity.com/images/hero1.jpg",
+      "https://www.swginfinity.com/images/hero2.jpg",
+      "https://www.swginfinity.com/images/hero3.jpg",
+      "https://www.swginfinity.com/images/hero7.jpg"
     ]
   },
   "star-wars-galaxies/legends": {
@@ -424,7 +441,9 @@
       "https://github.com/FAForever/website"
     ],
     "screenshots": [
-      "https://raw.githubusercontent.com/FAForever/website/3a2fe8343d05786f21b91c837ad419e097e18922/public/images/strategic.jpg"
+      "https://raw.githubusercontent.com/FAForever/website/3a2fe8343d05786f21b91c837ad419e097e18922/public/images/strategic.jpg",
+      "https://raw.githubusercontent.com/FAForever/website/3a2fe8343d05786f21b91c837ad419e097e18922/public/images/banner/ai.webp",
+      "https://raw.githubusercontent.com/FAForever/website/3a2fe8343d05786f21b91c837ad419e097e18922/public/images/banner/campaign.webp"
     ]
   },
   "daggerfall/daggerfall-unity": {
@@ -440,7 +459,8 @@
     ],
     "screenshots": [
       "https://www.dfworkshop.net/wp-content/uploads/2021/11/image-16-1024x640.png",
-      "https://www.dfworkshop.net/wp-content/uploads/2021/11/image-17-1024x576.png"
+      "https://www.dfworkshop.net/wp-content/uploads/2021/11/image-17-1024x576.png",
+      "https://www.dfworkshop.net/wp-content/uploads/2023/12/image-6.png"
     ]
   },
   "tes-arena/opentesarena": {
@@ -458,7 +478,10 @@
       "https://raw.githubusercontent.com/afritz1/OpenTESArena/ba09d4465ef6a5d4e0be73f747a35b1cb569b41b/samples/Preview8.PNG",
       "https://raw.githubusercontent.com/afritz1/OpenTESArena/ba09d4465ef6a5d4e0be73f747a35b1cb569b41b/samples/Preview6.PNG",
       "https://raw.githubusercontent.com/afritz1/OpenTESArena/ba09d4465ef6a5d4e0be73f747a35b1cb569b41b/samples/Preview5.PNG",
-      "https://raw.githubusercontent.com/afritz1/OpenTESArena/ba09d4465ef6a5d4e0be73f747a35b1cb569b41b/samples/Preview4.PNG"
+      "https://raw.githubusercontent.com/afritz1/OpenTESArena/ba09d4465ef6a5d4e0be73f747a35b1cb569b41b/samples/Preview4.PNG",
+      "https://raw.githubusercontent.com/afritz1/OpenTESArena/ba09d4465ef6a5d4e0be73f747a35b1cb569b41b/samples/Image1.PNG",
+      "https://raw.githubusercontent.com/afritz1/OpenTESArena/ba09d4465ef6a5d4e0be73f747a35b1cb569b41b/samples/Image3.PNG",
+      "https://raw.githubusercontent.com/afritz1/OpenTESArena/ba09d4465ef6a5d4e0be73f747a35b1cb569b41b/samples/Image4.PNG"
     ]
   },
   "wolfenstein-enemy-territory/truecombat-elite": {
@@ -473,7 +496,9 @@
     "screenshots": [
       "https://tc.oneladgames.com/slider/slider22.jpg",
       "https://tc.oneladgames.com/slider/slider17.jpg",
-      "https://tc.oneladgames.com/slider/slider07.jpg"
+      "https://tc.oneladgames.com/slider/slider07.jpg",
+      "https://tc.oneladgames.com/slider/slider09.jpg",
+      "https://tc.oneladgames.com/slider/slider11.jpg"
     ]
   },
   "thief-gold/the-black-parade": {
@@ -505,5 +530,562 @@
       "https://media.moddb.com/images/mods/1/20/19514/h3.jpg",
       "https://media.moddb.com/images/mods/1/20/19514/h6.jpg"
     ]
+  },
+  "battlefield-1943/reborn": {
+    "id": "6b2892ce7ba58480bc86c1b9",
+    "title": "Battlefield 1943 Reborn",
+    "product": "https://github.com/TekRantGaming/Battlefield-1943-Reborn",
+    "cover": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/editions/edition-battlefield-1943-reborn/hero-1797821070425-ym8ls.webp",
+    "original": [
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/editions/edition-battlefield-1943-reborn/shot-1797821082140-w79o7.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/editions/edition-battlefield-1943-reborn/shot-1797821082952-x8l62.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/editions/edition-battlefield-1943-reborn/shot-1797821083545-dds3s.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/editions/edition-battlefield-1943-reborn/shot-1797821084285-uu6pz.webp"
+    ],
+    "sources": [
+      "https://github.com/TekRantGaming/Battlefield-1943-Reborn",
+      "https://bf1943.tekrantgaming.com/"
+    ],
+    "screenshots": [
+      "https://raw.githubusercontent.com/TekRantGaming/Battlefield-1943-Reborn/e2d5528b1d61e579ebc6cb7d34d528a15fb641a4/docs/images/readme/shot-battle.jpg",
+      "https://raw.githubusercontent.com/TekRantGaming/Battlefield-1943-Reborn/e2d5528b1d61e579ebc6cb7d34d528a15fb641a4/docs/images/readme/ctf-carrier.jpg",
+      "https://bf1943.tekrantgaming.com/assets/img/s/gameplay-nightops-lamps-2400.f363c1b507.webp"
+    ]
+  },
+  "arma-3/cold-war-rearmed-iii": {
+    "id": "6b1e61b6d602c911e8a26df8",
+    "title": "Cold War Rearmed III",
+    "product": "https://steamcommunity.com/workshop/filedetails/?id=2316343124",
+    "cover": "https://images.steamusercontent.com/ugc/13213342011831980084/5D093774798B6653657DA2AF1CB40FB22E083B54/?imw=512&amp;&amp;ima=fit&amp;impolicy=Letterbox&amp;imcolor=%23000000&amp;letterbox=false",
+    "original": [
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/editions/edition-arma-3-cold-war-rearmed-iii/shot-1798173891660-rrdcb.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/editions/edition-arma-3-cold-war-rearmed-iii/shot-1798173892565-vpwps.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/editions/edition-arma-3-cold-war-rearmed-iii/shot-1798173893541-jzera.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/editions/edition-arma-3-cold-war-rearmed-iii/shot-1798173894722-za82b.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/editions/edition-arma-3-cold-war-rearmed-iii/shot-1798173895835-7vd2k.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/editions/edition-arma-3-cold-war-rearmed-iii/shot-1798173896758-xep2y.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/editions/edition-arma-3-cold-war-rearmed-iii/shot-1798173897485-35b79.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/editions/edition-arma-3-cold-war-rearmed-iii/shot-1798173898376-dzmqk.webp"
+    ],
+    "sources": [
+      "https://steamcommunity.com/workshop/filedetails/?id=2316343124"
+    ],
+    "screenshots": [
+      "https://images.steamusercontent.com/ugc/1656726404780846931/A46073F3C6F9DC7CCEFB5E20343073B22F014087/",
+      "https://images.steamusercontent.com/ugc/1656726404780849936/509CCCDEF114E81DA094E1457B70060C827F4FB2/",
+      "https://images.steamusercontent.com/ugc/1656726404780850682/E779929164FA91261357F778CD89F80B76109CC0/"
+    ]
+  },
+  "cossacks-anthology/cossacks-hd": {
+    "id": "6b31d1c701286aec85dcc457",
+    "title": "Cossacks HD",
+    "product": "https://github.com/flamacore/cossacks-hd",
+    "cover": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-cossacks-anthology-cossacks-hd/shot-0b94c3927eae0b57.webp",
+    "original": [
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-cossacks-anthology-cossacks-hd/shot-cf46dbd1b24767be.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-cossacks-anthology-cossacks-hd/shot-77d16c8ec25f7970.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-cossacks-anthology-cossacks-hd/shot-393c3461dc99138d.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-cossacks-anthology-cossacks-hd/shot-c0c6c6bc89d3ea14.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-cossacks-anthology-cossacks-hd/shot-7f7607759e69e52d.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-cossacks-anthology-cossacks-hd/shot-0b94c3927eae0b57.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-cossacks-anthology-cossacks-hd/shot-393baefade84a0c7.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-cossacks-anthology-cossacks-hd/shot-d6022bdd6f66779f.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-cossacks-anthology-cossacks-hd/shot-8d9b72a4b3d846a4.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-cossacks-anthology-cossacks-hd/shot-b34e3e7104aea6e2.webp"
+    ],
+    "sources": [
+      "https://github.com/flamacore/cossacks-hd"
+    ],
+    "screenshots": [
+      "https://raw.githubusercontent.com/flamacore/cossacks-hd/82972da34e73df4371b3ee02555e6aa7f7d390e8/docs/media/fx-perspective-off.webp",
+      "https://raw.githubusercontent.com/flamacore/cossacks-hd/82972da34e73df4371b3ee02555e6aa7f7d390e8/docs/media/fx-sea-off.webp"
+    ]
+  },
+  "dune-2000/opend2k": {
+    "id": "6b2d95c63f702fac1a07c27e",
+    "title": "OpenD2K",
+    "product": "https://github.com/OpenD2K/opend2k",
+    "cover": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-dune-2000-opend2k/cover-3fe14de0b6224bf7.webp",
+    "original": [
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-dune-2000-opend2k/shot-3fe14de0b6224bf7.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-dune-2000-opend2k/shot-cf1b8dc12845db98.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-dune-2000-opend2k/shot-0a9f48b484f2dcec.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-dune-2000-opend2k/shot-a60aa63bce1dd51b.webp"
+    ],
+    "sources": [
+      "https://github.com/OpenD2K/opend2k"
+    ],
+    "screenshots": [
+      "https://raw.githubusercontent.com/OpenD2K/opend2k/9c9074e5b70700bd8dfe79a6a07b767f53ab1a65/docs/media/walls-towers-3d.jpg",
+      "https://raw.githubusercontent.com/OpenD2K/opend2k/9c9074e5b70700bd8dfe79a6a07b767f53ab1a65/docs/media/construction-3d.jpg"
+    ]
+  },
+  "dune-legacy/recommended-setup": {
+    "id": "6a8d4c8543b6bc551ca028e3",
+    "title": "Dune Legacy (recommended setup)",
+    "product": "https://github.com/henricj/dunelegacy",
+    "cover": "https://a.fsdn.com/con/app/proj/dunelegacy/screenshots/Dunelegacy-0.96-mission9.png/max/max/1",
+    "original": [
+      "https://a.fsdn.com/con/app/proj/dunelegacy/screenshots/Dunelegacy-0.96-mission9.png/max/max/1",
+      "https://a.fsdn.com/con/app/proj/dunelegacy/screenshots/Dunelegacy-0.96-mission9-2.png/max/max/1"
+    ],
+    "sources": [
+      "https://flathub.org/apps/net.sourceforge.DuneLegacy"
+    ],
+    "screenshots": [
+      "https://dl.flathub.org/media/net/sourceforge/DuneLegacy/7b4130f89384f9e4f37adb1b2392cb16/screenshots/image-1_orig.png",
+      "https://dl.flathub.org/media/net/sourceforge/DuneLegacy/7b4130f89384f9e4f37adb1b2392cb16/screenshots/image-3_orig.png"
+    ]
+  },
+  "ground-control-anthology/online-lan": {
+    "id": "6a8d209e179ce8d3824e4b97",
+    "title": "Ground Control Anthology (online LAN play)",
+    "product": "https://www.gog.com/en/game/ground_control_expansion",
+    "cover": "",
+    "original": [],
+    "sources": [
+      "https://www.gog.com/en/game/ground_control_expansion"
+    ],
+    "screenshots": [
+      "https://images.gog-statics.com/73136ea3a6921e24ede8636ea02393b5ab2a51881986c4df9caf91863b3b4a79.jpg",
+      "https://images.gog-statics.com/3f4dfd535378e766161b26c607de9e80ebbef7015eb92c8af11b5b4007791b89.jpg",
+      "https://images.gog-statics.com/2fe0ccd78c1252141109c8c90887a69ac63afd73b11f33c822e9e08228376764.jpg"
+    ]
+  },
+  "luanti/voxelibre": {
+    "id": "6a85f310d820a85ba902b620",
+    "title": "VoxeLibre",
+    "product": "https://github.com/VoxeLibre/VoxeLibre",
+    "cover": "https://content.luanti.org/uploads/55ab4fc1b5.png.png",
+    "original": [
+      "https://content.luanti.org/uploads/55ab4fc1b5.png.png",
+      "https://content.luanti.org/uploads/tgbH5CwlAZ.jpg.png",
+      "https://content.luanti.org/uploads/4z6ZKfwnXa.jpg.png",
+      "https://content.luanti.org/uploads/I20joj30gs.jpg.png"
+    ],
+    "sources": [
+      "https://content.luanti.org/packages/Wuzzy/mineclone2/"
+    ],
+    "screenshots": [
+      "https://cdn.content.luanti.org/uploads/UKbKei6LI2.png",
+      "https://cdn.content.luanti.org/uploads/ab8d818ab2.png",
+      "https://cdn.content.luanti.org/uploads/140141fa11.png"
+    ]
+  },
+  "luanti/mineclonia": {
+    "id": "6a88ee87c93b4739f9227689",
+    "title": "Mineclonia",
+    "product": "https://github.com/ryvnf/mineclonia",
+    "cover": "https://content.luanti.org/uploads/864a6133e4.png.png",
+    "original": [
+      "https://content.luanti.org/uploads/864a6133e4.png.png",
+      "https://content.luanti.org/uploads/23bc4b8e04.png.png",
+      "https://content.luanti.org/uploads/bc05fcceae.png.png",
+      "https://content.luanti.org/uploads/3be91c521f.png.png"
+    ],
+    "sources": [
+      "https://content.luanti.org/packages/ryvnf/mineclonia/"
+    ],
+    "screenshots": [
+      "https://cdn.content.luanti.org/uploads/518bab7e3e.png",
+      "https://cdn.content.luanti.org/uploads/cb372d2cbf.png"
+    ]
+  },
+  "luanti/nodecore": {
+    "id": "6a88ee87c93b4739f922768a",
+    "title": "NodeCore",
+    "product": "https://github.com/nodecore-mt/nodecore",
+    "cover": "https://content.luanti.org/uploads/8078c595ae.webp.png",
+    "original": [
+      "https://content.luanti.org/uploads/8078c595ae.webp.png",
+      "https://content.luanti.org/uploads/616215337e.webp.png",
+      "https://content.luanti.org/uploads/faacc06188.webp.png",
+      "https://content.luanti.org/uploads/b2b060d496.webp.png"
+    ],
+    "sources": [
+      "https://content.luanti.org/packages/Warr1024/nodecore/"
+    ],
+    "screenshots": [
+      "https://cdn.content.luanti.org/uploads/b98f959327.webp",
+      "https://cdn.content.luanti.org/uploads/f1b6bf8918.webp"
+    ]
+  },
+  "luanti/exile": {
+    "id": "6a88ee87c93b4739f922768b",
+    "title": "Exile",
+    "product": "https://codeberg.org/Mantar/Exile",
+    "cover": "https://content.luanti.org/uploads/0d2a761bd8.jpg.png",
+    "original": [
+      "https://content.luanti.org/uploads/0d2a761bd8.jpg.png",
+      "https://content.luanti.org/uploads/c5b52ee095.jpg.png",
+      "https://content.luanti.org/uploads/175c72f3f4.jpg.png",
+      "https://content.luanti.org/uploads/a52f519e76.jpg.png"
+    ],
+    "sources": [
+      "https://content.luanti.org/packages/Mantar/exile/"
+    ],
+    "screenshots": [
+      "https://cdn.content.luanti.org/uploads/6a5115a66c.jpg",
+      "https://cdn.content.luanti.org/uploads/ab56ed45a7.jpg",
+      "https://cdn.content.luanti.org/uploads/8b7d453a2f.jpg"
+    ]
+  },
+  "luanti/asuna": {
+    "id": "6a88ee87c93b4739f922768c",
+    "title": "Asuna",
+    "product": "https://github.com/asuna-mt/asuna",
+    "cover": "https://content.luanti.org/uploads/f334649d84.png.png",
+    "original": [
+      "https://content.luanti.org/uploads/f334649d84.png.png",
+      "https://content.luanti.org/uploads/e5e5ac1e7f.png.png",
+      "https://content.luanti.org/uploads/93068be2ad.png.png",
+      "https://content.luanti.org/uploads/6b70aed799.png.png"
+    ],
+    "sources": [
+      "https://content.luanti.org/packages/EmptyStar/asuna/"
+    ],
+    "screenshots": [
+      "https://cdn.content.luanti.org/uploads/2b6a5e8e83.png",
+      "https://cdn.content.luanti.org/uploads/11b0d1bc43.png",
+      "https://cdn.content.luanti.org/uploads/5e0ba0820f.png",
+      "https://cdn.content.luanti.org/uploads/6e610ce1a5.png"
+    ]
+  },
+  "mechwarrior-2-mercenaries/openmercs": {
+    "id": "6b2db9b37cf4a18b1801ebf8",
+    "title": "OpenMercs",
+    "product": "https://github.com/Alopexus/OpenMercs",
+    "cover": "https://openmercs.com/assets/openmercs-social.6203ae533e92.jpg",
+    "original": [
+      "https://openmercs.com/assets/night-burning-street-1920.f35d9151a032.webp",
+      "https://openmercs.com/assets/classic-city-1920.96274b313435.webp",
+      "https://openmercs.com/assets/river-crossing-1920.259677a6f32f.webp",
+      "https://openmercs.com/assets/city-daylight-blast-1920.7f7973f21dc7.webp",
+      "https://openmercs.com/assets/solaris-arena-1920.e10bb37e2c6d.webp",
+      "https://openmercs.com/assets/campaign-mechlab-1920.bed19191a167.webp",
+      "https://openmercs.com/assets/campaign-personnel-1920.4ef1a90f36b2.webp",
+      "https://openmercs.com/assets/vr-base-defence-1920.7dfc47a57184.webp"
+    ],
+    "sources": [
+      "https://openmercs.com/"
+    ],
+    "screenshots": [
+      "https://openmercs.com/assets/action-awesome-ppc-night-1920.3c7e7846b2f0.webp",
+      "https://openmercs.com/assets/action-nova-lasers-dawn-1920.04767e433fa3.webp",
+      "https://openmercs.com/assets/action-stalker-missiles-snow-1920.9782cf50a023.webp"
+    ]
+  },
+  "medal-of-honor-allied-assault/openmohaa": {
+    "id": "6a8d3722ff4094854721ca0a",
+    "title": "OpenMoHAA",
+    "product": "https://github.com/openmoh/openmohaa",
+    "cover": "https://raw.githubusercontent.com/openmoh/openmohaa/HEAD/docs/assets/images/v0.60.0-x86_64/mohdm1_1.png",
+    "original": [
+      "https://raw.githubusercontent.com/openmoh/openmohaa/HEAD/docs/assets/images/v0.60.0-x86_64/mohdm1_1.png",
+      "https://raw.githubusercontent.com/openmoh/openmohaa/HEAD/docs/assets/images/v0.60.0-x86_64/training_1.png",
+      "https://raw.githubusercontent.com/openmoh/openmohaa/HEAD/docs/assets/images/v0.60.0-x86_64/flughafen_1.png",
+      "https://raw.githubusercontent.com/openmoh/openmohaa/HEAD/docs/assets/images/v0.60.0-x86_64/mohdm2_1.png"
+    ],
+    "sources": [
+      "https://github.com/openmoh/openmohaa"
+    ],
+    "screenshots": [
+      "https://raw.githubusercontent.com/openmoh/openmohaa/a2f340195975f4f042e28a60b62561dd9a0b2700/docs/assets/images/v0.60.0-x86_64/training_3.png"
+    ]
+  },
+  "resident-evil/shattered": {
+    "id": "6b0f366c3da5a56fd4e2d63a",
+    "title": "Resident Evil: SHATTERED",
+    "product": "https://github.com/Depmify/Resident-Evil-SHATTERED",
+    "cover": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-resident-evil-shattered/shot-bc753403803f5358.webp",
+    "original": [
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-resident-evil-shattered/shot-bc753403803f5358.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-resident-evil-shattered/shot-2cb7bb4221b290d9.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-resident-evil-shattered/shot-b6c44cdc5b8b9ab6.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-resident-evil-shattered/shot-763b051f71b80287.webp"
+    ],
+    "sources": [
+      "https://depmify.github.io/Resident-Evil-SHATTERED/"
+    ],
+    "screenshots": [
+      "https://depmify.github.io/Resident-Evil-SHATTERED/assets/shattered-intro-poster.jpg"
+    ]
+  },
+  "stalker-anomaly/gamma": {
+    "id": "6ab3aca23ebfc07a92e60956",
+    "title": "G.A.M.M.A. — Hardcore Survival Pack",
+    "product": "https://github.com/Grokitach/Stalker_GAMMA",
+    "cover": "https://images.gog-statics.com/17c22ca3be20ab5c7badc1b5b5d10eb54f7e725f9e9890bd0ce61c1ebf7745d9.png",
+    "original": [
+      "https://images.gog-statics.com/a88b5ce36a9026ac5f16d781ae19df4b21230561b8981cd4d7be08b0193439ca_ggvgl_2x.jpg",
+      "https://images.gog-statics.com/6f2717ecd48147d6b48b25485d27f8eaea7323f3c48dee9305122d5ff9ecffc2_ggvgl_2x.jpg",
+      "https://images.gog-statics.com/cc3838a22e0fc50fba6b0756c8c9ae20c1314b44a9e621e082b4291a0254bd9e_ggvgl_2x.jpg",
+      "https://images.gog-statics.com/037fbe007ec42032e90c4a687c1fb2da4a85a8b7c408967d21247e3ea31683b3_ggvgl_2x.jpg"
+    ],
+    "sources": [
+      "https://www.stalkergamma.com/"
+    ],
+    "screenshots": [
+      "https://www.stalkergamma.com/_astro/screenshot_1.qWsfpfxa_ZxdKT1.webp",
+      "https://www.stalkergamma.com/_astro/stalker_gamma_mod_screenshot_3.B7fesngt.jpg"
+    ]
+  },
+  "soldier-of-fortune-platinum-edition/openmerc": {
+    "id": "6ae111a1092145fea1a00e66",
+    "title": "openMERC",
+    "product": "https://github.com/sidreshot/openMERC",
+    "cover": "https://images.gog-statics.com/1681b4bf531986b746c3fc8025aff26c56627fec5a9cd3a92653ca6bbce0eeb9.png",
+    "original": [
+      "https://images.gog-statics.com/c999b8334764a4be0a1bc20a8c03e43f0697c53f8a4556ea05bddeb510fc6788_ggvgl_2x.jpg",
+      "https://images.gog-statics.com/7add19a34f975a423afdd2c3b46b6b2c0ea0879b8c473026225166f0b277b956_ggvgl_2x.jpg",
+      "https://images.gog-statics.com/116f7a9e5e7afe0c1f181fef1f58fa28cd0fb97dfe16a0f0c1a4dd162560a885_ggvgl_2x.jpg",
+      "https://images.gog-statics.com/05bcf8977909decdb6d1d07b333c49f35df5a7e150885d9060c84536710bed26_ggvgl_2x.jpg"
+    ],
+    "sources": [
+      "https://github.com/sidreshot/openMERC"
+    ],
+    "screenshots": [
+      "https://raw.githubusercontent.com/sidreshot/openMERC/c9b34964b0a371967e7e4a891219831cb860f7bf/docs/screenshots/tokyo-window-high.jpg",
+      "https://raw.githubusercontent.com/sidreshot/openMERC/c9b34964b0a371967e7e4a891219831cb860f7bf/docs/screenshots/tokyo-pool-high.jpg",
+      "https://raw.githubusercontent.com/sidreshot/openMERC/c9b34964b0a371967e7e4a891219831cb860f7bf/docs/screenshots/subway-high.jpg"
+    ]
+  },
+  "morrowind/openmw": {
+    "id": "6a88ee84c93b4739f9227643",
+    "title": "OpenMW (Modern Remaster)",
+    "product": "https://github.com/OpenMW/openmw",
+    "cover": "https://openmw.org/wp-content/uploads/2025/11/image-1024x576.png",
+    "original": [
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-morrowind-openmw/shot-1787359748292.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-morrowind-openmw/shot-1787359755078.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-morrowind-openmw/shot-1787359782781.webp"
+    ],
+    "sources": [
+      "https://openmw.org/media/"
+    ],
+    "screenshots": [
+      "https://openmw.org/wp-content/uploads/2022/02/screenshot019-min.png",
+      "https://openmw.org/wp-content/uploads/2022/02/2022-01-28-1643417815-min.png"
+    ]
+  },
+  "triplea/triplea-portable": {
+    "id": "6a88ee86c93b4739f922767b",
+    "title": "TripleA (Multi-Platform Portable Edition)",
+    "product": "https://github.com/triplea-game/triplea",
+    "cover": "https://user-images.githubusercontent.com/12397753/132109225-71e6c02d-425e-4b8d-9537-7ac66baebbfd.jpeg",
+    "original": [
+      "https://user-images.githubusercontent.com/12397753/132109225-71e6c02d-425e-4b8d-9537-7ac66baebbfd.jpeg",
+      "https://user-images.githubusercontent.com/12397753/132109223-14a0aa2e-a950-4a5e-9937-3c4b52211cd9.jpeg"
+    ],
+    "sources": [
+      "https://triplea-game.org/",
+      "https://github.com/triplea-game/triplea"
+    ],
+    "screenshots": [
+      "https://raw.githubusercontent.com/triplea-maps/NaziSovietPact/bd617d49988d72ac03f0e1372bf86a9c2f9b91cb/preview.png",
+      "https://user-images.githubusercontent.com/12397753/36015523-a4e28a24-0d23-11e8-84c0-c4bd0ee19ce0.png"
+    ]
+  },
+  "wolfenstein-enemy-territory/et-legacy": {
+    "id": "6a86cfd047eaa122d4aa0427",
+    "title": "ET: Legacy (Default)",
+    "product": "https://github.com/etlegacy/etlegacy",
+    "cover": "https://www.etlegacy.com/storage/shots/shot0074.jpeg",
+    "original": [
+      "https://www.etlegacy.com/storage/shots/shot0074.jpeg",
+      "https://www.etlegacy.com/storage/shots/shot0233.jpeg",
+      "https://www.etlegacy.com/storage/shots/shot0098.jpeg"
+    ],
+    "sources": [
+      "https://www.etlegacy.com/"
+    ],
+    "screenshots": [
+      "https://www.etlegacy.com/storage/shots/shot0071.jpeg",
+      "https://www.etlegacy.com/storage/shots/shot0108.jpeg",
+      "https://www.etlegacy.com/storage/shots/shot0058.jpeg"
+    ]
+  },
+  "wing-commander-35th-anniversary-edition/wing-commander-rtx": {
+    "id": "6b11fa14660f6dfdc045f6a8",
+    "title": "Wing Commander RTX",
+    "product": "https://wingcommanderrtx.com/",
+    "cover": "https://wingcommanderrtx.com/img/og-2026-11-05.jpg",
+    "original": [
+      "https://wingcommanderrtx.com/img/hornets-claw.webp",
+      "https://wingcommanderrtx.com/img/cockpit-galaxy.webp",
+      "https://wingcommanderrtx.com/img/nebula-hornets.webp",
+      "https://wingcommanderrtx.com/img/halcyon.webp",
+      "https://wingcommanderrtx.com/img/dralthi-hd.webp",
+      "https://wingcommanderrtx.com/img/bar.webp",
+      "https://wingcommanderrtx.com/img/spirit.webp",
+      "https://wingcommanderrtx.com/img/kill-galaxy.webp",
+      "https://wingcommanderrtx.com/img/hornet-band.webp"
+    ],
+    "sources": [
+      "https://wingcommanderrtx.com/"
+    ],
+    "screenshots": [
+      "https://wingcommanderrtx.com/img/gameplay.jpg",
+      "https://wingcommanderrtx.com/img/8k-cockpits.jpg"
+    ]
+  },
+  "x-com-ufo-defense/x-com-ufo-defense-3d": {
+    "id": "6b2d99ac869b4dcb531183a9",
+    "title": "X-COM: UFO Defense 3D",
+    "product": "https://xcom-3d.pages.dev/",
+    "cover": "https://img.itch.zone/aW1nLzMyODIwMjQyLnBuZw==/original/6akj4Z.png",
+    "original": [
+      "https://img.itch.zone/aW1nLzM0MTI5NTkyLnBuZw==/original/RVz%2Ffa.png",
+      "https://img.itch.zone/aW1hZ2UvNTQ0NDQ2OS8zMjgyNjA5OC5wbmc=/794x1000/S%2BA2t4.png",
+      "https://img.itch.zone/aW1hZ2UvNTQ0NDQ2OS8zMjgyNjA5Ny5wbmc=/794x1000/iWii8c.png",
+      "https://img.itch.zone/aW1hZ2UvNTQ0NDQ2OS8zMjgxNzExMC5wbmc=/794x1000/foK9Dq.png",
+      "https://img.itch.zone/aW1hZ2UvNTQ0NDQ2OS8zMjgxNzEwOS5wbmc=/794x1000/SvpMH8.png",
+      "https://img.itch.zone/aW1hZ2UvNTQ0NDQ2OS8zMjgxNzExMS5wbmc=/794x1000/qZNuNU.png",
+      "https://img.itch.zone/aW1hZ2UvNTQ0NDQ2OS8zMjgxNzEwNy5wbmc=/794x1000/dCE%2Bct.png",
+      "https://img.itch.zone/aW1hZ2UvNTQ0NDQ2OS8zMjgxNzE1Mi5wbmc=/794x1000/gHB%2Fd6.png",
+      "https://img.itch.zone/aW1hZ2UvNTQ0NDQ2OS8zMjgxNzE1My5wbmc=/794x1000/umFTZx.png",
+      "https://img.itch.zone/aW1hZ2UvNTQ0NDQ2OS8zMjgxNzE2OS5qcGc=/794x1000/XTdAXb.jpg"
+    ],
+    "sources": [
+      "https://xcom-3d.pages.dev/"
+    ],
+    "screenshots": [
+      "https://xcom-3d.pages.dev/images/farmland_after.jpg?v=88ef469f0bfe",
+      "https://xcom-3d.pages.dev/images/jungle_after.jpg?v=83fd9428ceb2",
+      "https://xcom-3d.pages.dev/images/polar_after.jpg?v=39c8290816a3"
+    ]
+  },
+  "mrboom/retroarch": {
+    "id": "6a88ee86c93b4739f9227684",
+    "title": "Mr. Boom (RetroArch Edition)",
+    "product": "https://github.com/Javanaise/mrboom-libretro",
+    "cover": "",
+    "original": [],
+    "sources": [
+      "https://docs.libretro.com/library/mr_boom/"
+    ],
+    "screenshots": [
+      "https://docs.libretro.com/image/core/mr_boom/monsters_off.png"
+    ]
+  },
+  "motocross-madness-2/mcm2-rc1": {
+    "id": "6b31d1c6736cf4838483d666",
+    "title": "Motocross Madness 2 RC1",
+    "product": "https://github.com/Plicerin/Motocross-Madness-2",
+    "cover": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-motocross-madness-2-mcm2-rc1/cover-e58e34fc25438d1d.webp",
+    "original": [
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-motocross-madness-2-mcm2-rc1/shot-01845ced75280b9b.webp",
+      "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/edition-motocross-madness-2-mcm2-rc1/shot-1ba7c3350e601127.webp"
+    ],
+    "sources": [
+      "https://github.com/Plicerin/Motocross-Madness-2"
+    ],
+    "screenshots": [
+      "https://raw.githubusercontent.com/Plicerin/Motocross-Madness-2/ba45cbbbd299b7edf78788a1f389037f62dea402/media/razorback-dirt.png"
+    ]
+  },
+  "privateer-gemini-gold/openprivateer": {
+    "id": "6ac6ca7f5fa697c0db446cd5",
+    "title": "OpenPrivateer - Modern Reimplementation",
+    "product": "https://openprivateer.org/",
+    "cover": "https://openprivateer.org/assets/screenshots/01.png",
+    "original": [
+      "https://openprivateer.org/assets/screenshots/01.png",
+      "https://openprivateer.org/assets/screenshots/02.png",
+      "https://openprivateer.org/assets/screenshots/03.png",
+      "https://openprivateer.org/assets/screenshots/04.png",
+      "https://openprivateer.org/assets/screenshots/05.png",
+      "https://openprivateer.org/assets/screenshots/06.png",
+      "https://openprivateer.org/assets/screenshots/07.png",
+      "https://openprivateer.org/assets/screenshots/08.png",
+      "https://openprivateer.org/assets/screenshots/09.png",
+      "https://openprivateer.org/assets/screenshots/10.png",
+      "https://openprivateer.org/assets/launcher.png"
+    ],
+    "sources": [
+      "https://openprivateer.org/"
+    ],
+    "screenshots": [
+      "https://openprivateer.org/assets/screenshots/11.png"
+    ]
+  },
+  "freedoom/zandronum": {
+    "id": "6a8b908ed2fe8ed8946b855f",
+    "title": "Freedoom + Zandronum (Multiplayer)",
+    "product": "https://zandronum.com/",
+    "cover": "",
+    "original": [],
+    "sources": [
+      "https://freedoom.github.io/screenshots.html"
+    ],
+    "screenshots": [
+      "https://freedoom.github.io/img/screenshots/dm_5.jpg",
+      "https://freedoom.github.io/img/screenshots/dm_6.jpg",
+      "https://freedoom.github.io/img/screenshots/dm_8.jpg"
+    ]
+  },
+  "dark-age-of-camelot/blackthorn": {
+    "id": "6b2e44d67aa6b79e58a4150d",
+    "title": "Blackthorn",
+    "product": "https://blackthorn-daoc.com/",
+    "cover": "/games/blackthorn-dark-age-of-camelot/cover.webp",
+    "original": [
+      "/games/blackthorn-dark-age-of-camelot/screenshot-1.webp",
+      "/games/blackthorn-dark-age-of-camelot/screenshot-2.webp",
+      "/games/blackthorn-dark-age-of-camelot/screenshot-3.webp",
+      "/games/blackthorn-dark-age-of-camelot/screenshot-4.webp",
+      "/games/blackthorn-dark-age-of-camelot/screenshot-5.webp"
+    ],
+    "sources": [
+      "https://blackthorn-daoc.com/"
+    ],
+    "screenshots": [
+      "https://blackthorn-daoc.com/heroimg/svasudfaste.webp",
+      "https://blackthorn-daoc.com/heroimg/sheero.webp"
+    ]
+  },
+  "total-annihilation-commander-pack/ta-reborn": {
+    "id": "6b2d87b43c7071a58034a02f",
+    "title": "TA Reborn",
+    "product": "https://github.com/Jared-woodruff/TA-Reborn",
+    "cover": "https://ta-reborn.com/og/ta-reborn-launch.jpg",
+    "original": [
+      "https://ta-reborn.com/og/ta-reborn-launch.jpg",
+      "https://ta-reborn.com/_astro/krogoth.CQoOOyDF_FuczQ.webp",
+      "https://ta-reborn.com/_astro/launcher.CP_8W5oZ_ZvJTll.webp",
+      "https://ta-reborn.com/_astro/worlds.C0lJReFq_1DGaOa.webp",
+      "https://ta-reborn.com/_astro/mods.B7iKeIYe_2pgL0U.webp",
+      "https://ta-reborn.com/_astro/archives.BiG7j4e6_ZzKN0h.webp",
+      "https://ta-reborn.com/_astro/title-114.BPoexpGA_Z8Tv54.jpg",
+      "https://ta-reborn.com/_astro/trailer.B1HJ6XXw_bTi14.webp",
+      "https://ta-reborn.com/_astro/then-114.DJwfyrHC_NX6s3.webp",
+      "https://ta-reborn.com/_astro/now-114.BLdjnSJq_ZULwg.webp",
+      "https://ta-reborn.com/_astro/battle.C5qa1l7G_NB0un.webp",
+      "https://ta-reborn.com/_astro/lattice.BjCQ8S1v_3xmYs.webp",
+      "https://ta-reborn.com/_astro/cockpit.BQr6_QMm_ZHduFJ.webp",
+      "https://ta-reborn.com/_astro/formup.CH9eUHr5_3HNj0.webp",
+      "https://ta-reborn.com/_astro/sea.H_TGx5Cp_1Vvvpe.webp"
+    ],
+    "sources": [
+      "https://github.com/Jared-woodruff/TA-Reborn/tree/v1.1.6/docs/media"
+    ],
+    "screenshots": [
+      "https://raw.githubusercontent.com/Jared-woodruff/TA-Reborn/236093c9cef4a619b0351461ea392929308727f5/docs/media/social-preview.jpg",
+      "https://raw.githubusercontent.com/Jared-woodruff/TA-Reborn/236093c9cef4a619b0351461ea392929308727f5/docs/media/photo.jpg",
+      "https://raw.githubusercontent.com/Jared-woodruff/TA-Reborn/236093c9cef4a619b0351461ea392929308727f5/docs/media/launcher-play.jpg",
+      "https://raw.githubusercontent.com/Jared-woodruff/TA-Reborn/236093c9cef4a619b0351461ea392929308727f5/docs/media/worlds.jpg",
+      "https://raw.githubusercontent.com/Jared-woodruff/TA-Reborn/236093c9cef4a619b0351461ea392929308727f5/docs/media/launcher-mods.jpg",
+      "https://raw.githubusercontent.com/Jared-woodruff/TA-Reborn/236093c9cef4a619b0351461ea392929308727f5/docs/media/launcher-maps.jpg",
+      "https://raw.githubusercontent.com/Jared-woodruff/TA-Reborn/236093c9cef4a619b0351461ea392929308727f5/docs/media/art-styles.jpg",
+      "https://raw.githubusercontent.com/Jared-woodruff/TA-Reborn/236093c9cef4a619b0351461ea392929308727f5/docs/media/strategic.jpg",
+      "https://raw.githubusercontent.com/Jared-woodruff/TA-Reborn/236093c9cef4a619b0351461ea392929308727f5/docs/media/classic.jpg",
+      "https://raw.githubusercontent.com/Jared-woodruff/TA-Reborn/236093c9cef4a619b0351461ea392929308727f5/docs/media/info.jpg",
+      "https://raw.githubusercontent.com/Jared-woodruff/TA-Reborn/236093c9cef4a619b0351461ea392929308727f5/docs/media/companion-cast.jpg",
+      "https://raw.githubusercontent.com/Jared-woodruff/TA-Reborn/236093c9cef4a619b0351461ea392929308727f5/docs/media/editor.jpg",
+      "https://raw.githubusercontent.com/Jared-woodruff/TA-Reborn/236093c9cef4a619b0351461ea392929308727f5/docs/media/companion.jpg",
+      "https://raw.githubusercontent.com/Jared-woodruff/TA-Reborn/236093c9cef4a619b0351461ea392929308727f5/docs/media/conquest.jpg",
+      "https://raw.githubusercontent.com/Jared-woodruff/TA-Reborn/236093c9cef4a619b0351461ea392929308727f5/docs/media/briefing.jpg"
+    ],
+    "replacementCover": "https://raw.githubusercontent.com/Jared-woodruff/TA-Reborn/236093c9cef4a619b0351461ea392929308727f5/docs/media/social-preview.jpg"
   }
 }

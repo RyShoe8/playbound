@@ -21,7 +21,8 @@ type EditionReview = {
 };
 const games: Readonly<Record<string, GameReview>> = reviewed.games;
 const editions: Readonly<Record<string, EditionReview>> = reviewed.editions;
-const galleries: Readonly<Record<string, Required<EditionReview>>> = projectGalleries;
+type Gallery = Required<EditionReview> & { replacementCover?: string };
+const galleries: Readonly<Record<string, Gallery>> = projectGalleries;
 
 type Context = { slug: string; status?: string; id?: string; visibility?: string };
 const links: Readonly<Record<string, { source: string; product?: string }>> = records;
@@ -40,6 +41,12 @@ export function reviewedSource(src: MediaSource, ctx: Context): MediaSource {
           src.title !== gallery.title || src.product !== gallery.product ||
           (src.cover || "") !== gallery.cover || original.length !== gallery.original.length ||
           !gallery.original.every((url, index) => original[index] === url)) return src;
+      // A retired gallery can be replaced only as a complete, slot-for-slot
+      // set. Keep the original editor values and media numbering intact.
+      if (gallery.replacementCover) {
+        if (gallery.screenshots.length !== original.length) return src;
+        return { ...src, cover: gallery.replacementCover, shots: gallery.screenshots.slice() };
+      }
       return { ...src, shots: [...original, ...gallery.screenshots] };
     }
     const row = editions[src.build];
