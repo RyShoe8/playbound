@@ -681,6 +681,31 @@ it.each([
   expect(computeGameIntegrations({...input,campaign},none).campaignReview?.level).toBe("Verified");
 });
 
+it.each(["everquest","old-school-runescape"] as const)("requires every reviewed %s client before excluding social-only party joins", slug => {
+  const {clients, steps, kind, url, ...rest} = audit[slug].reviewedParty;
+  const editions = Object.entries(clients).map(([name, client]) => ({
+    gameSlug: slug, slug: name, name, platforms: client.platforms,
+    features: ["Multiplayer"], status: "active", visibility: "public", verified: true,
+    installMethod: client.method, installConfig: client.config,
+  } as Edition));
+  const g = game({slug, tags:["Online"], features:["Multiplayer"], launchMethods:["install"],
+    launcherInstall:{enabled:true,kind:"direct-installer",url,...("urlMac" in rest && {urlMac:rest.urlMac})}});
+  expect(g.launcherInstall?.kind).toBe(kind);
+  const info = { registered:true, adapterType:"official" as const, partySteps:getMultiplayerAdapter(slug).client?.inGameSteps };
+  expect(info.partySteps).toEqual(steps);
+  const reg = { ...none, adapter:()=>info };
+  const check = (rows: Edition[]) => computeGameIntegrations({ game:g, editions:rows, modCount:0 },reg).systems.campaigns;
+  expect(check([...editions].reverse())).toMatchObject({status:"na",detail:expect.stringContaining("Unsupported")});
+  const [first,...others] = editions;
+  for (const change of [{installConfig:{}},{verified:false},{visibility:"hidden"},{platforms:["Other"]},
+    {features:["Multiplayer","Dedicated Servers"]}]) {
+    expect(check([{...first,...change} as Edition,...others]).status).toBe("todo");
+  }
+  expect(check(others).status).toBe("todo");
+  expect(check([...editions,{...first,slug:"another-client"}]).status).toBe("todo");
+  expect(check([]).status).toBe("todo");
+});
+
 it.each([
   "arcane-merchant", "bigboard-games", "cityrt", "once-human",
   "path-of-exile", "ryzom", "tinywind", "where-winds-meet",

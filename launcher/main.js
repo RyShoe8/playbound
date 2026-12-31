@@ -14599,12 +14599,13 @@ ipcMain.handle("ping-servers", async (_event, servers) => {
   return results;
 });
 
-ipcMain.handle("get-servers", async (_event, slug) => {
+ipcMain.handle("get-servers", async (_event, slug, partyEdition) => {
   try {
     const isCommunity = !slug || slug === "community";
     const url = isCommunity
       ? `${getApiBase()}/api/community-servers`
-      : `${getApiBase()}/api/games/${encodeURIComponent(slug)}/servers`;
+      : `${getApiBase()}/api/games/${encodeURIComponent(slug)}/servers` +
+        (typeof partyEdition === "string" && partyEdition ? "?partyEdition=" + encodeURIComponent(partyEdition) : "");
     const res = await apiFetch(url, {
       headers: launcherApiHeaders({ accept: "application/json" }),
     });

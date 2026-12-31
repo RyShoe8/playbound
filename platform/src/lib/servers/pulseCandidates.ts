@@ -58,6 +58,25 @@ function matchesRoom(slug: string, edition: string, s: GameServer, hosted: boole
   return true;
 }
 
+/** Manual selection allows passworded and empty rooms. Use the same client
+ * protocol checks as automatic joins, without their occupancy restrictions. */
+export function partyServerList(slug: string, edition: string | null, rows: GameServer[]) {
+  if (edition === null) return rows;
+  const client = pulseEdition(slug, edition);
+  // Some games have a manual browser even though automatic matching uses
+  // hosted rooms only. Only exclude the directory when it belongs to a
+  // different client (e.g. Classified and Open Fortress vs stock TF2).
+  const otherDirectory = supportsPulseSelection(slug, client) &&
+    !pulseDirectory(slug, client) && Boolean(pulseDirectory(slug, "official"));
+  return rows.filter(row => {
+    if (row.editionSlug && pulseEdition(slug, row.editionSlug) !== client) return false;
+    const hosted = row.sourceType === "playbound_hosted";
+    if (otherDirectory) return hosted && matchesRoom(slug, client, row, true);
+    if (slug === "teeworlds" || slug === "ddnet") return matchesRoom(slug, client, row, hosted);
+    return true;
+  });
+}
+
 /** Shared by the public one-click join and party selection, including revalidation. */
 export function eligiblePulseServers(
   slug: string, edition: string | null | undefined, result: ServerListResult,

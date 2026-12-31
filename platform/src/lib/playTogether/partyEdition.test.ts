@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { preferredPartyEditionSlug } from "./partyEdition";
+import { partyEditionOptions, partyLaunchEdition, preferredPartyEditionSlug } from "./partyEdition";
+
+it("keeps a lone network client selected and rejects hidden, inactive and solo siblings", () => {
+  const client = { slug: "coop", features: ["Online multiplayer"] };
+  expect(preferredPartyEditionSlug([client], "coop")).toBe("coop");
+  expect(partyEditionOptions([client, { ...client, slug: "hidden", visibility: "hidden" },
+    { ...client, slug: "future", status: "coming_soon" }, { slug: "solo" }])).toEqual([client]);
+  expect(partyEditionOptions([{slug: "solo"}])).toEqual([]);
+  expect(partyLaunchEdition("morrowind", "openmw")).toBe("tes3mp");
+  expect(partyLaunchEdition("deus-ex-goty-edition", "gmdx")).toBe("hx-coop");
+  expect(partyLaunchEdition("teeworlds", "ddnet")).toBe("ddnet");
+});
 
 it.each([
   ["battlefield-1943", "reborn"],

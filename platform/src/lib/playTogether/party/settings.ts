@@ -19,7 +19,7 @@ import { renamePartyDiscordVoice } from "@/lib/playTogether/discordPartyProvisio
 import { releasePartyHost } from "@/lib/gameHost/provision";
 import { releasePartyLan } from "@/lib/virtualLan/provision";
 import { defaultHostMode, isValidHostMode, resolvedHostMode } from "@/lib/multiplayer/hostModes";
-import { preferredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
+import { partyEditionOptions, preferredPartyEditionSlug, requiredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
 import { checkConfigSync } from "./configSync";
 import { parsePublicServer, preloadPartyGame, provisionPartyConnectInBackground, resetPartyConnectState } from "./connect";
 import { resolvePartyPeople } from "./people";
@@ -396,10 +396,13 @@ export async function setPartyEdition(
     return { error: "Choose xrRazom Slim for an Anomaly party.", status: 400 };
   if (doc.gameSlug === "star-wars-dark-forces-remaster" && slug !== "co-op-edition")
     return { error: "Choose the Co-op Edition for a Dark Forces party.", status: 400 };
-  if (slug) {
+  if (slug || requiredPartyEditionSlug(game.slug)) {
     const editions = await listEditionsForGame(game);
-    if (!editions.some((edition) => edition.slug === slug)) {
+    if (slug && !editions.some((edition) => edition.slug === slug)) {
       return { error: "Edition not found", status: 404 };
+    }
+    if (!partyEditionOptions(editions, game.slug).some(edition => edition.slug === (slug || "official"))) {
+      return { error: "Choose an edition that supports this party.", status: 400 };
     }
   }
 

@@ -26,7 +26,7 @@ import { maybeOfferPhoneControllerThenPlay } from "../phoneController.js";
 import { ensureCouchBackground, startCouchSessionQuiet, pushHostDisplayToPeers } from "./couch.js";
 import { ensureHostDisplayStream } from "../hostDisplayStream.js";
 import { maybeShowLaunchGuidance } from "../guidanceModal.js";
-import { browserPartyUrl, catalogGameSupportsParty } from "../partyGameEligibility.js";
+import { browserEditionPartyUrl, browserPartyUrl, catalogGameSupportsParty, partyEditionChoices } from "../partyGameEligibility.js";
 import { friendDirectory } from "../friendDirectory.js";
 import { mountPlayAvailability } from "../playAvailability.js";
 import { buildPartyVersionGapsHtml, updatePartyMods } from "../partyVersionGaps.js";
@@ -2172,7 +2172,7 @@ function buildPartyViewHtml(party) {
     : `<p class="party-member-sub">The leader hasn't picked a game yet.</p>`;
 
   const onlineCountHtml = hasGame
-    ? `<p class="party-online-count" data-slug="${escapeHtml(party.gameSlug)}"${
+    ? `<p class="party-online-count" data-slug="${escapeHtml(party.gameSlug)}" data-edition="${escapeHtml(party.editionSlug || "official")}"${
         // Couch games have no server browser, so this can only ever be empty —
         // and "who's online" is the wrong question for a game with no online.
         party.hostMode === "public" || couch.enabled ? " hidden" : ""
@@ -2197,6 +2197,7 @@ function buildPartyViewHtml(party) {
       ? `<div class="party-public-server" id="party-public-server"
            data-party-id="${escapeHtml(party.id)}"
            data-slug="${escapeHtml(party.gameSlug)}"
+           data-edition="${escapeHtml(party.editionSlug || "official")}"
            data-can-pick="${publicGate ? "0" : "1"}"
            data-gate="${publicGate}"
            data-selected-id="${escapeHtml(publicPicked?.id || "")}"
@@ -2906,11 +2907,6 @@ function buildPartyDiscoveryHtml(parties) {
   `;
 }
 
-function editionSupportsPartyPlay(ed) {
-  const feat = (ed.features || ed.editionFeatures || []).map((f) => String(f).toLowerCase());
-  return feat.some((f) => /multi[-\s]?player/.test(f));
-}
-
 async function fillPartyEditionPickers(slot, party) {
   const pickers = slot.querySelectorAll(".party-edition-picker");
   if (!pickers.length || !window.playbound.getEditions) return;
@@ -2923,8 +2919,7 @@ async function fillPartyEditionPickers(slot, party) {
     try {
       const res = await window.playbound.getEditions(gameSlug);
       const all = filterRealEditions(res?.editions);
-      const partyPlay = all.filter(editionSupportsPartyPlay);
-      const list = partyPlay.length > 0 ? partyPlay : all;
+      const list = partyEditionChoices(all, party.editionSlug || party.configSync?.editionSlug);
       if (!list.length) {
         el.innerHTML = `<span class="party-member-sub">No installable editions found.</span>`;
         continue;
@@ -3021,7 +3016,7 @@ async function fillPartyOpenRaEditionSelect(slot, party) {
 }
 
 /*
- * One server list per game, shared by the count and the picker.
+ * One server list per game and edition, shared by the count and the picker.
  *
  * The site's servers endpoint is CDN-cached for 30s, so asking more often than
  * that cannot return anything new. `inFlight` matters because the count and
@@ -3032,23 +3027,24 @@ const partyServersCache = new Map();
 const partyServersInFlight = new Map();
 const PARTY_SERVERS_TTL_MS = 30_000;
 
-async function loadPartyServers(slug, force) {
+async function loadPartyServers(slug, force, edition) {
   if (!slug) return { servers: [] };
-  const cached = partyServersCache.get(slug);
+  const key = JSON.stringify([slug, edition]);
+  const cached = partyServersCache.get(key);
   if (!force && cached && Date.now() - cached.at < PARTY_SERVERS_TTL_MS) return cached.data;
-  const pending = partyServersInFlight.get(slug);
+  const pending = partyServersInFlight.get(key);
   if (pending) return pending;
 
   const run = window.playbound
-    .getServers(slug)
+    .getServers(slug, edition)
     // Keep the last good list rather than blanking a picker mid-scroll.
     .catch(() => cached?.data ?? { servers: [] })
     .then((data) => {
-      partyServersCache.set(slug, { at: Date.now(), data });
+      partyServersCache.set(key, { at: Date.now(), data });
       return data;
     })
-    .finally(() => partyServersInFlight.delete(slug));
-  partyServersInFlight.set(slug, run);
+    .finally(() => partyServersInFlight.delete(key));
+  partyServersInFlight.set(key, run);
   return run;
 }
 
@@ -3075,7 +3071,7 @@ async function fillPartyOnlineCount(slot, force = false) {
   const slug = el.dataset.slug;
   if (!slug) return;
   try {
-    const data = await loadPartyServers(slug, force);
+    const data = await loadPartyServers(slug, force, el.dataset.edition);
     const servers = Array.isArray(data?.servers) ? data.servers : [];
     const totals = servers.filter(s => String(s.id).startsWith("steam-concurrent:"));
     const players = (totals.length ? totals : servers).reduce((n, s) => n + (Number(s.players) || 0), 0);
@@ -3223,7 +3219,7 @@ async function fillPartyPublicServerPicker(slot, force = false) {
   const summaryEl = el.querySelector(".party-public-server-summary");
   const listEl = el.querySelector(".party-public-server-list");
   try {
-    const data = await loadPartyServers(slug, force);
+    const data = await loadPartyServers(slug, force, el.dataset.edition);
     const rowsFromApi = Array.isArray(data?.servers) ? data.servers : [];
     const servers = uniqueServers(rowsFromApi).filter(s => s.port > 0 && s.gameType !== "steam-concurrent" && !String(s.id).startsWith("steam-concurrent:"));
     const players = servers.reduce((n, s) => n + (Number(s.players) || 0), 0);
@@ -4673,6 +4669,12 @@ async function maybeStartPartyCouch(partyId, party) {
 async function launchPartyGame(party) {
   const slug = party.gameSlug;
   if (!slug) return;
+  const editionUrl = browserEditionPartyUrl(party);
+  if (editionUrl) {
+    await window.playbound.openExternal(editionUrl);
+    setStatus("Edition opened. Follow the party's room instructions to play together.");
+    return;
+  }
   const games = await ensurePartyGames();
   const catalogGame = games.find((g) => g.slug === slug);
   const browserUrl = browserPartyUrl(catalogGame);

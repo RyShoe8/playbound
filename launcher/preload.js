@@ -287,7 +287,7 @@ contextBridge.exposeInMainWorld("playbound", {
   localHostRequest: (input) => ipcRenderer.invoke('local-host-request',input),
   workspaceRequest: (input) => ipcRenderer.invoke("workspace-request", input),
   refreshCatalog: () => ipcRenderer.invoke("get-catalog", { refresh: true }),
-  getServers: (slug) => ipcRenderer.invoke("get-servers", slug),
+  getServers: (slug, partyEdition) => ipcRenderer.invoke("get-servers", slug, partyEdition),
   getCommunityServers: () => ipcRenderer.invoke("get-community-servers"),
   getServerIndex: () => ipcRenderer.invoke("get-server-index"),
   roomWatch: (slug, method) => ipcRenderer.invoke("room-watch", slug, method),

@@ -7,8 +7,7 @@ import type { InstallAction } from "@/lib/editionInstall";
 import { telemetry } from "@/lib/telemetry";
 import { usePartyStore } from "@/stores/partyStore";
 
-import { editionSupportsPartyPlay } from "@/lib/multiplayer/support";
-import { requiredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
+import { partyEditionOptions } from "@/lib/playTogether/partyEdition";
 
 function withPartyInstallReturn(href: string): string {
   if (!href.startsWith("playbound://install/")) return href;
@@ -74,45 +73,10 @@ export function PartyHostInstallPicker({
           return;
         }
         const data = await res.json();
-        const rawEditions = Array.isArray(data.editions) ? data.editions : [];
-        const requiredSlug = requiredPartyEditionSlug(gameSlug);
-        const partyEditions = rawEditions.filter((ed: Record<string, unknown>) =>
-          editionSupportsPartyPlay(ed as unknown as Parameters<typeof editionSupportsPartyPlay>[0])
-        );
-        /*
-         * Prefer party-playable editions. If the catalog has none tagged yet,
-         * fall back to the full list rather than showing an empty picker — but
-         * never prefer a known SP list when Multiplayer editions exist.
-         */
-        const requiredEdition = requiredSlug
-          ? rawEditions.find((ed: { slug: string }) => ed.slug === requiredSlug)
-          : null;
-        let listToDisplay = requiredEdition
-          ? [requiredEdition]
-          : partyEditions.length > 0
-            ? partyEditions
-            : rawEditions;
-        if (lockedEdition && !requiredEdition) {
-          const locked = listToDisplay.find(
-            (ed: { slug: string }) => ed.slug === lockedEdition
-          );
-          if (locked) listToDisplay = [locked];
-          else if (partyEditions.length === 0) {
-            const fromAll = rawEditions.find(
-              (ed: { slug: string }) => ed.slug === lockedEdition
-            );
-            if (fromAll) listToDisplay = [fromAll];
-          }
-        }
-        setEditions(
-          listToDisplay.map(
-            (edition: { slug: string; name: string; installAction: InstallAction }) => ({
-              slug: edition.slug,
-              name: edition.name,
-              installAction: edition.installAction,
-            })
-          )
-        );
+        const rawEditions: EditionOption[] = Array.isArray(data.editions) ? data.editions : [];
+        const choices = partyEditionOptions(rawEditions, gameSlug);
+        const locked = choices.find(ed => ed.slug === lockedEdition);
+        if (!cancelled) setEditions(locked ? [locked] : choices);
       } catch (err) {
         console.error("Failed to load editions for party picker", err);
         if (!cancelled) setEditions([]);

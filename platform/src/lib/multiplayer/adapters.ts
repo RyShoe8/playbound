@@ -3649,8 +3649,38 @@ function usesRebellionLobby(gameSlug: string, editionSlug?: string | null): bool
   return gameSlug === "star-wars-empire-at-war-gold-pack" && editionSlug === "rebellion-2";
 }
 
+// These clients arrange their own sessions. A stock server picker or the
+// parent game's listen-server command would target a different game.
+const clientLobbies = new Map<string, string[]>([
+  ["alien-swarm:lambda-wars", [
+    "Launch Lambda Wars in Steam. Have one player create a multiplayer lobby and share its name.",
+    "Join that lobby and choose a team before the host starts. Check that nobody who wants to play is spectating.",
+  ]],
+  ["medal-of-honor-allied-assault:moh-coop-trilogy", [
+    "Launch MOH Coop Trilogy on the same release. The host chooses a co-op mission and shares the server address with the squad.",
+    "Join the host from the co-op client. Check the mission name before loading in. The regular Allied Assault server list includes competitive matches.",
+  ]],
+  ["star-wars-empire-at-war-gold-pack:browser-edition", [
+    "Open the Browser Edition and select your own Empire at War game folder. Set a display name your friends will recognize.",
+    "Choose the same game or expansion. One player hosts an online match and shares the lobby name so everyone can join in their browser.",
+  ]],
+  ["total-annihilation-commander-pack:open-annihilation", [
+    "Open Multiplayer in Open Annihilation and choose TCP/IP. The host creates a game and shares a reachable address with the group.",
+    "Join that address. Check the map and teams in the battle room before starting.",
+  ]],
+  ["total-annihilation-commander-pack:ta-reborn", [
+    "Start TA Reborn on the same engine version. Compare the map and enabled mods before one player hosts a multiplayer battle.",
+    "Share the host's connection details in party chat. Join from TA Reborn and check that every commander has a starting position.",
+  ]],
+]);
+
+function clientLobby(game: string, edition?: string | null) {
+  return edition ? clientLobbies.get(game + ":" + edition) : undefined;
+}
+
 export function usesEditionLobby(gameSlug: string, editionSlug?: string | null): boolean {
-  return usesUnboundLobby(gameSlug, editionSlug) || usesRebellionLobby(gameSlug, editionSlug);
+  return usesUnboundLobby(gameSlug, editionSlug) || usesRebellionLobby(gameSlug, editionSlug)
+    || !!clientLobby(gameSlug, editionSlug);
 }
 
 // These editions keep the base transport. Match the actual mod loaded on
@@ -3658,6 +3688,12 @@ export function usesEditionLobby(gameSlug: string, editionSlug?: string | null):
 const quakeMods = new Map([
   ["cpma", "Challenge ProMode Arena (CPMA)"], ["defrag", "DeFRaG"],
   ["excessive-plus", "Excessive Plus"], ["osp2-be", "OSP2-BE"], ["true-combat", "True Combat"],
+]);
+const ut2004Mods = new Map([
+  ["airbuccaneers", "AirBuccaneers"], ["alien-swarm", "Alien Swarm (UT2004)"],
+  ["chaosut2-evolution", "ChaosUT2: Evolution"], ["deathball", "DeathBall"],
+  ["defence-alliance-2", "Defence Alliance 2"], ["red-orchestra", "Red Orchestra: Combined Arms"],
+  ["troopers-dawn-of-destiny", "Troopers: Dawn of Destiny"],
 ]);
 // The first mission labels in COOP UP differ from the edition titles.
 const freeSpaceMods = new Map<string, { title: string; first?: string }>([
@@ -3693,7 +3729,18 @@ export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode 
     "The host chooses a mode and map, selects Host private game and shares the room code in party chat.",
     "Paste the room code on the Internet tab, choose your house and select Ready.",
   ];
+  if ((hostMode === "public" || !hostMode) && gameSlug === "team-fortress-2" && editionSlug === "tf2-classified") return [
+    "Launch Team Fortress 2 Classified from Steam. Everyone needs the same version of Classified.",
+    "Pick a Classified server with room for the group. Share its name and join it from the game's server browser.",
+  ];
   if (hostMode !== null) return [];
+  const lobby = clientLobby(gameSlug, editionSlug);
+  if (lobby) return [...lobby];
+  const utMod = gameSlug === "unreal-tournament-2004" && ut2004Mods.get(editionSlug ?? "");
+  if (utMod) return [
+    "Launch " + utMod + " from Editions. Check the mod version and map files match the host's copy before joining.",
+    "Pick a server running " + utMod + " and share its address and port in party chat. Join that address from the mod's multiplayer menu.",
+  ];
   // https://wiki.hard-light.net/index.php/Multiplayer_Getting_Started_Guide
   const flight = gameSlug === "freespace-2" && freeSpaceMods.get(editionSlug ?? "");
   if (flight) return [

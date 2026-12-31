@@ -4,7 +4,7 @@ import { hostModesFor } from "@/lib/multiplayer/hostModes";
 import { QUERY_BY_GAME } from "@/lib/communityHosting/occupancySources";
 import { listServerBrowserSlugs } from "./browserGames";
 import { pulseGames, pulseDirectory, pulseMod, supportsPulseSelection } from "./pulseCoverage";
-import { eligiblePulseServers, publicEndpoint } from "./pulseCandidates";
+import { eligiblePulseServers, partyServerList, publicEndpoint } from "./pulseCandidates";
 import type { GameServer } from "./types";
 
 const launcher = createRequire(import.meta.url)("../../../../launcher/services/connectArgs.js");
@@ -17,6 +17,24 @@ function candidates(slug: string, edition: string, ...servers: GameServer[]) {
 }
 
 describe("Every public join route", () => {
+  it("separates TF2 clients without removing protected or empty rooms from manual selection", () => {
+    const open = { ...room, sourceType: "playbound_hosted" as const, editionSlug: "open-fortress", protected: true };
+    const classified = { ...open, editionSlug: "tf2-classified", players: 0 };
+    const rows = [room, open, classified];
+    expect(partyServerList("team-fortress-2", null, rows)).toBe(rows);
+    expect(partyServerList("team-fortress-2", "official", rows)).toEqual([room]);
+    expect(partyServerList("team-fortress-2", "open-fortress", rows)).toEqual([open]);
+    expect(partyServerList("team-fortress-2", "tf2-classified", rows)).toEqual([classified]);
+    expect(partyServerList("wolfenstein-enemy-territory", "et-legacy", [room])).toEqual([room]);
+  });
+
+  it("separates the Teeworlds and DDNet wire protocols even on untagged directory rows", () => {
+    const six = { ...room, gameVersion: "tw-0.6" };
+    const seven = { ...room, gameVersion: "tw-0.7" };
+    const rows = [room, six, seven];
+    expect(partyServerList("teeworlds", "ddnet", rows)).toEqual([six]);
+    expect(partyServerList("teeworlds", "official", rows)).toEqual([seven]);
+  });
   it("accounts for games with both a server source and a launcher join", () => {
     const games = pulseGames().map(g => g.slug);
     const skipped = new Set(["srb2kart", // the master only lists addresses

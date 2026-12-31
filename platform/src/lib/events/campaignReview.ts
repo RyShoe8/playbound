@@ -1,4 +1,5 @@
 import type { LauncherInstall } from "../launcherInstall";
+import type { Edition } from "../editionTypes";
 import { hasOperation } from "./campaignOperations";
 import { reviewStory } from "./campaignReviewStories";
 import { scoringPath } from "./campaignScoring";
@@ -32,8 +33,36 @@ type PartyReview = Pick<LauncherInstall, typeof platformUrls[number]> & {
   steps: readonly string[];
 };
 
-// Match the actual party handoff. Changing even one platform, adding a
-// second edition or choosing another mode must leave the title review open.
+// Review every distribution of an online client separately. Ignore display
+// copy and key order, but compare the complete set of launch destinations,
+// arguments and platform overrides. An unknown package reopens the review.
+function packageKey(value: unknown) {
+  return JSON.stringify(value, (key, part) => {
+    if (["note", "steps", "instructions"].includes(key)) return undefined;
+    if (!part || typeof part !== "object" || Array.isArray(part)) return part;
+    return Object.fromEntries(Object.keys(part).sort().map(k => [k, part[k]]));
+  });
+}
+
+export function reviewedCampaignEditions(slug: string, editions: Edition[]) {
+  const row = Object.hasOwn(audit, slug) ? audit[slug as keyof typeof audit] : undefined;
+  const party = row && "reviewedParty" in row ? row.reviewedParty : null;
+  if (!party || typeof party !== "object" || !("clients" in party)) return editions.length === 0;
+  if (!party.clients || typeof party.clients !== "object") return false;
+  const expected = new Map<string, unknown>(Object.entries(party.clients));
+  if (expected.size !== editions.length) return false;
+  for (const ed of editions) {
+    if (ed.gameSlug !== slug || ed.status !== "active" || ed.visibility !== "public" ||
+        !ed.verified || !expected.has(ed.slug)) return false;
+    const client = { method: ed.installMethod, platforms: ed.platforms, config: ed.installConfig };
+    if (packageKey(client) !== packageKey(expected.get(ed.slug))) return false;
+    expected.delete(ed.slug);
+  }
+  return expected.size === 0;
+}
+
+// Match the actual party handoff. Changing a platform or choosing another
+// mode must leave the title review open.
 function matchesParty(review: PartyReview, release?: string | LauncherInstall, steps?: readonly string[]) {
   if (!steps || steps.length !== review.steps.length || review.steps.some((step, i) => step !== steps[i])) return false;
   if (typeof release === "string") return review.kind === "browser" && review.url === release;

@@ -154,6 +154,8 @@ export type ConfigSyncMember = {
 export type ConfigSyncResult = {
   gameSlug: string;
   editionSlug: string | null;
+  /** Only present for an explicitly selected, public browser client. */
+  browserEditionUrl?: string;
   /** Human label for editionSlug — so install CTAs can name the build. */
   editionName: string | null;
   modSlugs: string[];

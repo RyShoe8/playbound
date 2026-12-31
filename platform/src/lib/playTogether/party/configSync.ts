@@ -12,8 +12,7 @@ import { STALE_AFTER_MS } from "@/lib/presence/types";
 import { sharedCacheGet, sharedCacheSet } from "@/lib/realtime/sharedCache";
 import { modBaseGameSlugsForCatalogGame } from "@/lib/catalogGameAliases";
 import { BASE_EDITION_KEY, isBaseEditionSlug, libraryHasRequiredEdition } from "@/lib/playTogether/editionMatch";
-import { preferredPartyEditionSlug, requiredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
-import { editionLobbyClients } from "@/lib/multiplayer/partyClients";
+import { partyBrowserEditionUrl, partyEditionOptions, preferredPartyEditionSlug, requiredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
 import { editionVersionFromRow, editionsFromRow, primaryEditionFromRow } from "@/lib/library/installedEditions";
 import { memberVersionGaps } from "@/lib/playTogether/versionPreflight";
 import { resolveUsernames } from "./people";
@@ -62,7 +61,7 @@ const configSyncCache = new Map<string, { expires: number; value: ConfigSyncOutc
  * Versioned so a change to the payload shape cannot be served stale entries
  * written by the previous deploy, which share the store across rollouts.
  */
-const configSyncCacheKey = (partyId: string) => `pb:cfgsync:v2:${partyId}`;
+const configSyncCacheKey = (partyId: string) => `pb:cfgsync:v3:${partyId}`;
 
 /**
  * Concurrent pollers of the same party share one in-flight computation.
@@ -207,23 +206,31 @@ async function checkConfigSyncUncached(
    * edition already on their disk.
    */
   const installedByUser = new Map<string, Set<string>>();
-  const requiredEdition = requiredPartyEditionSlug(String(doc.gameSlug || ""));
-  const requiresBase = requiredEdition === "official";
+  const gameSlug = String(doc.gameSlug || "");
+  const requiredEdition = requiredPartyEditionSlug(gameSlug);
+  const selected = typeof doc.editionSlug === "string" ? doc.editionSlug : null;
+  const baseKey = (slug: string | null) => isBaseEditionSlug(slug) || slug === "base";
+  const requiresBase = requiredEdition === "official" ||
+    (!requiredEdition && doc.versionSelectedByHost === true && baseKey(selected));
   const primaryByUser = new Map<string, string>();
   const rowByUser = new Map<string, (typeof libraryEntries)[number]>();
   for (const entry of libraryEntries) {
     const uid = String(entry.userId);
     rowByUser.set(uid, entry);
     if (!installedByUser.has(uid)) installedByUser.set(uid, new Set());
-    const editions = editionsFromRow(entry);
-    // editionsFromRow adds a synthetic base key to every installed title.
-    // For an original-only party, keep it only for an unlabelled install
-    // or an explicit base game alongside another edition.
-    if (requiresBase && editions.size > 1 && !entry.installedEditions?.includes(BASE_EDITION_KEY)) {
+    // A fresh inventory takes precedence over a stale primary from another
+    // install. Legacy rows without an inventory still use their primary.
+    const current = entry.installedEditions?.length ? { ...entry, editionSlug: null } : entry;
+    const editions = editionsFromRow(current);
+    // Having a sibling installed proves ownership, not an original client.
+    if (editions.size > 1 && !entry.installedEditions?.includes(BASE_EDITION_KEY)) {
       editions.delete(BASE_EDITION_KEY);
     }
     for (const slug of editions) installedByUser.get(uid)!.add(slug);
-    if (editions.size > 0) primaryByUser.set(uid, primaryEditionFromRow(entry));
+    if (editions.size > 0) {
+      const primary = entry.editionSlug && editions.has(entry.editionSlug) ? entry.editionSlug : primaryEditionFromRow(current);
+      primaryByUser.set(uid, primary);
+    }
   }
 
   // userId → set of installed mod slugs for this game.
@@ -239,88 +246,45 @@ async function checkConfigSyncUncached(
     }
   }
 
-  /*
-   * Which of this game's editions are even eligible for a party. A party is
-   * inherently a multiplayer context — a singleplayer-only edition can never
-   * be what the group actually launches together, no matter who has it
-   * installed, so it should never win as the reference build. Null means no
-   * such filtering is needed (one edition, or none tagged multiplayer at all,
-   * which is stale catalog data rather than something to enforce here).
-   */
   const gameForEditions = await getGame(String(doc.gameSlug || ""), { includeTesting: true });
   const gameEditions = gameForEditions ? await listEditionsForGame(gameForEditions) : [];
-  // Browser rooms have no local files to synchronize. Never extend this to a
-  // desktop edition/mod or a store link, even if the base game also has a demo.
-  const browserSession = Boolean(gameForEditions?.browserPlayable
+  const options = partyEditionOptions(gameEditions, gameSlug);
+  const noMods = !(doc.modSlugs as string[] | undefined)?.length;
+  const browserEditionUrl = selected && noMods && !doc.hostMode
+    ? partyBrowserEditionUrl(options.find(e => e.slug === selected)) : undefined;
+  // A store link or a demo on the base game cannot satisfy a desktop build.
+  const browserSession = !!browserEditionUrl || Boolean(gameForEditions?.browserPlayable
     && !gameForEditions.launchMethods?.includes("install")
     && isBaseEditionSlug(typeof doc.editionSlug === "string" ? doc.editionSlug : null)
-    && !(doc.modSlugs as string[] | undefined)?.length
+    && noMods
     && supportsLauncherParty({ ...gameForEditions, launcherInstall: null }));
-  // A single listed edition can still be a different game client from the
-  // store copy installed by the host. Never match the solo executable here.
-  const lobbyClient = editionLobbyClients[String(doc.gameSlug || "")];
-  const multiplayerSlugs = lobbyClient ? new Set([lobbyClient]) :
-    gameEditions.length > 1
-      ? requiredEdition && gameEditions.some((edition) => edition.slug === requiredEdition)
-        ? new Set([requiredEdition])
-        : new Set(
-            gameEditions.filter((e) => e.features?.includes("Multiplayer")).map((e) => e.slug)
-          )
-      : null;
-  // A party explicitly pinned to the original game cannot use a port's
-  // network protocol, even when the port is the only listed edition.
-  const qualifies = (slug: string) => requiresBase ? isBaseEditionSlug(slug) || slug === "base" : !multiplayerSlugs || multiplayerSlugs.has(slug);
-
-  /*
-   * The host's actual install is the reference, not the party's declared
-   * fields. Someone who picks a game and launches a heavily modded copy of it
-   * is what everyone else has to match; the declared editionSlug is only a
-   * label and is frequently empty.
-   *
-   * When the host has nothing installed — or only a singleplayer edition
-   * installed for a game where multiplayer means something else — there is
-   * nothing to match, so the declared (multiplayer-defaulted) field stands
-   * in. Without that fallback a host who has not installed the right build
-   * yet would mark every other member incompatible with an empty config, or
-   * worse, point the whole party at a build with no netcode.
-   */
+  const eligible = new Set(options.map(e => e.slug));
+  const selectedPacks = gameSlug === "arma-cold-war-assault-remastered";
+  const preferred = preferredPartyEditionSlug(gameEditions, selected, gameSlug);
+  // Keep the edition that supplied the party's host mode, address and
+  // install link. A default installation is useful only before selection.
+  const pinned = requiresBase ? "official" : selectedPacks ? selected
+    : requiredEdition ? preferred ?? requiredEdition
+    : selected && eligible.has(selected) ? selected : null;
   const hostEditionsAll = hostId ? installedByUser.get(hostId) : undefined;
-  const hostEditions = hostEditionsAll
-    ? new Set([...hostEditionsAll].filter(qualifies))
-    : hostEditionsAll;
-  const hostHasGame = Boolean(hostEditions && hostEditions.size > 0);
-  // CWR loads a selected set per launch. Installed optional packs are not active
-  // packs, and an unrelated default edition must not override the party choice.
-  const useHostConfig = hostHasGame && !browserSession && doc.gameSlug !== "arma-cold-war-assault-remastered";
-  const referenceSource: "host" | "party" = useHostConfig ? "host" : "party";
-
-  const declaredEdition = doc.gameSlug === "arma-cold-war-assault-remastered" ? (typeof doc.editionSlug === "string" ? doc.editionSlug : null) : preferredPartyEditionSlug(
-    gameEditions,
-    (doc.editionSlug as string) || null,
-    String(doc.gameSlug || "")
-  );
-  const declaredMods = (doc.modSlugs as string[]) || [];
-
-  /*
-   * The host's *default* build, not whichever edition happens to sort first.
-   * With several installed, an arbitrary pick would point the party at a build
-   * the host is not actually launching — but it still has to be one of the
-   * qualifying editions above, so a host with both GZDoom and Zandronum
-   * installed cannot have their GZDoom pick override Zandronum for everyone.
-   */
   const hostPrimary = hostId ? primaryByUser.get(hostId) : undefined;
-  const hostEdition =
-    hostHasGame && hostId
-      ? (hostPrimary && hostEditions?.has(hostPrimary) ? hostPrimary : [...(hostEditions ?? [])][0]) ??
-        BASE_EDITION_KEY
-      : null;
-
-  const editionSlug = useHostConfig && !requiresBase
-    ? isBaseEditionSlug(hostEdition)
-      ? null
-      : hostEdition
-    : declaredEdition;
-
+  const qualifies = (slug: string) => baseKey(slug)
+    ? !eligible.size || eligible.has("official")
+    : eligible.has(slug);
+  const hostChoice = hostPrimary && hostEditionsAll?.has(hostPrimary) && qualifies(hostPrimary)
+    ? hostPrimary : [...(hostEditionsAll ?? [])].find(qualifies);
+  const editionSlug = browserSession || selectedPacks ? selected
+    : pinned ?? (hostChoice ? baseKey(hostChoice) ? null : hostChoice : preferred);
+  const exactBase = requiresBase || (baseKey(editionSlug) && eligible.size > 1);
+  const matchesEdition = (installed: Set<string>) => exactBase
+    ? [...installed].some(baseKey)
+    : libraryHasRequiredEdition(installed, editionSlug);
+  // CWR activates packs individually. Other games can use the host's mods
+  // only if the host actually has the party's build.
+  const useHostConfig = !browserSession && !selectedPacks &&
+    Boolean(hostEditionsAll && matchesEdition(hostEditionsAll));
+  const referenceSource: "host" | "party" = useHostConfig ? "host" : "party";
+  const declaredMods = (doc.modSlugs as string[]) || [];
   const editionName =
     editionSlug && gameEditions.length
       ? gameEditions.find((e) => e.slug === editionSlug)?.name || editionSlug
@@ -350,9 +314,6 @@ async function checkConfigSyncUncached(
    * the party explicitly selected its mod set. Advisory: never part of
    * allInSync, see versionPreflight.ts.
    */
-  const matchesEdition = (installed: Set<string>) => requiresBase
-    ? [...installed].some(qualifies)
-    : libraryHasRequiredEdition(installed, lobbyClient || editionSlug);
   const hostRow = hostId && hostEditionsAll && matchesEdition(hostEditionsAll)
     ? rowByUser.get(hostId) : undefined;
   const hostEditionVersion = hostRow ? editionVersionFromRow(hostRow, editionSlug) : null;
@@ -381,7 +342,8 @@ async function checkConfigSyncUncached(
       username: nameById.get(uid) || "Player",
       hasGame,
       // Presence carries the parent game ID, not the selected multiplayer port.
-      hasEdition: Boolean(browserSession || (hasGame && ((inThisGame && !requiresBase && !lobbyClient) || matchesEdition(editions)))),
+      hasEdition: browserSession || matchesEdition(editions) ||
+        (inThisGame && !exactBase && baseKey(editionSlug)),
       // Only meaningful once they have the game; otherwise the game is the ask.
       missingMods: hasGame ? modSlugs.filter((slug) => !theirMods.has(slug)) : modSlugs,
       isHost,
@@ -402,6 +364,7 @@ async function checkConfigSyncUncached(
     sync: {
       gameSlug: String(doc.gameSlug),
       editionSlug,
+      ...(browserEditionUrl && {browserEditionUrl}),
       editionName,
       modSlugs,
       members,

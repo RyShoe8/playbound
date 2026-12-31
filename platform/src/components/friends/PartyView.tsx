@@ -311,7 +311,9 @@ export function PartyView({
         party.editionSlug, party.id
       )
     : null;
-  const browserHref =
+  const editionHref = party.configSync?.gameSlug === party.gameSlug &&
+    party.configSync.editionSlug === party.editionSlug ? party.configSync.browserEditionUrl : null;
+  const browserHref = editionHref || (
     catalogGame &&
     isBrowserGame({
       browserPlayable: Boolean(catalogGame.browserPlayable),
@@ -322,7 +324,7 @@ export function PartyView({
           campaign: "party_join_game",
           content: party.gameSlug,
         })
-      : null;
+      : null);
   const joinHref =
     joinUrl ||
     browserHref ||
@@ -720,7 +722,7 @@ export function PartyView({
                   </div>
                 ) : null}
                 {party.gameSlug && !publicMode && !couchMode ? (
-                  <PartyGameOnlineCount gameSlug={party.gameSlug} />
+                  <PartyGameOnlineCount gameSlug={party.gameSlug} editionSlug={party.editionSlug} />
                 ) : null}
                 {/*
                   PartyConfigSync below already renders one of these per member
@@ -800,7 +802,7 @@ export function PartyView({
                   </div>
                 ) : null}
                 {party.gameSlug && !publicMode && !couchMode ? (
-                  <PartyGameOnlineCount gameSlug={party.gameSlug} />
+                  <PartyGameOnlineCount gameSlug={party.gameSlug} editionSlug={party.editionSlug} />
                 ) : null}
               </div>
             ) : (
@@ -834,6 +836,7 @@ export function PartyView({
             <PartyPublicServerPicker
               partyId={party.id}
               gameSlug={party.gameSlug}
+              editionSlug={party.editionSlug}
               selectedId={party.publicServer?.id}
               selectedName={party.publicServer?.name || party.hosted?.name}
               selectedHost={party.publicServer?.host || party.hosted?.host}

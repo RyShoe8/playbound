@@ -222,6 +222,7 @@ export async function createParty(opts: {
       gameSlug,
       importedSlug: opts.importedSlug || null,
       editionSlug: partyEditionSlug,
+      versionSelectedByHost: Boolean(opts.editionSlug),
       modSlugs: opts.modSlugs || [],
       status: "forming",
       visibility,

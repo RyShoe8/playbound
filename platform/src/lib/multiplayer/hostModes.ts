@@ -298,6 +298,9 @@ export function defaultHostMode(gameSlug: string, editionSlug?: string | null): 
   // A party with no hosting override uses the game's own online multiplayer.
   if (["double-dragon-trilogy", "ballisticng", "blastlane-racers"].includes(gameSlug)) return null;
   const modes = hostModesFor(gameSlug, editionSlug);
+  // Open Fortress has a dedicated build and only edition-specific hosted
+  // rooms. Keep public joins available, without defaulting to stock TF2.
+  if (gameSlug === "team-fortress-2" && editionSlug === "open-fortress" && modes.includes("dedicated")) return "dedicated";
   if (modes.includes("public") && canUsePublicServer(gameSlug)) return "public";
   if (modes.includes("dedicated")) return "dedicated";
   const adapter = getMultiplayerAdapter(gameSlug);
@@ -338,6 +341,7 @@ export function resolvedHostMode(
 
 /** A verified machine can supply its address even without a public server browser. */
 export function canJoinMachineServer(gameSlug: string, editionSlug?: string | null) {
+  if (usesEditionLobby(gameSlug, editionSlug)) return false;
   const key = machineId(editionSlug ? gameSlug + ":" + editionSlug : gameSlug);
   // Optional private runtimes are edition-specific and require a fresh
   // machine job. Relay-only titles have no public address to share.

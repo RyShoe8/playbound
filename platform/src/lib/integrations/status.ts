@@ -1,7 +1,7 @@
 import { mediaRows } from "./media";
 import { hasServerBrowser, isSingleMasterGame } from "@/lib/servers/browserGames";
 import { trialFor } from "@/lib/gameHost/stagingGames";
-import { campaignReview, reviewEntry } from "../events/campaignReview";
+import { campaignReview, reviewEntry, reviewedCampaignEditions } from "../events/campaignReview";
 import { serverBots } from "@/lib/communityHosting/bots";
 import { editionReview, reviewExperience } from "./experience";
 import { gogPresenceProduct } from "../gogPresence";
@@ -470,9 +470,9 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   // Browser-only games launch the website, even when a superseded desktop
   // recipe remains in storage. Mirror the actual destination, not the recipe.
   const browserOnly = game.launchMethods?.includes("browser") && !game.launchMethods.includes("install");
-  const otherRelease = editions.some(ed => ed.gameSlug === slug && !ed.virtual &&
+  const otherReleases = editions.filter(ed => ed.gameSlug === slug && !ed.virtual &&
     !mirrorsBaseLaunch(game, ed, !!browserOnly));
-  const campaignRelease = otherRelease
+  const campaignRelease = !reviewedCampaignEditions(slug, otherReleases)
     ? undefined
     : browserOnly ? game.website : game.launcherInstall?.enabled ? game.launcherInstall : undefined;
   const officialSteps = adapter.registered && adapter.adapterType === "official" && !adapter.optionalLan

@@ -3,6 +3,7 @@ import { getGame } from "@/lib/catalog";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 import { hasServerProvider, isSingleMasterGame, listServersForGame } from "@/lib/servers/registry";
 import { loadDedicatedServerSlugs } from "@/lib/servers/dedicatedGames";
+import { partyServerList } from "@/lib/servers/pulseCandidates";
 import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
 
 export async function GET(
@@ -42,8 +43,9 @@ export async function GET(
           : listed.servers,
       }
     : listed;
+  const edition = new URL(req.url).searchParams.get("partyEdition");
   return NextResponse.json(
-    { ...result, multiplayer: true },
+    { ...result, servers: partyServerList(slug, edition, result.servers), multiplayer: true },
     {
       headers: {
         "Cache-Control": includeTesting

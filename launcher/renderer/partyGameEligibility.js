@@ -7,6 +7,23 @@ export function browserPartyUrl(game) {
   } catch { return null; }
 }
 
+export function browserEditionPartyUrl(party) {
+  const sync = party?.configSync;
+  if (!sync?.browserEditionUrl || !sync.editionSlug || sync.editionSlug !== party.editionSlug ||
+      sync.gameSlug !== party.gameSlug || party.hostMode || party.modSlugs?.length) return null;
+  return browserPartyUrl({ kind: "external", browserPlayable: true, url: sync.browserEditionUrl });
+}
+
+export function partyEditionChoices(editions, selected) {
+  const network = editions.filter(ed => {
+    if (typeof ed.editionParty === "boolean") return ed.editionParty;
+    return ed.editionType === "private" || (ed.features || ed.editionFeatures || [])
+      .some(f => /multi[-\s]?player/i.test(String(f)));
+  });
+  const locked = network.find(ed => (ed.editionSlug || ed.slug) === selected);
+  return locked ? [locked] : network;
+}
+
 export function catalogGameSupportsParty(game) {
   if (typeof game?.partyLaunchable === "boolean") return game.partyLaunchable;
   if (!(game?.isMultiplayer ?? game?.multiplayer ?? false)) return false;

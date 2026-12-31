@@ -1,8 +1,25 @@
 import { editionSupportsPartyPlay } from "@/lib/multiplayer/support";
-import { editionLobbyClients, editionPartyClients } from "@/lib/multiplayer/partyClients";
+import { editionPartyClients } from "@/lib/multiplayer/partyClients";
+import type { Edition } from "@/lib/editionTypes";
+
+/** A browser edition can still require user-provided data files. The
+ * browser handles that selection, outside the desktop install inventory. */
+export function partyBrowserEditionUrl(edition?: Edition): string | undefined {
+  if (!edition || edition.virtual || edition.installMethod !== "browser" ||
+      edition.status !== "active" || edition.visibility !== "public" || !editionSupportsPartyPlay(edition)) return;
+  const href = edition.installConfig?.browser?.playUrl;
+  if (!href) return;
+  try {
+    const url = new URL(href);
+    if (url.protocol === "https:" && !url.username && !url.password) return url.href;
+  } catch { return; }
+}
 
 export type PartyEditionOption = {
   slug: string;
+  status?: string;
+  visibility?: string;
+  virtual?: boolean;
   isDefault?: boolean;
   features?: string[];
   tags?: string[];
@@ -36,9 +53,27 @@ export function requiredPartyEditionSlug(gameSlug?: string | null): string | nul
 /** Keep the party creation form and server on the same network client. */
 export function partyLaunchEdition(gameSlug?: string | null, requested?: string | null) {
   const required = requiredPartyEditionSlug(gameSlug);
-  if (gameSlug === "stalker-anomaly" || gameSlug === "populous-the-beginning" || required === "official" ||
-      (gameSlug && Object.hasOwn(editionLobbyClients, gameSlug))) return required;
-  return requested || required;
+  if (required === "hx-coop" && requested === "playbound-hx-coop") return requested;
+  return required || requested || null;
+}
+
+/** Share the install choices with the server. A named client can be the
+ * only entry, even when the parent also has a store installer. */
+export function partyEditionOptions<T extends PartyEditionOption>(
+  editions: readonly T[], gameSlug?: string | null
+): T[] {
+  const visible = editions.filter(e => (!e.status || e.status === "active") &&
+    (!e.visibility || e.visibility === "public"));
+  const required = requiredPartyEditionSlug(gameSlug);
+  if (required) {
+    const match = visible.filter(e => e.slug === required);
+    if (!match.length && required === "hx-coop") return visible.filter(e => e.slug === "playbound-hx-coop");
+    return match;
+  }
+  const network = visible.filter(editionSupportsPartyPlay);
+  // A synthesized Official entry can inherit the base game's party route.
+  // Never offer arbitrary solo builds because a feature tag is missing.
+  return network.length ? network : visible.filter(e => e.virtual && e.slug === "official");
 }
 
 /**
@@ -50,19 +85,11 @@ export function preferredPartyEditionSlug(
   currentSlug?: string | null,
   gameSlug?: string | null
 ): string | null {
-  const requiredSlug = requiredPartyEditionSlug(gameSlug);
-  if (requiredSlug === "official") return requiredSlug;
-  if (requiredSlug && editions.some((edition) => edition.slug === requiredSlug)) {
-    return requiredSlug;
-  }
-  if (gameSlug && Object.hasOwn(editionLobbyClients, gameSlug)) return null;
-  if (requiredSlug === "hx-coop" && editions.some(e => e.slug === "playbound-hx-coop")) return "playbound-hx-coop";
-  if (editions.length <= 1) return null;
-
-  const partyEditions = editions.filter(editionSupportsPartyPlay);
-  const candidates = partyEditions.length > 0 ? partyEditions : editions;
+  if (requiredPartyEditionSlug(gameSlug) === "official") return "official";
+  const candidates = partyEditionOptions(editions, gameSlug);
   if (currentSlug && candidates.some((edition) => edition.slug === currentSlug)) {
     return currentSlug;
   }
+  if (editions.length <= 1 && candidates[0]?.slug === "official") return null;
   return (candidates.find((edition) => edition.isDefault) ?? candidates[0])?.slug ?? null;
 }

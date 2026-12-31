@@ -1,6 +1,25 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { browserPartyUrl, catalogGameSupportsParty, catalogGameSupportsOnlineParty } from "./partyGameEligibility.js";
+import { browserEditionPartyUrl, browserPartyUrl, catalogGameSupportsParty, catalogGameSupportsOnlineParty, partyEditionChoices } from "./partyGameEligibility.js";
+
+test("party installs use the selected network build and respect negative catalog decisions", () => {
+  const a = { editionSlug: "a", editionParty: true };
+  const b = { editionSlug: "b", features: ["Online Multi-player"] };
+  const c = { editionSlug: "c", editionParty: false, features: ["Multiplayer"] };
+  assert.deepEqual(partyEditionChoices([a,b,c], "a"), [a]);
+  assert.deepEqual(partyEditionChoices([a,b,c], null), [a,b]);
+  assert.deepEqual(partyEditionChoices([c,{slug:"solo"}], "c"), []);
+});
+
+test("a browser edition URL cannot follow the party to a different game, client or mode", () => {
+  const p = { gameSlug:"example", editionSlug:"browser" };
+  const configSync = { ...p, browserEditionUrl:"https://example.com/play" };
+  assert.equal(browserEditionPartyUrl({...p,configSync}), configSync.browserEditionUrl);
+  for (const change of [{gameSlug:"other"},{editionSlug:"base"},{hostMode:"self"},{modSlugs:["mod"]}]) {
+    assert.equal(browserEditionPartyUrl({...p,configSync,...change}),null);
+  }
+  assert.equal(browserEditionPartyUrl({...p,configSync:{...configSync,browserEditionUrl:"file:///a"}}),null);
+});
 
 test("only explicit browser builds open a website when joining a party", () => {
   const browserGame = { kind: "external", browserPlayable: true, isMultiplayer: true, url: "https://bigboard.games/" };

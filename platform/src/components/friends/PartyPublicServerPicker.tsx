@@ -50,16 +50,16 @@ const SERVER_LIST_TTL_MS = 30_000;
 const serverListCache = new Map<string, ServerListEntry>();
 const serverListInFlight = new Map<string, Promise<ServerListEntry>>();
 
-async function loadServerList(slug: string, force = false): Promise<ServerListEntry> {
-  const cached = serverListCache.get(slug);
+async function loadServerList(url: string, force = false): Promise<ServerListEntry> {
+  const cached = serverListCache.get(url);
   if (!force && cached && Date.now() - cached.at < SERVER_LIST_TTL_MS) return cached;
-  const pending = serverListInFlight.get(slug);
+  const pending = serverListInFlight.get(url);
   if (pending) return pending;
 
   const run = (async (): Promise<ServerListEntry> => {
     let entry: ServerListEntry;
     try {
-      const res = await fetch(`/api/games/${encodeURIComponent(slug)}/servers`, {
+      const res = await fetch(url, {
         cache: force ? "no-store" : "default",
       });
       if (!res.ok) throw new Error(String(res.status));
@@ -77,13 +77,13 @@ async function loadServerList(slug: string, force = false): Promise<ServerListEn
         error: "Couldn't load servers.",
       };
     }
-    serverListCache.set(slug, entry);
+    serverListCache.set(url, entry);
     return entry;
   })().finally(() => {
-    serverListInFlight.delete(slug);
+    serverListInFlight.delete(url);
   });
 
-  serverListInFlight.set(slug, run);
+  serverListInFlight.set(url, run);
   return run;
 }
 
@@ -94,8 +94,11 @@ async function loadServerList(slug: string, force = false): Promise<ServerListEn
  * background would spend requests re-reading the same bytes. The refresh
  * button beside the list is how a stale count gets replaced.
  */
-function useGameServers(gameSlug: string | null | undefined) {
-  const [loaded, setLoaded] = useState<{ slug: string; entry: ServerListEntry } | null>(null);
+function useGameServers(slug: string | null | undefined, edition?: string | null) {
+  const url = slug
+    ? `/api/games/${encodeURIComponent(slug)}/servers?partyEdition=${encodeURIComponent(edition || "official")}`
+    : null;
+  const [loaded, setLoaded] = useState<{ url: string; entry: ServerListEntry } | null>(null);
   const [loading, setLoading] = useState(false);
   const mounted = useRef(true);
 
@@ -111,43 +114,43 @@ function useGameServers(gameSlug: string | null | undefined) {
    * falls back to whatever the cache already holds for the new one, which is
    * usually a complete list and always better than a flash of "loading".
    */
-  const entry = gameSlug
-    ? loaded?.slug === gameSlug
+  const entry = url
+    ? loaded?.url === url
       ? loaded.entry
-      : serverListCache.get(gameSlug) ?? null
+      : serverListCache.get(url) ?? null
     : null;
 
   const refresh = useCallback(
     async (force = false) => {
-      if (!gameSlug) return;
+      if (!url) return;
       setLoading(true);
-      const next = await loadServerList(gameSlug, force);
+      const next = await loadServerList(url, force);
       if (!mounted.current) return;
-      setLoaded({ slug: gameSlug, entry: next });
+      setLoaded({ url, entry: next });
       setLoading(false);
     },
-    [gameSlug]
+    [url]
   );
 
   useEffect(() => {
-    if (!gameSlug) return;
+    if (!url) return;
     let cancelled = false;
     // Straight to the shared loader, so a cache hit lands without a spinner
     // and without a second render pass.
-    void loadServerList(gameSlug).then((entry) => {
-      if (!cancelled) setLoaded({ slug: gameSlug, entry });
+    void loadServerList(url).then((entry) => {
+      if (!cancelled) setLoaded({ url, entry });
     });
     return () => {
       cancelled = true;
     };
-  }, [gameSlug]);
+  }, [url]);
 
   return { servers: entry?.servers ?? null, error: entry?.error ?? null, loading, refresh };
 }
 
 /** Live player count for the party's game, when a provider exists. */
-export function PartyGameOnlineCount({ gameSlug }: { gameSlug: string }) {
-  const { servers, loading } = useGameServers(gameSlug);
+export function PartyGameOnlineCount({ gameSlug, editionSlug }: { gameSlug: string; editionSlug?: string | null }) {
+  const { servers, loading } = useGameServers(gameSlug, editionSlug);
   if (!servers || servers.length === 0) {
     return loading ? (
       <p className="mt-1.5 text-xs text-muted-foreground">{"Checking who's online…"}</p>
@@ -175,6 +178,7 @@ export type PartyPublicServerGate = "leader" | "ready" | "locked";
 export function PartyPublicServerPicker({
   partyId,
   gameSlug,
+  editionSlug,
   selectedId,
   selectedName,
   selectedHost,
@@ -183,6 +187,7 @@ export function PartyPublicServerPicker({
 }: {
   partyId: string;
   gameSlug: string;
+  editionSlug?: string | null;
   selectedId?: string | null;
   selectedName?: string | null;
   selectedHost?: string | null;
@@ -197,7 +202,7 @@ export function PartyPublicServerPicker({
    */
   const showList = gate === null || gate === "ready";
   const setPublicServer = usePartyStore((s) => s.setPublicServer);
-  const { servers: rows, error, loading, refresh } = useGameServers(showList ? gameSlug : null);
+  const { servers: rows, error, loading, refresh } = useGameServers(showList ? gameSlug : null, editionSlug);
   const [geo,setGeo]=useState<{lat:number;lon:number}|null>(null);
   useEffect(()=>{
     if(!showList)return;
