@@ -9,6 +9,7 @@ const schema = z.object({ failures: z.array(z.object({
   id: z.string().uuid(), key: z.enum(INSTALLATION_UPDATE_KEYS),
   action: z.enum(["update", "rollback"]), status: z.enum(["failed", "interrupted"]),
   message: z.string().max(1000), beforeBuild: z.string().max(120).optional(),
+  candidateBuild: z.string().max(120).optional(),
 })).min(1).max(10) }).strict();
 
 export const maxDuration = 30;
@@ -45,7 +46,7 @@ export async function POST(request: Request) {
         source: "website", area: "hosting", code: failure.status === "interrupted" ? "UPDATE_INTERRUPTED" : "UPDATE_FAILED",
         gameSlug: failure.key === "0ad" ? "0-ad" : failure.key === "openmohaa" ? "medal-of-honor-allied-assault" : failure.key, profileKey: failure.key,
         phase: `installation_${failure.action}`, message: failure.message,
-        installationUpdateJobId: failure.id, version: failure.beforeBuild,
+        installationUpdateJobId: failure.id, version: failure.candidateBuild || failure.beforeBuild,
       } });
       acknowledged.push(failure.id);
     } catch {

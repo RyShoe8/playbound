@@ -18,6 +18,7 @@ import { managedQueryKind, QUERY_BY_GAME, queryManagedOccupancy, expectedRegistr
 import { recordResourceSample } from "./samples";
 import { recordPopulationReading } from "./population";
 import { rotationPriority } from "./rotation";
+import { lostOnReboot, rebootEvent, recoveryOrder } from "./rebootRecovery";
 import { reservationUpsertUpdate } from "./reservationUpdate";
 import { saveEvent } from "@/lib/telemetry/server/saveEvent";
 import { paidReservedEnvelope } from "@/lib/dedicatedHosting/reconcile";
@@ -444,7 +445,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
       ],
     });
     const managedById = new Map(agent.rooms.filter((r) => r.communityServerId).map((r) => [r.communityServerId!, r]));
-    const lost: typeof active = [];
+    const rebooted = new Set<string>();
     let settingsRestarts = 0;
     for (const server of active) {
       const room = managedById.get(String(server._id));
@@ -452,7 +453,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
       if (!room) {
         const job = agent.jobs[String(server._id)];
         const prevRuntime = server.runtimeState;
-        if (job?.status === "pending") {
+        if (job?.status === "pending" || job?.status === "recovering") {
           server.runtimeState = "pending";
           server.health = "unknown";
           server.playerCount = null;
@@ -464,6 +465,23 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
           server.runtimeState = "stopped";
           server.health = "unknown";
           server.playerCount = null;
+          if (lostOnReboot(job)) {
+            // The server did not fail to start. Put its stable profile back
+            // through event reservations and normal placement on this pass.
+            rebooted.add(server.profileKey);
+            server.decisionReason = "HOST_REBOOT";
+            server.runtimeId = null;
+            server.steamServerId = null;
+            server.host = null;
+            server.port = null;
+            server.bots = null;
+            server.playerCountCheckedAt = null;
+            server.onlineSince = null;
+            server.lastOccupiedAt = null;
+            server.lastReconciledAt = now;
+            await server.save();
+            continue;
+          }
           server.decisionReason = job?.error || (job?.status === "failed" ? "Failed to start" : "Stopped");
           if (job?.status === "failed" && !installationPaused(job.error)) noteFailedStart(server, now);
           await server.save();
@@ -576,6 +594,10 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
       }
     }
 
+    const interruption = rebootEvent(config.node.regionKey, rebooted);
+    if (interruption) {
+      await saveEvent(interruption).catch(() => console.warn("[community-hosting] could not record host reboot"));
+    }
     const reservations = await CapacityReservation.find({
       state: { $in: ["planned", "active"] }, regionKey: config.node.regionKey,
       warmupAt: { $lte: new Date(now.getTime() + 6 * 3_600_000) }, protectedUntil: { $gte: now },
@@ -797,13 +819,15 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
         !startBackoff(p.key) &&
         !previous.some((s) => s.profileKey === p.key && s.manualPause)
       )
-      .sort((a, b) => Number(coolingDown(a.key)) - Number(coolingDown(b.key)));
+      .sort(recoveryOrder(rebooted, coolingDown));
 
     let startedCount = 0;
     const startedProfiles: string[] = [];
     let lastBlockedReason: string | undefined;
 
     for (const candidate of candidateServers) {
+      // An earlier accepted start can be another edition of this game.
+      if (runningGameSlugs.has(candidate.gameSlug)) continue;
       const envelope = getEffectiveEnvelope(candidate.envelope, candidate.gameSlug, candidate.sampleCount);
       const decision = placementDecision({
         now, nodeEnabled: config.node.enabled, draining: config.node.draining,
@@ -830,7 +854,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
           name: "PlayBound.Club Community Server",
           desiredState: "running",
           runtimeState: "pending",
-          decisionReason: "ROTATION_START",
+          decisionReason: rebooted.has(candidate.key) ? "RECOVERING_RUNTIME" : "ROTATION_START",
           lastReconciledAt: now,
           ...(candidateSettings ? { settings: candidateSettings, maxPlayerCount: candidateSettings.maxPlayers } : {}),
         },
@@ -865,7 +889,8 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
           server.decisionReason = "RUNNING";
           await server.save();
         }
-        await recordHostingAction("community_server_start", server);
+        runningGameSlugs.add(candidate.gameSlug);
+        await recordHostingAction(rebooted.has(candidate.key) ? "community_server_recovery" : "community_server_start", server);
         runningManaged.push({ cpuCores: envelope.cpuCores, ramBytes: envelope.ramBytes });
         startedCount++;
         startedProfiles.push(candidate.key);
@@ -874,70 +899,6 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
 
     if (startedCount > 0) {
       return { action: "starting", reason: `started ${startedCount} servers (${startedProfiles.join(", ")})` };
-    }
-
-    // Recover a missing runtime under its stable CommunityServer ID. Never
-    // retry indefinitely or bypass the same capacity gates as a new room.
-    for (const server of lost) {
-      const recoveryProfile = profileByKey.get(server.profileKey);
-      if (!recoveryProfile?.enabled) continue;
-      if (server.recoveryAttempts >= 3) {
-        await recordHostingAction("community_server_recovery_exhausted", server, `Recovery attempts exhausted (${server.recoveryAttempts})`);
-        continue;
-      }
-      if (server.manualPause || (server.nextRecoveryAt && new Date(server.nextRecoveryAt) > now)) continue;
-      const recoveryEnvelope = getEffectiveEnvelope(recoveryProfile.envelope);
-      const decision = placementDecision({
-        now, nodeEnabled: config.node.enabled, draining: config.node.draining,
-        requestedRegion: server.regionKey, nodeRegion: config.node.regionKey,
-        profileVerified: true,
-        metrics: nodePlacementMetrics(metrics),
-        safety: config.safety, budget: config.budget, runningManaged: [...runningManaged, ...pendingEnvelopes],
-        plannedReservations: plannedReservations.filter((r) => String(r.communityServerId || "") !== String(server._id)).map((r) => ({ cpuCores: r.cpuCores, ramBytes: r.ramBytes })),
-        requested: { cpuCores: recoveryEnvelope.cpuCores, ramBytes: recoveryEnvelope.ramBytes },
-      });
-      if (!decision.allowed) {
-        server.decisionReason = decision.reason;
-        await server.save();
-        continue;
-      }
-      server.recoveryAttempts += 1;
-      server.nextRecoveryAt = new Date(now.getTime() + Math.min(120, 15 * 2 ** (server.recoveryAttempts - 1)) * 60_000);
-      server.runtimeState = "pending";
-      server.decisionReason = "RECOVERING_RUNTIME";
-      await server.save();
-      const recoverySettings = managedRoomSettings(recoveryProfile.recipeSlug || recoveryProfile.gameSlug, config, recoveryProfile);
-      if (recoverySettings) {
-        server.settings = { ...((server.settings as Record<string, unknown>) || {}), ...recoverySettings };
-        server.maxPlayerCount = recoverySettings.maxPlayers;
-      }
-      const result = await requestManagedHostRoom({
-        communityServerId: String(server._id),
-        gameSlug: recoveryProfile.recipeSlug || recoveryProfile.gameSlug,
-        ...communityIsolation(recoveryProfile.recipeSlug || recoveryProfile.gameSlug, recoveryProfile.envelope),
-        editionSlug: recoveryProfile.editionSlug,
-        mod: recoveryProfile.mod,
-        name: server.name,
-        settings: recoverySettings,
-      });
-      if (result.status === "failed" && installationPaused(result.error)) {
-        server.runtimeState = "stopped";
-        server.decisionReason = "INSTALLATION_MAINTENANCE";
-        server.recoveryAttempts = Math.max(0, server.recoveryAttempts - 1);
-        server.nextRecoveryAt = null;
-        await server.save();
-        await recordHostingAction("community_server_maintenance_wait", server, server.decisionReason);
-        return { action: "waiting", reason: server.decisionReason };
-      }
-      if (result.status === "failed") {
-        server.runtimeState = "failed";
-        server.decisionReason = result.error;
-        await server.save();
-        await recordHostingAction("community_server_failed", server, result.error);
-      } else {
-        await recordHostingAction("community_server_recovery", server);
-      }
-      return { action: "recovering", reason: result.status === "failed" ? result.error : undefined };
     }
 
     // Rotation is conservative: only stop a confirmed-empty, unprotected

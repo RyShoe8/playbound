@@ -14,6 +14,7 @@ export function createInstallationFailureReporter({ stateDir, secret, site = "ht
       const failures = store.all().filter((job) => ["failed", "interrupted"].includes(job.status) && !job.failureReportedAt)
         .slice(-10).map((job) => ({ id: job.id, key: job.key, action: job.action, status: job.status,
           beforeBuild: typeof job.beforeBuild === "string" ? job.beforeBuild.slice(0, 120) : undefined,
+          candidateBuild: typeof job.candidateBuild === "string" ? job.candidateBuild.slice(0, 120) : undefined,
           message: redactLogLine(String(job.message || "Server installation update failed"), [secret]).slice(0, 1000) }));
       if (!failures.length) return;
       const response = await request(url, { method: "POST", redirect: "error", signal: AbortSignal.timeout(20_000),
