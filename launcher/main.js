@@ -5060,10 +5060,10 @@ async function applyControllerConfig(slug, installDir, opts = {}) {
    */
   gamepadBridge.deactivatePlayBoundControls();
   notifyPlayBoundControlsState(false);
-  if(remoteHost.active()?.request.provider==="nightjar")return false;
   // Native non-gamepad methods must not activate a gamepad mapper or rewrite
   // controller bindings selected for a previous launch.
   if (["wheel", "touch", "flightstick"].includes(inputMode)) return false;
+  if (remoteHost.active()?.request.provider === "nightjar") return false;
   if (process.platform === "win32" && !couchDisqualifiesPlayBoundControls() && inputMode !== "keyboard") {
     // Testing profiles activate only after the player chooses Preview.
     const profile = await availablePlayBoundControlsProfile(slug, opts?.editionSlug || null, opts?.controlsPreview === true);
@@ -11025,6 +11025,11 @@ function startSystemIdleWatch() {
     powerMonitor.on(pause, () => telemetry.pausePlay(pause, true));
     powerMonitor.on(resume, () => telemetry.pausePlay(pause, false));
   }
+  powerMonitor.on("suspend", () => {
+    nativeStreams.cancelPair();
+    void remoteHost.finish("host_offline");
+    void remoteClient.stop(remoteClient.current()?.opened?"leave":"cancel");
+  });
   powerMonitor.on("unlock-screen", () => {
     systemIdleState = false;
     broadcastSystemIdle(false);
@@ -13676,7 +13681,13 @@ const nativeStreams = require("./services/streaming/native").nativeStreaming({
   },
 });
 const remoteHost = createCoordinator({
-  preflight: nativeStreams.preflight,
+  async preflight(row, ticket) {
+    const game = loadState()[row.gameSlug];
+    const edition = require("./services/editionAliases").currentEditionSlug(row.gameSlug, row.editionSlug);
+    if (!game || game.custom || (edition && !game.editions?.[edition] && edition !== game.editionSlug))
+      throw Error("HOST_INSTALL_REQUIRED");
+    await nativeStreams.preflight(row, ticket);
+  },
   api: streamStatus,
   allowed: () => Boolean(loadSettings().launcherToken) && loadSettings().remotePlayHost !== false,
   busy: () =>
@@ -13694,6 +13705,7 @@ const remoteHost = createCoordinator({
     const result = await playLocalGame(row.gameSlug, null, row.editionSlug || null, { controlsPreview: false });
     if (result?.status !== "launched") throw Error("HOST_GAME_LAUNCH_FAILED");
     ticket.launch = activeLaunches.get(row.gameSlug);
+    if (!ticket.launch) throw Error("HOST_GAME_LAUNCH_FAILED");
     if (ticket.launch?.child) ticket.birth = await remoteDevice.processWindow(ticket.launch.child);
   },
   async stopSession(ticket) {
@@ -13702,7 +13714,12 @@ const remoteHost = createCoordinator({
     if (canQuit(ticket, owned)) await remoteDevice.processWindow(owned.child, ticket.birth);
   },
   onError(row, error) {
-    const code = ["HOST_NOT_PAIRED", "HOST_GAME_LAUNCH_FAILED"].includes(error.message)
+    const code = [
+      "HOST_NOT_PAIRED",
+      "HOST_GAME_LAUNCH_FAILED",
+      "HOST_INSTALL_REQUIRED",
+      "HOST_CONTROLLER_UNAVAILABLE",
+    ].includes(error.message)
       ? error.message
       : "HOST_SESSION_FAILED";
     reportCouchOps(
@@ -13745,6 +13762,52 @@ const remoteClient = createClient({
     });
   },
   progress: (message) => win?.webContents.send("remote-play-progress", message),
+  report(ticket, reason) {
+    const code = [
+      "NO_PICTURE",
+      "VIEWER_CLOSED",
+      "SESSION_MISMATCH",
+      "RECONNECT_FAILED",
+      "HOST_NOT_PAIRED",
+      "CLIENT_BUSY",
+      "INSTALL_CHANGED",
+    ].includes(reason)
+      ? reason
+      : "START_FAILED";
+    reportCouchOps(
+      "failed",
+      {
+        phase: "client_session",
+        code,
+        message: "Remote Play connection ended",
+        gameSlug: ticket.params.gameSlug,
+        editionSlug: ticket.params.editionSlug,
+      },
+      "remote_play",
+    );
+    if (ticket.opened && ["RECONNECT_FAILED", "SESSION_MISMATCH"].includes(code) && win && !win.isDestroyed())
+      void dialog.showMessageBox(win, {
+        type: "info",
+        message: "Check the game on the host PC",
+        detail: "PlayBound could not verify the same stream. Your game may still be running.",
+      });
+  },
+  async recover(ticket) {
+    if (!win || win.isDestroyed()) return false;
+    const choice = await dialog.showMessageBox(win, {
+      type: "question",
+      message: "Return to the running game?",
+      detail:
+        "Close any remaining Nightjar window before reconnecting. PlayBound can reconnect for one minute while the original session is available.",
+      buttons: ["Leave game running", "Reconnect"],
+      defaultId: 0,
+      cancelId: 0,
+    });
+    if (choice.response !== 1 || remoteClient.current() !== ticket) return false;
+    const params = ticket.params;
+    params.target = await nativeStreams.prepare(params.hostDeviceId, params.target.binding);
+    return true;
+  },
   async open(_row, { target }, ticket) {
     ticket.dispose = nativeStreams.start(
       target.exe,
@@ -13752,20 +13815,18 @@ const remoteClient = createClient({
       (summary) => {
         if (remoteClient.current() !== ticket) return;
         ticket.video = summary;
+        if (ticket.metricsEnabled) ticket.samples.add(summary);
         if (summary.shownFps > 0) void remoteClient.frame(ticket);
       },
       (reason) => {
         if (remoteClient.current() !== ticket) return;
-        if (!ticket.playing) {
-          ticket.reason = reason;
-          win?.webContents.send("remote-play-progress", reason);
-        }
-        void remoteClient.stop(ticket.opened ? "leave" : "cancel", ticket);
+        void remoteClient.lost(ticket, reason, !reason.includes("different Nightjar"));
       },
     );
   },
   dispose(ticket) {
     ticket.dispose?.();
+    ticket.dispose = null;
     if (ticket.opening && win && !win.isDestroyed()) {
       win.show();
       win.focus();
@@ -13779,7 +13840,8 @@ ipcMain.handle("native-streaming", async (event, action, params) => {
       return {
         ok: true,
         ...(await nativeStreams.command(action)),
-        playing: !!remoteClient.current()?.opened,
+        playing: !!remoteClient.current()?.playing,
+        canEnd: !!remoteClient.current()?.canEnd,
         hosting: !!remoteHost.active(),
         quality: remoteClient.current()?.video,
       };
@@ -13787,9 +13849,13 @@ ipcMain.handle("native-streaming", async (event, action, params) => {
       await remoteHost.finish();
       return { ok: true };
     }
+    if (action === "leave") {
+      await remoteClient.stop(remoteClient.current()?.opened ? "leave" : "cancel");
+      return { ok: true };
+    }
     if (action === "quit") {
       const ticket = remoteClient.current();
-      if (!ticket?.playing) throw Error("There is no verified live game.");
+      if (!ticket?.playing || !ticket.canEnd) throw Error("There is no verified live game.");
       const answer = await dialog.showMessageBox({
         type: "question",
         buttons: ["Keep playing", "Ask game to close"],
@@ -13908,8 +13974,8 @@ ipcMain.handle("remote-play-request", async (event, { hostDeviceId, gameSlug, ed
 });
 ipcMain.handle("remote-play-cancel", async (event) => {
   requireTrustedIpc(event);
-  if (remoteClient.current()?.opened) return;
-  await remoteClient.stop("cancel");
+  if (remoteClient.current()?.playing) return;
+  await remoteClient.stop(remoteClient.current()?.opened ? "leave" : "cancel");
 });
 
 ipcMain.handle("linked-accessories", async (_event, change) => {
@@ -18495,6 +18561,8 @@ function createWindow() {
     ensureTray();
   });
   win.on("close", (e) => {
+    const connecting=remoteClient.current();
+    if(connecting && !connecting.playing)void remoteClient.stop(connecting.opened?"leave":"cancel");
     if (browserGames.interceptClose()) {
       e.preventDefault();
       return;

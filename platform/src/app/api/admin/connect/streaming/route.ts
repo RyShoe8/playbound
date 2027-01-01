@@ -2,10 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdminViewSession } from "@/lib/requireAdmin";
 import { getConnectSettings } from "@/lib/connect/connectSettings";
 import { ensureCouchStore } from "@/lib/couch/ensureStore";
-import {
-  COUCH_ADMIN_LIVE_MS,
-  purgeStaleCouchSessions,
-} from "@/lib/couch/sessionManager";
+import { COUCH_ADMIN_LIVE_MS, purgeStaleCouchSessions } from "@/lib/couch/sessionManager";
 import RemotePlaySession from "@/lib/models/RemotePlaySession";
 import CouchSessionModel from "@/lib/models/CouchSession";
 
@@ -50,12 +47,7 @@ export async function GET() {
       heartbeatAgeSec: Math.max(0, Math.round((now - Number(s.lastHeartbeat || 0)) / 1000)),
       controllers: (s.controllers || [])
         .filter((c: { status?: string }) => c.status !== "kicked")
-        .map((c: {
-          controllerId?: string;
-          label?: string;
-          status?: string;
-          playerSlot?: number | null;
-        }) => ({
+        .map((c: { controllerId?: string; label?: string; status?: string; playerSlot?: number | null }) => ({
           controllerId: c.controllerId,
           label: c.label,
           status: c.status,
@@ -64,15 +56,33 @@ export async function GET() {
       runtimeMetrics: s.runtimeMetrics || null,
     }));
 
-    const streams=await RemotePlaySession.find({
-      provider:"nightjar", reserved:true, expiresAt:{$gt:new Date(now)},
-    }).select("gameSlug editionSlug phase startedAt firstFrameAt lastHeartbeat video")
-      .sort({lastHeartbeat:-1}).limit(20).lean();
-    return NextResponse.json({settings,sessions,streams:streams.map(row=>({
-      id:String(row._id),game:row.gameSlug,edition:row.editionSlug,phase:row.phase,
-      firstPictureMs:row.firstFrameAt?Math.max(0,+row.firstFrameAt-Number(row.startedAt)):null,
-      video:row.video??null,
-    }))});
+    const streams = await RemotePlaySession.find({
+      provider: "nightjar",
+      reserved: true,
+      expiresAt: { $gt: new Date(now) },
+    })
+      .select(
+        "gameSlug editionSlug phase startedAt claimedAt connectedAt launchedAt firstFrameAt lastHeartbeat video reconnects",
+      )
+      .sort({ lastHeartbeat: -1 })
+      .limit(20)
+      .lean();
+    return NextResponse.json({
+      settings,
+      sessions,
+      streams: streams.map((row) => ({
+        id: String(row._id),
+        game: row.gameSlug,
+        edition: row.editionSlug,
+        phase: row.phase,
+        claimMs: row.claimedAt ? Math.max(0, +row.claimedAt - Number(row.startedAt)) : null,
+        connectMs: row.connectedAt ? Math.max(0, +row.connectedAt - Number(row.startedAt)) : null,
+        launchMs: row.launchedAt ? Math.max(0, +row.launchedAt - Number(row.startedAt)) : null,
+        reconnects: row.reconnects || 0,
+        firstPictureMs: row.firstFrameAt ? Math.max(0, +row.firstFrameAt - Number(row.startedAt)) : null,
+        video: row.video ?? null,
+      })),
+    });
   } catch (err) {
     console.error("GET /api/admin/connect/streaming failed:", err);
     return NextResponse.json({ error: "Failed to load streaming sessions" }, { status: 500 });

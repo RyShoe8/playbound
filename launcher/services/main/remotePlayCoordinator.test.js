@@ -92,7 +92,9 @@ test("a terminal write racing a client heartbeat stops the viewer immediately", 
     progress() {},
     now: () => clock,
     create: async () => row,
-    wait: async () => {},
+    wait: async () => {
+      if (client.current()?.opened) await client.frame();
+    },
     api: async (_, body) => {
       if (body?.action === "watch") throw Object.assign(Error("ended"), { status: 409 });
       if (clock > 0) return { status: "ended" };
@@ -104,6 +106,7 @@ test("a terminal write racing a client heartbeat stops the viewer immediately", 
   });
   assert.ok((await client.run({})).ok);
   clock = 21000;
+  await client.frame();
   assert.equal(await client.watch(), "ended");
 });
 test("simulated 90 minutes keep a single lease and a leave never sets quit", async () => {
@@ -185,7 +188,12 @@ test("opening a window alone never acknowledges a picture", async () => {
   const client = createClient({
     progress() {},
     create: async () => row,
-    wait: async () => {},
+    wait: async () => {
+      if (client.current()?.opened) {
+        assert.deepEqual(actions, []);
+        await client.frame();
+      }
+    },
     api: async (_, m) => {
       if (m) actions.push(m.action);
       return n++ ? { ...row, status: "ready" } : { ...row, status: "requested", phase: "claimed" };
@@ -193,7 +201,7 @@ test("opening a window alone never acknowledges a picture", async () => {
     open: async () => ({ ok: true }),
   });
   await client.run({});
-  assert.deepEqual(actions, []);
+  assert.deepEqual(actions, ["frame"]);
   await client.frame();
   await client.frame();
   await client.stop();

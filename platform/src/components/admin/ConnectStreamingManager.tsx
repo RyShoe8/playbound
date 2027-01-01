@@ -17,26 +17,85 @@ type MetricsController = {
 };
 
 type NativeStream = {
-  id:string;game:string;edition?:string;phase:string;firstPictureMs:number|null;
-  video?:{width?:number;height?:number;codec?:string;targetFps?:number;shownFps?:number;receivedFps?:number;
-    hostMs?:number;decodeMs?:number;rttMs?:number;mbps?:number;lossPct?:number};
+  id: string;
+  game: string;
+  edition?: string;
+  phase: string;
+  firstPictureMs: number | null;
+  claimMs: number | null;
+  connectMs: number | null;
+  launchMs: number | null;
+  reconnects: number;
+  video?: {
+    samples?: number;
+    width?: number;
+    height?: number;
+    codec?: string;
+    targetFps?: number;
+    shownFps?: number;
+    receivedFps?: number;
+    hostMs?: number;
+    decodeMs?: number;
+    rttMs?: number;
+    mbps?: number;
+    lossPct?: number;
+  };
 };
 
-function StreamRow({stream}:{stream:NativeStream}){
-  const v=stream.video;
-  const unit=(n:number|undefined|null,u:string)=>n==null?"—":n+u;
-  return <div className="rounded-lg border border-border p-4 text-sm">
-    <div className="flex flex-wrap justify-between gap-2"><strong>{stream.game}{stream.edition?" · "+stream.edition:""}</strong>
-      <span className="capitalize">{stream.phase}</span></div>
-    <p className="text-muted-foreground">First presentation confirmed {unit(stream.firstPictureMs," ms")}</p>
-    {v?<dl className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">{[
-      ["Profile",v.width&&v.height?`${v.width}×${v.height} ${v.codec??""}`:"—"],
-      ["Shown / target",unit(v.shownFps,"")+" / "+unit(v.targetFps," fps")],["Received",unit(v.receivedFps," fps")],
-      ["Bitrate",unit(v.mbps," Mbps")],["Host",unit(v.hostMs," ms")],["Decode",unit(v.decodeMs," ms")],
-      ["Round trip",unit(v.rttMs," ms")],["Video loss",unit(v.lossPct,"%")]
-    ].map(([label,value])=><div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd>{value}</dd></div>)}</dl>
-    :<p className="text-xs text-muted-foreground">Waiting for Nightjar measurements</p>}
-  </div>;
+function StreamRow({ stream }: { stream: NativeStream }) {
+  const v = stream.video;
+  const unit = (n: number | undefined | null, u: string) => (n == null ? "—" : n + u);
+  return (
+    <div className="rounded-lg border border-border p-4 text-sm">
+      <div className="flex flex-wrap justify-between gap-2">
+        <strong>
+          {stream.game}
+          {stream.edition ? " · " + stream.edition : ""}
+        </strong>
+        <span className="capitalize">{stream.phase}</span>
+      </div>
+      <dl className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {(
+          [
+            ["Host reserved", stream.claimMs],
+            ["Bridge connected", stream.connectMs],
+            ["Game launched", stream.launchMs],
+            ["First picture", stream.firstPictureMs],
+          ] as const
+        ).map(([label, ms]) => (
+          <div key={label}>
+            <dt className="text-xs text-muted-foreground">{label}</dt>
+            <dd>{unit(ms, " ms")}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Times since request · {stream.reconnects} recoveries
+        {v?.samples ? ` · Averages from ${v.samples} recent samples` : ""}
+      </p>
+      {v ? (
+        <dl className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {[
+            ["Profile", v.width && v.height ? `${v.width}×${v.height} ${v.codec ?? ""}` : "—"],
+            ["Shown / target", unit(v.shownFps, "") + " / " + unit(v.targetFps, " fps")],
+            ["Received", unit(v.receivedFps, " fps")],
+            ["Bitrate", unit(v.mbps, " Mbps")],
+            ["Host", unit(v.hostMs, " ms")],
+            ["Decode", unit(v.decodeMs, " ms")],
+            ["Round trip", unit(v.rttMs, " ms")],
+            ["Video loss", unit(v.lossPct, "%")],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-xs text-muted-foreground">{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className="text-xs text-muted-foreground">Waiting for Nightjar measurements</p>
+      )}
+    </div>
+  );
 }
 
 type StreamingSession = {

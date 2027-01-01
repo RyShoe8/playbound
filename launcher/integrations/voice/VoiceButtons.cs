@@ -71,6 +71,16 @@ internal static class VoiceButtons {
     }
 
     static int Main(string[] args) {
+        // One-shot probe for Remote Play. Return only occupied XInput slots.
+        if (args.Length == 1 && args[0] == "slots") {
+            int mask = 0;
+            Pad state;
+            for (uint i = 0; i < 4; i++) {
+                if (XInputGetState(i, out state) == 0) mask |= 1 << (int)i;
+            }
+            Console.WriteLine(mask);
+            return 0;
+        }
         if (args.Length==3 && args[0]=="center") {
             uint pid; int bit;
             if (!uint.TryParse(args[1],out pid) || pid==0 || !int.TryParse(args[2],out bit) || bit<4 || bit>7) return 1;

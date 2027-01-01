@@ -133,16 +133,26 @@ async function bind(host) {
   if (result.host !== host) throw Error("Computer identity changed. Pair again.");
   return { host, app: entry(result), fingerprint: await fingerprint(file) };
 }
-async function prepare(binding) {
+function verifyLiveTarget(result, binding, resume) {
+  if (result.host !== binding.host || entry(result) !== binding.app)
+    throw Error("The PlayBound entry changed. Pair again.");
+  const running = result.games.filter((game) => game.running);
+  if (resume) {
+    if (running.length !== 1 || running[0].uuid !== binding.app)
+      throw Error("The original PlayBound stream is no longer running.");
+  } else if (running.length) throw Error("The host already has a running stream.");
+}
+async function prepare(binding, resume = false) {
   const file = executable();
   if (!binding || (await fingerprint(file)) !== binding.fingerprint)
-    throw Error("Open Devices and verify this Nightjar installation.");
+    throw Object.assign(Error("Open Devices and verify this Nightjar installation."), { code: "INSTALL_CHANGED" });
   const state = await query(file, ["state"]);
   if (state.open || state.stream || state.starting)
-    throw Error("Close open Nightjar windows before starting Remote Play.");
-  const current = await bind(binding.host);
-  if (current.app !== binding.app || current.fingerprint !== binding.fingerprint)
-    throw Error("The PlayBound entry changed. Pair again.");
+    throw Object.assign(Error("Close open Nightjar windows before starting Remote Play."), {
+      code: "CLIENT_BUSY",
+    });
+  const games = await query(file, ["games", binding.host]);
+  verifyLiveTarget(games, binding, resume);
   return file;
 }
 function start(file, binding, receive, ended) {
@@ -202,6 +212,7 @@ function start(file, binding, receive, ended) {
   };
 }
 module.exports = {
+  verifyLiveTarget,
   VERSION,
   parseReply,
   profile,

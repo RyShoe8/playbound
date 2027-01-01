@@ -6,6 +6,7 @@ import { GET as poll, POST } from "@/app/api/remote-play/requests/route";
 import { GET, PATCH } from "@/app/api/remote-play/requests/[id]/route";
 import RemotePlaySession from "@/lib/models/RemotePlaySession";
 import { setStreamingMetricsEnabled } from "@/lib/connect/connectSettings";
+import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
 
 const userId = new Types.ObjectId().toString();
@@ -66,6 +67,66 @@ afterAll(async () => {
   await mongoose.disconnect();
   await db?.stop();
 });
+it("coordinates both launcher roles with the real routes through reconnect and graceful leave", async () => {
+  // Use the shipping CommonJS coordinator. Only the installed native pair and game
+  // process are simulated. Both roles still authenticate through the real API.
+  const { createClient, createCoordinator } = createRequire(import.meta.url)(
+    "../../../../launcher/services/main/remotePlayCoordinator.js",
+  );
+  const calls: string[] = [];
+  let attach!: () => void;
+  const bridge = new Promise<void>((resolve) => {
+    attach = resolve;
+  });
+  let hostStart: Promise<unknown> | undefined;
+  const api = (key: string) => async (row: { id: string }, body?: object) => {
+    const response = await (body
+      ? PATCH(req(key, body, "PATCH"), context(row.id))
+      : GET(req(key), context(row.id)));
+    if (!response.ok) throw Object.assign(Error("handoff failed"), { status: response.status });
+    return response.json();
+  };
+  const owner = createCoordinator({
+    api: api("a"),
+    busy: () => false,
+    allowed: () => true,
+    openSession: async () => bridge,
+    launch: async (t: { request: { editionSlug: string } }) => calls.push(t.request.editionSlug),
+    stopSession: async (t: { quit: boolean }) => calls.push(t.quit ? "quit" : "release"),
+    onError: () => calls.push("error"),
+  });
+  let now = 0;
+  const player = createClient({
+    api: api("b"),
+    progress: () => {},
+    now: () => now,
+    create: async () => {
+      const response = await create();
+      const pending = await (await poll(req("a"))).json();
+      hostStart = owner.accept(pending.requests[0]);
+      return response.json();
+    },
+    wait: async (ms: number) => {
+      now += ms;
+      if (player.current()?.opened) await player.frame();
+      else await new Promise((resolve) => setTimeout(resolve, 10));
+    },
+    open: async () => {
+      calls.push("viewer");
+      attach();
+      await hostStart;
+    },
+    recover: async () => true,
+  });
+  expect(await player.run({})).toEqual({ ok: true });
+  await player.lost(player.current(), "disconnected");
+  await player.frame();
+  expect(player.current().playing).toBe(true);
+  await player.stop();
+  await owner.tick();
+  expect(owner.active()).toBeNull();
+  expect(calls).toEqual(["viewer", "gold", "viewer", "release"]);
+});
 it("a stale installation cannot overwrite a paired device", async () => {
   for (const key of ["b", ""]) {
     expect((await register(req(key, { deviceId: host, name: "other" }))).status).toBe(409);
@@ -84,6 +145,16 @@ it("one winner, device bound roles, real first frame, sliding expiry, terminal s
   await RemotePlaySession.updateOne({ _id: row.id }, { $set: { expiresAt: new Date(Date.now() + 5000) } });
   expect((await act(row, "heartbeat")).ok).toBe(true);
   expect(Number((await RemotePlaySession.findById(row.id))!.expiresAt)).toBeGreaterThan(Date.now() + 110000);
+  const before = await RemotePlaySession.findById(row.id);
+  expect(+before.connectedAt).toBeGreaterThanOrEqual(+before.claimedAt);
+  expect(+before.launchedAt).toBeGreaterThanOrEqual(+before.connectedAt);
+  expect((await (await act(row, "interrupt", "b")).json()).reconnectable).toBe(true);
+  expect((await act(row, "resume", "a")).status).toBe(403);
+  expect((await act(row, "resume", "b")).ok).toBe(true);
+  expect((await act(row, "resume", "b")).ok).toBe(true);
+  const resumed = await RemotePlaySession.findById(row.id);
+  expect(resumed.reconnects).toEqual(1);
+  expect(resumed.firstFrameAt).toEqual(before.firstFrameAt);
   const video = {
     codec: "AV1",
     width: 1920,

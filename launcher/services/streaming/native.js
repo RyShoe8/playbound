@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const nightjar = require("./nightjar");
 const bridge = require("./bridge");
+const { controllerSlots, waitForController } = require("./controller");
 
 const installHost = "https://github.com/RamazanKara/Rubylight/releases/tag/v8.3.1";
 const installClient = "https://github.com/RamazanKara/nightjar/releases/tag/v8.3.1";
@@ -17,6 +18,14 @@ async function waitForKey(dir) {
     if (retry >= 30) throw Error("Restart PlayBound to finish initializing Windows secure storage.");
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
+}
+function bridgeCommand(app, portable = process.env.PORTABLE_EXECUTABLE_FILE) {
+  const args = app.isPackaged ? "" : ' "' + app.getAppPath() + '"';
+  // Portable builds extract into a different temporary directory each run.
+  const file = app.isPackaged && portable ? portable : process.execPath;
+  if (!path.isAbsolute(file) || /["\r\n]/.test(file) || !file.toLowerCase().endsWith(".exe"))
+    throw Error("Invalid Windows launcher path.");
+  return '"' + file + '"' + args + " --playbound-stream";
 }
 function serverInfo(xml, port) {
   const host = /<uniqueid>([^<]+)<\/uniqueid>/i.exec(xml)?.[1];
@@ -155,10 +164,10 @@ function nativeStreaming({ app, storage, settings, dialog, shell, register, owne
     if (action === "status") {
       if (!available()) return { supported: false };
       const saved = current();
-      const args = app.isPackaged ? "" : ' "' + app.getAppPath() + '"';
+
       return {
         supported: true,
-        command: '"' + process.execPath + '"' + args + " --playbound-stream",
+        command: bridgeCommand(app),
         host: (saved.host || []).map((p) => p.deviceId),
         client: (saved.client || []).map((p) => p.deviceId),
         clientInstalled: (() => {
@@ -222,9 +231,18 @@ function nativeStreaming({ app, storage, settings, dialog, shell, register, owne
       )
         return {};
       if (account() !== id || ownerBusy() || enrollment) throw Error("Pairing interrupted. Try again.");
+      const controller = params.controller === true;
+      const before = controller ? await controllerSlots(app) : null;
+      if (ownerBusy() || enrollment || account() !== id) throw Error("Pairing interrupted.");
       enrollment = bridge.listen(bridge.credentials(dir, storage), null, 90000);
       try {
-        const { client, app: entry } = await enrollment.ready;
+        const { client, app: entry, socket } = await enrollment.ready;
+        if (controller)
+          await waitForController(
+            before,
+            () => controllerSlots(app),
+            () => socket.destroyed,
+          );
         if (
           !(await confirmed(
             "Did you start PlayBound from " + peer.name + "?",
@@ -233,7 +251,14 @@ function nativeStreaming({ app, storage, settings, dialog, shell, register, owne
           ))
         )
           return {};
-        remember("host", { client, app: entry, host: info.host, deviceId: peer.deviceId }, id);
+        if (socket.destroyed) throw Error("Nightjar disconnected before pairing was confirmed.");
+        remember("host", { client, app: entry, host: info.host, deviceId: peer.deviceId, controller }, id);
+      } catch (error) {
+        if (error.message === "HOST_CONTROLLER_UNAVAILABLE")
+          throw Error(
+            "No single new Xbox-compatible pad detected. Enable controller access in Rubylight and press a button in Nightjar.",
+          );
+        throw error;
       } finally {
         enrollment.close();
         enrollment = null;
@@ -245,7 +270,7 @@ function nativeStreaming({ app, storage, settings, dialog, shell, register, owne
   function hostReady(deviceId) {
     return !enrollment && settings().remotePlayHost !== false && !!paired("host", deviceId);
   }
-  async function preflight(row) {
+  async function preflight(row, ticket) {
     const binding = paired("host", row.clientDeviceId);
     if (
       !hostReady(row.clientDeviceId) ||
@@ -254,6 +279,7 @@ function nativeStreaming({ app, storage, settings, dialog, shell, register, owne
       proof(binding, row.requestKey) !== row.targetProof
     )
       throw Error("HOST_NOT_PAIRED");
+    if (binding.controller) ticket.controllerMask = await controllerSlots(app);
   }
   async function accept(ticket, onDisconnect) {
     const binding = paired("host", ticket.request.clientDeviceId);
@@ -263,13 +289,26 @@ function nativeStreaming({ app, storage, settings, dialog, shell, register, owne
     socket.once("close", () => {
       if (!ticket.cancelled) onDisconnect();
     });
+    if (ticket.controllerMask != null)
+      await waitForController(
+        ticket.controllerMask,
+        () => controllerSlots(app),
+        () => ticket.cancelled || socket.destroyed,
+      );
     if (socket.destroyed || !hostReady(ticket.request.clientDeviceId)) throw Error("HOST_NOT_PAIRED");
   }
-  async function prepare(deviceId) {
+  async function prepare(deviceId, resuming) {
     const binding = paired("client", deviceId);
     if (!binding || binding.deviceId !== deviceId)
       throw Error("Open Devices and link this PC to its paired Nightjar host.");
-    const exe = await nightjar.prepare(binding);
+    if (
+      resuming &&
+      (resuming.host !== binding.host ||
+        resuming.app !== binding.app ||
+        resuming.fingerprint !== binding.fingerprint)
+    )
+      throw Error("This PC pairing changed. Check the game on the host.");
+    const exe = await nightjar.prepare(binding, !!resuming);
     return { binding, exe };
   }
   return {
@@ -284,4 +323,4 @@ function nativeStreaming({ app, storage, settings, dialog, shell, register, owne
     cancelPair: () => enrollment?.close(),
   };
 }
-module.exports = { nativeStreaming, serverInfo, proof, waitForKey };
+module.exports = { bridgeCommand, nativeStreaming, serverInfo, proof, waitForKey };

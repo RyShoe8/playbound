@@ -388,7 +388,20 @@ if(process.env.PLAYBOUND_SMOKE_SHELF==="1"){
    };
    const linkedPcs=[{deviceId:"studio-12345",name:"Studio laptop",platform:"Windows",lastSeenAt:new Date().toISOString(),capabilities:{remotePlayHost:true}},
      {deviceId:"offline-12345",name:"DESKTOP-EXAMPLE",platform:"windows",lastSeenAt:new Date(Date.now()-86400000).toISOString(),capabilities:{remotePlayHost:true}}];
-   handlers["remote-play-list-devices"]=()=>({ok:true,devices:linkedPcs});
+   const streamingFixture=process.env.PLAYBOUND_SMOKE_STREAMING==="1";
+   handlers["remote-play-list-devices"]=()=>({ok:true,nativeStreamingAvailable:streamingFixture,devices:linkedPcs});
+   if(streamingFixture){
+     linkedPcs[0].platform="windows";
+     linkedPcs[0].capabilities.rubylightHost=true;
+     let bound=[];
+     handlers["native-streaming"]=(_e,action,params)=>{
+       if(action==="status")return {ok:true,supported:true,command:"PlayBound.exe --playbound-stream",host:[],client:bound,clientInstalled:true,hostRunning:true};
+       if(action==="discover")return {ok:true,hosts:[{name:"Studio host",id:"paired-host"}]};
+       if(action==="bind"&&params.host==="paired-host"&&params.deviceId==="studio-12345")bound=[params.deviceId];
+       if(action==="guest")return {ok:false,error:"Test invitation rejected"};
+       return {ok:true};
+     };
+   }
    handlers["remote-play-rename-device"]=(_e,deviceId,name)=>{
      const pc=linkedPcs.find(row=>row.deviceId===deviceId);
      if(!pc||name==="fail")return {ok:false,error:"fixture"};

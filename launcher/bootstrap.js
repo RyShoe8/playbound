@@ -166,7 +166,7 @@ process.on("unhandledRejection", (reason) => {
 });
 
 try {
-  if (process.argv.includes("--playbound-stream")) {
+  if (process.argv?.includes("--playbound-stream")) {
     app.disableHardwareAcceleration();
     app.whenReady().then(()=>require("./services/streaming/bridge").runBridge(app,require("electron").safeStorage))
       .catch(()=>app.exit(1));

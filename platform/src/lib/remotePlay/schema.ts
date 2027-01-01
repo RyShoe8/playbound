@@ -17,8 +17,19 @@ export const createRemotePlayRequestSchema = z.object({
 
 /** PATCH /api/remote-play/requests/[id] — host or client updating the handoff's status. */
 export const patchRemotePlayRequestSchema = z.object({
+  failureCode: z
+    .enum([
+      "HOST_CONTROLLER_UNAVAILABLE",
+      "HOST_INSTALL_REQUIRED",
+      "HOST_NOT_PAIRED",
+      "HOST_GAME_LAUNCH_FAILED",
+      "HOST_BUSY",
+    ])
+    .optional(),
+  canEnd: z.boolean().optional(),
   video: z
     .object({
+      samples: z.number().int().positive().max(20).optional(),
       codec: z.enum(["H.264", "H264", "H.265", "HEVC", "AV1"]).nullable(),
       ...Object.fromEntries(
         [

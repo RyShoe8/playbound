@@ -16,6 +16,15 @@ function createReservation() {
   };
 }
 
+const failures = {
+  HOST_CONTROLLER_UNAVAILABLE:
+    "Connect one Xbox-compatible controller in Nightjar and press a button during startup.",
+  HOST_INSTALL_REQUIRED:
+    "Install this game and the selected edition on the gaming PC first. Imported shortcuts do not support Remote Play.",
+  HOST_NOT_PAIRED: "Check the Rubylight version and pairing in Devices on the gaming PC.",
+  HOST_GAME_LAUNCH_FAILED: "Check the game and its launch requirements on the gaming PC.",
+  HOST_BUSY: "That PC is already in use. Finish its game or stream first.",
+};
 function createCoordinator({
   api,
   preflight,
@@ -49,9 +58,10 @@ function createCoordinator({
         if (active === ticket) active = null;
         if (!ticket.starting) lock.release(ticket);
         if (notify)
-          await patch(ticket.request, ticket.ready ? "finish" : "decline", { terminationReason: reason }).catch(
-            () => {},
-          );
+          await patch(ticket.request, ticket.ready ? "finish" : "decline", {
+            terminationReason: reason,
+            failureCode: ticket.failureCode,
+          }).catch(() => {});
       }
     })();
     return ticket.closing;
@@ -64,7 +74,7 @@ function createCoordinator({
     let ticket;
     try {
       if (!allowed() || busy() || !(ticket = lock.take("remote", row))) {
-        await patch(row, "decline");
+        await patch(row, "decline", { failureCode: "HOST_BUSY" });
         return;
       }
       active = ticket;
@@ -72,7 +82,7 @@ function createCoordinator({
       const check = () => {
         if (ticket.cancelled || !allowed() || ticket !== active) throw Error("HOST_CANCELLED");
       };
-      if (preflight) await preflight(row);
+      if (preflight) await preflight(row, ticket);
       check();
       await patch(row, "claim");
       check();
@@ -85,14 +95,17 @@ function createCoordinator({
       await launch(ticket);
       check();
       // Keep this same reservation until the game exits or the viewer leaves.
-      await patch(row, "ready");
+      await patch(row, "ready", { canEnd: canQuit({ ...ticket, quit: true }, ticket.launch) });
       check();
       ticket.lastAck = now();
       ticket.ready = true;
       return true;
     } catch (error) {
       if (!ticket?.cancelled && ![409, 410].includes(error.status)) onError(row, error);
-      if (ticket) await finish("network_error", ticket);
+      if (ticket) {
+        if (Object.hasOwn(failures, error.message)) ticket.failureCode = error.message;
+        await finish("network_error", ticket);
+      }
     } finally {
       pending.delete(row.id);
       if (ticket) {
@@ -152,29 +165,32 @@ function createClient({
   open,
   progress,
   dispose = () => {},
+  recover,
+  report = () => {},
   now = Date.now,
   wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 }) {
   let current;
+  const { measurements } = require("../streaming/measurements");
   async function notify(t, action) {
     if (!t?.row) return;
     if (t.row.protocol !== 2 || t.row.provider !== "nightjar") return;
     return api(t.row, {
       generation: t.row.generation,
       action,
-      ...(action === "watch" && t.metricsEnabled && t.video ? { video: t.video } : {}),
+      ...(action === "watch" && t.metricsEnabled ? { video: t.samples.take() ?? undefined } : {}),
     });
   }
   async function stop(action = "leave", t = current) {
     if (!t || current !== t) return;
     t.aborted = true;
-    dispose(t);
+    if (!t.interrupted) dispose(t);
     current = null;
     if (t.row) await notify(t, action).catch(() => {});
   }
   async function run(params) {
     if (current) return { ok: false, error: "Already connecting or streaming." };
-    const t = (current = { started: now() });
+    const t = (current = { started: now(), samples: measurements(), params });
     try {
       progress("Connecting to your PC…");
       t.row = await create(params, t);
@@ -184,7 +200,7 @@ function createClient({
         await notify(t, "cancel").catch(() => {});
         return { ok: false, cancelled: true };
       }
-      let limit = t.started + 45000;
+      let limit = now() + 45000;
       while (now() < limit && current === t) {
         await wait(1500);
         if (current !== t) break;
@@ -197,7 +213,10 @@ function createClient({
         }
         if (current !== t) break;
         if (["ended", "declined"].includes(row.status))
-          throw Error("That PC could not start the game. Check the installation and streaming permissions.");
+          throw Error(
+            failures[row.failureCode] ||
+              "That PC could not start the game. Check the installation and streaming permissions.",
+          );
         if (["claimed", "preparing"].includes(row.phase) && !t.claimed) {
           t.claimed = true;
           limit = now() + 90000;
@@ -214,7 +233,17 @@ function createClient({
         if (row.status === "ready" && t.opening) {
           t.opened = true;
           t.lastAck = now();
-          if (t.seen) await frame(t);
+          t.canEnd = row.canEnd === true;
+          progress("Waiting for video…");
+          // The pairing entry itself can show a desktop during startup.
+          // Only accept a fresh sample after the host confirms the game.
+          const until = now() + 25000;
+          while (current === t && !t.playing && now() < until) await wait(250);
+          if (current !== t) break;
+          if (!t.playing)
+            throw Object.assign(Error("No picture from Nightjar. Check the game on the host PC."), {
+              code: "NO_PICTURE",
+            });
           return { ok: true };
         }
       }
@@ -222,20 +251,66 @@ function createClient({
       throw Error("The host did not answer in time.");
     } catch (e) {
       if (current !== t) return { ok: false, cancelled: true };
-      await stop("cancel", t);
+      report(t, e.code || "START_FAILED");
+      await stop(t.opened ? "leave" : "cancel", t);
       return { ok: false, error: e.message };
     }
   }
   async function frame(t = current) {
-    if (!t?.opening || t !== current || t.sent) return;
-    t.seen = true;
-    if (!t.opened) return;
-    t.sent = true;
+    if (!t?.opened || t !== current || t.interrupted) return;
+    t.lastPicture = now();
+    if (t.sent || t.sending) return;
+    t.sending = true;
     try {
-      await notify(t, "frame");
+      await notify(t, t.reconnecting ? "resume" : "frame");
+      if (current !== t || t.interrupted) return;
+      t.sent = true;
+      t.reconnecting = false;
       t.playing = true;
     } catch {
-      t.sent = false;
+      // Retry on the next actual picture, never on a timer.
+    } finally {
+      t.sending = false;
+    }
+  }
+  async function lost(t, reason, canRecover = true) {
+    if (!t || current !== t || t.interrupted) return;
+    t.reason = reason;
+    if (!t.playing || !canRecover || !recover) {
+      report(t, canRecover ? "VIEWER_CLOSED" : "SESSION_MISMATCH");
+      return stop(t.opened ? "leave" : "cancel", t);
+    }
+    t.interrupted = true;
+    t.playing = false;
+    t.sent = false;
+    t.expires = now() + 60000;
+    t.samples.take();
+    dispose(t);
+    try {
+      const row = await notify(t, "interrupt");
+      if (current !== t) return;
+      if (row.phase !== "interrupted" || row.generation !== t.row.generation || !row.reconnectable)
+        throw Error("No active stream");
+      if (!(await recover(t))) return stop("leave", t);
+      if (current !== t) return;
+      const check = await api(t.row);
+      if (current !== t) return;
+      if (
+        now() >= t.expires ||
+        !check.reconnectable ||
+        check.generation !== t.row.generation ||
+        check.phase !== "interrupted"
+      )
+        throw Error("The original game session is unavailable.");
+      t.interrupted = false;
+      t.reconnecting = true;
+      t.lastPicture = now();
+      await open(check, t.params, t);
+    } catch {
+      if (current === t) {
+        report(t, "RECONNECT_FAILED");
+        await stop("leave", t);
+      }
     }
   }
   async function watch() {
@@ -243,7 +318,12 @@ function createClient({
     if (!t?.opened || t.watching) return;
     t.watching = true;
     try {
-      if (t.seen && !t.sent) await frame(t);
+      if (t.interrupted && now() >= t.expires) return "ended";
+      if ((t.playing || t.reconnecting) && now() - t.lastPicture >= 20000) {
+        report(t, "NO_PICTURE");
+        void lost(t, "Nightjar stopped showing frames.");
+        return;
+      }
       const beat = t.row.protocol === 2 && now() - t.lastAck >= 20000;
       let data;
       try {
@@ -257,7 +337,7 @@ function createClient({
         t.lastAck = now();
         t.metricsEnabled = data?.metricsEnabled === true;
       }
-      if (data?.phase === "interrupted" && t.playing) await notify(t, "resume");
+      if (data?.phase === "interrupted" && t.playing && now() - t.lastPicture < 4000) await notify(t, "resume");
       if (["declined", "ended"].includes(data?.status)) return "ended";
     } catch (e) {
       if ([401, 403, 404, 410].includes(e.status) || now() - t.lastAck > 105000) return "ended";
@@ -265,6 +345,6 @@ function createClient({
       t.watching = false;
     }
   }
-  return { run, stop, watch, frame, current: () => current };
+  return { run, stop, watch, frame, lost, current: () => current };
 }
 module.exports = { createCoordinator, createClient, canQuit };

@@ -91,10 +91,15 @@ export function mountStreaming(root, pcs) {
           ]
             .filter(Boolean)
             .join(" · ");
-      button(controls, "End game on PC…", async () => {
-        await checked("quit");
+      button(controls, "Leave game running", async () => {
+        await checked("leave");
         await show();
       });
+      if (state.canEnd)
+        button(controls, "End game on PC…", async () => {
+          await checked("quit");
+          await show();
+        });
     }
     const host = section(
       "1 · Set up the gaming PC",
@@ -113,12 +118,20 @@ export function mountStreaming(root, pcs) {
       checked(state.hostRunning ? "console" : "hostDownload"),
     );
     const receiving = select(host, "Receiving PC", others);
+    const controller = document.createElement("input");
+    controller.type = "checkbox";
+    const label = document.createElement("label");
+    label.append(
+      controller,
+      " Wait for an Xbox-compatible controller before launching. Press a button in Nightjar during the pairing test and each start.",
+    );
+    host.append(label);
     button(host, "Test pairing", async () => {
       if (!receiving.value) throw Error("Choose a receiving PC first.");
       info.textContent = "On the receiving PC, open PlayBound in Nightjar within 90 seconds.";
       const cancel = button(host, "Cancel test", () => checked("cancelPair"));
       try {
-        await checked("enroll", { deviceId: receiving.value });
+        await checked("enroll", { deviceId: receiving.value, controller: controller.checked });
         await show();
       } finally {
         cancel.remove();
@@ -130,11 +143,16 @@ export function mountStreaming(root, pcs) {
     );
     if (!state.clientInstalled) button(client, "Get Nightjar", () => checked("clientDownload"));
     const gaming = select(client, "Gaming PC", others);
+    let pairing;
     button(client, "Find paired PCs", async () => {
       const { hosts } = await checked("discover");
       if (!hosts?.length) throw Error("No idle paired PC found. Check that Rubylight is running and paired.");
-      const paired = select(client, "Nightjar PC", hosts);
-      button(client, "Connect", async () => {
+      pairing?.remove();
+      pairing = document.createElement("div");
+      pairing.className = "pb-kit-line";
+      client.append(pairing);
+      const paired = select(pairing, "Nightjar PC", hosts);
+      button(pairing, "Connect", async () => {
         if (!gaming.value || !paired.value) throw Error("Select both computer names.");
         await checked("bind", { deviceId: gaming.value, host: paired.value });
         await show();

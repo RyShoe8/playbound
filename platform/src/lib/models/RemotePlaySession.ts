@@ -9,15 +9,21 @@ const RemotePlaySessionSchema = new Schema(
     gameSlug: { type: String, required: true, index: true },
     editionSlug: { type: String, default: null },
 
-    provider: {type:String,enum:["builtin","nightjar"],default:"builtin"},
+    provider: { type: String, enum: ["builtin", "nightjar"], default: "builtin" },
     video: Schema.Types.Mixed,
     protocol: { type: Number, default: 1 },
     requestKey: String,
-    targetProof:String,
+    targetProof: String,
     generation: String,
     phase: String,
     reserved: Boolean,
     deadline: Date,
+    claimedAt: Date,
+    connectedAt: Date,
+    launchedAt: Date,
+    canEnd: Boolean,
+    failureCode: String,
+    reconnects: Number,
     firstFrameAt: Date,
     clientSeenAt: Date,
     intent: String,
@@ -49,17 +55,25 @@ const RemotePlaySessionSchema = new Schema(
     // must still disappear — same TTL contract as MultiplayerSession/CouchSession.
     expiresAt: { type: Date, required: true, expires: 0 },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 RemotePlaySessionSchema.index({ hostDeviceId: 1, status: 1 });
 
-RemotePlaySessionSchema.index({userId:1, hostDeviceId:1}, {
-  unique:true, partialFilterExpression:{reserved:true},
-});
-RemotePlaySessionSchema.index({userId:1, clientDeviceId:1, requestKey:1}, {
-  unique:true, partialFilterExpression:{requestKey:{$type:"string"}},
-});
+RemotePlaySessionSchema.index(
+  { userId: 1, hostDeviceId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { reserved: true },
+  },
+);
+RemotePlaySessionSchema.index(
+  { userId: 1, clientDeviceId: 1, requestKey: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { requestKey: { $type: "string" } },
+  },
+);
 
 const RemotePlaySession = models.RemotePlaySession || model("RemotePlaySession", RemotePlaySessionSchema);
 export default RemotePlaySession;

@@ -1172,7 +1172,7 @@ function populateMods(modsSec,detail,slug,refresh,editionId=null){
     }
 }
 
-function bindRemotePlay(detail,slug,editionSlug=null) {
+function bindRemotePlay(detail, slug, editionSlug = null) {
   document.getElementById("act-play-remote")?.addEventListener("click", async (e) => {
     const btn = e.currentTarget;
     const originalLabel = btn.textContent;
@@ -1184,35 +1184,63 @@ function bindRemotePlay(detail,slug,editionSlug=null) {
       if (!res.nativeStreamingAvailable) throw Error("Remote Play is unavailable. Check for PlayBound updates.");
       const streaming = await window.playbound.nativeStreaming("status");
       if (!streaming.client?.length) throw Error("Open Devices and link Nightjar to your gaming PC first.");
-      const devices = (res.devices || []).filter(pc=>streaming.client.includes(pc.deviceId) && pc.capabilities?.rubylightHost===true && pc.capabilities?.remotePlayHost===true && Date.now()-Date.parse(pc.lastSeenAt)<150000);
+      const devices = (res.devices || []).filter(
+        (pc) =>
+          streaming.client.includes(pc.deviceId) &&
+          pc.capabilities?.rubylightHost === true &&
+          pc.capabilities?.remotePlayHost === true &&
+          Date.now() - Date.parse(pc.lastSeenAt) < 150000,
+      );
       if (devices.length === 0) {
         setStatus("No Rubylight hosts ready. Open Devices to pair your gaming PC and Nightjar.", true);
         return;
       }
       const startOn = async (device) => {
         setStatus(`Asking ${device.name} to start ${detail.title || slug}…`);
-        const cancel=document.createElement("button");
-        cancel.type="button";
-        cancel.className=btn.className;
-        cancel.textContent="Cancel";
-        cancel.onclick=()=>{cancel.disabled=true;void window.playbound.remotePlayCancel();};
+        const cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.className = btn.className;
+        cancel.textContent = "Cancel";
+        cancel.onclick = () => {
+          cancel.disabled = true;
+          void window.playbound.remotePlayCancel();
+        };
         btn.after(cancel);
-        btn.disabled=true;
-        const off=window.playbound.onRemotePlayProgress(text=>setStatus(text));
-        const started = await window.playbound.remotePlayRequest({
-          hostDeviceId: device.deviceId,
-          gameSlug: slug,
-          editionSlug,
-        }).finally(()=>{ off();cancel.remove();btn.disabled=false; });
-        if(started?.cancelled){setStatus("Connection cancelled.");return;}
+        btn.disabled = true;
+        const off = window.playbound.onRemotePlayProgress((text) => setStatus(text));
+        const removed = new MutationObserver(() => {
+          if (!btn.isConnected) {
+            removed.disconnect();
+            void window.playbound.remotePlayCancel();
+          }
+        });
+        removed.observe(document.body, { subtree: true, childList: true });
+        const started = await window.playbound
+          .remotePlayRequest({
+            hostDeviceId: device.deviceId,
+            gameSlug: slug,
+            editionSlug,
+          })
+          .finally(() => {
+            removed.disconnect();
+            off();
+            cancel.remove();
+            btn.disabled = false;
+          });
+        if (started?.cancelled) {
+          setStatus("Connection cancelled.");
+          return;
+        }
         if (!started?.ok) {
           setStatus(started?.error || "Remote Play failed to start.", true);
           return;
         }
         setStatus(`Opened Nightjar for ${device.name}.`);
       };
-      const preferred=localStorage.getItem("pb.streamFrom."+(state.accountState.userId || state.accountState.username || "guest"));
-      const target=devices.find(pc=>pc.deviceId===preferred);
+      const preferred = localStorage.getItem(
+        "pb.streamFrom." + (state.accountState.userId || state.accountState.username || "guest"),
+      );
+      const target = devices.find((pc) => pc.deviceId === preferred);
       if (target || (devices.length === 1 && !preferred)) {
         await startOn(target || devices[0]);
         return;

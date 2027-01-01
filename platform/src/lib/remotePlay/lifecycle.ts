@@ -50,7 +50,15 @@ export function view(row: Record<string, unknown>) {
     editionSlug: row.editionSlug,
     terminationReason: row.terminationReason,
     intent: row.intent,
+    failureCode: row.failureCode,
     deadline: row.deadline,
+    canEnd: row.canEnd === true,
+    reconnectable:
+      row.phase === "interrupted" &&
+      row.reserved === true &&
+      !!row.firstFrameAt &&
+      Date.now() - Number(row.lastHeartbeat) < 32000 &&
+      process.env.PLAYBOUND_NATIVE_STREAMING !== "off",
   };
 }
 export async function advance(req: Request, userId: string, id: string, body: PatchRemotePlayRequestInput) {
@@ -95,8 +103,19 @@ export async function advance(req: Request, userId: string, id: string, body: Pa
   const phase = to || row.phase;
   const terminal = ["ended", "cancelled", "declined"].includes(phase);
   const change: Record<string, unknown> = { phase };
-  if (action === "claim") change.deadline = new Date(now + 90000);
-  if (action === "ready") Object.assign(change, { status: "ready", clientSeenAt: new Date(now) });
+  if (action === "claim") Object.assign(change, { claimedAt: new Date(now), deadline: new Date(now + 90000) });
+  if (action === "prepare") change.connectedAt = new Date(now);
+  if (action === "resume" || (action === "frame" && row.firstFrameAt)) {
+    if (!row.firstFrameAt || now - Number(row.lastHeartbeat) > 32000) return conflict("Host session unavailable");
+    change.reconnects = (row.reconnects || 0) + 1;
+  }
+  if (action === "ready")
+    Object.assign(change, {
+      status: "ready",
+      launchedAt: new Date(now),
+      canEnd: body.canEnd === true,
+      clientSeenAt: new Date(now),
+    });
   if (phase === "streaming" && !row.firstFrameAt)
     Object.assign(change, { status: "streaming", firstFrameAt: new Date(now) });
   if (host.includes(action)) {
@@ -115,6 +134,7 @@ export async function advance(req: Request, userId: string, id: string, body: Pa
       } else change.phase = "interrupted";
     }
   } else change.clientSeenAt = new Date(now);
+  if (action === "decline") change.failureCode = body.failureCode;
   if (terminal)
     Object.assign(change, {
       status: phase === "declined" ? "declined" : "ended",

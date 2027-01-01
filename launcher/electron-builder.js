@@ -207,6 +207,10 @@ module.exports = {
   },
 
   portable: {
+    // The pinned builder sets UNPACK_DIR_NAME for strings and falsy values.
+    // Omit that define so each run uses its own NSIS plugin directory. A
+    // simultaneous Rubylight bridge must not replace the running launcher.
+    unpackDirName: true,
     artifactName: "PlayBound-Launcher-Portable-${version}.${ext}",
   },
 
