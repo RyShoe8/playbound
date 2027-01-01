@@ -1,11 +1,29 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { INTEGRATION_SYSTEMS, type GameIntegrationReport } from "@/lib/integrations/types";
-import { IntegrationGrid } from "./IntegrationGrid";
+import { IntegrationGrid, matchesCampaignAssessment } from "./IntegrationGrid";
+import { CampaignResearch } from "./CampaignResearch";
 import { CampaignCaptureGuide } from "./CampaignCaptureGuide";
 import { capturePlan, captureArguments } from "@/lib/events/campaignFilePlans";
 import { scoringPath } from "@/lib/events/campaignScoring";
 import audit from "@/lib/events/campaignAudit.json";
+
+it("retains unfinished research under its original assessment after reviewing the party", () => {
+  const alternative = audit.hearthstone;
+  const systems = Object.fromEntries(INTEGRATION_SYSTEMS.map(s => [s, {status:"na",detail:""}])) as GameIntegrationReport["systems"];
+  const row: GameIntegrationReport = {
+    slug:"hearthstone", title:"Hearthstone", catalogStatus:"published", systems,
+    installPlatforms:[], done:INTEGRATION_SYSTEMS.length, total:INTEGRATION_SYSTEMS.length,
+    campaignReview:{...alternative, level:"Unsupported", scoring:"none", capture:"Friend challenge", alternative},
+  };
+  expect(matchesCampaignAssessment(row, "party-review")).toBe(true);
+  expect(matchesCampaignAssessment(row, "Partial")).toBe(true);
+  expect(matchesCampaignAssessment(row, "Verified")).toBe(false);
+  expect(matchesCampaignAssessment(row, "Unsupported")).toBe(false);
+  const html = renderToStaticMarkup(<CampaignResearch alternative={alternative} />);
+  expect(html).toContain(alternative.next);
+  expect(html).toContain("Research source");
+});
 
 it("shows the matching offline steps only for audited games with file readers", () => {
   const slugs = Object.keys(audit).filter(slug => scoringPath(slug).kind === "file");

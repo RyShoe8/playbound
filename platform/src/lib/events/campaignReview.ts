@@ -3,6 +3,7 @@ import type { Edition } from "../editionTypes";
 import { hasOperation } from "./campaignOperations";
 import { reviewStory } from "./campaignReviewStories";
 import { scoringPath } from "./campaignScoring";
+import type { PartyEvidence } from "./campaignPartyEvidence";
 import audit from "./campaignAudit.json";
 import { seriesTemplates } from "./campaignFormats";
 import type { IntegrationEntry, campaignLevels } from "../integrations/types";
@@ -21,6 +22,8 @@ export type CampaignReview = {
   priority?: number;
   declined?: boolean;
   finding?: string;
+  /** Keep the investigation into a different, potentially scoreable route visible. */
+  alternative?: { level: string; data: string; next: string; reference?: string };
   next: string;
   reference?: string;
   reviewed: string;
@@ -118,18 +121,24 @@ function matchesParty(review: PartyReview, release?: string | LauncherInstall, s
   return platformUrls.every(key => (review[key] || "") === (release[key] || ""));
 }
 
-export function campaignReview(slug: string, entry: IntegrationEntry, release?: string | LauncherInstall, partySteps?: readonly string[]): CampaignReview | undefined {
+export function campaignReview(slug: string, entry: IntegrationEntry, release?: string | LauncherInstall, partySteps?: readonly string[], evidence?: PartyEvidence): CampaignReview | undefined {
   if (!Object.hasOwn(audit, slug) || (entry.status === "na" && entry.detail === "No network multiplayer route for campaigns")) return undefined;
 
   const row = audit[slug as keyof typeof audit];
   const scoring = scoringPath(slug);
   // Some modes only put players in the same world. Preserve the separate
   // research into ladders, private matches and server APIs for other modes.
-  const party = "reviewedParty" in row && scoring.kind === "none" &&
+  const scoped = evidence && evidence.slug === slug && scoring.kind === "none" &&
+    !("queued" in row && row.queued) && !("declined" in row && row.declined) &&
+    (row.level === "Partial" || row.level === "Needs review") &&
+    ((entry.status === "todo" && entry.source === "Campaign setup" && entry.detail.startsWith(evidence.routes + " · ")) ||
+      (entry.status === "na" && entry.source === "Technical review " + evidence.reviewed &&
+        entry.detail.startsWith("Unsupported · " + evidence.routes + " · "))) ? evidence : undefined;
+  const party = scoped ?? ("reviewedParty" in row && scoring.kind === "none" &&
     ((entry.status === "todo" && entry.source === "Campaign setup" && entry.detail.startsWith("Online · ")) ||
       (entry.status === "na" && entry.source === "Technical review " + row.reviewed &&
         entry.detail.startsWith("Unsupported · Online · "))) &&
-    matchesParty(row.reviewedParty, release, partySteps) ? row.reviewedParty : null;
+    matchesParty(row.reviewedParty, release, partySteps) ? row.reviewedParty : null);
   // These assessments cover the current online join or shared-input path.
   // New host transports need their own result check, even before a reader exists.
   if ("onlineOnly" in row && row.onlineOnly && entry.status !== "live") {
@@ -177,13 +186,18 @@ export function campaignReview(slug: string, entry: IntegrationEntry, release?: 
       data: party.data, finding: party.finding, next: party.finding + " " + row.next,
       ...("reference" in party && typeof party.reference === "string" && { reference: party.reference }),
     } : {}),
+    ...(scoped && {
+      reviewed: scoped.reviewed,
+      next: row.next,
+      alternative: { level: row.level, data: row.data, next: row.next, ...("reference" in row && { reference: row.reference }) },
+    }),
     level: entry.status === "live" && entry.detail.includes("accepted match") ? "Verified"
       : party ? "Unsupported" : row.level as CampaignReview["level"],
   };
 }
 
-export function reviewEntry(slug: string, entry: IntegrationEntry, release?: string | LauncherInstall, partySteps?: readonly string[]): IntegrationEntry {
-  const assessment = campaignReview(slug, entry, release, partySteps);
+export function reviewEntry(slug: string, entry: IntegrationEntry, release?: string | LauncherInstall, partySteps?: readonly string[], evidence?: PartyEvidence): IntegrationEntry {
+  const assessment = campaignReview(slug, entry, release, partySteps, evidence);
   if (!assessment || entry.source !== "Campaign setup" || entry.status !== "todo") return entry;
 
   if (assessment.declined) {
@@ -193,7 +207,9 @@ export function reviewEntry(slug: string, entry: IntegrationEntry, release?: str
   const transport = entry.detail.split(" · ")[0];
   return {
     status: assessment.level === "Unsupported" ? "na" : "todo",
-    detail: [assessment.level, transport, assessment.format, assessment.data, assessment.next].join(" · "),
+    detail: assessment.alternative
+      ? "Unsupported · " + transport + " · " + assessment.data + " · Current party setup only. " + assessment.finding
+      : [assessment.level, transport, assessment.format, assessment.data, assessment.next].join(" · "),
     source: "Technical review " + assessment.reviewed
   };
 }

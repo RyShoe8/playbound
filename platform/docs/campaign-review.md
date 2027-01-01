@@ -15,6 +15,14 @@ Filter by **Automatic scoring** first. The scoring method describes what PlayBou
 
 Run `npx vitest run src/lib/events/campaignScoring.test.ts` from the platform folder to check every card against its registration. The eleven existing tester scorecards are limited to their specific game and edition. The server rejects new manual-only registrations. A provider match can advance only one campaign. A retry of the same attempt returns the original progress.
 
+## Reviewing a party that cannot report results
+
+Use **Campaign verification → Party reviewed · other routes open** to see the party finding, the source and the next experiment. The assessment filters still use the original technical potential. The checklist can show 21/21 when automatic campaign scoring is inapplicable to the current party. This does not qualify a campaign for release.
+
+For a new review, inspect the client and every playable edition, trace what passes through the party, then document a concrete case where the available data cannot establish the objective or the participating humans. Record the source, date, finding and scope from `partyEvidenceScope` in `src/lib/events/campaignPartyEvidence.json`. The absence of a reader alone is insufficient. Keep unresolved host and provider research in `campaignAudit.json`.
+
+Changes to the reviewed package or connection instructions invalidate the finding. Inspect the changes before replacing a fingerprint. A dedicated option, a registered result reader or a tracked campaign takes priority over the party review.
+
 ## Campaign testing
 
 In [Admin → Events](https://playbound.club/admin/events#campaigns), filter by **Campaign testing**. Only admins and accounts with tester access can open these previews or use their scorecards. The Active switch allows new tests. It cannot publish a campaign that still relies on a party leader to report results.

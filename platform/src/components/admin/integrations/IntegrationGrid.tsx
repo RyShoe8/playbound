@@ -1,5 +1,6 @@
 "use client";
 import { CampaignCaptureGuide } from "./CampaignCaptureGuide";
+import { CampaignResearch } from "./CampaignResearch";
 import { countGames, uniqueGames } from "@/lib/catalogCounts";
 import { inQueue, previewReport, queues, reviewCounts, reviewedSession, type WorkQueue } from "@/lib/integrations/evidenceReview";
 import { partyCoverage, partyLabels, type PartyFilter } from "@/lib/multiplayer/partyCoverage";
@@ -28,6 +29,22 @@ const scoringLabels = {
 };
 
 const CATALOG_STATUSES = ["all", "campaign scope", "published", "playtest", "ready", "testing", "draft", "watchlist"] as const;
+
+// Filtering by technical potential must still surface games whose current
+// invitation or LAN session can't verify a result.
+function assessment(r: GameIntegrationReport) {
+  const review = r.campaignReview;
+  if (review?.declined) return "Declined";
+  return review?.alternative?.level ?? review?.level ??
+    (r.systems.campaigns.status === "na" ? "Not applicable" : "Needs review");
+}
+
+export function matchesCampaignAssessment(r: GameIntegrationReport, level: string) {
+  if (!level) return true;
+  if (level === "queued") return !!r.campaignReview?.queued && !r.campaignReview.declined;
+  if (level === "party-review") return !!r.campaignReview?.alternative;
+  return assessment(r) === level;
+}
 
 /** Games × systems. Click a game for its Status page; filter to find gaps. */
 export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] }) {
@@ -59,9 +76,6 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
     setStatus("any");
     setQuery("");
   }
-  const assessment = (r: GameIntegrationReport) => r.campaignReview?.declined ? "Declined" : r.campaignReview?.level ??
-    (r.systems.campaigns.status === "na" ? "Not applicable" : "Needs review");
-
   const captures = [...new Set(reports.flatMap(r => r.campaignReview ? [r.campaignReview.capture] : []))].sort();
   const filteredReports = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -73,7 +87,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
         inQueue(r, queue) &&
         (!reviewing || !scoring || r.campaignReview?.scoring === scoring) &&
         (!reviewing || !capture || r.campaignReview?.capture === capture) &&
-        (!reviewing || !level || (level === "queued" ? r.campaignReview?.queued && !r.campaignReview.declined : assessment(r) === level)) &&
+        (!reviewing || matchesCampaignAssessment(r, level)) &&
         (!q || r.title.toLowerCase().includes(q) || r.slug.includes(q)) &&
         (status === "any" || systems.some((s) => matches((preview && s === "tested" ? reviewedSession(r) : r.systems[s]).status)))
     );
@@ -156,6 +170,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
         }}>
           <option value="">All assessments</option>
           <option value="queued">Queued for result verification</option>
+          <option value="party-review">Party reviewed · other routes open</option>
           <option value="Declined">Declined</option>
           {campaignLevels.map(label=><option key={label}>{label}</option>)}
         </select>}
@@ -180,7 +195,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
         }}>Clear filters</button>}
       </div>
 
-      {reviewing && <p className="text-sm text-muted-foreground">Only games with automatic scoring qualify for new campaigns. Match lookups and offline files are for review. Verified means PlayBound accepted a real result for the current build.</p>}
+      {reviewing && <p className="text-sm text-muted-foreground">Only games with automatic scoring qualify for new campaigns. Verified means PlayBound accepted a real result for the current build. A game can reach 21/21 with a party that cannot report results. Choose “Party reviewed · other routes open” to see what still needs investigation.</p>}
       <section className="space-y-2 rounded-xl border border-border p-4 text-sm" aria-label="Evidence comparison">
         <div className="flex flex-wrap justify-between gap-2">
           <strong>Complete checklists · {configured.complete} current · {reviewed.complete} with gameplay evidence</strong>
@@ -234,7 +249,9 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
                   <td className="min-w-72 py-3 pr-3">
                     <IntegrationStatusBadge status={r.systems.campaigns.status} title={r.systems.campaigns.detail} />
                     <span className="ml-2">{r.systems.campaigns.detail}</span>
-                    {r.campaignReview?.finding&&<p className="mt-1 text-sm">{r.campaignReview.finding}</p>}
+                    {r.campaignReview?.alternative
+                      ? <CampaignResearch alternative={r.campaignReview.alternative} />
+                      : r.campaignReview?.finding && <p className="mt-1 text-sm">{r.campaignReview.finding}</p>}
                     {r.campaignReview?.scoring === "file" && <CampaignCaptureGuide slug={r.slug} />}
                     {r.campaignReview?.preview && <details className="my-2 max-w-2xl rounded-lg border border-border px-3 py-2 text-sm">
                       <summary className="cursor-pointer font-semibold text-primary">Preview {r.campaignReview.preview.name}</summary>

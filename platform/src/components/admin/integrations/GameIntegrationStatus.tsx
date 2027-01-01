@@ -1,4 +1,5 @@
 import { CampaignCaptureGuide } from "./CampaignCaptureGuide";
+import { CampaignResearch } from "./CampaignResearch";
 import { IntegrationMedia } from "./IntegrationMedia";
 import Link from "next/link";
 import {
@@ -77,7 +78,9 @@ export function GameIntegrationStatus({ report: current }: { report: GameIntegra
                   )}
                   {s === "campaigns" && report.campaignReview && <span className="block text-xs">
                     {report.campaignReview.queued && <strong className="block">Queued for implementation</strong>}
-                    {report.campaignReview.finding&&<span className="block">{report.campaignReview.finding}</span>}
+                    {report.campaignReview.alternative
+                      ? <CampaignResearch alternative={report.campaignReview.alternative} />
+                      : report.campaignReview.finding && <span className="block">{report.campaignReview.finding}</span>}
                     {report.campaignReview.level} · {report.campaignReview.capture} · Reviewed {report.campaignReview.reviewed}
                     {report.campaignReview.reference && <> · <a className="underline" href={report.campaignReview.reference} target="_blank" rel="noreferrer">Reference</a></>}
                   </span>}

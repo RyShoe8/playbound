@@ -3,6 +3,7 @@ import { retiredEditionRedirect } from "../editionRedirects";
 import { hasServerBrowser, isSingleMasterGame } from "@/lib/servers/browserGames";
 import { trialFor } from "@/lib/gameHost/stagingGames";
 import { campaignReview, reviewEntry, reviewedCampaignEditions } from "../events/campaignReview";
+import { reviewedPartyEvidence } from "../events/campaignPartyEvidence";
 import { serverBots } from "@/lib/communityHosting/bots";
 import { editionReview, reviewExperience } from "./experience";
 import { gogPresenceProduct } from "../gogPresence";
@@ -501,7 +502,10 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     : browserOnly ? game.website : game.launcherInstall?.enabled ? game.launcherInstall : undefined;
   const officialSteps = adapter.registered && adapter.adapterType === "official" && !adapter.optionalLan
     ? adapter.partySteps : undefined;
-  systems.campaigns = reviewEntry(slug, systems.campaigns, campaignRelease, officialSteps);
+  const evidence = !input.campaign && !input.hasServerOption && systems.dedicatedServer.status === "na"
+    ? reviewedPartyEvidence({ game, editions: otherReleases, adapter, party: partyCheck, routes }, systems.campaigns)
+    : undefined;
+  systems.campaigns = reviewEntry(slug, systems.campaigns, campaignRelease, officialSteps, evidence);
 
   // Player counter
   // A browser link or store page cannot report a running process.
@@ -606,7 +610,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     catalogStatus: game.status ?? "published",
     partyCheck,
     systems,
-    campaignReview: campaignReview(slug, systems.campaigns, campaignRelease, officialSteps),
+    campaignReview: campaignReview(slug, systems.campaigns, campaignRelease, officialSteps, evidence),
     editionIssues: reviewedEditions.editionIssues,
     media,
     artworkReview: media.flatMap((row, index) => row.gaps.map(gap => index ? row.name + " · " + gap : gap)),
