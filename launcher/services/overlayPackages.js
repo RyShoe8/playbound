@@ -105,7 +105,39 @@ async function applyOverlayPackage({ file, destDir, installerName, runInstaller,
     await applySetupProgram({ file, destDir, runInstaller, sevenZip, onPercent });
     return;
   }
+  if (/\.rar$/i.test(file) && (await fsp.readdir(destDir)).length) {
+    // Windows tar cannot overwrite read-only files from an earlier package.
+    // Extract in isolation, then replace only the files supplied by the patch.
+    const scratch = await fsp.mkdtemp(path.join(path.dirname(destDir), ".playbound-rar-"));
+    try {
+      await extractArchive(file, scratch);
+      await mergePatch(scratch, destDir);
+    } finally {
+      await fsp.rm(scratch, { recursive: true, force: true, maxRetries: 3 });
+    }
+    return;
+  }
   await extractArchive(file, destDir);
+}
+
+async function mergePatch(source, dest) {
+  for (const item of await fsp.readdir(source, { withFileTypes: true })) {
+    const from = path.join(source, item.name);
+    const to = path.join(dest, item.name);
+    const old = await fsp.lstat(to).catch(error => {
+      if (error.code !== "ENOENT") throw error;
+      return null;
+    });
+    if (item.isDirectory() && (!old || old.isDirectory())) {
+      if (!old) await fsp.mkdir(to);
+      await mergePatch(from, to);
+    } else if (item.isFile() && (!old || old.isFile())) {
+      if (old) await fsp.rm(to, { force: true, maxRetries: 3 });
+      await fsp.rename(from, to);
+    } else {
+      throw new Error("The patch contains a link or conflicts with an existing folder.");
+    }
+  }
 }
 
 async function applySetupProgram({ file, destDir, runInstaller, sevenZip, onPercent }) {

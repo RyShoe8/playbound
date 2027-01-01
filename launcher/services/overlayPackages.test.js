@@ -15,6 +15,46 @@ function sandbox(t) {
   return dir;
 }
 
+test("a RAR patch can replace a read-only file without touching other settings", async t => {
+  const root = sandbox(t);
+  const destDir = path.join(root, "Mods");
+  const folder = path.join(destDir, "Mod", "Sound");
+  const old = path.join(folder, "sample.wav");
+  fs.mkdirSync(folder, { recursive: true });
+  fs.writeFileSync(old, "old", { mode: 0o444 });
+  fs.writeFileSync(path.join(folder, "settings.ini"), "user");
+  await applyOverlayPackage({
+    file: "update.RAR", destDir,
+    extractArchive: async (_, dir) => {
+      assert.deepEqual(fs.readdirSync(dir), []);
+      fs.mkdirSync(path.join(dir, "Mod", "Sound"), { recursive: true });
+      fs.writeFileSync(path.join(dir, "Mod", "Sound", "sample.wav"), "new");
+    },
+  });
+  assert.equal(fs.readFileSync(old, "utf8"), "new");
+  assert.equal(fs.readFileSync(path.join(folder, "settings.ini"), "utf8"), "user");
+  assert.deepEqual(fs.readdirSync(root), ["Mods"]);
+});
+
+test("a failed RAR extraction or file/folder collision leaves the existing folder intact", async t => {
+  const root = sandbox(t);
+  const destDir = path.join(root, "Mods");
+  fs.mkdirSync(path.join(destDir, "Saves"), { recursive: true });
+  const save = path.join(destDir, "Saves", "slot1");
+  fs.writeFileSync(save, "keep");
+  for (const fail of [true, false]) {
+    await assert.rejects(applyOverlayPackage({
+      file: "update.rar", destDir,
+      extractArchive: async (_, dir) => {
+        fs.writeFileSync(path.join(dir, "Saves"), "conflict");
+        if (fail) throw Error("incomplete");
+      },
+    }), fail ? /incomplete/ : /conflicts/);
+    assert.equal(fs.readFileSync(save, "utf8"), "keep");
+    assert.deepEqual(fs.readdirSync(root), ["Mods"]);
+  }
+});
+
 test("lists the main overlay first, then patches in catalog order", () => {
   const steps = overlaySteps({
     overlayUrl: "https://example.test/mod.zip", overlayDest: "Mods", checksumMd5: MD5,
