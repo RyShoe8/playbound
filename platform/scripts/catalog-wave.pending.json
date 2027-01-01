@@ -1,4 +1,115 @@
 {
-  "id": null,
-  "operations": []
+  "id": "occupied-room-recovery-20270101",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "srb2",
+      "expected": {
+        "integrations.dedicatedServerPending": "SRB2 2.2.15 matched all four data archives. A Windows client joined Greenflower Zone through a tunnel. A Linux client occupied only the intended room after agent restart. Verify direct public UDP and customer provisioning before rentals."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. SRB2 2.2.15 matched all four archives. Windows and Linux players stayed in Greenflower Zone through a test agent restart and neighboring room replacement. The seat cleared on disconnect. Verify direct UDP and customer provisioning."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dr-robotniks-ring-racers",
+      "expected": {
+        "integrations.dedicatedServerPending": "Ring Racers 2.4 counted a Windows driver on Robotnik Coaster over a tunnel. A Linux driver joined one of two managed test rooms after restart. Verify direct public UDP and race limits under customer provisioning before rentals."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Ring Racers 2.4 kept the Linux driver on Robotnik Coaster across a test agent restart and neighboring room replacement. Windows joined separately over a tunnel. Verify direct UDP and race limits on a customer host."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "nazi-zombies-portable",
+      "expected": {
+        "integrations.dedicatedServerPending": "Vril a66caa3 counted a Linux client on ndu in both standalone and managed rooms. The other room stayed empty. Confirm a remote player can connect through the public network before hosting."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Vril a66caa3 kept Windows and Linux players on ndu through test agent recovery. Windows needed a separate UDP socket per player. Normal exit cleared the seat. Verify protected session ports and stale connections after abrupt loss."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "unreal-tournament-2004",
+      "expected": {
+        "integrations.dedicatedServerPending": "OldUnreal 3374-rc3 counted a Linux player in the right DM-Rankin room after restart. Allow about a minute for departure reporting. Verify direct public access and hosting permission before rentals."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. OldUnreal 3374-rc3 kept one Linux player on DM-Rankin through a test agent restart and neighboring room replacement. Allow a minute for disconnect reporting. Verify public access and hosting permission."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "urban-terror",
+      "expected": {
+        "integrations.dedicatedServerPending": "Urban Terror 4.3.4 counted a zero-ping player correctly on ut4_casa after agent restart. The sibling room stayed empty and the seat cleared on departure. Verify public access and counts from a remote client before rentals."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Urban Terror 4.3.4 counted a zero-ping client on ut4_casa through a test agent restart and neighboring room replacement. The seat cleared after exit. Verify a remote join and human count through protected public ports."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "cs2d",
+      "expected": {
+        "integrations.dedicatedServerPending": "CS2D 1.0.1.8 p1 counted a Linux player separately from bots on de_dust2 after agent restart. The seat cleared after client loss. Verify a remote connection through the public network before rentals."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. CS2D 1.0.1.8 p1 kept Windows and Linux players on de_dust2 through test agent recovery. The roster distinguished bots from humans and cleared the lost seat. Verify public UDP and customer provisioning."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "cube-2-sauerbraten",
+      "expected": {
+        "integrations.dedicatedServerPending": "Cube 2 protocol 260 counted a Linux client in one of two managed test rooms after agent restart. Both public game and query ports still need protection and a remote test. Keep LAN discovery private."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Cube 2 protocol 260 kept the Linux client connected through test agent recovery and neighboring room replacement. Verify both protected game and query ports remotely. Keep LAN discovery private."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dystopia",
+      "expected": {
+        "integrations.dedicatedServerPending": "Dystopia build 27317830 loaded the packaged 32-bit runtime on dys_broadcast at 0/6 and 0/10. Verify a remote player joins and leaves through the managed room before rentals."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Windows build 27317821 joined server 27317830 on dys_broadcast through a private tunnel. Traffic continued through test agent recovery and neighboring room replacement. Roster went from 0 to 1 to 0. Verify direct UDP and customer provisioning."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "zombie-panic-source",
+      "expected": {
+        "integrations.dedicatedServerPending": "Zombie Panic! Source build 26335118 loaded the packaged 32-bit runtime on zps_asylum at 0/6 and 0/10. Verify a remote player joins and leaves through the managed room before rentals."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Windows build 26335113 joined server 26335118 on zps_asylum through a private tunnel. Traffic continued through test agent recovery and neighboring room replacement. Roster went from 0 to 1 to 0. Verify direct UDP and customer provisioning."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sven-co-op",
+      "expected": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Separate 6- and 10-slot rooms survived an agent restart. A new 4-slot room reused the released port while the other room stayed up. Steam build 16648738 on svencoop1 reported its capacity through the server console. Verify a remote player joins and leaves and that the count follows."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Windows 5.26 joined server 16648738 on svencoop1 through a private tunnel. Two rooms stayed isolated through test agent recovery and neighboring room replacement. Roster went from 0 to 1 to 0. Verify direct UDP and customer provisioning."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "knockout-city",
+      "expected": {
+        "integrations.dedicatedServerPending": "Anonymous Steam access to app 2915930 was denied. Stage KnockoutCityServer.exe from the free Private Server Edition, then verify a private match and player counts."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Steam installed the Windows Private Server Edition 10.0 (build 13885734), including KnockoutCityServer.exe. Verify a private match and live player counts. Velan limits use to personal, non-commercial play. Managed rentals need separate permission."
+      }
+    }
+  ]
 }

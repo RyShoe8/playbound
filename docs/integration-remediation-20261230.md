@@ -14,6 +14,18 @@ Operation: Harsh Doorstop returned actual roster and capacity data after the che
 
 The [retest instructions](../platform/game-host/tools/catalog-startup-smoke.md) cover the client checks and the common 32-bit runtime. The packaged libraries passed two fresh starts per game. No files from an installed commercial game were available to complete the outstanding Caesar IV, Cossacks, Motocross or Slipstream gameplay and save checks. Cossacks II is a different game.
 
+### Recovery with a player connected
+
+Ten games retained a player in one private managed room while a second room was replaced. The disposable agent restarted once before the player joined and again during the session. The occupied server kept its process, port, home and capacity. The other server stopped, released its port and a new room with a different capacity reused it. Counts cleared on departure.
+
+| Private client | Verified games |
+| --- | --- |
+| Windows through SSH and Linux on loopback, tested separately | CS2D, Nazi Zombies: Portable, Sonic Robo Blast 2 |
+| Windows through SSH | Dystopia, Sven Co-op, Zombie Panic! Source |
+| Linux on loopback | Cube 2: Sauerbraten, Ring Racers, Unreal Tournament 2004, Urban Terror |
+
+See [operator instructions](../platform/game-host/tools/catalog-startup-smoke.md#private-windows-client). The SSH session terminates inside the private test network. These checks do not validate public leases, customer provisioning, hosting rights or a production startup. Leave the corresponding inventory gates closed.
+
 ### Mission and roster follow-up
 
 - **Arma 3** passed a fresh content check against all 991 files. The original staging folder contained only 767. The fresh installation loaded `characters_f.pbo` but still logged the warning before reading a mission. All five private starts matched the requested file and map. Each then returned three consecutive empty-room Steam replies with the expected limits. M01, M02 and M04 on Stratis used 4, 7 and 8 seats. M03 and Warlords on Altis used 6 and 10. Each server exited cleanly. The tests used disposable profiles and forced mission start without a human.
@@ -41,15 +53,15 @@ The [retest instructions](../platform/game-host/tools/catalog-startup-smoke.md) 
 | Cossacks Anthology | LAN | Two PCs | Discover and finish a Back to War 1.35 skirmish between matching Windows builds. |
 | Cossacks Anthology | Campaign verification | Replay | Obtain host replay evidence for both teams, human and bot IDs, winner and finish time. HD needs separate evidence. |
 | Cossacks Anthology | Tested by PlayBound | Owned copy | Launch the original dmcr.exe and compare it with HD 0.1.0 on a compatible 1.35 install. |
-| Cube 2: Sauerbraten | Dedicated server | Managed join | A matching client occupied the expected room. Protect game and query traffic separately and keep LAN discovery private. |
+| Cube 2: Sauerbraten | Dedicated server | Occupied recovery | Cube 2 protocol 260 kept the Linux client connected through test agent recovery and neighboring room replacement. Verify both protected game and query ports remotely. Keep LAN discovery private. |
 | DayZ | Dedicated server | Licensed server | Stage DayZ Server tool 223350 from an entitled Steam account. Check ports and player counts. |
 | Don't Starve Together | Dedicated server | Credential | Provision a private Klei cluster token for the test room, then repeat startup and join. |
-| Dr. Robotnik's Ring Racers | Dedicated server | Windows join | A 2.4 driver joined Robotnik Coaster and counted correctly. Check direct UDP access and race limits under managed provisioning. |
+| Dr. Robotnik's Ring Racers | Dedicated server | Occupied recovery | Ring Racers 2.4 kept the Linux driver on Robotnik Coaster across a test agent restart and neighboring room replacement. Windows joined separately over a tunnel. Verify direct UDP and race limits on a customer host. |
 | Firestorm | Dedicated server | Permission | Keep player-selected servers available while commercial hosting permission remains unconfirmed. |
 | Freelancer | Dedicated server | Licensed server | Supply FLServer, isolate character saves and verify human occupancy. |
 | Grand Theft Auto V | Dedicated server | Permission | FiveM needs FXServer, an authorized Cfx.re key and commercial hosting approval. |
 | Hytale | Dedicated server | Credential | Authorize an isolated server account and test the per-server sign-in workflow. |
-| Knockout City | Dedicated server | Server files | Provide KnockoutCityServer.exe from the Private Server Edition. Anonymous access to 2915930 was refused. |
+| Knockout City | Dedicated server | Windows installed | Steam 2915930 build 13885734 included the client and server. Verify a private match and player counts. The [Velan license](https://store.steampowered.com/eula/2915930_eula_0) is personal and non-commercial. Keep paid hosting off. |
 | MechWarrior: Living Legends | Dedicated server | Matched client | All 782 files matched 0.20.2 revision 26110801. Verify a connection, customer isolation and direct public access in a 6/12-slot test. |
 | Minecraft | Dedicated server | Approval | Review customer availability for Java and Bedrock separately. Retain their separate world restore and rollback checks. |
 | Motocross Madness 2 | Cloud saves | Save check | Compare rider profile changes across a Pro Circuit race on stock and RC1. Keep control.ctl local. OpenMCM2 has a different format. |
@@ -72,27 +84,27 @@ The [retest instructions](../platform/game-host/tools/catalog-startup-smoke.md) 
 | Slipstream 5000 | Install & detection | Install check | The Windows GOG primary task and two config files passed fixtures. Validate the actual GOG shortcut, Mac and Linux installs, and Unity with owned data. |
 | Slipstream 5000 | Cloud saves | Save check | Test a new championship save and reload in both DOSBox and Unity. Confirm write locations per platform. |
 | Slipstream 5000 | Tested by PlayBound | Owned copy | Complete a race in each engine and verify two independent split-screen inputs. |
-| Sonic Robo Blast 2 | Dedicated server | Windows join | Four data archives matched. A Windows 2.2.15 player joined Greenflower Zone and counted correctly. Check direct UDP routing and managed homes. |
+| Sonic Robo Blast 2 | Dedicated server | Occupied recovery | SRB2 2.2.15 matched all four archives. Windows and Linux players stayed in Greenflower Zone through a test agent restart and neighboring room replacement. The seat cleared on disconnect. Verify direct UDP and customer provisioning. |
 | Star Wars Jedi Knight: Jedi Academy | Dedicated server | Owned data | Stage Jedi Academy assets0.pk3 through assets3.pk3 for OpenJK. Keep Jedi Outcast files separate. |
 | STAR WARS™: Dark Forces Remaster | Dedicated server | Permission | For the co-op edition, confirm licensed data, hosting terms, mission start, and occupancy in isolation. |
 | Starbound | Dedicated server | Licensed server | Steam tool 533830 rejected anonymous access. Stage an entitled server installation and verify a world and roster. |
 | Stardew Valley | Dedicated server | Owned copy | Provide the licensed game and verify headless hosting and farm state. |
 | Staxel | Dedicated server | Owned copy | The server ships with the game. Test a licensed instance and confirm lifecycle and counts. |
-| Sven Co-op | Dedicated server | Two rooms | Verify a real player on svencoop1 and the occupied count during a second concurrent session. |
+| Sven Co-op | Dedicated server | Occupied recovery | Windows 5.26 joined server 16648738 on svencoop1 through a private tunnel. Two rooms stayed isolated through test agent recovery and neighboring room replacement. Roster went from 0 to 1 to 0. Verify direct UDP and customer provisioning. |
 | SWAT 4: Gold Edition | Dedicated server | Owned data | Supply licensed Windows game and server files. Check modes, map, slots and player query. |
-| Unreal Tournament 2004 | Dedicated server | Linux join | DM-Rankin accepted a player. Both timed runs took 54 seconds to clear the count. Verify external access, isolation and hosting rights. |
-| Urban Terror | Dedicated server | Managed join | The native browser query counted a zero-ping player correctly on ut4_casa. Verify a public connection with a remote client. |
+| Unreal Tournament 2004 | Dedicated server | Occupied recovery | OldUnreal 3374-rc3 kept one Linux player on DM-Rankin through a test agent restart and neighboring room replacement. Allow a minute for disconnect reporting. Verify public access and hosting permission. |
+| Urban Terror | Dedicated server | Occupied recovery | Urban Terror 4.3.4 counted a zero-ping client on ut4_casa through a test agent restart and neighboring room replacement. The seat cleared after exit. Verify a remote join and human count through protected public ports. |
 | VALORANT | Campaign verification | Credential | Configure an authorized Riot production API key through secret management. Validate one completed match. |
 | Wreckfest | Dedicated server | Query | The private console distinguished a bot from an empty roster and both rooms exited cleanly. Test native Windows Steam queries, reported capacity and human occupancy. |
-| Zombie Panic! Source | Dedicated server | Packaged | The private runtime worked on zps_asylum at 6 and 10 slots. Check remote joins and departures with the managed package. |
+| Zombie Panic! Source | Dedicated server | Occupied recovery | Windows build 26335113 joined server 26335118 on zps_asylum through a private tunnel. Traffic continued through test agent recovery and neighboring room replacement. Roster went from 0 to 1 to 0. Verify direct UDP and customer provisioning. |
 | BATTALION: Legacy | Dedicated server | Steam | Existing logs show Steam session creation failed after the local listener started. Verify registration and an actual game and query response. |
 | BROKE PROTOCOL | Dedicated server | Permission | Confirm hosting terms, master-server connectivity and actual capacity for the Default map. |
-| CS2D | Dedicated server | Linux join | The Lua roster detected a player on de_dust2 and cleared the seat after client loss. Check remote connectivity through a managed room. |
+| CS2D | Dedicated server | Occupied recovery | CS2D 1.0.1.8 p1 kept Windows and Linux players on de_dust2 through test agent recovery. The roster distinguished bots from humans and cleared the lost seat. Verify public UDP and customer provisioning. |
 | Dysterra | Dedicated server | Runtime | Reproduced exit 222 on a fresh 64-bit Wine prefix with the shipped dedicated binary. Test native Windows and verify a world, port and roster. |
-| Dystopia | Dedicated server | Packaged | The private runtime worked on dys_broadcast at 6 and 10 slots. Check remote joins and departures with the managed package. |
+| Dystopia | Dedicated server | Occupied recovery | Windows build 27317821 joined server 27317830 on dys_broadcast through a private tunnel. Traffic continued through test agent recovery and neighboring room replacement. Roster went from 0 to 1 to 0. Verify direct UDP and customer provisioning. |
 | Gradius Remake | Media | Media | Obtain permitted cover and gameplay captures specifically from the luisfae project. |
 | Gradius Remake | Install & detection | Build | The upstream project has no published Windows release. Verify an authorized executable and matching install layout before configuring detection. |
-| Nazi Zombies: Portable | Dedicated server | Linux join | Vril a66caa3 joined ndu. Verify a remote client reaches the correct port and occupies a seat. |
+| Nazi Zombies: Portable | Dedicated server | Occupied recovery | Vril a66caa3 kept Windows and Linux players on ndu through test agent recovery. Windows needed a separate UDP socket per player. Normal exit cleared the seat. Verify protected session ports and stale connections after abrupt loss. |
 | No Love Lost | Dedicated server | Client | Confirm Steam registration, query port and a player in the session. |
 | Nova-Life: Amboise | Dedicated server | Load test | Test joins, persistence, Steam and peak memory under player load before sizing rooms. The earlier private startup needed 5550 MiB. |
 | Pirates, Vikings & Knights II | Dedicated server | Two rooms | Verify the managed 32-bit runtime and an occupied game on bt_island. |

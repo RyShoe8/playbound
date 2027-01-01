@@ -13,6 +13,8 @@ import { catalogTrialsEnabled, managedTrialGames } from "../catalogTrials.js";
 import { isLinuxPortBound } from "../portReadiness.js";
 
 const gameSlug = process.argv[2];
+const mode = process.argv[3];
+assert.ok([undefined, "--client", "--remote-client"].includes(mode), "Unknown trial mode");
 assert.ok(catalogTrialsEnabled && process.env.PB_PRIVATE_MANAGED_TEST === "1", "Private Linux staging only");
 assert.ok(managedTrialGames.includes(gameSlug), "Unreviewed game");
 assert.deepEqual(fs.readdirSync("/sys/class/net"), ["lo"]);
@@ -68,7 +70,7 @@ async function stop() {
     await closed;
   }
 }
-async function verify(room, expected) {
+async function verify(room, expected, players = 0) {
   const id = room.communityServerId;
   const end = Date.now() + 70000;
   while (Date.now() < end) {
@@ -77,7 +79,7 @@ async function verify(room, expected) {
     const r = rooms.find(x => x.communityServerId === id);
     if (r && jobs[id]?.status === "running") {
       const result = await api("/managed/" + id + "/players");
-      if (result.maxPlayers === room.settings.maxPlayers && result.players === 0 &&
+      if (result.maxPlayers === room.settings.maxPlayers && result.players === players &&
           (!botTargets || result.bots === room.settings.botTarget)) {
         assert.ok(r.pid > 0 && r.roomId);
         assert.equal(r.gameSlug, gameSlug);
@@ -115,36 +117,54 @@ try {
   await stop();
   await start();
   await Promise.all(pair.map((room, i) => verify(room, before[i])));
-  if (process.argv[3] === "--client") {
-    const { verifyClient } = await import("./catalog-client-smoke.mjs");
-    const read = i => api("/managed/" + pair[i].communityServerId + "/players");
-    const result = await verifyClient(gameSlug, {
+  let sibling = 0, replacement, receipt;
+  async function replaceSibling(players) {
+    await remove(rooms[0], before[0]);
+    await verify(rooms[1], before[1], players);
+    await api("/managed", "POST", rooms[2]);
+    replacement = await verify(rooms[2]);
+    assert.equal(replacement.port, before[0].port);
+    assert.notEqual(replacement.pid, before[0].pid);
+    await verify(rooms[1], before[1], players);
+    sibling = 2;
+  }
+  if (mode) {
+    const verifyClient = mode === "--client"
+      ? (await import("./catalog-client-smoke.mjs")).verifyClient
+      : (await import("./catalog-remote-client.mjs")).verifyRemote;
+    const read = i => api("/managed/" + rooms[i].communityServerId + "/players");
+    receipt = await verifyClient(gameSlug, {
+      pid: before[1].pid,
       port: before[1].port,
       maxPlayers: capacities[1],
+      async whileOccupied() {
+        await stop();
+        await start();
+        await Promise.all([verify(pair[0], before[0]), verify(pair[1], before[1], 1)]);
+        await replaceSibling(1);
+      },
       async read() {
-        const [other, target] = await Promise.all([read(0), read(1)]);
+        const [other, target] = await Promise.all([read(sibling), read(1)]);
         assert.equal(other.players, 0, "Unexpected player in sibling room");
-        assert.equal(other.maxPlayers, capacities[0]);
+        assert.equal(other.maxPlayers, capacities[sibling]);
         if (botTargets) {
-          assert.equal(other.bots, botTargets[0]);
+          assert.equal(other.bots, botTargets[sibling]);
           assert.equal(target.bots, botTargets[1]);
         }
         return target;
       },
     });
-    await Promise.all(pair.map((room, i) => verify(room, before[i])));
-    console.log(JSON.stringify({ gameSlug, privateManagedClient: true, ...result }));
+    await verify(rooms[2], replacement);
+  } else {
+    await replaceSibling(0);
   }
-  await remove(rooms[0], before[0]);
-  await api("/managed", "POST", rooms[2]);
-  const replacement = await verify(rooms[2]);
-  assert.equal(replacement.port, before[0].port);
-  assert.notEqual(replacement.pid, before[0].pid);
   await verify(rooms[1], before[1]);
   await remove(rooms[2], replacement);
   await remove(rooms[1], before[1]);
   assert.equal((await api("/managed")).rooms.length, 0);
-  console.log(gameSlug, "passed separate", capacities.slice(0,2).join("/"), "rooms, recovery,", capacities[2], "slot port reuse and shutdown");
+  const report = mode === "--remote-client" ? console.error : console.log;
+  if (receipt) report(JSON.stringify({ gameSlug, privateManagedClient: true, occupiedRecovery: true, ...receipt }));
+  report(gameSlug, "passed separate", capacities.slice(0,2).join("/"), "rooms, recovery,", capacities[2], "slot port reuse and shutdown");
 } finally {
   // The enclosing transient service reaps any orphan on error and removes its private /tmp.
   for (const room of rooms) await api("/managed/" + room.communityServerId, "DELETE").catch(() => {});

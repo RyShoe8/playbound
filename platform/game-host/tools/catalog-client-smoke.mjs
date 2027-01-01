@@ -129,6 +129,10 @@ export async function verifyClient(gameSlug, managed) {
     // Urban Terror consumes a slot while its map is still rendering.
     // Keep sampling until the client can process a normal disconnect.
     await observe(1, urban ? 15 : 4);
+    if (managed?.whileOccupied) {
+      await managed.whileOccupied();
+      await observe(1, 4);
+    }
     if (cs2d) {
       // Exercise abrupt loss of this graphical client on the test display
       // and insist that the unmodified server notices the departure.

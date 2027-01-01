@@ -254,9 +254,11 @@ layout as the standalone check. Run the managed command under Xvfb with
 `--client` after the slug. Allow 360 seconds per title. The agent must
 recover both processes before the client connects. The check samples both
 rooms together, verifies the target reports one human and the sibling
-reports none, waits for a real departure, and checks the same process IDs
-and capacities again. Bot counts are checked separately on CS2D. The
-existing room replacement and port reuse tests must still pass.
+reports none, then restarts only the test agent with the player present.
+Both original processes must survive. The empty room is replaced during
+the session and its replacement must reuse the released port. The client
+must still occupy the original target and its count must clear on departure.
+Bot counts are checked separately on CS2D.
 
 SRB2, Ring Racers, Nazi Zombies, CS2D, UT2004, Cube 2 and Urban Terror
 passed the January managed client run. The Urban Terror client stayed
@@ -373,3 +375,26 @@ password and no published ports. It checks Steam connectivity, TCP and UDP
 on 30609, the engine's readiness message and socket release. The slot value
 is only a request until a live player-count source confirms it. Keep Puck
 out of automated rotation until that check exists.
+
+### Private Windows client
+
+Use an operator SSH alias with a known host key and permission to start a transient service. The agent and read-only game directories must be under the same private test folder. Use a full copy of the game-host package with the test scripts. Never point this at the production agent. From the matching local game-host checkout run the following, replacing the example paths and SSH alias.
+
+```sh
+node tools/catalog-windows-join.mjs test-host /opt/playbound-host/staging/example/agent /opt/playbound-host/staging/example/games sven-co-op
+```
+
+Wait for `READY`, then start one matching game client with the arguments below. Use a test profile. Close the game normally at `DISCONNECT`. Wait for the final room teardown result and a zero exit code. Only the first local UDP peer can use the stream. The remote service has its own private network and temporary directories. It runs as the unprivileged game user, without the production lease socket or agent credentials.
+
+| Slug | Windows client and server | Map | Client arguments |
+| --- | --- | --- | --- |
+| sven-co-op | Steam 16648734 and 16648738 | svencoop1 | `+connect 127.0.0.1:39631` |
+| dystopia | Steam 27317821 and 27317830 | dys_broadcast | `-game "<absolute path to dystopia folder>" -ip 127.0.0.1 +connect 127.0.0.2:39632` |
+| zombie-panic-source | Steam 26335113 and 26335118 | zps_asylum | `-game "<absolute path to zps folder>" -ip 127.0.0.1 +connect 127.0.0.2:39632` |
+| srb2 | 2.2.15 | Greenflower Zone | `-nodownload -connect 127.0.0.1:39631` |
+| cs2d | 1.0.1.8 p1 | de_dust2 | `-offline -join 127.0.0.1:39631` |
+| nazi-zombies-portable | Vril a66caa3, matching progs.dat | ndu | `-ip 127.0.0.1 -port 39631 +connect 127.0.0.1` |
+
+Dystopia and Zombie Panic need distinct loopback addresses on both sides. Wait for the map to load. A seat can be reserved before the game exchanges regular traffic. The test requires traffic in both directions after recovery and two empty readings on departure. Lost clients may take more than a minute to clear.
+
+[Vril assigns a separate UDP socket to each player](https://github.com/nzp-team/vril-engine/blob/a66caa3/source/platform/sdl/net_dgrm.c#L963-L990). The private test checks its owner before following the handoff. Relaying only the initial port counted a seat but stopped after one packet in each direction. Normal Windows exit passed. One abrupt disconnect returned an invalid count, so keep abrupt loss and public port handling open. Never open a range of ephemeral ports to reproduce this check.
