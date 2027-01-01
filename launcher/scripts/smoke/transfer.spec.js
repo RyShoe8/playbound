@@ -28,10 +28,17 @@ test("A signed-in phone sends game, edition and party selections to one PC and v
     const pc=await app.firstWindow();
     await expect(pc.locator("#site-account-name")).toHaveText("Smoke User",{timeout:20000});
     const mobile=await context.newPage();
-    await mobile.goto("/games/openra",{waitUntil:"domcontentloaded"});
+    // The responsive game header remounts after device detection. Wait for
+    // client activity before tapping instead of targeting the server markup.
+    await mobile.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+    const ready=mobile.waitForRequest(req=>req.url().startsWith(origin+"/api/game-activity"),{timeout:60000});
+    await mobile.goto("/games/openra",{waitUntil:"load",timeout:65000});
+    await http.post("/api/launcher/transfer",{data:{action:"devices"}});
     const dialog=mobile.getByRole("dialog").filter({hasText:"OpenRA"});
     const start=mobile.getByRole("button",{name:"Install on device",exact:true});
+    await ready;
     await start.tap({timeout:16000});
+    await expect(dialog).toBeVisible();
     const choose=dialog.getByRole("button",{name:new RegExp(pcName)}).first();
     await expect(choose).toBeVisible({timeout:8000});
     await expect(dialog.getByRole("button",{name:new RegExp(pcName)})).toHaveCount(1);

@@ -8,6 +8,7 @@ const base = require("node:url").pathToFileURL(page).href;
 function createPartyVoice(
   { app, BrowserWindow, WebContentsView, session, powerMonitor, desktopCapturer, dialog },
   request,
+  centerButton = () => 0,
 ) {
   const helper = path.join(
     app.isPackaged ? process.resourcesPath : path.resolve(__dirname, "../../../resources"),
@@ -199,6 +200,10 @@ function createPartyVoice(
           timeout;
         const choose = (value) => {
           if (!child.isFocused() || !Number.isInteger(value)) return;
+          if (action && value && value === centerButton()) {
+            child.webContents.send("voice-picker:conflict", "center");
+            return;
+          }
           if (action ? !buttons.change(settings, action, value) : !model.sources[value]) return;
           chosen = value;
           child.destroy();
@@ -375,7 +380,16 @@ function createPartyVoice(
         } else if (["enabled", "sounds"].includes(action) && typeof value === "boolean") {
           next = { ...settings, [action]: value };
         } else throw Error("Unknown voice setting");
+        // Recheck both when enabling a previously disabled binding and after
+        // permission prompts. The launcher may have changed while this view was open.
+        const checkBinding = () => {
+          if (next !== settings && (action === "bind" || (action === "enabled" && value)) &&
+              buttons.conflictsWithCenter(next, centerButton()))
+            throw Error("This button opens Control Center. Choose another button in voice controls or launcher settings.");
+        };
+        checkBinding();
         if (next.enabled && !allowMic && !(await micPermission())) next = { ...next, enabled: false };
+        checkBinding();
         if (!state.connected || current !== state) throw Error("Call ended");
         if (next !== settings) {
           fs.writeFileSync(file, JSON.stringify(next));

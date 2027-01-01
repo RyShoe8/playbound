@@ -1193,15 +1193,35 @@ function renderFriendsTab() {
 }
 
 let leaveCenter;
-let previousTab = "friends";
+// Back returns to the exact place that opened Control Center. A controller
+// shortcut from a running game has no originating tab, so it dismisses the overlay.
+let centerOrigin;
+function returnFromCenter() {
+  const origin = centerOrigin;
+  if (!origin) return void window.playbound.hideOverlay();
+  selectTab(origin.tab);
+  const target = origin.focus?.isConnected ? origin.focus : origin.id && document.getElementById(origin.id);
+  if (target && root.contains(target)) {
+    target.focus({preventScroll:true});
+    if(origin.selection && target.setSelectionRange) target.setSelectionRange(...origin.selection);
+  }
+  root.scrollTop = origin.scroll;
+}
 function closeCenter() {
   if (!leaveCenter) return;
   leaveCenter();
   leaveCenter = null;
+  centerOrigin = null;
   root.scrollTop = 0;
 }
 function selectTab(tab) {
-  if (state.activeTab !== "center" && tab === "center") previousTab = state.activeTab;
+  if (state.activeTab !== "center" && tab === "center") {
+    const focus = document.activeElement;
+    centerOrigin = {
+      tab: state.activeTab, scroll: root.scrollTop, focus, id: focus?.id,
+      selection: typeof focus?.selectionStart === "number" ? [focus.selectionStart,focus.selectionEnd] : null,
+    };
+  }
   state.tabInitialized = true;
   state.activeTab = tab;
   if (tab === "friends") void refreshFriends();
@@ -1240,7 +1260,7 @@ function render() {
   closeCenter();
   renderTabs();
   if (state.activeTab === "center") {
-    leaveCenter = mountControlCenter(root, () => selectTab(previousTab));
+    leaveCenter = mountControlCenter(root, returnFromCenter);
     return;
   }
   if (state.activeTab === "game") renderGameTab();
@@ -1459,7 +1479,11 @@ if (window.playbound?.onOverlayOpened) window.playbound.onOverlayOpened(tab => {
   overlayShowing = true;
   resetGamePicker();
   state.activeTab = tab === "friends" || tab === "center" ? tab : "game";
-  if(tab === "center")render();
+  if(tab === "center"){
+    centerOrigin=null;
+    render();
+    tabsEl.querySelector?.('[data-tab="center"]')?.focus();
+  }
   state.tabInitialized = true;
   if (state.activeTab === "friends") void refreshFriends();
   void load();

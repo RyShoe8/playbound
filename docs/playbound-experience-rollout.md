@@ -18,6 +18,18 @@ Set the corresponding variable to `0` on the PlayBound server to pause a feature
 
 These switches do not modify saved preferences, publish catalog entries or change indexing rules. Older clients can continue calling the existing endpoints. Release the server before the updated launcher so clients can discover the available features.
 
+## Local invitation and package checks
+
+From `platform`, run `npx vitest run src/lib/playTogether/partyInvites.integration.test.ts` against the temporary MongoDB fixture. From `launcher`, run `node scripts/check-invite-notifications.cjs` to exercise the tray with simulated replies.
+
+To check an unpacked Windows build in an isolated profile, set `PLAYBOUND_TEST_ARCHIVE=1` and `PLAYBOUND_TEST_ARCHIVE_DIR` to the absolute path of its `win-unpacked` directory in a temporary shell. From `launcher`, run the following command.
+
+```powershell
+npx playwright test scripts/smoke/controller-navigation.spec.js scripts/smoke/experience.spec.js scripts/smoke/browser-play.spec.js scripts/smoke/resizing.spec.js -g "Friend Size|Control Center|browser play|hot-plugged pad"
+```
+
+The harness loads the packaged archive under Electron. Test the installer and live account flows separately.
+
 ## Planning a party
 
 In **Play together**, choose up to three friends and a shared edition. Pick a time in the next six hours. Availability reports who marked themselves free at the start. It does not reserve anyone’s time. **Schedule & invite** creates a two-hour unlisted event. If a delivery fails, **Retry remaining** keeps the plan while that picker is open. After reloading, open the original invitation or plan before creating another one.
@@ -25,6 +37,18 @@ In **Play together**, choose up to three friends and a shared edition. Pick a ti
 Home shows the live party first, then an ongoing or upcoming party the player hosts or marked **Going**. **Maybe** does not qualify. The shortcut does not start voice or create a room. For immediate invitations, the server checks the current roster and available capacity, including seats that invitees can bring. The join step still enforces the live limits.
 
 Before a party starts, the organizer and confirmed players can use **Prepare on PC** for eligible games. The web flow uses the existing device transfer service and its navigation rollout. Choose an online compatible launcher and confirm there within two minutes. **Prepare on this PC** checks the plan again on the launcher. Both paths open the game or edition for review. They do not install, launch, schedule future work or claim that a device is ready.
+
+### Compare Windows builds
+
+With the same archive settings, run `node scripts/check-launch-cost.cjs` once per unpacked directory. Let other builds and tests finish first. The harness uses a local SVG, records the first and five repeated launch screens and samples visible and hidden processes. A second animation callback approximates first paint. These numbers do not measure time to the first frame of a game. For the hidden HUD lifecycle test, use the launcher Electron executable with `scripts/check-pulse-hud.cjs`. Its simulated frames require no OS tracing permissions.
+
+## Recover a library copy
+
+In **Control Center → Downloads → Storage**, choose **Copy and switch** for an eligible managed edition. Review the byte count and both paths before confirming. The launcher leaves the original in place. Imported, store-managed and modded installations are excluded.
+
+If PlayBound stopped after finishing the copy but before saving its location, open Storage again. Choose **Verify and switch**. After confirmation, the launcher compares both manifests and every file, then checks for changes before updating the library record. It needs both folders online. It does not copy the game again. If the files differ, leave both folders in place and review them before making any changes. A partially written staging folder is never selected.
+
+From `launcher`, run `npx playwright test scripts/smoke/library-restart.spec.js` using the archive settings above to check recovery. The fixture uses temporary files. It tests Cancel, a confirmed copy, a restored pre-switch record, a verified switch and another offline restart with the original folder unavailable.
 
 ## Last session
 
@@ -56,6 +80,11 @@ Run these local checks from the PlayBound root. The browser scripts use the laun
 node platform/scripts/smoke-party-plans.cjs
 node platform/scripts/smoke-discovery-pick.cjs
 node platform/scripts/smoke-linked-artwork.cjs
+(cd launcher && node scripts/sync-shared-ui.js && node scripts/check-party-experience.cjs && node scripts/check-invite-notifications.cjs)
+(cd launcher && npx --no-install electron scripts/check-party-voice.cjs)
+(cd launcher && npx --no-install playwright test scripts/smoke/controller-navigation.spec.js scripts/smoke/experience.spec.js scripts/smoke/browser-play.spec.js scripts/smoke/resizing.spec.js -g 'Friend Size|Control Center|browser play|hot-plugged pad')
+(cd platform && npx vitest run src/lib/playTogether/notificationState.test.ts)
+(cd launcher && npx --no-install electron scripts/check-pulse-hud.cjs)
 (cd platform && npx vitest run src/lib/artwork/ src/lib/imageHosts.test.ts src/lib/gameActivity/read.integration.test.ts)
 (cd platform && npx vitest run src/lib/discoveryPick.test.ts src/app/api/library/route.test.ts src/app/api/launcher/editions/route.test.ts src/components/admin/ArtworkPreview.test.ts src/app/api/admin/artwork/route.integration.test.ts)
 (cd platform && npx vitest run src/lib/friends/availability.integration.test.ts src/lib/events/partySchedule.integration.test.ts src/lib/devices/transfer.test.ts 'src/app/api/parties/[id]/invite/route.test.ts')

@@ -1,6 +1,13 @@
 // Run with the launcher Electron binary after npm run sync:ui. No account or live call required.
 const electron = require("electron");
 const { app, BrowserWindow } = electron;
+const fs = require("node:fs");
+const path = require("node:path");
+const profile = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "pb-voice-test-"));
+app.setPath("userData", profile);
+app.on("quit", () => {
+  try { fs.rmSync(profile, { recursive:true, force:true }); } catch { /* Chromium may still own a lock. */ }
+});
 const { createPartyVoice } = require("../services/main/voice/partyVoice");
 const assert = require("node:assert/strict");
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

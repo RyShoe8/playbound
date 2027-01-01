@@ -7,7 +7,7 @@ const path = require("node:path");
 // the same files before Playwright and packaging so a prior build can't win.
 const files = [
   "discoveryPick.mjs", "discoveryPick.css",
-  "partyChoice.mjs","groupPicker.mjs","groupPicker.css",
+  "partyChoice.mjs","notificationState.mjs","groupPicker.mjs","groupPicker.css",
   "editionChoices.mjs",
   "catalogStory.mjs", "catalogStory.css", "pcCheck.mjs", "pcCheck.css", "gameOverview.css", "cardRow.mjs", "cardRow.css",
   "catalogControls.mjs", "cardInfo.mjs", "cardInfo.css", "friendDirectory.mjs", "friendDirectory.css", "campaignSamples.mjs",

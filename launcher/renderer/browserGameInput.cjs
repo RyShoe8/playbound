@@ -5,11 +5,14 @@ if (process.isMainFrame) {
   const args = process.argv || [];
   const button = args.includes("--pb-menu=8") ? 8 : 9;
   const delay = Number(args.find(arg => arg.startsWith("--pb-hold="))?.split("=")[1]) || 700;
-  let dwell, timer, held, latched = false;
+  let dwell, timer, held, last, latched = true;
   const reveal = source => ipcRenderer.send("reveal-game-frame", source);
   function sample() {
     if (!document.hasFocus() || document.hidden) return stop();
-    const pad = Array.from(navigator.getGamepads()).find(p => p?.mapping === "standard" && p.buttons[button]?.pressed);
+    const now=performance.now();
+    if(now-last>400)latched=true;
+    last=now;
+    const pad = Array.from(navigator.getGamepads()).find(p => p?.mapping === "standard" && p.connected!==false && p.buttons[button]?.pressed);
     if (!pad) { held = null; latched = false; return; }
     if (pad.index !== held?.index) held = {index:pad.index, at:performance.now()};
     if (!latched && performance.now() - held.at >= delay) {
@@ -21,11 +24,15 @@ if (process.isMainFrame) {
     clearInterval(timer);
     clearTimeout(dwell);
     timer = dwell = held = null;
+    latched = true;
   }
   function watch() {
     stop();
     if (!args.includes("--pb-menu=0") && document.hasFocus() && !document.hidden && navigator.getGamepads &&
-        Array.from(navigator.getGamepads()).some(p => p?.mapping === "standard")) timer = setInterval(sample, 50);
+        Array.from(navigator.getGamepads()).some(p => p?.mapping === "standard" && p.connected!==false)) {
+      sample();
+      timer = setInterval(sample, 50);
+    }
   }
   for (const event of ["focus", "gamepadconnected", "gamepaddisconnected", "DOMContentLoaded"])
     window.addEventListener(event, watch);

@@ -162,8 +162,11 @@ test("controller shortcut and Pulse track only one explicit native session and r
     launches:()=>new Map([["demo",{child:{pid:321}}]]),
     centerFactory:(pid,code)=>{events.push([pid,code]);return ()=>events.push("stop input");},
     hudFactory:(tool,pid,opts,done)=>{
+      if(opts.mode==="fps")queueMicrotask(()=>done(null,"Tracing blocked"));
       events.push([tool,pid,opts.mode]);
-      return ()=>{events.push("stop HUD");done({fps:62,measuredMs:12000});};
+      const close=()=>{events.push("stop HUD");done({fps:62,measuredMs:12000});};
+      close.update=next=>events.push(["configure",next]);
+      return close;
     }
   });
   const id={slug:"demo",edition:"blue"};
@@ -177,9 +180,27 @@ test("controller shortcut and Pulse track only one explicit native session and r
   await xp.command("profile",{...id,alerts:"off",centerDisabled:true});
   assert.equal(xp.shouldNotify({type:"party_invite"}),false);
   assert.equal(events.at(-1),"stop input");
+  let finish;
+  const measure=t.mock.method(metrics,"sampleFps",()=>new Promise(resolve=>{finish=resolve;}));
+  const manual=xp.command("fps",id),duplicate=xp.command("fps",id);
+  await assert.rejects(xp.command("hud",{...id,mode:"graph"}),/sample to finish/);
+  finish(60);
+  assert.deepEqual(await Promise.all([manual,duplicate]),[60,60]);
+  assert.equal(measure.mock.callCount(),1);
+  await xp.command("hud",{...id,mode:"fps"});
+  assert.equal((await xp.command("metrics")).hudProblems.demo,"Tracing blocked");
+  assert.equal((await xp.command("status")).sessions[0].hudProblem,"Tracing blocked");
   await xp.command("hud",{...id,mode:"graph"});
+  assert.deepEqual((await xp.command("metrics")).hudProblems,{});
   assert.deepEqual(events.at(-1),["tool",321,"graph"]);
   assert.equal((await xp.command("status")).hud.slug,"demo");
+  const opts={mode:"details",corner:"bottom-left",opacity:60,color:"gold"};
+  await xp.command("hud",{...id,...opts});
+  assert.deepEqual(events.at(-1),["configure",opts]);
+  assert.deepEqual((await xp.command("status")).hud,{slug:"demo",...opts});
+  await xp.command("hud",{...id,mode:"fps",opacity:1,color:"invalid"});
+  assert.deepEqual(events.at(-1),["configure",{mode:"fps",corner:"top-right",opacity:80,color:"ice"}]);
+  assert.equal(events.filter(e=>e==="stop HUD").length,0);
   xp.end("demo");
   assert.equal(events.at(-1),"stop HUD");
   assert.equal(xp.shouldNotify({type:"party_invite"}),true);
@@ -190,4 +211,27 @@ test("controller shortcut and Pulse track only one explicit native session and r
   xp.stopHud(true);
   record.version="1";
   assert.equal(await xp.command("last-metrics",id),null);
+});
+
+test("Control Center keeps the installed edition when a cached catalog is incomplete", async () => {
+  const meta = { title: "Demo", editions: {} };
+  const record = { editionName: "Local build", coverImage: "https://example.com/local.jpg" };
+  const xp = createExperience({
+    loadSettings: () => ({}), saveSettings: () => {}, windowForGame: () => null, queue: () => ({}),
+    entry: () => meta, installed: () => ({ demo: { editions: { blue: record } } }),
+    launches: () => new Map(),
+  });
+  xp.start("demo", "blue");
+  try {
+    const status = async () => (await xp.command("status")).sessions[0];
+    assert.equal((await status()).editionName, record.editionName);
+    assert.equal((await status()).poster, record.coverImage);
+    meta.editions = [null, { slug: "other", name: "Red" }, {
+      editionSlug: "blue", editionName: "Blue", linkedArt: { poster: "https://example.com/blue.jpg" }
+    }];
+    assert.equal((await status()).editionName, "Blue");
+    assert.equal((await status()).poster, "https://example.com/blue.jpg");
+  } finally {
+    xp.end("demo");
+  }
 });

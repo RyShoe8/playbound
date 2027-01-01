@@ -19,7 +19,14 @@ const PlayInviteSchema = new Schema(
       required: true,
       index: true,
     },
-    gameSlug: { type: String, required: true, index: true },
+    // A party can invite friends before its leader chooses a game. Direct
+    // game invitations still require a real catalog slug.
+    gameSlug: {
+      type: String,
+      default: "",
+      required(this: { partyId?: unknown }) { return !this.partyId; },
+      index: true,
+    },
     editionSlug: { type: String, default: null },
     modSlug: { type: String, default: null },
     /** Sender asks the recipient to lead a party instead of inviting them to play. */

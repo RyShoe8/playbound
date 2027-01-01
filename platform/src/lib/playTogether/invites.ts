@@ -8,6 +8,8 @@ import { getGame } from "@/lib/catalog";
 import { PLAY_INVITE_TTL_MS } from "@/lib/playTogether/types";
 import {
   createPlayInviteNotification,
+  updatePlayInviteNotice,
+  markPartyInvitesJoined,
   createPlayInviteResponseNotification,
 } from "@/lib/playTogether/notify";
 import { nextInviteStatus } from "@/lib/playTogether/inviteRules";
@@ -78,13 +80,33 @@ function serializeInvite(doc: Record<string, unknown>) {
   };
 }
 
+// The party route has already checked membership, seats and recipient preferences.
+// Keep the pending grant separate from a direct play invitation for the same game.
+// A retry reuses the grant, including when delivery of its notification failed.
+export async function ensurePartyInvite(opts: {
+  senderId: string;
+  recipientId: string;
+  partyId: string;
+  gameSlug: string;
+  editionSlug: string | null;
+  modSlug: string | null;
+}) {
+  const now = new Date();
+  const grant = await PlayInvite.findOneAndUpdate(
+    { ...opts, status: "pending", expiresAt: { $gt: now } },
+    { $setOnInsert: { ...opts, status: "pending", expiresAt: new Date(+now + PLAY_INVITE_TTL_MS) } },
+    { upsert: true, returnDocument: "after" },
+  ).select("_id expiresAt").lean();
+  if (!grant) throw Error("Could not prepare the party invitation.");
+  return { id: String(grant._id), expiresAt: grant.expiresAt as Date };
+}
+
 export async function sendPlayInvite(opts: {
   senderId: string;
   recipientId: string;
   gameSlug: string;
   editionSlug?: string | null;
   modSlug?: string | null;
-  partyId?: string | null;
   /** Connect room code for in-game joins; see PlayInvite.connectCode. */
   connectCode?: string | null;
   partyRequest?: boolean;
@@ -101,6 +123,9 @@ export async function sendPlayInvite(opts: {
     senderId: opts.senderId,
     recipientId: opts.recipientId,
     gameSlug: opts.gameSlug,
+    partyId: null,
+    editionSlug: opts.editionSlug || null,
+    modSlug: opts.modSlug || null,
     partyRequest: opts.partyRequest === true,
     status: "pending",
     expiresAt: { $gt: now },
@@ -109,12 +134,15 @@ export async function sendPlayInvite(opts: {
     // A game hosting a new room re-invites with the new code: move the
     // pending invite to it rather than refusing.
     if (opts.connectCode && opts.connectCode !== existing.connectCode) {
-      const moved = await PlayInvite.findByIdAndUpdate(
-        existing._id,
+      const moved = await PlayInvite.findOneAndUpdate(
+        { _id: existing._id, status: "pending", expiresAt: { $gt: now } },
         { $set: { connectCode: opts.connectCode, expiresAt: new Date(now.getTime() + PLAY_INVITE_TTL_MS) } },
         { returnDocument: "after" }
       ).lean();
-      if (moved) return { invite: serializeInvite(moved), status: 201 as const };
+      if (moved) {
+        await updatePlayInviteNotice(opts.recipientId, String(moved._id), { expiresAt: moved.expiresAt });
+        return { invite: serializeInvite(moved), status: 201 as const };
+      }
     }
     return { error: "Invite already pending", status: 409 as const, inviteId: String(existing._id) };
   }
@@ -125,7 +153,7 @@ export async function sendPlayInvite(opts: {
     gameSlug: opts.gameSlug,
     editionSlug: opts.editionSlug || null,
     modSlug: opts.modSlug || null,
-    partyId: opts.partyId || null,
+    partyId: null,
     connectCode: opts.connectCode || null,
     partyRequest: opts.partyRequest === true,
     status: "pending",
@@ -138,6 +166,7 @@ export async function sendPlayInvite(opts: {
     senderId: opts.senderId,
     senderUsername: String(sender?.username || "A friend"),
     inviteId: String(invite._id),
+    expiresAt: invite.expiresAt,
     gameSlug: opts.gameSlug,
     gameTitle: game.title,
     partyRequest: opts.partyRequest === true,
@@ -179,6 +208,7 @@ export async function respondPlayInvite(opts: {
     invite.status = "cancelled";
     invite.respondedAt = now;
     await invite.save();
+    await updatePlayInviteNotice(String(invite.recipientId), opts.inviteId, { status: "cancelled" }, !!invite.partyId);
     return { invite: serializeInvite(invite), status: 200 as const };
   }
 
@@ -204,24 +234,22 @@ export async function respondPlayInvite(opts: {
     if (!("party" in joined)) return joined;
     partyResult = joined;
     invite.partyId = new Types.ObjectId(created.party.id);
+  } else if (opts.action === "accept" && invite.partyId) {
+    // Leave a failed join pending. The player may need to free a seat or retry.
+    const { joinParty } = await import("@/lib/playTogether/party");
+    const joined = await joinParty(String(invite.partyId), opts.userId);
+    if (!("party" in joined)) return joined;
+    partyResult = joined;
   }
 
   invite.status = transition.status;
   invite.respondedAt = now;
   await invite.save();
-
-  if (opts.action === "accept" && invite.partyId && !partyResult) {
-    try {
-      const { joinParty } = await import("@/lib/playTogether/party");
-      partyResult = await joinParty(String(invite.partyId), opts.userId);
-    } catch (partyErr) {
-      console.warn("[play-invites] auto joinParty on accept failed:", partyErr);
-    }
-  }
+  await updatePlayInviteNotice(opts.userId, opts.inviteId, { status: transition.status }, !!invite.partyId && !invite.partyRequest);
 
   const [recipient, game] = await Promise.all([
     User.findById(opts.userId).select("username").lean(),
-    getGame(invite.gameSlug, { includeTesting: true }),
+    invite.gameSlug ? getGame(invite.gameSlug, { includeTesting: true }) : null,
   ]);
   await createPlayInviteResponseNotification({
     recipientId: String(invite.senderId),
@@ -229,7 +257,7 @@ export async function respondPlayInvite(opts: {
     fromUsername: String(recipient?.username || "A friend"),
     inviteId: String(invite._id),
     gameSlug: invite.gameSlug,
-    gameTitle: game?.title || invite.gameSlug,
+    gameTitle: game?.title || invite.gameSlug || "Party invitation",
     accepted: opts.action === "accept",
     partyId: partyResult && "party" in partyResult ? partyResult.party.id : null,
   });
@@ -241,18 +269,33 @@ export async function respondPlayInvite(opts: {
   };
 }
 
+// The normal Join button uses the party endpoint so the launcher can sync
+// installed builds first. Resolve any outstanding invitations to this room
+// only after that endpoint has confirmed membership.
+export async function finishPartyInvites(userId: string, partyId: string) {
+  const now = new Date();
+  try {
+    const result = await PlayInvite.updateMany(
+      { recipientId: userId, partyId, status: "pending", expiresAt: { $gt: now } },
+      { $set: { status: "accepted", respondedAt: now } },
+    );
+    if (result.modifiedCount) await markPartyInvitesJoined(userId, partyId, now);
+  } catch (err) {
+    // The seat was already claimed. An inbox failure must not ask the player to rejoin.
+    console.error("finishPartyInvites failed:", err);
+  }
+}
+
 export async function listPlayInvitesForUser(userId: string) {
   await dbConnect();
   const now = new Date();
-  await PlayInvite.updateMany(
-    { status: "pending", expiresAt: { $lte: now } },
-    { $set: { status: "expired", respondedAt: now } }
-  );
-
+  // Expiry maintenance runs separately. Listing one inbox should never
+  // update every user's records, or hide an invite whose room was renewed.
   const rows = await PlayInvite.find({
     $or: [{ senderId: userId }, { recipientId: userId }],
     status: { $in: ["pending", "accepted"] },
-    createdAt: { $gte: new Date(now.getTime() - PLAY_INVITE_TTL_MS) },
+    gameSlug: { $ne: "" },
+    expiresAt: { $gt: now },
   })
     .sort({ createdAt: -1 })
     .limit(40)

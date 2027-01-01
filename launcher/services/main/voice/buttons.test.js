@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { describe, preferences, change, edges, reader, monitor } = require("./buttons");
+const { conflictsWithCenter, describe, preferences, change, edges, reader, monitor } = require("./buttons");
 const path = require("node:path");
 const fs = require("node:fs");
 
@@ -65,3 +65,14 @@ test(
     }
   },
 );
+
+test("Control Center cannot take an active voice shortcut in either setup order", () => {
+  const voice = preferences({ talk:260, mute:261, deafen:262 });
+  assert.equal(conflictsWithCenter(voice, 0), false);
+  assert.equal(conflictsWithCenter(voice, 260), false);
+  assert.equal(conflictsWithCenter({...voice, enabled:true}, 260), true);
+  assert.equal(conflictsWithCenter(voice, 261), true);
+  assert.equal(conflictsWithCenter(voice, 262), true);
+  assert.equal(conflictsWithCenter(voice, 263), false);
+  assert.equal(conflictsWithCenter(change(voice, "mute", 0), 261), false);
+});

@@ -8,6 +8,7 @@ import { Bell } from "@/components/icons";
 import { CADENCE } from "@/lib/realtime/cadence";
 import { useVisiblePolling } from "@/hooks/useVisiblePolling";
 import { useFriendsStore } from "@/stores/friendsStore";
+import { closedInvite, canJoinParty } from "../../../public/library-owned/notificationState.mjs";
 import { LocalTime } from "@/components/LocalTime";
 
 type NotifItem = {
@@ -20,6 +21,9 @@ type NotifItem = {
   createdAt: string;
   meta?: {
     inviteId?: string;
+    partyInviteId?: string;
+    expiresAt?: string;
+    inviteStatus?: string;
     gameSlug?: string;
     actions?: string[];
     fromUserId?: string;
@@ -177,6 +181,41 @@ export function NotificationBell() {
     }
   }
 
+  function declineButton(n: NotifItem, inviteId: string) {
+    return (
+      <button
+        type="button"
+        className="rounded-md border border-border bg-secondary px-2.5 py-1 text-[11px] font-bold"
+        onClick={async () => {
+          try {
+            if (closedInvite(n)) return void refresh(true);
+            const response = await fetch(`/api/play-invites/${encodeURIComponent(inviteId)}`, {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ action: "decline" }),
+            });
+            if (!response.ok) {
+              setJoinError("Could not decline the invitation.");
+              return void refresh(true);
+            }
+            void import("@/lib/telemetry").then(({ telemetry }) =>
+              telemetry.track("play_invite_declined", {
+                inviteId,
+                gameSlug: n.meta?.gameSlug,
+              })
+            );
+            if (!n.readAt) await markRead(n.id);
+            void refresh(true);
+          } catch {
+            setJoinError("Could not decline the invitation.");
+          }
+        }}
+      >
+        Decline
+      </button>
+    );
+  }
+
   return (
     <div className="pb-inbox relative" ref={rootRef}>
       <button
@@ -228,7 +267,7 @@ export function NotificationBell() {
                 <li key={n.id} className={!n.readAt ? "bg-primary/5" : undefined}>
                   <div className="px-3 py-2.5">
                     <Link
-                      href={n.href || "/friends"}
+                      href={closedInvite(n) ? "/friends" : n.href || "/friends"}
                       className="block hover:opacity-90"
                       onClick={() => {
                         if (!n.readAt) void markRead(n.id);
@@ -247,13 +286,16 @@ export function NotificationBell() {
                         <LocalTime value={n.createdAt} />
                       </p>
                     </Link>
-                    {n.type === "play_invite" && n.meta?.inviteId ? (
+                    {closedInvite(n) ? (
+                      <span className="text-xs text-muted-foreground">{closedInvite(n)}</span>
+                    ) : n.type === "play_invite" && n.meta?.inviteId ? (
                       <div className="mt-2 flex flex-wrap gap-2">
                         <button
                           type="button"
                           className="rounded-md bg-play px-2.5 py-1 text-[11px] font-bold text-play-foreground"
                           onClick={async () => {
                             try {
+                              if (closedInvite(n)) return void refresh(true);
                               const res = await fetch(
                                 `/api/play-invites/${encodeURIComponent(n.meta!.inviteId!)}`,
                                 {
@@ -277,46 +319,26 @@ export function NotificationBell() {
                                   : n.href || (n.meta?.gameSlug
                                     ? `/games/${encodeURIComponent(n.meta.gameSlug)}`
                                     : "/friends");
+                              } else {
+                                setJoinError(result.error || "Could not accept the invitation.");
+                                void refresh(true);
                               }
                             } catch {
-                              /* ignore */
+                              setJoinError("Could not accept the invitation.");
                             }
                           }}
                         >
                           {n.meta?.partyRequest ? "Start Party" : "Play"}
                         </button>
-                        <button
-                          type="button"
-                          className="rounded-md border border-border bg-secondary px-2.5 py-1 text-[11px] font-bold"
-                          onClick={async () => {
-                            try {
-                              await fetch(`/api/play-invites/${encodeURIComponent(n.meta!.inviteId!)}`, {
-                                method: "POST",
-                                headers: { "content-type": "application/json" },
-                                body: JSON.stringify({ action: "decline" }),
-                              });
-                              void import("@/lib/telemetry").then(({ telemetry }) =>
-                                telemetry.track("play_invite_declined", {
-                                  inviteId: n.meta?.inviteId,
-                                  gameSlug: n.meta?.gameSlug,
-                                })
-                              );
-                              if (!n.readAt) void markRead(n.id);
-                              void refresh(true);
-                            } catch {
-                              /* ignore */
-                            }
-                          }}
-                        >
-                          Decline
-                        </button>
+                        {declineButton(n, n.meta.inviteId)}
                       </div>
-                    ) : n.meta?.partyId || n.meta?.actions?.includes("join") ? (
-                      <div className="mt-2">
+                    ) : canJoinParty(n) || n.meta?.actions?.includes("join") ? (
+                      <div className="mt-2 flex flex-wrap gap-2">
                         <button
                           type="button"
                           className="min-h-11 rounded-md bg-play px-3 py-2 text-sm font-bold text-play-foreground hover:brightness-110"
                           onClick={async () => {
+                            if (closedInvite(n)) return void refresh(true);
                             setJoinError(null);
                             try {
                               if (n.meta?.partyId) {
@@ -339,6 +361,7 @@ export function NotificationBell() {
                         >
                           {n.meta?.partyId ? "Join party" : "Join"}
                         </button>
+                        {n.meta?.partyInviteId && declineButton(n, n.meta.partyInviteId)}
                       </div>
                     ) : null}
                   </div>

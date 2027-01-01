@@ -1,5 +1,18 @@
 import dbConnect from "@/lib/db";
 import Notification from "@/lib/models/Notification";
+import type { PlayInviteStatus } from "./types";
+
+// Update the original alert at the time the invite changes. Bell polling stays read-only.
+export async function updatePlayInviteNotice(userId: string, inviteId: string, patch: { expiresAt: Date } | { status: PlayInviteStatus }, party = false) {
+  try {
+    await Notification.updateOne(
+      party ? { userId, type: "party_invite", "meta.partyInviteId": inviteId } : { userId, type: "play_invite", "meta.inviteId": inviteId },
+      { $set: "expiresAt" in patch ? { "meta.expiresAt": patch.expiresAt.toISOString() } : { "meta.inviteStatus": patch.status } },
+    );
+  } catch (err) {
+    console.error("updatePlayInviteNotice failed:", err);
+  }
+}
 
 export async function createPlayInviteNotification(opts: {
   recipientId: string;
@@ -9,6 +22,7 @@ export async function createPlayInviteNotification(opts: {
   gameSlug: string;
   gameTitle: string;
   partyRequest?: boolean;
+  expiresAt: Date;
 }) {
   try {
     await dbConnect();
@@ -27,6 +41,7 @@ export async function createPlayInviteNotification(opts: {
         gameSlug: opts.gameSlug,
         gameTitle: opts.gameTitle,
         partyRequest: opts.partyRequest === true,
+        expiresAt: opts.expiresAt.toISOString(),
         actions: [opts.partyRequest ? "start-party" : "play", "decline"],
       },
     });
@@ -54,7 +69,7 @@ export async function createPlayInviteResponseNotification(opts: {
         ? `${opts.fromUsername} accepted your play invite`
         : `${opts.fromUsername} declined your play invite`,
       body: opts.gameTitle,
-      href: opts.partyId ? `/party/${encodeURIComponent(opts.partyId)}` : `/games/${encodeURIComponent(opts.gameSlug)}`,
+      href: opts.partyId ? `/party/${encodeURIComponent(opts.partyId)}` : opts.gameSlug ? `/games/${encodeURIComponent(opts.gameSlug)}` : "/friends",
       meta: {
         inviteId: opts.inviteId,
         fromUserId: opts.fromUserId,
@@ -128,6 +143,14 @@ export async function createFriendLfgNotification(opts: {
  * Phase 4 — Party notifications
  * ──────────────────────────────────────────────────────────────────────────── */
 
+export async function markPartyInvitesJoined(userId: string, partyId: string, now: Date) {
+  await Notification.updateMany(
+    { userId, type: "party_invite", "meta.partyId": partyId, "meta.inviteStatus": { $exists: false },
+      "meta.expiresAt": { $gt: now.toISOString() } },
+    { $set: { "meta.inviteStatus": "accepted", readAt: now } },
+  );
+}
+
 export async function createPartyInviteNotification(opts: {
   recipientId: string;
   senderId: string;
@@ -137,31 +160,34 @@ export async function createPartyInviteNotification(opts: {
   gameTitle?: string | null;
   partyName?: string | null;
   memberCount: number;
+  grant: { id: string; expiresAt: Date };
 }) {
-  try {
-    await dbConnect();
-    const count = `${opts.memberCount} player${opts.memberCount === 1 ? "" : "s"} currently in party`;
-    const headline = opts.gameTitle || opts.partyName;
-    await Notification.create({
-      userId: opts.recipientId,
-      type: "party_invite",
-      title: `${opts.senderUsername} invited you to a party`,
-      body: headline ? `${headline} · ${count}` : count,
-      href: `/party/${encodeURIComponent(opts.partyId)}`,
-      meta: {
-        partyId: opts.partyId,
-        fromUserId: opts.senderId,
-        fromUsername: opts.senderUsername,
-        gameSlug: opts.gameSlug || null,
-        gameTitle: opts.gameTitle || null,
-        partyName: opts.partyName || null,
-        memberCount: opts.memberCount,
-        actions: ["join", "decline"],
-      },
-    });
-  } catch (err) {
-    console.error("createPartyInviteNotification failed:", err);
-  }
+  await dbConnect();
+  const count = `${opts.memberCount} player${opts.memberCount === 1 ? "" : "s"} currently in party`;
+  const headline = opts.gameTitle || opts.partyName;
+  const notice = {
+    userId: opts.recipientId,
+    type: "party_invite",
+    title: `${opts.senderUsername} invited you to a party`,
+    body: headline ? `${headline} · ${count}` : count,
+    href: `/party/${encodeURIComponent(opts.partyId)}`,
+    meta: {
+      partyId: opts.partyId,
+      partyInviteId: opts.grant.id,
+      expiresAt: opts.grant.expiresAt.toISOString(),
+      fromUserId: opts.senderId,
+      fromUsername: opts.senderUsername,
+      gameSlug: opts.gameSlug || null,
+      gameTitle: opts.gameTitle || null,
+      partyName: opts.partyName || null,
+      memberCount: opts.memberCount,
+      actions: ["join", "decline"],
+    },
+  };
+  // The existing per-recipient unique index absorbs retries without
+  // resetting readAt. Let delivery errors reach the sender's retry list.
+  const key = { userId: opts.recipientId, dedupeKey: "party-invite:" + opts.grant.id };
+  await Notification.updateOne(key, { $setOnInsert: notice }, { upsert: true });
 }
 
 export async function createLtpMatchNotification(opts: {

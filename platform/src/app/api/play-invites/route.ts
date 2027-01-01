@@ -32,6 +32,10 @@ export async function POST(req: Request) {
     const gameSlug = String(body.gameSlug || "").trim();
     if (!gameSlug) return NextResponse.json({ error: "gameSlug required" }, { status: 400 });
 
+    if ([body.editionSlug, body.modSlug].some((slug) => slug != null && typeof slug !== "string")) {
+      return NextResponse.json({ error: "Invalid edition or mod" }, { status: 400 });
+    }
+
     const recipients = [
       ...(body.recipientId ? [String(body.recipientId)] : []),
       ...(Array.isArray(body.recipientIds) ? body.recipientIds.map(String) : []),

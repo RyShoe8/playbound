@@ -8,7 +8,10 @@ if (!root || !path.isAbsolute(root) || app.isPackaged) throw new Error('Isolated
 app.setPath('userData', root);
 app.setPath('sessionData', path.join(root, 'session'));
 const releaseArchive = process.env.PLAYBOUND_TEST_ARCHIVE === "1";
-const appPath = path.resolve(__dirname, '../..', releaseArchive ? 'dist/win-unpacked/resources/app.asar' : '.');
+// A directory-only QA build can live outside dist, leaving existing release artifacts intact.
+const packageDir = process.env.PLAYBOUND_TEST_ARCHIVE_DIR || path.resolve(__dirname, '../../dist/win-unpacked');
+const appPath = releaseArchive ? path.resolve(packageDir, 'resources/app.asar') : path.resolve(__dirname, '../..');
+if (releaseArchive && !fs.existsSync(path.join(appPath, 'bootstrap.js'))) throw Error("Missing packaged launcher archive");
 app.setAppPath(appPath);
 app.setAsDefaultProtocolClient = () => false;
 app.setLoginItemSettings = () => {};
@@ -21,8 +24,12 @@ app.on('web-contents-created', (_event, contents) => {
   contents.on('render-process-gone', (_event, details) => recordError(JSON.stringify(details)));
 });
 shell.openExternal = async () => { throw new Error('External navigation disabled in smoke test'); };
-fs.writeFileSync(path.join(root, 'settings.json'), JSON.stringify({ gamesDir: path.join(root, 'games'), apiBase: process.env.PLAYBOUND_SMOKE_SITE || 'http://localhost:1',
-  ...(process.env.PLAYBOUND_SMOKE_SITE ? { launcherToken: 'smoke-token' } : {}) }));
+const libraryRestart = process.env.PLAYBOUND_SMOKE_LIBRARY_RESTART === "1";
+if (!libraryRestart || !fs.existsSync(path.join(root, "settings.json"))) {
+  fs.writeFileSync(path.join(root, 'settings.json'), JSON.stringify({ gamesDir: path.join(root, 'games'), apiBase: process.env.PLAYBOUND_SMOKE_SITE || 'http://localhost:1',
+    ...(libraryRestart ? { formerGamesDirs: [path.join(root, "previous")] } : {}),
+    ...(process.env.PLAYBOUND_SMOKE_SITE ? { launcherToken: 'smoke-token' } : {}) }));
+}
 // An opt-in local test may use only a temporary preview identity and three
 // exact loopback routes. The party snapshot below also stays on loopback. All normal smoke requests stay offline.
 const localTransfer = process.env.PB_LOCAL_TRANSFER_TEST === "1" && process.env.PLAYBOUND_PREVIEW === "1";
@@ -590,6 +597,7 @@ if (process.env.PLAYBOUND_SMOKE_WEB_GAME === "1") {
     .map(g => ({...g, instantPlay: Boolean(require("../../services/webPages").browserPlayUrl(g))}));
   handlers["get-cloud-library"] = () => ({entries:[{gameSlug:"poolsim",saved:true}]});
 }
+if (libraryRestart) delete handlers["get-installed"];
 const handle = ipcMain.handle.bind(ipcMain);
 if (process.env.PLAYBOUND_SMOKE_CATALOG) {
   handlers["get-catalog-ratings"] = (_event, mode) => ({ hasProfile: true, ratings: mode === "games"

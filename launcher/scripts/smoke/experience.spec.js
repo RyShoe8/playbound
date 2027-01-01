@@ -12,8 +12,14 @@ test("Control Center, startup preferences and TV library",async()=>{
     await expect(page.locator("#site-account-name")).toHaveText("Smoke User");
     // The account label can render before the keyboard module registers F9.
     await page.waitForLoadState("domcontentloaded");
-    await page.keyboard.press("F9");
     const panel=page.locator("dialog.xp");
+    for(let i=0;i<10;i++){
+      await page.keyboard.press("F9");
+      await expect(panel).toHaveCount(1);
+      await page.keyboard.press("F9");
+      await expect(panel).toHaveCount(0);
+    }
+    await page.keyboard.press("F9");
     await expect(panel.getByRole("heading",{name:"Control Center"})).toBeVisible();
     // Wait until the dialog has grouped and positioned the controls.
     await expect(panel.getByRole("group",{name:"Visible sections"})).toBeHidden();
@@ -64,6 +70,7 @@ test("Control Center, startup preferences and TV library",async()=>{
     // panel to be removed before toggling F9 or checking the new controls.
     await expect(panel).toHaveCount(0);
     await page.keyboard.press("F9");
+    await panel.getByText("Transfer controls",{exact:true}).click();
     await expect(panel.getByLabel("Speed limit")).toHaveValue("5");
     await expect(panel.getByText("Update schedule")).toHaveCount(0);
     await panel.getByRole("button",{name:"Search",exact:true}).click();
@@ -84,6 +91,16 @@ test("Control Center, startup preferences and TV library",async()=>{
     await expect(panel.getByRole("heading",{name:"Control Center"})).toBeVisible();
     await press(1);
     await expect(panel).toHaveCount(0);
+    const swap=prefs.getByRole("button",{name:"Swap confirm and back",exact:true});
+    if(grouped)await hub.getByText("Gameplay").click();
+    await swap.click();
+    await expect(swap).toHaveAttribute("aria-pressed","true");
+    for(let i=0;i<10;i++){
+      await press(4,5);
+      await expect(panel).toHaveCount(1);
+      await press(0);
+      await expect(panel).toHaveCount(0);
+    }
     await page.evaluate(()=>{delete navigator.getGamepads;delete document.hasFocus;delete window.buttons;});
     await page.evaluate(()=>window.dispatchEvent(new CustomEvent("pb-profile",{detail:{
       game:{slug:"custom-steam-123",title:"Imported demo",store:"Steam",genres:["Adventure"]}

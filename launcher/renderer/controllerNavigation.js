@@ -7,7 +7,7 @@ export function padAction(pad, previous, swap = false) {
   if (down(swap ? 0 : 1)) return "back";
   if (down(swap ? 1 : 0)) return "ok";
   if (down(4) || down(5)) return down(4) ? "tabLeft" : "tabRight";
-  if (down(6)) return "sidebar";
+  if (down(6) || down(8)) return "sidebar";
   if (down(9)) return "menu";
   if (down(2)) return "search";
   if (down(3)) return "context";
@@ -268,11 +268,13 @@ export function wireController(options) {
     }
     indicator.style.setProperty("--progress",Math.round(fraction*100)+"%");
   });
-  let timer, active=false, holdingBack=false;
+  let timer, lastPoll, active=false, holdingBack=false;
   const pads=()=>Array.from(navigator.getGamepads?.() || []).filter(p=>p?.mapping==="standard");
   function stop() {
     clearInterval(timer);
     timer=null;
+    holdingBack=false;
+    lastPoll=undefined;
     if (active) reader.reset();
     active=false;
   }
@@ -285,7 +287,10 @@ export function wireController(options) {
       && scope()===document && !document.activeElement?.matches('input,textarea,[contenteditable=true]')
       && !document.querySelector('.view.active textarea:not(:disabled),.view.active [contenteditable=true],.premium-select.open');
     holdingBack=!!allowHome && list.some(p=>p.buttons[swap?0:1]?.pressed);
-    const key=reader.read(list,performance.now(),swap,!!allowHome);
+    const now=performance.now();
+    if(now-lastPoll>400)reader.reset();
+    lastPoll=now;
+    const key=reader.read(list,now,swap,!!allowHome);
     if(key==="home")return options.home();
     if (key) navigateWithPad(key,options);
   }
@@ -295,9 +300,16 @@ export function wireController(options) {
       reader.reset();
       active=true;
       timer=setInterval(tick,40);
+      // Arm on the neutral state at connect, before the first timed poll.
+      tick();
     }
   }
-  for (const event of ["focus","gamepadconnected","gamepaddisconnected"]) window.addEventListener(event,sync);
+  window.addEventListener("focus",sync);
+  for (const event of ["gamepadconnected","gamepaddisconnected"]) window.addEventListener(event,e=>{
+    if(e.gamepad && e.gamepad.mapping!=="standard")return;
+    stop();
+    sync();
+  });
   document.addEventListener("visibilitychange",sync);
   window.addEventListener("blur",stop);
   window.addEventListener("keydown",e=>{if(e.isTrusted)document.body.classList.remove("pb-pad");},true);
@@ -305,5 +317,6 @@ export function wireController(options) {
     if(e.isTrusted && (e.type==="pointerdown" || e.movementX || e.movementY))document.body.classList.remove("pb-pad");
   },{capture:true,passive:true});
   sync();
-  return sync;
+  // Changing confirm/back while a button is held must not trigger its new action.
+  return ()=>{stop();sync();};
 }

@@ -4,6 +4,7 @@
  */
 import { uiIcon } from "./uiIcons.js";
 import { api, setStatus, state } from "./shared.js";
+import { closedInvite, canJoinParty as hasPartyJoin } from "./library-owned/notificationState.mjs";
 import { CADENCE } from "./cadence.js";
 
 /*
@@ -22,6 +23,12 @@ let wired = false;
 const seenNotificationIds = new Set();
 let initialLoadDone = false;
 let notificationOwner;
+let popupGeneration = 0;
+window.playbound?.onExperience?.(event=>{
+  if(event.type!=="clear-popups")return;
+  popupGeneration++;
+  document.getElementById("pb-toast-container")?.replaceChildren();
+});
 window.addEventListener("pb-voice-change",()=>{
   if(document.documentElement.hasAttribute("data-party-voice"))
     document.getElementById("pb-toast-container")?.replaceChildren();
@@ -105,19 +112,22 @@ function partyJoinFailed(result) {
   return true;
 }
 
-function expired(n){
-  const deadline=n?.expiresAt || n?.meta?.expiresAt;
-  return !!deadline && Date.parse(deadline)<=Date.now();
-}
-function hasPartyJoin(n) {
-  if(expired(n))return false;
-  return Boolean(n.meta?.partyId && (n.type === "party_invite" || n.meta?.actions?.includes("join")));
+async function declineParty(item) {
+  if (item.meta?.partyInviteId) {
+    const result = await window.playbound.playInviteAction(item.meta.partyInviteId, "decline");
+    if (result?.error || result?.ok === false) {
+      setStatus(result.error || "Could not decline the invitation.", true);
+      return false;
+    }
+  }
+  if (!item.readAt) await markRead(item.id);
+  await refresh();
+  return true;
 }
 
-/**
- * Show a floating in-app toast notification card when a new notification arrives.
- */
 function showNotificationToast(n) {
+  if(closedInvite(n))return;
+  const owner=notificationOwner;
   const container = els().toastContainer || document.getElementById("pb-toast-container");
   if (!container) return;
 
@@ -184,6 +194,14 @@ function showNotificationToast(n) {
     dismissToast(toast);
   });
 
+  // A visible popup can outlive an invitation, sign-in or server refresh.
+  toast.addEventListener("click",event=>{
+    const current=items.find(item=>item.id===n.id);
+    if(!toast.dataset.dismissed && current && !closedInvite(current) && owner===state.accountState?.userId)return;
+    event.stopImmediatePropagation();
+    dismissToast(toast);
+    paintList();
+  },true);
   // Action buttons
   toast.querySelector('[data-action="toast-join-party"]')?.addEventListener("click", async (e) => {
     e.stopPropagation();
@@ -198,10 +216,9 @@ function showNotificationToast(n) {
     if (api.refreshFriendsData) void api.refreshFriendsData();
   });
 
-  toast.querySelector('[data-action="toast-decline"]')?.addEventListener("click", (e) => {
+  toast.querySelector('[data-action="toast-decline"]')?.addEventListener("click", async (e) => {
     e.stopPropagation();
-    dismissToast(toast);
-    void markRead(n.id);
+    if (await declineParty(n)) dismissToast(toast);
   });
 
   toast.querySelector('[data-action="toast-accept-invite"]')?.addEventListener("click", async (e) => {
@@ -224,7 +241,8 @@ function showNotificationToast(n) {
   toast.querySelector('[data-action="toast-decline-invite"]')?.addEventListener("click", async (e) => {
     e.stopPropagation();
     dismissToast(toast);
-    await window.playbound.playInviteAction?.(inviteId, "decline");
+    const result=await window.playbound.playInviteAction?.(inviteId, "decline");
+    if(result?.error || result?.ok===false)return setStatus(result?.error || "Could not decline the invitation.",true);
     void markRead(n.id);
     void refresh();
   });
@@ -255,6 +273,7 @@ async function refresh() {
     const data = await window.playbound.getNotifications();
     if (!state.accountState?.connected || state.accountState.userId!==owner || data?.error) return;
     if (owner!==notificationOwner){
+      document.getElementById("pb-toast-container")?.replaceChildren();
       notificationOwner=owner;
       seenNotificationIds.clear();
       initialLoadDone=false;
@@ -263,6 +282,10 @@ async function refresh() {
     setBadge(data?.unreadCount ?? items.filter((n) => !n.readAt).length);
     paintList();
 
+    for(const toast of document.querySelectorAll("#pb-toast-container .pb-toast")){
+      const item=items.find(entry=>entry.id===toast.dataset.id);
+      if(item && (item.readAt || closedInvite(item)))dismissToast(toast);
+    }
     // Check for newly arriving unread notifications to toast
     if (!initialLoadDone) {
       initialLoadDone = true;
@@ -273,6 +296,8 @@ async function refresh() {
       for (const item of items) {
         if (!item.readAt && !seenNotificationIds.has(item.id)) {
           seenNotificationIds.add(item.id);
+          if(closedInvite(item))continue;
+          const generation=popupGeneration;
           const result=await window.playbound.showDesktopNotification?.({
             expiresAt:item.expiresAt,
             id: item.id,
@@ -283,7 +308,7 @@ async function refresh() {
             meta: item.meta || {},
           });
           if (!state.accountState?.connected || state.accountState.userId!==owner) return;
-          if(!result?.muted && (!result?.ok || result.inApp) && !document.documentElement.hasAttribute("data-party-voice"))
+          if(generation===popupGeneration && !result?.muted && (!result?.ok || result.inApp) && !document.documentElement.hasAttribute("data-party-voice"))
             showNotificationToast(item);
         }
       }
@@ -380,7 +405,7 @@ function paintList() {
       const partyId = n.meta?.partyId || "";
       const actions = Array.isArray(n.meta?.actions) ? n.meta.actions : [];
       let actionHtml = "";
-      if (expired(n)) actionHtml = '<span class="notif-time">Expired</span>';
+      if (closedInvite(n)) actionHtml = `<span class="notif-time">${closedInvite(n)}</span>`;
       else if (n.type === "play_invite" && inviteId) {
         actionHtml = `<div class="notif-actions">
           <button type="button" class="notif-action primary" data-action="accept-invite" data-invite="${escapeHtml(
@@ -433,6 +458,12 @@ async function onListClick(e) {
   const inviteId = btn.dataset.invite;
   const slug = btn.dataset.slug;
   const item = items.find((n) => n.id === id);
+  if(!item || notificationOwner!==state.accountState?.userId)return;
+  if(closedInvite(item)){
+    if(!item.readAt)void markRead(id);
+    paintList();
+    return;
+  }
 
   if (action === "join-party") {
     const partyId = btn.dataset.party || item?.meta?.partyId;
@@ -447,11 +478,7 @@ async function onListClick(e) {
     if (api.refreshFriendsData) void api.refreshFriendsData();
     return;
   }
-  if (action === "decline-party") {
-    if (item && !item.readAt) await markRead(id);
-    await refresh();
-    return;
-  }
+  if (action === "decline-party") return declineParty(item);
   if (action === "accept-invite" && inviteId) {
     const result = await window.playbound.playInviteAction?.(inviteId, "accept");
     if (result?.error || result?.ok === false) {
@@ -469,7 +496,8 @@ async function onListClick(e) {
     return;
   }
   if (action === "decline-invite" && inviteId) {
-    await window.playbound.playInviteAction?.(inviteId, "decline");
+    const result=await window.playbound.playInviteAction?.(inviteId, "decline");
+    if(result?.error || result?.ok===false)return setStatus(result?.error || "Could not decline the invitation.",true);
     if (item && !item.readAt) await markRead(id);
     await refresh();
     return;
@@ -511,7 +539,7 @@ export function wireNotifications() {
   wired = true;
   window.playbound.onOpenNotification?.(async (notification) => {
     try {
-      if (expired(notification)) return;
+      if (closedInvite(notification)) return;
       if (hasPartyJoin(notification) && window.playbound.joinParty) {
         const result = await window.playbound.joinParty(notification.meta.partyId);
         if (partyJoinFailed(result)) return;

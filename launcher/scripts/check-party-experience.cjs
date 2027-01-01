@@ -210,7 +210,8 @@ async function run() {
         if(action==="install-space")return 128*2**30;
         if(action==="steam-downloads" || action==="gpu")return [];
         if(action==="retro-profile")return {};
-        if(action==="metrics")return {sessions:["demo"],queue:{},memory:46};
+        if(action==="metrics")return {sessions:["demo"],queue:{},memory:46,hudProblems:{demo:"Windows blocked tracing."}};
+        if(action==="fps")return {problem:"Manual sample unavailable."};
         if(action==="library-storage")return {bytes:100,drives:[{root:"C",free:10,total:20}],portable:[]};
         if(action==="update-preview")return {id:"review",rows:[{title:"Demo",from:"1",to:"2",eligible:true,size:"2 MB"}]};
         if(action==="update-reviewed")return {rows:[{title:"Demo",reason:"Updated"}]};
@@ -228,7 +229,19 @@ async function run() {
       await page.setViewportSize({width:320,height:650});
     }
     await center.getByText("Pulse performance").click();
+    await center.getByLabel("Background",{exact:true}).selectOption("60");
+    await center.getByLabel("FPS color",{exact:true}).selectOption("gold");
+    assert.equal(await page.evaluate(()=>window.requests.filter(([action])=>action==="hud").length),0);
     await center.getByLabel("Display",{exact:true}).selectOption("graph");
+    const selectedHud=await page.evaluate(()=>window.requests.find(([a])=>a==="hud")[1]);
+    assert.equal(selectedHud.opacity,60);
+    assert.equal(selectedHud.color,"gold");
+    await center.evaluate(el=>el.refreshMetrics());
+    await center.getByText("Windows blocked tracing.").waitFor();
+    assert.equal(await center.getByLabel("Display",{exact:true}).inputValue(),"off");
+    assert.equal(await page.evaluate(()=>window.requests.filter(([action])=>action==="hud").length),1);
+    await center.getByText("Sample FPS",{exact:true}).click();
+    await center.getByText("Manual sample unavailable.").waitFor();
     await center.getByText("Check for updates",{exact:true}).click();
     assert.equal(await page.evaluate(()=>window.requests.some(([action])=>action==="update-reviewed")),false);
     await center.getByText("Update all eligible (1)").click();

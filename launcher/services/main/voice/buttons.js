@@ -93,6 +93,9 @@ function preferences(raw = {}) {
   }
   return result;
 }
+function conflictsWithCenter(settings, code) {
+  return !!code && ((settings.enabled && settings.talk === code) || settings.mute === code || settings.deafen === code);
+}
 function describe(settings) {
   return {
     enabled: settings.enabled,
@@ -190,4 +193,4 @@ function load(file) {
     return preferences();
   }
 }
-module.exports = { labels, actions, describe, change, preferences, reader, edges, monitor, load };
+module.exports = { conflictsWithCenter, labels, actions, describe, change, preferences, reader, edges, monitor, load };

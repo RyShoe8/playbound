@@ -68,11 +68,16 @@ async function presentMon(){
 async function sampleFps(pid){
   if(!Number.isSafeInteger(pid)||pid<1)return null;
   const tool=await presentMon();
-  if(tool){
-    const {stdout}=await execute(tool,["--process_id",String(pid),"--output_stdout","--v1_metrics","--timed","3","--terminate_after_timed","--session_name","PlayBound-sample-"+process.pid+"-"+pid],
+  if(!tool)return {problem:"Install PresentMon Console in Program Files to measure FPS."};
+  const {captureName,captureProblem,stopTrace}=require("./sessionMetrics");
+  const name=captureName();
+  try{
+    const {stdout}=await execute(tool,["--process_id",String(pid),"--output_stdout","--v1_metrics","--timed","3","--terminate_after_timed","--session_name",name],
       {windowsHide:true,timeout:8000,maxBuffer:4*1024*1024});
     return fps(stdout,pid);
+  }catch(error){
+    if(error.killed)stopTrace(tool,name);
+    return {problem:captureProblem(error.stderr)};
   }
-  return null;
 }
 module.exports={parseGpu,gpu,fps,sampleFps,presentMon};

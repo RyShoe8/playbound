@@ -45,6 +45,7 @@ test("changes after review and insufficient disk never start a bulk update",asyn
   for(const change of [
     app=>app.target.versionLabel="3",
     app=>app.record.dir="changed",
+    app=>app.record.importedExisting=true,
     app=>app.context.activeLaunches.set("demo",{}),
     app=>app.state.__mods__={mod:{baseGameSlug:"demo"}},
     app=>app.context.libraryCare.inspect=async()=>{throw Error("Modified files");},

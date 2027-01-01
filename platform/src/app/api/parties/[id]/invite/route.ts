@@ -4,7 +4,7 @@ import { getFriendsUserId } from "@/lib/friendsAuth";
 import dbConnect from "@/lib/db";
 import Party from "@/lib/models/Party";
 import User from "@/lib/models/User";
-import { checkInviteRecipient, sendPlayInvite } from "@/lib/playTogether/invites";
+import { checkInviteRecipient, ensurePartyInvite } from "@/lib/playTogether/invites";
 import { createPartyInviteNotification } from "@/lib/playTogether/notify";
 import { getGame } from "@/lib/catalog";
 import { capacitySource, getPartySlotContext } from "@/lib/entitlements/pool";
@@ -27,6 +27,9 @@ export async function POST(req: Request, ctx: RouteContext) {
 
     if (friendIds.length === 0) {
       return NextResponse.json({ error: "No friends to invite" }, { status: 400 });
+    }
+    if (friendIds.some((id) => typeof id !== "string" || !id.trim())) {
+      return NextResponse.json({ error: "Invalid recipient" }, { status: 400 });
     }
     if (friendIds.length > 20) {
       return NextResponse.json({ error: "Too many invites at once" }, { status: 400 });
@@ -55,6 +58,7 @@ export async function POST(req: Request, ctx: RouteContext) {
       User.findById(userId).select("username").lean(),
       gameSlug ? getGame(gameSlug, { includeTesting: true }) : Promise.resolve(null),
     ]);
+    if (gameSlug && !game) return NextResponse.json({ error: "The selected game is unavailable." }, { status: 409 });
     const senderUsername = String(sender?.username || "A friend");
     const gameTitle = game?.title || null;
     const partyName = normalizePartyName(party.name);
@@ -111,7 +115,7 @@ export async function POST(req: Request, ctx: RouteContext) {
     const results = await Promise.all(
       recipients.map(async (recipientId: string) => {
         try {
-          if (body.selection !== undefined && members.has(recipientId)) {
+          if (members.has(recipientId)) {
             return { recipientId, status: 200, alreadyMember: true };
           }
           const allowed =
@@ -124,7 +128,18 @@ export async function POST(req: Request, ctx: RouteContext) {
             };
           }
 
+          // Complete the access record before exposing Join. Only the party
+          // notification should reach the recipient for this action.
+          const grant = await ensurePartyInvite({
+            senderId: userId,
+            recipientId,
+            partyId: String(party._id),
+            gameSlug,
+            editionSlug: party.editionSlug || null,
+            modSlug: party.modSlugs?.length === 1 ? party.modSlugs[0] : null,
+          });
           await createPartyInviteNotification({
+            grant,
             recipientId,
             senderId: userId,
             senderUsername,
@@ -134,23 +149,6 @@ export async function POST(req: Request, ctx: RouteContext) {
             partyName,
             memberCount,
           });
-
-          if (gameSlug && game) {
-            const inviteResult = await sendPlayInvite({
-              senderId: userId,
-              recipientId,
-              gameSlug,
-              editionSlug: (party.editionSlug as string) || null,
-              partyId: String(party._id),
-            });
-            if (inviteResult.status !== 201 && inviteResult.status !== 409) {
-              return {
-                recipientId,
-                status: inviteResult.status,
-                error: "error" in inviteResult ? inviteResult.error : undefined,
-              };
-            }
-          }
 
           return { recipientId, status: 201 };
         } catch {

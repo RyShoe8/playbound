@@ -3,6 +3,7 @@ const {execFile} = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
+const {editionForDisplay} = require("./launchArtwork");
 const {gameImages, gameplayWindowPath, matchesClient} = require("./main/gameplayPresence");
 
 function windowTarget(slug, launch, storePath) {
@@ -58,7 +59,7 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
   const transfer=require("./transferPolicy").transfers(()=>loadSettings().playExperience);
   let sample, snoozed=false;
   const sessions = new Map();
-  let hud, lastSession, generation=0;
+  let hud, manualSample, lastSession, generation=0;
   const results=new Map();
   function stopHud(reset=false){
     generation++;
@@ -79,25 +80,40 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
   }
   async function configureHud(data){
     const {slug,mode}=data;
-    if(mode==="off"){if(!hud || hud.slug===slug)stopHud();return;}
+    if(mode==="off"){
+      if(!hud || hud.slug===slug)stopHud();
+      const active=sessions.get(slug);
+      if(active)delete active.hudProblem;
+      return;
+    }
     if(!["fps","graph","details"].includes(mode))throw Error("Unknown display mode.");
     const session=sessions.get(slug);
     const {pid}=windowTarget(slug,launches().get(slug));
     if(!hudFactory || !session || session.browser || session.store || !Number.isSafeInteger(pid) || pid<1)
       throw Error("A tracked Windows game is required.");
     const ticket=++generation;
+    const corner=["top-left","top-right","bottom-left","bottom-right"].includes(data.corner)?data.corner:"top-right";
+    const opacity=[60,80,100].includes(data.opacity)?data.opacity:data.contrast?100:80;
+    const color=["ice","white","gold"].includes(data.color)?data.color:"ice";
+    const options={mode,corner,opacity,color};
+    if(hud?.slug===slug && hud.pid===pid && hud.close?.update){
+      hud.close.update(options);
+      Object.assign(hud,options);
+      return;
+    }
     const tool=await require("./gameMetrics").presentMon();
     if(ticket!==generation || sessions.get(slug)!==session || windowTarget(slug,launches().get(slug)).pid!==pid)return;
+    if(manualSample)throw Error("Wait for the current FPS sample to finish.");
     if(!tool)throw Error("Install PresentMon Console in Program Files to use the display.");
     if(hud && hud.slug!==slug)throw Error("Turn off the other game's display first.");
-    const corner=["top-left","top-right","bottom-left","bottom-right"].includes(data.corner)?data.corner:"top-right";
-    const options={mode,corner,contrast:!!data.contrast};
     const stamp=signature(slug,session.edition);
     stopHud();
-    const current={slug,...options};
-    current.close=hudFactory(tool,pid,options,summary=>{
+    const current={slug,pid,...options};
+    delete session.hudProblem;
+    current.close=hudFactory(tool,pid,options,(summary,problem)=>{
       if(current!==hud)return;
       hud=undefined;
+      if(problem)session.hudProblem=problem;
       if(summary)results.set(key(slug,session.edition),{signature:stamp,result:{...summary,at:Date.now(),sessionMs:Date.now()-session.start}});
     });
     hud=current;
@@ -232,10 +248,17 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
     if(action==="pulse-enabled")return getPulseEnabled();
     if(action==="gpu")return require("./gameMetrics").gpu();
     if(action==="fps"){
-      if(hud)throw Error("Turn off the live display before taking a manual sample.");
+      if(hud)return {problem:"Turn off the live display before taking a manual sample."};
       const {pid}=windowTarget(data.slug,launches().get(data.slug));
       if(!sessions.has(data.slug)||!pid)return null;
-      return require("./gameMetrics").sampleFps(pid).catch(()=>null);
+      const session=sessions.get(data.slug);
+      if(manualSample && manualSample.session!==session)return {problem:"Another FPS sample is in progress."};
+      if(!manualSample){
+        const job=require("./gameMetrics").sampleFps(pid).catch(()=>null).finally(()=>{manualSample=null;});
+        manualSample={session,job};
+      }
+      const result=await manualSample.job;
+      return sessions.get(data.slug)===session?result:null;
     }
     if(action==="preview"){
       const session=sessions.get(data.slug);
@@ -250,6 +273,7 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
       const cpu=sample?cpuPercent(sample,current):null;
       sample=current;
       return {cpu,hudSlug:hud?.slug||null,memory:Math.round(100*(1-os.freemem()/os.totalmem())),paused:transfer.paused(),
+        hudProblems:Object.fromEntries([...sessions].filter(([,s])=>s.hudProblem).map(([slug,s])=>[slug,s.hudProblem])),
         sessions:[...sessions.keys()],queue:queue()};
     }
     const s=loadSettings();
@@ -287,17 +311,17 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
       pulseEnabled=current.pulse;
       const last=lastSession && !sessions.size && resultFor(lastSession.slug,lastSession.edition);
       const summary=last && {...lastSession,metrics:last,title:entry(lastSession.slug)?.title||lastSession.slug};
-      return {prefs:current,snoozed,summary,hud:hud?{slug:hud.slug,mode:hud.mode,corner:hud.corner,contrast:hud.contrast}:null,launcherHidden:!!w && !w.isDestroyed() && w.isVisible?.()===false,
+      return {prefs:current,snoozed,summary,hud:hud?{slug:hud.slug,mode:hud.mode,corner:hud.corner,opacity:hud.opacity,color:hud.color}:null,launcherHidden:!!w && !w.isDestroyed() && w.isVisible?.()===false,
         paused:transfer.paused(),queue:queue(),win:process.platform==="win32",
         memory: Math.round(100*(1-memory.free/memory.total)),cores:os.availableParallelism(),
         sessions:[...sessions.values()].map(x=>{
           const meta=entry(x.slug);
-          const edition=meta?.editions?.find(e=>e.slug===x.edition);
+          const edition=editionForDisplay(meta,x.edition);
           const target=windowTarget(x.slug,launches().get(x.slug),storePaths.get(x.slug));
           const local=!meta?.title || !edition?.name ? installed()[x.slug] : null;
           return {...x,title:meta?.title||local?.title||x.slug,
-            editionName:edition?.name||local?.editions?.[x.edition]?.editionName,
-            poster:edition?.linkedArt?.poster||edition?.heroImage||meta?.linkedArt?.poster||meta?.coverImage,
+            editionName:edition?.name||edition?.editionName||local?.editions?.[x.edition]?.editionName,
+            poster:edition?.linkedArt?.poster||edition?.coverImage||edition?.heroImage||local?.editions?.[x.edition]?.coverImage||meta?.linkedArt?.poster||meta?.coverImage||local?.coverImage,
             canMeasure:!x.browser&&!x.store&&!!target.pid,
             focus:process.platform==="win32"&&Boolean(target.exe)};
         }),history:s.localPlayHistory||{}};

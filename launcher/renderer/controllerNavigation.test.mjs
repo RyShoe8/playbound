@@ -46,11 +46,21 @@ test(`isolated shortcut ${button} responds once per ${delay}ms hold without expo
     setInterval:fn=>{tick=fn;return 1;},clearInterval:()=>{tick=null;},clearTimeout,
   });
   listeners.focus();
-  down=true;tick();now=delay-1;tick();assert.equal(sent.length,0);
+  function advance(ms){
+    const end=now+ms;
+    while(now<end){now=Math.min(now+50,end);tick();}
+  }
+  down=true;tick();advance(delay-1);assert.equal(sent.length,0);
   now=delay;tick();now=1800;tick();
   assert.deepEqual(sent,[["reveal-game-frame","pad"]]);
-  down=false;tick();down=true;tick();now+=delay;tick();
+  down=false;tick();down=true;tick();advance(delay);
   assert.equal(sent.length,2);
+  listeners.blur();listeners.focus();advance(delay+100);
+  assert.equal(sent.length,2);
+  down=false;tick();down=true;tick();now+=3000;tick();advance(delay);
+  assert.equal(sent.length,2);
+  down=false;tick();down=true;tick();advance(delay);
+  assert.equal(sent.length,3);
   listeners.blur();
   assert.equal(tick,null);
   assert.deepEqual(Object.keys(page),["addEventListener"]);

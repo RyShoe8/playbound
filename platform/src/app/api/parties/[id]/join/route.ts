@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getFriendsUserId } from "@/lib/friendsAuth";
+import { finishPartyInvites } from "@/lib/playTogether/invites";
 import { joinParty } from "@/lib/playTogether/party";
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -19,6 +20,7 @@ export async function POST(req: Request, ctx: RouteContext) {
     if ("error" in result) {
       return NextResponse.json({ error: result.error }, { status: result.status });
     }
+    await finishPartyInvites(userId, id);
     return NextResponse.json({
       party: result.party,
       needsDiscordLink: result.needsDiscordLink,

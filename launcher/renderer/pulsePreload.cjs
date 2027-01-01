@@ -3,7 +3,8 @@ const {ipcRenderer}=require("electron");
 ipcRenderer.on("pulse-frame",(_,data)=>{
   const main=document.querySelector("main");
   if(!main)return;
-  main.style.background=data.contrast?"#071421":"#071421ce";
+  main.style.background="rgba(7,20,33,"+(data.opacity || (data.contrast?100:80))/100+")";
+  main.querySelector("strong").style.color=data.color==="white"?"#fff":data.color==="gold"?"#ffd675":"#6ce3fa";
   const graph=main.querySelector("canvas"),details=main.querySelector("div");
   const ms=data.graph.at(-1);
   main.querySelector("strong").textContent=data.fps===null?"Waiting…":data.fps+" FPS";
@@ -20,5 +21,5 @@ ipcRenderer.on("pulse-frame",(_,data)=>{
     });
   }
   details.hidden=data.mode!=="details";
-  if(!details.hidden)details.textContent="CPU "+(data.cpu==null?"…":data.cpu+"%")+"    ·    RAM "+data.ram+"%";
+  if(!details.hidden)details.textContent="CPU "+(data.cpu==null?"…":data.cpu+"%")+"    ·    RAM "+(data.ram==null?"…":data.ram+"%");
 });

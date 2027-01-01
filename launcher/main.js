@@ -640,7 +640,7 @@ const experience = require("./services/playExperience").createExperience({
     const helper=path.join(app.isPackaged?process.resourcesPath:path.join(__dirname,"resources"),"scripts","PlayBound.VoiceButtons.exe");
     const conflict=()=>{
       const voice=buttons.load(path.join(app.getPath("userData"),"voice-controls.json"));
-      return [voice.enabled && voice.talk,voice.mute,voice.deafen].includes(code);
+      return buttons.conflictsWithCenter(voice,code);
     };
     if(!fs.existsSync(helper)||conflict())return;
     return buttons.reader(helper,["center",pid,code-256],value=>{
@@ -652,8 +652,9 @@ const experience = require("./services/playExperience").createExperience({
 ipcMain.handle("play-experience",async(event,action,data)=>{
   requireTrustedIpc(event);
   if(action==="preferences" && data?.centerButton){
-    const voice=require("./services/main/voice/buttons").load(path.join(app.getPath("userData"),"voice-controls.json"));
-    if([voice.enabled && voice.talk,voice.mute,voice.deafen].includes(data.centerButton))throw Error("Already assigned to voice controls. Choose a different button.");
+    const buttons=require("./services/main/voice/buttons");
+    const voice=buttons.load(path.join(app.getPath("userData"),"voice-controls.json"));
+    if(buttons.conflictsWithCenter(voice,data.centerButton))throw Error("Already assigned to voice controls. Choose a different button.");
   }
   if(action==="guide" && experience.running(data?.slug))return showOverlay("game");
   if(action==="device-tools")return require("./services/deviceTools").deviceTools(steamLibraryRoots(),shell,data?.id);
@@ -694,7 +695,16 @@ ipcMain.handle("play-experience",async(event,action,data)=>{
   if(action==="steam-downloads") return require("./services/steamTransfers").stagedDownloads(steamLibraryRoots());
   if(action==="manage-steam")return shell.openExternal("steam://open/downloads");
   if(action==="audio" && process.platform==="win32") return shell.openExternal("ms-settings:apps-volume");
-  return experience.command(action,data);
+  const result=await experience.command(action,data);
+  if((action==="snooze" && result) || (["preferences","profile"].includes(action) && Object.hasOwn(data,"alerts")))
+    clearInvitePopups();
+  if(action==="preferences" && (Object.hasOwn(data,"pad") || Object.hasOwn(data,"swapPad"))){
+    for(const target of [win,overlayWin]){
+      if(target && !target.isDestroyed() && !target.webContents.isDestroyed())
+        target.webContents.send("play-experience",{type:"pad-preference",pad:result.pad,swapPad:result.swapPad});
+    }
+  }
+  return result;
 });
 /**
  * Install, setup and launch questions render inside the launcher window in
@@ -775,6 +785,7 @@ function persistLauncherToken(token, { notify = true } = {}) {
   // The saved name belongs to the previous token until the new one is checked.
   if (trimmed !== settings.launcherToken) {
     telemetry.clearActivity();
+    clearInvitePopups();
     experience.stopHud(true);
     experience.resetCenter();
     partyVoice.close();
@@ -1019,6 +1030,7 @@ async function refreshAdminUpdateChannel() {
 }
 
 function clearLocalToken(message) {
+  clearInvitePopups();
   experience.stopHud(true);
   experience.resetCenter();
   partyVoice.close();
@@ -1692,7 +1704,7 @@ function editionInfoFor(slug, extra = {}) {
   }
   const selectedSlug = extra.editionSlug || stateMeta.editionSlug || entry?.editionSlug || "official";
   const selectedEdition = Array.isArray(entry?.editions)
-    ? entry.editions.find((ed) => (ed.editionSlug || ed.slug) === selectedSlug)
+    ? entry.editions.find((ed) => (ed?.editionSlug || ed?.slug) === selectedSlug)
     : null;
   return {
     gameSlug: slug,
@@ -2129,9 +2141,10 @@ async function libraryStorage(){
     for(const [edition,r] of Object.entries(g.editions||{})){
       if(!r?.dir)continue;
       locations.push(r.dir);
-      if(libraryCare.portableTarget(r,slug,edition,gamesRoot()) &&
+      const target=libraryCare.portableTarget(r,slug,edition,gamesRoot());
+      if(target &&
           isPlayBoundManagedInstallDir(slug,r.dir) && hasManifest(r.dir) && !Object.values(state.__mods__||{}).some(m=>m?.baseGameSlug===slug))
-        portable.push({slug,edition,label:entryTitleFor(slug)+" · "+(r.editionName||edition)});
+        portable.push({slug,edition,existing:fs.existsSync(target.dir),label:entryTitleFor(slug)+" · "+(r.editionName||edition)});
     }
   }
   return {drives:await libraryCare.drives(locations),bytes:await win.webContents.session.getCacheSize(),portable,root:gamesRoot()};
@@ -2158,14 +2171,17 @@ async function relocateEdition(event,{slug,edition}){
     };
     fresh();
     const {bytes}=await libraryCare.inspect(r.dir);
+    const existing=fs.existsSync(dest.dir);
+    const title=entryTitleFor(slug)+" · "+(r.editionName||edition);
     const answer=await dialog.showMessageBox(BrowserWindow.fromWebContents(event.sender),{
-      type:"question",buttons:["Cancel","Copy and switch"],cancelId:0,defaultId:0,
-      message:"Copy "+entryTitleFor(slug)+" to your current library?",
-      detail:bytes.toLocaleString()+" bytes\n"+r.dir+"\n→ "+dest.dir+"\nThe original stays in place for recovery."
+      type:"question",buttons:["Cancel",existing?"Verify and switch":"Copy and switch"],cancelId:0,defaultId:0,
+      message:existing?"Check the existing copy of "+title+"?":"Copy "+title+" to your current library?",
+      detail:bytes.toLocaleString()+" bytes\n"+r.dir+"\n→ "+dest.dir+"\n"+(existing?"Only switch if every file matches. Neither folder will be changed.":"The original stays in place for recovery.")
     });
     if(answer.response!==1)return false;
     fresh();
-    await libraryCare.copyVerified(r.dir,dest.dir,idle);
+    if(existing)await libraryCare.verifyExisting(r.dir,dest.dir,idle);
+    else await libraryCare.copyVerified(r.dir,dest.dir,idle,fresh);
     const next=fresh();
     next[slug].editions[edition]=dest;
     syncGameInstallSummary(next[slug]);
@@ -2217,7 +2233,7 @@ async function autoUpdateInstalledEditions(review) {
       if (activeLaunches.has(slug) || !exeOnDisk(installed) || !isPlayBoundManagedInstallDir(slug, installed.dir)) {skip("External or unavailable");continue;}
       // Don't replace an untested build's only recovery copy with another update.
       if (installed.rollback?.dir && fs.existsSync(installed.rollback.dir)) {skip("Verify previous update first");continue;}
-      if(row && (row.fingerprint!==updateFingerprint(installed)||installed.store||installed.steamAppId||game.custom)){
+      if(row && (row.fingerprint!==updateFingerprint(installed)||installed.store||installed.steamAppId||installed.importedExisting||game.custom)){
         skip("Store-managed or installation changed");continue;
       }
       let entry;
@@ -14157,6 +14173,7 @@ ipcMain.handle("clear-launcher-token", async () => {
     }
   }
   telemetry.clearActivity();
+  clearInvitePopups();
   experience.stopHud(true);
   experience.resetCenter();
   delete settings.launcherToken;
@@ -14390,7 +14407,13 @@ ipcMain.handle("get-notifications", async () => {
       cache: "no-store",
     });
     if (!res.ok) return { items: [], unreadCount: 0, error: `HTTP ${res.status}` };
-    return await res.json();
+    const result = await res.json();
+    for (const item of Array.isArray(result?.items) ? result.items : []) {
+      if (!item?.id || require("./services/alertPolicy").allowAlert(item,"all",[],false)) continue;
+      nativePopups.dismiss(item.id);
+      if (currentPartyInviteData?.id === item.id) hidePartyNotifWindow();
+    }
+    return result;
   } catch (err) {
     return { items: [], unreadCount: 0, error: err?.message || "Network error" };
   }
@@ -15854,11 +15877,7 @@ ipcMain.handle("show-desktop-notification", async (_event, opts) => {
   try {
     if (!experience.shouldNotify(opts) || partyVoice.active()) return {ok:true, muted:true};
     if (win?.isFocused() && !win.isMinimized()) return {ok:true, inApp:true};
-    const isPartyInvite =
-      opts?.type === "party_invite" ||
-      opts?.type === "play_invite" ||
-      Boolean(opts?.meta?.partyId) ||
-      Boolean(opts?.meta?.inviteId);
+    const isPartyInvite = require("./services/alertPolicy").trayInvitation(opts);
 
     const isMinimized = isMainWindowMinimized();
     const settings = loadSettings();
@@ -15876,7 +15895,9 @@ ipcMain.handle("show-desktop-notification", async (_event, opts) => {
         body: opts?.body || "",
         urgency: isPartyInvite ? "critical" : "normal",
       });
-      notif.on("click", () => {
+      const generation = popupGeneration;
+      nativePopups.show(opts,notif,() => {
+        if (generation !== popupGeneration || partyVoice.active() || !experience.shouldNotify(opts)) return;
         // `win` is the main window; `mainWindow` was never declared, so this
         // handler threw and clicking a notification did nothing — including
         // the party invites that only arrive this way.
@@ -15889,7 +15910,6 @@ ipcMain.handle("show-desktop-notification", async (_event, opts) => {
           });
         }
       });
-      notif.show();
       return { ok: true };
     }
   } catch (err) {
@@ -16182,11 +16202,14 @@ ipcMain.handle("transfer-party-leadership", async (_event, partyId, userId) => {
 });
 
 // Keep voice in its own sandbox and session, away from Couch Mode auto-capture.
-const partyVoice = require("./services/main/voice/partyVoice").createPartyVoice(require("electron"),launcherJson);
+const partyVoice = require("./services/main/voice/partyVoice").createPartyVoice(
+  require("electron"), launcherJson, () => experience.prefs().centerButton,
+);
 ipcMain.handle("open-party-media", async (event, partyId) => {
   requireTrustedIpc(event);
   try {
     if (typeof partyId !== "string" || !/^[a-f0-9]{24}$/.test(partyId)) throw Error();
+    clearInvitePopups();
     await partyVoice.open(partyId,win);
     return { ok:true };
   } catch {
@@ -18212,6 +18235,16 @@ let partyNotifCloseTimer = null;
 let partyNotifRemainingMs = 15000;
 let partyNotifTimerStartedAt = 0;
 let currentPartyInviteData = null;
+const nativePopups = require("./services/alertPolicy").desktopPopups();
+let popupGeneration = 0;
+function clearInvitePopups() {
+  popupGeneration++;
+  nativePopups.clear();
+  if(win && !win.isDestroyed() && !win.webContents.isDestroyed())
+    win.webContents.send("play-experience",{type:"clear-popups"});
+  hidePartyNotifWindow();
+  if (partyNotifWin && !partyNotifWin.isDestroyed()) partyNotifWin.destroy();
+}
 
 function isMainWindowMinimized() {
   if (!win || win.isDestroyed()) return true;
@@ -18308,7 +18341,7 @@ function showStatusAreaPartyNotification(inviteData) {
   notifWindow.setPosition(x, y);
 
   const sendDataAndShow = () => {
-    if (!notifWindow || notifWindow.isDestroyed()) return;
+    if (currentPartyInviteData !== inviteData || !notifWindow || notifWindow.isDestroyed() || partyVoice.active() || !experience.shouldNotify(inviteData)) return;
     notifWindow.webContents.send("party-invite", inviteData);
     // showInactive so it pops up without stealing focus from active game or app
     notifWindow.showInactive();
@@ -18329,6 +18362,7 @@ function showStatusAreaPartyNotification(inviteData) {
 }
 
 function hidePartyNotifWindow() {
+  currentPartyInviteData = null;
   if (partyNotifCloseTimer) {
     clearTimeout(partyNotifCloseTimer);
     partyNotifCloseTimer = null;

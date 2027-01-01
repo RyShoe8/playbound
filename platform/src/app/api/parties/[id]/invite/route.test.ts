@@ -18,13 +18,13 @@ vi.mock("@/lib/models/Party", () => ({ default: { findById: () => ({ lean: async
 vi.mock("@/lib/playTogether/notify", () => ({ createPartyInviteNotification: notify }));
 vi.mock("@/lib/playTogether/invites", () => ({
   checkInviteRecipient: async () => ({ ok: true }),
-  sendPlayInvite: notify,
+  ensurePartyInvite: async () => ({ id: "grant", expiresAt: new Date() }),
 }));
 vi.mock("@/lib/entitlements/pool", () => ({ getPartySlotContext: slots, capacitySource: () => ({}) }));
 vi.mock("@/lib/models/User", () => ({
   default: { findById: () => ({ select: () => ({ lean: async () => ({ username: "Host" }) }) }) },
 }));
-vi.mock("@/lib/catalog", () => ({ getGame: async () => null }));
+vi.mock("@/lib/catalog", () => ({ getGame: async () => ({ title: "Second" }) }));
 it("rejects changed or malformed game choices before sending any notification", async () => {
   for (const selection of [launchSelection({ ...doc, gameSlug: "first" }), null, 123]) {
     const req = new Request("https://playbound.club/api/parties/party/invite", {

@@ -4,11 +4,13 @@
  * Appears directly above the system tray / notification status area when
  * a party invite arrives while the launcher is minimized.
  */
+import { closedInvite, canJoinParty } from "./library-owned/notificationState.mjs";
 import { uiIcon } from "./uiIcons.js";
 
 let currentInvite = null;
 let isDismissing = false;
 let joinRetryNeeded = false;
+let expiration, pending;
 
 const card = document.getElementById("card");
 const titleEl = document.getElementById("notif-title");
@@ -33,6 +35,13 @@ function renderInvite(data) {
   if (!data) return;
   currentInvite = data;
   isDismissing = false;
+  pending = null;
+  clearTimeout(expiration);
+  if (closedInvite(data)) return dismiss();
+  const deadline = Date.parse(data.expiresAt || data.meta?.expiresAt);
+  if (Number.isFinite(deadline) && deadline - Date.now() <= 2147483647) {
+    expiration = setTimeout(() => { if (currentInvite === data) dismiss(); }, Math.max(0, deadline - Date.now()));
+  }
   joinRetryNeeded = false;
   if (card) card.classList.remove("dismissing");
 
@@ -78,7 +87,7 @@ function renderInvite(data) {
 
   // Action button labels
   if (btnJoin) {
-    btnJoin.textContent = isPlayInvite ? "Play Now" : "Join Party";
+    btnJoin.textContent = meta.partyRequest ? "Start Party" : isPlayInvite ? "Play Now" : "Join Party";
   }
 
   resetTimerAnimation();
@@ -87,79 +96,60 @@ function renderInvite(data) {
 function dismiss() {
   if (isDismissing) return;
   isDismissing = true;
+  clearTimeout(expiration);
+  const closing = currentInvite;
   if (card) card.classList.add("dismissing");
   setTimeout(() => {
-    void window.playbound?.hidePartyNotification?.();
+    if (currentInvite === closing) void window.playbound?.hidePartyNotification?.();
   }, 220);
 }
 
 // Interactivity
-btnJoin?.addEventListener("click", async (e) => {
-  e.stopPropagation();
-  const partyId = currentInvite?.meta?.partyId;
-  const inviteId = currentInvite?.meta?.inviteId;
-  const notifId = currentInvite?.id;
-
-  if (partyId && window.playbound?.joinParty) {
-    try {
-      const result = await window.playbound.joinParty(partyId);
-      if (result?.error) {
-        joinRetryNeeded = true;
-        timerFill?.classList.add("paused");
-        void window.playbound.pausePartyNotificationTimer?.();
-        const needsSignIn = /unauthorized|HTTP 401/i.test(result.error);
-        if (detailEl) detailEl.textContent = needsSignIn
-          ? "Sign in to PlayBound, then press Join Party again."
-          : result.error;
-        if (needsSignIn) void window.playbound.signIn?.();
-        return;
-      }
-    } catch (err) {
-      console.warn("joinParty failed:", err);
-      joinRetryNeeded = true;
-      timerFill?.classList.add("paused");
-      void window.playbound.pausePartyNotificationTimer?.();
-      if (detailEl) detailEl.textContent = err?.message || "Could not join party. Try again.";
-      return;
+function actionable() {
+  if (!currentInvite || isDismissing || pending) return false;
+  if (closedInvite(currentInvite)) { dismiss(); return false; }
+  return true;
+}
+async function respond(action) {
+  if (!actionable()) return;
+  const notice = currentInvite;
+  pending = notice;
+  const isPlay = notice.type === "play_invite" && notice.meta?.inviteId;
+  const joining = action === "accept";
+  try {
+    let result;
+    if (isPlay || (!joining && notice.meta?.partyInviteId)) {
+      result = await window.playbound.playInviteAction(isPlay ? notice.meta.inviteId : notice.meta.partyInviteId, action);
+    } else if (joining) {
+      if (!canJoinParty(notice)) return dismiss();
+      result = await window.playbound.joinParty(notice.meta.partyId);
     }
-  } else if (inviteId && window.playbound?.playInviteAction) {
-    try {
-      await window.playbound.playInviteAction(inviteId, "accept");
-    } catch (err) {
-      console.warn("playInviteAction accept failed:", err);
-    }
+    if (notice !== currentInvite || isDismissing) return;
+    if (result?.error || result?.ok === false) throw Error(result.error || "Could not respond. Try again.");
+    if (notice.id) void window.playbound.markNotificationsRead?.({ id:notice.id });
+    if (joining) void window.playbound.showMainWindow?.({ navigate:"friends" });
+    dismiss();
+  } catch (err) {
+    if (notice !== currentInvite || isDismissing) return;
+    joinRetryNeeded = true;
+    timerFill?.classList.add("paused");
+    void window.playbound.pausePartyNotificationTimer?.();
+    const needsSignIn = /unauthorized|HTTP 401/i.test(err?.message);
+    if (detailEl) detailEl.textContent = needsSignIn
+      ? "Sign in to PlayBound, then try again."
+      : err?.message || "Could not respond. Try again.";
+    if (needsSignIn) void window.playbound.signIn?.();
+  } finally {
+    if (pending === notice) pending = null;
   }
+}
 
-  if (notifId && window.playbound?.markNotificationsRead) {
-    void window.playbound.markNotificationsRead({ id: notifId });
-  }
-
-  if (window.playbound?.showMainWindow) {
-    void window.playbound.showMainWindow({ navigate: "friends" });
-  }
-
-  dismiss();
-});
-
-btnDecline?.addEventListener("click", async (e) => {
-  e.stopPropagation();
-  const inviteId = currentInvite?.meta?.inviteId;
-  const notifId = currentInvite?.id;
-
-  if (inviteId && window.playbound?.playInviteAction) {
-    try {
-      await window.playbound.playInviteAction(inviteId, "decline");
-    } catch (err) {
-      console.warn("playInviteAction decline failed:", err);
-    }
-  }
-
-  if (notifId && window.playbound?.markNotificationsRead) {
-    void window.playbound.markNotificationsRead({ id: notifId });
-  }
-
-  dismiss();
-});
+for (const [button, action] of [[btnJoin,"accept"], [btnDecline,"decline"]]) {
+  button?.addEventListener("click", e => {
+    e.stopPropagation();
+    void respond(action);
+  });
+}
 
 btnClose?.addEventListener("click", (e) => {
   e.stopPropagation();
@@ -167,6 +157,7 @@ btnClose?.addEventListener("click", (e) => {
 });
 
 card?.addEventListener("click", async () => {
+  if (!actionable()) return;
   const notifId = currentInvite?.id;
   if (notifId && window.playbound?.markNotificationsRead) {
     void window.playbound.markNotificationsRead({ id: notifId });

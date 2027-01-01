@@ -357,6 +357,7 @@ export async function joinParty(
     const inviteDoc = await PlayInvite.findOne({
       recipientId: userObjId ? { $in: [userId, userObjId] } : userId,
       partyId: String(doc._id),
+      expiresAt: { $gt: new Date() },
       status: { $in: ["pending", "accepted"] },
     }).lean();
     if (inviteDoc) {
@@ -406,10 +407,9 @@ export async function joinParty(
     passwordOk = true;
   }
 
-  await leaveOtherActiveParties(userId, partyId);
-
   const alreadyMember = rp.members.some((m) => m.userId === userId);
   if (alreadyMember) {
+    await leaveOtherActiveParties(userId, partyId);
     const reservation = await reserveActiveMembership(userId, partyId);
     if (reservation === "conflict") {
       return { error: "You are already joining another party. Try again.", status: 400 };
@@ -466,6 +466,9 @@ export async function joinParty(
     boostClaimed = true;
   }
 
+  // Declining a full, expired or inaccessible invitation must leave the
+  // player's current group intact. Switch only after the destination checks.
+  await leaveOtherActiveParties(userId, partyId);
   const now = new Date();
   const reservation = await reserveActiveMembership(userId, partyId);
   if (reservation === "conflict") {

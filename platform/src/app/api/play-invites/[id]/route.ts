@@ -20,7 +20,8 @@ export async function POST(
     if ("error" in result) {
       return NextResponse.json({ error: result.error }, { status: result.status });
     }
-    return NextResponse.json({ invite: result.invite });
+    const party = "party" in result && result.party ? { id: result.party.id } : null;
+    return NextResponse.json({ invite: result.invite, party });
   } catch (err) {
     console.error("play-invites action failed:", err);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });

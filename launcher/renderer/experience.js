@@ -67,6 +67,7 @@ function select(values,value,onChange){
   for(const [id,text] of values)s.append(new window.Option(text,id));
   s.value=String(value);
   let previous=s.value;
+  s.setCurrent=value=>{s.value=previous=String(value);};
   s.onchange=async()=>{
     s.disabled=true;
     try{await onChange(s.value);previous=s.value;}
@@ -285,11 +286,11 @@ function switchTools(session,x,d,tools){
   tools.append(toggle);
   if(!x.store && x.canMeasure)tools.append(button("Sample FPS",async b=>{
     b.textContent="Sampling…";
-    const rate=await pb.experience("fps",{slug:x.slug}).catch(()=>null);
-    b.textContent=rate?rate+" FPS · Refresh":"Retry FPS";
-    if(!rate&&!session.querySelector(".xp-fps")){
-      session.append(element("small","Requires PresentMon Console in Program Files and a running game that presents frames.","xp-fps"));
-    }
+    const result=await pb.experience("fps",{slug:x.slug}).catch(()=>null);
+    session.querySelector(".xp-fps")?.remove();
+    const measured=Number.isFinite(result);
+    b.textContent=measured?result+" FPS · Refresh":"Retry FPS";
+    if(!measured)session.append(element("small",result?.problem||"No frames measured. Resume the game and try again.","xp-fps"));
   }));
   session.append(preview);
 }
@@ -392,10 +393,19 @@ function libraryTools(d){
             await pb.experience("clear-web-cache",{bytes});
             await load("library-storage");
           }))));
-        if(data.portable.length)output.append(element("p","Copy to "+data.root+" and keep the original for recovery."));
-        for(const item of data.portable)output.append(row(item.label,"",button("Copy and switch",async()=>{
-          if(await pb.experience("library-copy",item))await load("library-storage");
-        })));
+        if(data.portable.length)output.append(element("p","Current library · "+data.root+" · Originals stay in place for recovery."));
+        for(const item of data.portable)output.append(row(item.label,
+          item.existing?"A copy is already here. Switch only if every file matches.":"",
+          button(item.existing?"Verify and switch":"Copy and switch",async b=>{
+            const label=b.textContent;
+            b.textContent=item.existing?"Verifying…":"Copying…";
+            try {
+              if(await pb.experience("library-copy",item) && current===request && d.open){
+                await load("library-storage");
+                if(current+1===request && d.open)output.prepend(element("p",item.label+" now uses the current library. Original kept."));
+              }
+            }finally{b.textContent=label;}
+          })));
         return;
       }
       const ready=data.rows.filter(r=>r.eligible);
@@ -483,16 +493,24 @@ async function fillCenter(d){
     }
     switchTools(session,x,d,actions);
     if(data.win && x.canMeasure){
-      const hud=data.hud?.slug===x.slug?data.hud:{mode:"off",corner:"top-right",contrast:false};
+      const hud=data.hud?.slug===x.slug?data.hud:{mode:"off",corner:"top-right",opacity:80,color:"ice"};
       const settings=element("details",null,"pb-pulse-settings");
       settings.append(element("summary","Pulse performance"));
-      const note=element("p","Shows frame submissions in windowed games. Requires PresentMon Console. Results stay here until you quit.");
+      const note=element("p",x.hudProblem||"Shows frame submissions in windowed games. Requires PresentMon Console. Results stay here until you quit.");
+      settings.stopped=problem=>{
+        hud.mode="off";
+        settings.querySelector('[data-field="mode"]').setCurrent("off");
+        note.textContent=problem||"Display stopped.";
+      };
       const apply=async(field,value)=>{
+        d.hudRevision=(d.hudRevision||0)+1;
         const previous=hud[field];
         hud[field]=value;
         try{
+          if(field!=="mode" && hud.mode==="off")return;
           await pb.experience("hud",{slug:x.slug,...hud});
-          note.textContent=hud.mode==="off"?"Display off.":"Waiting for frames. Stops after 30 seconds without readings.";
+          d.hudRevision++;
+          note.textContent=hud.mode==="off"?"Display off.":"Measuring frame submissions. Stops after 30 seconds without readings.";
         }catch(error){
           hud[field]=previous;
           settings.querySelector('[data-field="'+field+'"]').value=String(previous);
@@ -502,9 +520,10 @@ async function fillCenter(d){
       for(const [label,field,values] of [
         ["Display","mode",[["off","Off"],["fps","FPS"],["graph","Frame time"],["details","Details"]]],
         ["Corner","corner",[["top-right","Top right"],["top-left","Top left"],["bottom-right","Bottom right"],["bottom-left","Bottom left"]]],
-        ["Background","contrast",[["false","Translucent"],["true","Solid"]]]
+        ["Background","opacity",[["60","60%"],["80","80%"],["100","Solid"]]],
+        ["FPS color","color",[["ice","Ice blue"],["white","White"],["gold","Gold"]]]
       ]){
-        const input=select(values,hud[field],v=>apply(field,field==="contrast"?v==="true":v));
+        const input=select(values,hud[field],v=>apply(field,field==="opacity"?Number(v):v));
         input.dataset.field=field;
         settings.append(row(label,"",input));
       }
@@ -583,6 +602,7 @@ async function fillCenter(d){
   d.refreshMetrics=async()=>{
     if(!d.open||quiet||document.hidden||updating)return;
     updating=true;void sensors();
+    const revision=d.hudRevision;
     const live=await pb.experience("metrics").catch(()=>null);
     updating=false;
     if(!live||!d.open)return;
@@ -597,9 +617,8 @@ async function fillCenter(d){
       node.querySelector("p").textContent=running?duration(Date.now()-Number(node.dataset.sessionStart))+" · "+node.dataset.edition:"Session ended";
       if(!running)node.querySelectorAll("button,.pb-now-actions,img,.xp-fps,.pb-pulse-settings").forEach(n=>n.remove());
       const mode=node.querySelector('[data-field="mode"]');
-      if(mode && mode.value!=="off" && live.hudSlug!==node.dataset.slug && !mode.disabled){
-        mode.value="off";
-        mode.dispatchEvent(new Event("change"));
+      if(mode && mode.value!=="off" && live.hudSlug!==node.dataset.slug && revision===d.hudRevision && !mode.disabled){
+        mode.closest(".pb-pulse-settings").stopped(live.hudProblems?.[node.dataset.slug]);
       }
     }
   };
@@ -832,8 +851,14 @@ if(pb?.experience){
     const d=sheet("Launch profile","PlayBound");d.append(element("p",err.message));
   }));
   document.addEventListener("click",e=>{if(e.target.closest("[data-control-center]"))void center();});
-  if(!overlay)pb.onExperience(onExperience);
-  else pb.onOverlayHidden?.(()=>panel?.close());
+  pb.onExperience(data=>{
+    if(data.type==="pad-preference"){
+      padEnabled=data.pad;
+      swapPad=data.swapPad;
+      syncPad?.();
+    }else if(!overlay)onExperience(data);
+  });
+  if(overlay)pb.onOverlayHidden?.(()=>panel?.close());
   window.addEventListener("keydown",e=>{
     if(e.key==="Escape"&&curtain){e.preventDefault();dismiss();}
     if(e.key==="F10"&&!overlay&&!e.repeat){e.preventDefault();void setTV(!tv);}
@@ -869,7 +894,7 @@ export async function mountPreferences(d,updates){
   const toggle=(key,label,hint)=>{
     const b=button(p[key]?"On":"Off",async()=>{
       const next=await pb.experience("preferences",{[key]:!p[key]});
-      Object.assign(p,next);padEnabled=p.pad;swapPad=!!p.swapPad;syncPad?.();
+      Object.assign(p,next);
       b.textContent=p[key]?"On":"Off";b.setAttribute("aria-pressed",String(p[key]));
     });
     b.className="btn-secondary btn-sm";b.setAttribute("aria-pressed",String(p[key]));b.setAttribute("aria-label",label);
