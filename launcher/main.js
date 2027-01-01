@@ -21,7 +21,7 @@ const sourceBuilds = require("./services/sourceBuilds");
 const { browserPlayUrl } = require("./services/webPages");
 const baseballNine = require("./services/baseballNine");
 const starcraftLutris = require("./services/starcraftLutris");
-const { selectDownloadUrl, isPortableArchive, steamStoreRoute } = require("./services/downloadSelection");
+const { selectDownloadUrl, selectedDownloadMd5, isPortableArchive, steamStoreRoute } = require("./services/downloadSelection");
 const { sourceForgeRedirect } = require("./services/sourceForgeDownload");
 const flatpakInstall = require("./services/flatpakInstall");
 const { exec, execFile, execFileSync } = require("child_process");
@@ -6797,9 +6797,8 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
         : "";
     throw new Error(`${message || err}.${hint}`);
   }
-  if (entry.checksumMd5 || dl.md5) {
-    await verifyChecksumMd5(downloadPath, entry.checksumMd5 || dl.md5);
-  }
+  const expectedMd5 = selectedDownloadMd5(entry, dl);
+  if (expectedMd5) await verifyChecksumMd5(downloadPath, expectedMd5);
   const macAssets = require("./services/macUnrealAssets");
   const macSpec = macAssets.setupFor(entry);
   if (macSpec) {

@@ -226,6 +226,18 @@ describe("listedEditionsFromStored", () => {
     ]);
   });
 
+  it("uses detected tags only on rolling GitHub packages and forgets removed launch settings", () => {
+    const current = { enabled: true, kind: "github-zip" as const, versionLabel: "1.0", detectedVersion: "v2.1" };
+    const installer = (launcherInstall: Game["launcherInstall"]) =>
+      deriveVirtualEdition({ ...game, launcherInstall }).installConfig.playbound_installer;
+    expect(installer({ ...current, launchArgs: ["+map", "intro"] })).toMatchObject({
+      versionLabel: "v2.1", launchArgs: ["+map", "intro"],
+    });
+    expect(installer(current)?.launchArgs).toBeUndefined();
+    expect(installer({ ...current, detectedVersion: "unknown" })?.versionLabel).toBe("1.0");
+    expect(installer({ ...current, kind: "direct-zip" })?.versionLabel).toBe("1.0");
+  });
+
   it("passes add-ons, including OS restrictions, through the generated official installer", () => {
     const addons = [{
       id: "online", name: "Online client", required: true, platforms: ["win32" as const],

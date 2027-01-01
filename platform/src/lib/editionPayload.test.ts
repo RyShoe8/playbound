@@ -54,6 +54,7 @@ describe("edition recipe parity with game recipes", () => {
       steamPrerequisites: [{ appId: "1", name: "n" }], knownExePaths: ["k"], registryTitles: ["r"],
       installRoot: "i", connectArgs: ["c"], note: "n", overlayUrl: "https://x.test/o", overlayFileName: "of",
       launchArgs: ["-mod", "m"],
+      checksumMd5: "a".repeat(32),
       addons: [{ id: "a", name: "A", url: "https://x.test/a.7z", fileName: "a.7z", sha256: "0".repeat(64), extract: true, reuse: true }],
       overlayDest: "od", unwrapSingleRoot: true, needsAdmin: true, needsDirectDrawWrapper: true, needsDotNetMajor: 8,
       fixes: { exeHint: "Game.exe", env: [{ name: "__COMPAT_LAYER", value: "HighDpiAware", platforms: ["win32"] }] },
@@ -66,6 +67,17 @@ describe("edition recipe parity with game recipes", () => {
     const untested = gameFields.filter((k) => !(k in sample));
     expect(dropped, `edition schema strips: ${dropped.join(", ")}`).toEqual([]);
     expect(untested, `add these to the parity sample: ${untested.join(", ")}`).toEqual([]);
+    // The generated Official row overwrites the base fields in the launcher.
+    // A game's fixes are read from the base at launch. Never persist a second
+    // copy as an edition override, which could outlive a later removal.
+    const { deriveVirtualEdition } = await import("./editions");
+    const official = deriveVirtualEdition({
+      slug: "game-x", launcherInstall: { enabled: true, ...sample },
+    } as unknown as import("./data/types").Game).installConfig.playbound_installer;
+    const { fixes, ...inherited } = sample;
+    expect(fixes).toBeDefined();
+    expect(official).toMatchObject(inherited);
+    expect(official).not.toHaveProperty("fixes");
   });
 });
 

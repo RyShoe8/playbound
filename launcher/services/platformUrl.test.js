@@ -17,7 +17,7 @@ const test = require("node:test");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { selectDownloadUrl } = require("./downloadSelection");
+const { selectDownloadUrl, selectedDownloadMd5 } = require("./downloadSelection");
 
 /** The platform branch resolveDownload uses. */
 const pick = (entry, platform, arch = "x64") => selectDownloadUrl(entry, platform, arch);
@@ -25,6 +25,16 @@ const pick = (entry, platform, arch = "x64") => selectDownloadUrl(entry, platfor
 const WIN = "https://cdn.example/meteorite-win.zip";
 const MAC = "https://cdn.example/meteorite-mac.zip";
 const LINUX = "https://cdn.example/meteorite-linux.zip";
+
+test("archive verification follows the selected package, including ARM and shared builds", () => {
+  const entry = { url: WIN, urlMac: MAC, urlLinux: LINUX, urlWinArm64: "https://cdn.example/arm.zip", checksumMd5: "a".repeat(32) };
+  const resolved = { md5: "b".repeat(32) };
+  assert.equal(selectedDownloadMd5(entry, resolved, "win32", "x64"), entry.checksumMd5);
+  assert.equal(selectedDownloadMd5(entry, resolved, "win32", "arm64"), resolved.md5);
+  assert.equal(selectedDownloadMd5(entry, resolved, "darwin", "arm64"), resolved.md5);
+  assert.equal(selectedDownloadMd5(entry, {}, "linux", "x64"), undefined);
+  assert.equal(selectedDownloadMd5({ ...entry, urlLinux: WIN }, {}, "linux", "x64"), entry.checksumMd5);
+});
 
 test("ARM64 overrides select native archives without changing x64 installs", () => {
   const entry = { url: WIN, urlLinux: LINUX, urlWinArm64: "https://cdn.example/win-arm64.zip", urlLinuxArm64: "https://cdn.example/linux-arm64.tar.gz" };

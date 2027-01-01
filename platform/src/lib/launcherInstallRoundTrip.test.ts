@@ -158,6 +158,14 @@ describe("launcherInstallSchema accepts what the API returns", () => {
     expect(twice).toEqual(once);
   });
 
+  it("retains the default archive checksum on edit and accepts an explicit removal", () => {
+    const checksumMd5 = "b".repeat(32);
+    const recipe = launcherInstallSchema.parse({ ...AS_READ, checksumMd5 });
+    expect(launcherInstallSchema.parse(toPayloadLauncherInstall(recipe as never)).checksumMd5).toBe(checksumMd5);
+    expect(launcherInstallSchema.parse({ ...recipe, checksumMd5: null }).checksumMd5).toBeNull();
+    expect(launcherInstallSchema.safeParse({ ...recipe, checksumMd5: "wrong" }).success).toBe(false);
+  });
+
   it("the per-platform URLs added for mac and Linux round-trip too", () => {
     const withPlatforms = {
       ...AS_READ,

@@ -71,6 +71,7 @@ const LauncherInstallSchema = new Schema(
     },
     knownExePaths: { type: [String], default: [] },
     archiveInstallerName: { type: String, default: null },
+    checksumMd5: { type: String, match: /^[a-f0-9]{32}$/i, default: null },
     registryTitles: { type: [String], default: [] },
     installRoot: { type: String, default: null },
     connectArgs: { type: [String], default: [] },

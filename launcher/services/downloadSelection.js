@@ -29,6 +29,13 @@ function selectDownloadUrl(entry, platform = process.platform, arch = process.ar
   return entry.url;
 }
 
+/** The recipe checksum covers the default archive. A native override is
+ * another file and can have its own digest from the download resolver. */
+function selectedDownloadMd5(entry, download, platform = process.platform, arch = process.arch) {
+  const isDefault = selectDownloadUrl(entry, platform, arch) === entry.url;
+  return (isDefault && entry.checksumMd5) || download.md5;
+}
+
 /** Only the selected install destination determines the store. A standalone
  * build can also list a Steam app ID for detection or store information. */
 function platformSteamRoute(entry, platform = process.platform, arch = process.arch) {
@@ -154,4 +161,4 @@ function officialEditionUrl(edition, platform = process.platform) {
   return raw;
 }
 
-module.exports = { officialEditionUrl, nativePackageRoute, selectDownloadUrl, platformSteamRoute, steamStoreRoute, assertInstallableOnPlatform, downloadFileName, isPortableArchive };
+module.exports = { officialEditionUrl, nativePackageRoute, selectDownloadUrl, selectedDownloadMd5, platformSteamRoute, steamStoreRoute, assertInstallableOnPlatform, downloadFileName, isPortableArchive };

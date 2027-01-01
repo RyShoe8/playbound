@@ -14,7 +14,7 @@ import dbConnect from "@/lib/db";
 import EditionModel from "@/lib/models/Edition";
 import type { Game, InstallStep } from "@/lib/data/types";
 import { launcherInstallBySlug } from "@/lib/data/launcherInstall";
-import type { LauncherInstall } from "@/lib/launcherInstall";
+import { launcherVersionLabel, type LauncherInstall } from "@/lib/launcherInstall";
 import { editions as seedEditions, type EditionSeed } from "@/lib/data/editions";
 import {
   compareEditions,
@@ -459,12 +459,18 @@ function deriveInstallMethod(game: Game): { method: InstallMethod; config: Editi
           fileName: recipe.fileName ?? null,
           fileNameMac: recipe.fileNameMac ?? null,
           fileNameLinux: recipe.fileNameLinux ?? null,
-          versionLabel: recipe.versionLabel ?? null,
+          versionLabel: launcherVersionLabel(recipe) ?? null,
+          archiveInstallerName: recipe.archiveInstallerName,
+          uploadId: recipe.uploadId,
+          checksumMd5: recipe.checksumMd5,
+          steamAppId: recipe.steamAppId,
           steamPrerequisites: recipe.steamPrerequisites ?? [],
           // The launcher merges this installer over the base recipe. Omitting
           // the list there would discard required platform-specific packages.
           addons: recipe.addons,
           knownExePaths: recipe.knownExePaths ?? [],
+          registryTitles: recipe.registryTitles,
+          launchArgs: recipe.launchArgs,
           installRoot: recipe.installRoot ?? null,
           connectArgs: recipe.connectArgs ?? [],
           note: recipe.note ?? null,
@@ -473,6 +479,8 @@ function deriveInstallMethod(game: Game): { method: InstallMethod; config: Editi
           overlayDest: recipe.overlayDest ?? null,
           unwrapSingleRoot: recipe.unwrapSingleRoot || undefined,
           needsDosBox: recipe.needsDosBox || undefined,
+          needsDirectDrawWrapper: recipe.needsDirectDrawWrapper || undefined,
+          needsDotNetMajor: recipe.needsDotNetMajor,
           // Carried through, or an edition derived from a game's recipe would
           // silently lose the flag and install unelevated.
           needsAdmin: recipe.needsAdmin || undefined,

@@ -1,4 +1,23 @@
 {
-  "id": null,
-  "operations": []
+  "id": "reviewed-installer-metadata-20261231",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "0ad",
+      "expected": { "launcherInstall.urlMacX64": null },
+      "set": { "launcherInstall.urlMacX64": "https://releases.wildfiregames.com/0ad-0.28.0-macos-x86_64.dmg" }
+    },
+    {
+      "kind": "game",
+      "key": "asphalt-legends",
+      "expected": { "launcherInstall.steamAppId": null },
+      "set": { "launcherInstall.steamAppId": "1815780" }
+    },
+    {
+      "kind": "game",
+      "key": "meteorite",
+      "expected": { "launcherInstall.checksumMd5": null },
+      "set": { "launcherInstall.checksumMd5": "13fc2856905a4a616d6b6669ff4e199c" }
+    }
+  ]
 }
