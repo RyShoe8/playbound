@@ -80,8 +80,9 @@ function Listing({ slug, row, base }: { slug: string; row: MediaRow; base: Media
       <Picture src={row.card} banner={!!row.id} label="Current card" fit={!!row.logo && row.card === row.logo} />
       <Picture src={row.wide} label="Landscape" />
       <Picture src={row.poster} label="Library" fit />
-      <Picture src={row.logo} label="Logo" fit />
+      <Picture src={row.logo || row.wordmark} label={row.wordmark ? "PlayBound wordmark" : "Logo"} fit />
     </div>
+    {row.reference && <p className="text-xs">The preview uses base-game artwork until an edition capture is available.</p>}
     <div className="flex flex-wrap items-center gap-3">
       {(staged || row.wide) && <button type="button" className={button} aria-expanded={inspect}
         onClick={() => setInspect(!inspect)}>{inspect ? "Hide crops" : "Check crops"}</button>}

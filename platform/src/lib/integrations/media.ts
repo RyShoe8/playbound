@@ -14,6 +14,8 @@ export type MediaRow = {
   card?: string;
   poster?: string;
   logo?: string;
+  wordmark?: string;
+  reference?: boolean;
   count: number;
   videos: number;
   gaps: string[];
@@ -50,7 +52,8 @@ export function mediaRows(game: Game, editions: Edition[]): MediaRow[] {
     const gaps: string[] = [];
     if (!ed && coverIssue) gaps.push("Cover");
     if (ed && coverIssue && !wide) gaps.push("banner");
-    if (ed && !logo) gaps.push("logo");
+    const wordmark = art?.showcase?.wordmark;
+    if (ed && !logo && !wordmark) gaps.push("logo");
     if (!shots.length) gaps.push(ed ? "screenshots" : "Screenshots");
     if (!videos) gaps.push(ed ? "video" : "Video");
     return {
@@ -61,7 +64,7 @@ export function mediaRows(game: Game, editions: Edition[]): MediaRow[] {
       editor: ed ? base + "/editions/" + encodeURIComponent(ed.id) + "/edit" : base + "/edit",
       cover, card, coverIssue,
       wide: art?.arcade?.screenshot || wide || shots[0] || fallback,
-      poster: art?.poster || fallback, logo, count: shots.length, videos, gaps,
+      poster: art?.poster || fallback, logo, wordmark, reference: art?.showcase?.reference, count: shots.length, videos, gaps,
       source: layout && (layout.wide || layout.poster) ? "Selected" : wide ? "Linked" :
         shots.length ? "Gallery" : cover ? "Cover" : fallback ? "Inherited" : "Missing",
     };

@@ -1,4 +1,5 @@
 import type { MediaSource } from "./selection";
+import { additionalStill } from "./editionShowcase";
 import reviewed from "./reviewedMedia.json";
 import projectGalleries from "./projectGalleries.json";
 import { experienceRollout } from "../experienceRollout";
@@ -32,6 +33,8 @@ const links: Readonly<Record<string, { source: string; product?: string }>> = re
 export function reviewedSource(src: MediaSource, ctx: Context): MediaSource {
   if (!experienceRollout().wideArt) return src;
   if (src.build) {
+    const added = additionalStill(src, ctx);
+    if (added) return added;
     // A project can have a gallery without a linked card. Bind it to the
     // original release, including the complete ordered list of editor picks.
     const gallery = galleries[src.build];

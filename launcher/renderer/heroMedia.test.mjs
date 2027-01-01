@@ -4,6 +4,26 @@ import test from 'node:test';
 import { heroMediaItems, autoplayEmbedUrl } from './heroMedia.js';
 
 const here = import.meta.url;
+
+test('showcase lettering stays on the artwork and preserves plain screenshots and card art', () => {
+  const detail = {
+    screenshots: ['first', 'second'],
+    linkedArt: { wide: 'card', showcase: { image: 'second', wordmark: 'custom.svg' } },
+  };
+  const items = heroMediaItems(detail, classify, () => false);
+  assert.deepEqual(items.map(item => [item.label, item.src, item.mark]), [
+    ['Artwork', 'second', 'custom.svg'],
+    ['Screenshot 1', 'first', undefined],
+    ['Screenshot 2', 'second', undefined],
+  ]);
+  assert.equal(detail.linkedArt.wide, 'card');
+});
+
+test('a labelled base-game reference does not create an edition screenshot', () => {
+  const showcase = { reference: true, image: 'parent', wordmark: 'custom.svg' };
+  const items = heroMediaItems({ linkedArt: { showcase } }, classify, () => false);
+  assert.deepEqual(items.map(item => item.label), ['Artwork']);
+});
 const classify = url => url.includes('youtube')
   ? { kind: 'youtube', src: url, embedUrl: 'https://www.youtube.com/embed/abc123?rel=0' }
   : { kind: 'direct', src: url };

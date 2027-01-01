@@ -56,6 +56,20 @@
   margin-inline: auto;
 }
 /* The title is a separate layer on reviewed artwork only. Raw photos stay clean. */
+.game-media-stage > .game-media-source {
+  position: absolute;
+  inset: 10px auto auto 10px;
+  max-width: calc(100% - 20px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: #050b16ce;
+  color: #f1f6ff;
+  border-radius: 5px;
+  padding: 4px 8px;
+  font: 500 12px/1.4 system-ui, sans-serif;
+}
+.game-media-stage > a.game-media-source:hover { text-decoration: underline; }
 .game-media-stage > .game-media-mark {
   position: absolute;
   inset: auto auto 5% 4%;

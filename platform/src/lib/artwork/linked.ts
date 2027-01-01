@@ -1,4 +1,5 @@
 import { applyLayout, editionIdentity } from "./selection";
+import { editionShowcase, type EditionShowcase } from "./editionShowcase";
 import records from "./links.json";
 import { reviewedSource } from "./reviewedMedia";
 import choices from "./gallery.json";
@@ -29,6 +30,7 @@ const galleries: Readonly<Record<string, RecordLink & { index: number; wide: Ass
 );
 const links: Readonly<Record<string, RecordLink>> = { ...galleries, ...records };
 export type LinkedArt = {
+  showcase?: EditionShowcase;
   /** Small portrait for headings and library rows. Never use as a full-size cover. */
   tile?: string;
   cardThumbnail?: boolean;
@@ -226,7 +228,6 @@ function reviewedEditionArtwork(game: Game, edition: Edition) {
 // Resolve the display gallery before selecting a scene or applying a layout.
 // The catalog editor continues to read stored branding directly.
 export function projectEditionArtwork(game: Game, edition: Edition): Edition {
-  const row = links[game.slug + "/" + edition.slug];
   if (game.status === "published" && !edition.virtual && game.slug === edition.gameSlug) {
     const original = { title: edition.name, ...editionIdentity(edition), cover: edition.branding.heroImage,
       shots: edition.branding.screenshots };
@@ -234,6 +235,31 @@ export function projectEditionArtwork(game: Game, edition: Edition): Edition {
     if (source !== original) edition = { ...edition, branding: { ...edition.branding,
       heroImage: source.cover ?? undefined, screenshots: source.shots } };
   }
+  const projected = projectLinks(game, edition);
+  const showcase = game.status === "published" && !edition.virtual && game.slug === edition.gameSlug &&
+    experienceRollout().wideArt && editionShowcase({
+      ...editionIdentity(projected), title: projected.name, cover: projected.branding.heroImage,
+      shots: projected.branding.screenshots, logo: projected.linkedArt?.logo || projected.branding.logo,
+    }, edition, game.screenshots);
+  if (showcase) {
+    // A curator's active landscape takes precedence over our gallery pick.
+    // Keep the original shot and its source credit on its own slide.
+    const manual = projected.mediaLayout?.manual && projected.mediaLayout.wide;
+    if (manual && manual === projected.linkedArt?.wide && manual !== showcase.image) {
+      showcase.landscape = manual;
+    }
+    return { ...projected, linkedArt: { ...projected.linkedArt, showcase } };
+  }
+  if (projected.linkedArt?.showcase) {
+    const clean = { ...projected, linkedArt: { ...projected.linkedArt } };
+    delete clean.linkedArt.showcase;
+    return clean;
+  }
+  return projected;
+}
+
+function projectLinks(game: Game, edition: Edition): Edition {
+  const row = links[game.slug + "/" + edition.slug];
   const linkedArt = editionArtwork(game, edition);
   if (!linkedArt) return edition;
   if (edition.virtual || edition.slug === "official" || !row) return { ...edition, linkedArt };

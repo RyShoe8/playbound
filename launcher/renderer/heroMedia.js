@@ -37,8 +37,10 @@ export function heroMediaItems(detail, classifyVideo, playableVideo) {
     type: 'image', src, label: `Screenshot ${position + 1}`, tag: `Photo ${position + 1}`, stills: wide && cover && cover !== src ? [src,cover] : [src],
   }));
   const arcade = detail.linkedArt?.arcade;
-  const artwork = arcade?.screenshot || wide || detail.linkedArt?.logo;
-  const mark = arcade?.logo || (detail.linkedArt?.scene && wide && detail.linkedArt.logo);
+  const showcase = detail.linkedArt?.showcase;
+  const artwork = showcase?.landscape || showcase?.image || arcade?.screenshot || wide || detail.linkedArt?.logo;
+  const mark = showcase ? showcase.wordmark || detail.linkedArt.logo
+    : arcade?.logo || (detail.linkedArt?.scene && wide && detail.linkedArt.logo);
   if (artwork && (mark || (!videos.length && !shots.includes(artwork)))) {
     images.unshift({ type: 'image', src: artwork, label: 'Artwork', tag: 'Art',
       ...(mark && { mark }), ...(arcade && { arcade: true }), stills: [artwork, arcade ? wide : shots.find(src => src !== artwork), cover].filter(Boolean) });
@@ -156,6 +158,22 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
     if (!item.stills.length) { if (!detail.coverImage) noMedia(); return; }
     const image = still(item.stills, item.type === 'image' ? `${title} ${item.label.toLowerCase()}` : '', { onMissing: noMedia, logo: detail.linkedArt?.logo, arcade: item.arcade && item.src });
     stage.append(image);
+    const scene = detail.linkedArt?.showcase;
+    if (item.type === 'image' && item.src === scene?.image && (scene?.reference || scene?.source)) {
+      const credit = document.createElement(scene.reference ? 'span' : 'a');
+      credit.className = 'game-media-source';
+      credit.textContent = scene.reference ? 'Base game preview'
+        : (scene.author ? 'YouTube · ' + scene.author : 'Image source') + ' ↗';
+      if (!scene.reference && scene.source.startsWith('https://')) {
+        credit.href = scene.source;
+        credit.addEventListener('click', event => {
+          event.preventDefault();
+          window.playbound?.openExternal(scene.source);
+        });
+      }
+      image.addEventListener('error', () => credit.remove(), { once: true });
+      stage.append(credit);
+    }
     if (item.mark) {
       const layer = document.createElement('span');
       layer.className = 'game-media-mark';

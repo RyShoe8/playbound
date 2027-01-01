@@ -25,6 +25,11 @@ export function launcherArt(art?: LinkedArt): LinkedArt | undefined {
   delete clean.cardPath;
   return {
     ...clean,
+    ...(art.showcase && { showcase: {
+      ...art.showcase, image: absolute(art.showcase.image),
+      ...(art.showcase.landscape && { landscape: absolute(art.showcase.landscape) }),
+      ...(art.showcase.wordmark && { wordmark: absolute(art.showcase.wordmark) }),
+    } }),
     ...(art.wide && { wide: absolute(art.wide), cardThumbnail: canOptimizeImage(art.wide) }),
     ...(cardPath && { cardPath }),
     ...(art.poster && { poster: absolute(art.poster) }),

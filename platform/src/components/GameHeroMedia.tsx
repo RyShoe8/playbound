@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, ExternalLink, Maximize, Minimize, Play, Volu
 import { HlsVideo } from "@/components/HlsVideo";
 import { TrailerFrame } from "@/components/TrailerFrame";
 import { canOptimizeImage } from "@/lib/imageHosts";
+import type { EditionShowcase } from "@/lib/artwork/editionShowcase";
 import { autoplayEmbedUrl, type HeroMediaItem } from "@/lib/mediaEmbed";
 
 /**
@@ -22,6 +23,7 @@ export function GameHeroMedia({
   items: gallery,
   wide,
   scene,
+  showcase,
   arcade,
   logoBackdrop,
   logo,
@@ -31,6 +33,7 @@ export function GameHeroMedia({
   items: HeroMediaItem[];
   wide?: string;
   scene?: "game" | "edition";
+  showcase?: EditionShowcase;
   arcade?: { screenshot: string; logo: string };
   logo?: string;
   logoBackdrop?: "light";
@@ -59,10 +62,11 @@ export function GameHeroMedia({
   },[]);
   const { supported: canFullscreen, active: fullscreen } = useFullscreen(panelRef);
 
-  const artwork = arcade?.screenshot || wide || logo;
+  const artwork = showcase?.landscape || showcase?.image || arcade?.screenshot || wide || logo;
+  const mark = showcase ? showcase.wordmark || logo : arcade?.logo || (scene && wide ? logo : undefined);
   const shots = gallery.flatMap(entry => entry.type === "image" ? [entry.src] : []);
   const videoCount = gallery.length - shots.length;
-  const showArt = !!artwork && (!!arcade || !!(scene && logo) || (!videoCount && !shots.includes(artwork)));
+  const showArt = !!artwork && (!!arcade || !!mark || (!videoCount && !shots.includes(artwork)));
   const artIndex = showArt ? videoCount : -1;
   const items = gallery.slice();
   if (artwork && showArt) items.splice(artIndex, 0, { type: "image", src: artwork });
@@ -161,7 +165,8 @@ export function GameHeroMedia({
             key={`${index}-${item.src}`}
             logo={logo}
             arcade={index === artIndex && !!arcade}
-            mark={index === artIndex ? arcade?.logo || (scene && wide ? logo : undefined) : undefined}
+            mark={index === artIndex ? mark : undefined}
+            showcase={isImage && item.src === showcase?.image ? showcase : undefined}
             sources={stillsFor(index)}
             alt={isImage ? `${title} ${label}` : ""}
           />
@@ -289,7 +294,7 @@ export function GameHeroMedia({
 type StillProps = { sources: string[]; alt: string; logo?: string; arcade?: boolean };
 const logoStyle = { objectFit: "scale-down", background: "#0b1729" } as const;
 
-function Still({ sources, alt, logo, mark, arcade }: StillProps & { mark?: string }) {
+function Still({ sources, alt, logo, mark, arcade, showcase }: StillProps & { mark?: string; showcase?: EditionShowcase }) {
   const [attempt, setAttempt] = useState(0);
   const src = sources[attempt];
   if (!src) return null;
@@ -297,6 +302,12 @@ function Still({ sources, alt, logo, mark, arcade }: StillProps & { mark?: strin
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className={arcade && attempt === 0 ? "game-media-arcade" : undefined} src={src} style={src === logo ? logoStyle : undefined} alt={alt} draggable={false} onError={() => setAttempt(attempt + 1)} />
+      {showcase?.reference && attempt === 0 && <span className="game-media-source">Base game preview</span>}
+      {showcase?.source && attempt === 0 && (
+        <a className="game-media-source" href={showcase.source} target="_blank" rel="noopener noreferrer">
+          {showcase.author ? "YouTube · " + showcase.author : "Image source"} ↗
+        </a>
+      )}
       {mark && attempt === 0 && (
         <span className="game-media-mark" aria-hidden>
           {/* eslint-disable-next-line @next/next/no-img-element */}
