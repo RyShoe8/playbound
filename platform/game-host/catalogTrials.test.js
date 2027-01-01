@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
-  catalogTrials, idTechTrials, managedTrialEnabled, managedTrialGames, managedTrialQuery,
+  catalogTrials, idTechTrials, managedTrialEnabled, managedTrialGames, managedTrialQuery, prepareConsoleHome,
   parseNwnTrialStatus, parseSoldatStatus, parseTrialConsole,
   parseUT2004Info, parseZombiePanicStatus, readCs2dStatus, readNovaTrial,
 } from "./catalogTrials.js";
@@ -154,6 +154,33 @@ test("managed trial games stay unavailable on a normal host even with a matching
     assert.throws(() => recipe.args(recipe.portStart, request), /Private catalog/);
     assert.equal(recipe.portEnd - recipe.portStart + 1, recipe.portSpan);
   }
+});
+
+test("console trials keep secrets, logs and settings out of the shared installation", { skip: process.platform !== "linux" }, t => {
+  const root = testRoot(t), a = testRoot(t), b = testRoot(t);
+  for (const dir of ["Steam", "steamapps", "zps/cfg", "zps/logs", "zps/maps"]) {
+    fs.mkdirSync(path.join(root, dir), { recursive: true });
+  }
+  const cfg = path.join(root, "zps/cfg");
+  for (const name of ["valve.rc", "config_default.cfg", "server.cfg"]) fs.writeFileSync(path.join(cfg, name), name);
+  fs.writeFileSync(path.join(root, "zps/logs/history.log"), "old room");
+  assert.throws(() => prepareConsoleHome(root, a, "zps", "x".repeat(24) + "\nquit"), /private console/);
+  assert.throws(() => prepareConsoleHome(root, a, "../zps", "a".repeat(24)), /Unexpected/);
+  for (const [home, char] of [[a, "a"], [b, "b"]]) {
+    prepareConsoleHome(root, home, "zps", char.repeat(24));
+    assert.equal(fs.realpathSync(path.join(home, "zps/maps")), path.join(root, "zps/maps"));
+    for (const name of ["Steam", "steamapps", "zps/cfg/server.cfg", "zps/logs/history.log"]) {
+      assert.equal(fs.existsSync(path.join(home, name)), false);
+    }
+    const file = path.join(home, "zps/cfg/pb-trial.cfg");
+    assert.equal(fs.statSync(file).mode & 0o777, 0o600);
+    assert.ok(fs.readFileSync(file, "utf8").includes(char.repeat(24)));
+    assert.throws(() => prepareConsoleHome(root, home, "zps", "c".repeat(24)), /EEXIST/);
+    fs.writeFileSync(path.join(home, "zps/cfg/config_default.cfg"), char);
+  }
+  assert.equal(fs.readFileSync(path.join(a, "zps/cfg/config_default.cfg"), "utf8"), "a");
+  assert.equal(fs.readFileSync(path.join(cfg, "config_default.cfg"), "utf8"), "config_default.cfg");
+  assert.equal(fs.existsSync(path.join(cfg, "pb-trial.cfg")), false);
 });
 
 test("private readiness uses the requested capacity even when a different room answers first", async t => {

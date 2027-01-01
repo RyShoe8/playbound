@@ -987,7 +987,7 @@ export async function queryRoomOccupancy(room) {
     return parseUT2004Info(packet, room.port);
   }
   if (slug === "neverwinter-nights-enhanced-edition") {
-    if (!room.child || !isLinuxPortBound(room.port, "udp")) return null;
+    if ((!room.child && !managedTrialQuery(room)) || !isLinuxPortBound(room.port, "udp")) return null;
     return queryNativeConsole(room, "status\n", text => parseNwnTrialStatus(text, room.port));
   }
   if (slug === "nova-life-amboise") {

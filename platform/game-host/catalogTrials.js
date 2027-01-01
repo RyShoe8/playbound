@@ -100,6 +100,30 @@ function consoleTrial(gamesRoot, slug, spec) {
   const source = spec.game !== "svencoop";
   if (spec.sdk2013) libs.unshift("runtime/sdk2013", "runtime", spec.game + "/bin");
   let config;
+  if (managedTrialEnabled(slug)) {
+    const launch = (slots, _, port, home) => [
+      "-console", "-game", source ? path.join(home, spec.game) : spec.game,
+      "-ip", "127.0.0.1", "-port", String(port),
+      "-nomaster", "-nohltv", "+sv_lan", "1", "-maxplayers", String(slots), "+maxplayers", String(slots),
+      ...(source ? ["+servercfgfile", "pb-trial.cfg"] : []), "+map", spec.map,
+    ];
+    const base = {
+      ...trial(root, spec.binary, spec.port, launch),
+      ...(source ? { rcon: "source" } : { stdin: () => "", shutdownCommand: "quit\n" }),
+      spawnEnv: () => ({ LD_LIBRARY_PATH: libs.map(dir => path.join(root, dir)).join(":") }),
+    };
+    return managedTrial(slug, base, launch, (home, _port, _slots, ctx) => {
+      if (!fs.statSync(path.join(gameDir, "maps", spec.map + ".bsp")).isFile()) throw Error("Missing trial map");
+      // Assets are linked into the room. Refuse staging without a read-only
+      // service mount even when the program itself can run unprivileged.
+      for (const folder of [root, gameDir]) {
+        try { fs.accessSync(folder, fs.constants.W_OK); }
+        catch (err) { if (err.code === "EROFS") continue; throw err; }
+        throw Error("Read-only game mount required");
+      }
+      prepareConsoleHome(root, home, spec.game, source ? ctx.rconPassword : null);
+    }, true);
+  }
   return {
     ...trial(root, spec.binary, spec.port, slots => [
       "-console", "-game", spec.game === "dystopia" ? gameDir : spec.game,
@@ -130,6 +154,37 @@ function consoleTrial(gamesRoot, slug, spec) {
     },
     spawnEnv: () => ({ HOME: root, LD_LIBRARY_PATH: libs.map(dir => path.join(root, dir)).join(":") }),
   };
+}
+
+// Private operator service only. Share immutable game assets, never a writable
+// console password, log directory, server config or Steam client session.
+export function prepareConsoleHome(root, home, game, password) {
+  if (game !== "svencoop" && game !== "zps") throw Error("Unexpected server package");
+  if (game === "zps" && (typeof password !== "string" || !/^[a-zA-Z0-9_-]{20,64}$/.test(password))) {
+    throw Error("Missing private console");
+  }
+  const assets = path.join(root, game);
+  const dir = path.join(home, game);
+  fs.mkdirSync(dir, { mode: 0o700 });
+  fs.mkdirSync(path.join(dir, "logs"), { mode: 0o700 });
+  function linkFiles(src, dest, skip) {
+    for (const item of fs.readdirSync(src, { withFileTypes: true })) {
+      if (skip.includes(item.name) || item.name.startsWith(".") || /\.(?:cfg|log|vdf)$/i.test(item.name)) continue;
+      if (!item.isDirectory() && !item.isFile()) continue;
+      fs.symlinkSync(path.join(src, item.name), path.join(dest, item.name));
+    }
+  }
+  linkFiles(root, home, [game, "Steam", "steamapps"]);
+  linkFiles(assets, dir, ["cfg", "logs", "downloads", "downloadlists"]);
+  if (game === "zps") {
+    const cfg = path.join(dir, "cfg");
+    fs.mkdirSync(cfg, { mode: 0o700 });
+    for (const name of ["valve.rc", "config_default.cfg"]) {
+      fs.copyFileSync(path.join(assets, "cfg", name), path.join(cfg, name), fs.constants.COPYFILE_EXCL);
+    }
+    fs.writeFileSync(path.join(cfg, "pb-trial.cfg"), 'sv_lan 1\nrcon_password "' + password + '"\n',
+      { flag: "wx", mode: 0o600 });
+  }
 }
 
 // Soldat 2.8.2 REFRESHX. Never log or return the frame (it includes IPs).
@@ -213,6 +268,8 @@ const managedPorts = new Map([
   ["srb2", 38480], ["dr-robotniks-ring-racers", 38484],
   ["urban-terror", 38488], ["cube-2-sauerbraten", 38492],
   ["unreal-tournament-2004", 38496],
+  ["sven-co-op", 38504], ["zombie-panic-source", 38508],
+  ["neverwinter-nights-enhanced-edition", 38512],
 ]);
 export const managedTrialGames = Object.freeze([...managedPorts.keys()]);
 const managedStride = slug => slug === "unreal-tournament-2004" ? 4 : 2;
@@ -251,7 +308,7 @@ function managedTrial(slug, base, launch, prepare, isolatedCwd = false) {
       const slots = trialSlots(ctx);
       fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
       if (fs.realpathSync(dir) !== dir) throw Error("Expected a private room directory");
-      prepare?.(dir, port, slots);
+      prepare?.(dir, port, slots, ctx);
     },
     cwd: (port, ctx) => isolatedCwd ? profile(port, ctx) : base.cwd(port, ctx),
     args: (port, ctx) => launch(trialSlots(ctx), ctx, port, profile(port, ctx)),
@@ -403,26 +460,35 @@ export function parseNwnTrialStatus(text, port) {
 }
 
 function nwnTrial(gamesRoot) {
-  const root = path.join(gamesRoot, "neverwinter-nights-enhanced-edition");
+  const slug = "neverwinter-nights-enhanced-edition";
+  const root = path.join(gamesRoot, slug);
   let home;
+  const launch = (slots, _, port, dir = home) => [
+    "-userdirectory", dir, "-maxclients", String(slots), "-publicserver", "0",
+    "-port", String(port), "-servername", "PlayBound", "-module", "DockerDemo", "-servervault", "1",
+  ];
+  function prepare(dir) {
+    const mod = path.join(root, "fixtures", "DockerDemo.mod");
+    if (!fs.lstatSync(mod).isFile() || createHash("sha256").update(fs.readFileSync(mod)).digest("hex") !==
+        "fef5d9341895fdc2711af81ea445b7e30db51e8483f9f62cd3121d409e643175")
+      throw Error("Unexpected NWN test module");
+    fs.mkdirSync(path.join(dir, "modules"));
+    fs.copyFileSync(mod, path.join(dir, "modules", "DockerDemo.mod"), fs.constants.COPYFILE_EXCL);
+  }
+  const base = {
+    ...trial(path.join(root, "bin/linux-x86"), "nwserver-linux", 28640, launch),
+    spawnEnv: () => ({ HOME: home }),
+    shutdownCommand: "quit\n",
+  };
+  if (managedTrialEnabled(slug)) return managedTrial(slug, { ...base, stdin: () => "" }, launch, prepare);
   return {
-    ...trial(path.join(root, "bin/linux-x86"), "nwserver-linux", 28640, slots => [
-      "-userdirectory", home, "-maxclients", String(slots), "-publicserver", "0",
-      "-port", "28640", "-servername", "PlayBound", "-module", "DockerDemo", "-servervault", "1",
-    ]),
+    ...base,
     prepareSpawn(port, ctx) {
       requireTrial(port, ctx, 28640);
       if (home) throw Error("NWN trial already running");
-      const mod = path.join(root, "fixtures", "DockerDemo.mod");
-      if (!fs.lstatSync(mod).isFile() || createHash("sha256").update(fs.readFileSync(mod)).digest("hex") !==
-          "fef5d9341895fdc2711af81ea445b7e30db51e8483f9f62cd3121d409e643175")
-        throw Error("Unexpected NWN test module");
       home = fs.mkdtempSync(path.join(gamesRoot, ".nwn-"));
-      fs.mkdirSync(path.join(home, "modules"));
-      fs.copyFileSync(mod, path.join(home, "modules", "DockerDemo.mod"), fs.constants.COPYFILE_EXCL);
+      prepare(home);
     },
-    spawnEnv: () => ({ HOME: home }),
-    shutdownCommand: "quit\n",
     cleanupTestConfig() {
       if (home) fs.rmSync(home, {recursive: true, force: true});
       home = undefined;

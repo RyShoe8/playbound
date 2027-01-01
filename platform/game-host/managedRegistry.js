@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
+import { managedTrialEnabled } from "./catalogTrials.js";
 
 const DEFAULT_STATE_DIR = "/var/lib/playbound-host/state";
 
@@ -55,6 +56,9 @@ const managedConsoleCommands = new Map([
   ["minecraft-bedrock", ["list\n", "stop\n"]],
   ["project-zomboid", ["players\n", "quit\n"]],
 ]);
+for (const slug of ["sven-co-op", "neverwinter-nights-enhanced-edition"]) {
+  if (managedTrialEnabled(slug)) managedConsoleCommands.set(slug, ["status\n", "quit\n"]);
+}
 
 export function hasManagedConsole(gameSlug) {
   return managedConsoleCommands.has(gameSlug);
