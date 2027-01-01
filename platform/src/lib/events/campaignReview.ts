@@ -70,6 +70,22 @@ export function reviewedCampaignEditions(slug: string, editions: Edition[], base
       (alias.platforms ?? []).every(p => basePlatforms.includes(p));
   }
   if (!party || typeof party !== "object" || !("clients" in party)) return editions.length === 0;
+  // The launcher synthesizes the base client. Admin can also see the original
+  // hidden installer. Check it separately from every public community client.
+  if ("hiddenOfficial" in party && editions.some(ed => ed.visibility === "hidden")) {
+    const hidden = editions.filter(ed => ed.visibility === "hidden");
+    if (hidden.length !== 1 || !("url" in party)) return false;
+    const [ed] = hidden;
+    if (ed.gameSlug !== slug || ed.status !== "active" || !ed.isDefault || !ed.verified ||
+        ed.type !== "official" || ed.installConfig?.playbound_installer?.url !== party.url) return false;
+    const actual = {
+      slug: ed.slug, serverName: ed.serverName, method: ed.installMethod,
+      platforms: ed.platforms?.length ? ed.platforms : basePlatforms, config: ed.installConfig,
+    };
+    if (packageKey(actual) !== packageKey(party.hiddenOfficial) ||
+        packageKey(basePlatforms) !== packageKey(actual.platforms)) return false;
+    return matchesReviewedClients(party.clients, slug, editions.filter(item => item !== ed), basePlatforms);
+  }
   return matchesReviewedClients(party.clients, slug, editions, basePlatforms);
 }
 

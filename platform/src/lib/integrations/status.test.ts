@@ -681,6 +681,33 @@ it.each([
   expect(computeGameIntegrations({...input,campaign},none).campaignReview?.level).toBe("Verified");
 });
 
+it("checks the hidden EverQuest Live installer alongside both verified community clients", () => {
+  const slug = "everquest";
+  const { clients, steps, url, hiddenOfficial } = audit[slug].reviewedParty;
+  const live = {
+    gameSlug: slug, slug: "official", name: "EverQuest Live", serverName: "EverQuest Live",
+    type: "official", status: "active", visibility: "hidden", isDefault: true, verified: true,
+    installMethod: "playbound_installer", installConfig: hiddenOfficial.config,
+  } as Edition;
+  const others = Object.entries(clients).map(([name, client]) => ({
+    gameSlug: slug, slug: name, name, status: "active", visibility: "public", verified: true,
+    installMethod: client.method, installConfig: client.config,
+  } as Edition));
+  const check = (editions: Edition[], platforms = ["Windows"]) => computeGameIntegrations({
+    game: game({ slug, tags: ["Online"], features: ["Multiplayer"], platforms, launchMethods: ["install"],
+      launcherInstall: { enabled: true, kind: "direct-installer", url } }), editions, modCount: 0,
+  }, { ...none, adapter: () => ({ registered: true, adapterType: "official", partySteps: steps }) }).systems.campaigns.status;
+  expect(check([live, ...others])).toBe("na");
+  expect(check([live, ...others], ["Windows", "Linux"])).toBe("todo");
+  expect(check([live, live, ...others])).toBe("todo");
+  expect(check([live, others[0]])).toBe("todo");
+  const installer = hiddenOfficial.config.playbound_installer;
+  for (const change of [{ serverName: "Other" }, { isDefault: false }, { verified: false }, { slug: "other" },
+    { installConfig: { playbound_installer: { ...installer, url: url + "?other" } } },
+    { installConfig: { playbound_installer: { ...installer, launchArgs: ["--custom"] } } },
+  ]) expect(check([{ ...live, ...change } as Edition, ...others])).toBe("todo");
+});
+
 it.each(["everquest","old-school-runescape"] as const)("requires every reviewed %s client before excluding social-only party joins", slug => {
   const {clients, steps, kind, url, ...rest} = audit[slug].reviewedParty;
   const editions = Object.entries(clients).map(([name, client]) => ({
