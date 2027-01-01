@@ -24,6 +24,68 @@ The following combinations passed both checks on 2026-12-29 UTC.
 | `urban-terror` | Urban Terror 4.3.4, UrbanTerror43 directory | Quake 3 status on ut4_casa |
 | `zombie-panic-source` | Steam 17505 build 26335118 | RCON host_map, users and maxplayers on zps_asylum |
 
+## Client verification on 1 January 2027
+
+Run from the game-host directory in a disposable, unprivileged Linux service.
+Use a private network namespace with loopback only, private temporary storage,
+a read-only game tree, no host credentials and an overall timeout. For example,
+with `STAGE` pointing to a private staging folder and `slug` set to a row below,
+
+```sh
+systemd-run --quiet --wait --pipe --collect -p User=playbound \
+  -p PrivateNetwork=yes -p PrivateTmp=yes -p ProtectSystem=strict \
+  -p ProtectHome=yes -p NoNewPrivileges=yes -p MemoryMax=2600M \
+  -p CPUQuota=160% -p TasksMax=180 -p RuntimeMaxSec=300 \
+  -p WorkingDirectory="$PWD" -E PLAYBOUND_CATALOG_STAGING=1 \
+  -E GAME_HOST_GAMES_DIR="$STAGE/games" \
+  /usr/bin/xvfb-run -a /usr/bin/node tools/catalog-client-smoke.mjs "$slug"
+```
+
+| Slug | Real client required alongside the server | Capacity | Result |
+| --- | --- | ---: | --- |
+| `srb2` | 2.2.15, same four data archives | 6 | Greenflower Zone passed |
+| `dr-robotniks-ring-racers` | 2.4 with rendering available | 6 | Robotnik Coaster passed |
+| `nazi-zombies-portable` | Vril a66caa3, 20261224144452 | 4 | ndu passed with an explicit client port |
+| `unreal-tournament-2004` | OldUnreal 3374-rc3, System/UT2004 | 6 | DM-Rankin passed. The first empty reply took 54 seconds in both timed trials |
+| `urban-terror` | 4.3.4, UrbanTerror43/Quake3-UrT.x86_64 | 6 | ut4_casa passed |
+
+A pass requires a zero baseline, four consecutive occupied samples, an empty
+reply after client exit, clean server shutdown and free ports. The 75-poll
+deadline accommodates UT2004. Never infer a departure from a timeout.
+The Windows clients for SRB2 and Ring Racers also reached the same maps
+via private UDP forwarding and returned to zero after disconnect. These
+checks do not exercise direct Internet access, master services or billing.
+
+On the final Linux runs SRB2, Ring Racers, Nazi Zombies and Urban Terror
+all returned to zero within two seconds of the client stopping. UT2004
+still reported the departed player after 42 seconds. Both extended tests
+cleared at 54 seconds. Allow the full observation window before investigating
+a stuck player count.
+
+For an Urban Terror server-only folder, stage the matching client from the
+[4.3.4 release](https://cdn.urbanterror.info/urt/43/releases/zips/UrbanTerror434_full.zip)
+in the disposable test tree alongside the dedicated executable. The tested ZIP
+had SHA-256 `716669cc6c525663b791852e51ff9c94d96f382be39279dab6084dddacb5a4e7`
+and the Linux client had SHA-256
+`31a21e05251f4126b234dd5c4ce2612cd5332d502f35bab1dbde4cb288babd3a`.
+
+## Rebuilding the private 32-bit runtime
+
+Run `bash tools/package-source-runtime.sh "$STAGE/games" "$STAGE/source32-20270101"`
+as the staging user with a fresh output path. The two original `runtime/` trees
+must match the pinned tar digest including library aliases. The tool checks
+both trees, emits one archive and verifies the extracted 32-bit dependencies.
+The tested compressed archive had SHA-256
+`deb68b85603aebed2dd91c52d9b1e7c81d05bd85411e036dd698be7365a3edea`.
+
+Verify `sha256sum -c SHA256SUMS` in the output directory, then extract the
+archive into a disposable copy of each depot without its previous `runtime/`.
+Keep the executable, game configuration and binaries local to the copy.
+Run `node tools/catalog-startup-smoke.mjs SLUG SLOTS` in the same private
+environment at 6 and 10 slots. Dystopia 27317830 and Zombie Panic! Source
+26335118 passed all four checks after extraction. Keep these legacy libraries
+private to staging. Recheck dependencies before public deployment.
+
 ## Concurrent private rooms
 
 On 2026-12-30 UTC the fourteen games in `catalog-room-results.json` passed a

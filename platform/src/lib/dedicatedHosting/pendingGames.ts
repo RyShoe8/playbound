@@ -23,7 +23,7 @@ const planned = [
   {
     gameSlug: "mechwarrior-living-legends",
     title: "MechWarrior Living Legends",
-    requirement: "Two private 0.20.2 rooms kept their 6- and 12-player limits and original processes across a staging agent restart. Verify client joins, public network access and customer isolation before rentals.",
+    requirement: "Two private 0.20.2 rooms kept 6 and 12 slots across a staging agent restart. A Windows client passed all 782 file checks for revision 26110801, matching the staged server revision. Verify a live join, public access and customer isolation before rentals.",
   },
   {
     gameSlug: "project-reality-bf2",

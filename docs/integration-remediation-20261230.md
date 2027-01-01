@@ -1,8 +1,16 @@
-# PlayBound integration checks, 30 December 2026
+# PlayBound integration checks, 30 December 2026 to 1 January 2027
 
-The inbox export contained 68 checks across 56 games. 50 checks concern dedicated hosting. Each row below corresponds to one item in the export. The checks apply to the named edition only.
+The latest inbox export contains 67 checks across 56 games. 50 checks concern dedicated hosting. Each row below corresponds to one item in the export. The checks apply to the named edition only.
 
-## What changed
+## 1 January retest
+
+The newest export no longer lists the Pre-Fortress 2 party check. Its dedicated room still needs a client. The table tracks all 67 current items. Private tests leave every hosting restriction in place.
+
+Windows SRB2 and Ring Racers reached isolated VPS servers through a tunnel. Their Linux clients also passed locally, as did Nazi Zombies, UT2004 and Urban Terror. Each run required an empty room, four consecutive readings of one player, and an empty room after departure. All five Linux trials released their reserved ports. A tunnel does not exercise public UDP or matchmaking.
+
+The [retest instructions](../platform/game-host/tools/catalog-startup-smoke.md) cover the client checks and the common 32-bit runtime. The packaged libraries passed two fresh starts per game. No files from an installed commercial game were available to complete the outstanding Caesar IV, Cossacks, Motocross or Slipstream gameplay and save checks. Cossacks II is a different game.
+
+## Earlier checks
 
 - **Fourteen simultaneous room pairs** passed independent capacity, isolation and shutdown checks. Each server reported zero players. Nazi Zombies used 2 and 4 slots. The other games used 6 and 10. Both servers had to be running before a second query. The survivor had to respond again after its partner stopped. See [receipts](../platform/game-host/tools/catalog-room-results.json) and [test procedure](../platform/game-host/tools/catalog-startup-smoke.md).
 - **Warband** passed private mission startup and clean shutdown at two requested capacities. **Bannerlord** loaded its multiplayer module and reached service discovery using the matching ASP.NET Core framework in an isolated copy.
@@ -26,13 +34,13 @@ The inbox export contained 68 checks across 56 games. 50 checks concern dedicate
 | Cube 2: Sauerbraten | Dedicated server | Two rooms | Verify protection on both the game and query ports and connect a matching client. |
 | DayZ | Dedicated server | Licensed server | Stage DayZ Server tool 223350 from an entitled Steam account. Check ports and player counts. |
 | Don't Starve Together | Dedicated server | Credential | Provision a private Klei cluster token for the test room, then repeat startup and join. |
-| Dr. Robotnik's Ring Racers | Dedicated server | Two rooms | Join Robotnik Coaster remotely. Verify race limits through managed provisioning. |
+| Dr. Robotnik's Ring Racers | Dedicated server | Windows join | A 2.4 driver joined Robotnik Coaster and counted correctly. Check direct UDP access and race limits under managed provisioning. |
 | Firestorm | Dedicated server | Permission | Keep player-selected servers available while commercial hosting permission remains unconfirmed. |
 | Freelancer | Dedicated server | Licensed server | Supply FLServer, isolate character saves and verify human occupancy. |
 | Grand Theft Auto V | Dedicated server | Permission | FiveM needs FXServer, an authorized Cfx.re key and commercial hosting approval. |
 | Hytale | Dedicated server | Credential | Authorize an isolated server account and test the per-server sign-in workflow. |
 | Knockout City | Dedicated server | Server files | Provide KnockoutCityServer.exe from the Private Server Edition. Anonymous access to 2915930 was refused. |
-| MechWarrior: Living Legends | Dedicated server | Client | Join release 0.20.2 and repeat the existing 6/12 private-room check through customer provisioning. |
+| MechWarrior: Living Legends | Dedicated server | Matched client | All 782 files matched 0.20.2 revision 26110801. Verify a connection, customer isolation and direct public access in a 6/12-slot test. |
 | Minecraft | Dedicated server | Approval | Review customer availability for Java and Bedrock separately. Retain their separate world restore and rollback checks. |
 | Motocross Madness 2 | Cloud saves | Save check | Compare rider profile changes across a Pro Circuit race on stock and RC1. Keep control.ctl local. OpenMCM2 has a different format. |
 | Motocross Madness 2 | Party | Two PCs | Verify the original LAN race on two PCs before enabling invitations. The old Zone service is offline. |
@@ -54,7 +62,7 @@ The inbox export contained 68 checks across 56 games. 50 checks concern dedicate
 | Slipstream 5000 | Install & detection | Install check | The Windows GOG primary task and two config files passed fixtures. Validate the actual GOG shortcut, Mac and Linux installs, and Unity with owned data. |
 | Slipstream 5000 | Cloud saves | Save check | Test a new championship save and reload in both DOSBox and Unity. Confirm write locations per platform. |
 | Slipstream 5000 | Tested by PlayBound | Owned copy | Complete a race in each engine and verify two independent split-screen inputs. |
-| Sonic Robo Blast 2 | Dedicated server | Two rooms | Match SRB2 2.2.15 client data and join Greenflower Zone. Confirm separate homes in the managed service. |
+| Sonic Robo Blast 2 | Dedicated server | Windows join | Four data archives matched. A Windows 2.2.15 player joined Greenflower Zone and counted correctly. Check direct UDP routing and managed homes. |
 | Star Wars Jedi Knight: Jedi Academy | Dedicated server | Owned data | Stage Jedi Academy assets0.pk3 through assets3.pk3 for OpenJK. Keep Jedi Outcast files separate. |
 | STAR WARS™: Dark Forces Remaster | Dedicated server | Permission | For the co-op edition, confirm licensed data, hosting terms, mission start, and occupancy in isolation. |
 | Starbound | Dedicated server | Licensed server | Steam tool 533830 rejected anonymous access. Stage an entitled server installation and verify a world and roster. |
@@ -62,23 +70,22 @@ The inbox export contained 68 checks across 56 games. 50 checks concern dedicate
 | Staxel | Dedicated server | Owned copy | The server ships with the game. Test a licensed instance and confirm lifecycle and counts. |
 | Sven Co-op | Dedicated server | Two rooms | Verify a real player on svencoop1 and the occupied count during a second concurrent session. |
 | SWAT 4: Gold Edition | Dedicated server | Owned data | Supply licensed Windows game and server files. Check modes, map, slots and player query. |
-| Unreal Tournament 2004 | Dedicated server | Two rooms | Confirm hosting permission, join DM-Rankin and verify independent managed rooms. |
-| Urban Terror | Dedicated server | Two rooms | Connect a matching client on ut4_casa and test public routing in the managed service. |
+| Unreal Tournament 2004 | Dedicated server | Linux join | DM-Rankin accepted a player. Both timed runs took 54 seconds to clear the count. Verify external access, isolation and hosting rights. |
+| Urban Terror | Dedicated server | Linux join | A 4.3.4 client joined ut4_casa. Check public routing and counts in a managed room. |
 | VALORANT | Campaign verification | Credential | Configure an authorized Riot production API key through secret management. Validate one completed match. |
 | Wreckfest | Dedicated server | Runtime | Wine bound game and query ports, but both local A2S queries returned no count and the test required forced shutdown. Test natively on Windows. |
-| Zombie Panic! Source | Dedicated server | Two rooms | Private 32-bit dependencies worked. Verify they ship with the managed room and confirm a live client on zps_asylum. |
+| Zombie Panic! Source | Dedicated server | Packaged | The private runtime worked on zps_asylum at 6 and 10 slots. Check remote joins and departures with the managed package. |
 | BATTALION: Legacy | Dedicated server | Steam | Existing logs show Steam session creation failed after the local listener started. Verify registration and an actual game and query response. |
 | BROKE PROTOCOL | Dedicated server | Permission | Confirm hosting terms, master-server connectivity and actual capacity for the Default map. |
 | CS2D | Dedicated server | Two rooms | Verify remote connectivity and a nonempty Lua roster in a managed room. |
 | Dysterra | Dedicated server | Runtime | Reproduced exit 222 on a fresh 64-bit Wine prefix with the shipped dedicated binary. Test native Windows and verify a world, port and roster. |
-| Dystopia | Dedicated server | Two rooms | Verify the managed 32-bit package and a matching client on dys_broadcast. |
+| Dystopia | Dedicated server | Packaged | The private runtime worked on dys_broadcast at 6 and 10 slots. Check remote joins and departures with the managed package. |
 | Gradius Remake | Media | Media | Obtain permitted cover and gameplay captures specifically from the luisfae project. |
 | Gradius Remake | Install & detection | Build | The upstream project has no published Windows release. Verify an authorized executable and matching install layout before configuring detection. |
-| Nazi Zombies: Portable | Dedicated server | Two rooms | Confirmed 2 and 4 slots on ndu. Verify a real occupied seat and public connectivity with a matching Vril build. |
+| Nazi Zombies: Portable | Dedicated server | Linux join | Vril a66caa3 joined ndu. Verify a remote client reaches the correct port and occupies a seat. |
 | No Love Lost | Dedicated server | Client | Confirm Steam registration, query port and a player in the session. |
 | Nova-Life: Amboise | Dedicated server | Load test | Test joins, persistence, Steam and peak memory under player load before sizing rooms. The earlier private startup needed 5550 MiB. |
 | Pirates, Vikings & Knights II | Dedicated server | Two rooms | Verify the managed 32-bit runtime and an occupied game on bt_island. |
-| Pre-Fortress 2 | Party | Guided launch | Confirm a party launches the installed mod using the previous2021 branch of Source SDK Base 2013 Multiplayer. |
 | Pre-Fortress 2 | Dedicated server | Two rooms | Join ctf_2fort using a compatible mod client and verify the customer provisioning path. |
 | Project 5: Sightseer | Dedicated server | Licensed server | Stage an authorized P5SServer.exe after anonymous Steam access was denied. Check world startup, count and shutdown. |
 | S.T.A.L.K.E.R.: Call of Pripyat | Dedicated server | Owned data | Stage matching Call of Pripyat data and patch. Verify its own multiplayer join. |
