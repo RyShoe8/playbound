@@ -31,6 +31,8 @@ type PartyReview = Pick<LauncherInstall, typeof platformUrls[number]> & {
   kind: string;
   url: string;
   steps: readonly string[];
+  queueOnly?: boolean;
+  steamAppId?: string;
 };
 
 // Review every distribution of an online client separately. Ignore display
@@ -44,9 +46,15 @@ function packageKey(value: unknown) {
   });
 }
 
-export function reviewedCampaignEditions(slug: string, editions: Edition[], basePlatforms: readonly string[]) {
+export function reviewedCampaignEditions(slug: string, editions: Edition[], basePlatforms: readonly string[], invitationOnly = false) {
   const row = Object.hasOwn(audit, slug) ? audit[slug as keyof typeof audit] : undefined;
   const party = row && "reviewedParty" in row ? row.reviewedParty : null;
+  if (party && typeof party === "object" && "queueOnly" in party && party.queueOnly) {
+    // Only the reviewed desktop builds group players before matchmaking.
+    // Any additional client or edition needs its own result review.
+    return invitationOnly && !editions.length && "platforms" in party && Array.isArray(party.platforms) &&
+      packageKey([...basePlatforms].sort()) === packageKey([...party.platforms].sort());
+  }
   if (!party || typeof party !== "object" || !("clients" in party)) return editions.length === 0;
   if (!party.clients || typeof party.clients !== "object") return false;
   const expected = new Map<string, unknown>(Object.entries(party.clients));
@@ -68,8 +76,11 @@ export function reviewedCampaignEditions(slug: string, editions: Edition[], base
 // mode must leave the title review open.
 function matchesParty(review: PartyReview, release?: string | LauncherInstall, steps?: readonly string[]) {
   if (!steps || steps.length !== review.steps.length || review.steps.some((step, i) => step !== steps[i])) return false;
-  if (typeof release === "string") return review.kind === "browser" && review.url === release;
+  if (typeof release === "string") return !review.queueOnly && review.kind === "browser" && review.url === release;
   if (!release?.enabled || review.kind !== release.kind || review.url !== release.url) return false;
+  if (review.queueOnly && ((review.steamAppId || "") !== (release.steamAppId || "") ||
+      release.launchArgs?.length || release.repo || release.archiveInstallerName ||
+      Object.keys(release.fixes ?? {}).some(k => k !== "saves"))) return false;
   return platformUrls.every(key => (review[key] || "") === (release[key] || ""));
 }
 

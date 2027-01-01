@@ -755,6 +755,33 @@ it.each([
   expect(computeGameIntegrations({...input,campaign},reg).campaignReview?.level).toBe("Verified");
 });
 
+it.each(["apex-legends","marvel-rivals","omega-strikers","quake-champions"] as const)(
+  "reviews only the exact %s invitation and reopens a playable match route", slug => {
+    const review = audit[slug].reviewedParty;
+    const base = { enabled:true, kind:review.kind, url:review.url,
+      ...("steamAppId" in review && { steamAppId:review.steamAppId }) } as NonNullable<Game["launcherInstall"]>;
+    const g = game({ slug, platforms:review.platforms, tags:["Online"], features:["Multiplayer"],
+      launchMethods:["install"], launcherInstall:base });
+    const steps = getMultiplayerAdapter(slug).client?.inGameSteps;
+    const reg = { ...none, adapter:() => ({ registered:true, adapterType:"official" as const, partySteps:steps }) };
+    const input = { game:g, editions:[] as Edition[], modCount:0 };
+    const assessed = computeGameIntegrations(input,reg);
+    expect(steps).toEqual(review.steps);
+    expect(assessed.systems.campaigns.status).toBe("na");
+    expect(assessed.campaignReview).toMatchObject({data:review.data,scoring:"none",level:"Unsupported"});
+    for (const changed of [
+      { game:{...g,platforms:[...g.platforms!,"Android"]} }, { hasServerOption:true },
+      { editions:[{gameSlug:slug,slug:"private-match"} as Edition] },
+      { game:{...g,integrations:{party:{enabled:false}}} },
+      ...[{launchArgs:["--tournament"]},{steamAppId:"42"},{urlLinux:"https://example.org/game"},
+        {url:base.url+"/new"},{enabled:false}].map(update=>({game:{...g,launcherInstall:{...base,...update}}})),
+    ]) expect(computeGameIntegrations({...input,...changed},reg).systems.campaigns.status).toBe("todo");
+    expect(computeGameIntegrations(input,{ ...reg, adapter:()=>({...reg.adapter(), partySteps:["Enter code"]}) })
+      .systems.campaigns.status).toBe("todo");
+    const accepted = {status:"live",source:"Server",detail:"accepted match"} as const;
+    expect(computeGameIntegrations({...input,campaign:accepted},reg).campaignReview?.level).toBe("Verified");
+  });
+
 it.each([
   ["dystopia","17580"], ["pirates-vikings-and-knights-ii","17570"],
   ["pre-fortress-2","3555120"], ["zombie-panic","3825360"],

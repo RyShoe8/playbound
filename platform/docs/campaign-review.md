@@ -92,6 +92,58 @@ starting roster and winning ally. It rejects unsupported page formats, mismatche
 and unfinished recordings. It never awards credit. Account ownership, attempt binding and the exact
 finish time still need independent verification. Keep captures private because replays include player data.
 
+### Beyond All Reason duel review
+
+Pair an [official duel record](https://api.bar-rts.com/replays/b2f7366b1edeb61087d16526a1d6e4ea)
+with its original Spring replay. Keep both private. Reserve two human opponents independently,
+with distinct account IDs and teams. Use `beyond-all-reason`, edition `official`, the 32-character
+replay ID, exact game version, map script name and UTC millisecond bounds.
+
+```sh
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$BATTLE_JSON" "$REPLAY_SDFZ"
+```
+
+BAR identifies players by `accountid`, while Zero-K uses `lobbyid`. A commander's player slot,
+team and alliance can all have different numbers. Match the winner by alliance and exclude
+spectators. Only normally completed, undisputed, unhandicapped human duels qualify for review.
+This command cannot verify account ownership, bind a PlayBound attempt, establish an exact
+finish time or award campaign credit.
+
+### Freeciv and Jedi Outcast team review
+
+Use the reservation and a separate observation from the room operator. Keep this material
+private. Record the match and attempt IDs, map, build, UTC millisecond times and a seat for
+every participant. For example, a two-player room might have this observation.
+
+```json
+{
+  "match":"round-5", "attempt":"run-3", "map":"ctf_yavin", "build":"deployment-7",
+  "started":1798761600000, "ended":1798761900000,
+  "seats":[
+    {"slot":0,"account":"pilot-1","team":"red","bot":false},
+    {"slot":1,"account":"pilot-2","team":"blue","bot":false}
+  ]
+}
+```
+
+```sh
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$OBSERVATION_JSON" "$FINAL_REPORT"
+```
+
+- For `freeciv` use the official edition and each nation's player ID as the slot.
+  Supply a JSON array containing the decoded [Freeciv 3.2 endgame report and player bodies](https://github.com/freeciv/freeciv/blob/S3_2/common/networking/packets.def#L447-L461).
+  Include every nation the report covers, even eliminated allies. The [server sorts players by points](https://github.com/freeciv/freeciv/blob/S3_2/server/report.c#L1743-L1764).
+  Use each player's winner flag to identify the winning teams. Split teams and inconclusive results need separate review.
+- For `star-wars-jedi-knight-ii` use the official or `jk2mv` edition and red/blue teams.
+  In an isolated test room with [client information logging](https://github.com/mvdevs/mvsdk/blob/master/code/game/g_client.c#L1297-L1314)
+  enabled, capture the continuous timestamped server segment from `InitGame` through
+  the [last score row](https://github.com/mvdevs/mvsdk/blob/master/code/game/g_main.c#L1714-L1751).
+  This covers fixed human slots in team deathmatch and capture the flag. Player names cannot establish identity.
+
+These checks have passed synthetic fixtures only. They compare operator-supplied inputs and
+cannot authenticate a recording, prove account ownership, detect a copied result across attempts
+or award credit. Production collection and completed match verification remain open.
+
 ### Online guest results
 
 Use `onlinePackageOnly` to limit an unsupported assessment to a specific URL and the online route alone. A new edition, transport, URL or reader reopens the check. Revisit the finding when the site changes at the same URL. An N/A entry counts toward coverage and never grants campaign credit.
