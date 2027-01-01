@@ -1,35 +1,4 @@
 {
-  "id": "managed-linux-recovery-source-nwn-20261231",
-  "operations": [
-    {
-      "kind": "game",
-      "key": "neverwinter-nights-enhanced-edition",
-      "expected": {
-        "integrations.dedicatedServerPending": "Beamdog Linux 8193.37-17 reported 0/6 and 0/10 and shut down cleanly with the private DockerDemo module. Each server still needs a playable adventure, its dependencies and a separate persistent character vault. Verify remote joins."
-      },
-      "set": {
-        "integrations.dedicatedServerPending": "Private Linux tests passed. Separate 6- and 10-slot rooms survived an agent restart. A new 4-slot room reused the released port while the other room stayed up. Beamdog 8193.37-17 used DockerDemo and separate vault directories. Supply a playable adventure with its dependencies and verify persistent characters and remote joins."
-      }
-    },
-    {
-      "kind": "game",
-      "key": "sven-co-op",
-      "expected": {
-        "integrations.dedicatedServerPending": "Private VPS test passed at 6 and 10 slots with zero players. Steam build 16648738 on svencoop1. Verify room isolation and active player counts. Verify managed hosting before enabling rentals."
-      },
-      "set": {
-        "integrations.dedicatedServerPending": "Private Linux tests passed. Separate 6- and 10-slot rooms survived an agent restart. A new 4-slot room reused the released port while the other room stayed up. Steam build 16648738 on svencoop1 reported its capacity through the server console. Verify a remote player joins and leaves and that the count follows."
-      }
-    },
-    {
-      "kind": "game",
-      "key": "zombie-panic-source",
-      "expected": {
-        "integrations.dedicatedServerPending": "Private VPS test passed at 6 and 10 slots with zero players. Steam build 26335118 on zps_asylum. Package the 32-bit libraries and isolate each server configuration. Verify managed hosting before enabling rentals."
-      },
-      "set": {
-        "integrations.dedicatedServerPending": "Private Linux tests passed. Separate 6- and 10-slot rooms survived an agent restart. A new 4-slot room reused the released port while the other room stayed up. Steam build 26335118 on zps_asylum used a private configuration for each room. Package the 32-bit libraries for deployment and check nonzero player counts before rentals."
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
