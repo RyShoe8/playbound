@@ -1,4 +1,515 @@
 {
-  "id": null,
-  "operations": []
+  "id": "windows-edition-installs-20261231-j",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "freespace-2/silent-threat-reborn",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id str, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
+        "verifiedAt": null,
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "fsport-mediavps-4.7.2",
+          "str-1.7.4",
+          "fsport-3.7.3",
+          "MVPS-4.7.3",
+          "MjnMHs-1.7.3"
+        ]
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. PlayBound selected the FreeSpace Open 26.2.0 x64 executable. We extracted all 30 required add-ons and checked their SHA-256 checksums. The mission files and mod folders matched the launch command. You need your own FreeSpace 2 files. Retail data import and gameplay remain untested. Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id str, 2026-12-24).",
+        "verifiedAt": "2027-01-01T05:21:49.664Z",
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "5c41c87038e87d66dd9bb0576513d1f5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "fsport-mediavps-4.7.2/mv_fsport_47x.vp",
+          "str-1.7.4/fsport-str.vp",
+          "fsport-3.7.3/fsport-missions.vp",
+          "MVPS-4.7.3/MV_Assets.vp",
+          "MjnMHs-1.7.3/data/missions/MainhallAquitaine.fc2",
+          "MVPS-4.7.3/MV_Root.vp"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/inferno-the-complete-saga",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Inferno, 2026-12-24). Engine: FreeSpace Open 26.0.1.",
+        "verifiedAt": null,
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_0_1_x64_SSE2.exe",
+          "Inferno-3.0.17",
+          "MVPS-4.7.3"
+        ]
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. PlayBound selected the FreeSpace Open 26.0.1 x64 executable. We extracted all 32 required add-ons and checked their SHA-256 checksums. The mission files and mod folders matched the launch command. You need your own FreeSpace 2 files. Retail data import and gameplay remain untested. Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Inferno, 2026-12-24).",
+        "verifiedAt": "2027-01-01T05:29:45.909Z",
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "e0af9c42b4ed028d7e1b1fb51cf8a5c3",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_0_1_x64_SSE2.exe",
+          "Inferno-3.0.17/data/missions/INFC.fc2",
+          "MVPS-4.7.3/MV_Assets.vp",
+          "MVPS-4.7.3/MV_Root.vp"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/derelict",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Derelict, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
+        "verifiedAt": null,
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.checksumMd5": null,
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "Derelict-4.0.10",
+          "MVPS-5.0.3"
+        ]
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. PlayBound selected the FreeSpace Open 26.2.0 x64 executable. We extracted all 23 required add-ons and checked their SHA-256 checksums. The mission files and mod folders matched the launch command. You need your own FreeSpace 2 files. Retail data import and gameplay remain untested. Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Derelict, 2026-12-24).",
+        "verifiedAt": "2027-01-01T05:19:33.303Z",
+        "installConfig.playbound_installer.baseRootFiles": [
+          "root_fs2.vp",
+          "smarty_fs2.vp",
+          "sparky_fs2.vp",
+          "sparky_hi_fs2.vp",
+          "stu_fs2.vp",
+          "tango1_fs2.vp",
+          "tango2_fs2.vp",
+          "tango3_fs2.vp",
+          "warble_fs2.vp"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "5c41c87038e87d66dd9bb0576513d1f5",
+        "installConfig.playbound_installer.expectedPaths": [
+          "fs2_open_26_2_0_x64_SSE2.exe",
+          "Derelict-4.0.10/data/missions/derelict.fc2",
+          "MVPS-5.0.3/MV_Assets.vp",
+          "MVPS-5.0.3/MV_Root.vp"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/walls-closing",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id WallsClosing, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. PlayBound selected the FreeSpace Open 26.2.0 x64 executable. We extracted all 28 required add-ons and checked their SHA-256 checksums. The mission files and mod folders matched the launch command. You need your own FreeSpace 2 files. Retail data import and gameplay remain untested. Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id WallsClosing, 2026-12-24).",
+        "verifiedAt": "2027-01-01T05:25:54.207Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/shepherds",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Shepherds, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. PlayBound selected the FreeSpace Open 26.2.0 x64 executable. We extracted all 28 required add-ons and checked their SHA-256 checksums. The mission files and mod folders matched the launch command. You need your own FreeSpace 2 files. Retail data import and gameplay remain untested. Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Shepherds, 2026-12-24).",
+        "verifiedAt": "2027-01-01T05:25:59.193Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/procyon-insurgency",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Procyon_Insurgency, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. PlayBound selected the FreeSpace Open 26.2.0 x64 executable. We extracted all 19 required add-ons and checked their SHA-256 checksums. The mission files and mod folders matched the launch command. You need your own FreeSpace 2 files. Retail data import and gameplay remain untested. Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Procyon_Insurgency, 2026-12-24).",
+        "verifiedAt": "2027-01-01T05:12:02.943Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/sync",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Sync, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. PlayBound selected the FreeSpace Open 26.2.0 x64 executable. We extracted all 22 required add-ons and checked their SHA-256 checksums. The mission files and mod folders matched the launch command. You need your own FreeSpace 2 files. Retail data import and gameplay remain untested. Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Sync, 2026-12-24).",
+        "verifiedAt": "2027-01-01T05:13:07.754Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/transcend",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Transcend, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. PlayBound selected the FreeSpace Open 26.2.0 x64 executable. We extracted all 22 required add-ons and checked their SHA-256 checksums. The mission files and mod folders matched the launch command. You need your own FreeSpace 2 files. Retail data import and gameplay remain untested. Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Transcend, 2026-12-24).",
+        "verifiedAt": "2027-01-01T05:13:10.297Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/the-scroll-of-atankharzim",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id scroll, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. PlayBound selected the FreeSpace Open 26.2.0 x64 executable. We extracted all 32 required add-ons and checked their SHA-256 checksums. The mission files and mod folders matched the launch command. You need your own FreeSpace 2 files. Retail data import and gameplay remain untested. Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id scroll, 2026-12-24).",
+        "verifiedAt": "2027-01-01T05:24:41.488Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/shadow-genesis",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id SG, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. PlayBound selected the FreeSpace Open 26.2.0 x64 executable. We extracted all 12 required add-ons and checked their SHA-256 checksums. The mission files and mod folders matched the launch command. You need your own FreeSpace 2 files. Retail data import and gameplay remain untested. Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id SG, 2026-12-24).",
+        "verifiedAt": "2027-01-01T05:12:11.809Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/shrouding-the-light",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id STL, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. PlayBound selected the FreeSpace Open 26.2.0 x64 executable. We extracted all 25 required add-ons and checked their SHA-256 checksums. The mission files and mod folders matched the launch command. You need your own FreeSpace 2 files. Retail data import and gameplay remain untested. Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id STL, 2026-12-24).",
+        "verifiedAt": "2027-01-01T05:18:27.032Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/fleet-command",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id RTS-fleet-command, 2026-12-24). Engine: FreeSpace Open 26.0.1.",
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. PlayBound selected the FreeSpace Open 26.0.1 x64 executable. We extracted the add-on and checked its SHA-256 checksum. The mission files and mod folders matched the launch command. You need your own FreeSpace 2 files. Retail data import and gameplay remain untested. Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id RTS-fleet-command, 2026-12-24).",
+        "verifiedAt": "2027-01-01T05:12:15.163Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/homesick",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Homesick, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. PlayBound selected the FreeSpace Open 26.2.0 x64 executable. We extracted the add-on and checked its SHA-256 checksum. The mission files and mod folders matched the launch command. You need your own FreeSpace 2 files. Retail data import and gameplay remain untested. Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Homesick, 2026-12-24).",
+        "verifiedAt": "2027-01-01T05:12:17.883Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/blighted",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id rogue, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. PlayBound selected the FreeSpace Open 26.2.0 x64 executable. We extracted the add-on and checked its SHA-256 checksum. The mission files and mod folders matched the launch command. You need your own FreeSpace 2 files. Retail data import and gameplay remain untested. Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id rogue, 2026-12-24).",
+        "verifiedAt": "2027-01-01T05:12:20.359Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/co-op-campaign",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id fs2coopup, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. PlayBound selected the FreeSpace Open 26.2.0 x64 executable. We extracted all 26 required add-ons and checked their SHA-256 checksums. The mission files and mod folders matched the launch command. You need your own FreeSpace 2 files. Retail data import, gameplay and multiplayer remain untested. Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id fs2coopup, 2026-12-24).",
+        "verifiedAt": "2027-01-01T05:19:20.446Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/great-war-co-op",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id fs1coopup, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. PlayBound selected the FreeSpace Open 26.2.0 x64 executable. We extracted all 24 required add-ons and checked their SHA-256 checksums. The mission files and mod folders matched the launch command. You need your own FreeSpace 2 files. Retail data import, gameplay and multiplayer remain untested. Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id fs1coopup, 2026-12-24).",
+        "verifiedAt": "2027-01-01T05:18:30.226Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freespace-2/silent-threat-reborn-co-op",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id strcoopup, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. PlayBound selected the FreeSpace Open 26.2.0 x64 executable. We extracted all 25 required add-ons and checked their SHA-256 checksums. The mission files and mod folders matched the launch command. You need your own FreeSpace 2 files. Retail data import, gameplay and multiplayer remain untested. Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id strcoopup, 2026-12-24).",
+        "verifiedAt": "2027-01-01T05:18:33.221Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "asherons-call/coldeve",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "community_verified",
+        "verificationNote": null,
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. We unpacked ThwargLauncher 7.5.2.0 and matched its installed executable to PlayBound’s search paths. Select Coldeve in ThwargLauncher. We haven’t tested the separate Asheron’s Call client, realm availability or sign-in.",
+        "verifiedAt": "2027-01-01T05:11:03.338Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "asherons-call/levistras",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "community_verified",
+        "verificationNote": null,
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. We unpacked ThwargLauncher 7.5.2.0 and matched its installed executable to PlayBound’s search paths. Select Levistras in ThwargLauncher. We haven’t tested the separate Asheron’s Call client, realm availability or sign-in.",
+        "verifiedAt": "2027-01-01T05:11:03.486Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "asherons-call/seedsow",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "community_verified",
+        "verificationNote": null,
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. We unpacked ThwargLauncher 7.5.2.0 and matched its installed executable to PlayBound’s search paths. Select Seedsow in ThwargLauncher. We haven’t tested the separate Asheron’s Call client, realm availability or sign-in.",
+        "verifiedAt": "2027-01-01T05:11:03.633Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "asherons-call/dekarutide",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "community_verified",
+        "verificationNote": null,
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. We unpacked ThwargLauncher 7.5.2.0 and matched its installed executable to PlayBound’s search paths. Select Dekarutide in ThwargLauncher. We haven’t tested the separate Asheron’s Call client, realm availability or sign-in.",
+        "verifiedAt": "2027-01-01T05:11:03.777Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "gothic-2-gold-edition/opengothic",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Check the copied directory, -g launch path and save isolation against an owned Gold installation before release.",
+        "verifiedAt": null,
+        "installConfig.playbound_installer.baseRootFiles": null,
+        "installConfig.playbound_installer.baseRootDirs": null,
+        "installConfig.playbound_installer.expectedPaths": null,
+        "installConfig.playbound_installer.checksumMd5": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows x64 install check. The OpenGothic 1.0.4259 package contains the game engine and its runtime libraries. PlayBound selects Gothic2Notr.exe with the copied game folder instead of the Spacer editor. Copying a licensed Gold install, save isolation and gameplay remain untested.",
+        "verifiedAt": "2027-01-01T05:11:14.804Z",
+        "installConfig.playbound_installer.baseRootFiles": [
+          "System/Gothic2.exe"
+        ],
+        "installConfig.playbound_installer.baseRootDirs": [
+          "Data"
+        ],
+        "installConfig.playbound_installer.expectedPaths": [
+          "Gothic2Notr.exe",
+          "libTempest.dll",
+          "libstdc++-6.dll",
+          "libgcc_s_seh-1.dll",
+          "libwinpthread-1.dll"
+        ],
+        "installConfig.playbound_installer.checksumMd5": "41d299a3ce7527878eb4252ee9686cb6"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "might-and-magic-7-for-blood-and-honor/openenroth",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Check the current x64 nightly and game-data layout against a licensed installation before release.",
+        "verifiedAt": null,
+        "installConfig.playbound_installer.baseRootDirs": null,
+        "installConfig.playbound_installer.expectedPaths": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows x64 install check. We unpacked the nightly build and confirmed PlayBound picks OpenEnroth.exe. You still need the original Might and Magic VII files. Copying those files and playing the game remain untested.",
+        "verifiedAt": "2027-01-01T05:11:15.968Z",
+        "installConfig.playbound_installer.baseRootDirs": [
+          "ANIMS",
+          "DATA",
+          "MUSIC",
+          "SOUNDS"
+        ],
+        "installConfig.playbound_installer.expectedPaths": [
+          "OpenEnroth.exe"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "syndicate-wars/syndwarsfx",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": null,
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. We unpacked swars-setup.exe from version 0.3.8.3283 and verified that swars.exe matches the build supported by PlayBound saves. Disc import, Windows registration, restoring saves and gameplay remain untested.",
+        "verifiedAt": "2027-01-01T05:11:17.436Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-jedi-knight-jedi-academy/movie-battles-ii",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Draft edition added 2 December 2026; install not yet run end to end.",
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows install check. We unpacked the official launcher installer and confirmed PlayBound recognizes MBIILauncher.exe in its installed folder. The launcher still needs to download the mod into your Jedi Academy installation. That download and joining a match remain untested.",
+        "verifiedAt": "2027-01-01T05:11:17.623Z"
+      }
+    }
+  ]
 }
