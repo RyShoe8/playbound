@@ -115,6 +115,26 @@ try {
   await stop();
   await start();
   await Promise.all(pair.map((room, i) => verify(room, before[i])));
+  if (process.argv[3] === "--client") {
+    const { verifyClient } = await import("./catalog-client-smoke.mjs");
+    const read = i => api("/managed/" + pair[i].communityServerId + "/players");
+    const result = await verifyClient(gameSlug, {
+      port: before[1].port,
+      maxPlayers: capacities[1],
+      async read() {
+        const [other, target] = await Promise.all([read(0), read(1)]);
+        assert.equal(other.players, 0, "Unexpected player in sibling room");
+        assert.equal(other.maxPlayers, capacities[0]);
+        if (botTargets) {
+          assert.equal(other.bots, botTargets[0]);
+          assert.equal(target.bots, botTargets[1]);
+        }
+        return target;
+      },
+    });
+    await Promise.all(pair.map((room, i) => verify(room, before[i])));
+    console.log(JSON.stringify({ gameSlug, privateManagedClient: true, ...result }));
+  }
   await remove(rooms[0], before[0]);
   await api("/managed", "POST", rooms[2]);
   const replacement = await verify(rooms[2]);

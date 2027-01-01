@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { sendRoomRcon } from "./rcon.js";
+import net from "node:net";
+import { once } from "node:events";
+import { parseArgonneRoom } from "./tools/argonne-room.mjs";
+import { sendRoomRcon, sendSourceRcon } from "./rcon.js";
 
 const room = { gameSlug:"openarena",rcon:"quake3",port:27980,rconPassword:"fixture-only" };
 test("silent OpenArena bot assignment is verified without replaying the write", async () => {
@@ -44,4 +47,46 @@ test("a timeout just after start is reported as still loading, later ones are re
   assert.equal(rconStillLoading(room, new Error("Bad password"), 1_000_000 + 1_000), false);
   assert.equal(rconStillLoading({ processStartedAt: 5, createdAt: 1 }, new Error("connect ECONNREFUSED"), 10), true);
   assert.equal(rconStillLoading({}, new Error("rcon timed out")), false);
+});
+
+test("Argonne needs a live roster and one matching session capacity", () => {
+  const status = "Local Address: 0.0.0.0:28670\nMap: Argonne [Argonne]\n" +
+    "Game Mode: Advance and Secure [BP_HDGame_AdvanceAndSecure_C]\n2 Human Players, 1 Bots, 0 Spectators\n";
+  const limit = "0) HDGameSession /Michael/Maps/Argonne/GameplayLayers/Argonne.Argonne:PersistentLevel.HDGameSession_2147482513.MaxPlayers = 6\n";
+  assert.deepEqual(parseArgonneRoom(status, limit), {players:2, bots:1, maxPlayers:6});
+  assert.deepEqual(parseArgonneRoom(status.replace("2 Human", "0 Human"), limit.replace("= 6","= 10")),
+    {players:0, bots:1, maxPlayers:10});
+  for (const bad of ["", status + status, status.replace("28670","28671"),
+    status.replace("Argonne", "TestMap"), status.replace("2 Human", "6 Human"),
+    status.replace("0 Spectators","1 Spectators")]) assert.equal(parseArgonneRoom(bad, limit), null);
+  for (const bad of ["",limit + limit, limit.replace("Argonne","TestMap"), limit.replace("= 6","= 0")])
+    assert.equal(parseArgonneRoom(status, bad), null);
+});
+
+test("required Source status waits through first-tick latency and rejects silence", async t => {
+  function response(id, type, body = "") {
+    const bytes = Buffer.alloc(14 + body.length);
+    bytes.writeInt32LE(bytes.length - 4);
+    bytes.writeInt32LE(id,4);
+    bytes.writeInt32LE(type,8);
+    bytes.write(body,12);
+    return bytes;
+  }
+  const listener = net.createServer(socket => {
+    socket.on("error", () => {});
+    socket.once("data", () => {
+      socket.write(response(1,2));
+      socket.once("data", () => {
+        socket.write(Buffer.concat([response(2,0),response(1,0,"wrong")]));
+        const timer = setTimeout(() => socket.write(response(2,0,"ready")), 900);
+        socket.once("close", () => clearTimeout(timer));
+      });
+    });
+  });
+  listener.listen(0, "127.0.0.1");
+  await once(listener,"listening");
+  t.after(() => listener.close());
+  const request = {port:listener.address().port, password:"staging", command:"status", requireReply:true};
+  assert.equal(await sendSourceRcon(request), "ready");
+  await assert.rejects(sendSourceRcon({...request, timeoutMs:400}), /timed out/);
 });

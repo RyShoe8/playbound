@@ -249,6 +249,35 @@ export function parseQuake3Status(packet, { mohaa = false, expectedMap } = {}) {
   return { players, maxPlayers: validMax(max), bots };
 }
 
+// A real Urban Terror client on loopback regularly reports zero ping.
+// Its server browser counts all connected seats and bots separately.
+export function parseUrbanTerrorInfo(packet, challenge) {
+  if (!Buffer.isBuffer(packet) || packet.length < 20 || packet.readInt32LE(0) !== -1) return null;
+  const lines = packet.toString("latin1", 4).replace(/\0$/, "").split("\n");
+  if (lines[0] !== "infoResponse" || !lines[1]?.startsWith("\\") || lines.slice(2).some(Boolean)) return null;
+  const parts = lines[1].slice(1).split("\\"), info = Object.create(null);
+  if (parts.length % 2) return null;
+  for (let i = 0; i < parts.length; i += 2) {
+    if (!parts[i] || Object.hasOwn(info, parts[i])) return null;
+    info[parts[i]] = parts[i+1];
+  }
+  if (!challenge || info.challenge !== challenge || info.game !== "q3ut4" ||
+      info.protocol !== "68" || info.mapname !== "ut4_casa") return null;
+  if (![info.clients, info.bots, info.sv_maxclients].every(n => /^\d{1,2}$/.test(n))) return null;
+  const total = Number(info.clients), bots = Number(info.bots), maxPlayers = Number(info.sv_maxclients);
+  if (!maxPlayers || maxPlayers > 64 || bots > total || total > maxPlayers) return null;
+  return {players:total - bots, bots, maxPlayers};
+}
+
+async function queryUrbanTerror(port) {
+  const challenge = randomBytes(6).toString("hex");
+  const request = Buffer.concat([Buffer.alloc(4, 255), Buffer.from("getinfo " + challenge + "\n")]);
+  const response = await udpRequest(port, request, {
+    requirePeerMatch:true, accept: p => parseUrbanTerrorInfo(p, challenge) !== null,
+  });
+  return parseUrbanTerrorInfo(response, challenge);
+}
+
 export async function queryQuake3(port, { mohaa = false, expectedMap } = {}) {
   const packet = await udpRequest(port, mohaa ? MOHAA_GETSTATUS : Q3_GETSTATUS, {
     accept: (p) => p.length > 4 && p.readInt32LE(0) === -1 && /^statusResponse/i.test(q3Body(p).subarray(0, 16).toString("latin1")),
@@ -1003,7 +1032,7 @@ export async function queryRoomOccupancy(room) {
       : room.cs2dReadout;
     return reply ? readCs2dStatus(file) : null;
   }
-  if (slug === "urban-terror") return queryQuake3(room.port);
+  if (slug === "urban-terror") return queryUrbanTerror(room.port);
   if (idTechTrials.has(slug)) return queryQuake3(room.port, {expectedMap: idTechTrials.get(slug).map});
   if (consoleTrials.has(slug)) {
     if (room.rcon === "source" && room.rconPassword) {

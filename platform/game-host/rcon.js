@@ -123,7 +123,7 @@ function sourcePacket(id, type, body) {
   return buf;
 }
 
-export function sendSourceRcon({ host = "127.0.0.1", port, password, command, timeoutMs = 4000 }) {
+export function sendSourceRcon({ host = "127.0.0.1", port, password, command, timeoutMs = 4000, requireReply = false }) {
   return new Promise((resolve, reject) => {
     if (!port) return reject(new Error("rcon requires a port"));
     if (!password) return reject(new Error("rcon requires a password"));
@@ -143,7 +143,10 @@ export function sendSourceRcon({ host = "127.0.0.1", port, password, command, ti
       if (err) reject(err);
       else resolve(value);
     };
-    const hard = setTimeout(() => (authed ? finish(null, out) : finish(new Error("rcon timed out"))), timeoutMs);
+    const hard = setTimeout(() => {
+      if (authed && !requireReply) finish(null, out);
+      else finish(new Error("rcon timed out"));
+    }, timeoutMs);
     socket.on("error", (err) => finish(err));
     socket.on("connect", () => socket.write(sourcePacket(1, 3, password)));
     socket.on("data", (chunk) => {
@@ -160,10 +163,12 @@ export function sendSourceRcon({ host = "127.0.0.1", port, password, command, ti
           if (id === -1) return finish(new Error("Bad rconpassword"));
           authed = true;
           socket.write(sourcePacket(2, 2, command));
-          settle = setTimeout(() => finish(null, out), 700);
+          // Hibernating servers can take a full tick to answer status.
+          // Keep the existing short grace period for fire-and-forget commands.
+          if (!requireReply) settle = setTimeout(() => finish(null, out), 700);
           continue;
         }
-        if (type === 0) {
+        if (type === 0 && (!requireReply || (id === 2 && body.length > 0))) {
           out += body;
           if (settle) clearTimeout(settle);
           settle = setTimeout(() => finish(null, out), 250);

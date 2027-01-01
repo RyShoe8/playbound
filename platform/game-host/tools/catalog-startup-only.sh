@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run only inside an unprivileged PrivateNetwork + PrivateTmp smoke service.
-# A successful check here does NOT mean that a room has reported its capacity.
+# Only Argonne reports capacity. BROKE PROTOCOL checks startup alone.
 set -euo pipefail
 [[ $EUID -ne 0 && "${PLAYBOUND_CATALOG_STAGING:-}" == 1 ]]
 [[ "$(ls /sys/class/net)" == lo && -z "$(ip route show default)" ]]
@@ -66,7 +66,7 @@ MaxActiveConnections=4
 MaxAuthAttempts=3
 INI
     timeout -k 6 65 HarshDoorstop/Binaries/Linux/HarshDoorstopServer-Linux-Shipping HarshDoorstop \
-      "AAS-TestMap?MaxPlayers=$slots?bIsLanMatch=True?bShouldAdvertise=False" \
+      "Argonne?MaxPlayers=$slots?bIsLanMatch=True?bShouldAdvertise=False" \
       -Port=28670 -QueryPort=28671 -SteamServerName=PlayBoundTest -log -stdout -unattended -NoSound >boot.log 2>&1 &
     pid=$!
     ready() {
@@ -81,9 +81,13 @@ for i in {1..130}; do
   kill -0 "$pid" || break
   if ready; then
     if [[ "$slug" == operation-harsh-doorstop ]]; then
-      (cd "$agent" && PB_TRIAL_PASS="$pass" node --input-type=module -e '
-        import {sendSourceRcon} from "./rcon.js";
-        await sendSourceRcon({port:28672, password:process.env.PB_TRIAL_PASS, command:"ListPlayers"});
+      (cd "$agent" && PB_TRIAL_PASS="$pass" PB_TRIAL_SLOTS="$slots" node --input-type=module -e '
+        import assert from "node:assert/strict";
+        import { readArgonneRoom } from "./tools/argonne-room.mjs";
+        for (let i = 0; i < 2; i++) {
+          const room = await readArgonneRoom(process.env.PB_TRIAL_PASS);
+          assert.deepEqual(room, {players:0, bots:0, maxPlayers:Number(process.env.PB_TRIAL_SLOTS)});
+        }
       ')
       grep -Fq 'Connected/Authorized' HarshDoorstop/Saved/Logs/HarshDoorstop.log
     fi
@@ -91,7 +95,11 @@ for i in {1..130}; do
     wait "$pid" || [[ $? == 143 ]]
     pid=
     released
-    echo "$slug started and released its sockets. Requested $slots slots. Capacity unverified."
+    if [[ "$slug" == operation-harsh-doorstop ]]; then
+      echo "$slug Argonne confirmed 0/$slots twice and released its sockets."
+    else
+      echo "$slug started and released its sockets. Requested $slots slots. Capacity unverified."
+    fi
     exit 0
   fi
 done

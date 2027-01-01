@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import dgram from "node:dgram";
 import { test } from "node:test";
-import { parseQuake3Status, openMohaaBotCount, parseMindustryPing, parseAssaultCubeInfo, parseChocolateDoomStatus, parseHxInfo, parseOpenMercInfo, parseRedEclipseStatus, stkDiscoveryPort, queryRoomOccupancy, LOCAL_QUERY_GAMES } from "./playerQueries.js";
+import { parseUrbanTerrorInfo, parseQuake3Status, openMohaaBotCount, parseMindustryPing, parseAssaultCubeInfo, parseChocolateDoomStatus, parseHxInfo, parseOpenMercInfo, parseRedEclipseStatus, stkDiscoveryPort, queryRoomOccupancy, LOCAL_QUERY_GAMES } from "./playerQueries.js";
 import { parseA2sOccupancy } from "./a2sQuery.js";
 import { parseDstPlayers } from "./playerQueries.js";
 import { DST_PLAYERS } from "./managedRegistry.js";
@@ -222,4 +222,16 @@ test("Core Keeper uses its auxiliary Steam query port and preserves human/bot co
   assert.equal(requests, 1);
   assert.ok(LOCAL_QUERY_GAMES.has("core-keeper"));
   assert.equal(await queryRoomOccupancy({ gameSlug: "core-keeper", port: 65535 }), null);
+});
+
+test("Urban Terror distinguishes zero-ping humans from bots with its native totals", () => {
+  const info = "\\modversion\\4.3.4\\game\\q3ut4\\sv_maxclients\\6\\bots\\1\\clients\\1" +
+    "\\mapname\\ut4_casa\\protocol\\68\\challenge\\123";
+  const parse = value => parseUrbanTerrorInfo(Buffer.concat([ff, Buffer.from("infoResponse\n" + value)]), "123");
+  assert.deepEqual(parse(info), { players:0, bots:1, maxPlayers:6 });
+  assert.deepEqual(parse(info.replace("bots\\1","bots\\0")), { players:1, bots:0, maxPlayers:6 });
+  assert.deepEqual(parse(info.replace("clients\\1","clients\\3")), { players:2, bots:1, maxPlayers:6 });
+  for (const bad of [info.slice(0,-1),info.replace("q3ut4","other"),info.replace("ut4_casa","other"),
+    info.replace("bots\\1","bots\\2"),info.replace("clients\\1","clients\\7"),
+    info.replace("\\bots\\1",""),info.replace("68","69"),info+"\\clients\\0"]) assert.equal(parse(bad),null);
 });

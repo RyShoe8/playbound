@@ -9,6 +9,7 @@ The following combinations passed both checks on 2026-12-29 UTC.
 
 | Game directory | Tested Linux build | Readiness check |
 | --- | --- | --- |
+| `cube-2-sauerbraten` | 20201227, protocol 260, matching `cube2_client` and Sauerbraten data | 6 | Joined coop edit and departed |
 | `cs2d` | 1.0.1.8 p1 client data plus x64 dedicated server | UDP echo and a fresh Lua report on de_dust2 with LAN mode enabled |
 | `cube-2-sauerbraten` | Ubuntu cube2-server and sauerbraten-server extracted together | Protocol 260 on the second port |
 | `dr-robotniks-ring-racers` | Kart Krew 2.4 with matching game data | Robotnik Coaster, server information packet with connection limit |
@@ -50,7 +51,7 @@ systemd-run --quiet --wait --pipe --collect -p User=playbound \
 | `unreal-tournament-2004` | OldUnreal 3374-rc3, System/UT2004 | 6 | DM-Rankin passed. The first empty reply took 54 seconds in both timed trials |
 | `urban-terror` | 4.3.4, UrbanTerror43/Quake3-UrT.x86_64 | 6 | ut4_casa passed |
 
-A pass requires a zero baseline, four consecutive occupied samples, an empty
+A pass requires a zero baseline, at least four consecutive occupied samples, an empty
 reply after client exit, controlled server shutdown and free ports.
 For CS2D, the test terminates only its disposable graphical client with
 `SIGKILL` to simulate a lost connection. The Lua roster must return to zero
@@ -246,6 +247,50 @@ port, checks the surviving room again and stops both.
   in the second and none in the replacement. Each must report zero humans.
 * Nazi Zombies Portable uses four, two and three seats respectively.
 
+### Client isolation after restart
+
+For a real client, stage the client files from the table above in the same
+layout as the standalone check. Run the managed command under Xvfb with
+`--client` after the slug. Allow 360 seconds per title. The agent must
+recover both processes before the client connects. The check samples both
+rooms together, verifies the target reports one human and the sibling
+reports none, waits for a real departure, and checks the same process IDs
+and capacities again. Bot counts are checked separately on CS2D. The
+existing room replacement and port reuse tests must still pass.
+
+SRB2, Ring Racers, Nazi Zombies, CS2D, UT2004, Cube 2 and Urban Terror
+passed the January managed client run. The Urban Terror client stayed
+connected for 15 occupied samples. On loopback, the generic Quake 3
+query mistook a zero-ping human for a bot. The 4.3.4 browser reply has
+explicit totals. A separate bot-only check returned one client and one
+bot. Subtract bots from clients and reject unknown or inconsistent totals.
+
+Cube 2 uses Ubuntu packages `cube2` and `sauerbraten` extracted alongside
+their matching server packages. Keep `usr/lib/cube2/cube2_client` and
+`usr/share/games/sauerbraten` under the staging game directory. The dedicated
+test used UDP 28853, query 28854 and LAN discovery 28784 on loopback. Only
+the first two are candidates for a future public profile.
+
+Soldat 2.8.2 accepted a loopback game argument but still bound its TCP
+administration listener on all interfaces in the isolated namespace. Keep
+it off public networks. No public port lease was added.
+
+### Arma 3 base game
+
+Use the same unprivileged private service, with a disposable copy under
+`/tmp/NAME/arma-3` containing Steam depots 233781 and 233783. Set
+`GAME_HOST_GAMES_DIR=/tmp/NAME` and `PLAYBOUND_ARMA3_STAGING=1` alongside
+`PLAYBOUND_CATALOG_STAGING=1`. Run `node tools/arma3-private-query.mjs`.
+Three consecutive Steam responses and socket release are required per
+mission. The command fails separately on missing mission dependencies.
+
+The January staging copy returned 0/4 on Stratis and 0/6 on Altis, then
+released both UDP ranges. Both missions reported `a3_characters_f`.
+The asset folder contained the signature without `characters_f.pbo`. A
+clean Steam query cannot establish that a mission works. Recheck the
+authorized server package and join both missions before approval. This
+test does not cover Cold War Rearmed III or modify an enrolled room.
+
 ### Warband under Wine
 
 For the TaleWorlds 1.174 package, run `bash tools/warband-private-smoke.sh`
@@ -277,15 +322,17 @@ service timeout. Replace the node command with
 `bash tools/catalog-startup-only.sh broke-protocol "$slots"` or
 `bash tools/catalog-startup-only.sh operation-harsh-doorstop "$slots"`.
 The scripts leave the staged server settings alone. Both passed with six
-and ten slots requested. Neither returned a verified live capacity.
+and ten slots requested. Only Argonne returned a verified live capacity.
 
 * BROKE PROTOCOL 1.44.4 uses the stock Linux package, Default map and
   a local whitelist. The test waits for navigation generation and UDP
   readiness. It never invokes the package's system installer.
 * Operation: Harsh Doorstop Steam tool 950900 build 26092802 uses
-  AAS-TestMap, LAN mode and a temporary RCON password. The test checks
-  match state, both UDP ports, successful Source RCON login and shutdown.
-  An empty command response does not establish an empty roster.
+  Argonne in LAN mode with a temporary RCON password. A hibernating server
+  can take more than 700 ms to return a command result. Wait for an actual
+  response to `status` and `getall GameSession MaxPlayers`. The trial confirmed
+  0/6 and 0/10 twice each. It rejects empty replies, ambiguous counts and
+  unrelated maps. Remote players and Steam access remain unverified.
 
 ## Puck needs outbound Steam access
 

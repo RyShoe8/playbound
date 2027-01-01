@@ -8,6 +8,10 @@ The newest export no longer lists the Pre-Fortress 2 party check. Its dedicated 
 
 Windows SRB2 and Ring Racers reached isolated VPS servers through a tunnel. Their Linux clients also passed locally, as did Nazi Zombies, UT2004, Urban Terror and CS2D. Each run required an empty room, four consecutive readings of one player, and an empty room after departure. All six Linux trials released their reserved ports. A tunnel does not exercise public UDP or matchmaking.
 
+A second pass tested clients through the managed registry. Cube 2, SRB2, Ring Racers, CS2D, Nazi Zombies, UT2004 and Urban Terror passed. In each case two rooms survived an agent restart, only the intended room counted the client, the count returned to zero and a replacement room reused the first port. These runs used a private network with no customer state.
+
+Operation: Harsh Doorstop returned actual roster and capacity data after the check waited for the first reply. The Arma 3 check passed the query step but failed the mission dependency check. Dysterra still exited with 222 after supplying its custom world configuration under Wine.
+
 The [retest instructions](../platform/game-host/tools/catalog-startup-smoke.md) cover the client checks and the common 32-bit runtime. The packaged libraries passed two fresh starts per game. No files from an installed commercial game were available to complete the outstanding Caesar IV, Cossacks, Motocross or Slipstream gameplay and save checks. Cossacks II is a different game.
 
 ## Earlier checks
@@ -24,14 +28,14 @@ The [retest instructions](../platform/game-host/tools/catalog-startup-smoke.md) 
 
 | Game | Integration | Stage | Remaining work |
 | --- | --- | --- | --- |
-| Arma 3 | Dedicated server | Client | Query the Steam server and connect with matching mods. Cold War Rearmed III needs its six packages, keys, a separate mission and commercial authorization. |
+| Arma 3 | Dedicated server | Client | Steam queries confirmed 0/4 and 0/6, but both missions reported a missing a3_characters_f dependency. Recheck the package and confirm clients can play. Cold War Rearmed III needs its six packages, keys, a separate mission and commercial authorization. |
 | Caesar IV | Tested by PlayBound | Owned copy | Load a GOG 1.2 city from a restored .c4s file on Windows. Test the separate Apple silicon build on macOS 26 or later. |
 | Cossacks Anthology | Cloud saves | Save check | Compare new saves in all three original folders and the separate HD copy. Check for VirtualStore redirects on an installed system. |
 | Cossacks Anthology | Party | Two PCs | Keep invitations off until the original LAN lobby and skirmish pass between two machines. |
 | Cossacks Anthology | LAN | Two PCs | Discover and finish a Back to War 1.35 skirmish between matching Windows builds. |
 | Cossacks Anthology | Campaign verification | Replay | Obtain host replay evidence for both teams, human and bot IDs, winner and finish time. HD needs separate evidence. |
 | Cossacks Anthology | Tested by PlayBound | Owned copy | Launch the original dmcr.exe and compare it with HD 0.1.0 on a compatible 1.35 install. |
-| Cube 2: Sauerbraten | Dedicated server | Two rooms | Verify protection on both the game and query ports and connect a matching client. |
+| Cube 2: Sauerbraten | Dedicated server | Managed join | A matching client occupied the expected room. Protect game and query traffic separately and keep LAN discovery private. |
 | DayZ | Dedicated server | Licensed server | Stage DayZ Server tool 223350 from an entitled Steam account. Check ports and player counts. |
 | Don't Starve Together | Dedicated server | Credential | Provision a private Klei cluster token for the test room, then repeat startup and join. |
 | Dr. Robotnik's Ring Racers | Dedicated server | Windows join | A 2.4 driver joined Robotnik Coaster and counted correctly. Check direct UDP access and race limits under managed provisioning. |
@@ -50,7 +54,7 @@ The [retest instructions](../platform/game-host/tools/catalog-startup-smoke.md) 
 | Mount & Blade II: Bannerlord | Dedicated server | Module loaded | The Linux starter now reaches TaleWorlds discovery offline. An authorized online test must verify authentication, actual listening port, join and roster. |
 | Mount & Blade: Warband | Dedicated server | Mission started | Native deathmatch opened UDP 7240 and released it cleanly in both runs. Verify actual capacity and a remote player. |
 | Neverwinter Nights: Enhanced Edition | Dedicated server | Two rooms | Replace the private DockerDemo fixture with a playable adventure, dependencies and a persistent vault per room. Join remotely. |
-| Operation: Harsh Doorstop | Dedicated server | Client | Verify Steam access rules, a playable map, and real player counts. The earlier RCON login alone cannot establish occupancy. |
+| Operation: Harsh Doorstop | Dedicated server | Live counts | Argonne reported 0/6 and 0/10 twice each. Verify an occupied seat and Steam access rules. |
 | Path of Titans | Dedicated server | Credential | Provision an owner-authorized Alderon host token, then test the server. |
 | Project Reality: BF2 | Dedicated server | License | Obtain Project Reality server approval and its corresponding licensed files. |
 | Puck | Dedicated server | Client | Validate actual capacity and an occupied roster through a managed room. The prior unlisted startup requested 6 and 10 slots. |
@@ -71,7 +75,7 @@ The [retest instructions](../platform/game-host/tools/catalog-startup-smoke.md) 
 | Sven Co-op | Dedicated server | Two rooms | Verify a real player on svencoop1 and the occupied count during a second concurrent session. |
 | SWAT 4: Gold Edition | Dedicated server | Owned data | Supply licensed Windows game and server files. Check modes, map, slots and player query. |
 | Unreal Tournament 2004 | Dedicated server | Linux join | DM-Rankin accepted a player. Both timed runs took 54 seconds to clear the count. Verify external access, isolation and hosting rights. |
-| Urban Terror | Dedicated server | Linux join | A 4.3.4 client joined ut4_casa. Check public routing and counts in a managed room. |
+| Urban Terror | Dedicated server | Managed join | The native browser query counted a zero-ping player correctly on ut4_casa. Verify a public connection with a remote client. |
 | VALORANT | Campaign verification | Credential | Configure an authorized Riot production API key through secret management. Validate one completed match. |
 | Wreckfest | Dedicated server | Runtime | Wine bound game and query ports, but both local A2S queries returned no count and the test required forced shutdown. Test natively on Windows. |
 | Zombie Panic! Source | Dedicated server | Packaged | The private runtime worked on zps_asylum at 6 and 10 slots. Check remote joins and departures with the managed package. |
@@ -90,7 +94,7 @@ The [retest instructions](../platform/game-host/tools/catalog-startup-smoke.md) 
 | Project 5: Sightseer | Dedicated server | Licensed server | Stage an authorized P5SServer.exe after anonymous Steam access was denied. Check world startup, count and shutdown. |
 | S.T.A.L.K.E.R.: Call of Pripyat | Dedicated server | Owned data | Stage matching Call of Pripyat data and patch. Verify its own multiplayer join. |
 | S.T.A.L.K.E.R.: Shadow of Chernobyl | Dedicated server | Owned data | Stage matching Shadow of Chernobyl data and patch. Verify its multiplayer join separately. |
-| Soldat | Dedicated server | Two rooms | Check that the admin port stays private and a real player can join the managed room. |
+| Soldat | Dedicated server | Two rooms | The TCP admin port bound to every interface inside the isolated network. Keep it private. The Windows client failed under Wine before joining. Test a native client. |
 
 ## Checking an owned Windows installation
 
