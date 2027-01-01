@@ -5,7 +5,7 @@ set -euo pipefail
 [[ "$PWD" =~ ^/opt/playbound-host/staging/[A-Za-z0-9_.-]+$ && "${1:-}" =~ ^(6|10)$ ]]
 src="$PWD/games/wreckfest"
 [[ "$(realpath "$src")" == "$src" && "$(tr -d '[:space:]' <"$src/steam_appid.txt")" == 228380 ]]
-export QUERY="$PWD/agent/a2sQuery.js"
+export QUERY="$(realpath "$(dirname "$0")/../a2sQuery.js")"
 umask 077
 HOME=$(mktemp -d /tmp/pb-wreckfest.XXXXXXXX)
 export HOME WINEARCH=win64 WINEPREFIX="$HOME/wine" WINEDEBUG=-all WINEDLLOVERRIDES=mscoree,mshtml=
@@ -66,6 +66,14 @@ if [[ "${PLAYBOUND_WRECKFEST_CAPTURE:-}" == 1 ]]; then
   printf 'Wreckfest console (PNG): '
   base64 -w0 "$HOME/roster.png"
   printf '\n'
+fi
+if [[ "${PB_PAIR_CHECK:-}" == 1 ]]; then
+  echo "READY $(readlink /proc/self/ns/net)"
+  read -rt 110 action
+  [[ "$action" == recheck ]]
+  kill -0 "$pid"
+  bound 27016
+  bound 33540
 fi
 command_in_room exit
 for i in {1..50}; do kill -0 "$pid" 2>/dev/null || break; sleep .3; done

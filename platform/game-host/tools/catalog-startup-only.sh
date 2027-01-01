@@ -80,6 +80,13 @@ for i in {1..130}; do
   sleep 1
   kill -0 "$pid" || break
   if ready; then
+    if [[ "${PB_PAIR_CHECK:-}" == 1 ]]; then
+      echo "READY $(readlink /proc/self/ns/net)"
+      read -rt 110 action
+      [[ "$action" == recheck ]]
+      kill -0 "$pid"
+      ready
+    fi
     if [[ "$slug" == operation-harsh-doorstop ]]; then
       (cd "$agent" && PB_TRIAL_PASS="$pass" PB_TRIAL_SLOTS="$slots" node --input-type=module -e '
         import assert from "node:assert/strict";

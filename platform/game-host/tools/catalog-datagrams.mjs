@@ -1,6 +1,6 @@
 // Only protocols exercised by the two halves of the private operator test.
-const sourceGames = new Set(["dystopia", "zombie-panic-source"]);
-const supported = new Set([...sourceGames, "sven-co-op", "srb2", "cs2d", "nazi-zombies-portable"]);
+const sourceGames = new Set(["dystopia", "zombie-panic-source", "pirates-vikings-and-knights-ii", "pre-fortress-2"]);
+const supported = new Set([...sourceGames, "sven-co-op", "srb2", "cs2d", "soldat", "nazi-zombies-portable"]);
 export function clientEndpoint(slug) {
   if (!supported.has(slug)) throw Error("Unsupported private client");
   // Use distinct loopback endpoints on both sides for Source.

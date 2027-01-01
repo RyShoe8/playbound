@@ -1,4 +1,115 @@
 {
-  "id": null,
-  "operations": []
+  "id": "isolated-room-rechecks-20270101",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "knockout-city",
+      "expected": {
+        "integrations.dedicatedServerPending": "Steam installed the Windows Private Server Edition 10.0 (build 13885734), including KnockoutCityServer.exe. Verify a private match and live player counts. Velan limits use to personal, non-commercial play. Managed rentals need separate permission."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Windows 10.0 build 13885734 authenticated a local test account on a password-protected server and disconnected. Verify an actual match and player counts. Velan limits use to personal, non-commercial play. Rentals need separate permission."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "pirates-vikings-and-knights-ii",
+      "expected": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Separate 6- and 10-slot rooms survived an agent restart. A new 4-slot room reused the released port while the other room stayed up. Build 24661910 on bt_island used separate configs and the 32-bit server. Verify remote joins, occupied counts and public port protection before rentals."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Windows build 24661905 joined bt_island on 32-bit server 24661910. The roster went from zero to one and back. Traffic continued through agent restart and replacement of a separate room. Verify public port protection and customer provisioning."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "pre-fortress-2",
+      "expected": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Separate 6- and 10-slot rooms survived an agent restart. A new 4-slot room reused the released port while the other room stayed up. Version 0.7.6 on ctf_2fort used the previous2021 SDK with separate room files. Verify a matching client can join and be counted before hosting."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Two ctf_2fort rooms on 0.7.6 with the previous2021 SDK retained their profiles and limits after an abrupt agent stop. A replacement reused the released port. Verify a compatible player joining and leaving, then customer provisioning."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "neverwinter-nights-enhanced-edition",
+      "expected": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Separate 6- and 10-slot rooms survived an agent restart. A new 4-slot room reused the released port while the other room stayed up. Beamdog 8193.37-17 used DockerDemo and separate vault directories. Supply a playable adventure with its dependencies and verify persistent characters and remote joins."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Beamdog 8193.37-17 kept two DockerDemo rooms and separate profiles intact through an abrupt agent stop. Supply a playable adventure with dependencies. Verify remote joins and persistent characters in separate vaults."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "soldat",
+      "expected": {
+        "integrations.dedicatedServerPending": "Soldat 2.8.2 held both test rooms. The admin TCP listener binds to all interfaces even with the game IP set to loopback. Keep it inside an isolated network. Verify UDP-only public routing and a real player on ctf_Ash before rentals."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Soldat 2.8.2 preserved separate rooms and bot counts after an abrupt agent stop. The Windows client exchanged UDP packets without a confirmed seat. Verify a player joining and leaving ctf_Ash. Keep the all-interface TCP admin listener isolated."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "mount-and-blade-warband",
+      "expected": {
+        "integrations.dedicatedServerPending": "Warband 1.174 started two private Native rooms under Wine. The running servers reported 6 and 10 seats in separate retests with public listing off. Both exited cleanly and released UDP 7240. Verify a remote player joins, is counted and leaves."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Warband 1.174 Native confirmed six and ten seats. Two missions under Wine shared port number 7240 in separate networks. The survivor kept its listener and both released UDP on exit. Verify a remote join, player counts and departure."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wreckfest",
+      "expected": {
+        "integrations.dedicatedServerPending": "Wreckfest build 17145474 under Wine showed an empty roster then one marked bot in both private trials. Both servers exited cleanly and released the game and query ports. Steam queries returned no counts. Verify capacity and human joins on native Windows."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Build 17145474 ran two isolated Wine servers with a bot in each. The survivor retained both game and query ports and both servers exited cleanly. Steam queries returned no counts. Verify native Windows queries, capacity and human players."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "operation-harsh-doorstop",
+      "expected": {
+        "integrations.dedicatedServerPending": "Build 26092802 loaded Argonne. Live server queries confirmed 0/6 and 0/10 twice through RCON. Verify occupied seats with a remote client and confirm Steam access rules before rentals."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Build 26092802 ran two simultaneous Argonne rooms in separate networks. RCON confirmed 0/6 twice and the survivor still reported 0/10 twice after its neighbor stopped. Verify occupied seats and Steam access rules."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "broke-protocol",
+      "expected": {
+        "integrations.dedicatedServerPending": "Linux 1.44.4 loaded the Default map and stopped cleanly with 6 and 10 slots requested. Confirm hosting terms, master server connectivity and live capacity before enabling PlayBound hosting."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Linux 1.44.4 ran two whitelisted Default rooms on UDP 28600 in separate networks. The survivor kept its listener. Six and ten slots were requested. Verify reported capacity, master-server access and commercial hosting permission."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "puck",
+      "expected": {
+        "integrations.dedicatedServerPending": "Puck B1692 (Linux Steam tool 3481440 build 27500815) connected to Steam, reported ready and released TCP and UDP 30609 after shutdown in two unlisted tests. Six and ten slots were requested. Verify the actual capacity, player counts and managed room isolation before rentals."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Puck B1692 rejects duplicate IP and port registrations even for unlisted rooms. Two password-protected Steam rooms passed together using distinct TCP and UDP ports 30609 and 30610. Verify reported capacity, player counts and managed port allocation."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "nova-life-amboise",
+      "expected": {
+        "integrations.dedicatedServerPending": "Linux 1.69 reported 0/6 and 0/10 and shut down cleanly with a 5550 MiB test limit. A 4300 MiB limit caused an out-of-memory stop. Verify Steam, player joins, saves and memory under load."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Linux 1.69 reopened the same trial database and retained a test marker across restart. Both boots reported 0/6. Peak memory was about 4.8 GiB with no players. Verify Steam, real player saves, joins and memory under load before sizing rooms."
+      }
+    }
+  ]
 }

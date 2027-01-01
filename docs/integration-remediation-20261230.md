@@ -2,6 +2,12 @@
 
 The latest inbox export contains 67 checks across 56 games. 50 checks concern dedicated hosting. Each row below corresponds to one item in the export. The checks apply to the named edition only.
 
+## Additional private checks on 1 January
+
+The Windows Knockout City test used a one-player limit. The account authenticated with the local backend and disconnected. The server reported an unrecognized UPnP device. It logged no successful mapping and the router provided no mapping inventory. All test processes and listeners closed. No firewall access was granted.
+
+The next ten games received [new evidence](../platform/game-host/tools/catalog-startup-smoke.md#additional-private-verification). Only Pirates, Vikings & Knights II demonstrated an occupied room recovering in this batch. An empty room, a bot or a database marker cannot establish a human join. None of these operator tests enables public hosting.
+
 ## 1 January retest
 
 The newest export no longer lists the Pre-Fortress 2 party check. Its dedicated room still needs a client. The table tracks all 67 current items. Private tests leave every hosting restriction in place.
@@ -61,7 +67,7 @@ See [operator instructions](../platform/game-host/tools/catalog-startup-smoke.md
 | Freelancer | Dedicated server | Licensed server | Supply FLServer, isolate character saves and verify human occupancy. |
 | Grand Theft Auto V | Dedicated server | Permission | FiveM needs FXServer, an authorized Cfx.re key and commercial hosting approval. |
 | Hytale | Dedicated server | Credential | Authorize an isolated server account and test the per-server sign-in workflow. |
-| Knockout City | Dedicated server | Windows installed | Steam 2915930 build 13885734 included the client and server. Verify a private match and player counts. The [Velan license](https://store.steampowered.com/eula/2915930_eula_0) is personal and non-commercial. Keep paid hosting off. |
+| Knockout City | Dedicated server | Private login | Windows 10.0 build 13885734 authenticated a local test account on a password-protected server and disconnected. Verify an actual match and player counts. [Velan](https://store.steampowered.com/eula/2915930_eula_0) limits use to personal, non-commercial play. Rentals need separate permission. |
 | MechWarrior: Living Legends | Dedicated server | Matched client | All 782 files matched 0.20.2 revision 26110801. Verify a connection, customer isolation and direct public access in a 6/12-slot test. |
 | Minecraft | Dedicated server | Approval | Review customer availability for Java and Bedrock separately. Retain their separate world restore and rollback checks. |
 | Motocross Madness 2 | Cloud saves | Save check | Compare rider profile changes across a Pro Circuit race on stock and RC1. Keep control.ctl local. OpenMCM2 has a different format. |
@@ -70,12 +76,12 @@ See [operator instructions](../platform/game-host/tools/catalog-startup-smoke.md
 | Motocross Madness 2 | Campaign verification | Race result | Capture a National race result with stable rider identity, human and bot separation, and final standings. |
 | Motocross Madness 2 | Tested by PlayBound | Owned copy | Launch an installed disc version, test RC1 on a duplicate and roll it back. |
 | Mount & Blade II: Bannerlord | Dedicated server | Module loaded | The Linux starter now reaches TaleWorlds discovery offline. An authorized online test must verify authentication, actual listening port, join and roster. |
-| Mount & Blade: Warband | Dedicated server | Mission started | Native confirmed six and ten seats and released UDP 7240. Verify remote join, human occupancy and departure. |
-| Neverwinter Nights: Enhanced Edition | Dedicated server | Two rooms | Replace the private DockerDemo fixture with a playable adventure, dependencies and a persistent vault per room. Join remotely. |
-| Operation: Harsh Doorstop | Dedicated server | Live counts | Argonne reported 0/6 and 0/10 twice each. Verify an occupied seat and Steam access rules. |
+| Mount & Blade: Warband | Dedicated server | Room isolation | Warband 1.174 Native confirmed six and ten seats. Two missions under Wine shared port number 7240 in separate networks. The survivor kept its listener and both released UDP on exit. Verify a remote join, player counts and departure. |
+| Neverwinter Nights: Enhanced Edition | Dedicated server | Agent crash | Beamdog 8193.37-17 kept two DockerDemo rooms and separate profiles intact through an abrupt agent stop. Supply a playable adventure with dependencies. Verify remote joins and persistent characters in separate vaults. |
+| Operation: Harsh Doorstop | Dedicated server | Room isolation | Build 26092802 ran two simultaneous Argonne rooms in separate networks. RCON confirmed 0/6 twice and the survivor still reported 0/10 twice after its neighbor stopped. Verify occupied seats and Steam access rules. |
 | Path of Titans | Dedicated server | Credential | Provision an owner-authorized Alderon host token, then test the server. |
 | Project Reality: BF2 | Dedicated server | License | Obtain Project Reality server approval and its corresponding licensed files. |
-| Puck | Dedicated server | Client | Validate actual capacity and an occupied roster through a managed room. The prior unlisted startup requested 6 and 10 slots. |
+| Puck | Dedicated server | Registration | Puck B1692 rejects duplicate IP and port registrations even for unlisted rooms. Two password-protected Steam rooms passed together using distinct TCP and UDP ports 30609 and 30610. Verify reported capacity, player counts and managed port allocation. |
 | Quake III Arena | Dedicated server | Owned data | Supply baseq3/pak0.pk3 through pak8.pk3 from the patched game. Test q3dm and a player join. |
 | Resonite | Dedicated server | Credential | The headless server requires a supporter code and a reviewed setup. |
 | Return to Castle Wolfenstein | Dedicated server | Owned data | Supply the game's Main multiplayer PK3 files and test iortcw, player reporting and persisted settings. |
@@ -95,10 +101,10 @@ See [operator instructions](../platform/game-host/tools/catalog-startup-smoke.md
 | Unreal Tournament 2004 | Dedicated server | Occupied recovery | OldUnreal 3374-rc3 kept one Linux player on DM-Rankin through a test agent restart and neighboring room replacement. Allow a minute for disconnect reporting. Verify public access and hosting permission. |
 | Urban Terror | Dedicated server | Occupied recovery | Urban Terror 4.3.4 counted a zero-ping client on ut4_casa through a test agent restart and neighboring room replacement. The seat cleared after exit. Verify a remote join and human count through protected public ports. |
 | VALORANT | Campaign verification | Credential | Configure an authorized Riot production API key through secret management. Validate one completed match. |
-| Wreckfest | Dedicated server | Query | The private console distinguished a bot from an empty roster and both rooms exited cleanly. Test native Windows Steam queries, reported capacity and human occupancy. |
+| Wreckfest | Dedicated server | Room isolation | Build 17145474 ran two isolated Wine servers with a bot in each. The survivor retained both game and query ports and both servers exited cleanly. Steam queries returned no counts. Verify native Windows queries, capacity and human players. |
 | Zombie Panic! Source | Dedicated server | Occupied recovery | Windows build 26335113 joined server 26335118 on zps_asylum through a private tunnel. Traffic continued through test agent recovery and neighboring room replacement. Roster went from 0 to 1 to 0. Verify direct UDP and customer provisioning. |
 | BATTALION: Legacy | Dedicated server | Steam | Existing logs show Steam session creation failed after the local listener started. Verify registration and an actual game and query response. |
-| BROKE PROTOCOL | Dedicated server | Permission | Confirm hosting terms, master-server connectivity and actual capacity for the Default map. |
+| BROKE PROTOCOL | Dedicated server | Room isolation | Linux 1.44.4 ran two whitelisted Default rooms on UDP 28600 in separate networks. The survivor kept its listener. Six and ten slots were requested. Verify reported capacity, master-server access and commercial hosting permission. |
 | CS2D | Dedicated server | Occupied recovery | CS2D 1.0.1.8 p1 kept Windows and Linux players on de_dust2 through test agent recovery. The roster distinguished bots from humans and cleared the lost seat. Verify public UDP and customer provisioning. |
 | Dysterra | Dedicated server | Runtime | Reproduced exit 222 on a fresh 64-bit Wine prefix with the shipped dedicated binary. Test native Windows and verify a world, port and roster. |
 | Dystopia | Dedicated server | Occupied recovery | Windows build 27317821 joined server 27317830 on dys_broadcast through a private tunnel. Traffic continued through test agent recovery and neighboring room replacement. Roster went from 0 to 1 to 0. Verify direct UDP and customer provisioning. |
@@ -106,13 +112,13 @@ See [operator instructions](../platform/game-host/tools/catalog-startup-smoke.md
 | Gradius Remake | Install & detection | Build | The upstream project has no published Windows release. Verify an authorized executable and matching install layout before configuring detection. |
 | Nazi Zombies: Portable | Dedicated server | Occupied recovery | Vril a66caa3 kept Windows and Linux players on ndu through test agent recovery. Windows needed a separate UDP socket per player. Normal exit cleared the seat. Verify protected session ports and stale connections after abrupt loss. |
 | No Love Lost | Dedicated server | Client | Confirm Steam registration, query port and a player in the session. |
-| Nova-Life: Amboise | Dedicated server | Load test | Test joins, persistence, Steam and peak memory under player load before sizing rooms. The earlier private startup needed 5550 MiB. |
-| Pirates, Vikings & Knights II | Dedicated server | Two rooms | Verify the managed 32-bit runtime and an occupied game on bt_island. |
-| Pre-Fortress 2 | Dedicated server | Two rooms | Join ctf_2fort using a compatible mod client and verify the customer provisioning path. |
+| Nova-Life: Amboise | Dedicated server | Database restart | Linux 1.69 reopened the same trial database and retained a test marker across restart. Both boots reported 0/6. Peak memory was about 4.8 GiB with no players. Verify Steam, real player saves, joins and memory under load before sizing rooms. |
+| Pirates, Vikings & Knights II | Dedicated server | Occupied recovery | Windows build 24661905 joined bt_island on 32-bit server 24661910. The roster went from zero to one and back. Traffic continued through agent restart and replacement of a separate room. Verify public port protection and customer provisioning. |
+| Pre-Fortress 2 | Dedicated server | Agent crash | Two ctf_2fort rooms on 0.7.6 with the previous2021 SDK retained their profiles and limits after an abrupt agent stop. A replacement reused the released port. Verify a compatible player joining and leaving, then customer provisioning. |
 | Project 5: Sightseer | Dedicated server | Licensed server | Stage an authorized P5SServer.exe after anonymous Steam access was denied. Check world startup, count and shutdown. |
 | S.T.A.L.K.E.R.: Call of Pripyat | Dedicated server | Owned data | Stage matching Call of Pripyat data and patch. Verify its own multiplayer join. |
 | S.T.A.L.K.E.R.: Shadow of Chernobyl | Dedicated server | Owned data | Stage matching Shadow of Chernobyl data and patch. Verify its multiplayer join separately. |
-| Soldat | Dedicated server | Two rooms | The TCP admin port bound to every interface inside the isolated network. Keep it private. The Windows client failed under Wine before joining. Test a native client. |
+| Soldat | Dedicated server | Agent crash | Soldat 2.8.2 preserved separate rooms and bot counts after an abrupt agent stop. The Windows client exchanged UDP packets without a confirmed seat. Verify a player joining and leaving ctf_Ash. Keep the all-interface TCP admin listener isolated. |
 
 ## Checking an owned Windows installation
 

@@ -40,10 +40,10 @@ test("do not buffer unbounded datagrams when backpressured", () => {
 test("remote smoke rejects arbitrary games before opening a socket", async () => {
   assert.throws(() => clientEndpoint("unknown"), /Unsupported/);
   await assert.rejects(verifyRemote("unknown", {}), /Unsupported|AssertionError/);
-  for (const slug of ["dystopia", "zombie-panic-source"]) {
+  for (const slug of ["dystopia", "zombie-panic-source", "pirates-vikings-and-knights-ii", "pre-fortress-2"]) {
     assert.deepEqual(clientEndpoint(slug), { address: "127.0.0.2", port: 39632 });
   }
-  for (const slug of ["cs2d", "nazi-zombies-portable", "sven-co-op", "srb2"]) {
+  for (const slug of ["cs2d", "soldat", "nazi-zombies-portable", "sven-co-op", "srb2"]) {
     assert.deepEqual(clientEndpoint(slug), { address: "127.0.0.1", port: 39631 });
   }
 });

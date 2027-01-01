@@ -13,7 +13,8 @@ import { catalogTrialsEnabled, managedTrialGames } from "../catalogTrials.js";
 import { isLinuxPortBound } from "../portReadiness.js";
 
 const gameSlug = process.argv[2];
-const mode = process.argv[3];
+const crash = process.argv[3] === "--agent-crash";
+const mode = crash ? undefined : process.argv[3];
 assert.ok([undefined, "--client", "--remote-client"].includes(mode), "Unknown trial mode");
 assert.ok(catalogTrialsEnabled && process.env.PB_PRIVATE_MANAGED_TEST === "1", "Private Linux staging only");
 assert.ok(managedTrialGames.includes(gameSlug), "Unreviewed game");
@@ -63,11 +64,14 @@ async function start() {
   }
   throw Error("Test agent not ready");
 }
-async function stop() {
+async function stop(abrupt = false) {
+  if (abrupt) assert.ok(agent?.exitCode === null && !agent.signalCode, "Agent already exited");
   if (agent?.exitCode === null && !agent.signalCode) {
     const closed = once(agent, "exit");
-    agent.kill();
-    await closed;
+    // Only our private child. Leave both game processes and their state intact.
+    assert.ok(agent.kill(abrupt ? "SIGKILL" : "SIGTERM"));
+    const [, signal] = await closed;
+    if (abrupt) assert.equal(signal, "SIGKILL");
   }
 }
 async function verify(room, expected, players = 0) {
@@ -114,9 +118,21 @@ try {
   const before = await Promise.all(pair.map(room => verify(room)));
   assert.notEqual(before[0].pid, before[1].pid);
   assert.notEqual(before[0].port, before[1].port);
-  await stop();
+  const markers = pair.map(room => path.join(root, gameSlug, room.communityServerId, ".trial-id"));
+  if (crash) {
+    for (const [i, marker] of markers.entries()) {
+      assert.equal(fs.realpathSync(path.dirname(marker)), path.dirname(marker));
+      fs.writeFileSync(marker, pair[i].communityServerId, { flag: "wx", mode: 0o600 });
+    }
+  }
+  await stop(crash);
   await start();
   await Promise.all(pair.map((room, i) => verify(room, before[i])));
+  if (crash) {
+    for (const [i, marker] of markers.entries()) {
+      assert.equal(fs.readFileSync(marker, "utf8"), pair[i].communityServerId);
+    }
+  }
   let sibling = 0, replacement, receipt;
   async function replaceSibling(players) {
     await remove(rooms[0], before[0]);
@@ -162,6 +178,7 @@ try {
   await remove(rooms[2], replacement);
   await remove(rooms[1], before[1]);
   assert.equal((await api("/managed")).rooms.length, 0);
+  if (crash) console.log(gameSlug, "passed abrupt agent restart and separate profile checks");
   const report = mode === "--remote-client" ? console.error : console.log;
   if (receipt) report(JSON.stringify({ gameSlug, privateManagedClient: true, occupiedRecovery: true, ...receipt }));
   report(gameSlug, "passed separate", capacities.slice(0,2).join("/"), "rooms, recovery,", capacities[2], "slot port reuse and shutdown");

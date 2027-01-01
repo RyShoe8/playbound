@@ -389,6 +389,7 @@ Wait for `READY`, then start one matching game client with the arguments below. 
 | Slug | Windows client and server | Map | Client arguments |
 | --- | --- | --- | --- |
 | sven-co-op | Steam 16648734 and 16648738 | svencoop1 | `+connect 127.0.0.1:39631` |
+| pirates-vikings-and-knights-ii | Steam 24661905 and 24661910 | bt_island | `pvkii_win64.exe -game "<absolute path to pvkii folder>" -ip 127.0.0.1 +connect 127.0.0.2:39632` |
 | dystopia | Steam 27317821 and 27317830 | dys_broadcast | `-game "<absolute path to dystopia folder>" -ip 127.0.0.1 +connect 127.0.0.2:39632` |
 | zombie-panic-source | Steam 26335113 and 26335118 | zps_asylum | `-game "<absolute path to zps folder>" -ip 127.0.0.1 +connect 127.0.0.2:39632` |
 | srb2 | 2.2.15 | Greenflower Zone | `-nodownload -connect 127.0.0.1:39631` |
@@ -398,3 +399,64 @@ Wait for `READY`, then start one matching game client with the arguments below. 
 Dystopia and Zombie Panic need distinct loopback addresses on both sides. Wait for the map to load. A seat can be reserved before the game exchanges regular traffic. The test requires traffic in both directions after recovery and two empty readings on departure. Lost clients may take more than a minute to clear.
 
 [Vril assigns a separate UDP socket to each player](https://github.com/nzp-team/vril-engine/blob/a66caa3/source/platform/sdl/net_dgrm.c#L963-L990). The private test checks its owner before following the handoff. Relaying only the initial port counted a seat but stopped after one packet in each direction. Normal Windows exit passed. One abrupt disconnect returned an invalid count, so keep abrupt loss and public port handling open. Never open a range of ephemeral ports to reproduce this check.
+
+## Additional private verification
+
+On 1 January 2027 the Pirates, Vikings & Knights II Windows client reached
+bt_island, held a seat during agent recovery and sibling replacement, then
+returned to zero. Soldat 1.7.1.1 sent and received UDP with
+`-join 127.0.0.1 39631` but never registered a player. Keep its administrative
+TCP port inside the private namespace. Pre-Fortress 2 shares the Source
+transport and still needs a matching client.
+
+In the same isolated managed test environment, use
+`node tools/managed-catalog-smoke.mjs <slug> --agent-crash`. This kills only the
+harness's own disposable agent after two rooms answer. The replacement must
+recover the original game process start times, PIDs, ports, room IDs, separate
+profile markers and counts. The test then replaces one room and checks
+the survivor. Pirates, Vikings & Knights II, Pre-Fortress 2, Neverwinter
+Nights EE (DockerDemo only) and Soldat passed with 10, 6 and 4 slots. The
+Soldat test also checked two, one and zero bots respectively.
+
+### Two independent test networks
+
+Run `python3 tools/private-sibling-smoke.py "$STAGE" <slug>` from a trusted
+game-host checkout on the staging machine with permission to run systemd
+units or Docker. Do not execute privileged scripts out of a writable game
+directory. Use a clean staging tree and run only one pair at a time.
+The supervisor waits for both independent network identifiers, rechecks
+and stops the first server, then rechecks and stops the survivor.
+A failed check, duplicate namespace or nonzero shutdown fails the run.
+
+| Slug | Verified in the simultaneous run | Still unverified |
+| --- | --- | --- |
+| `mount-and-blade-warband` | Native missions, UDP 7240 in both networks, window active on recheck, clean exits | Occupied roster |
+| `wreckfest` | One bot joined each, query and game listeners survived in the second network, clean exits | Native Windows Steam queries and human counts |
+| `broke-protocol` | Whitelisted Default map, navigation and UDP 28600 | Live limits, registration and hosting rights |
+| `operation-harsh-doorstop` | Two RCON readings per Argonne server, 0/6 and 0/10, including the survivor | Occupied roster and Steam access |
+| `puck` | Anonymous Steam, unlisted password-protected rooms, TCP and UDP on distinct ports | Actual capacity and occupied roster |
+
+Puck requires outbound access. Even with distinct Docker networks and no
+published ports, the backend rejected the second registration with the same
+IP and port. Reserve different game ports per external IP. The paired smoke
+uses 30609 and 30610. The single-room smoke retains 30609. No customer
+allocator or rental availability changes here.
+
+### Nova-Life database restart
+
+Use the previous private Linux service settings with a fresh compiled probe.
+Mask the staged `nova-life-amboise/Servers` directory with a new writable
+tmpfs mounted only inside this unit. Never use an existing world. For example,
+add this property to the systemd-run command before starting the Node process.
+
+```sh
+-p "TemporaryFileSystem=$STAGE/games/nova-life-amboise/Servers:rw,mode=0700,uid=$(id -u playbound),gid=$(id -g playbound),size=160M"
+```
+
+Run `node tools/nova-restart-smoke.mjs` with Python 3 and SQLite available.
+Allow at least 2 GiB of spare available memory beyond the unit limit and run
+alone. With MemoryMax=5100M, MemoryHigh=4890M and swap disabled for this unit,
+both boots reported 0/6 from fresh readings. The running processes opened the
+same life.db, a disposable marker survived, SQLite quick_check passed and all
+reserved ports closed. Peak cgroup usage was 5,128,585,216 bytes. This does
+not measure player load, gameplay saves or Steam connectivity.

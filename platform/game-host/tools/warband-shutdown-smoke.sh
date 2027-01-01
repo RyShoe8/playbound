@@ -16,7 +16,7 @@ sed -E -e "s/^set_max_players .*/set_max_players $2 $2\\r/" \
   -e '/^start/i set_add_to_game_servers_list 0\r\nset_server_name PrivateTrial\r' Sample_Deathmatch.txt > trial.txt
 grep -q "^set_max_players $2 $2" trial.txt
 export slots="$2"
-xvfb-run -a bash -se <<'ROOM'
+xvfb-run -a bash -se 3<&0 <<'ROOM'
 set -eu
 bound() { ss -uln | grep -q ':7240 '; }
 ! bound || exit 1
@@ -47,6 +47,14 @@ if [[ "${PLAYBOUND_WARBAND_CAPTURE:-}" == 1 ]]; then
   printf 'Warband console (PNG): '
   base64 -w0 "$HOME/limits.png"
   printf '\n'
+fi
+if [[ "${PB_PAIR_CHECK:-}" == 1 ]]; then
+  echo "READY $(readlink /proc/self/ns/net)"
+  read -rt 110 action <&3
+  [[ "$action" == recheck ]]
+  kill -0 "$pid"
+  bound
+  [[ "$(xdotool getwindowfocus)" == "$window" ]]
 fi
 xdotool type --delay 60 exit
 xdotool key Return
