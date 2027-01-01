@@ -1,4 +1,37 @@
 {
-  "id": null,
-  "operations": []
+  "id": "daoc-windows-packages-20270101",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "dark-age-of-camelot/eden",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "playbound_verified",
+        "verificationNote": null,
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows package check. Verified the Eden setup download and the publisher’s SHA-512 checksum for 4.0.1160. Extracted Eden Launcher.exe and confirmed PlayBound selects it over the setup program, including from a cached recipe. The setup wizard, game download, sign-in and realm access were not tested.",
+        "verifiedAt": "2027-01-01T10:12:10.111Z"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "dark-age-of-camelot/blackthorn",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "playbound_verified",
+        "verificationNote": null,
+        "verifiedAt": null
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows package check. Verified the Blackthorn setup download and the publisher’s SHA-512 checksum for 0.30.208. Extracted Blackthorn Launcher.exe and confirmed PlayBound selects it over the setup program, including from a cached recipe. The setup wizard, game download, sign-in and realm access were not tested.",
+        "verifiedAt": "2027-01-01T10:12:10.402Z"
+      }
+    }
+  ]
 }
