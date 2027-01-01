@@ -35,6 +35,16 @@ On the [campaign page](https://playbound.club/events?filter=campaign), select **
 
 The leader confirms a winner, a clear or a retry at the end of each stage. To resume later, bring the same people back on the same edition. Switching a campaign off in Admin stops new runs and replays. Current groups can still finish. An unranked scorecard lives in `campaign_playtests`. Only trusted match reports count toward integration verification, ranked progress and awards.
 
+### Before booking a server
+
+Open **Check the server** or **Prepare a match check** for the title. The inventory comes from the same snapshot as the dedicated server column. Match the client edition and the host entry independently. For example, TES3MP uses the Morrowind host and Reborn needs its own Battlefield 1943 host. If the inventory is stale or lacks a matching entry, refresh it before planning a test. A Rogly archive may need to be restored at startup.
+
+For games awaiting a reader, compare a finished session with the specific interruption under **What to rule out**. Retain the original host evidence privately with a separate account and seat assignment. An installation, startup test or occupancy query cannot establish who won.
+
+### Provider reservations
+
+For Dota 2, League of Legends and Hawakening, use the private reservation format below and the lobby’s assigned match ID. **Check a provider match** lists the identity and team requirements. Run `--preflight` once the ID is assigned. It validates the request locally without a key or network request. Run `--lookup` only after the game ends. This contacts the provider and does not award progress. Keep Riot credentials in the operator environment.
+
 ### Offline result checks
 
 In **Campaign verification**, expand **Prepare a match check** for the supported edition, setup, required files and command for that game. The same instructions are available on the game's integration checklist. Work in the platform directory. Keep the reservation, player IDs and recordings outside the repository.
@@ -45,7 +55,7 @@ Before play, create a private reservation from the room assignment. Include `gam
 node --import tsx scripts/check-campaign-result.ts reservation.json --preflight
 ```
 
-Preflight checks the reservation and prints the ordered arguments for the file reader. It never opens a recording, contacts a host or writes a recorder order. If a preparation step is shown, run it once in the appropriate private recorder directory before the match. After the match, replace the example paths and any `START_MS END_MS` placeholders with the independent observation times and files. Keep the original bytes. A successful import checks the sample only. Live certification still needs a trusted match bound to the reservation, including disconnect and duplicate-result checks.
+Preflight checks the reservation and prints the ordered arguments for the file reader. It never opens a recording, contacts a host or writes a recorder order. If a preparation step is shown, run it once in the appropriate private recorder directory before the match. After the match, replace the example paths and any `START_MS END_MS` placeholders with the independent observation times and files. Both the preparation step and the file import recheck the reservation. Keep the original bytes. A successful import checks the sample only. Live certification still needs a trusted match bound to the reservation, including disconnect and duplicate-result checks.
 
 Examples for the official editions of the Source games, Red Eclipse and LibreCorsa follow.
 

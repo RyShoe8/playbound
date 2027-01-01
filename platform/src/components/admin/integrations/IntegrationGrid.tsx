@@ -268,7 +268,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
                     {r.campaignReview?.alternative
                       ? <CampaignResearch alternative={r.campaignReview.alternative} />
                       : r.campaignReview?.finding && <p className="mt-1 text-sm">{r.campaignReview.finding}</p>}
-                    {r.campaignReview?.scoring === "file" && <CampaignCaptureGuide slug={r.slug} />}
+                    <CampaignCaptureGuide slug={r.slug} host={r.campaignHost} />
                     {r.campaignReview?.preview && <details className="my-2 max-w-2xl rounded-lg border border-border px-3 py-2 text-sm">
                       <summary className="cursor-pointer font-semibold text-primary">Preview {r.campaignReview.preview.name}</summary>
                       <p className="my-2">{r.campaignReview.preview.summary}</p>

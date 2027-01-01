@@ -144,6 +144,7 @@ export type GameIntegrationReport = {
   partyCheck?: import("../multiplayer/partyCoverage").PartyCheck;
   clientInspection?: import("../events/campaignClientInspection").ClientInspection;
   campaignReview?: import("../events/campaignReview").CampaignReview;
+  campaignHost?: import("../events/campaignHostProbe").HostProbe;
   editionIssues?: { id: string; name: string; gaps: string[]; pending: boolean }[];
   media?: import("./media").MediaRow[];
   artworkReview?:string[];

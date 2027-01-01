@@ -13,7 +13,7 @@ const result = z.object({
   Players: z.array(z.object({ Guid: guid, Team: side })).min(2).max(32),
 });
 
-function reservation(b: Binding) {
+export function checkHawakeningReservation(b: Binding) {
   matchId.parse(b.match);
   const mode = z.enum(["siege", "tdm", "missile-assault"]).parse(b.goal?.objective);
   const accounts = new Map<string, string>();
@@ -36,7 +36,7 @@ function reservation(b: Binding) {
 // Public history includes other modes, including FFA where WinningTeam can
 // be a player number. Read only the requested team game, never rank or kills.
 export function checkHawakeningHistory(b: Binding, body: unknown) {
-  const { accounts, teams, mode } = reservation(b);
+  const { accounts, teams, mode } = checkHawakeningReservation(b);
   const matches = history.parse(body).items.filter(row => row._id === b.match);
   if (matches.length !== 1) throw Error("Expected one matching Hawakening game on this page");
   const row = result.parse(matches[0]);
@@ -58,7 +58,7 @@ export function checkHawakeningHistory(b: Binding, body: unknown) {
 // One read for a roster member. Never enumerate public profiles or treat
 // provider record creation as proof of a reserved private match.
 export async function lookupHawakening(b: Binding) {
-  const { accounts } = reservation(b);
+  const { accounts } = checkHawakeningReservation(b);
   const pilot = accounts.keys().next().value;
   const response = await fetch("https://hawakening.com/api/matches/" + pilot + "?page=1&limit=20", {
     cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000), headers: { Accept: "application/json" },

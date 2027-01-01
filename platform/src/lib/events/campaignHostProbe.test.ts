@@ -1,0 +1,39 @@
+import { expect, it } from "vitest";
+import { machineGames } from "../dedicatedHosting/hostGames.js";
+import { campaignHostProbe, hostTargets } from "./campaignHostProbe";
+import { capturePlan } from "./campaignFilePlans";
+import { scoringPath } from "./campaignScoring";
+import { campaignCheck } from "./campaignVerification";
+
+const option = { version:"1.0", ready:true, verified:true, archived:false };
+
+it.each([...hostTargets])("keeps %s observations separate from match evidence", (slug, target) => {
+  const edition = target.host;
+  const key = edition ? slug + ":" + edition : slug;
+  expect(Object.hasOwn(machineGames,key),key).toBe(true);
+  const row = { ...option, slug, edition, version:target.build ?? option.version };
+  const other = { ...row, edition:edition ? null : "unrelated" };
+  const current = campaignHostProbe(slug, [other,row], false);
+  expect(current).toMatchObject({status:"Startup verified", version:row.version, client:target.client});
+  expect(campaignHostProbe(slug,[other],false)?.status).toBe("Check the server edition");
+  expect(campaignHostProbe(slug,[row,row],false)?.version).toBeUndefined();
+  expect(campaignHostProbe(slug,[row],true)?.version).toBeUndefined();
+  expect(campaignHostProbe(slug,[{ ...row,ready:false }],false)?.status).toContain("installation");
+  expect(campaignHostProbe(slug,[{ ...row,verified:false }],false)?.status).toContain("startup check");
+  if (target.build) expect(campaignHostProbe(slug,[{ ...row,version:"old" }],false)?.status).toContain("recorder build");
+  if (target.before) {
+    expect(target.control).toBeTruthy();
+    expect(scoringPath(slug).kind).toBe("none");
+  } else {
+    expect(capturePlan(slug)?.editions).toContain(target.client);
+  }
+  expect(campaignCheck(slug,[row],false,{})).toBeUndefined();
+});
+
+it("keeps stale build information out of a refreshed report", () => {
+  expect(campaignHostProbe("openra",[],false)).toBeUndefined();
+  const dormant = { ...option, slug:"morrowind", edition:null, archived:true, version:null };
+  expect(campaignHostProbe("morrowind",[dormant],false)).toMatchObject({
+    client:"tes3mp", archived:true, status:"Identify the running build",
+  });
+});

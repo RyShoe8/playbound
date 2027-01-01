@@ -85,7 +85,7 @@ export function GameIntegrationStatus({ report: current }: { report: GameIntegra
                     {report.campaignReview.reference && <> · <a className="underline" href={report.campaignReview.reference} target="_blank" rel="noreferrer">Reference</a></>}
                   </span>}
                   {entry.source && <span className="ml-2 text-[11px] opacity-70">({entry.source})</span>}
-                  {s === "campaigns" && report.campaignReview?.scoring === "file" && <CampaignCaptureGuide slug={report.slug} />}
+                  {s === "campaigns" && <CampaignCaptureGuide slug={report.slug} host={report.campaignHost} />}
                 </div>
                 {s === "media" && !!report.media?.length && <IntegrationMedia slug={report.slug} rows={report.media} />}
               </li>

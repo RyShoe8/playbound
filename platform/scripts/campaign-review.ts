@@ -4,7 +4,7 @@ import { checkDayzBinding, dayzGoals } from "../src/lib/events/campaignDayZ.serv
 import { gesOrder, gesSlug } from "../src/lib/events/campaignGoldenEye.server";
 import { kartOrder, kartSlug } from "../src/lib/events/campaignKart.server";
 import { checkFearScoreboard, checkRebornRound } from "../src/lib/events/campaignRoundLogs";
-import { checkHawakeningHistory, lookupHawakening } from "../src/lib/events/campaignHawakening.server";
+import { checkHawakeningHistory, checkHawakeningReservation, lookupHawakening } from "../src/lib/events/campaignHawakening.server";
 import { checkPlanetSideCapture } from "../src/lib/events/campaignPlanetSide";
 import { checkHypersomniaFinal } from "../src/lib/events/campaignHypersomnia.server";
 import { checkSiegeReplay, checkSiegeRoster } from "../src/lib/events/campaignSiege";
@@ -18,7 +18,8 @@ import { beginChapter, planFromTemplate, applyFinal, type ResultReader } from ".
 import { checkSeriesSides, seriesReader, type Recording } from "../src/lib/events/campaignReaders";
 import { sourceMapAllowed } from "../src/lib/events/campaignHosted.server";
 import { seriesTemplates } from "../src/lib/events/campaignFormats";
-import { fetchSeriesMatch } from "../src/lib/events/campaignProvider.server";
+import { checkLookupId, fetchSeriesMatch } from "../src/lib/events/campaignProvider.server";
+import { lookupPlans } from "../src/lib/events/campaignLookupPlans";
 
 const key=z.string().trim().min(1).max(160);
 const time=z.number().int().positive();
@@ -35,11 +36,52 @@ const input=z.object({
   ]).optional(),
 }).strict();
 
+function checkReservation(b: z.infer<typeof input>) {
+  if (b.startedAfter >= b.endedBy || !Number.isSafeInteger(b.startedAfter) || !Number.isSafeInteger(b.endedBy))
+    throw Error("Provide an ordered reservation window in Unix milliseconds");
+  if (new Set(b.roster.map(p => p.account)).size !== b.roster.length ||
+      new Set(b.roster.map(p => p.id)).size !== b.roster.length)
+    throw Error("Each seat needs a different player and account");
+  if (b.roster.some(seat => seat.bot)) throw Error("Reserve linked human seats only");
+  // LibreCorsa uses "driver" for every seat. Freeciv can have several
+  // nations in an alliance. Neither reader assigns a team by side.
+  if (b.game === "librecorsa" || (!seriesTemplates.some(t => t.gameSlug === b.game) && !lookupPlans.has(b.game))) return;
+  const sides = new Map(b.roster.map(p => [p.side, p.team]));
+  if (new Set(sides.values()).size !== sides.size || b.roster.some(p => sides.get(p.side) !== p.team))
+    throw Error("Each side must correspond to exactly one team");
+}
+
+function preflightLookup(b: z.infer<typeof input>) {
+  if (b.edition !== "official") throw Error("Expected edition official");
+  if (b.game === "hawken-hawkening") return checkHawakeningReservation(b);
+  checkLookupId(b.game, b.match, b.region);
+  const dota = b.game === "dota-2";
+  const sides = dota ? ["radiant", "dire"] : ["100", "200"];
+  if (b.roster.length !== 10 || sides.some(side => b.roster.filter(p => p.side === side).length !== 5))
+    throw Error("Reserve five players per side");
+  if (dota && (b.map !== "dota" || b.roster.some(p => !/^[1-9]\d{0,9}$/.test(p.account) || Number(p.account) > 4294967294)))
+    throw Error("Expected map dota and public numeric account IDs");
+  if (!dota && !/^[1-9]\d*$/.test(b.map)) throw Error("Use a numeric League map ID");
+}
+
 // Validate the parts known before the round. Never write recorder orders here.
 function preflight(b: z.infer<typeof input>) {
-  if (b.roster.some(seat => seat.bot)) throw Error("Reserve linked human seats only");
   checkSeriesSides(b.game,b);
+  const teams = new Set(b.roster.map(p=>p.team));
   switch (b.game) {
+    case "freeciv":
+      if (teams.size < 2) throw Error("Reserve opposing nations or alliances");
+      break;
+    case "star-wars-jedi-knight-ii":
+    case "quake-iii-arena":
+    case "teeworlds":
+      if (teams.size !== 2 || !teams.has("red") || !teams.has("blue"))
+        throw Error("Use red and blue as the reserved teams");
+      if (b.game === "teeworlds" && b.build !== "0.7.5") throw Error("Use Teeworlds 0.7.5");
+      break;
+    case "f-e-a-r-platinum":
+      if (teams.size !== 2 || b.roster.some(p => !/^\d$/.test(p.side))) throw Error("Reserve two numbered Combat teams");
+      break;
     case kartSlug: kartOrder(b); break;
     case gesSlug: gesOrder(b); break;
     case "no-more-room-in-hell": rescueOrder(b); break;
@@ -67,12 +109,13 @@ function preflight(b: z.infer<typeof input>) {
     case "hypersomnia":
       if (!b.serverPublicKey || !/^[a-f0-9]{64}$/i.test(b.serverPublicKey) || b.match !== b.attempt)
         throw Error("Pin the tournament server public key and match the attempt to the tournament name");
+      if (teams.size !== 2 || b.roster.length > 10 ||
+          b.roster.filter(p => p.team === b.roster[0].team).length * 2 !== b.roster.length)
+        throw Error("Use two equally sized tournament teams of one to five people");
       break;
     case "battlefield-1943":
       if (b.build !== "0.4.8.14") throw Error("Use Reborn 0.4.8.14");
-      break;
-    case "teeworlds":
-      if (b.build !== "0.7.5") throw Error("Use Teeworlds 0.7.5");
+      if (teams.size !== 2) throw Error("Reserve both Reborn teams");
       break;
     case "swat-4-gold-edition":
       if (b.build !== "1.1" || !["mission", "rescue-civilians"].includes(b.goal?.objective ?? ""))
@@ -80,11 +123,15 @@ function preflight(b: z.infer<typeof input>) {
       break;
     case "planetside-2":
       if (!b.goal?.world) throw Error("Provide the world and facility IDs");
+      if (teams.size !== 1 || new Set(b.roster.map(p=>p.side)).size !== 1)
+        throw Error("Reserve one squad on one faction");
       break;
     case "zero-k":
     case "beyond-all-reason":
     case "dune-2000":
     case "red-eclipse":
+      if (b.game === "red-eclipse" && !["alpha","omega"].every(side=>b.roster.some(p=>p.side===side)))
+        throw Error("Use the alpha and omega sides");
       if ((b.game === "zero-k" || b.game === "beyond-all-reason") && b.roster.some(p => !/^\d+$/.test(p.side)))
         throw Error("Provide numeric ally team IDs");
       if (b.roster.length !== 2 || b.roster[0].team === b.roster[1].team ||
@@ -104,24 +151,32 @@ export async function runCampaignCheck(args: string[]): Promise<Record<string, u
   const b=input.parse(JSON.parse(readPrivateFile(file,25*1024*1024).toString("utf8").replace(/^\uFEFF/,"")));
   if (!!b.record === !!option)throw Error("Choose exactly one input source");
   const plan = capturePlan(b.game);
-  if (option === "--preflight" || (plan && option === "--capture")) {
+  if (prepare && (!plan?.prepare || option !== "--prepare-" + plan.prepare))
+    throw Error("Wrong recorder for this game");
+  const lookup = lookupPlans.get(b.game);
+  if (lookup && (option === "--preflight" || option === "--lookup" || option === "--capture")) {
+    checkReservation(b);
+    preflightLookup(b);
+    if (option === "--preflight") return {
+      mode: "reservation structure only", game: b.game, edition: b.edition, seats: b.roster.length,
+      ...lookup, arguments: ["--lookup"], stored: false,
+    };
+    if (option === "--capture" && b.game !== "hawken-hawkening") throw Error("Use --lookup for this provider");
+  }
+  if (option === "--preflight" || (plan && (option === "--capture" || prepare))) {
     if (!plan) throw Error("No file reader for this game");
     if (!plan.editions.includes(b.edition)) throw Error("Expected edition " + plan.editions.join(" or "));
-    if (b.startedAfter >= b.endedBy || !Number.isSafeInteger(b.startedAfter) || !Number.isSafeInteger(b.endedBy))
-      throw Error("Provide an ordered reservation window in Unix milliseconds");
-    if (new Set(b.roster.map(p => p.account)).size !== b.roster.length ||
-        new Set(b.roster.map(p => p.id)).size !== b.roster.length)
-      throw Error("Each seat needs a different player and account");
+    checkReservation(b);
+    preflight(b);
     const expected = captureArguments(plan);
     if (option === "--preflight") {
-      preflight(b);
       return {
         mode: "reservation structure only", game: b.game, edition: b.edition, seats: b.roster.length,
         setup: plan.setup, check: plan.check, arguments: expected,
         ...(plan.prepare && { prepare: "--prepare-" + plan.prepare }), stored: false,
       };
     }
-    if (rest.length !== expected.length) throw Error("Expected --capture " + expected.join(" "));
+    if (!prepare && rest.length !== expected.length) throw Error("Expected --capture " + expected.join(" "));
   }
   if (b.game === "teeworlds") {
     if (b.edition !== "official" || option !== "--capture" || rest.length !== 3)

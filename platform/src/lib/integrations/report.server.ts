@@ -13,6 +13,7 @@ import { listAllEditions, listAllEditionsForGame, listedEditionsFromStored } fro
 import { modCountsByGame } from "@/lib/mods";
 import { loadServerInventory } from "@/lib/gameHost/catalogSnapshot";
 import { serverIntegrationDetail } from "./serverIntegrationDetail";
+import { campaignHostProbe } from "../events/campaignHostProbe";
 import { isDoneStatus } from "./types";
 import type { Edition } from "@/lib/editionTypes";
 import { seriesTemplates } from "../events/campaignFormats";
@@ -128,6 +129,9 @@ export async function loadIntegrationReports(
       report.done = Object.values(report.systems).filter((s) =>
         isDoneStatus(s.status),
       ).length;
+    }
+    if (report.systems.campaigns.status === "todo") {
+      report.campaignHost = campaignHostProbe(game.slug, options, !inventory || inventory.stale || inventory.degraded);
     }
     const family = editionsByGame.get(game.slug) ?? [];
     report.evidence = {

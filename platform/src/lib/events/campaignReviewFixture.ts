@@ -47,6 +47,10 @@ export async function checkRecordingFiles(b: Reservation, args: string[], expect
     const preflight = () => runCampaignCheck([file, "--preflight"]);
     save({ roster: b.roster.map(p => ({ ...p, bot: true })) });
     await expect(preflight()).rejects.toThrow("human seats");
+    await expect(capture()).rejects.toThrow("human seats");
+    if (plan.prepare) {
+      await expect(runCampaignCheck([file, "--prepare-"+plan.prepare, root])).rejects.toThrow("human seats");
+    }
     if (plan.prepare) {
       save({ map: "invalid map!" });
       await expect(preflight()).rejects.toThrow();

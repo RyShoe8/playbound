@@ -47,6 +47,23 @@ it("shows the matching offline steps only for audited games with file readers", 
   expect(renderToStaticMarkup(<CampaignCaptureGuide slug="missing" />)).toBe("");
 });
 
+it("shows lookup commands separately from host checks", () => {
+  for (const slug of ["hawken-hawkening","league-of-legends","dota-2"]) {
+    const html = renderToStaticMarkup(<CampaignCaptureGuide slug={slug} />);
+    expect(html).toContain("--lookup");
+    expect(html).toContain("--preflight");
+    expect(html).not.toContain("--capture");
+  }
+  const html = renderToStaticMarkup(<CampaignCaptureGuide slug="morrowind" host={{
+    client:"tes3mp", host:null, before:"Check the journal", control:"Switch players",
+    version:"0.8.1", archived:true, status:"Startup verified",
+  }} />);
+  expect(html).toContain("tes3mp");
+  expect(html).toContain("Switch players");
+  expect(html).toContain("Stored on Rogly");
+  expect(html).not.toContain("--capture");
+});
+
 it("uses published, visible parent games for both the Party panel and status rows", () => {
   const systems = Object.fromEntries(INTEGRATION_SYSTEMS.map(s => [s, { status: "live", detail: "", source: "" }])) as GameIntegrationReport["systems"];
   const report = (slug: string, catalogStatus = "published", state: "network" | "conflict" | "excluded" = "network"): GameIntegrationReport => ({

@@ -7,6 +7,14 @@
     "reference": "https://github.com/simonw/battledrones/blob/main/README.md",
     "reviewed": "2027-01-01"
   },
+  "bfme-arena": {
+    "signature": "f08eb095375ba7f46ba6be7ab2d8981db78981d2a49740fd7d18f18676af9601",
+    "data": "Private Arena lobby",
+    "finding": "Players share a room name and pick the game and patch in Arena. Arena lists both live matches and saved replays. The room name alone cannot identify a finished replay, the winning side or the PlayBound players on it.",
+    "counterexample": "Have the host leave before the match finishes, then reuse the room name for a rematch. Require the first replay's own match ID and final teams.",
+    "reference": "https://bfmeladder.com/replays?lang=en",
+    "reviewed": "2027-01-01"
+  },
   "daggerfall": {
     "signature": "f9eaa5b7e9eeed64a442761ebf199692bfcf017166d3608991905f8d11eda2bb",
     "data": "Daggerfall Online quest claims",
@@ -61,6 +69,14 @@
     "finding": "The host gives out an address and opens network slots. Factions and teams can change before the game begins. A lobby slot is not the final human player assignment, and Classic and GAE need separate results.",
     "counterexample": "Switch a human slot to a CPU before starting. Confirm the result excludes that player and identifies the correct engine.",
     "reference": "https://glest.org/en/engine.php",
+    "reviewed": "2027-01-01"
+  },
+  "grand-prix-racing-online-a-free-online-f1-manager-game": {
+    "signature": "afca6dc2ee8bb63cccf54480eb0a5b1eb34aa2a749a71fcc2d17d5064a8f237b",
+    "data": "GPRO manager session",
+    "finding": "Opening GPRO together does not put managers into a common race. GPRO assigns groups. PlayBound sees neither the manager accounts nor the final classification for their group and round.",
+    "counterexample": "Open the same round with managers in different Rookie groups. Each group has its own winner, even when both races start at once.",
+    "reference": "https://gpro.net/gb/GPRORules.asp",
     "reviewed": "2027-01-01"
   },
   "heavy-gear": {
@@ -173,6 +189,14 @@
     "finding": "The party helps managers schedule a friendly. A fixture in the schedule identifies an opponent and a time before kickoff. It carries no final score and cannot resolve a second fixture between the same clubs.",
     "counterexample": "Schedule two friendlies between the same clubs. Check that the first score never settles the second fixture.",
     "reference": "https://nordeus.helpshift.com/hc/en/3-top-eleven-be-a-soccer-manager/faq/1783-how-to-invite-a-friend-to-play-a-friendly-game-1778678017/",
+    "reviewed": "2027-01-01"
+  },
+  "tribes-2": {
+    "signature": "d33dfae4749f8216b5df83fabee327afec1b6ff9a79f6f79fc9f1928baa30c3d",
+    "data": "TribesNEXT server browser",
+    "finding": "Players choose a TribesNEXT server by name, mod and map. Those details survive a team switch or a restart. They cannot tell PlayBound whose flag was captured or which humans were on the winning team at mission end.",
+    "counterexample": "Restart a capture-the-flag mission on the same map and swap the teams. Verify that the old score cannot credit the new lineup.",
+    "reference": "https://tribesnext.com/files/Tribes%202%20Manual.pdf#page=36",
     "reviewed": "2027-01-01"
   },
   "umamusume-pretty-derby": {
