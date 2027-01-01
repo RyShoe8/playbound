@@ -147,6 +147,7 @@ it.each([
           ...roster.map((p,j)=>'10:00 ('+p.side.toUpperCase()+') score: 6  ping: 30  client: ['+p.account+'] '+j+' "Pilot^7"')
         ].join("\n")};
         case "total-annihilation-commander-pack":return capture({source:"oa-replay",ended:started+15000,
+          observation:{attempt,map,build,players:roster.map(({side,account})=>({side,account}))},
           meta:{oademo:1,recording:{sha256:match},recorded:{by:"open-annihilation "+build,how:"multiplayer",after_crash:false},
             game:{kind:"multiplayer",ended:"finished",length_ticks:450},map:{name:map},players:[1,2].map(number=>({number,kind:"human"}))},
           index:{oademo_timeline:1,length:{ticks:450},ended:{how:"finished",tick:450},
@@ -335,6 +336,7 @@ it("only resolves a completed Open Annihilation commander duel for the indexed r
   reservation.match="a".repeat(64);
   const {map,match,build,attempt}=reservation;
   const body={source:"oa-replay",map,match,build,attempt,started:start,ended:start+15000,
+    observation:{attempt,map,build,players:reservation.roster.map(({side,account})=>({side,account}))},
     meta:{oademo:1,recording:{sha256:match},recorded:{by:"open-annihilation "+build,how:"multiplayer",after_crash:false},
       game:{kind:"multiplayer",ended:"finished",length_ticks:450},map:{name:map},
       players:[1,2].map(number=>({number,kind:"human"}))},
@@ -354,6 +356,9 @@ it("only resolves a completed Open Annihilation commander duel for the indexed r
     (r:typeof body)=>r.index.players[0].watcher=true,
     (r:typeof body)=>r.index.players[1].number=1,
     (r:typeof body)=>r.meta.players[1].kind="computer",
+    (r:typeof body)=>r.observation.attempt="earlier-attempt",
+    (r:typeof body)=>r.observation.players[1].account="different-player",
+    (r:typeof body)=>r.observation.players[1].side="1",
   ]){
     const broken=structuredClone(body);
     change(broken);
@@ -639,9 +644,10 @@ it.each(["project-reality-bf2","dune-2000","no-more-room-in-hell"] as const)("pl
     const running=await series.reserve(game,i*2,b);
     await expect(series.finish(game,attempt)).rejects.toThrow("trusted host recording");
     const meta={attempt,match,map,build:b.build,started,ended:started+5000};
-    const good=pr?{source:"tracker",demo:demo(started)}:coop?rescue(i!==1):{source:"cncnet",reports:[report("1"),report("2")]};
+    const observation={attempt,map,build:b.build,players:b.roster.map(({side,account})=>({side,account}))};
+    const good=pr?{source:"tracker",demo:demo(started)}:coop?rescue(i!==1):{source:"cncnet",observation,reports:[report("1"),report("2")]};
     const bad=pr?{source:"tracker",demo:demo(started,false)}:coop?{...rescue(),events:rescue().events.slice(0,-1)}:
-      {source:"cncnet",reports:[report("1"),report("2",0,0)]};
+      {source:"cncnet",observation,reports:[report("1"),report("2",0,0)]};
     const finish=(payload:object)=>series.finish(game,attempt,async()=>({kind:"capture",body:{...meta,...payload}}));
     await expect(finish(bad)).rejects.toThrow();
     await expect(finish({...good,match:"another"})).rejects.toThrow("Unrelated match");

@@ -29,7 +29,17 @@ The leader confirms a winner, a clear or a retry at the end of each stage. To re
 
 ### Offline result checks
 
-From the platform directory, use the reservation format below with the official edition. These commands run locally and store nothing.
+In **Campaign verification**, expand **Prepare a match check** for the supported edition, setup, required files and command for that game. The same instructions are available on the game's integration checklist. Work in the platform directory. Keep the reservation, player IDs and recordings outside the repository.
+
+Before play, create a private reservation from the room assignment. Include `game`, `edition`, `build`, `map`, `match`, `attempt`, the permitted time range (`startedAfter` and `endedBy` in Unix milliseconds), and a `roster` array with `account`, `id`, `team`, `side` and `bot: false` for every player. Include the game's goal or pinned public key where required. Omit `record`. Never derive the roster from the result itself.
+
+```sh
+node --import tsx scripts/check-campaign-result.ts reservation.json --preflight
+```
+
+Preflight checks the reservation and prints the ordered arguments for the file reader. It never opens a recording, contacts a host or writes a recorder order. If a preparation step is shown, run it once in the appropriate private recorder directory before the match. After the match, replace the example paths and any `START_MS END_MS` placeholders with the independent observation times and files. Keep the original bytes. A successful import checks the sample only. Live certification still needs a trusted match bound to the reservation, including disconnect and duplicate-result checks.
+
+Examples for the official editions of the Source games, Red Eclipse and LibreCorsa follow.
 
 ```sh
 node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$FINAL_LOG" "$ROOM_JSON"
@@ -77,6 +87,7 @@ Keep one research record per catalog slug in [campaignAudit.json](../src/lib/eve
 
 ### Zero-K duel review
 
+Set `side` to the zero-based ally team ID, so Team 1 on the results page uses `"0"`.
 For an official human duel, save the [battle detail page with winners visible](https://zero-k.info/Battles/Detail/2564922?ShowWinners=True)
 and its original manual replay download. Use a reservation made independently of the evidence.
 Set `game` to `zero-k`, `edition` to `official`, `match` to the decimal battle ID and `build` to
@@ -96,7 +107,7 @@ finish time still need independent verification. Keep captures private because r
 
 Pair an [official duel record](https://api.bar-rts.com/replays/b2f7366b1edeb61087d16526a1d6e4ea)
 with its original Spring replay. Keep both private. Reserve two human opponents independently,
-with distinct account IDs and teams. Use `beyond-all-reason`, edition `official`, the 32-character
+with distinct account IDs and teams. Record the alliance’s `allyTeamId` as the `side` string. Player slots and team IDs can differ from the alliance ID. Use `beyond-all-reason`, edition `official`, the 32-character
 replay ID, exact game version, map script name and UTC millisecond bounds.
 
 ```sh
@@ -228,7 +239,7 @@ From the platform directory, copy the example into a private directory, remove `
 
 ```sh
 node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$START_MS" "$END_MS" "$TRACKER_FILE"
-node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$START_MS" "$END_MS" "$ATREIDES_REPORT" "$ORDOS_REPORT"
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$START_MS" "$END_MS" "$ATREIDES_REPORT" "$ORDOS_REPORT" "$OBSERVATION_JSON"
 ```
 
 #### Record a private Emergency Frequency test
@@ -251,11 +262,22 @@ Use the same private reservation format and independently recorded times. Run on
 
 ```sh
 node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$START_MS" "$END_MS" "$BEFORE_WORLD" "$AFTER_WORLD"
-node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$START_MS" "$END_MS" "$META_JSON" "$REPLAY_INDEX_JSON"
+node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$START_MS" "$END_MS" "$META_JSON" "$REPLAY_INDEX_JSON" "$OBSERVATION_JSON"
 node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$START_MS" "$END_MS" "$EXIT_BLOCK" "$SLOTS_JSON"
 ```
 
 - **Minecraft Java** uses two separate copies of the same world folder. Both folder names must match `goal.world`. Each reserved UUID needs an `advancements/<uuid>.json` in both copies. Make sure the game has written those files before starting. The reader checks the data version and selects only `goal.objective`. A missing player file cannot establish a baseline.
+- **Dune 2000 and Open Annihilation** both need an independent account and side assignment recorded before play. Use the same attempt, build and map as the reservation, and record the observed seats in a separate file. An example `observation.json` follows.
+
+```json
+{
+  "attempt": "round-1",
+  "map": "arena",
+  "build": "example-build",
+  "players": [{"side":"1","account":"alice"},{"side":"2","account":"bob"}]
+}
+```
+
 - **Open Annihilation** uses the host's `meta.json` and timeline index from the same finished replay. Use its recording hash as the match ID and the two player numbers as sides. Compare the winner with the commander loss on the replay.
 - **Jedi Academy** uses the final contiguous Exit block and a separate JSON object mapping client slot numbers to the GUIDs observed at connection time. Do not reconstruct the mapping from the final scoreboard. Discard the test if a slot changes hands.
 
@@ -266,10 +288,10 @@ Start with the example above and use the official edition. Replace the entire re
 | Game | Capture fields and binding |
 | --- | --- |
 | Project Reality | Use `source: "tracker"` and a base64-encoded zlib .PRdemo in `demo`. Name the exact layer, for example `black_gold:gpm_cq:64`. Use Tracker hashes as accounts and sides `1` and `2`. Only the two factions' reserved players count. Require the recorded start second and a terminal RoundEnd. The recording does not establish the PlayBound game build or the server reservation. |
-| Dune 2000 | Use `source: "cncnet"` and two base64-encoded stats.dmp files in `reports`. Collect one from each player before the next game starts. Reserve two distinct CnCNet account names on opposing sides. Compare reporter identity, both players, tick count, spectators, disconnects, defeat and reciprocal surrender. Check the map and game ID when present. Without an independent session witness these files cannot prove which private party played the match. |
+| Dune 2000 | Use `source: "cncnet"` and two base64-encoded stats.dmp files in `reports`. Collect one from each player before the next game starts. Reserve two distinct CnCNet account names on opposing sides and include the pre-game `observation` object described above. Compare reporter identity, both players, tick count, spectators, disconnects, defeat and reciprocal surrender. Check the map and game ID when present. Without an independent session witness these files cannot prove which private party played the match. |
 | No More Room in Hell | Use `source: "nmrih"` with 2–8 players on one side and an `nmo_` map. Set the outer `goal` to `{"objective":"extract"}`. Supply `connections` as an array of `{player_id,account}` from a stable server-side Steam binding. Supply ordered `events` containing only `{name:"nmrih_round_begin"}`, `{name:"extraction_begin"}`, zero or more `{name:"player_extracted",player_id:7}`, then `extraction_complete` after a rescue or `extraction_expire` without one. A missing or conflicting terminal event leaves the chapter pending. |
 | Minecraft Java | Choose edition `java`, a single team and three objectives on the same `world`. Set `objective` to `minecraft:story/mine_stone`, `minecraft:story/smelt_iron` and `minecraft:story/mine_diamond` in order. Put the initial number of players with each advancement in `baseline` and the full human roster count in `target`. Use `source: "java-advancements"`, the same world and objective, and one entry per bound UUID in `snapshots`. Each entry has `uuid`, `before` and `after`. Copy only that objective’s `{done,criteria}` from each server save. Use null when absent. Wait at least a second after the baseline before play. Do not use Bedrock achievements or copy entire player histories. |
-| Total Annihilation — Open Annihilation | Choose edition `open-annihilation` and use the host’s [replay index](https://github.com/open-annihilation/open-annihilation/blob/v0.9.13/docs/replays.md). For offline review use the recording SHA-256 as `match`, the exact map and build, and each human player number as `side`. Use `source: "oa-replay"`, `meta` and `index` from the same recording. Only a clean two-player multiplayer finish with one commander lost qualifies. The recording ID is available after the match. A live service must also bind it to the pre-game reservation. |
+| Total Annihilation — Open Annihilation | Choose edition `open-annihilation` and use the host’s [replay index](https://github.com/open-annihilation/open-annihilation/blob/v0.9.13/docs/replays.md). For offline review use the recording SHA-256 as `match`, the exact map and build, and each human player number as `side`. Save a separate `observation.json` before play with `attempt`, `map`, `build` and a `players` array, for example `[{"side":"1","account":"a"},{"side":"2","account":"b"}]`. Use `source: "oa-replay"`, the `observation` object, and `meta` and `index` from the same recording. Only a clean two-player multiplayer finish with one commander lost qualifies. The recording ID is available after the match. A live service must also bind it to the pre-game reservation. |
 
 For Jedi Academy choose the base game, `record.kind: "log"` and a private OpenJK team round. Use the contiguous [LogExit](https://github.com/JACoders/OpenJK/blob/master/codemp/game/g_main.c) block from Exit through the final player, without connection logs. Map slots to reserved GUIDs in `connections`, with `red` and `blue` sides. Do not infer identity from names. The log caps scores at 32 clients. Keep the server under that limit and use a separate account binding before any live credit.
 
@@ -416,8 +438,9 @@ never store a result or award credit.
 ### Battlefield 1943 Reborn
 
 Use game `battlefield-1943`, edition `reborn` and build `0.4.8.14`.
-Record the display name for each roster ID before the match in a separate
-JSON file, such as `[{"id":"a","name":"Pilot One"},{"id":"b","name":"Pilot Two"}]`.
+Record each player’s ID, account, team and display name independently before play.
+Keep a private JSON array such as `[{"id":"a","account":"uid1","team":"red","name":"Pilot One"},{"id":"b","account":"uid2","team":"blue","name":"Pilot Two"}]`.
+A name-only mapping cannot detect an account substitution.
 Extract one round’s player results in order, followed by its rotation line.
 Keep the original messages intact. For example,
 

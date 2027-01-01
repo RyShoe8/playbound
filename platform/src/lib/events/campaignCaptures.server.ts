@@ -2,7 +2,7 @@ import { z } from "zod";
 import { gesSlug, goldenEyeRound } from "./campaignGoldenEye.server";
 import { readTracker } from "./campaignTracker.server";
 import { duneWinner } from "./campaignDune.server";
-import { commanderDuel, javaProgress } from "./campaignProgress.server";
+import { checkDuelSeats, commanderDuel, duelObservation, javaProgress } from "./campaignProgress.server";
 import type { Binding } from "./campaignReaders";
 import type { Round } from "./campaignFormats";
 
@@ -16,7 +16,7 @@ const file=(limit:number)=>z.string().min(4).max(limit).transform(s=>{
   return data;
 });
 const tracker=metadata.extend({source:z.literal("tracker"),demo:file(24*1024*1024)}).strict();
-const dune=metadata.extend({source:z.literal("cncnet"),reports:z.array(file(90000)).length(2)}).strict();
+const dune=metadata.extend({source:z.literal("cncnet"),observation:duelObservation,reports:z.array(file(90000)).length(2)}).strict();
 const seat=z.number().int().min(0).max(32767);
 const rescue=metadata.extend({
   source:z.literal("nmrih"),
@@ -63,7 +63,8 @@ export function captureRound(game:string,b:Binding,body:unknown):Round {
   }
   if(game==="dune-2000"){
     if(b.roster.some(p=>p.bot) || new Set(b.roster.map(p=>p.side)).size!==2)throw Error("Expected two opposing human players");
-    const {reports,...meta}=dune.parse(body);
+    const {reports,observation,...meta}=dune.parse(body);
+    checkDuelSeats(b,observation);
     const winner=duneWinner(reports,accounts,meta.map,meta.match);
     return {...meta,players:b.roster.map(({account,side,bot})=>({account,side,bot})),
       result:{kind:"strategy",winner:b.roster.find(p=>p.account===winner)!.side}};

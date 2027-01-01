@@ -8,12 +8,16 @@ const room = z.object({id:key, instance:key}).strict();
 export type HostRoom = z.infer<typeof room>;
 export type HostReader = (room:HostRoom, attempt:string)=>Promise<unknown>;
 
+export function sourceMapAllowed(b:Reservation) {
+  const tf=b.game==="team-fortress-2";
+  const maps=tf?["koth_viaduct","koth_sawmill","koth_king"]:["de_dust2","de_inferno","de_nuke"];
+  return (tf || b.game==="counter-strike-source") && b.edition==="official" && maps.includes(b.map);
+}
+
 // A room witness is independent of the score file. Closing a Source log
 // alone does not mean a match ended or identify the players on each side.
 export function sourceRecording(b:Reservation,body:string,observed:unknown):Recording {
-  const tf=b.game==="team-fortress-2";
-  const maps=tf?["koth_viaduct","koth_sawmill","koth_king"]:["de_dust2","de_inferno","de_nuke"];
-  if(b.edition!=="official" || !maps.includes(b.map) || body.length>2048)
+  if(!sourceMapAllowed(b) || body.length>2048)
     throw Error("Provide a final score segment and a room witness for a campaign map");
   const witness=z.object({
     game:z.literal(b.game),map:z.literal(b.map),build:z.literal(b.build),attempt:z.literal(b.attempt),match:z.literal(b.match),
@@ -32,7 +36,7 @@ export function sourceRecording(b:Reservation,body:string,observed:unknown):Reco
     slots.some(p=>!b.roster.some(seat=>!seat.bot && seat.account===p.account && seat.side===p.side)))
     throw Error("Expected two equal teams with the reserved Steam accounts");
   const [x,y]=sourceFinal(b.game,b,body).values();
-  if(tf ? Math.max(x,y)!==2 || x===y : x+y!==15)
+  if(b.game==="team-fortress-2" ? Math.max(x,y)!==2 || x===y : x+y!==15)
     throw Error("Expected the final round limit for the campaign map");
   return {kind:"log",...meta,body,connections};
 }
@@ -45,7 +49,7 @@ export function checkHostReservation(b:Reservation, host:HostRoom) {
     b.roster.some(p=>p.bot) || b.match!==b.attempt) throw Error("Invalid host reservation");
   if(b.game==="red-eclipse" && (b.roster.length!==2 ||
       !["alpha","omega"].every(side=>b.roster.some(p=>p.side===side)))) throw Error("Reserve one player on each side");
-  if(b.game==="team-fortress-2" && (!["koth_viaduct","koth_sawmill","koth_king"].includes(b.map) ||
+  if(b.game==="team-fortress-2" && (!sourceMapAllowed(b) ||
       b.roster.length<4 || b.roster.length>8 ||
       !["Blue","Red"].every(side=>b.roster.filter(p=>p.side===side).length===b.roster.length/2) ||
       b.roster.some(p=>!/^7656\d{13}$/.test(p.account)))) throw Error("Reserve two equal Steam teams on a KOTH map");

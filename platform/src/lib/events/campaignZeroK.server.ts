@@ -33,7 +33,7 @@ export function checkZeroKDuel(b: Binding, page: string, compressed: Buffer) {
     const seat = b.roster.find(p => p.account === account);
     const ally = demo.players.get(account);
     const won = kind === "winner";
-    if (!seat || ally === undefined || accounts.length !== 1 || seen.has(account) ||
+    if (!seat || ally === undefined || seat.side !== ally || accounts.length !== 1 || seen.has(account) ||
         !body.includes("Team " + (Number(ally) + 1) + (won ? " Won!" : " Lost")) ||
         (demo.winner === ally) !== won) throw Error("Battle and replay disagree on the roster or result");
     seen.add(account);

@@ -24,15 +24,19 @@ function lines(raw: string) {
 // names, not account IDs. Names must come from a separate pre-match list.
 export function checkRebornRound(b: Binding, raw: string, names: unknown) {
   const roster=seats(b);
-  const links=z.array(z.object({id:z.string().min(1), name:z.string().min(1).max(64)}).strict()).max(64).parse(names);
+  const key=z.string().min(1).max(160);
+  const links=z.array(z.object({
+    id:key, account:key, team:key, name:z.string().min(1).max(64),
+  }).strict()).max(64).parse(names);
   const byName=new Map<string,string>();
   const normalized=new Set<string>();
-  for (const {id,name} of links) {
-    const key=name.normalize("NFKC").toLowerCase();
+  for (const {id,account,team,name} of links) {
+    const canonical=name.normalize("NFKC").toLowerCase();
     const seat=roster.get(id);
-    if (!seat || normalized.has(key) || name!==name.trim() || /[\r\n]/.test(name))
+    if (!seat || seat.account!==account || seat.team!==team || normalized.has(canonical) ||
+        name!==name.trim() || /[\r\n]/.test(name))
       throw Error("Ambiguous Reborn name or seat");
-    normalized.add(key);
+    normalized.add(canonical);
     byName.set(name,seat.team);
     roster.delete(id);
   }

@@ -20,14 +20,19 @@ const round = z.object({
   players: z.array(z.object({profileID:z.string().uuid(), teamIndex:side})).length(10),
 });
 
-export function checkSiegeReplay(b: Binding, body: unknown) {
-  const { rounds } = z.object({rounds:z.array(round).min(7).max(12)}).parse(body);
+export function checkSiegeRoster(b: Binding) {
   const seats = new Map(b.roster.map(p=>[p.account,p]));
   const sides = ["0","1"].map(index=>b.roster.filter(p=>p.side===index));
   if (b.roster.length !== 10 || seats.size !== 10 || new Set(b.roster.map(p=>p.id)).size !== 10 ||
       b.roster.some(p=>p.bot || !p.id || !p.team) ||
       sides.some(group=>group.length !== 5 || new Set(group.map(p=>p.team)).size !== 1) ||
       sides[0][0].team === sides[1][0].team) throw Error("Expected ten linked players on two teams");
+  return {seats,sides};
+}
+
+export function checkSiegeReplay(b: Binding, body: unknown) {
+  const { rounds } = z.object({rounds:z.array(round).min(7).max(12)}).parse(body);
+  const {seats,sides} = checkSiegeRoster(b);
   const score = [0,0];
   let previous = -1;
   for (const [i,r] of rounds.entries()) {

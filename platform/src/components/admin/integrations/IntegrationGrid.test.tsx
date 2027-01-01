@@ -2,6 +2,27 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { INTEGRATION_SYSTEMS, type GameIntegrationReport } from "@/lib/integrations/types";
 import { IntegrationGrid } from "./IntegrationGrid";
+import { CampaignCaptureGuide } from "./CampaignCaptureGuide";
+import { capturePlan, captureArguments } from "@/lib/events/campaignFilePlans";
+import { scoringPath } from "@/lib/events/campaignScoring";
+import audit from "@/lib/events/campaignAudit.json";
+
+it("shows the matching offline steps only for audited games with file readers", () => {
+  const slugs = Object.keys(audit).filter(slug => scoringPath(slug).kind === "file");
+  expect(slugs.length).toBeGreaterThanOrEqual(26);
+  for (const slug of Object.keys(audit)) {
+    const plan = capturePlan(slug);
+    expect(!!plan, slug).toBe(slugs.includes(slug));
+    if (!plan) continue;
+    const html = renderToStaticMarkup(<CampaignCaptureGuide slug={slug} />);
+    expect(html).toContain(plan.editions.join(" or "));
+    expect(html).toContain("--preflight");
+    expect(html).toContain("--capture " + captureArguments(plan).join(" "));
+    expect(html.includes("--prepare-")).toBe(!!plan.prepare);
+    expect(html).toContain("never award progress");
+  }
+  expect(renderToStaticMarkup(<CampaignCaptureGuide slug="missing" />)).toBe("");
+});
 
 it("uses published, visible parent games for both the Party panel and status rows", () => {
   const systems = Object.fromEntries(INTEGRATION_SYSTEMS.map(s => [s, { status: "live", detail: "", source: "" }])) as GameIntegrationReport["systems"];

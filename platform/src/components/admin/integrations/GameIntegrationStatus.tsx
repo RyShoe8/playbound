@@ -1,3 +1,4 @@
+import { CampaignCaptureGuide } from "./CampaignCaptureGuide";
 import { IntegrationMedia } from "./IntegrationMedia";
 import Link from "next/link";
 import {
@@ -57,7 +58,7 @@ export function GameIntegrationStatus({ report: current }: { report: GameIntegra
               <li key={s} id={s === "media" ? "media" : undefined} className="grid scroll-mt-24 gap-1 px-4 py-2.5 text-sm sm:grid-cols-[11rem_7.5rem_1fr] sm:items-center sm:gap-3">
                 <span className="font-semibold">{INTEGRATION_SYSTEM_LABELS[s]}</span>
                 <span><IntegrationStatusBadge status={entry.status} /></span>
-                <span className="text-muted-foreground">
+                <div className="min-w-0 text-muted-foreground">
                   {s === "campaigns" && evidence?.campaign && <strong>{evidence.campaign} · </strong>}{entry.detail}
                   {s === "media" && launchArt?.status === "review" && <span className="block text-xs">{launchArt.detail}</span>}
                   {s === "editions" && !!report.editionIssues?.length && (
@@ -81,7 +82,8 @@ export function GameIntegrationStatus({ report: current }: { report: GameIntegra
                     {report.campaignReview.reference && <> · <a className="underline" href={report.campaignReview.reference} target="_blank" rel="noreferrer">Reference</a></>}
                   </span>}
                   {entry.source && <span className="ml-2 text-[11px] opacity-70">({entry.source})</span>}
-                </span>
+                  {s === "campaigns" && report.campaignReview?.scoring === "file" && <CampaignCaptureGuide slug={report.slug} />}
+                </div>
                 {s === "media" && !!report.media?.length && <IntegrationMedia slug={report.slug} rows={report.media} />}
               </li>
             );

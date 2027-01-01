@@ -1,4 +1,5 @@
 "use client";
+import { CampaignCaptureGuide } from "./CampaignCaptureGuide";
 import { countGames, uniqueGames } from "@/lib/catalogCounts";
 import { inQueue, previewReport, queues, reviewCounts, reviewedSession, type WorkQueue } from "@/lib/integrations/evidenceReview";
 import { partyCoverage, partyLabels, type PartyFilter } from "@/lib/multiplayer/partyCoverage";
@@ -234,6 +235,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
                     <IntegrationStatusBadge status={r.systems.campaigns.status} title={r.systems.campaigns.detail} />
                     <span className="ml-2">{r.systems.campaigns.detail}</span>
                     {r.campaignReview?.finding&&<p className="mt-1 text-sm">{r.campaignReview.finding}</p>}
+                    {r.campaignReview?.scoring === "file" && <CampaignCaptureGuide slug={r.slug} />}
                     {r.campaignReview?.preview && <details className="my-2 max-w-2xl rounded-lg border border-border px-3 py-2 text-sm">
                       <summary className="cursor-pointer font-semibold text-primary">Preview {r.campaignReview.preview.name}</summary>
                       <p className="my-2">{r.campaignReview.preview.summary}</p>

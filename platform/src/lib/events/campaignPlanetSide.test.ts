@@ -1,3 +1,4 @@
+import { checkRecordingSample } from "./campaignReviewFixture";
 import { expect, it } from "vitest";
 import { checkPlanetSideCapture } from "./campaignPlanetSide";
 
@@ -28,4 +29,8 @@ it("rejects ambiguous claims, defenses and other facility events",()=>{
       roster:[roster[0],{...roster[1],...p}],
     })),
   ]) expect(()=>checkPlanetSideCapture({...b,...change},[flip,a,c])).toThrow();
+});
+
+it("checks native files through the offline review command", async () => {
+  await checkRecordingSample("planetside-2",b,[[c,flip,a]],{matchedSeats:2,facility:"100"});
 });
