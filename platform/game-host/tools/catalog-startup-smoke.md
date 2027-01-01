@@ -24,6 +24,22 @@ The following combinations passed both checks on 2026-12-29 UTC.
 | `urban-terror` | Urban Terror 4.3.4, UrbanTerror43 directory | Quake 3 status on ut4_casa |
 | `zombie-panic-source` | Steam 17505 build 26335118 | RCON host_map, users and maxplayers on zps_asylum |
 
+## Concurrent private rooms
+
+On 2026-12-30 UTC the fourteen games in `catalog-room-results.json` passed a
+second check. From the game-host directory on a staging host with systemd,
+run `python3 -IB tools/catalog-room-pair.py /opt/playbound-host/staging/NAME/games srb2`
+as an operator allowed to start transient units. Use the same builds listed
+above, plus the NZP Vril nightly on ndu. Nova-Life needs a separate memory test.
+
+The two unprivileged units have separate game copies, home directories and
+loopback networks. They bind the same port number in separate namespaces.
+Both must report the requested capacities while running simultaneously.
+The surviving server must answer again after its partner exits. Both must
+release all reserved ports. This tests empty rooms only. A real client join,
+public port policy, hosting permission and customer provisioning require
+separate checks. The report has no effect on rental eligibility.
+
 Keep dependencies private to their game. The test copies for Dystopia
 and Zombie Panic use 32-bit compatibility libraries in each game's
 `runtime/` directory, including libcurl-gnutls and libldap 2.4 respectively.
@@ -39,6 +55,36 @@ and stage [DockerDemo.mod](https://github.com/urothis/nwserver/blob/main/DockerD
 as `fixtures/DockerDemo.mod` beside `bin/`. The check requires the exact
 module hash. Keep this fixture private. Hosting an adventure requires
 selecting the actual module, its dependencies and a separate persistent vault.
+
+## Mount & Blade checks on 2026-12-30 UTC
+
+The commands below require the same separate staging layout. Run them from
+the game-host directory with `STAGE` set to a staging folder under
+`/opt/playbound-host/staging`. Never use a live server folder. Both scripts
+work in separate disposable copies, leave credentials out and require loopback.
+
+```bash
+isolated=(systemd-run --wait --pipe --collect -p User=playbound -p PrivateNetwork=yes
+  -p PrivateTmp=yes -p ProtectSystem=strict -p NoNewPrivileges=yes -p ProtectHome=yes
+  -p MemoryMax=3200M -p TasksMax=240 -p CPUQuota=160% -p RuntimeMaxSec=115)
+for n in 6 10; do
+  "${isolated[@]}" /bin/bash "$PWD/tools/warband-shutdown-smoke.sh" "$STAGE/games/mount-and-blade-warband" "$n"
+done
+"${isolated[@]}" /bin/bash "$PWD/tools/bannerlord-private-smoke.sh" "$STAGE/games/mount-and-blade-ii-bannerlord" "$ASPNET_ROOT"
+```
+
+* Warband 1.174 uses the original Native deathmatch configuration in a
+  fresh 32-bit Wine prefix with Xvfb and xdotool. At both requested sizes the
+  test saw a fresh mission log, UDP 7240, a clean exit and port release.
+  The server's own ID 0 log line cannot certify a human player count.
+* Bannerlord Linux build 26569029 requires the Linux custom server arguments
+  and the ASP.NET Core shared framework for the multiplayer assemblies.
+  `ASPNET_ROOT` points to a separate extraction of Microsoft's Linux x64
+  ASP.NET Core runtime 8.0.33, matching the game's bundled .NET version.
+  Check the archive SHA-512 against the [Microsoft release metadata](https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/8.0/releases.json)
+  before extracting. Only the scratch copy uses the additional framework.
+  This reached service discovery. Authentication, a listening port and a
+  player join still require an authorized online test.
 
 ## Pre-Fortress 2
 

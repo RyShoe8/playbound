@@ -40,7 +40,7 @@ type Recipe = {
   needsDosBox?: boolean;
   fileName?: string | null;
   requiresBaseDir?: boolean;
-  fixes?: { compatibility?: unknown; extraExePaths?: unknown; javaClasspath?: unknown } | null;
+  fixes?: { compatibility?: unknown; extraExePaths?: unknown; javaClasspath?: unknown; sourceSdk2013Mod?: unknown } | null;
 };
 
 export type InstallCheckGame = {
@@ -160,6 +160,16 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
   if (!recipe || recipe.enabled === false || !recipe.kind) return null;
   const kind = recipe.kind;
   const platformUrl = platform === "linux" ? recipe.urlLinux : platform === "macos" ? recipe.urlMac : null;
+  if (kind === "external" && recipe.fixes?.sourceSdk2013Mod) {
+    // Match the installed mod, never the shared SDK's Steam library record.
+    const parsed = launchFixesSchema.safeParse(recipe.fixes);
+    if (!parsed.success || !parsed.data.sourceSdk2013Mod || recipe.steamAppId ||
+        !hasDestination(recipe.url) || !/^https:\/\//i.test(recipe.url || "")) {
+      return { status: "failed", detail: "Check the Source SDK mod folder and publisher link." };
+    }
+    if (platform === "macos") return { status: "todo", detail: "Source SDK mod detection supports Windows and Linux." };
+    return { status: "live", detail: "Install Source SDK Base 2013 Multiplayer in Steam and select the previous2021 beta. PlayBound checks the mod in Steam’s sourcemods folder." };
+  }
   if (platformUrl && /^https:\/\/store\.steampowered\.com\/app\/\d+(?:\/|$)/i.test(platformUrl)) {
     if (platform === "macos") {
       return { status: "live", detail: hasMacBundlePath(recipe.fixes?.extraExePaths)

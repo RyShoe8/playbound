@@ -3,6 +3,8 @@
 // fresh network namespace. Does not write production readiness receipts.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { createInterface } from "node:readline";
+import { readlinkSync, statSync } from "node:fs";
 import { once } from "node:events";
 import { setTimeout as sleep } from "node:timers/promises";
 import { isolatedNetwork } from "../catalogTrials.js";
@@ -44,6 +46,32 @@ try {
   counts = await queryRoomOccupancy(ctx);
   assert.equal(counts?.players, 0);
   assert.equal(counts?.maxPlayers, ctx.settings.maxPlayers);
+  // A coordinator holds the first room open while starting and stopping a
+  // second. No configuration, address, player identity or credentials cross
+  // this pipe. Only an extra local query and clean shutdown are possible.
+  if (process.argv[4] === "--pair") {
+    const input = createInterface({input: process.stdin});
+    try {
+      const report = async () => {
+        const sample = await queryRoomOccupancy(ctx);
+        assert.equal(child.exitCode, null);
+        assert.equal(child.signalCode, null);
+        assert.equal(sample?.players, 0);
+        assert.equal(sample?.maxPlayers, ctx.settings.maxPlayers);
+        process.stdout.write(JSON.stringify({
+          gameSlug, port, players:sample.players, slots:sample.maxPlayers,
+          network:readlinkSync("/proc/self/ns/net"),
+          storage:statSync(process.env.GAME_HOST_GAMES_DIR).ino,
+        }) + "\n");
+      };
+      await report();
+      for await (const command of input) {
+        if (command === "stop") break;
+        assert.equal(command, "query");
+        await report();
+      }
+    } finally { input.close(); }
+  }
 } finally {
   if (child?.pid && child.exitCode === null && !child.signalCode) {
     const stopped = once(child, "exit");

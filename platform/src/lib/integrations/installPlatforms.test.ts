@@ -2,6 +2,18 @@ import { describe, expect, it } from "vitest";
 import { checkInstallPlatforms, desktopRecipeVerdict } from "./installPlatforms";
 
 describe("checkInstallPlatforms", () => {
+  it("counts the configured Source SDK mod route on its supported desktop platforms only", () => {
+    const game = { slug: "pre-fortress-2", platforms: ["Windows", "Linux"] };
+    const fixes = { sourceSdk2013Mod: "pf2", requiresSteam: true };
+    const recipe = { enabled: true, kind: "external", url: "https://prefortress.com/download/", fixes };
+    const routes = checkInstallPlatforms({ ...game, launcherInstall: recipe });
+    expect(routes.map(r => r.status)).toEqual(["live", "live"]);
+    expect(routes.every(r => r.detail.includes("previous2021"))).toBe(true);
+    expect(desktopRecipeVerdict(recipe, "macos")?.status).toBe("todo");
+    expect(desktopRecipeVerdict({ ...recipe, steamAppId: "243750" }, "windows")?.status).toBe("failed");
+    expect(desktopRecipeVerdict({ ...recipe, fixes: { sourceSdk2013Mod: "../pf2" } }, "linux")?.status).toBe("failed");
+    expect(desktopRecipeVerdict({ ...recipe, fixes: undefined }, "linux")?.detail).not.toContain("previous2021");
+  });
   it("counts only reviewed original-media ports on their pinned desktop platforms", () => {
     const game = { slug: "the-legend-of-dragoon", platforms: ["PlayStation"] };
     const port = { gameSlug: game.slug, name: "Severed Chains", platforms: ["Windows", "macOS", "Linux"],

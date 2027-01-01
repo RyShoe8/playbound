@@ -1,0 +1,19 @@
+{
+  "checkedUtc": "2026-12-30",
+  "rooms": [
+    {"slug":"cs2d","privateOnly":true,"slots":[6,10],"empty":true,"survivorRechecked":true,"portsReleased":true},
+    {"slug":"cube-2-sauerbraten","privateOnly":true,"slots":[6,10],"empty":true,"survivorRechecked":true,"portsReleased":true},
+    {"slug":"dr-robotniks-ring-racers","privateOnly":true,"slots":[6,10],"empty":true,"survivorRechecked":true,"portsReleased":true},
+    {"slug":"dystopia","privateOnly":true,"slots":[6,10],"empty":true,"survivorRechecked":true,"portsReleased":true},
+    {"slug":"nazi-zombies-portable","privateOnly":true,"slots":[2,4],"empty":true,"survivorRechecked":true,"portsReleased":true},
+    {"slug":"neverwinter-nights-enhanced-edition","privateOnly":true,"slots":[6,10],"empty":true,"survivorRechecked":true,"portsReleased":true},
+    {"slug":"pirates-vikings-and-knights-ii","privateOnly":true,"slots":[6,10],"empty":true,"survivorRechecked":true,"portsReleased":true},
+    {"slug":"pre-fortress-2","privateOnly":true,"slots":[6,10],"empty":true,"survivorRechecked":true,"portsReleased":true},
+    {"slug":"soldat","privateOnly":true,"slots":[6,10],"empty":true,"survivorRechecked":true,"portsReleased":true},
+    {"slug":"srb2","privateOnly":true,"slots":[6,10],"empty":true,"survivorRechecked":true,"portsReleased":true},
+    {"slug":"sven-co-op","privateOnly":true,"slots":[6,10],"empty":true,"survivorRechecked":true,"portsReleased":true},
+    {"slug":"unreal-tournament-2004","privateOnly":true,"slots":[6,10],"empty":true,"survivorRechecked":true,"portsReleased":true},
+    {"slug":"urban-terror","privateOnly":true,"slots":[6,10],"empty":true,"survivorRechecked":true,"portsReleased":true},
+    {"slug":"zombie-panic-source","privateOnly":true,"slots":[6,10],"empty":true,"survivorRechecked":true,"portsReleased":true}
+  ]
+}
