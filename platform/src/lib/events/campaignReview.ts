@@ -50,10 +50,21 @@ export function reviewedCampaignEditions(slug: string, editions: Edition[], base
   const row = Object.hasOwn(audit, slug) ? audit[slug as keyof typeof audit] : undefined;
   const party = row && "reviewedParty" in row ? row.reviewedParty : null;
   if (party && typeof party === "object" && "queueOnly" in party && party.queueOnly) {
-    // Only the reviewed desktop builds group players before matchmaking.
-    // Any additional client or edition needs its own result review.
-    return invitationOnly && !editions.length && "platforms" in party && Array.isArray(party.platforms) &&
-      packageKey([...basePlatforms].sort()) === packageKey([...party.platforms].sort());
+    if (!invitationOnly || !("platforms" in party) || !Array.isArray(party.platforms) ||
+        packageKey([...basePlatforms].sort()) !== packageKey([...party.platforms].sort())) return false;
+    if (!editions.length) return true;
+    // An old hidden default may point to the exact same storefront. Only
+    // accept an explicitly reviewed alias with no alternate launch target.
+    if (editions.length !== 1 || !("hiddenStoreLink" in party) || !("url" in party)) return false;
+    const [alias] = editions;
+    const download = alias.installConfig?.official_download;
+    return alias.slug === party.hiddenStoreLink && alias.gameSlug === slug && alias.status === "active" &&
+      alias.type === "official" && alias.visibility === "hidden" && !!alias.isDefault && !!alias.verified &&
+      !alias.serverName && alias.installMethod === "official_download" &&
+      !!download?.url && download.url === party.url && !download.fileName && !download.checksum &&
+      !Object.values(download.platformUrls ?? {}).some(Boolean) &&
+      Object.keys(alias.installConfig).every(k => k === "official_download") &&
+      (alias.platforms ?? []).every(p => basePlatforms.includes(p));
   }
   if (!party || typeof party !== "object" || !("clients" in party)) return editions.length === 0;
   if (!party.clients || typeof party.clients !== "object") return false;

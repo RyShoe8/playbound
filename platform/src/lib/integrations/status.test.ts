@@ -769,6 +769,18 @@ it.each(["apex-legends","marvel-rivals","omega-strikers","quake-champions"] as c
     expect(steps).toEqual(review.steps);
     expect(assessed.systems.campaigns.status).toBe("na");
     expect(assessed.campaignReview).toMatchObject({data:review.data,scoring:"none",level:"Unsupported"});
+    const alias = {gameSlug:slug,slug:"qc-steam",status:"active",type:"official",visibility:"hidden",
+      verified:true,isDefault:true,installMethod:"official_download",installConfig:{official_download:{url:review.url}}} as Edition;
+    const check = (...editions:Edition[]) => computeGameIntegrations({...input,editions},reg).systems.campaigns.status;
+    expect(check(alias)).toBe(slug==="quake-champions" ? "na" : "todo");
+    expect(check(alias,alias)).toBe("todo");
+    for (const update of [
+      {slug:"private"}, {visibility:"public"}, {isDefault:false}, {verified:false}, {platforms:["Android"]},
+      {serverName:"League"}, {installConfig:{steam:{appId:"611500"}}},
+      {installConfig:{official_download:{url:review.url},steam:{appId:"123"}}},
+      ...[{url:review.url+"beta"}, {fileName:"mod.exe"}, {platformUrls:{linux:"another"}}]
+        .map(value=>({installConfig:{official_download:{url:review.url,...value}}})),
+    ]) expect(check({...alias,...update} as Edition)).toBe("todo");
     for (const changed of [
       { game:{...g,platforms:[...g.platforms!,"Android"]} }, { hasServerOption:true },
       { editions:[{gameSlug:slug,slug:"private-match"} as Edition] },
