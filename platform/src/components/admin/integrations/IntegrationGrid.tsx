@@ -101,6 +101,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
   const configured = useMemo(() => reviewCounts(filteredReports), [filteredReports]);
   const reviewed = useMemo(() => reviewCounts(comparison), [comparison]);
   const counts = preview ? reviewed : configured;
+  const inspectable = rows.filter(r => r.clientInspection && !r.campaignReview?.declined && !r.campaignReview?.queued);
 
   const totals = useMemo(() => {
     const out = {} as Record<IntegrationSystem, number>;
@@ -128,6 +129,21 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
           ))}
         </div>
         {catalogStatus === "published" && <PartyComparison eligible={coverage.get("launchable") ?? []} />}
+        {inspectable.length > 0 && <details className="text-sm">
+          <summary className="cursor-pointer">Review party clients for campaign scoring ({inspectable.length})</summary>
+          <p className="mt-2 text-muted-foreground">These games still need a result check. Compare the installed clients with the party instructions before testing. The fingerprint changes when a package or join method changes. It cannot verify a match.</p>
+          <ul className="mt-2 max-h-80 divide-y divide-border overflow-auto">
+            {inspectable.map(r => {
+              const client = r.clientInspection!;
+              return <li key={r.slug} className="space-y-1 py-2">
+                <Link className="font-semibold underline" prefetch={false} href={`/admin/games/${r.slug}/status`}>{r.title}</Link>
+                <span> · {client.distribution} · {client.adapter} · {client.modes.join(", ") || "Launch together"}</span>
+                {!!client.clients.length && <p className="text-muted-foreground">{client.clients.join(" · ")}</p>}
+                <code className="block select-all break-all text-xs">Party fingerprint {client.signature}</code>
+              </li>;
+            })}
+          </ul>
+        </details>}
         {!!omitted.length && <details className="text-sm">
           <summary className="cursor-pointer">{omitted.length} published {omitted.length===1 ? "game" : "games"} outside the public catalog</summary>
           {omitted.map(r => <p key={r.slug} className="mt-1">

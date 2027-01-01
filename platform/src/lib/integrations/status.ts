@@ -4,6 +4,7 @@ import { hasServerBrowser, isSingleMasterGame } from "@/lib/servers/browserGames
 import { trialFor } from "@/lib/gameHost/stagingGames";
 import { campaignReview, reviewEntry, reviewedCampaignEditions } from "../events/campaignReview";
 import { reviewedPartyEvidence } from "../events/campaignPartyEvidence";
+import { inspectPartyClients } from "../events/campaignClientInspection";
 import { serverBots } from "@/lib/communityHosting/bots";
 import { editionReview, reviewExperience } from "./experience";
 import { gogPresenceProduct } from "../gogPresence";
@@ -505,6 +506,10 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   const evidence = !input.campaign && !input.hasServerOption && systems.dedicatedServer.status === "na"
     ? reviewedPartyEvidence({ game, editions: otherReleases, adapter, party: partyCheck, routes }, systems.campaigns)
     : undefined;
+  const clientInspection = !input.campaign && input.hasServerOption === false && !botRecipes.size &&
+    systems.dedicatedServer.status === "na" && systems.campaigns.status === "todo" && !evidence
+    ? inspectPartyClients({ game, editions: campaignEditions.filter(ed => !ed.virtual), adapter, party: partyCheck, routes })
+    : undefined;
   systems.campaigns = reviewEntry(slug, systems.campaigns, campaignRelease, officialSteps, evidence);
 
   // Player counter
@@ -609,6 +614,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     title: game.title,
     catalogStatus: game.status ?? "published",
     partyCheck,
+    clientInspection: systems.campaigns.status === "todo" ? clientInspection : undefined,
     systems,
     campaignReview: campaignReview(slug, systems.campaigns, campaignRelease, officialSteps, evidence),
     editionIssues: reviewedEditions.editionIssues,

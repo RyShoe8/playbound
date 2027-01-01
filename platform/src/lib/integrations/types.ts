@@ -142,6 +142,7 @@ export type GameIntegrationReport = {
     campaign: "Result verified" | "Ready to test" | "History unavailable" | null;
   };
   partyCheck?: import("../multiplayer/partyCoverage").PartyCheck;
+  clientInspection?: import("../events/campaignClientInspection").ClientInspection;
   campaignReview?: import("../events/campaignReview").CampaignReview;
   editionIssues?: { id: string; name: string; gaps: string[]; pending: boolean }[];
   media?: import("./media").MediaRow[];

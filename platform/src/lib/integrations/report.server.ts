@@ -98,7 +98,7 @@ export async function loadIntegrationReports(
           },
           undefined,
           game.slug === "valorant" ? { name: seriesTemplates.find(t => t.gameSlug === "valorant")!.name, issue: riotSetupIssue() } : undefined),
-        hasServerOption: options.length > 0,
+        hasServerOption: options.length ? true : !inventory || inventory.stale || inventory.degraded ? undefined : false,
         controlProfiles: coverage[game.slug],
         editions: (editionsByGame.get(game.slug) ?? []).map(ed =>
           ed.status === "active" && ed.visibility === "public" ? projectEditionArtwork(game, ed) : ed),

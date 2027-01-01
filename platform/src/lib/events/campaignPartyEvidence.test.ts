@@ -41,6 +41,29 @@ it("checks the runtime DOSBox selection without overriding stored revocations", 
 const report = (change:Partial<IntegrationInput> = {}) =>
   computeGameIntegrations({game:challenge().game, editions:[], modCount:0, ...change}, codeRegistries);
 
+it("shows an unresolved party fingerprint only for a known, unhosted configuration", () => {
+  const { game } = challenge();
+  const input = {game:{...game, launcherInstall:{...game.launcherInstall!, url:"https://example.org/private-package"}},hasServerOption:false};
+  const original = report(input);
+  const first = original.clientInspection;
+  expect(first?.signature).toMatch(/^[a-f0-9]{64}$/);
+  expect(JSON.stringify(first)).not.toContain("private-package");
+  expect(original.systems.campaigns.status).toBe("todo");
+  expect(report({...input,hasServerOption:undefined}).clientInspection).toBeUndefined();
+  expect(report({...input,hasServerOption:true}).clientInspection).toBeUndefined();
+  expect(report({...input,campaign:setup}).clientInspection).toBeUndefined();
+  const alias = {gameSlug:game.slug,slug:"official",type:"official",isDefault:true,verified:true,
+    visibility:"hidden",status:"active",installMethod:"steam",installConfig:{steam:{appId:"123"}}} as Edition;
+  const inspect = (ed:Edition) => report({...input,editions:[ed]}).clientInspection;
+  const second = inspect(alias);
+  expect(second?.signature).toBeDefined();
+  expect(second?.signature).not.toBe(first?.signature);
+  expect(inspect({...alias,visibility:"public"})?.signature).not.toBe(second?.signature);
+  expect(inspect({...alias,verified:false})).toBeUndefined();
+  expect(inspect({...alias,isDefault:false})?.signature).not.toBe(second?.signature);
+  expect(inspect({...alias,installConfig:{steam:{appId:"124"}}})?.signature).not.toBe(second?.signature);
+});
+
 it("applies a review only to the exact friend challenge and keeps the original investigation visible", () => {
   const {game} = challenge();
   const current = report();
