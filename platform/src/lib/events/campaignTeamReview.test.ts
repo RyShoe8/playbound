@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { checkFreecivFinal, checkOutcastFinal } from "./campaignTeamReview.server";
+import { checkFreecivFinal, checkOutcastFinal, checkQuake3Final } from "./campaignTeamReview.server";
 
 function sample(teams: string[]) {
   const roster = teams.map((team, n) => ({
@@ -46,6 +46,32 @@ it.each([
   ["duplicate slot", log.replace("client: 1", "client: 0")],
 ])("rejects an Outcast log with %s", (_, body) => {
   expect(() => checkOutcastFinal(b, o, body)).toThrow();
+});
+
+const q3 = log.replace("ctf_yavin", "q3ctf1").replace("g_gametype\\7", "gamename\\baseq3\\g_gametype\\4")
+  .replaceAll("kyle", "sarge");
+const qb = { ...b, map: "q3ctf1" }, qo = { ...o, map: "q3ctf1" };
+
+it("reviews baseq3 team scores independently of personal frags and display names", () => {
+  expect(checkQuake3Final(qb, qo, q3)).toMatchObject({
+    reportedWinners: ["blue"], matchedPlayers: 2, accountsVerified: false,
+    attemptVerified: false, finishTimeVerified: false,
+  });
+  const tdm = q3.replace("type\\4", "type\\3").replace("Capturelimit", "Fraglimit").replace("red:2", "red:6");
+  expect(checkQuake3Final(qb, qo, tdm).reportedWinners).toEqual(["red"]);
+  expect(checkQuake3Final(qb, qo, tdm.replace("Fraglimit", "Timelimit")).reportedWinners).toEqual(["red"]);
+  expect(() => checkOutcastFinal(qb, qo, tdm)).toThrow();
+});
+
+it.each([
+  q3.replace("baseq3", "cpma"), q3.replace("baseq3", "baseq3\\fs_game\\osp"),
+  q3.replace("t\\1", "t\\1\\skill\\5"), q3.replace("type\\4", "type\\7"),
+  q3.replace("Capturelimit", "Fraglimit"), q3.replace("red:2", "red:5"),
+  q3.replace("ClientBegin: 1", "ClientConnect: 1"), q3.replace("client: 1", "client: 0"),
+  q3.replace("t\\2", "t\\1"), q3.replace("ClientBegin: 1", "ClientDisconnect: 1"),
+  q3.slice(0, q3.lastIndexOf("\n")), q3 + "\n" + q3,
+])("rejects ambiguous, incomplete or modified baseq3 evidence %#", body => {
+  expect(() => checkQuake3Final(qb, qo, body)).toThrow();
 });
 
 function final(wins: boolean[]) {

@@ -2454,6 +2454,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
   // ─── TIER 3: Official / Proprietary (Party Orchestration Only) ───────────
   "marvel-snap": {
     gameSlug: "marvel-snap",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Update both games. Open Game Modes, then Friendly Battle. One player creates the match and shares the code in party chat.",
+      "The other player joins with that code. Check your deck before the first round.",
+    ] },
     title: "MARVEL SNAP",
     tier: "tier3_official",
     adapterType: "official",
@@ -2463,6 +2467,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "gamebuddies-io": {
     gameSlug: "gamebuddies-io",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Choose a game. One person creates the room and posts its invite link or code in party chat.",
+      "Everyone else joins that room. If you only see your own name, reopen the host’s invite instead of creating another room.",
+    ] },
     title: "GameBuddies.io",
     tier: "tier3_official",
     adapterType: "official",
@@ -2482,6 +2490,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "the-finals": {
     gameSlug: "the-finals",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Open Social and add your teammates by Embark ID. Turn on crossplay if you’re on different platforms.",
+      "One player invites the others. Check everyone is in the squad before the leader queues.",
+    ] },
     title: "THE FINALS",
     tier: "tier3_official",
     adapterType: "official",
@@ -2744,6 +2756,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "metal-slug-awakening": {
     gameSlug: "metal-slug-awakening",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "Compare servers and in-game names. Each player needs to unlock Joint Operation before joining a team.",
+      "One player forms a team in Joint Operation and invites the others. Confirm the stage and roster before deploying.",
+    ] },
     title: "Metal Slug: Awakening",
     tier: "tier3_official",
     adapterType: "official",
@@ -3079,6 +3095,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
 
   "asphalt-legends": {
     gameSlug: "asphalt-legends",
+    client: { inGameJoinPrompt: true, inGameSteps: [
+      "One driver creates a private lobby, chooses a track and invites the others.",
+      "Accept the invite in Asphalt Legends. Check every driver is in the same lobby before starting the race.",
+    ] },
     title: "Asphalt Legends",
     tier: "tier3_official",
     adapterType: "official",

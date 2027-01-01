@@ -1,6 +1,30 @@
 // The leader and guests see these same steps on the website and in the launcher.
 // A game's own browser or lobby is not a PlayBound server reservation.
 export const nativePartyGuides: Record<string, [string, string, ...string[]]> = {
+  "feudlock": ["FeudLock",
+    "Open the shared world in your browser and post your ruler’s name in party chat.",
+    "Pick a landmark near one player’s settlement. Compare the surrounding towns before moving your troops."],
+  "graalonline": ["GraalOnline",
+    "Pick one world first. A character in Classic can’t meet a friend playing Era.",
+    "Share your character names and meet at the same building in that world."],
+  "homeworld-remastered-collection": ["Homeworld Remastered Collection",
+    "Open GOG Multiplayer in Homeworld Remastered. Use matching game versions and mods. The story campaigns are solo.",
+    "One player hosts a match and shares its name in party chat. Join the same room, pick your fleets and check teams before starting."],
+  "mesozoic-dawn": ["Mesozoic Dawn",
+    "Share the exact server name and make sure there’s room for the group. One player joins first and sends a game invite to the others.",
+    "Accept the invite, check you’re on the same server and agree on a landmark. If the invite never arrives, check whether game invites are blocked."],
+  "pirates-online-classic": ["Pirates Online Classic",
+    "Sign in to the same Pirates Online Classic server. Tell your friends your pirate’s name and which island you’re on.",
+    "Meet on the same dock. Check everyone can see the captain before the ship leaves."],
+  "quake-iii-arena": ["Quake III Arena",
+    "Start the base game on the same patch. Choose a baseq3 server with room for the party and share its address and port.",
+    "Open the console and type /connect followed by the address and port. If the server asks for a mod, select that edition together first."],
+  "total-annihilation-commander-pack": ["Total Annihilation: Commander Pack",
+    "Use matching maps and unit packs. For a classic multiplayer game, select Internet TCP/IP Connection for DirectPlay.",
+    "One player hosts and shares a reachable address. Guests enter that address and join the host’s game. Check the teams in the Battle Room."],
+  "unreal-tournament-2004": ["Unreal Tournament 2004",
+    "Start UT2004 with matching patches. Choose a server running the game type your party wants and check its open player slots.",
+    "Share the address and port. In the console, type open followed by that address and port. Check the map and your team before spawning."],
   "command-conquer-generals-zero-hour": ["Generals Zero Hour",
     "Start Zero Hour with matching patches and mods. For a LAN match, connect to the same network and select Multiplayer, then Network.",
     "One commander hosts a match. Join that room and compare the map and teams. Zero Hour Unbound has a separate lobby."],
@@ -91,6 +115,10 @@ export const shardNames = new Map([
 ]);
 
 export const editionPartyGuides = new Map<string, string[]>([
+  ["gangsters-organized-crime:opengangsters", [
+    "Use OpenGangsters 1.5 on Windows with matching original game files. One player opens Multiplayer, selects Host Game and chooses a city and goal.",
+    "Share the invite code in party chat. Guests can enter it or pick the room in Internet Games. The host starts once everyone is ready.",
+  ]],
   ["crimson-skies:csvm", [
     "Use the same CSVM release and original PC data. The host opens the multiplayer lobby and picks a game or a co-op campaign.",
     "Share the join code privately. Choose Join by Code in CSVM. Up to four pilots can fly the campaign together.",

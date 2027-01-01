@@ -109,7 +109,7 @@ spectators. Only normally completed, undisputed, unhandicapped human duels quali
 This command cannot verify account ownership, bind a PlayBound attempt, establish an exact
 finish time or award campaign credit.
 
-### Freeciv and Jedi Outcast team review
+### Freeciv, Jedi Outcast and Quake III team review
 
 Use the reservation and a separate observation from the room operator. Keep this material
 private. Record the match and attempt IDs, map, build, UTC millisecond times and a seat for
@@ -139,6 +139,11 @@ node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATIO
   enabled, capture the continuous timestamped server segment from `InitGame` through
   the [last score row](https://github.com/mvdevs/mvsdk/blob/master/code/game/g_main.c#L1714-L1751).
   This covers fixed human slots in team deathmatch and capture the flag. Player names cannot establish identity.
+- For `quake-iii-arena` use `official` with an unmodified `baseq3` server. Record one full
+  timestamped map from `InitGame` through the final [team and player scores](https://github.com/id-Software/Quake-III-Arena/blob/master/code/game/g_main.c#L1046-L1084).
+  Select team deathmatch (3) or capture the flag (4). Track each human's client slot from connect
+  to the end. The server prints at most 32 score rows, so use at most 32 players. Discard rounds
+  with spectators, bots, swaps or reconnects. CPMA and other mods need independent checks.
 
 These checks have passed synthetic fixtures only. They compare operator-supplied inputs and
 cannot authenticate a recording, prove account ownership, detect a copied result across attempts

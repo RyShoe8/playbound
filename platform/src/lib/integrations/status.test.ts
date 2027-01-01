@@ -755,7 +755,7 @@ it.each([
   expect(computeGameIntegrations({...input,campaign},reg).campaignReview?.level).toBe("Verified");
 });
 
-it.each(["apex-legends","marvel-rivals","omega-strikers","quake-champions"] as const)(
+it.each(["apex-legends","marvel-rivals","omega-strikers","quake-champions","enlisted","strikers-club"] as const)(
   "reviews only the exact %s invitation and reopens a playable match route", slug => {
     const review = audit[slug].reviewedParty;
     const base = { enabled:true, kind:review.kind, url:review.url,
@@ -793,6 +793,30 @@ it.each(["apex-legends","marvel-rivals","omega-strikers","quake-champions"] as c
     const accepted = {status:"live",source:"Server",detail:"accepted match"} as const;
     expect(computeGameIntegrations({...input,campaign:accepted},reg).campaignReview?.level).toBe("Verified");
   });
+
+it("covers only the two reviewed War Thunder squad clients, never a new server or changed package", () => {
+  const slug = "war-thunder";
+  const reviewed = audit[slug].reviewedParty;
+  const g = game({ slug, platforms:reviewed.platforms, tags:["Online"], features:["Multiplayer"],
+    launchMethods:["install"], launcherInstall:{enabled:true,kind:"external",url:reviewed.url} });
+  const steps = getMultiplayerAdapter(slug).client?.inGameSteps;
+  expect(steps).toEqual(reviewed.steps);
+  const registry = {...none,adapter:()=>({registered:true,adapterType:"official" as const,partySteps:steps})};
+  const clients = Object.entries(reviewed.clients).map(([key, value]) => ({
+    slug:key, gameSlug:slug, platforms:value.platforms, installMethod:value.method,
+    installConfig:value.config, verified:true, status:"active", visibility:"public",
+  } as Edition));
+  const run = (editions:Edition[], hasServerOption=false) =>
+    computeGameIntegrations({game:g, editions, modCount:0, hasServerOption}, registry).systems.campaigns.status;
+  expect(run([...clients].reverse())).toBe("na");
+  expect(run(clients, true)).toBe("todo");
+  expect(run([])).toBe("todo");
+  expect(run(clients.slice(1))).toBe("todo");
+  expect(run([...clients, clients[0]])).toBe("todo");
+  for (const changed of [{verified:false}, {platforms:["Windows"]}, {installConfig:{steam:{appId:"22"}}}]) {
+    expect(run([{...clients[0],...changed}, ...clients.slice(1)])).toBe("todo");
+  }
+});
 
 it.each([
   ["dystopia","17580"], ["pirates-vikings-and-knights-ii","17570"],

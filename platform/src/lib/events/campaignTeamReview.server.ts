@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Binding } from "./campaignReaders";
 
-// Neither game puts authenticated account IDs in its final score table.
+// These games do not put authenticated account IDs in their final score tables.
 // The operator must supply an independent record covering the entire round.
 // These diagnostics are deliberately separate from campaign result ingestion.
 const key = z.string().min(1).max(160);
@@ -73,7 +73,7 @@ function fields(value: string) {
   const values = new Map<string, string>();
   for (let i = 0; i < parts.length; i += 2) {
     const name = parts[i].toLowerCase();
-    if (!name || values.has(name) || parts[i + 1] === undefined) throw Error("Ambiguous Outcast fields");
+    if (!name || values.has(name) || parts[i + 1] === undefined) throw Error("Ambiguous server fields");
     values.set(name, parts[i + 1]);
   }
   return values;
@@ -83,9 +83,25 @@ function fields(value: string) {
 // complete, timed team games with client info logging enabled and fixed seats.
 // https://github.com/mvdevs/mvsdk/blob/master/code/game/g_main.c#L1714-L1751
 export function checkOutcastFinal(b: Binding, data: unknown, log: string) {
+  return checkTeamLog(b, data, log, "outcast");
+}
+
+// Retail baseq3 only. The shared log layout does not imply matching game
+// types, winning conditions or mod support. See g_main.c LogExit and
+// g_client.c ClientUserinfoChanged in id-Software/Quake-III-Arena.
+export function checkQuake3Final(b: Binding, data: unknown, log: string) {
+  return checkTeamLog(b, data, log, "baseq3");
+}
+
+function checkTeamLog(b: Binding, data: unknown, log: string, game: "baseq3" | "outcast") {
   const { seats, teams, duration } = observedSeats(b, data);
+  const baseq3 = game === "baseq3";
+  const deathmatch = baseq3 ? "3" : "5";
+  const captureFlag = baseq3 ? "4" : "7";
+  const killLimit = baseq3 ? "Exit: Fraglimit hit." : "Exit: Kill limit hit.";
   if (teams.size !== 2 || !teams.has("red") || !teams.has("blue") ||
-      [...seats.keys()].some(n => n > 31) || log.length > 1024 * 1024) throw Error("Expected a red/blue match");
+      seats.size > 32 || [...seats.keys()].some(n => n > (baseq3 ? 63 : 31)) ||
+      log.length > 1024 * 1024) throw Error("Expected a red/blue match");
   const connected = new Set<number>();
   const assigned = new Set<number>();
   const begun = new Set<number>();
@@ -103,11 +119,13 @@ export function checkOutcastFinal(b: Binding, data: unknown, log: string) {
       if (!text.startsWith("InitGame: ")) throw Error("Missing map start");
       const info = fields(text.slice(10));
       mode = info.get("g_gametype") ?? "";
-      if (info.get("mapname") !== b.map || !["5", "7"].includes(mode)) throw Error("Wrong map or mode");
+      if (info.get("mapname") !== b.map || ![deathmatch, captureFlag].includes(mode)) throw Error("Wrong map or mode");
+      if (baseq3 && (info.get("gamename") !== "baseq3" ||
+          !["", "baseq3"].includes(info.get("fs_game") ?? ""))) throw Error("Expected unmodified Quake III");
       started = stamp;
     } else if (text.startsWith("Exit: ")) {
       if (stamp <= started || (stamp - started) * 1000 > duration + 1000 ||
-          !(text === "Exit: Timelimit hit." || text === (mode === "7" ? "Exit: Capturelimit hit." : "Exit: Kill limit hit."))) {
+          !(text === "Exit: Timelimit hit." || text === (mode === captureFlag ? "Exit: Capturelimit hit." : killLimit))) {
         throw Error("Invalid team exit");
       }
       finished = i;
@@ -136,7 +154,7 @@ export function checkOutcastFinal(b: Binding, data: unknown, log: string) {
     }
   }
   if (finished < 1 || lines.length !== finished + seats.size + 2 ||
-      assigned.size !== seats.size || begun.size !== seats.size) throw Error("Incomplete Outcast round");
+      assigned.size !== seats.size || begun.size !== seats.size) throw Error("Incomplete team round");
   const end = lines[finished].stamp;
   const totals = /^red:(-?\d{1,9}) +blue:(-?\d{1,9})$/.exec(lines[finished + 1].text);
   if (!totals || lines[finished + 1].stamp !== end || Number(totals[1]) === Number(totals[2])) {

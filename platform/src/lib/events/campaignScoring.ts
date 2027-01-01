@@ -53,6 +53,7 @@ export function scoringPath(slug:string) {
   if(slug==="beyond-all-reason")return {kind:"file",capture:"BAR duel JSON and .sdfz replay (review only)"} as const;
   if(slug==="freeciv")return {kind:"file",capture:"Freeciv endgame packets and observed player assignments (review only)"} as const;
   if(slug==="star-wars-jedi-knight-ii")return {kind:"file",capture:"Outcast team game log and observed client slots (review only)"} as const;
+  if(slug==="quake-iii-arena")return {kind:"file",capture:"Baseq3 team log and observed client slots (review only)"} as const;
   const file=existingChecks.get(slug) ?? (slug==="red-eclipse"?"Match history file":
     ["team-fortress-2","counter-strike-source"].includes(slug)?"Final server log":undefined);
   if(file)return {kind:"file",capture:file} as const;

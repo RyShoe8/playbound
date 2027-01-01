@@ -126,6 +126,19 @@ import { LOCAL_COUCH_GAMES, ONLINE_COUCH_GAMES } from "./couchGames";
 export const COUCH_PARTY_SLUGS: ReadonlySet<string> = new Set([...LOCAL_COUCH_GAMES, ...ONLINE_COUCH_GAMES]);
 
 export const guidedPartySlugs: ReadonlySet<string> = new Set([
+  "asphalt-legends",
+  "feudlock",
+  "gamebuddies-io",
+  "graalonline",
+  "homeworld-remastered-collection",
+  "marvel-snap",
+  "mesozoic-dawn",
+  "metal-slug-awakening",
+  "pirates-online-classic",
+  "quake-iii-arena",
+  "the-finals",
+  "total-annihilation-commander-pack",
+  "unreal-tournament-2004",
   "hytale",
   "road-rash-30th-anniversary-edition",
   "clone-hero",

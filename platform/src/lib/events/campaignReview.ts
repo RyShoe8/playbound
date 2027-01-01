@@ -52,6 +52,9 @@ export function reviewedCampaignEditions(slug: string, editions: Edition[], base
   if (party && typeof party === "object" && "queueOnly" in party && party.queueOnly) {
     if (!invitationOnly || !("platforms" in party) || !Array.isArray(party.platforms) ||
         packageKey([...basePlatforms].sort()) !== packageKey([...party.platforms].sort())) return false;
+    // When more than one client can form a squad, every reviewed package
+    // must still be present and verified. Never accept a partial set.
+    if ("clients" in party) return matchesReviewedClients(party.clients, slug, editions, basePlatforms);
     if (!editions.length) return true;
     // An old hidden default may point to the exact same storefront. Only
     // accept an explicitly reviewed alias with no alternate launch target.
@@ -67,8 +70,12 @@ export function reviewedCampaignEditions(slug: string, editions: Edition[], base
       (alias.platforms ?? []).every(p => basePlatforms.includes(p));
   }
   if (!party || typeof party !== "object" || !("clients" in party)) return editions.length === 0;
-  if (!party.clients || typeof party.clients !== "object") return false;
-  const expected = new Map<string, unknown>(Object.entries(party.clients));
+  return matchesReviewedClients(party.clients, slug, editions, basePlatforms);
+}
+
+function matchesReviewedClients(clients: unknown, slug: string, editions: Edition[], basePlatforms: readonly string[]) {
+  if (!clients || typeof clients !== "object" || Array.isArray(clients)) return false;
+  const expected = new Map<string, unknown>(Object.entries(clients));
   if (expected.size !== editions.length) return false;
   for (const ed of editions) {
     if (ed.gameSlug !== slug || ed.status !== "active" || ed.visibility !== "public" ||
