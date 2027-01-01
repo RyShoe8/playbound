@@ -110,6 +110,7 @@ export interface PartyActionsInput {
   hosted?: { enabled?: boolean; status?: string | null; error?: string | null; install?: InstallProgress } | null;
   lan?: {
     enabled?: boolean;
+    requiresHostReady?: boolean;
     status?: string | null;
     error?: string | null;
     configured?: boolean;
@@ -203,24 +204,20 @@ export function computePartyActions(input: PartyActionsInput): PartyActions {
   const couch = input.couch ?? {};
   const couchOn = Boolean(couch.enabled);
 
-  const isPeerOrLan = !hosted.enabled || Boolean(lan.enabled);
-  /*
-   * A virtual-LAN party has no listen server to probe, so selfHostReady is a
-   * flag nothing ever sets — HoloCure sat on "Waiting for host" forever. Once
-   * the party is in flight everyone is on the segment and the game does its
-   * own finding.
-   */
+  const isPeerOrLan = input.hostMode === "self" || !hosted.enabled || Boolean(lan.enabled);
+  // Match joinPartyGame. Discovery-only games find the host in-game.
+  // Direct-IP games also use the overlay but need a live listener first.
+  const needsListener = input.hostMode === "self" && (!lan.enabled || lan.requiresHostReady);
   const waitingForLeader =
     !isLeader &&
     !couchOn &&
     isPeerOrLan &&
-    (input.hostMode !== "self" || lan.enabled ? !inFlight : !input.selfHostReady);
+    (needsListener ? !input.selfHostReady : !inFlight);
 
   const memberWaitingForConnect =
     !isLeader &&
     !couchOn &&
-    ((input.hostMode === "self" && !lan.enabled && !input.selfHostReady) ||
-      (Boolean(hosted.enabled) && hosted.status !== "ready") ||
+    ((input.hostMode !== "self" && Boolean(hosted.enabled) && hosted.status !== "ready") ||
       (Boolean(lan.enabled) && lan.configured !== false && lan.status !== "ready"));
 
   const joinConnectFailed =

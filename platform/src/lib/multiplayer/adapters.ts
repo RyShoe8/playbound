@@ -1457,7 +1457,13 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     gameSlug:"star-wars-jedi-knight-ii", title:"Jedi Outcast / JK2MV", tier:"tier1_improved",
     adapterType:"managed-server", protocol:"quake",
     host:{port:28070,protocol:"udp",binaryHint:"jk2mvded",argsTemplate:["+set","dedicated","1","+set","net_port","{port}","+map","ffa_bespin"]},
-    client:{launchArguments:["+connect","{host}:{port}"]},
+    client:{
+      launchArguments:["+connect","{host}:{port}"],
+      inGameSteps:[
+        "Launch Jedi Outcast multiplayer 1.04 or JK2MV and join the party’s server.",
+        "If you land in the menu, open the console and enter connect followed by the server address and port. Choose a team when you join.",
+      ],
+    },
     notes:"Requires Jedi Outcast multiplayer 1.04 or JK2MV. Story campaigns are single-player only.",
   },
   openarena: {
@@ -1616,6 +1622,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     },
     client: {
       launchArguments: ["--autoconnect", "--server", "{host}", "--port", "{port}"],
+      inGameSteps: [
+        "Join the selected Freeciv server. If the menu opens, choose Connect to Network Game and enter the address and port from the party.",
+        "Use a different player name for each person. Check that everyone has a nation before starting a new match.",
+      ],
     },
     selfHost: {
       port: 5556,
@@ -2299,6 +2309,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     protocol: "custom",
     client: {
       launchArguments: ["--connect", "{host}:{port}"],
+      inGameSteps: [
+        "Check the server on the login screen. If needed, enter the party’s address and port, then sign in.",
+        "Choose a character on that server. Share your character names and meet at the same town or campfire.",
+      ],
     },
     notes: "Rust voxel RPG server connect.",
   },
@@ -3266,7 +3280,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       port: 7777,
       protocol: "udp",
       verified: true,
-      inGameSteps: ["Host LAN / Internet Server"],
+      inGameSteps: [
+        "The host starts a LAN or Internet server in Renegade X and chooses the map.",
+        "When the host is ready, select Join Game in PlayBound. Check the map and team before spawning.",
+      ],
     },
     notes: "Unreal Engine 3 C&C Renegade reboot with player-hosted servers (Windows only).",
   },
@@ -3721,6 +3738,20 @@ function editionSetup(game: string, edition?: string | null) {
 }
 
 export function lanPartySteps(game: string, edition: string | null | undefined, steps: string[]): string[] {
+  // A direct connection can use the party network without LAN discovery.
+  // Prefer the overlay's own steps, then the verified host's instructions.
+  if (!steps.length && (!edition || edition === "official" || edition === "base")) {
+    const host = getMultiplayerAdapter(game).selfHost;
+    if (host?.verified && host.inGameSteps?.length) return host.inGameSteps;
+    if (!catalogIntegrations(game)?.multiplayer && game === "dune-legacy") return [
+      "On the same Dune Legacy build, the host opens Multiplayer and creates an Internet game.",
+      "In Multiplayer, choose Internet Game and enter the host’s party address. Use the host’s game port, normally 28747.",
+    ];
+    if (!catalogIntegrations(game)?.multiplayer && game === "veloren") return [
+      "The host starts a Veloren server that matches everyone’s game version. Leave the server running while you play.",
+      "Once it’s ready, join from PlayBound and sign in to that server. Choose characters and agree on a meeting point.",
+    ];
+  }
   if (game === "star-wars-jedi-knight-jedi-academy" && edition === "movie-battles-ii") {
     return ["Launch Movie Battles II on matching builds first. Choose a map installed on every PC.", ...steps];
   }
@@ -3752,6 +3783,24 @@ export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode 
     "Open Multiplayer and find the battle selected in your party. Check the room name, map and game mode.",
     "Join that battle and choose a team. Make sure everyone is playing before you ready up.",
   ];
+  if (!custom && retail && !hostMode && gameSlug === "cry-of-fear") return [
+    "Everyone needs the same network and game version. PlayBound can open the game for your party, but this mode doesn’t connect separate networks.",
+    "One player hosts a co-op game and picks a campaign. Everyone else finds the host on the server browser’s LAN tab.",
+  ];
+  if (!custom && hostMode === "public") {
+    if (retail && gameSlug === "beyond-all-reason") return [
+      "Open Multiplayer and find the battle selected by your party. Match the room name, map and game mode.",
+      "Check there’s room for everyone to play. Take a player slot instead of spectating, choose teams and ready up.",
+    ];
+    if (retail && gameSlug === "renegade-x") return [
+      "Join the selected Renegade X server. If the launcher opens instead, choose Join IP and enter the address and port from the party.",
+      "Check the map and team with your friends before spawning.",
+    ];
+    if ((retail && (gameSlug === "freeciv" || gameSlug === "veloren")) ||
+        (gameSlug === "star-wars-jedi-knight-ii" && (retail || editionSlug === "jk2mv"))) {
+      return getMultiplayerAdapter(gameSlug).client?.inGameSteps ?? [];
+    }
+  }
   if (gameSlug === "core-keeper" && hostMode === "dedicated") {
     return getMultiplayerAdapter(gameSlug).client?.inGameSteps ?? [];
   }

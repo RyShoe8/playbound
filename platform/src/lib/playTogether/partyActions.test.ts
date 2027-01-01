@@ -114,6 +114,18 @@ describe("join button", () => {
     expect(a.join.enabled).toBe(true);
   });
 
+  it("waits for the direct-IP listener even after the party network connects", () => {
+    const session = base({
+      viewerId: "u2", status: "launching", hostMode: "self", selfHostReady: false,
+      lan: { enabled: true, requiresHostReady: true, status: "ready" },
+      members: [{ userId: "u2", ready: true }],
+    });
+    expect(computePartyActions(session).join).toMatchObject({ label: PARTY_COPY.waitingForHost, enabled: false });
+    const listening = { ...session, selfHostReady: true, status: "playing" };
+    expect(computePartyActions(listening).join).toMatchObject({ label: PARTY_COPY.joinGame, enabled: true });
+    expect(computePartyActions({ ...listening, lan: { ...listening.lan, status: "pending" } }).join.enabled).toBe(false);
+  });
+
   it("says Server Starting… while a hosted room is still coming up", () => {
     const a = computePartyActions(
       base({

@@ -414,6 +414,8 @@ export type PartyPayload = {
    */
   lan: {
     enabled: boolean;
+    /** A routed client still needs a listening game, even on a ready network. */
+    requiresHostReady?: boolean;
     configured?: boolean;
     status: "none" | "pending" | "ready" | "failed";
     adapterFile: string | null;

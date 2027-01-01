@@ -339,16 +339,13 @@ export function PartyView({
    */
   const waitForHostedRoom = Boolean(party.hosted?.enabled && !joinUrl && !browserHref);
   const inFlight = party.status === "playing" || party.status === "launching";
-  /*
-   * A virtual-LAN party has no listen server to probe, so selfHostReady never
-   * arrives and waiting on it never ends. Those members are gated on the party
-   * being in flight instead — see joinPartyGame.
-   */
+  const joinSteps = party.hostMode === "self" && party.lan?.enabled && party.lan.steps?.length
+    ? party.lan.steps : party.inGameSteps;
   const memberWaitingForHost =
     !isLeader &&
     !couchMode &&
     party.hostMode === "self" &&
-    (party.lan?.enabled ? !inFlight : !party.selfHostReady);
+    (party.lan?.enabled && !party.lan.requiresHostReady ? !inFlight : !party.selfHostReady);
   const lanReady = Boolean(
     party.lan?.enabled &&
       (party.lan.configured === false || party.lan?.status === "ready")
@@ -1012,11 +1009,11 @@ export function PartyView({
             </div>
           )}
 
-          {party.inGameSteps && party.inGameSteps.length > 0 && (
+          {joinSteps && joinSteps.length > 0 && (
             <div className="w-full space-y-1 self-start">
               <p className="text-xs font-semibold">Join each other in-game</p>
               <ol className="text-xs text-muted-foreground list-decimal list-inside space-y-1">
-                {party.inGameSteps.map((step) => <li key={step}>{step}</li>)}
+                {joinSteps.map((step) => <li key={step}>{step}</li>)}
               </ol>
             </div>
           )}
