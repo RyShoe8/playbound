@@ -1,4 +1,69 @@
 {
-  "id": null,
-  "operations": []
+  "id": "hawakening-and-verified-hota-t2x-mirrors-20261231",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "hawken-hawkening",
+      "expected": {
+        "launcherInstall.url": "https://hawakening.com/downloads/Hawkening-Setup.msi",
+        "launcherInstall.fileName": "Hawkening-Setup.msi",
+        "launcherInstall.versionLabel": "Hawkening Client",
+        "launcherInstall.checksumMd5": null,
+        "launcherInstall.exeHint": "Hawkening|Hawken|Hawken-Win32-Shipping",
+        "launcherInstall.knownExePaths": [
+          "%GAMES%\\hawken-hawkening\\Hawken.exe",
+          "%LOCALAPPDATA%\\Hawkening\\Hawken.exe",
+          "Hawken.exe",
+          "Hawken-Win32-Shipping.exe"
+        ],
+        "launcherInstall.registryTitles": [
+          "Hawkening",
+          "HAWKEN"
+        ],
+        "launcherInstall.note": "Installs the official Hawkening community client. Enlist your pilot callsign at hawakening.com before initial launch."
+      },
+      "set": {
+        "launcherInstall.url": "https://cdn-us-central.hwkn.dev/windows/msi/Hawakening%20Launcher_0.10.4_x64_en-US.msi",
+        "launcherInstall.fileName": "Hawakening-Launcher-0.10.4-x64.msi",
+        "launcherInstall.versionLabel": "Hawakening Launcher 0.10.4",
+        "launcherInstall.checksumMd5": "e4f9decc565ccd782bba42a2580b0e20",
+        "launcherInstall.exeHint": "hawakening-launcher|Hawkening|Hawken|Hawken-Win32-Shipping",
+        "launcherInstall.knownExePaths": [
+          "%PROGRAMFILES%\\Hawakening Launcher\\hawakening-launcher.exe",
+          "%GAMES%\\hawken-hawkening\\Hawken.exe",
+          "%LOCALAPPDATA%\\Hawkening\\Hawken.exe",
+          "Hawken.exe",
+          "Hawken-Win32-Shipping.exe"
+        ],
+        "launcherInstall.registryTitles": [
+          "Hawakening Launcher",
+          "Hawkening",
+          "HAWKEN"
+        ],
+        "launcherInstall.note": "Installs the Hawakening Launcher. Register a pilot callsign at hawakening.com and sign in to download the game."
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "heroes-of-might-and-magic-3-complete/hota",
+      "expected": {
+        "installConfig.playbound_installer.url": "https://download.h3hota.com/HotA_1.7.2_setup.exe",
+        "installConfig.playbound_installer.checksumMd5": null
+      },
+      "set": {
+        "installConfig.playbound_installer.url": "https://heroes3towns.com/HotA/HotA_1.7.2_setup.exe",
+        "installConfig.playbound_installer.checksumMd5": "ebf17da8048d03841a33c08dca7da5cb"
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "thief-2-the-metal-age/t2x-shadows-of-the-metal-age",
+      "expected": {
+        "installConfig.playbound_installer.url": "https://www.thief2x.com/_dlfiles/t2x_v11_full.exe"
+      },
+      "set": {
+        "installConfig.playbound_installer.url": "https://t2x.agentstepp.com/t2x_v11_full.exe"
+      }
+    }
+  ]
 }
