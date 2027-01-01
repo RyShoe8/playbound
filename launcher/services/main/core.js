@@ -1985,7 +1985,7 @@ function takeRollbackDir() {
 
 const { renameWithRetry } = require("./renameWithRetry");
 
-async function promoteStagingDir(stagingDir, gameDir, siblingEditionNames) {
+async function promoteStagingDir(stagingDir, gameDir, siblingEditionNames, options) {
   const backupDir = `${gameDir}.playbound-prev`;
   await fsp.rm(backupDir, { recursive: true, force: true });
   // Before sibling editions move in, so this lists only what the build shipped.
@@ -1993,6 +1993,13 @@ async function promoteStagingDir(stagingDir, gameDir, siblingEditionNames) {
     require("../autoUpdate").writeManifest(stagingDir);
   } catch (err) {
     console.warn("[install] could not write manifest:", err?.message || err);
+  }
+  if (options?.preserveEditionData && !activeUpdate && fs.existsSync(gameDir)) {
+    try {
+      require("../autoUpdate").preserveEditionData(gameDir, stagingDir);
+    } catch (error) {
+      throw new Error("Could not keep your saves and settings. Your existing edition is unchanged.", { cause: error });
+    }
   }
   if (siblingEditionNames && siblingEditionNames.size && fs.existsSync(gameDir)) {
     const items = await fsp.readdir(gameDir, { withFileTypes: true });

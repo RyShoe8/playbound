@@ -193,6 +193,36 @@ test("a game whose program sits in a subfolder is copied whole, then patched in 
   assert.ok(!fs.existsSync(path.join(job.dir, "Far Cry", "Mods")), "the player's own install is untouched");
 });
 
+test("manual edition repair keeps changed preferences and saves without restoring stale packages", async (t) => {
+  const job = runInstall(t, FAR_CRY_MOD, { knownExe: "Far Cry/Bin32/FarCry.exe", extractArchive: extractMod });
+  await job.run();
+  job.write("games/far-cry/a-mod/system.cfg", "player input");
+  job.write("games/far-cry/a-mod/Saves/slot1.sav", "last checkpoint");
+  job.write("games/far-cry/a-mod/obsolete.dll", "removed");
+  job.write("games/far-cry/a-mod/.playbound-addons.json", "{}");
+  job.write("Far Cry/system.cfg", "new defaults");
+  await job.run();
+  assert.equal(fs.readFileSync(path.join(job.game, "system.cfg"), "utf8"), "player input");
+  assert.equal(fs.readFileSync(path.join(job.game, "Saves/slot1.sav"), "utf8"), "last checkpoint");
+  assert.equal(fs.readFileSync(path.join(job.dir, "Far Cry/system.cfg"), "utf8"), "new defaults");
+  assert.ok(!fs.existsSync(path.join(job.game, "obsolete.dll")));
+  assert.ok(!fs.existsSync(path.join(job.game, ".playbound-addons.json")));
+  assert.equal(job.installed.length, 2);
+});
+
+test("manual edition repair accepts changed defaults and protects the existing install on a settings conflict", async (t) => {
+  const job = runInstall(t, FAR_CRY_MOD, { knownExe: "Far Cry/Bin32/FarCry.exe", extractArchive: extractMod });
+  await job.run();
+  job.write("Far Cry/system.cfg", "new defaults");
+  await job.run();
+  assert.equal(fs.readFileSync(path.join(job.game, "system.cfg"), "utf8"), "new defaults");
+  job.write("games/far-cry/a-mod/options.ini", "edited");
+  job.write("Far Cry/options.ini/defaults", "folder in new release");
+  await assert.rejects(job.run(), /existing edition is unchanged/);
+  assert.equal(fs.readFileSync(path.join(job.game, "options.ini"), "utf8"), "edited");
+  assert.equal(job.installed.length, 2);
+});
+
 test("another edition's copy is never used as the base when the recipe names a base root", async (t) => {
   const job = runInstall(t, FAR_CRY_MOD, {
     state: (dir) => ({ "far-cry": { dir: path.join(dir, "games/far-cry/vr"), editions: { vr: { dir: path.join(dir, "games/far-cry/vr") } } } }),

@@ -8245,7 +8245,7 @@ async function installLocateThenZip(slug, entry, editionExtra, selectedAddons) {
       : await prepareCopy(stagingDir || gameDir);
     if (stagingDir) {
       const relativeExe = path.relative(stagingDir, exe);
-      await promoteStagingDir(stagingDir, gameDir, null);
+      await promoteStagingDir(stagingDir, gameDir, null, { preserveEditionData: true });
       exe = path.join(gameDir, relativeExe);
     }
   } finally {

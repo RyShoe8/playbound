@@ -4,7 +4,24 @@ const assert = require("node:assert");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { hasManifest, carryPlayerFiles, mergeModFiles, modUpdateAction, restoreModFiles, snapshotModFiles, shouldUpdateEdition, writeManifest } = require("./autoUpdate");
+const { hasManifest, carryPlayerFiles, preserveEditionData, mergeModFiles, modUpdateAction, restoreModFiles, snapshotModFiles, shouldUpdateEdition, writeManifest } = require("./autoUpdate");
+
+test("a manual repair of a legacy install never edits another edition's shared preferences", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "edition-settings-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const previous = path.join(root, "previous"), staged = path.join(root, "staged");
+  fs.mkdirSync(previous);
+  fs.mkdirSync(staged);
+  const donor = path.join(root, "defaults.ini");
+  fs.writeFileSync(donor, "original");
+  fs.linkSync(donor, path.join(staged, "options.ini"));
+  fs.writeFileSync(path.join(previous, "options.ini"), "customized");
+  fs.writeFileSync(path.join(previous, "unrelated.json"), "ignore");
+  preserveEditionData(previous, staged);
+  assert.equal(fs.readFileSync(donor, "utf8"), "original");
+  assert.equal(fs.readFileSync(path.join(staged, "options.ini"), "utf8"), "customized");
+  assert.ok(!fs.existsSync(path.join(staged, "unrelated.json")));
+});
 
 test("rollback keeps shipped files updateable and pre-update player edits protected", t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-mod-restamp-"));

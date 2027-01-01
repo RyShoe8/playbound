@@ -162,6 +162,27 @@ function carryPlayerFiles(previousDir, newDir, installedAtMs) {
   return carried;
 }
 
+// A manual reinstall can be a repair. Keep local saves and preferences without
+// reintroducing old executables, downloaded mods or launcher metadata. Work in
+// staging so a failed copy leaves the previous install in place.
+function preserveEditionData(previousDir, stagingDir) {
+  const manifest = readManifest(previousDir);
+  for (const rel of listFiles(previousDir)) {
+    const name = path.basename(rel);
+    if (!/\.(?:sav|save|plr|pl2|csg|mm7|ini|cfg)$/i.test(name) &&
+        !/^(?:config|settings|preferences|bindings|controls)\.(?:json|xml)$/i.test(name)) continue;
+    const portable = rel.split(path.sep).join("/");
+    const source = checkedPath(previousDir, portable);
+    const stat = fs.statSync(source);
+    const stamp = manifest?.[rel];
+    if (stamp && stampMatches(stamp, stat)) continue;
+    const dest = checkedPath(stagingDir, portable);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    // Never write through a hard link to another installed edition.
+    replaceModFile(source, dest, stat.mtimeMs);
+  }
+}
+
 function replaceModFile(source, dest, mtimeMs) {
   // Keep the installed file intact if copying runs out of room or is
   // interrupted. Rename within the same directory only after a complete copy;
@@ -346,4 +367,5 @@ function restoreModFiles({ dir: rollbackDir, saved = [], added = [] }, targetDir
 }
 
 module.exports = {
+  preserveEditionData,
   compareVersions, hasManifest, hasRollbackRoom, carryPlayerFiles, mergeModFiles, restoreModFiles, snapshotModFiles, writeManifest, isComparableVersion, modUpdateAction, normalizedVersion, shouldUpdateEdition };
