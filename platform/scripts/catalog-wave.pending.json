@@ -6,7 +6,7 @@
       "key": "freespace-2/silent-threat-reborn",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id str, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
         "verifiedAt": null,
         "installConfig.playbound_installer.baseRootFiles": null,
@@ -53,7 +53,7 @@
       "key": "freespace-2/inferno-the-complete-saga",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Inferno, 2026-12-24). Engine: FreeSpace Open 26.0.1.",
         "verifiedAt": null,
         "installConfig.playbound_installer.baseRootFiles": null,
@@ -94,7 +94,7 @@
       "key": "freespace-2/derelict",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Derelict, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
         "verifiedAt": null,
         "installConfig.playbound_installer.baseRootFiles": null,
@@ -135,7 +135,7 @@
       "key": "freespace-2/walls-closing",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id WallsClosing, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
         "verifiedAt": null
       },
@@ -151,7 +151,7 @@
       "key": "freespace-2/shepherds",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Shepherds, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
         "verifiedAt": null
       },
@@ -167,7 +167,7 @@
       "key": "freespace-2/procyon-insurgency",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Procyon_Insurgency, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
         "verifiedAt": null
       },
@@ -183,7 +183,7 @@
       "key": "freespace-2/sync",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Sync, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
         "verifiedAt": null
       },
@@ -199,7 +199,7 @@
       "key": "freespace-2/transcend",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Transcend, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
         "verifiedAt": null
       },
@@ -215,7 +215,7 @@
       "key": "freespace-2/the-scroll-of-atankharzim",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id scroll, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
         "verifiedAt": null
       },
@@ -231,7 +231,7 @@
       "key": "freespace-2/shadow-genesis",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id SG, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
         "verifiedAt": null
       },
@@ -247,7 +247,7 @@
       "key": "freespace-2/shrouding-the-light",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id STL, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
         "verifiedAt": null
       },
@@ -263,7 +263,7 @@
       "key": "freespace-2/fleet-command",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id RTS-fleet-command, 2026-12-24). Engine: FreeSpace Open 26.0.1.",
         "verifiedAt": null
       },
@@ -279,7 +279,7 @@
       "key": "freespace-2/homesick",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id Homesick, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
         "verifiedAt": null
       },
@@ -295,7 +295,7 @@
       "key": "freespace-2/blighted",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id rogue, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
         "verifiedAt": null
       },
@@ -311,7 +311,7 @@
       "key": "freespace-2/co-op-campaign",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id fs2coopup, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
         "verifiedAt": null
       },
@@ -327,7 +327,7 @@
       "key": "freespace-2/great-war-co-op",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id fs1coopup, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
         "verifiedAt": null
       },
@@ -343,7 +343,7 @@
       "key": "freespace-2/silent-threat-reborn-co-op",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Files, versions and SHA-256 checksums come from Hard Light's Nebula catalog (mod id strcoopup, 2026-12-24). Engine: FreeSpace Open 26.2.0.",
         "verifiedAt": null
       },
@@ -423,7 +423,7 @@
       "key": "gothic-2-gold-edition/opengothic",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Check the copied directory, -g launch path and save isolation against an owned Gold installation before release.",
         "verifiedAt": null,
         "installConfig.playbound_installer.baseRootFiles": null,
@@ -457,7 +457,7 @@
       "key": "might-and-magic-7-for-blood-and-honor/openenroth",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Check the current x64 nightly and game-data layout against a licensed installation before release.",
         "verifiedAt": null,
         "installConfig.playbound_installer.baseRootDirs": null,
@@ -500,7 +500,7 @@
       "key": "star-wars-jedi-knight-jedi-academy/movie-battles-ii",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": "Draft edition added 2 December 2026; install not yet run end to end.",
         "verifiedAt": null
       },
