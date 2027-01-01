@@ -47,6 +47,25 @@ function game(over: Partial<Game> = {}): Game {
 }
 
 describe("computeGameIntegrations", () => {
+  it.each([
+    ["samurai-shodown-iv-amakusas-revenge", "samurai_shodown_iv_amakusas_revenge", "samsho4"],
+    ["the-last-blade-2", "the_last_blade_2", "lastbld2"],
+  ])("limits %s backups to explicit Windows arcade selection", (slug, page, driver) => {
+    const launcherInstall = { enabled: true, kind: "external" as const, url: "https://www.gog.com/en/game/" + page };
+    const check = (over: Partial<Game> = {}, editions: Edition[] = []) =>
+      computeGameIntegrations({ game: game({ slug, launcherInstall, ...over }), editions, modCount: 0 }, none).systems.cloudSaves;
+    expect(check()).toMatchObject({ status: "live", source: "Managed RetroArch / Locate" });
+    expect(check().detail).toContain(driver + ".zip");
+    expect(check().detail).toContain("Native GOG save and in-game loading unverified");
+    for (const override of [
+      { platforms: ["Linux"] }, { launcherInstall: undefined },
+      { launcherInstall: { ...launcherInstall, enabled: false } },
+      { launcherInstall: { ...launcherInstall, url: "https://example.org/other" } },
+      { launcherInstall: { ...launcherInstall, fixes: { saves: false as const } } },
+    ]) expect(check(override).status).not.toBe("live");
+    expect(check({}, [{ slug: "alternate", name: "Another client", status: "active" } as Edition]).status).not.toBe("live");
+  });
+
   it("shows tracked VR controls without claiming conventional gamepad support", () => {
     const g = withInputGuide(game({slug:"snapshot-vr", hasControllerSupport:false}));
     const check = computeGameIntegrations({ game:g, editions:[], modCount:0 }, none);

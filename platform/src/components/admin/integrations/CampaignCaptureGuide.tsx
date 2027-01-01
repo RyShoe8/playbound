@@ -20,6 +20,7 @@ export function CampaignCaptureGuide({ slug, host }: { slug: string; host?: Host
           <p>Host · {host.host || "Base game"}{host.version && " · " + host.version}
             {host.archived && " · Stored on Rogly"}</p>
           <p>Client · {host.client}{host.build && " · Required build " + host.build}</p>
+          {host.blocker && <p className="mt-2">{host.blocker}</p>}
           {host.before && <p className="mt-2">{host.before}</p>}
           {host.control && <><p className="mt-2 font-medium">What to rule out</p><p>{host.control}</p></>}
         </div>}

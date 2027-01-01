@@ -12,11 +12,15 @@ const { validateFilter } = require("../services/filteredSaves");
 const maxSnapshotMb = 100;
 const limit = maxSnapshotMb * 1024 * 1024;
 const sha = value => createHash("sha256").update(value).digest("hex");
-const skip = /\.(?:exe|dll|sys|msi|pak|zip|7z|rom|iso|chd|srm|state\d*|log|tmp|bak|dmp|pdb|mp[34]|ogg|wav)$/i;
+const skip = /\.(?:exe|dll|sys|msi|pak|zip|7z|rom|iso|chd|sfc|smc|neo|srm|fs|memcard|state\d*|log|tmp|bak|dmp|pdb|mp[34]|ogg|wav)$/i;
+// Cannot occur in observe(). Separate controls never become restore targets.
+const externalControl = ":settings";
 const preference = /(?:^|\/)(?:settings|preferences|bindings|keyboard|controller|options|config|controls?)(?:[._-]|$)/i;
 const folderHash = root => sha(process.platform === "win32" ? root.toLowerCase() : root);
 
 function checkCleanProfile(baseline, controls, candidates, clean) {
+  if (controls.has(externalControl) && (!clean.has(externalControl) || clean.get(externalControl) === controls.get(externalControl)))
+    throw Error("Use different controls on the second profile");
   const changed = [...controls].filter(([name,hash])=>baseline.get(name)!==hash);
   if (!changed.some(([name,hash])=>clean.has(name) && clean.get(name)!==hash))
     throw Error("Set a control or preference different from the source on the second profile first");
@@ -87,9 +91,27 @@ async function observe(root) {
   return hashes;
 }
 
-async function compare(phase, source, workspace) {
+async function settingsReading(file, root, work) {
+  const stat = await fs.lstat(file);
+  const resolved = await fs.realpath(file);
+  const inside = dir => {
+    const rel = path.relative(dir, resolved);
+    return !path.isAbsolute(rel) && rel !== ".." && !rel.startsWith(".." + path.sep);
+  };
+  if (inside(root) || inside(work) || !stat.isFile() || stat.nlink !== 1 ||
+      stat.size < 1 || stat.size > 1024 * 1024 || !/\.(?:ini|cfg|json|xml|ctl|conf)$/i.test(resolved))
+    throw Error("Select one small, separate game settings file outside the save and evidence folders");
+  const content = await fs.readFile(resolved);
+  const after = await fs.lstat(file);
+  if (!after.isFile() || after.nlink !== 1 || stat.dev !== after.dev || stat.ino !== after.ino ||
+      content.length !== stat.size || after.size !== stat.size || stat.ctimeMs !== after.ctimeMs ||
+      stat.mtimeMs !== after.mtimeMs) throw Error("Close the game before recording settings");
+  return { identity: folderHash(resolved), digest: sha(content) };
+}
+
+async function compare(phase, source, workspace, settingsFile) {
   if (!["baseline", "settings", "idle", "first", "progress", "clean", "restored", "reopened"].includes(phase) || !source || !workspace)
-    throw Error("Usage: node scripts/check-native-saves.js baseline|settings|idle|first|progress|clean|restored|reopened <private save folder> <separate existing evidence folder>");
+    throw Error("Usage: node scripts/check-native-saves.js baseline|settings|idle|first|progress|clean|restored|reopened <private save folder> <separate existing evidence folder> [separate settings file]");
   const root = await directory(source), work = await directory(workspace);
   for (const outside of [work,await fs.realpath(os.tmpdir())]) {
     const relative = path.relative(root, outside);
@@ -97,8 +119,17 @@ async function compare(phase, source, workspace) {
       throw Error("Keep evidence and temporary files outside the game's folder");
   }
   const fingerprint = folderHash(root);
+  const control = settingsFile ? await settingsReading(settingsFile, root, work) : null;
+  async function profileReading() {
+    const files = await observe(root);
+    if (control) {
+      if (files.size >= 512) throw Error("Choose a smaller save folder");
+      files.set(externalControl, control.digest);
+    }
+    return files;
+  }
   async function save(files) {
-    const reading = JSON.stringify({root:fingerprint,phase,files:[...files]});
+    const reading = JSON.stringify({root:fingerprint,phase,control:control?.identity,files:[...files]});
     await fs.writeFile(path.join(work, phase+".json"), reading, {flag:"wx",mode:0o600});
   }
   async function read(name, expected = fingerprint) {
@@ -106,6 +137,8 @@ async function compare(phase, source, workspace) {
     const stat = await fs.lstat(file);
     if (!stat.isFile() || stat.nlink !== 1 || stat.size > 1024 * 1024) throw Error("Invalid reading");
     const previous = JSON.parse(await fs.readFile(file, "utf8"));
+    if (expected === fingerprint && previous.control !== control?.identity)
+      throw Error("Keep the same settings file throughout each profile test");
     if (previous.phase !== name || !/^[a-f0-9]{64}$/.test(previous.root) ||
         (expected && previous.root !== expected)) throw Error("Readings must use the same game folder and order");
     if (!Array.isArray(previous.files) || previous.files.length > 512 ||
@@ -113,7 +146,7 @@ async function compare(phase, source, workspace) {
           typeof pair[0] !== "string" || !/^[a-f0-9]{64}$/.test(pair[1]))) throw Error("Invalid reading");
     const files = new Map(previous.files);
     if (files.size !== previous.files.length) throw Error("Duplicate file in reading");
-    return {root:previous.root,files};
+    return {root:previous.root,files,control:previous.control};
   }
   // The comparison profile belongs to the operator. Only read it, even when
   // the restore is incomplete or settings were inadvertently overwritten.
@@ -126,7 +159,9 @@ async function compare(phase, source, workspace) {
     if (!candidates.size) throw Error("Missing progress evidence");
     const baseline = (await read("baseline",progress.root)).files;
     const controls = (await read("settings",progress.root)).files;
-    const current = await observe(root);
+    if (Boolean(progress.control) !== Boolean(control) || (control && progress.control === control.identity))
+      throw Error("Use the second profile's separate settings file for the restore test");
+    const current = await profileReading();
     if (phase === "clean") {
       checkCleanProfile(baseline,controls,candidates,current);
       await save(current);
@@ -159,7 +194,7 @@ async function compare(phase, source, workspace) {
       first = (await read("first")).files;
     }
   }
-  const current = await observe(root);
+  const current = await profileReading();
   if (phase !== "progress") {
     await save(current);
     return {phase, files:current.size};
@@ -170,7 +205,10 @@ async function compare(phase, source, workspace) {
       settings.get(file)!==sha("") && settings.get(file)===idle.get(file)))) {
     throw Error("No settings change detected. Repeat the control step before testing progress.");
   }
-  const files = [...current.keys()].filter(file => !preference.test(file) && !changedSetting.includes(file) &&
+  if (control && (before.get(externalControl) === settings.get(externalControl) ||
+      [current, idle, first].some(step => step && step.get(externalControl) !== settings.get(externalControl))))
+    throw Error("The separate settings file must change once and stay stable during play");
+  const files = [...current.keys()].filter(file => file !== externalControl && !preference.test(file) && !changedSetting.includes(file) &&
     current.get(file)!==settings.get(file) && current.get(file)!==sha("") &&
     (!idle || (idle.get(file)===settings.get(file) && first.has(file) &&
       first.get(file)!==sha("") && first.get(file)!==idle.get(file) && current.get(file)!==first.get(file))));

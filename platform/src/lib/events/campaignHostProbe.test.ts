@@ -30,6 +30,20 @@ it.each([...hostTargets])("keeps %s observations separate from match evidence", 
   expect(campaignCheck(slug,[row],false,{})).toBeUndefined();
 });
 
+it.each(["dayz", "minecraft", "project-reality-bf2", "quake-iii-arena"])("checks the private %s capture target without making it rentable", slug => {
+  const java = slug === "minecraft";
+  const row = { ...option, slug, edition: java ? "java" : null, ready: false, reason: "Approval required" };
+  const unrelated = { ...row, edition: "bedrock", ready: true, reason: "Other edition" };
+  expect(hostTargets.has(slug)).toBe(false);
+  expect(campaignHostProbe(slug, [unrelated, row], false)).toMatchObject({
+    host: row.edition, client: java ? "java" : "official",
+    status: "Resolve the server installation", blocker: "Approval required",
+  });
+  expect(campaignHostProbe(slug, [unrelated], false)?.blocker).toBeUndefined();
+  expect(campaignHostProbe(slug, [row], true)?.blocker).toBeUndefined();
+  expect(campaignHostProbe(slug, [{ ...row, ready: true }], false)?.blocker).toBeUndefined();
+});
+
 it("keeps stale build information out of a refreshed report", () => {
   expect(campaignHostProbe("openra",[],false)).toBeUndefined();
   const dormant = { ...option, slug:"morrowind", edition:null, archived:true, version:null };

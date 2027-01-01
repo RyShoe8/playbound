@@ -15,6 +15,16 @@
     "torcs",
     "yorg"
   ],
+  "arcadeDrivers": {
+    "alpha-mission-ii": "alpham2",
+    "garou-mark-of-the-wolves": "garou",
+    "king-of-the-monsters-2-the-next-thing": "kotm2",
+    "last-resort": "lresort",
+    "samurai-shodown-iv-amakusas-revenge": "samsho4",
+    "sengoku-2": "sengoku2",
+    "the-last-blade-2": "lastbld2",
+    "top-hunter-roddy-and-cathy": "tophuntr"
+  },
   "controllerAutoConfig": [
     "daggerfall",
     "ddnet",

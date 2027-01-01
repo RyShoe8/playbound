@@ -6,6 +6,8 @@ import CatalogEvidence from "@/lib/models/CatalogEvidence";
 import EditionModel from "@/lib/models/Edition";
 import type { RecordState } from "../publicFacts/evidence";
 import { sessionEvidence } from "./reviewSessions";
+import { MixtapeMatch } from "@/lib/models/Mixtape";
+import { hyperdiscResultSummary } from "./hyperdiscResults";
 import { isAlternateEdition, isReachable, verificationPending } from "@/lib/editionTypes";
 import { toGame } from "@/lib/catalog";
 import { normalizeStatus } from "@/lib/catalogStatus";
@@ -41,7 +43,7 @@ export async function loadIntegrationReports(
   // The registry lookups read the catalog overlay; make sure it is current.
   await refreshCatalogIntegrations();
   const now = new Date();
-  const [docs, editions, modCounts, inventory, coverage, reports, evidence, stored] = await Promise.all([
+  const [docs, editions, modCounts, inventory, coverage, reports, evidence, stored, ranked] = await Promise.all([
     CatalogGame.find(opts.slug ? { slug: opts.slug } : {})
       .select(SKIP)
       .sort({ title: 1 })
@@ -60,6 +62,11 @@ export async function loadIntegrationReports(
     // The normal edition mapper fills missing flags. Only the lean projection
     // distinguishes old records from an explicit true or false.
     EditionModel.find(opts.slug ? {gameSlug:opts.slug} : {}).select("gameSlug slug verified -_id")
+      .lean().exec().catch(() => null),
+    // The TTL index may retain expired rows briefly. Never include those,
+    // decks or tokens, and don't block unrelated game pages on this query.
+    opts.slug && opts.slug !== "hyperdisc-arena" ? null : MixtapeMatch.find({ expiresAt: { $gt: now } })
+      .select("host client reports -_id").sort({ expiresAt: -1 }).limit(100).maxTimeMS(1000)
       .lean().exec().catch(() => null),
   ]);
   const flags = new Map(stored?.map(ed=>[ed.gameSlug+"/"+ed.slug,ed.verified] as const));
@@ -132,6 +139,9 @@ export async function loadIntegrationReports(
     }
     if (report.systems.campaigns.status === "todo") {
       report.campaignHost = campaignHostProbe(game.slug, options, !inventory || inventory.stale || inventory.degraded);
+      if (game.slug === "hyperdisc-arena") {
+        report.systems.campaigns.detail += " " + hyperdiscResultSummary(ranked);
+      }
     }
     const family = editionsByGame.get(game.slug) ?? [];
     report.evidence = {

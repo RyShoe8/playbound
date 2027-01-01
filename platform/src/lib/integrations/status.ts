@@ -261,6 +261,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   // sources21-0.json traces classic Glest's New Game and BattleEnd flows.
   // The combined catalog title also names GAE, which has its own save system.
   const installer = game.launcherInstall;
+  const arcadeBackup = enhancements.find(item => item.key === "cloud_saves" && item.archiveOnly);
   const classicGlest = slug === "glest-and-glest-advanced-engine" &&
     installer?.enabled && installer.kind === "direct-installer" &&
     installer.url === "https://sourceforge.net/projects/glest/files/glest%20installer%20win32/3.2.2/glest_3.2.2.exe/download" &&
@@ -285,6 +286,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     : matchReview ?? saveExclusion(slug);
   systems.cloudSaves = !desktop
     ? e("na", "Not a desktop install")
+    : arcadeBackup
+      ? e("live", arcadeBackup.detail.split("\n")[0] + " Native GOG save and in-game loading unverified.", "Managed RetroArch / Locate")
     : enhancementKeys.has("cloud_saves")
       ? e("live", slug==="resident-evil-containment" ? "Windows v1.3 only. Link a savedatN.dat file and restore separately to the same episode. In-game loading unverified."
         : slug==="poco" ? "Steam Windows folder picker available for recognized saves. Verify actual file names and in-game restore."

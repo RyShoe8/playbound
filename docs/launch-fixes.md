@@ -355,6 +355,8 @@ in the repository.
 
 Use [the local checker](../launcher/scripts/check-native-saves.js) on a disposable, game-specific profile. Pick a small folder containing the candidate saves and a separate empty folder for the readings. Keep both private. Repeat for each game build, edition, operating system and store. Close the game before every reading.
 
+When controls live outside the save folder, pass the path to one small settings file as the last argument on **every** reading. For example, use `node launcher/scripts/check-native-saves.js baseline "<profile>" "<evidence>" "<config>/settings.ini"`. Change a binding once. The file must stay unchanged through both progress readings. For the clean, restored and reopened readings, use the second profile’s own settings file. Only hashes of this file and its path go into the local evidence folder. The settings file is never copied. If the game only stores preferences in the registry, this check does not verify them.
+
 1. Start a fresh profile. Run `node launcher/scripts/check-native-saves.js baseline "<profile>" "<evidence>"`.
 2. Change only a setting or controller binding and quit. Run the same command with `settings` in place of `baseline`.
 3. Reach a new checkpoint or earn a score and quit. Repeat with `progress`. The checker compares file hashes and tests candidate files through PlayBound’s filtered backup and restore in a temporary folder. Review each candidate. If progress shares a file with settings, review a field-specific selector first.

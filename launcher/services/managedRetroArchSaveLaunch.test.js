@@ -70,6 +70,64 @@ for (const [slug, core, stem] of [["soccer-brawl", "fbneo", "socbrawl"], ["baseb
   });
 }
 
+// Use two independent portable roots so a download cannot pass by reusing a
+// local snapshot. Only the HTTP boundary is simulated. No player data or
+// game binaries are required.
+for (const [slug, core, stem] of [
+  ["samurai-shodown-iv-amakusas-revenge", "fbneo", "samsho4"],
+  ["the-last-blade-2", "fbneo", "lastbld2"],
+  ["hindstrike-homebrew-retroarch", "snes9x", "Hind Strike"],
+]) {
+  test(slug + ": managed save survives a private cloud round trip, excluding other games", windowsOnly, async t => {
+    const { createCloudSaves } = require("./CloudSaves");
+    const { path7za } = require("7zip-bin");
+    const run = require("node:util").promisify(require("node:child_process").execFile);
+    const source = await fixture(t, slug, core, stem);
+    const target = await fixture(t, slug, core, stem);
+    let archive, snapshotId;
+    t.mock.method(globalThis, "fetch", async (url, options) => {
+      assert.equal(url, "https://store.invalid/snapshot");
+      if (options?.method === "PUT") archive = Buffer.from(options.body);
+      return new Response(options?.method === "PUT" ? null : archive);
+    });
+    function synced(f) {
+      const settings = { launcherToken: "fixture" };
+      const cloudSaves = createCloudSaves({
+        saveData: f.saveData, fsp, path, tempDir: () => f.root, apiBase: () => "https://api.invalid",
+        zipDir: (dir, dest) => run(path7za, ["a", "-tzip", dest, "."], { cwd: dir, windowsHide: true }),
+        unzip: (zip, dir) => run(path7za, ["x", zip, "-o" + dir], { windowsHide: true }),
+        async authedFetch(url, options) {
+          const endpoint = "https://api.invalid/api/launcher/saves/" + slug + "/official";
+          if (url === endpoint + "/download") return Response.json({ downloadUrl: "https://store.invalid/snapshot", snapshotId });
+          assert.equal(url, endpoint);
+          if (options.method === "GET") return Response.json({ snapshots: [] });
+          snapshotId = JSON.parse(options.body).snapshotId;
+          return Response.json({ uploadUrl: "https://store.invalid/snapshot" });
+        },
+      });
+      return createSaveOperations({ saveData: f.saveData, cloudSaves, contextFor: f.contextFor,
+        loadSettings: () => settings, saveSettings: values => Object.assign(settings, values) });
+    }
+    const a = synced(source), b = synced(target);
+    const from = (await a.list(slug)).saveDir, to = (await b.list(slug)).saveDir;
+    await a.captureLaunch(slug);
+    const progress = core === "fbneo" ? [stem + ".fs", stem + ".memcard"] : [stem + ".srm"];
+    for (const name of progress) fs.writeFileSync(path.join(from, name), "test-" + name);
+    for (const name of ["shared.memcard", stem + ".state", "other.fs", "other.srm"]) {
+      fs.writeFileSync(path.join(from, name), "private");
+      fs.writeFileSync(path.join(to, name), "separate");
+    }
+    assert.equal((await a.afterPlay(slug)).cloudStatus, "uploaded");
+    assert.equal((await b.download(slug)).status, "restored");
+    const extracted = path.join(target.saveData.gameRoot(slug, "official"), snapshotId);
+    assert.deepEqual(fs.readdirSync(extracted).filter(name => name !== ".playbound-snapshot.json").sort(), progress);
+    for (const name of progress) assert.equal(fs.readFileSync(path.join(to, name), "utf8"), "test-" + name);
+    assert.equal(fs.readFileSync(path.join(to, "shared.memcard"), "utf8"), "separate");
+    target.info.exe = path.join(target.root, "NeoGeo.exe");
+    assert.equal((await b.list(slug)).supported, false);
+  });
+}
+
 test("effective RetroArch restore rejects config switch during staging and unknown/native-wrapper paths", windowsOnly, async t => {
   const f = await fixture(t);
   const dir = (await f.operations.list(f.slug)).saveDir;

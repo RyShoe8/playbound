@@ -69,6 +69,8 @@ export type GameEnhancement = {
   editions?: string[];
   /** Set when the enhancement only works on some operating systems. */
   platforms?: string[];
+  /** A conditional backup route that does not cover the store executable. */
+  archiveOnly?: boolean;
 };
 
 /** Copy for the marketing pages, one line per enhancement type. */
@@ -127,7 +129,7 @@ export const ENHANCEMENT_COPY: Record<EnhancementKey, { title: string; pitch: st
   },
 };
 
-const index = featureIndex as { cloudSaves: string[]; controllerAutoConfig: string[]; launchFixes: string[] };
+const index = featureIndex;
 const CLOUD_SAVES = new Set(index.cloudSaves);
 const CONTROLLER_AUTOCONFIG = new Set(index.controllerAutoConfig);
 const LAUNCH_FIXES = new Set(index.launchFixes);
@@ -272,6 +274,26 @@ export type ControlProfileCoverage = {
 };
 
 type Applies = { base: boolean; editions: string[] };
+
+// The GOG executable and an archive selected with Locate are distinct paths.
+// Only surface an optional archive backup for the reviewed store releases.
+const reviewedArcadePages = new Map([
+  ["samurai-shodown-iv-amakusas-revenge", "samurai_shodown_iv_amakusas_revenge"],
+  ["the-last-blade-2", "the_last_blade_2"],
+]);
+const archiveDrivers = new Map(Object.entries(index.arcadeDrivers));
+function archiveBackup(game: EnhancementGameInput, editions: EnhancementEditionInput[], selected?: string) {
+  const recipe = game.launcherInstall;
+  const page = reviewedArcadePages.get(game.slug);
+  const driver = archiveDrivers.get(game.slug);
+  if (!page || !driver || !recipe?.enabled || recipe.kind !== "external" ||
+      recipe.url !== "https://www.gog.com/en/game/" + page ||
+      !game.platforms?.some(os => os.toLowerCase() === "windows") ||
+      (selected && selected !== "official") ||
+      (recipe.fixes && Object.hasOwn(recipe.fixes, "saves")) ||
+      editions.some(ed => !ed.virtual || Object.hasOwn(playboundRecipe(ed)?.fixes ?? {}, "saves"))) return;
+  return `Windows arcade version only. In the launcher, choose Locate and select your own ${driver}.zip. After you play through PlayBound’s RetroArch, Cloud Saves can back up FinalBurn Neo’s game memory and individual memory card when present. Restore with the same archive and core. The GOG executable, shared cards and emulator save states are excluded.`;
+}
 
 function collect(
   game: EnhancementGameInput,
@@ -468,13 +490,19 @@ function deriveEnhancements(input: GameEnhancementInput, pulse?: GameEnhancement
       .flatMap(e => saveRecipeNotices({ fixes: { ...gameRecipe?.fixes, ...playboundRecipe(e)?.fixes } }, e.platforms?.length ? e.platforms : game.platforms)
         .map(notice => `${e.name} — ${notice}`));
 
-  push(
-    out,
-    "cloud_saves",
-    saveApplies,
-    [cloudSaveInstructions(game.slug), storageLimits, ...new Set(saveNotices)].join("\n\n"),
-    savePlatforms.length ? { platforms: savePlatforms } : {}
-  );
+  const arcade = !saveApplies && archiveBackup(game, editions, input.editionSlug);
+  if (arcade) {
+    push(out, "cloud_saves", { base: true, editions: [] }, arcade + "\n\n" + storageLimits,
+      { title: "Cloud saves · Arcade only", platforms: ["Windows"], archiveOnly: true });
+  } else {
+    push(
+      out,
+      "cloud_saves",
+      saveApplies,
+      [cloudSaveInstructions(game.slug), storageLimits, ...new Set(saveNotices)].join("\n\n"),
+      savePlatforms.length ? { platforms: savePlatforms } : {}
+    );
+  }
 
   for (const [key, field] of [["graphics_options", "graphics"], ["compatibility_preset", "compatibility"]] as const) {
     const applies = collect(game, editions,
@@ -616,7 +644,7 @@ export function deriveEditionEnhancements(input: {
   }, pulse);
   // Parent connect adapters do not prove support for a particular edition.
   const editionPlatforms = edition.platforms?.length ? edition.platforms : game.platforms;
-  return list.filter(e => e.key !== "multiplayer_connect").flatMap(e => {
+  return list.filter(e => e.key !== "multiplayer_connect" && (!e.archiveOnly || edition.virtual)).flatMap(e => {
     if (!e.platforms?.length || !editionPlatforms?.length) return [e];
     const supported = new Set(editionPlatforms.map(p => p.toLowerCase().replace("macos", "mac").replace("os x", "mac")));
     const platforms = e.platforms.filter(p => supported.has(p.toLowerCase().replace("macos", "mac")));

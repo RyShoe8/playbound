@@ -21,6 +21,44 @@ async function fixture(t) {
   return {game,work,write,run};
 }
 
+test("separate settings files are controls, never backups, even on the clean profile", async t => {
+  const a = await fixture(t), b = await fixture(t);
+  const settings = f => path.join(f.game, "controls.ini");
+  const run = (phase, f = a) => compare(phase, path.join(f.game, "slots"), a.work, settings(f));
+  await run("baseline");
+  await a.write("controls.ini", "first profile bindings");
+  await assert.rejects(compare("settings", path.join(a.game, "slots"), a.work), /same settings file/);
+  await run("settings");
+  await run("idle");
+  await a.write("slots/old.sav", "checkpoint 1");
+  await run("first");
+  await a.write("slots/old.sav", "checkpoint 2");
+  await a.write("controls.ini", "changed again");
+  await assert.rejects(run("progress"), /stay stable/);
+  await a.write("controls.ini", "first profile bindings");
+  assert.deepEqual((await run("progress")).candidates, ["old.sav"]);
+  const reading = await fs.readFile(path.join(a.work, "settings.json"), "utf8");
+  assert.doesNotMatch(reading, /controls.ini|first profile bindings/);
+  await assert.rejects(compare("clean", path.join(b.game, "slots"), a.work, settings(a)), /second profile/);
+  await run("clean", b);
+  await b.write("slots/old.sav", "checkpoint 2");
+  await run("restored", b);
+  await b.write("controls.ini", "first profile bindings");
+  await assert.rejects(run("reopened", b), /preferences changed/);
+  await b.write("controls.ini", "original");
+  assert.equal((await run("reopened", b)).verifiedInGame, false);
+});
+
+test("rejects settings within the backup and excludes cartridge data and emulator memory from native checks", async t => {
+  const a = await fixture(t);
+  await assert.rejects(compare("baseline", a.game, a.work, path.join(a.game,"controls.ini")), /outside/);
+  await a.run("baseline");
+  await a.write("controls.ini","different");
+  await a.run("settings");
+  for (const ext of ["sfc","smc","neo","memcard","fs","srm","state1"]) await a.write("test."+ext,"private");
+  await assert.rejects(a.run("progress"), /No independent progress/);
+});
+
 test("a new rider profile excludes control.ctl even when created alongside progress",async t=>{
   const {game,write,run}=await fixture(t);
   await run("baseline");

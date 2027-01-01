@@ -1,5 +1,6 @@
 import type { ServerOption } from "../gameHost/catalogSnapshot";
 import { scoringPath } from "./campaignScoring";
+import { capturePlan } from "./campaignFilePlans";
 
 // These probes identify a test target, never an installed recorder or a result.
 // The host key and the client edition can differ, notably for TES3MP.
@@ -15,6 +16,60 @@ function probe(before: string, control: string, client = "official", host: strin
 }
 
 export const hostTargets = new Map<string, Target>([
+  ["7-days-to-die", probe(
+    "Pin the world, blood moon night and characters alive at dusk. Link each character to a player.",
+    "Kill a character and respawn before dawn. Being online at sunrise must not count as surviving the night.")],
+  ["ark-survival-evolved", probe(
+    "Record the Evolved build, map, save generation, tribe and survivor IDs before starting a boss encounter.",
+    "Add a survivor to the tribe after the fight. Tribe membership alone must not award the kill.")],
+  ["ark-survival-ascended", probe(
+    "Pin the Ascended server build and world. Map the platform accounts to the survivors entering the arena.",
+    "Transfer an existing survivor with the unlock. Require a new victory in this world, separate from Evolved.")],
+  ["enshrouded", probe(
+    "Record the shared quest stage and who enters the objective area before the final step.",
+    "Join the world after the quest completes. Check that the shared unlock cannot credit a late arrival.")],
+  ["palworld", probe(
+    "Identify the tower, world and squad before entry. Keep the player list and the event that closes the encounter.",
+    "Fail the tower and return to base. The same players can appear in the server list after a win or a loss.")],
+  ["project-zomboid", probe(
+    "Choose a survival interval. Record the world clock, account and character at the start.",
+    "Die, create a new survivor on the same account and reconnect. Check character continuity through the full interval.")],
+  ["quake-ii-enhanced", probe(
+    "Use the Original server only. Pin its protocol, map and player slots before the round.",
+    "Restart the map before scoring. Require the original round’s final scores. Never apply this test to Enhanced.", "original")],
+  ["renegade-x", probe(
+    "Record the map, teams and base structures before play. Follow players through team changes.",
+    "Compare a base destruction win with a time limit finish. Check the final team outcome before travel.")],
+  ["rimworld", probe(
+    "Reserve the Together colony, save revision and request ID. Record who accepts the request.",
+    "Restore a save from before the request. Require a resolution for that request in the same history.", "rimworld-together")],
+  ["rust", probe(
+    "Bind the objective and players to this map and wipe. Record the start of the encounter.",
+    "Repeat after a wipe with the same map seed. Reject old events and sleepers without participation.")],
+  ["satisfactory", probe(
+    "Record the current Space Elevator phase and active builders in a copy of this factory save.",
+    "Reload a factory already at the target phase. Check for a new delivery by this group.")],
+  ["space-station-14", probe(
+    "Record the base server’s round ID, character assignments and objectives. Keep Frontier Station separate.",
+    "Restart the shift before the result. Require completed objectives for the right characters, including replacements.")],
+  ["trackmania", probe(
+    "Pin the game version, race mode and track identifier. Follow each driver from the start.",
+    "Check a lap finish and a retirement against the final race classification before rotation.")],
+  ["unfortunate-spacemen", probe(
+    "Record the round and starting roles. Track who remains eligible for rescue as roles change.",
+    "Disconnect a survivor before rescue. Confirm the final outcome and eligible humans across a monster win and a rescue.")],
+  ["unturned", probe(
+    "Pin the quest ID and current stage for each Steam account in the world.",
+    "Meet a repeatable condition and abandon the quest. Require an actual turn-in before awarding credit.")],
+  ["valheim", probe(
+    "Record the world and boss milestone before the summon. Identify the Vikings participating in the fight.",
+    "Join another group’s cleared world. A global boss flag alone cannot credit the newcomers.")],
+  ["veloren", probe(
+    "Record the encounter, character IDs and accounts for each participant before combat.",
+    "Despawn the target and repeat with a real defeat. Verify damage credit belongs to players in that encounter.")],
+  ["vintage-story", probe(
+    "Identify the world, milestone and participating player IDs before the transition.",
+    "Reload the completed world. Check that rejoining cannot award the same milestone a second time.")],
   ["arma-cold-war-assault-remastered", probe(
     "Record the base mission file, difficulty and each occupied human role before the briefing ends.",
     "Restart that mission at the last objective. Check that returning to role selection does not count as a clear.")],
@@ -96,10 +151,22 @@ export const hostTargets = new Map<string, Target>([
     .map((slug):[string,Target] => [slug,{client:"official",host:null}]),
 ]);
 
-type Option = Pick<ServerOption, "slug"|"edition"|"version"|"ready"|"verified"|"archived">;
+type Option = Pick<ServerOption, "slug"|"edition"|"version"|"ready"|"verified"|"archived"> &
+  Partial<Pick<ServerOption, "reason"|"testLabel">>;
+
+// File capture is possible on a permitted private host before PlayBound
+// rentals are enabled. Do not treat a reader as a deployable machine recipe.
+const privateCaptures = new Set(["dayz", "minecraft", "project-reality-bf2", "quake-iii-arena"]);
+function privateTarget(slug: string): Target | undefined {
+  if (!privateCaptures.has(slug)) return;
+  const editions = capturePlan(slug)?.editions;
+  if (editions?.length !== 1) return;
+  const [client] = editions;
+  return { client, host: client === "official" ? null : client };
+}
 
 export function campaignHostProbe(slug: string, options: readonly Option[], stale: boolean) {
-  const target = hostTargets.get(slug);
+  const target = hostTargets.get(slug) ?? privateTarget(slug);
   if (!target || scoringPath(slug).kind === "automatic") return;
   const rows = options.filter(row => row.slug === slug && row.edition === target.host);
   const row = stale || rows.length !== 1 ? undefined : rows[0];
@@ -111,7 +178,8 @@ export function campaignHostProbe(slug: string, options: readonly Option[], stal
     : target.build && version !== target.build ? "Confirm the recorder build"
     : !version ? "Identify the running build"
     : "Startup verified";
-  return { ...target, version, archived: row?.archived, status };
+  const blocker = row && (!row.ready || !row.verified) ? row.reason || row.testLabel : undefined;
+  return { ...target, version, archived: row?.archived, status, ...(blocker && { blocker }) };
 }
 
 export type HostProbe = NonNullable<ReturnType<typeof campaignHostProbe>>;

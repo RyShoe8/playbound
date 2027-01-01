@@ -1,4 +1,28 @@
 {
+  "blackwake": {
+    "signature": "1fec0206a9831f213ed8f37a3c1dbd72b2317d46f4a854af5485dc9ca1388e53",
+    "data": "Crew assignments on a public server",
+    "finding": "Launching Blackwake together does not tell PlayBound which ships the players boarded. A nominated captain leads a ship, but one crew’s success cannot establish the result for the whole fleet or identify the humans still on that side.",
+    "counterexample": "Have two party members board opposing ships and change captains mid-round. The same party launch covers both winners and losers.",
+    "reference": "https://store.steampowered.com/app/420290/Blackwake/",
+    "reviewed": "2027-01-01"
+  },
+  "monday-night-combat": {
+    "signature": "dbeffd2fd08fd551e8e8fbdbdb8a94cba5d24d6efbe3921fb8afcffaf057d624",
+    "data": "Community server and mode selection",
+    "finding": "The party shares a server name and mode. Destroying bots earns cash in both Blitz and Crossfire. The browser cannot tell PlayBound whether the players defended their Money Ball through the final Blitz wave or won a Crossfire round.",
+    "counterexample": "Join the same Crossfire server on opposite teams. Check that the party’s shared destination cannot award a win to both sides.",
+    "reference": "https://store.steampowered.com/app/63200/",
+    "reviewed": "2027-01-01"
+  },
+  "no-plates": {
+    "signature": "e24604f1753c0322b2b04fb85d1ff2ddee95c7167596c5424584cc2ad26845e6",
+    "data": "Championship lobby code",
+    "finding": "The code connects drivers to a lobby. A championship awards points over several tracks. PlayBound receives neither a result for each race nor the final standings, so the last race winner cannot stand in for the champion.",
+    "counterexample": "Let a driver build a points lead, then lose the final race by one place. The lobby code is unchanged and the two winners can differ.",
+    "reference": "https://www.imphenzia.com/games/no-plates",
+    "reviewed": "2027-01-01"
+  },
   "battle-drones": {
     "signature": "ab35a4e65bd1b656c4a1e5c34bc3eab591c33c8d7b386c9051d9a823321b7872",
     "data": "Browser-hosted seats",

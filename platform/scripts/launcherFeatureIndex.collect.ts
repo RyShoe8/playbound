@@ -24,6 +24,8 @@ import path from "node:path";
 export type LauncherFeatureIndex = {
   /** Slugs with a confirmed save location (launcher/services/saveLocations.js). */
   cloudSaves: string[];
+  /** Exact Locate archives only. Never treat them as native PC saves. */
+  arcadeDrivers: Record<string, string>;
   /** Slugs whose own config file gets the detected controller written into it (gameControllerConfig.js GAMES). */
   controllerAutoConfig: string[];
   /** Slugs with a registered pre-launch fix or launch resolver (launcher/services/launchFixes). */
@@ -51,6 +53,7 @@ export function collectLauncherFeatureIndex(launcherRoot = path.resolve(process.
   const services = (name: string) => req(path.join(launcherRoot, "services", name));
 
   const saveLocations = services("saveLocations.js") as { supportedSlugs: () => string[] };
+  const arcade = services("arcadeContent.js") as { drivers: Record<string, string> };
   const controllerConfig = services("gameControllerConfig.js") as { GAMES: Record<string, unknown> };
 
   const launchFixSlugs: string[] = [];
@@ -61,6 +64,7 @@ export function collectLauncherFeatureIndex(launcherRoot = path.resolve(process.
 
   return {
     cloudSaves: sorted(saveLocations.supportedSlugs()),
+    arcadeDrivers: { ...arcade.drivers },
     controllerAutoConfig: sorted(Object.keys(controllerConfig.GAMES)),
     launchFixes: sorted(launchFixSlugs),
   };
