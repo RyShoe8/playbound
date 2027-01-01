@@ -21,7 +21,7 @@ import { frontierRecipe } from "./frontier.js";
 import { outcastRecipe } from "./jediOutcast.js";
 import { ruleProfiles } from "./roomRules.js";
 import { sourceRecipes } from "./sourceRooms.js";
-import { catalogTrials, catalogTrialsEnabled } from "./catalogTrials.js";
+import { catalogTrials, catalogTrialsEnabled, managedTrialEnabled } from "./catalogTrials.js";
 import { createArma3Recipe } from "./arma3.js";
 import { createCwrRecipe } from "./armaCwr.js";
 import fs from "node:fs";
@@ -2131,7 +2131,13 @@ recipes["mechwarrior-living-legends"] = mwllRecipe({ root: GAMES_ROOT, home: HOS
 if (process.env.PLAYBOUND_UT99_STAGING === "1") recipes["unreal-tournament"] = tournamentRecipe(GAMES_ROOT);
 if (process.env.PLAYBOUND_OPENSPADES_STAGING === "1") recipes.openspades = openSpadesRecipe(GAMES_ROOT);
 if (process.env.PLAYBOUND_SOURCE_STAGING === "1") Object.assign(recipes, sourceRecipes(GAMES_ROOT));
-if (catalogTrialsEnabled) Object.assign(recipes, catalogTrials(GAMES_ROOT));
+if (catalogTrialsEnabled) {
+  Object.assign(recipes, catalogTrials(GAMES_ROOT));
+  // Readiness and restart recovery use the accepted settings, not the raw
+  // request. Keep the staging capacity out of the public recipe registry.
+  const slug = process.env.PB_MANAGED_TRIAL;
+  if (managedTrialEnabled(slug)) RECIPE_SETTING_TYPES[slug] = { maxPlayers: "number" };
+}
 {
   recipes["arma-3"] = createArma3Recipe({ gamesRoot: GAMES_ROOT, homeRoot: HOST_HOME, playerLimit: managedPlayerLimit });
 }

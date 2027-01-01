@@ -7,6 +7,18 @@ const wave = (set: Record<string, unknown>, kind = "mod", key = "example") => pa
 });
 
 describe("catalog wave offline schema validation", () => {
+  it("replaces only a reviewed hosting note, never adding or removing the restriction", async () => {
+    const key = "integrations.dedicatedServerPending";
+    const note = wave({ [key]: "External joins pending" }, "game");
+    await expect(validateWaveValues(note)).resolves.toBeUndefined();
+    for (const value of [null, "", " ", "x".repeat(501), true]) {
+      await expect(validateWaveValues(wave({ [key]: value }, "game"))).rejects.toThrow();
+    }
+    note.operations[0].expected[key] = null;
+    await expect(validateWaveValues(note)).rejects.toThrow();
+    await expect(validateWaveValues(wave({ [key]: "Pending" }, "edition", "example/mod"))).rejects.toThrow();
+    await expect(validateWaveValues(wave({ "integrations.dedicatedServer": {} }, "game"))).rejects.toThrow();
+  });
   it("accepts a narrow player-counter patch and explicit removal", async () => {
     await expect(validateWaveValues(wave({ "integrations.playerCounter": {
       provider: "steam-concurrent", appId: 630, label: "Alien Swarm",

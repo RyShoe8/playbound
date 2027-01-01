@@ -12,7 +12,7 @@ import { DST_PLAYERS, isSameProcess } from "./managedRegistry.js";
 import { queryNativeConsole } from "./nativeConsoleQuery.js";
 import { isLinuxPortBound } from "./portReadiness.js";
 import {
-  catalogTrialsEnabled, consoleTrials, idTechTrials, parseNwnTrialStatus, parseTrialConsole,
+  catalogTrialsEnabled, managedTrialQuery, consoleTrials, idTechTrials, parseNwnTrialStatus, parseTrialConsole,
   parseUT2004Info, parseZombiePanicStatus, querySoldat, readCs2dStatus, readNovaTrial,
 } from "./catalogTrials.js";
 import { querySatisfactoryOccupancy } from "./satisfactoryReadiness.js";
@@ -974,7 +974,7 @@ export async function queryRoomOccupancy(room) {
   if (room?.gameSlug === "battlefield-1943-reborn") return rebornOccupancy(room);
   if (!room || !Number.isInteger(room.port)) return null;
   const slug = room.gameSlug;
-  if (PRIVATE_QUERY_GAMES.has(slug) && (!catalogTrialsEnabled || !room.testSpawn)) return null;
+  if (PRIVATE_QUERY_GAMES.has(slug) && (!catalogTrialsEnabled || (!room.testSpawn && !managedTrialQuery(room)))) return null;
   if (slug === "nazi-zombies-portable") {
     const request = Buffer.from("8000000c025155414b450003", "hex");
     const reply = await udpRequest(room.port, request, {

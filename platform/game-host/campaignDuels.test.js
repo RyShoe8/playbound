@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import path from "node:path";
 import {EventEmitter} from "node:events";
 import {checkDuel,duelArgs,duelGame,duelLaunch,duelObserver,luantiSeat,observeDuel,openDuels,warzoneSeatKey,zeroAdSeat} from "./campaignDuels.js";
 import {checkMission} from "./campaignRooms.js";
@@ -270,7 +271,7 @@ test("a 0 A.D. duel runs its own release with two named seats and nobody else's 
   assert.equal(args.filter(a=>a.startsWith("-autostart-port=")).length,1);
   assert.ok(!args.join(" ").includes(A));
   const {binary,env}=duelLaunch(mission,{binary:"/games/0ad/pyrogenesis",env:{}},"/games");
-  assert.equal(binary,"/games/0ad-campaign/bin/pyrogenesis");
+  assert.equal(binary,path.join("/games", "0ad-campaign", "bin", "pyrogenesis"));
   assert.match(env.HOME,/d{32}$/);
   // launcher/services/campaignJoin.test.js expects this same name.
   assert.equal(zeroAdSeat("d".repeat(32)),"pb-d4024fc5b211b787");

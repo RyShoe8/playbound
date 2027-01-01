@@ -183,6 +183,10 @@ export function querySoldat(room) {
 function requireTrial(port, ctx, expected) {
   if (!ctx?.testSpawn || ctx.managed || ctx.customerOwned || ctx.identityProfile || port !== expected)
     throw Error("Private catalog startup test only");
+  return trialSlots(ctx);
+}
+
+function trialSlots(ctx) {
   const slots = ctx.settings?.maxPlayers ?? 6;
   if (!Number.isInteger(slots) || slots < 2 || slots > 12) throw Error("Invalid trial slot count");
   return slots;
@@ -202,6 +206,58 @@ export function isolatedNetwork() {
 export const catalogTrialsEnabled = process.env.PLAYBOUND_CATALOG_STAGING === "1" &&
   process.platform === "linux" && process.getuid() !== 0 &&
   Boolean(process.env.GAME_HOST_GAMES_DIR) && isolatedNetwork();
+
+// A separate process with disposable state exercises the real managed registry.
+// Keep these ports away from single-room tests and do not enroll public rooms.
+const managedPorts = new Map([
+  ["srb2", 38480], ["dr-robotniks-ring-racers", 38484],
+  ["urban-terror", 38488], ["cube-2-sauerbraten", 38492],
+  ["unreal-tournament-2004", 38496],
+]);
+export const managedTrialGames = Object.freeze([...managedPorts.keys()]);
+const managedStride = slug => slug === "unreal-tournament-2004" ? 4 : 2;
+
+export function managedTrialEnabled(slug) {
+  const env = process.env;
+  return catalogTrialsEnabled && managedPorts.has(slug) && env.PB_MANAGED_TRIAL === slug &&
+    env.GAME_HOST_BIND_ADDRESS === "127.0.0.1" && env.GAME_HOST_PUBLIC_IP === "127.0.0.1" &&
+    /^\/tmp\/pb-managed-[a-zA-Z0-9]+$/.test(env.HOME) &&
+    env.GAME_HOST_STATE_DIR === env.HOME + "/state" &&
+    env.GAME_HOST_MANAGED_LOG_DIR === env.HOME + "/logs" && isolatedNetwork();
+}
+
+export function managedTrialQuery(room) {
+  const first = managedPorts.get(room.gameSlug);
+  return managedTrialEnabled(room.gameSlug) && !room.customerOwned && !room.identityProfile &&
+    typeof room.communityServerId === "string" && /^[a-f0-9]{24}$/.test(room.communityServerId) &&
+    (room.port === first || room.port === first + managedStride(room.gameSlug));
+}
+
+function managedTrial(slug, base, launch, prepare, isolatedCwd = false) {
+  const first = managedPorts.get(slug);
+  const stride = managedStride(slug);
+  function profile(port, ctx) {
+    if (!ctx?.managed || ctx.testSpawn || ctx.mod || (ctx.editionSlug && ctx.editionSlug !== "official") ||
+        !managedTrialQuery({ ...ctx, gameSlug: slug, port, communityServerId: ctx.partyId })) {
+      throw Error("Isolated managed preflight only");
+    }
+    return path.join(process.env.HOME, slug, ctx.partyId);
+  }
+  return {
+    ...base, portStart: first, portEnd: first + 2 * stride - 1, portSpan: stride, portStride: stride,
+    startupTestBlocker: () => "Use the isolated managed preflight",
+    prepareSpawn(port, ctx) {
+      const dir = profile(port, ctx);
+      const slots = trialSlots(ctx);
+      fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+      if (fs.realpathSync(dir) !== dir) throw Error("Expected a private room directory");
+      prepare?.(dir, port, slots);
+    },
+    cwd: (port, ctx) => isolatedCwd ? profile(port, ctx) : base.cwd(port, ctx),
+    args: (port, ctx) => launch(trialSlots(ctx), ctx, port, profile(port, ctx)),
+    spawnEnv: (port, ctx) => ({ ...base.spawnEnv(port, ctx), HOME: profile(port, ctx) }),
+  };
+}
 
 // The UDP ping proves liveness but has no player count. Use CS2D's Lua
 // hook for the count, in a disposable copy of the stock game.
@@ -295,29 +351,39 @@ export function parseUT2004Info(packet, port) {
 function ut2004Trial(gamesRoot) {
   const root = path.join(gamesRoot, "unreal-tournament-2004", "System");
   let dir;
-  return {
-    ...trial(root, "UCC", 28650, slots => [
-      "server", "DM-Rankin?game=XGame.xDeathMatch?MaxPlayers=" + slots + "?MinPlayers=0?bShouldAdvertise=False?bLanPlay=True",
-      "-port=28650", "-multihome=127.0.0.1", "-ini=" + path.join(dir, "PB.ini"),
-      "-unattended", "-log=pb-trial.log",
-    ]),
+  const launch = (slots, _, port, home = dir) => [
+    "server", "DM-Rankin?game=XGame.xDeathMatch?MaxPlayers=" + slots + "?MinPlayers=0?bShouldAdvertise=False?bLanPlay=True",
+    "-port=" + port, "-multihome=127.0.0.1", "-ini=" + path.join(home, "PB.ini"),
+    "-unattended", "-log=" + path.join(home, "pb-trial.log"),
+  ];
+  function prepare(home, port, slots) {
+    let config = fs.readFileSync(path.join(root, "Default.ini"), "utf8");
+    for (const [key, value] of Object.entries({
+      Port: port, QueryPort: port + 1, LANServerPort: port + 2, LANPort: port + 3,
+      DoUplink: "False", MaxPlayers: slots, bNoBots: "True",
+    })) {
+      const pattern = new RegExp("^" + key + "=.*", "gm");
+      if (config.match(pattern)?.length !== 1) throw Error("Unexpected UT2004 setting " + key);
+      config = config.replace(pattern, key + "=" + value);
+    }
+    fs.writeFileSync(path.join(home, "PB.ini"), config, {flag: "wx", mode: 0o600});
+  }
+  const base = {
+    ...trial(root, "UCC", 28650, launch),
     portEnd: 28653, portSpan: 4, portStride: 4,
+    spawnEnv: () => ({ HOME: dir, LD_LIBRARY_PATH: root }),
+  };
+  if (managedTrialEnabled("unreal-tournament-2004")) {
+    return managedTrial("unreal-tournament-2004", base, launch, prepare);
+  }
+  return {
+    ...base,
     prepareSpawn(port, ctx) {
       const slots = requireTrial(port, ctx, 28650);
       if (dir) throw Error("UT2004 test already running");
-      let config = fs.readFileSync(path.join(root, "Default.ini"), "utf8");
-      for (const [key, value] of Object.entries({
-        Port: port, QueryPort: port + 1, LANServerPort: port + 2, LANPort: port + 3,
-        DoUplink: "False", MaxPlayers: slots, bNoBots: "True",
-      })) {
-        const pattern = new RegExp("^" + key + "=.*", "gm");
-        if (config.match(pattern)?.length !== 1) throw Error("Unexpected UT2004 setting " + key);
-        config = config.replace(pattern, key + "=" + value);
-      }
       dir = fs.mkdtempSync(path.join(gamesRoot, ".ut2004-"));
-      fs.writeFileSync(path.join(dir, "PB.ini"), config, {flag: "wx", mode: 0o600});
+      prepare(dir, port, slots);
     },
-    spawnEnv: () => ({ HOME: dir, LD_LIBRARY_PATH: root }),
     cleanupTestConfig() {
       if (dir) fs.rmSync(dir, {recursive: true, force: true});
       dir = undefined;
@@ -452,6 +518,21 @@ export function catalogTrials(gamesRoot, { pair = null } = {}) {
   const soldat = path.join(gamesRoot, "soldat");
   const soldatBase = path.join(soldat, "soldatserver2.8.2_1.7.1");
   const cubeCfg = path.join(cube, "server-init.cfg");
+  function cubeConfig(dir, port, slots) {
+    fs.writeFileSync(path.join(dir, "server-init.cfg"), [
+      "updatemaster 0", "serverip 127.0.0.1", "serverport " + port,
+      'serverdesc "PlayBound private"', "maxclients " + slots, "serverbotlimit 0", "",
+    ].join("\n"), { flag: "wx", mode: 0o600 });
+  }
+  function paired(slug, root, binary, port, launch) {
+    const bundledRuntime = slug === "srb2" || slug === "dr-robotniks-ring-racers";
+    const base = trial(root, binary, port, launch, bundledRuntime && pair === slug);
+    if (bundledRuntime) {
+      base.spawnEnv = () => ({ HOME: root, LD_LIBRARY_PATH: path.join(root, "runtime") });
+    }
+    return managedTrialEnabled(slug) ? managedTrial(slug, base, launch) : base;
+  }
+  const cubeBase = trial(cube, "usr/lib/cube2/cube2_server", 28853, () => []);
   let generatedCubeConfig = false;
   let soldatDir;
   return {
@@ -470,20 +551,19 @@ export function catalogTrials(gamesRoot, { pair = null } = {}) {
     "nova-life-amboise": novaTrial(gamesRoot),
     "neverwinter-nights-enhanced-edition": nwnTrial(gamesRoot),
     "unreal-tournament-2004": ut2004Trial(gamesRoot),
-    "urban-terror": trial(urban, "Quake3-UrT-Ded.x86_64", 28240, slots => [
-      "+set", "fs_basepath", urban, "+set", "fs_homepath", path.join(urban, ".pb-home"),
-      "+set", "net_ip", "127.0.0.1", "+set", "net_port", "28240",
+    "urban-terror": paired("urban-terror", urban, "Quake3-UrT-Ded.x86_64", 28240, (slots, _, port, dir) => [
+      "+set", "fs_basepath", urban, "+set", "fs_homepath", dir ?? path.join(urban, ".pb-home"),
+      "+set", "net_ip", "127.0.0.1", "+set", "net_port", String(port),
       "+set", "dedicated", "1", "+set", "sv_maxclients", String(slots),
       "+set", "g_gametype", "3", "+map", "ut4_casa",
     ]),
-    "cube-2-sauerbraten": {
-      ...trial(cube, "usr/lib/cube2/cube2_server", 28853, () => []),
+    "cube-2-sauerbraten": managedTrialEnabled("cube-2-sauerbraten")
+      ? managedTrial("cube-2-sauerbraten", cubeBase, () => [], cubeConfig, true)
+      : {
+      ...cubeBase,
       prepareSpawn(port, ctx) {
         const slots = requireTrial(port, ctx, 28853);
-        fs.writeFileSync(cubeCfg, [
-          "updatemaster 0", "serverip 127.0.0.1", "serverport " + port,
-          'serverdesc "PlayBound private"', "maxclients " + slots, "serverbotlimit 0", "",
-        ].join("\n"), { flag: "wx", mode: 0o600 });
+        cubeConfig(cube, port, slots);
         generatedCubeConfig = true;
       },
       cleanupTestConfig() {
@@ -491,21 +571,15 @@ export function catalogTrials(gamesRoot, { pair = null } = {}) {
         generatedCubeConfig = false;
       },
     },
-    srb2: {
-      ...trial(srb, "lsdlsrb2", 28224, (slots, _, port) => [
+    srb2: paired("srb2", srb, "lsdlsrb2", 28224, (slots, _, port) => [
         "-dedicated", "-nofork", "-port", String(port), "-bindaddr", "127.0.0.1", "-noaudio",
         "+advertise", "0", "+maxplayers", String(slots), "+map", "map01",
-      ], pair === "srb2"),
-      spawnEnv: () => ({ HOME: srb, LD_LIBRARY_PATH: path.join(srb, "runtime") }),
-    },
-    "dr-robotniks-ring-racers": {
-      ...trial(ring, "ringracers", 28226, (slots, _, port) => [
+      ]),
+    "dr-robotniks-ring-racers": paired("dr-robotniks-ring-racers", ring, "ringracers", 28226, (slots, _, port) => [
         "-dedicated", "-nofork", "-port", String(port), "-bindaddr", "127.0.0.1", "-noaudio",
         "+advertise", "0", "+maxconnections", String(slots), "+maxplayers", String(slots),
         "+map", "RR_ROBOTNIKCOASTER",
-      ], pair === "dr-robotniks-ring-racers"),
-      spawnEnv: () => ({ HOME: ring, LD_LIBRARY_PATH: path.join(ring, "runtime") }),
-    },
+      ]),
     soldat: {
       ...trial(soldat, "soldatserver2.8.2_1.7.1/soldatserver", 28101, () => ["-ip", "127.0.0.1"]),
       rcon: "soldat", cwd: () => soldatDir,

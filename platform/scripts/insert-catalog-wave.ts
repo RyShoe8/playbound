@@ -175,7 +175,8 @@ export async function validateWaveValues(wave: Wave): Promise<void> {
       for (const field of fields) {
         const playerCounter = op.kind === "game" && field === "integrations.playerCounter";
         const originalMultiplayer = op.kind === "game" && field === "integrations.originalMultiplayer";
-        const integrationChild = playerCounter || originalMultiplayer;
+        const pendingServer = op.kind === "game" && field === "integrations.dedicatedServerPending";
+        const integrationChild = playerCounter || originalMultiplayer || pendingServer;
         if (field.startsWith("integrations.") && !integrationChild) throw new Error(`Unknown schema field ${field}`);
         const installPaths = op.kind === "game" && field === "launcherInstall.fixes.extraExePaths";
         if (!Model.schema.path(field) && !integrationChild && !installPaths) throw new Error(`Unknown schema field ${field}`);
@@ -184,6 +185,13 @@ export async function validateWaveValues(wave: Wave): Promise<void> {
         // unrelated multiplayer, save, and party integrations.
         if (playerCounter && op.set[field] !== null) playerCounterConfigSchema.parse(op.set[field]);
         if (originalMultiplayer && op.set[field] !== null) originalMultiplayerSchema.parse(op.set[field]);
+        if (pendingServer) {
+          // Update an existing blocker without adding or removing a hosting restriction.
+          for (const text of [op.expected[field], op.set[field]]) {
+            if (typeof text !== "string" || !text.trim()) throw new Error("Expected an existing and a replacement hosting note");
+            catalogIntegrationsSchema.parse({ dedicatedServerPending: text });
+          }
+        }
         // A stored block that fails its schema is dropped whole when read, so
         // one typo would silently switch off every integration on the game.
         if (op.kind === "game" && field === "integrations" && op.set[field] !== null) catalogIntegrationsSchema.parse(op.set[field]);

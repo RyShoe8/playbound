@@ -4,7 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
-  catalogTrials, idTechTrials, parseNwnTrialStatus, parseSoldatStatus, parseTrialConsole,
+  catalogTrials, idTechTrials, managedTrialEnabled, managedTrialGames, managedTrialQuery,
+  parseNwnTrialStatus, parseSoldatStatus, parseTrialConsole,
   parseUT2004Info, parseZombiePanicStatus, readCs2dStatus, readNovaTrial,
 } from "./catalogTrials.js";
 import { parseSauerbratenInfo, parseSrb2Info, parseRingRacersInfo, parseNzpTrialInfo, LOCAL_QUERY_GAMES, PRIVATE_QUERY_GAMES, queryRoomOccupancy } from "./playerQueries.js";
@@ -140,6 +141,29 @@ test("trials reserve all ports, expose a query and refuse non-test starts", asyn
     }
     assert.throws(() => recipe.args(recipe.portStart + 1, ctx), /Private catalog/);
   }
+});
+
+test("managed trial games stay unavailable on a normal host even with a matching room ID", t => {
+  const recipes = catalogTrials(testRoot(t));
+  for (const gameSlug of managedTrialGames) {
+    const recipe = recipes[gameSlug];
+    assert.equal(managedTrialEnabled(gameSlug), false);
+    const communityServerId = "b".repeat(24);
+    assert.equal(managedTrialQuery({ gameSlug, communityServerId, port: recipe.portStart }), false);
+    const request = { managed: true, partyId: communityServerId, settings: { maxPlayers: 10 } };
+    assert.throws(() => recipe.args(recipe.portStart, request), /Private catalog/);
+    assert.equal(recipe.portEnd - recipe.portStart + 1, recipe.portSpan);
+  }
+});
+
+test("private readiness uses the requested capacity even when a different room answers first", async t => {
+  const recipe = catalogTrials(testRoot(t)).srb2;
+  const room = { settings: { maxPlayers: 10 } };
+  const replies = [6, 10];
+  const ready = await recipe.waitReady(room, { exitCode: null }, 5000, async () =>
+    ({ players: 0, maxPlayers: replies.shift() }));
+  assert.equal(ready, true);
+  assert.deepEqual(replies, []);
 });
 
 test("Cube 2 respects existing config and only removes its own file", t => {

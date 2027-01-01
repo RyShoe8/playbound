@@ -1,0 +1,127 @@
+// Run as an unprivileged user in a disposable Linux service with PrivateTmp,
+// PrivateNetwork, read-only game files, an empty /run and a bounded lifetime.
+// This tests the real local registry and game queries. It cannot certify WAN joins.
+import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { setTimeout as wait } from "node:timers/promises";
+import { once } from "node:events";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { catalogTrialsEnabled, managedTrialGames } from "../catalogTrials.js";
+import { isLinuxPortBound } from "../portReadiness.js";
+
+const gameSlug = process.argv[2];
+assert.ok(catalogTrialsEnabled && process.env.PB_PRIVATE_MANAGED_TEST === "1", "Private Linux staging only");
+assert.ok(managedTrialGames.includes(gameSlug), "Unreviewed game");
+assert.deepEqual(fs.readdirSync("/sys/class/net"), ["lo"]);
+for (const file of ["/run/playbound-network/control.sock", "/etc/playbound-network/enabled"]) {
+  assert.ok(!fs.existsSync(file), "Do not use the production network helper");
+}
+const port = 38471;
+assert.ok(!isLinuxPortBound(port, "tcp"));
+const directory = fileURLToPath(new URL("../", import.meta.url));
+const gamesDir = fs.realpathSync(process.env.GAME_HOST_GAMES_DIR);
+const root = fs.mkdtempSync("/tmp/pb-managed-");
+const secret = randomBytes(32).toString("hex");
+const url = "http://127.0.0.1:" + port;
+// Never inherit service credentials, storage paths or public interfaces.
+const env = {
+  PATH: "/usr/local/bin:/usr/bin:/bin:/usr/games", LANG: "C.UTF-8", HOME: root,
+  GAME_HOST_BIND_ADDRESS: "127.0.0.1", GAME_HOST_PUBLIC_IP: "127.0.0.1",
+  GAME_HOST_PORT: String(port), GAME_HOST_SECRET: secret,
+  GAME_HOST_GAMES_DIR: gamesDir, PLAYBOUND_CATALOG_STAGING: "1", PB_MANAGED_TRIAL: gameSlug,
+  GAME_HOST_STATE_DIR: root + "/state", GAME_HOST_MANAGED_LOG_DIR: root + "/logs",
+  MIRROR_ARCHIVE_DIR: root + "/archives", PLAYBOUND_SITE_URL: url,
+};
+let agent;
+const rooms = [10, 6, 4].map(maxPlayers => ({
+  gameSlug, editionSlug: "official", communityServerId: randomBytes(12).toString("hex"),
+  name: "Private preflight " + maxPlayers, settings: { maxPlayers },
+}));
+async function api(route, method = "GET", body) {
+  const res = await fetch(url + route, {
+    method, headers: { authorization: "Bearer " + secret, "content-type": "application/json" },
+    body: body && JSON.stringify(body), signal: AbortSignal.timeout(15000), redirect: "error",
+  });
+  if (!res.ok) throw Error(method + " " + route + " HTTP " + res.status);
+  return res.json();
+}
+async function start() {
+  agent = spawn(process.execPath, ["index.js"], { cwd: directory, env, stdio: "ignore" });
+  await once(agent, "spawn");
+  for (let i = 0; i < 60; i++) {
+    if (agent.exitCode !== null || agent.signalCode) throw Error("Test agent exited");
+    try { await api("/managed"); return; } catch { await wait(150); }
+  }
+  throw Error("Test agent not ready");
+}
+async function stop() {
+  if (agent?.exitCode === null && !agent.signalCode) {
+    const closed = once(agent, "exit");
+    agent.kill();
+    await closed;
+  }
+}
+async function verify(room, expected) {
+  const id = room.communityServerId;
+  const end = Date.now() + 70000;
+  while (Date.now() < end) {
+    const { jobs, rooms } = await api("/managed");
+    if (jobs[id]?.status === "failed") throw Error("Provisioning failed for " + room.settings.maxPlayers + " slots");
+    const r = rooms.find(x => x.communityServerId === id);
+    if (r && jobs[id]?.status === "running") {
+      const result = await api("/managed/" + id + "/players");
+      if (result.maxPlayers === room.settings.maxPlayers && result.players === 0) {
+        assert.ok(r.pid > 0 && r.roomId);
+        assert.equal(r.gameSlug, gameSlug);
+        assert.equal(r.settings.maxPlayers, room.settings.maxPlayers);
+        if (expected) {
+          for (const key of ["pid", "roomId", "port", "processStartedAt"]) assert.equal(r[key], expected[key], key);
+        }
+        const home = path.join(root, gameSlug, id);
+        assert.equal(fs.realpathSync(home), home);
+        assert.ok(fs.readFileSync("/proc/" + r.pid + "/environ", "utf8").split("\0").includes("HOME=" + home));
+        return r;
+      }
+    }
+    await wait(250);
+  }
+  throw Error("Capacity check timed out for " + room.settings.maxPlayers + " slots");
+}
+async function remove(room, runtime) {
+  const id = room.communityServerId;
+  await api("/managed/" + id, "DELETE");
+  const status = await api("/managed");
+  assert.equal(status.jobs[id].status, "stopped");
+  assert.ok(!status.rooms.some(r => r.communityServerId === id));
+  for (const proto of ["tcp", "udp"]) assert.ok(!isLinuxPortBound(runtime.port, proto));
+}
+
+try {
+  await start();
+  assert.equal((await api("/managed")).rooms.length, 0);
+  const pair = rooms.slice(0, 2);
+  for (const room of pair) await api("/managed", "POST", room);
+  const before = await Promise.all(pair.map(room => verify(room)));
+  assert.notEqual(before[0].pid, before[1].pid);
+  assert.notEqual(before[0].port, before[1].port);
+  await stop();
+  await start();
+  await Promise.all(pair.map((room, i) => verify(room, before[i])));
+  await remove(rooms[0], before[0]);
+  await api("/managed", "POST", rooms[2]);
+  const replacement = await verify(rooms[2]);
+  assert.equal(replacement.port, before[0].port);
+  assert.notEqual(replacement.pid, before[0].pid);
+  await verify(rooms[1], before[1]);
+  await remove(rooms[2], replacement);
+  await remove(rooms[1], before[1]);
+  assert.equal((await api("/managed")).rooms.length, 0);
+  console.log(gameSlug, "passed separate 10/6 rooms, recovery, 4-slot port reuse and shutdown");
+} finally {
+  // The enclosing transient service reaps any orphan on error and removes its private /tmp.
+  for (const room of rooms) await api("/managed/" + room.communityServerId, "DELETE").catch(() => {});
+  await stop();
+}
