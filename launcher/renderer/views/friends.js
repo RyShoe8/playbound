@@ -22,6 +22,7 @@ import { createFreeOfferCard, createGameCard } from "../cards.js";
 import { CADENCE } from "../cadence.js";
 import { pollSuspended } from "../pollGate.js";
 import { maybeOfferPhoneControllerThenPlay } from "../phoneController.js";
+import {streamSetup} from "./streamSetup.js";
 import {openGuestStream} from "./nativeStreaming.js";
 
 import { maybeShowLaunchGuidance } from "../guidanceModal.js";
@@ -3901,8 +3902,12 @@ function wirePartyView(slot, party) {
       if (hasCouchStream && isLeader) {
         const stream = await window.playbound.nativeStreaming("status");
         if (!stream.hostRunning) {
-          setStatus("Start Rubylight 8.3.1 on this Windows PC first. Use Open Rubylight for setup.");
-          return;
+          try {
+            if(!await streamSetup("installHost")) return;
+          } catch(err) {
+            setStatus(err.message,true);
+            return;
+          }
         }
       }
       // A direct-IP game needs both the NetBird segment and the host's game
@@ -3971,7 +3976,7 @@ function wirePartyView(slot, party) {
               if (game.instantPlay) await window.playbound.browserGame("start", updated.gameSlug);
               else await window.playbound.openExternal(room);
               setStatus("Invite your players privately from Rubylight. Choose controller-only access for co-op.");
-              await window.playbound.nativeStreaming("console");
+              await streamSetup("guestHost").catch(err=>setStatus(err.message,true));
               return;
             }
           }
@@ -4047,7 +4052,7 @@ function wirePartyView(slot, party) {
   const couchOpenBtn = slot.querySelector("#btn-party-couch-open");
   if (couchOpenBtn) {
     couchOpenBtn.addEventListener("click", () => {
-      if(String(party.leaderId)===String(currentUserId(party))) void window.playbound.nativeStreaming("console");
+      if(String(party.leaderId)===String(currentUserId(party))) void streamSetup("guestHost").catch(err=>setStatus(err.message,true));
       else void openGuestStream();
     });
   }
@@ -4904,7 +4909,7 @@ async function launchPartyGame(party) {
         });
         if (party.couch?.enabled && isLeader) {
           setStatus("Open Rubylight → Guests to invite players. The PlayBound code pairs input only.");
-          await window.playbound.nativeStreaming("console");
+          await streamSetup("guestHost").catch(err=>setStatus(err.message,true));
         }
         if (!(isLeader && party.hostMode === "self")) {
           const peerAddress = peerConnect?.host

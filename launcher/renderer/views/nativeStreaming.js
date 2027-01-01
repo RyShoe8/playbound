@@ -1,10 +1,11 @@
+import { streamSetup } from "./streamSetup.js";
 // Device setup stays in PlayBound. Pairing secrets never enter this renderer.
 export function mountStreaming(root, pcs) {
   const panel = root.querySelector("#native-streaming");
   if (!panel) return;
   const request = (action, params) => window.playbound.nativeStreaming(action, params);
   panel.innerHTML = `<h2>Remote Play</h2>
-    <p>Rubylight sends the game from your gaming PC. Nightjar plays it fullscreen on your other Windows PC. Both need version 8.3.1.</p>
+    <p>To play here, choose Play remotely on any installed game on your other PC. We handle setup the first time.</p>
     <p role="status">Checking this PC…</p><div data-controls></div>`;
   const info = panel.querySelector("[role=status]");
   const controls = panel.querySelector("[data-controls]");
@@ -65,7 +66,9 @@ export function mountStreaming(root, pcs) {
       info.textContent = "Sign in on Windows to link your computers.";
       return;
     }
-    const others = pcs.filter((d) => d.platform === "windows").map((d) => ({ name: d.name, id: d.deviceId }));
+    const others = pcs
+      .filter((d) => d.platform?.toLowerCase() === "windows")
+      .map((d) => ({ name: d.name, id: d.deviceId }));
     const name = (id) => others.find((d) => d.id === id)?.name || "paired PC";
     info.textContent =
       [
@@ -101,9 +104,36 @@ export function mountStreaming(root, pcs) {
           await show();
         });
     }
+    const title = document.createElement("h3");
+    title.textContent = "Play games from this PC";
+    const line = document.createElement("div");
+    line.className = "pb-kit-line";
+    line.style.flexWrap = "wrap";
+    controls.append(title, line);
+    const receiving = select(line, "Receiving PC", others);
+    const controller = document.createElement("input");
+    controller.type = "checkbox";
+    const primary = button(line, "Set up hosting", async () => {
+      if (!receiving.value) throw Error("Choose the computer you want to play on.");
+      if (!(await streamSetup("setupHost", { deviceId: receiving.value, controller: controller.checked }, line)))
+        return;
+      await show();
+      info.textContent =
+        "Choose Play remotely on " +
+        name(receiving.value) +
+        ". Use the pairing PIN in Rubylight, then approve the first game here.";
+    });
+    primary.className = "btn-primary";
+    if (!others.length) {
+      primary.disabled = true;
+      const note = document.createElement("p");
+      note.textContent = "Sign in to PlayBound on your other Windows PC, then refresh your computers below.";
+      controls.append(note);
+    }
+    if (state.hostRunning) button(line, "Open Rubylight", () => checked("console"));
     const host = section(
-      "1 · Set up the gaming PC",
-      "In Rubylight, add an application named PlayBound. Paste the command below into its main command field. Keep it running as your regular Windows user. Pair Nightjar, close private apps, choose the receiving PC and start the test.",
+      "Advanced setup",
+      "For custom installations, add a visible application called PlayBound in Rubylight. Paste this main command, run as your regular user and pair Nightjar. Choose a receiving PC above, then start the pairing test.",
     );
     const code = document.createElement("input");
     code.readOnly = true;
@@ -114,12 +144,7 @@ export function mountStreaming(root, pcs) {
       await window.playbound.clipboardWrite(state.command);
       info.textContent = "Command copied.";
     });
-    button(host, state.hostRunning ? "Open Rubylight" : "Get Rubylight", () =>
-      checked(state.hostRunning ? "console" : "hostDownload"),
-    );
-    const receiving = select(host, "Receiving PC", others);
-    const controller = document.createElement("input");
-    controller.type = "checkbox";
+    if (!state.hostRunning) button(host, "Rubylight downloads", () => checked("hostDownload"));
     const label = document.createElement("label");
     label.append(
       controller,
@@ -137,11 +162,8 @@ export function mountStreaming(root, pcs) {
         cancel.remove();
       }
     });
-    const client = section(
-      "2 · Set up the receiving PC",
-      "Finish the host test first. Choose the same gaming PC in PlayBound and Nightjar. After connecting, close Nightjar and use Play remotely on a game.",
-    );
-    if (!state.clientInstalled) button(client, "Get Nightjar", () => checked("clientDownload"));
+    const client = host;
+    if (!state.clientInstalled) button(client, "Nightjar downloads", () => checked("clientDownload"));
     const gaming = select(client, "Gaming PC", others);
     let pairing;
     button(client, "Find paired PCs", async () => {
@@ -162,7 +184,9 @@ export function mountStreaming(root, pcs) {
       "Play with friends",
       "Open Rubylight’s Stream in the browser page, then Guests → Open to guests. Share short-lived controller invitations privately. Guests need a direct connection to your PC.",
     );
-    button(guest, "Open Rubylight", () => checked("console"));
+    button(guest, state.hostRunning ? "Open Rubylight" : "Set up Rubylight", () =>
+      streamSetup("guestHost", {}, guest),
+    );
     button(guest, "Join with invite", openGuestStream);
     button(guest, "Guest setup", () => checked("guests"));
     for (const deviceId of new Set([...state.host, ...state.client]))

@@ -13670,6 +13670,7 @@ const nativeStreams = require("./services/streaming/native").nativeStreaming({
   settings: loadSettings,
   dialog,
   shell,
+  selfId: getRemoteDeviceId,
   register: registerRemotePlayDevice,
   ownerBusy: () => Boolean(remoteHost.lock.current() || remoteClient.current() || couchHost.getState().active),
   devices: async () => {
@@ -13798,7 +13799,7 @@ const remoteClient = createClient({
       type: "question",
       message: "Return to the running game?",
       detail:
-        "Close any remaining Nightjar window before reconnecting. PlayBound can reconnect for one minute while the original session is available.",
+        "PlayBound can reconnect for one minute while the original session is available.",
       buttons: ["Leave game running", "Reconnect"],
       defaultId: 0,
       cancelId: 0,

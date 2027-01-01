@@ -58,6 +58,8 @@ function parseReply(text) {
   }
   if (data?.interface !== 1 || data.nightjar !== VERSION)
     throw Error("This launcher requires Nightjar " + VERSION + ".");
+  if (!data.ok && data.error?.code === "no_identity")
+    throw Object.assign(Error("Pair this computer first."), { code: "NO_IDENTITY" });
   if (!data.ok)
     throw Error(
       {
@@ -126,6 +128,20 @@ async function discover() {
     .filter((h) => validId(h.id) && h.state === "on")
     .map((h) => ({ id: h.id, name: String(h.name).slice(0, 100) }));
 }
+async function openPairing() {
+  const file = executable();
+  const state = await query(file, ["state"]);
+  if (state.stream || state.starting) throw Error("Finish the active Nightjar stream first.");
+  if (state.open) return;
+  await new Promise((resolve, reject) => {
+    const child = spawn(file, [], { ...runOptions(), windowsHide: false, stdio: "ignore", detached: true });
+    child.once("error", () => reject(Error("Could not open Nightjar.")));
+    child.once("spawn", () => {
+      child.unref();
+      resolve();
+    });
+  });
+}
 async function bind(host) {
   const file = executable();
   if (!validId(host)) throw Error("Select your paired PC.");
@@ -147,8 +163,8 @@ async function prepare(binding, resume = false) {
   if (!binding || (await fingerprint(file)) !== binding.fingerprint)
     throw Object.assign(Error("Open Devices and verify this Nightjar installation."), { code: "INSTALL_CHANGED" });
   const state = await query(file, ["state"]);
-  if (state.open || state.stream || state.starting)
-    throw Object.assign(Error("Close open Nightjar windows before starting Remote Play."), {
+  if (state.stream || state.starting)
+    throw Object.assign(Error("Finish the active Nightjar stream first."), {
       code: "CLIENT_BUSY",
     });
   const games = await query(file, ["games", binding.host]);
@@ -219,6 +235,7 @@ module.exports = {
   validId,
   stats,
   entry,
+  openPairing,
   discover,
   bind,
   prepare,

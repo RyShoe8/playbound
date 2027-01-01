@@ -1,3 +1,4 @@
+import {streamSetup,readyHost} from "./streamSetup.js";
 import { mountGuides } from "../guideReader.js";
 import { catalogStoryHtml } from "../catalogStory.js";
 const { pcListing, pcCheckHtml } = await import("../library-owned/pcCheck.mjs")
@@ -1172,8 +1173,20 @@ function populateMods(modsSec,detail,slug,refresh,editionId=null){
     }
 }
 
-function bindRemotePlay(detail, slug, editionSlug = null) {
-  document.getElementById("act-play-remote")?.addEventListener("click", async (e) => {
+function addRemotePlay(actions, detail, slug, editionSlug) {
+  if (!actions || !state.accountState.connected) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn-secondary";
+  button.id = "act-play-remote";
+  button.title = "Stream from another PlayBound PC on your account";
+  button.textContent = "Play remotely";
+  actions.append(button);
+  bindRemotePlay(detail, slug, editionSlug, button);
+}
+
+function bindRemotePlay(detail, slug, editionSlug = null, button = document.getElementById("act-play-remote")) {
+  button?.addEventListener("click", async (e) => {
     const btn = e.currentTarget;
     const originalLabel = btn.textContent;
     btn.disabled = true;
@@ -1182,60 +1195,66 @@ function bindRemotePlay(detail, slug, editionSlug = null) {
       const res = await window.playbound.remotePlayListDevices();
       if (!res?.ok) throw new Error(res?.error || "Could not load your devices.");
       if (!res.nativeStreamingAvailable) throw Error("Remote Play is unavailable. Check for PlayBound updates.");
-      const streaming = await window.playbound.nativeStreaming("status");
-      if (!streaming.client?.length) throw Error("Open Devices and link Nightjar to your gaming PC first.");
-      const devices = (res.devices || []).filter(
-        (pc) =>
-          streaming.client.includes(pc.deviceId) &&
-          pc.capabilities?.rubylightHost === true &&
-          pc.capabilities?.remotePlayHost === true &&
-          Date.now() - Date.parse(pc.lastSeenAt) < 150000,
-      );
-      if (devices.length === 0) {
-        setStatus("No Rubylight hosts ready. Open Devices to pair your gaming PC and Nightjar.", true);
-        return;
+      const streaming = await window.playbound.nativeStreaming("clientStatus");
+      if (!streaming.supported) throw Error(streaming.error || "Sign in on a Windows PC to play remotely.");
+      let devices = (res.devices || []).filter(readyHost);
+      if (!devices.length) {
+        devices = await streamSetup("waitForHost", {}, btn, detail.title || slug);
+        if (!devices || !btn.isConnected) return;
       }
       const startOn = async (device) => {
-        setStatus(`Asking ${device.name} to start ${detail.title || slug}…`);
-        const cancel = document.createElement("button");
-        cancel.type = "button";
-        cancel.className = btn.className;
-        cancel.textContent = "Cancel";
-        cancel.onclick = () => {
-          cancel.disabled = true;
-          void window.playbound.remotePlayCancel();
-        };
-        btn.after(cancel);
+        if (!btn.isConnected) return;
         btn.disabled = true;
-        const off = window.playbound.onRemotePlayProgress((text) => setStatus(text));
-        const removed = new MutationObserver(() => {
-          if (!btn.isConnected) {
-            removed.disconnect();
-            void window.playbound.remotePlayCancel();
+        try {
+          if (!streaming.client.includes(device.deviceId) || !streaming.clientInstalled) {
+            const linked = await streamSetup("connect", { deviceId: device.deviceId }, btn, detail.title || slug);
+            if (!linked || !btn.isConnected) return;
           }
-        });
-        removed.observe(document.body, { subtree: true, childList: true });
-        const started = await window.playbound
-          .remotePlayRequest({
-            hostDeviceId: device.deviceId,
-            gameSlug: slug,
-            editionSlug,
-          })
-          .finally(() => {
-            removed.disconnect();
-            off();
-            cancel.remove();
-            btn.disabled = false;
+          setStatus(`Asking ${device.name} to start ${detail.title || slug}…`);
+          const cancel = document.createElement("button");
+          cancel.type = "button";
+          cancel.className = btn.className;
+          cancel.textContent = "Cancel";
+          cancel.onclick = () => {
+            cancel.disabled = true;
+            void window.playbound.remotePlayCancel();
+          };
+          btn.after(cancel);
+          btn.disabled = true;
+          const off = window.playbound.onRemotePlayProgress((text) => setStatus(text));
+          const removed = new MutationObserver(() => {
+            if (!btn.isConnected) {
+              removed.disconnect();
+              void window.playbound.remotePlayCancel();
+            }
           });
-        if (started?.cancelled) {
-          setStatus("Connection cancelled.");
-          return;
+          removed.observe(document.body, { subtree: true, childList: true });
+          const started = await window.playbound
+            .remotePlayRequest({
+              hostDeviceId: device.deviceId,
+              gameSlug: slug,
+              editionSlug,
+            })
+            .finally(() => {
+              removed.disconnect();
+              off();
+              cancel.remove();
+              btn.disabled = false;
+            });
+          if (started?.cancelled) {
+            setStatus("Connection cancelled.");
+            return;
+          }
+          if (!started?.ok) {
+            setStatus(started?.error || "Remote Play failed to start.", true);
+            return;
+          }
+          setStatus("Playing from " + device.name + ".");
+        } catch (err) {
+          setStatus(err.message || "Could not start Remote Play.", true);
+        } finally {
+          btn.disabled = false;
         }
-        if (!started?.ok) {
-          setStatus(started?.error || "Remote Play failed to start.", true);
-          return;
-        }
-        setStatus(`Opened Nightjar for ${device.name}.`);
       };
       const preferred = localStorage.getItem(
         "pb.streamFrom." + (state.accountState.userId || state.accountState.username || "guest"),
@@ -2082,7 +2101,6 @@ async function renderGameDetailView(slug, opts = {}) {
       <button class="btn-secondary" id="act-dismiss-pending">Dismiss</button>
       <button class="btn-secondary" id="act-install">Re-run installer</button>
       ${canParty ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
-      ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">${uiIcon("radio")} Play Remotely</button>` : ""}
     `;
     setStatus(
       detail.scanning
@@ -2193,13 +2211,11 @@ async function renderGameDetailView(slug, opts = {}) {
       ${noStoreNoteHtml}
       ${libraryButtonHtml("act-library")}
       ${canParty ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
-      ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">${uiIcon("radio")} Play Remotely</button>` : ""}
     `
       : `
       <button class="${installBtnClass}" id="act-install" title="${inQueue ? "Click to view queue" : ""}">${installBtnLabel}</button>
       ${libraryButtonHtml("act-library")}
       ${canParty ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
-      ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">${uiIcon("radio")} Play Remotely</button>` : ""}
     `;
     const storeButton=document.getElementById("act-get-game");
     storeButton?.addEventListener("click", () => openStoreUrl(buy?.url));
@@ -2227,6 +2243,7 @@ async function renderGameDetailView(slug, opts = {}) {
     });
   }
 
+  if (!playUrl) addRemotePlay(actions, detail, slug, detail.installedEditionSlug || null);
   if(detail.multiPassExclusive)bindExclusiveAccess(container,actions,slug,()=>state.accountState,refreshMultiPass);
   watchPartyAccess(document.getElementById("act-create-party"),()=>state.accountState.connected && partyAllowed(detail,state.accountState));
   const selectedPartyEdition = detail.installed && editions.find(e => e.editionSlug === detail.installedEditionSlug && e.editionParty);
@@ -2237,7 +2254,6 @@ async function renderGameDetailView(slug, opts = {}) {
     refresh: () => api.refreshFriendsData?.(),
   });
 
-  bindRemotePlay(detail,slug);
   if (!playUrl) addInstallPicker(actions,slug,undefined,detail.title);
 
   const modsSec=document.getElementById("detail-mods-sec");
@@ -3193,6 +3209,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
 
   const triggerPlay = () => playEdition(gameSlug,editionSlug,edition,gameDetail);
 
+  if (edition.installMethod !== "browser") addRemotePlay(container.querySelector(".detail-hero-actions"), {title:edition.editionName},gameSlug,editionSlug);
   if(edition.multiPassExclusive||gameDetail?.multiPassExclusive)bindExclusiveAccess(container,container.querySelector(".detail-hero-actions"),gameSlug,()=>state.accountState,refreshMultiPass);
   if (edition.installMethod !== "browser") addInstallPicker(container.querySelector(".detail-hero-actions"),gameSlug,editionSlug,edition.editionName);
   document.getElementById("edition-install")?.addEventListener("click", triggerInstall);

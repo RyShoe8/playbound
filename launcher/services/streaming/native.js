@@ -3,6 +3,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const nightjar = require("./nightjar");
 const bridge = require("./bridge");
+const setup = require("./setup");
+const { setTimeout: delay } = require("node:timers/promises");
 const { controllerSlots, waitForController } = require("./controller");
 
 const installHost = "https://github.com/RamazanKara/Rubylight/releases/tag/v8.3.1";
@@ -35,20 +37,23 @@ function serverInfo(xml, port) {
 }
 async function rubylightActive() {
   if (process.platform !== "win32") return null;
-  for (const port of [47989, 48589]) {
-    try {
-      const r = await fetch("http://127.0.0.1:" + port + "/serverinfo", {
-        redirect: "error",
-        signal: AbortSignal.timeout(2500),
-      });
-      if (!r.ok) continue;
-      const info = serverInfo(await r.text(), port);
-      if (info) return info;
-    } catch {
-      /* Rubylight may be installed alongside Sunshine. */
-    }
-  }
-  return null;
+  const ports = [47989, 48589, 48689, 48789, 48889, 48989, 49089];
+  const results = await Promise.all(
+    ports.map(async (port) => {
+      try {
+        const r = await fetch("http://127.0.0.1:" + port + "/serverinfo", {
+          redirect: "error",
+          signal: AbortSignal.timeout(1800),
+        });
+        if (!r.ok) return null;
+        const xml = await r.text();
+        return serverInfo(xml, port) || (/<RustHostVersion>/i.test(xml) ? { unsupported: true } : null);
+      } catch {
+        return null;
+      }
+    }),
+  );
+  return results.find((r) => r?.host) || results.find((r) => r?.unsupported) || null;
 }
 function proof({ host, app }, key) {
   return require("node:crypto")
@@ -56,8 +61,19 @@ function proof({ host, app }, key) {
     .update(JSON.stringify([host.toLowerCase(), app.toLowerCase(), key]))
     .digest("hex");
 }
-function nativeStreaming({ app, storage, settings, dialog, shell, register, ownerBusy, devices }) {
-  let enrollment;
+function nativeStreaming({
+  app,
+  storage,
+  settings,
+  dialog,
+  shell,
+  register,
+  ownerBusy,
+  devices,
+  selfId,
+  probe = rubylightActive,
+}) {
+  let enrollment, pending;
   const dir = app.getPath("userData");
   const file = path.join(dir, "stream-pairs.dat");
   const available = () =>
@@ -96,7 +112,7 @@ function nativeStreaming({ app, storage, settings, dialog, shell, register, owne
     // only be mapped to one PlayBound PC per account.
     const identity = role === "host" ? "client" : "host";
     const others = (saved[role] || []).filter(
-      (item) => item.deviceId !== pair.deviceId && item[identity] !== pair[identity],
+      (item) => item.deviceId !== pair.deviceId && (!pair[identity] || item[identity] !== pair[identity]),
     );
     save({ ...saved, [role]: [...others, pair] }, id);
   }
@@ -122,7 +138,155 @@ function nativeStreaming({ app, storage, settings, dialog, shell, register, owne
       ).response === 1
     );
   }
+  async function configure(action, params, id, task) {
+    const signal = task.abort.signal;
+    const report = (message) => {
+      task.message = message;
+    };
+    function check() {
+      signal.throwIfAborted();
+      if (account() !== id || ownerBusy() || enrollment) throw Error("Setup interrupted. Try again.");
+    }
+    const receiving = action === "connect";
+    const peer =
+      action === "console" || action === "guestHost" || action === "installHost"
+        ? null
+        : (await devices()).find((d) => d.deviceId === params.deviceId && d.platform === "windows");
+    if (!["console", "guestHost", "installHost"].includes(action) && !peer)
+      throw Error("Choose another Windows PC on your account.");
+    check();
+    if (receiving) {
+      let installed = false;
+      try {
+        installed = !!nightjar.executable();
+      } catch {
+        /* no standard installation */
+      }
+      if (
+        !(await confirmed(
+          "Play from " + peer.name + "?",
+          (installed ? "Use" : "Download and install") +
+            " Nightjar 8.3.1 to find this gaming PC and play fullscreen. Only this PC will be linked.",
+          "Continue",
+        ))
+      )
+        return { cancelled: true };
+      check();
+      if (!installed) await setup.install("client", dir, report, signal);
+      check();
+      const target = setup.appId(peer.deviceId);
+      const until = Date.now() + 180000;
+      report("Finding " + peer.name + " in Nightjar...");
+      let opened = false;
+      do {
+        check();
+        let hosts;
+        try {
+          hosts = await nightjar.discover();
+        } catch (e) {
+          if (e.code !== "NO_IDENTITY") throw e;
+          hosts = [];
+        }
+        const matches = [];
+        for (const h of hosts) {
+          check();
+          try {
+            const match = await nightjar.bind(h.id);
+            if (match.app.toLowerCase() === target) matches.push(match);
+          } catch {
+            /* Unrelated PCs may have no PlayBound entry or be asleep. */
+          }
+        }
+        check();
+        if (matches.length > 1)
+          throw Error("Several PCs share this entry. Use Advanced setup to select the right one.");
+        if (matches.length === 1) {
+          remember("client", { ...matches[0], deviceId: peer.deviceId }, id);
+          await register();
+          check();
+          return { linked: true };
+        }
+        report(
+          "In Nightjar, select your gaming PC and approve its PIN in Rubylight. Leave Nightjar open. PlayBound will continue automatically.",
+        );
+        if (!opened) {
+          await nightjar.openPairing();
+          opened = true;
+        }
+        await delay(3000, undefined, { signal });
+      } while (Date.now() < until);
+      throw Error("No matching PlayBound entry found. Check the gaming PC in Devices or use Advanced setup.");
+    }
+    let info = await probe();
+    const consolePage = action === "guestHost" ? "stream" : "";
+    if (info?.unsupported)
+      throw Error("PlayBound needs Rubylight 8.3.1. Your current installation was left unchanged.");
+    if (!peer && info) {
+      if (action !== "installHost") await shell.openExternal(info.consoleUrl + consolePage);
+      return {};
+    }
+    if (peer && settings().remotePlayHost === false) throw Error("Turn on streaming above first.");
+    const install = !info;
+    if (
+      !(await confirmed(
+        peer ? "Allow " + peer.name + " to play from here?" : "Set up streaming for friends?",
+        (install
+          ? "Install Rubylight 8.3.1 alongside existing hosts with its Windows service, display and controller drivers. "
+          : "") +
+          (peer
+            ? "Windows may ask for permission to add PlayBound to Rubylight. Confirm the first connection here. "
+            : "") +
+          "Paired devices can see your whole display, hear audio and control this PC. Close private windows first.",
+        install ? "Install and continue" : "Allow",
+      ))
+    )
+      return { cancelled: true };
+    check();
+    if (install) {
+      await setup.install("host", dir, report, signal);
+      report("Starting Rubylight...");
+      for (let i = 0; i < 20 && !info; i++) {
+        check();
+        info = await probe();
+        if (!info) await delay(1000, undefined, { signal });
+      }
+      if (!info?.host)
+        throw Error("Start Rubylight 8.3.1 and retry. Other versions or custom ports need manual setup.");
+    }
+    check();
+    if (peer) {
+      await waitForKey(dir);
+      check();
+      report("Approve adding PlayBound in Windows...");
+      const entry = await setup.addApplication(selfId(), bridgeCommand(app), info);
+      check();
+      if (settings().remotePlayHost === false) throw Error("Hosting was turned off.");
+      const prior = paired("host", peer.deviceId);
+      const client = prior?.host === info.host && prior.app === entry ? prior.client : null;
+      remember(
+        "host",
+        {
+          host: info.host,
+          app: entry,
+          controller: params.controller === true,
+          client,
+          deviceId: peer.deviceId,
+          name: peer.name,
+        },
+        id,
+      );
+      await register();
+      check();
+    }
+    if (action !== "installHost") await shell.openExternal(info.consoleUrl + consolePage);
+    return { linked: true };
+  }
   async function command(action, params = {}) {
+    if (action === "setupProgress") return { message: pending?.message };
+    if (action === "cancelSetup") {
+      pending?.abort.abort();
+      return {};
+    }
     if (action === "guest") {
       let url;
       try {
@@ -149,19 +313,17 @@ function nativeStreaming({ app, storage, settings, dialog, shell, register, owne
         await shell.openExternal(url.href);
       return {};
     }
-    if (action === "console" || action === "hostDownload" || action === "clientDownload" || action === "guests") {
+    if (action === "hostDownload" || action === "clientDownload" || action === "guests") {
       const url =
-        action === "console"
-          ? (await rubylightActive())?.consoleUrl || installHost
-          : action === "guests"
-            ? "https://rubylight.de/docs/browser-guests/"
-            : action === "hostDownload"
-              ? installHost
-              : installClient;
+        action === "guests"
+          ? "https://rubylight.de/docs/browser-guests/"
+          : action === "hostDownload"
+            ? installHost
+            : installClient;
       await shell.openExternal(url);
       return {};
     }
-    if (action === "status") {
+    if (action === "status" || action === "clientStatus") {
       if (!available()) return { supported: false };
       const saved = current();
 
@@ -177,7 +339,7 @@ function nativeStreaming({ app, storage, settings, dialog, shell, register, owne
             return false;
           }
         })(),
-        hostRunning: Boolean(await rubylightActive()),
+        hostRunning: action === "status" && Boolean((await probe())?.host),
       };
     }
     const id = account();
@@ -185,7 +347,24 @@ function nativeStreaming({ app, storage, settings, dialog, shell, register, owne
       enrollment?.close();
       return {};
     }
-    if (ownerBusy() || enrollment) throw Error("Finish the current stream or pairing first.");
+    if ((action === "guestHost" || action === "console") && ownerBusy()) {
+      const active = await probe();
+      if (!active?.host) throw Error("Finish the current session before setting up Rubylight.");
+      await shell.openExternal(active.consoleUrl + (action === "guestHost" ? "stream" : ""));
+      return {};
+    }
+    if (ownerBusy() || enrollment || pending) throw Error("Finish the current stream or pairing first.");
+    if (["connect", "setupHost", "console", "guestHost", "installHost"].includes(action)) {
+      const task = (pending = { abort: new AbortController(), message: "Checking this PC..." });
+      try {
+        return await configure(action, params, id, task);
+      } catch (e) {
+        if (task.abort.signal.aborted) return { cancelled: true };
+        throw e;
+      } finally {
+        pending = null;
+      }
+    }
     if (action === "forget") {
       const saved = current();
       const keep = (pair) => pair.deviceId !== params.deviceId;
@@ -218,8 +397,8 @@ function nativeStreaming({ app, storage, settings, dialog, shell, register, owne
         return {};
       remember("client", { ...binding, deviceId: peer.deviceId }, id);
     } else if (action === "enroll") {
-      const info = await rubylightActive();
-      if (!info) throw Error("Start Rubylight 8.3.1 on this PC first.");
+      const info = await probe();
+      if (!info?.host) throw Error("Start Rubylight 8.3.1 on this PC first.");
       await waitForKey(dir);
       if (settings().remotePlayHost === false) throw Error("Turn on hosting for this computer first.");
       if (
@@ -275,7 +454,7 @@ function nativeStreaming({ app, storage, settings, dialog, shell, register, owne
     if (
       !hostReady(row.clientDeviceId) ||
       !binding?.host ||
-      binding.host !== (await rubylightActive())?.host ||
+      binding.host !== (await probe())?.host ||
       proof(binding, row.requestKey) !== row.targetProof
     )
       throw Error("HOST_NOT_PAIRED");
@@ -284,8 +463,39 @@ function nativeStreaming({ app, storage, settings, dialog, shell, register, owne
   async function accept(ticket, onDisconnect) {
     const binding = paired("host", ticket.request.clientDeviceId);
     if (ticket.cancelled || !hostReady(ticket.request.clientDeviceId)) throw Error("HOST_NOT_PAIRED");
-    const link = (ticket.bridge = bridge.listen(bridge.credentials(dir, storage), binding));
-    const { socket } = await link.ready;
+    const id = account();
+    const link = (ticket.bridge = bridge.listen(
+      bridge.credentials(dir, storage),
+      binding.client ? binding : null,
+    ));
+    const { socket, client, app: entry } = await link.ready;
+    if (!binding.client) {
+      if (
+        entry.toLowerCase() !== binding.app ||
+        ticket.cancelled ||
+        socket.destroyed ||
+        account() !== id ||
+        current().host.some((p) => p.client === client && p.deviceId !== binding.deviceId) ||
+        !(await confirmed(
+          "Did you start this game from " + binding.name + "?",
+          "Only approve if you just chose Play remotely on that computer. It will be able to start games here without asking again.",
+          "Remember this PC",
+        ))
+      )
+        throw Error("HOST_NOT_PAIRED");
+      const latest = paired("host", binding.deviceId);
+      if (
+        ticket.cancelled ||
+        socket.destroyed ||
+        account() !== id ||
+        !hostReady(binding.deviceId) ||
+        latest.client ||
+        latest.app !== binding.app ||
+        latest.host !== binding.host
+      )
+        throw Error("HOST_NOT_PAIRED");
+      remember("host", { ...binding, client, app: entry }, id);
+    }
     socket.once("close", () => {
       if (!ticket.cancelled) onDisconnect();
     });
@@ -320,7 +530,10 @@ function nativeStreaming({ app, storage, settings, dialog, shell, register, owne
     proof,
     preflight,
     start: nightjar.start,
-    cancelPair: () => enrollment?.close(),
+    cancelPair: () => {
+      pending?.abort.abort();
+      enrollment?.close();
+    },
   };
 }
 module.exports = { bridgeCommand, nativeStreaming, serverInfo, proof, waitForKey };

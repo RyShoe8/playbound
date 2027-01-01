@@ -11,6 +11,7 @@ test("Devices links the selected Nightjar PC and keeps a guest invite out of nav
     PLAYBOUND_PREVIEW: "",
     PLAYBOUND_REDESIGN: "1",
     PLAYBOUND_SMOKE_STREAMING: "1",
+    PLAYBOUND_SMOKE_EDITIONS: "1",
   };
   delete env.ELECTRON_RUN_AS_NODE;
   const args = [path.join(__dirname, "entry.js")];
@@ -18,17 +19,40 @@ test("Devices links the selected Nightjar PC and keeps a guest invite out of nav
   const app = await _electron.launch({ args, env });
   try {
     const page = await app.firstWindow();
+    await page.locator('#sidebar [data-view="games"]').first().click();
+    await page.locator("#view-games .card-title-text").first().click();
+    const play = page.locator("#act-play-remote");
+    await play.click({ timeout: 8000 });
+    await expect.poll(() => app.evaluate(() => globalThis.streamAttempts.length)).toEqual(1);
+    const [started] = await app.evaluate(() => globalThis.streamAttempts);
+    expect(started.linked).toBe(true);
+    expect(started.opts.hostDeviceId).toBe("studio-12345");
+    expect(started.opts.gameSlug).toBeTruthy();
+    await play.click();
+    await expect.poll(() => app.evaluate(() => globalThis.streamAttempts.length)).toEqual(2);
+    expect(await app.evaluate(() => globalThis.streamConnects)).toBe(1);
+    await page.locator('#sidebar [data-view="games"]').first().click();
+    await page.locator("#nav-editions").click({ timeout: 6000 });
+    await page
+      .locator("#view-editions .card-title-text")
+      .filter({ hasText: "Community Fixture" })
+      .first()
+      .click({ timeout: 6500 });
+    await page.locator("#view-edition-detail #act-play-remote").click({ timeout: 6000 });
+    await expect
+      .poll(() => app.evaluate(() => globalThis.streamAttempts.at(-1).opts.editionSlug))
+      .toEqual("community");
     await page.locator('#sidebar [data-view="couch"]').first().click();
     const panel = page.locator("#native-streaming");
-    await panel.getByText("Set up the gaming PC", { exact: false }).first().click();
+    const receiver = panel.locator(".premium-select").first();
+    await receiver.locator(".premium-select-btn").click();
+    await receiver.getByRole("option", { name: "Studio laptop", exact: true }).click();
+    await panel.getByRole("button", { name: "Set up hosting" }).click();
+    await expect(panel.getByRole("status")).toContainText("Play remotely on Studio laptop");
+    await expect(panel.getByLabel("Rubylight command")).toBeHidden();
+    await panel.locator("summary").filter({ hasText: "Advanced setup" }).click();
     await expect(panel.getByLabel("Rubylight command")).toHaveValue("PlayBound.exe --playbound-stream");
-    await panel.getByRole("checkbox").check();
-    await panel.locator("summary").filter({ hasText: "receiving PC" }).click();
-    const picker = panel
-      .locator("details")
-      .filter({ has: page.locator("summary", { hasText: "receiving PC" }) })
-      .locator(".premium-select")
-      .first();
+    const picker = panel.locator("details .premium-select").first();
     await picker.locator(".premium-select-btn").click();
     await picker.getByRole("option", { name: "Studio laptop", exact: true }).click();
     await panel.getByText("Find paired PCs").click();

@@ -393,9 +393,17 @@ if(process.env.PLAYBOUND_SMOKE_SHELF==="1"){
    if(streamingFixture){
      linkedPcs[0].platform="windows";
      linkedPcs[0].capabilities.rubylightHost=true;
-     let bound=[];
+     let bound=[],hosts=[];
+     globalThis.streamAttempts=[];
+     globalThis.streamConnects=0;
+     handlers["remote-play-request"]=(_e,opts)=>{
+       globalThis.streamAttempts.push({opts,linked:bound.includes(opts.hostDeviceId)});
+       return {ok:true};
+     };
      handlers["native-streaming"]=(_e,action,params)=>{
-       if(action==="status")return {ok:true,supported:true,command:"PlayBound.exe --playbound-stream",host:[],client:bound,clientInstalled:true,hostRunning:true};
+       if(action==="status"||action==="clientStatus")return {ok:true,supported:true,command:"PlayBound.exe --playbound-stream",host:hosts,client:bound,clientInstalled:true,hostRunning:true};
+       if(action==="setupHost")hosts=[params.deviceId];
+       if(action==="connect"){globalThis.streamConnects++;bound=[params.deviceId];}
        if(action==="discover")return {ok:true,hosts:[{name:"Studio host",id:"paired-host"}]};
        if(action==="bind"&&params.host==="paired-host"&&params.deviceId==="studio-12345")bound=[params.deviceId];
        if(action==="guest")return {ok:false,error:"Test invitation rejected"};
