@@ -415,6 +415,9 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     systems.dedicatedServer = e("na", "A player gathers the match. An Aleph One hub relays traffic and cannot start an unattended match.", "https://alephone.lhowon.org/");
   } else if (adapter.registered && isNonDedicatedCatalogGame(slug) && slug==="beyond-all-reason" && adapter.adapterType==="official") {
     systems.dedicatedServer = e("na", "The supported lobby allocates its own battle servers. Join an empty battle together and lock it after everyone arrives.", "https://www.beyondallreason.info/faq/can-i-host-a-server-by-myself");
+  } else if (slug === "zero-k" && isNonDedicatedCatalogGame(slug) && adapter.registered &&
+      adapter.adapterType === "official" && !adapter.optionalLan && !input.hasServerOption) {
+    systems.dedicatedServer = e("na", "Join the same battle in Zero-K’s lobby or use Host Game to create a private room. This route uses Zero-K’s own servers.", "https://zero-k.info/mediawiki/Game_Lobby");
   } else if (adapter.adapterType === "managed-server" || DEDICATED_TAGS.test(tagText)) {
     const remaining: Record<string, string> = {
       "marathon-2": "Aleph One offers a standalone network hub. A player must still gather the game. Verify hub selection, session ownership and party joins before offering this as hosting.",

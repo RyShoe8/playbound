@@ -279,12 +279,12 @@ export const HOSTABLE_GAMES: Record<string, HostableGame> = {
    * the engine's dedicated server takes a start script file, and the port
    * lives inside that script as HostPort. Writing one would not have helped:
    * the script has to name the exact game archive and map, no Zero-K content
-   * is installed on the host box, and a client has no way to reach a relay
+   * is staged for this recipe, and a client has no way to reach a relay
    * room built that way.
    *
    * None of which is a gap, because Zero-K's multiplayer is its lobby. The
-   * adapter is virtual-lan and already carries the real steps — host a Custom
-   * Room, friends join it from Custom Battles — over the party's overlay. A
+   * official adapter guides a group to Host Game or joins an existing battle
+   * through the game's own lobby. A
    * PlayBound-provisioned room is the wrong answer to a question the game
    * answers itself.
    */

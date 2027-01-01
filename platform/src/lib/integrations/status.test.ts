@@ -221,7 +221,7 @@ describe("computeGameIntegrations", () => {
     expect(pulse({ launchMethods: ["browser"], browserPlayable: true })?.status).toBe("na");
     expect(report({}).systems).not.toHaveProperty("pulse");
   });
-  it.each([["marathon-2","direct-ip"],["beyond-all-reason","official"],["risk-of-rain-2","official"]] as const)("keeps %s party-only and respects explicit hosting evidence",(slug,adapterType)=>{
+  it.each([["marathon-2","direct-ip"],["beyond-all-reason","official"],["risk-of-rain-2","official"],["zero-k","official"]] as const)("keeps %s party-only and respects explicit hosting evidence",(slug,adapterType)=>{
     const input={game:game({slug,tags:["Dedicated Servers"]}),editions:[],modCount:0};
     const registry={...none,adapter:()=>({registered:true,adapterType})};
     const status=(over:Partial<RegistryLookups>)=>computeGameIntegrations(input,{...registry,...over}).systems.dedicatedServer.status;
@@ -229,6 +229,18 @@ describe("computeGameIntegrations", () => {
     expect(status({pendingDedicated:()=>"Verification pending"})).toBe("blocked");
     expect(status({dedicatedServer:()=>({title:"Test",port:4567,protocol:"udp"})})).toBe("live");
     expect(status({dedicatedServer:()=>({title:"Test",port:4567,protocol:"udp",protectedPorts:false})})).toBe("blocked");
+  });
+  it("reviews Zero-K separately when a managed route appears and keeps its replay review open", () => {
+    const input = { game: game({ slug: "zero-k", tags: ["Dedicated Servers", "Online"] }), editions: [], modCount: 0 };
+    const check = (registered: boolean, hasServerOption = false, optionalLan = false) => computeGameIntegrations(
+      { ...input, hasServerOption },
+      { ...none, adapter: () => ({ registered, adapterType: "official", optionalLan }) },
+    ).systems;
+    expect(check(true).dedicatedServer.status).toBe("na");
+    expect(check(true).campaigns.status).toBe("todo");
+    expect(check(false).dedicatedServer.status).toBe("todo");
+    expect(check(true, true).dedicatedServer.status).toBe("todo");
+    expect(check(true, false, true).dedicatedServer.status).toBe("todo");
   });
   it("labels internal counts honestly and requires a working install", () => {
     const counter = (over: Partial<Game>) => computeGameIntegrations({
