@@ -1,4 +1,120 @@
 {
-  "id": null,
-  "operations": []
+  "id": "ysoccer-server-client-windows-20261231",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "ysoccer",
+      "expected": {
+        "launcherInstall.addons": null,
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}/data/saves/competitions",
+                "files": [
+                  "savegame.json",
+                  "DIY/*.json",
+                  "PRESET/*.json"
+                ],
+                "notice": "Backs up the current competition and named DIY/preset competition saves for YSoccer 19. Restore with the same game version and team databases. Preferences, edited team databases, custom tactics and artwork are not included."
+              },
+              "verified": "YSoccer 19 release-branch source and Windows package layout verified. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "{exeDir}/data/saves/competitions"
+                },
+                "files": [
+                  "savegame.json",
+                  "DIY/*.json",
+                  "PRESET/*.json"
+                ],
+                "notice": "Native YSoccer 19 package launched from its executable directory only. Restore with the same game version and team databases. Preferences, edited teams, tactics and artwork excluded."
+              },
+              "verified": "Pinned YSoccer 19 save-writing source and official Linux ELF package layout statically inspected. Source/community review and synthetic SaveData backup/restore tested; not gameplay tested. Requires next launcher release with native-runtime selector."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.addons": [
+          {
+            "id": "ysoccer-online",
+            "name": "YSoccer Online for Windows",
+            "description": "Connects to PlayBound servers. Solo and local games still use YSoccer 19.",
+            "url": "https://github.com/RyShoe8/playbound/releases/download/ysoccer-online-latest/ysoccer-online-windows.zip",
+            "fileName": "ysoccer-online-windows.zip",
+            "required": true,
+            "platforms": [
+              "win32"
+            ],
+            "extract": true,
+            "dest": "ysoccer19_windows64/PlayBoundOnline"
+          }
+        ],
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "ysoccer.exe",
+                  "child": "data/saves/competitions",
+                  "maxParents": 1
+                },
+                "files": [
+                  "savegame.json",
+                  "DIY/*.json",
+                  "PRESET/*.json"
+                ],
+                "notice": "Backs up the current competition and named DIY/preset competition saves for YSoccer 19. Restore with the same game version and team databases. Preferences, edited team databases, custom tactics and artwork are not included."
+              },
+              "verified": "YSoccer 19 release-branch source and Windows package layout verified. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "{exeDir}/data/saves/competitions"
+                },
+                "files": [
+                  "savegame.json",
+                  "DIY/*.json",
+                  "PRESET/*.json"
+                ],
+                "notice": "Native YSoccer 19 package launched from its executable directory only. Restore with the same game version and team databases. Preferences, edited teams, tactics and artwork excluded."
+              },
+              "verified": "Pinned YSoccer 19 save-writing source and official Linux ELF package layout statically inspected. Source/community review and synthetic SaveData backup/restore tested; not gameplay tested. Requires next launcher release with native-runtime selector."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "ysoccer/ysoccer-tournament",
+      "expected": {
+        "installConfig.playbound_installer.addons": null
+      },
+      "set": {
+        "installConfig.playbound_installer.addons": [
+          {
+            "id": "ysoccer-online",
+            "name": "YSoccer Online for Windows",
+            "description": "Connects to PlayBound servers. Solo and local games still use YSoccer 19.",
+            "url": "https://github.com/RyShoe8/playbound/releases/download/ysoccer-online-latest/ysoccer-online-windows.zip",
+            "fileName": "ysoccer-online-windows.zip",
+            "required": true,
+            "platforms": [
+              "win32"
+            ],
+            "extract": true,
+            "dest": "ysoccer19_windows64/PlayBoundOnline"
+          }
+        ]
+      }
+    }
+  ]
 }
