@@ -1,3 +1,10 @@
+export function containsMediaSignal(signal: unknown): boolean {
+  if (!signal || typeof signal !== "object" || !("sdp" in signal)) return false;
+  const value = signal.sdp;
+  const sdp = value && typeof value === "object" && "sdp" in value ? value.sdp : value;
+  return typeof sdp === "string" && /(^|[\r\n])m=(audio|video)\s/i.test(sdp);
+}
+
 /** True when the platform ICE list includes a TURN relay (needed for many HTTPS → LAN paths). */
 export function iceServersIncludeTurn(servers: RTCIceServer[]): boolean {
   for (const s of servers) {

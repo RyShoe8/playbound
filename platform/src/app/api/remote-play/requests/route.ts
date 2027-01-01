@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { boundDevice, conflict, view } from "@/lib/remotePlay/lifecycle";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import dbConnect from "@/lib/db";
@@ -16,12 +18,6 @@ import { canHost } from "@/lib/devices/streaming";
  */
 const PENDING_TTL_MS = 2 * 60 * 1000;
 
-/**
- * POST /api/remote-play/requests — a client device (game detail page's
- * "Play Remotely") asks a host device, on the same account, to launch a
- * game and hand back a CouchSession join URL. The host device's launcher
- * long-polls GET below for rows addressed to it.
- */
 export async function POST(req: Request) {
   try {
     const userId = await getFriendsUserId(req);
@@ -31,15 +27,72 @@ export async function POST(req: Request) {
     const body = createRemotePlayRequestSchema.parse(await req.json());
     await dbConnect();
 
-    const host = await Device.findOne({ userId, deviceId: body.hostDeviceId }).select("streamingAllowed capabilities.remotePlayHost lastSeenAt").lean();
+    const host = await Device.findOne({ userId, deviceId: body.hostDeviceId })
+      .select("streamingAllowed capabilities lastSeenAt")
+      .lean();
     if (!host) {
       return NextResponse.json({ error: "Host device not registered to this account" }, { status: 404 });
     }
 
-    if (!canHost(host) || !host.lastSeenAt || Date.now()-host.lastSeenAt.getTime() > 150_000) {
-      return NextResponse.json({error:"Check streaming permissions in Devices and keep the host launcher open."},{status:409});
+    if (!canHost(host) || !host.lastSeenAt || Date.now() - host.lastSeenAt.getTime() > 150_000) {
+      return NextResponse.json(
+        { error: "Check streaming permissions in Devices and keep the host launcher open." },
+        { status: 409 },
+      );
+    }
+    const v2 = body.protocol === 2 && host.capabilities?.remotePlayV2 === true;
+    if (body.hostDeviceId === body.clientDeviceId) return conflict("Choose a different PC");
+    const native = body.provider === "nightjar";
+    if (!native) return conflict("Update PlayBound and pair Rubylight and Nightjar in Devices.", 426);
+    if (!v2 || !host.capabilities?.rubylightHost || process.env.PLAYBOUND_NATIVE_STREAMING === "off")
+      return conflict("Open Devices and pair Rubylight on the host first.");
+    {
+      const client = await boundDevice(req, userId, body.clientDeviceId);
+      if (
+        !body.targetProof ||
+        !body.requestKey ||
+        !client?.capabilities?.remotePlayClient ||
+        !client.lastSeenAt ||
+        Date.now() - Number(client.lastSeenAt) > 150000
+      )
+        return conflict("Register this PC again", 403);
+      if (!client.capabilities?.nightjarClient) return conflict("Enable native streaming on both PCs");
+      const existing = await RemotePlaySession.findOne({
+        userId,
+        clientDeviceId: body.clientDeviceId,
+        requestKey: body.requestKey,
+      }).lean();
+      if (existing) {
+        if (
+          existing.provider !== "nightjar" ||
+          existing.targetProof !== body.targetProof ||
+          existing.hostDeviceId !== body.hostDeviceId ||
+          existing.gameSlug !== body.gameSlug ||
+          existing.editionSlug !== (body.editionSlug ?? null)
+        )
+          return conflict("Request already used");
+        return NextResponse.json(view(existing));
+      }
+      const now = new Date();
+      await RemotePlaySession.updateMany(
+        {
+          userId,
+          hostDeviceId: body.hostDeviceId,
+          reserved: true,
+          $or: [{ expiresAt: { $lte: now } }, { status: "requested", deadline: { $lte: now } }],
+        },
+        { $set: { reserved: false, status: "ended", phase: "expired", endedAt: now } },
+      );
     }
     const doc = await RemotePlaySession.create({
+      provider: "nightjar",
+      targetProof: body.targetProof,
+      protocol: 2,
+      requestKey: body.requestKey,
+      reserved: true,
+      phase: "requested",
+      generation: randomUUID(),
+      deadline: new Date(Date.now() + 45000),
       userId,
       hostDeviceId: body.hostDeviceId,
       clientDeviceId: body.clientDeviceId,
@@ -49,8 +102,9 @@ export async function POST(req: Request) {
       expiresAt: new Date(Date.now() + PENDING_TTL_MS),
     });
 
-    return NextResponse.json({ id: doc._id.toString(), status: doc.status }, { status: 201 });
+    return NextResponse.json(view(doc), { status: 201 });
   } catch (err) {
+    if ((err as { code?: number }).code === 11000) return conflict("That PC is already starting a stream");
     if (err instanceof z.ZodError) {
       return NextResponse.json({ error: err.issues[0]?.message ?? "Invalid request" }, { status: 400 });
     }
@@ -59,13 +113,6 @@ export async function POST(req: Request) {
   }
 }
 
-/**
- * GET /api/remote-play/requests?forDevice=<hostDeviceId> — a host device
- * polling for pending requests addressed to it. Scoped to `userId` from the
- * session, so a device can only ever see requests naming one of ITS OWN
- * account's devices as the host — this is the whole authorization boundary,
- * no separate device-pairing/trust step needed.
- */
 export async function GET(req: Request) {
   const userId = await getFriendsUserId(req);
   if (!userId) {
@@ -76,18 +123,33 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "forDevice required" }, { status: 400 });
   }
   await dbConnect();
-  const docs = await RemotePlaySession.find({ userId, hostDeviceId: forDevice, status: "requested", expiresAt: { $gt: new Date() } })
-    .select("_id clientDeviceId gameSlug editionSlug startedAt")
+  const docs = await RemotePlaySession.find({
+    protocol: 2,
+    provider: "nightjar",
+    phase: "requested",
+    deadline: { $gt: new Date() },
+    userId,
+    hostDeviceId: forDevice,
+    status: "requested",
+    expiresAt: { $gt: new Date() },
+  })
+    .select(
+      "_id clientDeviceId gameSlug editionSlug startedAt protocol generation deadline provider requestKey targetProof",
+    )
     .sort({ startedAt: 1 })
     .lean();
   // A request may have raced a permission change. Avoid a device lookup on idle polls.
-  if (docs.length) {
-    const host = await Device.findOne({ userId, deviceId: forDevice }).select("streamingAllowed capabilities.remotePlayHost").lean();
-    if (!host || !canHost(host)) return NextResponse.json({ requests: [] });
-  }
+  const device = docs.length ? await boundDevice(req, userId, forDevice) : null;
+  const verified = device && canHost(device) && device.capabilities?.rubylightHost;
   return NextResponse.json({
-    requests: docs.map((d) => ({
+    requests: (verified ? docs : []).map((d) => ({
       id: d._id.toString(),
+      provider: d.provider,
+      requestKey: d.requestKey,
+      targetProof: d.targetProof,
+      protocol: d.protocol,
+      generation: d.generation,
+      deadline: d.deadline,
       clientDeviceId: d.clientDeviceId,
       gameSlug: d.gameSlug,
       editionSlug: d.editionSlug,

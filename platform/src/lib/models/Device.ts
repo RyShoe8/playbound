@@ -16,6 +16,9 @@ import { Schema, model, models } from "mongoose";
 
 const DeviceCapabilitiesSchema = new Schema(
   {
+    rubylightHost: {type:Boolean,default:false},
+    nightjarClient: {type:Boolean,default:false},
+    remotePlayV2: { type: Boolean, default: false },
     remotePlayHost: { type: Boolean, default: false },
     remotePlayClient: { type: Boolean, default: false },
     hardwareEncode: { type: Boolean, default: false },
@@ -28,6 +31,7 @@ const DeviceSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     deviceId: { type: String, required: true },
+    streamKeyHash: { type: String, select: false },
     /** User-editable — "Ryan's Gaming PC". Defaults to the OS hostname at first sync; see launcher's getRemoteDeviceName(). */
     name: { type: String, required: true },
     /** A name given from another device. Wins over `name` until this PC reports a different name of its own. */

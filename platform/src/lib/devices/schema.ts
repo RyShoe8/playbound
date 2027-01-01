@@ -16,6 +16,9 @@ export const registerDeviceSchema = z.object({
   hostPort: z.number().int().min(1).max(65535).nullable().optional(),
   capabilities: z
     .object({
+      rubylightHost:z.boolean().optional(),
+      nightjarClient:z.boolean().optional(),
+      remotePlayV2: z.boolean().optional(),
       remotePlayHost: z.boolean().optional(),
       remotePlayClient: z.boolean().optional(),
       hardwareEncode: z.boolean().optional(),

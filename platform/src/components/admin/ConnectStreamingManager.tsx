@@ -16,6 +16,29 @@ type MetricsController = {
   packetLoss?: number;
 };
 
+type NativeStream = {
+  id:string;game:string;edition?:string;phase:string;firstPictureMs:number|null;
+  video?:{width?:number;height?:number;codec?:string;targetFps?:number;shownFps?:number;receivedFps?:number;
+    hostMs?:number;decodeMs?:number;rttMs?:number;mbps?:number;lossPct?:number};
+};
+
+function StreamRow({stream}:{stream:NativeStream}){
+  const v=stream.video;
+  const unit=(n:number|undefined|null,u:string)=>n==null?"—":n+u;
+  return <div className="rounded-lg border border-border p-4 text-sm">
+    <div className="flex flex-wrap justify-between gap-2"><strong>{stream.game}{stream.edition?" · "+stream.edition:""}</strong>
+      <span className="capitalize">{stream.phase}</span></div>
+    <p className="text-muted-foreground">First presentation confirmed {unit(stream.firstPictureMs," ms")}</p>
+    {v?<dl className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">{[
+      ["Profile",v.width&&v.height?`${v.width}×${v.height} ${v.codec??""}`:"—"],
+      ["Shown / target",unit(v.shownFps,"")+" / "+unit(v.targetFps," fps")],["Received",unit(v.receivedFps," fps")],
+      ["Bitrate",unit(v.mbps," Mbps")],["Host",unit(v.hostMs," ms")],["Decode",unit(v.decodeMs," ms")],
+      ["Round trip",unit(v.rttMs," ms")],["Video loss",unit(v.lossPct,"%")]
+    ].map(([label,value])=><div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd>{value}</dd></div>)}</dl>
+    :<p className="text-xs text-muted-foreground">Waiting for Nightjar measurements</p>}
+  </div>;
+}
+
 type StreamingSession = {
   sessionId: string;
   joinCode: string;
@@ -40,6 +63,7 @@ type StreamingSession = {
 
 export function ConnectStreamingManager() {
   const [enabled, setEnabled] = useState(false);
+  const [streams,setStreams]=useState<NativeStream[]>([]);
   const [sessions, setSessions] = useState<StreamingSession[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -55,6 +79,7 @@ export function ConnectStreamingManager() {
       if (!res.ok) throw new Error(data.error || "Failed to load");
       if (request !== latest.current) return;
       setEnabled(Boolean(data.settings?.streamingMetricsEnabled));
+      setStreams(Array.isArray(data.streams)?data.streams:[]);
       setSessions(Array.isArray(data.sessions) ? data.sessions : []);
       setMessage(typeof data.message === "string" ? data.message : null);
       setError(null);
@@ -104,8 +129,7 @@ export function ConnectStreamingManager() {
         <div>
           <p className="text-sm font-semibold">Collect streaming metrics</p>
           <p className="text-xs text-muted-foreground">
-            When on, hosts with a live session (heartbeat in the last ~90s) post pad/stream
-            stats. Abandoned sessions are removed from this list automatically.
+            Show live controller data and Nightjar playback measurements. Direct guest links do not report playback data to PlayBound.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -136,6 +160,11 @@ export function ConnectStreamingManager() {
         <p className="text-sm text-destructive">{error}</p>
       ) : null}
 
+      {enabled && streams.length>0 && <section className="space-y-3">
+        <h2 className="font-semibold">Remote Play · Rubylight and Nightjar</h2>
+        {streams.map(stream=><StreamRow key={stream.id} stream={stream}/>)}
+      </section>}
+      {enabled && <h2 className="font-semibold">Phone controllers</h2>}
       {loading ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" />
@@ -147,8 +176,7 @@ export function ConnectStreamingManager() {
         </p>
       ) : sessions.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No open Couch sessions. Start online multiplayer on a host with launcher ≥ 0.3.74, then
-          wait a few seconds for the first metrics post.
+          No active controller sessions.
         </p>
       ) : (
         <div className="space-y-3">

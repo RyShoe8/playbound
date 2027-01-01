@@ -6,6 +6,7 @@ import {
   COUCH_ADMIN_LIVE_MS,
   purgeStaleCouchSessions,
 } from "@/lib/couch/sessionManager";
+import RemotePlaySession from "@/lib/models/RemotePlaySession";
 import CouchSessionModel from "@/lib/models/CouchSession";
 
 /**
@@ -63,7 +64,15 @@ export async function GET() {
       runtimeMetrics: s.runtimeMetrics || null,
     }));
 
-    return NextResponse.json({ settings, sessions });
+    const streams=await RemotePlaySession.find({
+      provider:"nightjar", reserved:true, expiresAt:{$gt:new Date(now)},
+    }).select("gameSlug editionSlug phase startedAt firstFrameAt lastHeartbeat video")
+      .sort({lastHeartbeat:-1}).limit(20).lean();
+    return NextResponse.json({settings,sessions,streams:streams.map(row=>({
+      id:String(row._id),game:row.gameSlug,edition:row.editionSlug,phase:row.phase,
+      firstPictureMs:row.firstFrameAt?Math.max(0,+row.firstFrameAt-Number(row.startedAt)):null,
+      video:row.video??null,
+    }))});
   } catch (err) {
     console.error("GET /api/admin/connect/streaming failed:", err);
     return NextResponse.json({ error: "Failed to load streaming sessions" }, { status: 500 });

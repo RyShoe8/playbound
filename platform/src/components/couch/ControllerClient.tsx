@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
 import { BUTTON } from "@/lib/couch/protocol";
 import {
@@ -10,7 +9,7 @@ import {
 } from "@/lib/couch/keyboardMouseMap";
 import { CADENCE } from "@/lib/realtime/cadence";
 import { getAnonymousId, getSessionId } from "@/lib/telemetry/context";
-import { couchControllerJoinLabel, type CouchControlChoice } from "@/lib/couch/joinLabel";
+import { couchControllerJoinLabel } from "@/lib/couch/joinLabel";
 import { couchJoinHttpFailure, couchJoinRequestFailure, type CouchJoinFailure } from "@/lib/couch/joinFailure";
 import { mapPhoneHubPad, selectPhoneHubPads, type HubPadState } from "@/lib/couch/phoneHubPads";
 import { createPhoneHubExtras, type HubExtraRow } from "@/lib/couch/phoneHubExtras";
@@ -20,7 +19,7 @@ import {
   isPlayBoundLauncherGameView,
   isPublicHttpsOrigin,
 } from "@/lib/couch/rtcSignal";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Gamepad2, Joystick, Keyboard, Play, Radio, Smartphone, X, Zap } from "@/components/icons";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Joystick, Play, Radio, Zap } from "@/components/icons";
 
 type InputMode = "keyboard-mouse" | "touch-gamepad" | "standard-gamepad";
 
@@ -85,29 +84,7 @@ type PadState = HubPadState;
 
 const EMPTY: PadState = { buttons: 0, lx: 0, ly: 0, rx: 0, ry: 0, lt: 0, rt: 0 };
 
-export function ControllerClient({
-  code,
-  layout = "default",
-}: {
-  code: string;
-  /** Full-window game view for Join online (separate popup), not the small embedded phone frame. */
-  layout?: "default" | "game";
-}) {
-  const [isDesktopClient, setIsDesktopClient] = useState(false);
-  useEffect(() => {
-    let timer: number | undefined;
-    try {
-      const isMobile = window.matchMedia?.("(max-width: 640px) and (pointer: coarse)").matches;
-      if (!isMobile) {
-        timer = window.setTimeout(() => setIsDesktopClient(true), 0);
-      }
-    } catch {
-      /* ignore */
-    }
-    return () => { if (timer !== undefined) window.clearTimeout(timer); };
-  }, []);
-
-  const gameLayout = layout === "game" || isDesktopClient;
+export function ControllerClient({code}: {code:string}) {
   const [error, setError] = useState<string | null>(null);
   const [join, setJoin] = useState<JoinState | null>(null);
   const [joinEpoch, setJoinEpoch] = useState(0);
@@ -117,41 +94,26 @@ export function ControllerClient({
     const n = Number(params.get("hubPlayers"));
     return Number.isInteger(n) ? Math.max(1, Math.min(4, n)) : 1;
   });
-  const remotePlayStream = typeof window !== "undefined" &&
-    layout === "game" && new URLSearchParams(window.location.search).get("remotePlay") === "1";
 
   const handleUnauthorized = useCallback(() => {
     clearStored(code);
     setJoin(null);
     setJoinEpoch((v) => v + 1);
   }, [code]);
-  /**
-   * Game-view joiners pick the same three options as the launcher Input Setup:
-   * keyboard, controller, or phone.
-   */
-  const [controlChoice, setControlChoice] = useState<CouchControlChoice>(() => {
-    if (typeof window !== "undefined") {
-      const isMobile = window.matchMedia?.("(max-width: 640px) and (pointer: coarse)").matches;
-      if (layout !== "game" && isMobile) return "phone";
-    }
-    return "undecided";
-  });
-  const [showPhoneQr, setShowPhoneQr] = useState(true);
-  // Phones scanning the QR want the touch pad, not keyboard+stream chrome.
   const [mode, setMode] = useState<InputMode>(() => {
     if (typeof window === "undefined") return "keyboard-mouse";
     try {
       const coarse =
         window.matchMedia?.("(pointer: coarse)").matches ||
         (navigator.maxTouchPoints ?? 0) > 0;
-      if (coarse && layout !== "game") return "touch-gamepad";
+      if (coarse) return "touch-gamepad";
     } catch {
       /* ignore */
     }
     return "keyboard-mouse";
   });
   const [transport, setTransport] = useState<Transport>("connecting");
-  const [connectHint, setConnectHint] = useState<string | null>(null);
+  const [, setConnectHint] = useState<string | null>(null);
   const [pingMs, setPingMs] = useState<number | null>(null);
   const [hz, setHz] = useState(0);
   const [physicalLabel, setPhysicalLabel] = useState<string | null>(null);
@@ -192,7 +154,6 @@ export function ControllerClient({
     const key = `${current?.sessionId || code}:${status}:${fields.code}`;
     if (reportedOps.current.has(key)) return;
     reportedOps.current.add(key);
-    const remotePlay = new URLSearchParams(window.location.search).get("remotePlay") === "1";
     const params = new URLSearchParams(window.location.search);
     const gameSlug = params.get("gameSlug")?.match(/^[a-z0-9-]{1,120}$/)?.[0];
     const editionSlug = params.get("editionSlug")?.match(/^[a-z0-9-]{1,120}$/)?.[0];
@@ -203,7 +164,7 @@ export function ControllerClient({
       headers: { "Content-Type": "application/json" },
       keepalive: true,
       body: JSON.stringify({
-        event: remotePlay ? `remote_play_${status}` : `couch_${status}`,
+        event: `couch_${status}`,
         properties: {
           ...fields,
           source: "website",
@@ -221,191 +182,8 @@ export function ControllerClient({
   }, [code]);
   const framesRef = useRef(0);
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const remoteStreamRef = useRef<MediaStream | null>(null);
-  const [hasVideo, setHasVideo] = useState(false);
-  const [videoWaiting, setVideoWaiting] = useState(false);
-  useEffect(() => {
-    if (!gameLayout || !join?.sessionId || !hasVideo) return;
-    reportOps("first_frame", { phase: "video", code: "FIRST_FRAME", transport });
-  }, [gameLayout, join?.sessionId, hasVideo, transport, reportOps]);
-  useEffect(() => {
-    if (!gameLayout || !join?.sessionId || hasVideo || transport === "offline" || transport === "connecting") return;
-    const timer = window.setTimeout(() => {
-      if (!videoRef.current?.videoWidth) {
-        reportOps("failed", { phase: "video", code: "FIRST_FRAME_TIMEOUT", message: "Connected without a video frame after 20 seconds", transport });
-      }
-    }, 20_000);
-    return () => window.clearTimeout(timer);
-  }, [gameLayout, join?.sessionId, hasVideo, transport, reportOps]);
-  const videoFrameWatchRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [cropTitleBar, setCropTitleBar] = useState(false);
-  const [hudVisible, setHudVisible] = useState(true);
-  const [showControlsModal, setShowControlsModal] = useState(false);
-  const hudTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    if (!showControlsModal) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setShowControlsModal(false);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [showControlsModal]);
 
-  useEffect(() => {
-    const onFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
-    };
-    document.addEventListener("fullscreenchange", onFsChange);
-    document.addEventListener("webkitfullscreenchange", onFsChange);
-    return () => {
-      document.removeEventListener("fullscreenchange", onFsChange);
-      document.removeEventListener("webkitfullscreenchange", onFsChange);
-    };
-  }, []);
-
-  const toggleFullscreen = useCallback(async () => {
-    try {
-      if (!document.fullscreenElement) {
-        const root = document.documentElement;
-        if (root.requestFullscreen) {
-          await root.requestFullscreen();
-        } else if ((root as unknown as { webkitRequestFullscreen?: () => Promise<void> }).webkitRequestFullscreen) {
-          await (root as unknown as { webkitRequestFullscreen: () => Promise<void> }).webkitRequestFullscreen();
-        }
-      } else {
-        if (document.exitFullscreen) {
-          await document.exitFullscreen();
-        } else if ((document as unknown as { webkitExitFullscreen?: () => Promise<void> }).webkitExitFullscreen) {
-          await (document as unknown as { webkitExitFullscreen: () => Promise<void> }).webkitExitFullscreen();
-        }
-      }
-    } catch (err) {
-      console.warn("Fullscreen toggle failed:", err);
-    }
-  }, []);
-
-  const resetHudTimer = useCallback(() => {
-    setHudVisible(true);
-    if (hudTimerRef.current) clearTimeout(hudTimerRef.current);
-    hudTimerRef.current = setTimeout(() => {
-      setHudVisible(false);
-    }, 3000);
-  }, []);
-
-  useEffect(() => {
-    if (!gameLayout) return;
-    const onMove = () => resetHudTimer();
-    window.addEventListener("mousemove", onMove);
-    const initialTimer = setTimeout(resetHudTimer, 0);
-    return () => {
-      clearTimeout(initialTimer);
-      window.removeEventListener("mousemove", onMove);
-      if (hudTimerRef.current) clearTimeout(hudTimerRef.current);
-    };
-  }, [gameLayout, resetHudTimer]);
-
-  function clearVideoFrameWatch() {
-    if (videoFrameWatchRef.current) {
-      clearInterval(videoFrameWatchRef.current);
-      videoFrameWatchRef.current = null;
-    }
-  }
-
-  // Try unmuted autoplay first (works unprompted inside PlayBound's own
-  // Electron game-view window, which relaxes the gesture requirement); a
-  // real phone browser will reject that, so fall back to muted playback and
-  // unmute on the player's first tap/click, same pattern every video site
-  // uses for audio-on-load. Only the full-window "Join online" popup
-  // (layout="game") offered an audio track in the first place — a phone
-  // used as a local controller never has one, and stays muted like before.
-  function playWithAudio(el: HTMLVideoElement) {
-    if (!gameLayout) {
-      void el.play().catch(() => {});
-      return;
-    }
-    el.muted = false;
-    el.play().catch(() => {
-      el.muted = true;
-      void el.play().catch(() => {});
-      const unmuteOnGesture = () => {
-        el.muted = false;
-        void el.play().catch(() => {});
-      };
-      el.addEventListener("pointerdown", unmuteOnGesture, { once: true });
-      el.addEventListener("touchstart", unmuteOnGesture, { once: true, passive: true });
-    });
-  }
-
-  function attachRemoteStream(stream: MediaStream) {
-    remoteStreamRef.current = stream;
-    const el = videoRef.current;
-    if (el && el.srcObject !== stream) {
-      el.srcObject = stream;
-      playWithAudio(el);
-    }
-    const videoTrack = stream.getVideoTracks()[0];
-
-    const markLive = () => {
-      const v = videoRef.current;
-      if (!v) return false;
-      // Some captures report dimensions only after play() + unmute.
-      if ((v.readyState >= 2 && (v.videoWidth > 0 || v.videoHeight > 0)) || (v.videoWidth > 0 && v.videoHeight > 0)) {
-        setHasVideo(true);
-        setVideoWaiting(false);
-        clearVideoFrameWatch();
-        return true;
-      }
-      return false;
-    };
-    if (videoTrack) {
-      try {
-        videoTrack.enabled = true;
-      } catch {
-        /* ignore */
-      }
-      videoTrack.onunmute = () => {
-        const v = videoRef.current;
-        if (v) void v.play().catch(() => {});
-        markLive();
-      };
-      videoTrack.onended = () => {
-        setHasVideo(false);
-        setVideoWaiting(true);
-      };
-    }
-    if (!markLive()) {
-      clearVideoFrameWatch();
-      setVideoWaiting(true);
-      setHasVideo(false);
-      videoFrameWatchRef.current = setInterval(() => {
-        if (markLive()) return;
-        const v = videoRef.current;
-        if (v) void v.play().catch(() => {});
-      }, 400);
-    }
-    window.setTimeout(() => {
-      markLive();
-    }, 80);
-  }
-
-  function bindVideoEl(el: HTMLVideoElement | null) {
-    videoRef.current = el;
-    const stream = remoteStreamRef.current;
-    if (el && stream && el.srcObject !== stream) {
-      el.srcObject = stream;
-      playWithAudio(el);
-      if ((el.readyState >= 2 && el.videoWidth > 0) || (el.videoWidth > 0 && el.videoHeight > 0)) {
-        setHasVideo(true);
-        setVideoWaiting(false);
-        clearVideoFrameWatch();
-      }
-    }
-  }
 
   const playerLabel = useMemo(() => {
     if (join?.spectator) return "Viewing";
@@ -416,7 +194,7 @@ export function ControllerClient({
   const sendInput = useCallback((opts?: { force?: boolean }) => {
     // The approval/endpoints poll replaces `join` every few seconds. Reading
     // the latest value through the ref keeps this callback stable, so that
-    // refresh does not tear down the WebRTC effect and restart the video stream.
+    // refresh does not tear down the WebRTC effect and interrupt controller input.
     const j = joinRef.current;
     if (!j || j.status !== "approved" || j.playerSlot == null || !j.sessionToken) return;
     const pad = padRef.current;
@@ -498,16 +276,16 @@ export function ControllerClient({
     () =>
       couchControllerJoinLabel({
         mode,
-        gameLayout,
-        controlChoice,
+        gameLayout:false,
+        controlChoice:"undecided",
         gamepadId: physicalLabel,
       }),
-    [mode, gameLayout, controlChoice, physicalLabel]
+    [mode, physicalLabel]
   );
 
   // Read the latest choice on each join without rejoining on every input change.
   const joinProfile = useEffectEvent(() => ({
-    label: couchControllerJoinLabel({ mode, gameLayout, controlChoice, gamepadId: null }),
+    label: couchControllerJoinLabel({ mode, gameLayout:false, controlChoice:"undecided", gamepadId: null }),
     profile: mode,
   }));
 
@@ -526,7 +304,7 @@ export function ControllerClient({
             ...profile,
             controllerId: stored?.controllerId,
             controllerToken: stored?.controllerToken,
-            spectator: remotePlayStream,
+            spectator: false,
           }),
         });
         const data = await res.json().catch(() => null);
@@ -570,35 +348,8 @@ export function ControllerClient({
       cancelled = true;
     };
     // Join once per code — do not tear down when the player picks keyboard/controller/phone.
-  }, [code, gameLayout, joinEpoch, reportOps, remotePlayStream]);
+  }, [code, joinEpoch, reportOps]);
 
-  // The Remote Play window receives video without occupying P1 while the
-  // player chooses controls. If they choose PC input, claim a real slot;
-  // choosing a phone leaves P1 free for the first phone controller.
-  useEffect(() => {
-    if (!remotePlayStream || !join?.controllerId || controlChoice === "undecided") return;
-    const spectator = controlChoice === "phone";
-    if (join.spectator === spectator) return;
-    let cancelled = false;
-    void fetch(`/api/couch/sessions/${encodeURIComponent(code)}/controllers`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        controllerId: join.controllerId,
-        controllerToken: join.controllerToken,
-        spectator,
-      }),
-    }).then(async (response) => {
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Could not assign a player slot");
-      if (!cancelled) setJoin((prev) => prev?.controllerId === join.controllerId
-        ? { ...prev, spectator: Boolean(data.controller.spectator), playerSlot: data.controller.playerSlot }
-        : prev);
-    }).catch((err) => {
-      if (!cancelled) setConnectHint(err instanceof Error ? err.message : "Could not assign a player slot");
-    });
-    return () => { cancelled = true; };
-  }, [code, controlChoice, join?.controllerId, join?.controllerToken, join?.spectator, remotePlayStream]);
 
   // Refresh controller row label when PC/gamepad choice becomes known.
   const controllerId = join?.controllerId;
@@ -798,67 +549,9 @@ export function ControllerClient({
       }
     }
 
-    /**
-     * Periodic real numbers on what's actually being decoded — resolution,
-     * framerate, bitrate, jitter buffer delay, packet loss. Paired with
-     * couch.js's outbound-side logging (host console) to tell "video
-     * lagging" apart from "controller input lagging" — the data channel's
-     * own ping/pong RTT already covers input separately. Stops itself once
-     * the connection is no longer live.
-     */
-    function startVideoStatsLogging(target: RTCPeerConnection) {
-      let lastBytesReceived: number | null = null;
-      let lastTs: number | null = null;
-      const timer = window.setInterval(async () => {
-        if (!target || ["closed", "failed", "disconnected"].includes(target.connectionState)) {
-          window.clearInterval(timer);
-          return;
-        }
-        try {
-          const stats = await target.getStats();
-          stats.forEach((report) => {
-            if (report.type !== "inbound-rtp" || report.kind !== "video") return;
-            let bitrateKbps: number | null = null;
-            if (lastBytesReceived != null && lastTs != null && report.bytesReceived != null) {
-              const dtSec = (report.timestamp - lastTs) / 1000;
-              if (dtSec > 0) bitrateKbps = Math.round(((report.bytesReceived - lastBytesReceived) * 8) / dtSec / 1000);
-            }
-            lastBytesReceived = report.bytesReceived;
-            lastTs = report.timestamp;
-            console.log(
-              `[couch-stats] video in: ${report.frameWidth || "?"}x${report.frameHeight || "?"}` +
-                ` @${report.framesPerSecond || "?"}fps` +
-                ` bitrate=${bitrateKbps != null ? bitrateKbps + "kbps" : "?"}` +
-                ` jitterBufferDelay=${
-                  report.jitterBufferDelay && report.jitterBufferEmittedCount
-                    ? `${Math.round((report.jitterBufferDelay / report.jitterBufferEmittedCount) * 1000)}ms`
-                    : "?"
-                }` +
-                ` packetsLost=${report.packetsLost ?? "?"}` +
-                ` freezeCount=${report.freezeCount ?? "?"}`
-            );
-          });
-        } catch {
-          /* best-effort diagnostic */
-        }
-      }, 4000);
-    }
-
     async function startWebRtc() {
       pc = new RTCPeerConnection({ iceServers: session.iceServers });
-      // Receive host game view when the host shares their display.
-      pc.addTransceiver("video", { direction: "recvonly" });
-      // Audio only for the full-window "Join online" popup (layout="game")
-      // — the actual remote player watching/hearing the host's game with no
-      // other audio source. A phone used as a local controller sits in the
-      // same room as the host's speakers, so an audio m-line there would
-      // just play the game a second time out of the phone's tiny speaker.
-      // The host (answerer) can't add a new audio m-line on its own, so this
-      // must be offered upfront when wanted.
-      if (gameLayout) {
-        pc.addTransceiver("audio", { direction: "recvonly" });
-      }
-
+      // Input only. Rubylight owns all game media.
       pc.onconnectionstatechange = () => {
         const state = pc?.connectionState;
         console.log("[couch] connectionState:", state);
@@ -866,7 +559,6 @@ export function ControllerClient({
           usingWebrtc = true;
           setTransport("webrtc");
           reportOps("connected", { phase: "webrtc", code: "PEER_CONNECTED", transport: "webrtc", connectionState: state });
-          startVideoStatsLogging(pc as RTCPeerConnection);
         } else if (state === "failed") {
           console.warn("[couch] WebRTC connection failed, attempting ICE restart...");
           try {
@@ -907,33 +599,6 @@ export function ControllerClient({
         console.warn("[couch] ICE candidate error:", e.errorCode, e.errorText, e.url);
       };
 
-      pc.ontrack = (ev) => {
-        // Consolidate all incoming tracks (video AND audio) into a single MediaStream.
-        // In WebRTC with transceivers, ev.streams may be empty or separate per track.
-        // Overwriting srcObject with a single-track stream on each ontrack event
-        // strips the video track when the audio track arrives (or vice versa).
-        let stream = remoteStreamRef.current;
-        if (!stream) {
-          stream = new MediaStream();
-          remoteStreamRef.current = stream;
-        }
-
-        if (ev.track) {
-          const already = stream.getTracks().some((t) => t.id === ev.track.id);
-          if (!already) {
-            stream.addTrack(ev.track);
-          }
-        }
-        if (ev.streams?.[0]) {
-          for (const t of ev.streams[0].getTracks()) {
-            if (!stream.getTracks().some((existing) => existing.id === t.id)) {
-              stream.addTrack(t);
-            }
-          }
-        }
-
-        attachRemoteStream(stream);
-      };
       dc = pc.createDataChannel("input", { ordered: false, maxRetransmits: 0 });
       dc.binaryType = "arraybuffer";
       dc.onopen = () => {
@@ -1276,17 +941,6 @@ export function ControllerClient({
         /* ignore */
       }
       sendFnRef.current = () => {};
-      clearVideoFrameWatch();
-      if (remoteStreamRef.current) {
-        for (const t of remoteStreamRef.current.getTracks()) {
-          try {
-            t.stop();
-          } catch {
-            /* ignore */
-          }
-        }
-        remoteStreamRef.current = null;
-      }
     };
     // Keep the peer connection across input-mode changes (keyboard ↔ controller)
     // and across the host's LAN endpoints arriving. Restarting on wsUrls used to
@@ -1301,15 +955,13 @@ export function ControllerClient({
 
   // Physical gamepad polling
   useEffect(() => {
-    const usePad =
-      mode === "standard-gamepad" ||
-      (gameLayout && (controlChoice === "controller" || controlChoice === "undecided"));
+    const usePad = mode === "standard-gamepad";
     if (!usePad) {
       const clearLabelTimer = setTimeout(() => setPhysicalLabel(null), 0);
       return () => clearTimeout(clearLabelTimer);
     }
     let raf = 0;
-    const multiPad = !gameLayout && mode === "standard-gamepad" && hubPlayerLimit > 1;
+    const multiPad = mode === "standard-gamepad" && hubPlayerLimit > 1;
     const tick = () => {
       const pads = Array.from(navigator.getGamepads?.() || []);
       // Prioritize any connected pad with active input (button pressed or stick deflected)
@@ -1338,14 +990,8 @@ export function ControllerClient({
         setPhysicalLabel(pad.id || "Gamepad");
         const { buttons, lx, ly, rx, ry, lt, rt } = mapPhoneHubPad(pad);
 
-        // Auto-select controller mode if user starts playing on physical pad while choice is undecided
-        if (controlChoice === "undecided" && (buttons !== 0 || Math.abs(lx) > 0.2 || Math.abs(ly) > 0.2)) {
-          setMode("standard-gamepad");
-          setControlChoice("controller");
-        }
-
         // Only commit input state to padRef if controller mode is actively selected
-        if (mode === "standard-gamepad" || controlChoice === "controller") {
+        if (mode === "standard-gamepad") {
           padRef.current = { buttons, lx, ly, rx, ry, lt, rt };
         }
       } else {
@@ -1371,13 +1017,13 @@ export function ControllerClient({
       cancelAnimationFrame(raf);
       window.removeEventListener("gamepadconnected", onPadConnected);
     };
-  }, [mode, gameLayout, controlChoice, hubPlayerLimit]);
+  }, [mode, hubPlayerLimit]);
 
   // A phone hub uses one transport, but every additional physical gamepad
   // joins as its own approved couch identity. The host authenticates each
   // multiplexed frame before writing to a separate ViGEm slot.
   useEffect(() => {
-    if (gameLayout || mode !== "standard-gamepad" || hubPlayerLimit < 2 || !join?.sessionId || join.status !== "approved") return;
+    if (mode !== "standard-gamepad" || hubPlayerLimit < 2 || !join?.sessionId || join.status !== "approved") return;
     const pool = createPhoneHubExtras({
       code, sessionId: join.sessionId,
       send: (packet) => sendFnRef.current(packet),
@@ -1396,12 +1042,11 @@ export function ControllerClient({
       cancelAnimationFrame(raf);
       pool.dispose();
     };
-  }, [code, gameLayout, mode, hubPlayerLimit, join?.sessionId, join?.status, join?.maxPlayers]);
+  }, [code, mode, hubPlayerLimit, join?.sessionId, join?.status, join?.maxPlayers]);
 
   // Keyboard & mouse → virtual pad (default join mode)
   useEffect(() => {
     if (mode !== "keyboard-mouse") return;
-    if (controlChoice === "phone" || controlChoice === "undecided") return;
     const heldMove = { up: false, down: false, left: false, right: false };
     padRef.current = emptyPadAxes();
 
@@ -1441,7 +1086,7 @@ export function ControllerClient({
       window.removeEventListener("contextmenu", onContext);
       padRef.current = { ...EMPTY };
     };
-  }, [mode, controlChoice, sendInput]);
+  }, [mode, sendInput]);
 
   const setBit = (bit: number, down: boolean) => {
     if (down) padRef.current.buttons |= bit;
@@ -1488,7 +1133,7 @@ export function ControllerClient({
     );
   }
 
-  if (mode === "standard-gamepad" && !gameLayout) {
+  if (mode === "standard-gamepad") {
     return (
       <Shell>
         <Eyebrow>{playerLabel}</Eyebrow>
@@ -1515,380 +1160,21 @@ export function ControllerClient({
     );
   }
 
-  function onFrameReady() {
-    const video = videoRef.current;
-    if (!video || video.videoWidth <= 0 || video.videoHeight <= 0) return;
-    setHasVideo(true);
-    setVideoWaiting(false);
-    clearVideoFrameWatch();
-  }
-
-  const gameView = (
-    <div
-      className={hasVideo ? "pbc-gameview is-live" : "pbc-gameview"}
-      aria-hidden={!hasVideo}
-      onDoubleClick={gameLayout ? toggleFullscreen : undefined}
-    >
-      <video
-        ref={bindVideoEl}
-        className={["pbc-gameview-video", cropTitleBar ? "is-cropped" : ""].filter(Boolean).join(" ")}
-        playsInline
-        muted
-        autoPlay
-        onLoadedMetadata={onFrameReady}
-        onPlaying={onFrameReady}
-        onResize={onFrameReady}
-      />
-      {!hasVideo ? (
-        <p className="pbc-gameview-wait">
-          {videoWaiting
-            ? "Connected — waiting for the first video frame from the host…"
-            : transport === "webrtc" || transport === "websocket"
-              ? "Waiting for host game view… host may still be launching — keep this window open"
-              : transport === "connecting"
-                ? "Connecting to host…"
-                : transport === "offline"
-                  ? connectHint || "Can't reach host (network)"
-                  : "Waiting for host game view…"}
-        </p>
-      ) : null}
-    </div>
-  );
-
-  if (mode === "keyboard-mouse" || gameLayout) {
-    const phoneQuery = new URLSearchParams();
-    if (remotePlayStream) {
-      phoneQuery.set("remotePlay", "1");
-      const couchPlayers = Number(new URLSearchParams(window.location.search).get("couchPlayers"));
-      if (Number.isInteger(couchPlayers) && couchPlayers > 1 && couchPlayers <= 4) {
-        phoneQuery.set("hubPlayers", String(couchPlayers));
-      }
-    }
-    const phoneSuffix = phoneQuery.size ? `?${phoneQuery}` : "";
-    const phoneJoinUrl =
-      typeof window !== "undefined"
-        ? `${window.location.origin}/c/${encodeURIComponent(code)}${phoneSuffix}`
-        : `https://playbound.club/c/${encodeURIComponent(code)}${phoneSuffix}`;
-    const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(
-      phoneJoinUrl
-    )}`;
+  if (mode === "keyboard-mouse") {
     return (
-      <main
-        className={[
-          "pbc-pad",
-          hasVideo ? "is-gameview" : "",
-          mode === "keyboard-mouse" ? "is-kbm" : "",
-          gameLayout ? "is-popup-game" : "",
-          isFullscreen ? "is-fullscreen" : "",
-        ]
-          .filter(Boolean)
-          .join(" ")}
-      >
+      <main className="pbc-pad is-kbm">
         <ControllerStyles />
-        {gameView}
-        <header
-          className={["pbc-hud", !hudVisible && gameLayout && !showControlsModal ? "is-hidden" : ""].filter(Boolean).join(" ")}
-        >
+        <header className="pbc-hud">
           <span className="pbc-hud-host">{join.hostLabel}</span>
           <span className="pbc-hud-player">{playerLabel}</span>
-          {gameLayout ? (
-            <div className="pbc-hud-actions">
-              <button
-                type="button"
-                className={`pbc-hud-fs ${showControlsModal ? "is-active" : ""}`}
-                onClick={() => setShowControlsModal((prev) => !prev)}
-                title="View button mapping for your selected controls"
-              >
-                Controls
-              </button>
-              <button
-                type="button"
-                className={`pbc-hud-fs ${cropTitleBar ? "is-active" : ""}`}
-                onClick={() => setCropTitleBar((prev) => !prev)}
-                title="Crop out window title bar / program bar"
-              >
-                {cropTitleBar ? "Crop Bar: ON" : "Crop Bar: OFF"}
-              </button>
-              <button
-                type="button"
-                className="pbc-hud-fs"
-                onClick={toggleFullscreen}
-              >
-                {isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
-              </button>
-            </div>
-          ) : null}
         </header>
-        {gameLayout ? (
-          <div
-            className="pbc-rtt-pin"
-            title="Pad round-trip to host (network). High values feel like input lag."
-          >
-            {pingMs != null ? `${pingMs.toFixed(0)}ms` : "…ms"}
-            {hz > 0 ? ` · ${hz}Hz` : ""}
-          </div>
-        ) : null}
-        {/* ── Defacto Input Setup Modal (identical to regular game launch) ── */}
-        {gameLayout && controlChoice === "undecided" ? (
-          <div
-            className="phone-controller-overlay"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="phone-controller-title"
-          >
-            <div className="phone-controller-sheet">
-              <div className="phone-controller-header">
-                <div className="phone-controller-badge">
-                  <Gamepad2 size={17} />
-                  Input Setup
-                </div>
-                <h2 id="phone-controller-title">How do you want to play?</h2>
-                <p className="phone-controller-lead">
-                  Joining <strong>{join.hostLabel}</strong>&apos;s game view. Choose your control setup:
-                </p>
-              </div>
-
-              <div className="phone-controller-choices">
-                <button
-                  type="button"
-                  className="phone-controller-choice-card"
-                  onClick={() => {
-                    setMode("keyboard-mouse");
-                    setControlChoice("keyboard");
-                  }}
-                >
-                  <div className="phone-controller-choice-icon-wrap icon-keyboard">
-                    <Keyboard size={32} />
-                  </div>
-                  <div className="phone-controller-choice-text">
-                    <div className="phone-controller-choice-header">
-                      <span className="phone-controller-choice-title">Mouse and Keyboard</span>
-                      <span className="phone-controller-choice-tag">PC Controls</span>
-                    </div>
-                    <span className="phone-controller-choice-sub">Play using standard keyboard and mouse controls</span>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  className="phone-controller-choice-card"
-                  onClick={() => {
-                    setMode("standard-gamepad");
-                    setControlChoice("controller");
-                  }}
-                >
-                  <div className="phone-controller-choice-icon-wrap icon-controller">
-                    <Gamepad2 size={32} />
-                  </div>
-                  <div className="phone-controller-choice-text">
-                    <div className="phone-controller-choice-header">
-                      <span className="phone-controller-choice-title">Controller (Gamepad)</span>
-                      <span className="phone-controller-choice-tag">{physicalLabel ? "Connected" : "Direct"}</span>
-                    </div>
-                    <span className="phone-controller-choice-sub">
-                      {physicalLabel ? `Connected: ${physicalLabel}` : "Play with an Xbox, PlayStation, Switch Pro, or USB controller"}
-                    </span>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  className="phone-controller-choice-card is-featured"
-                  onClick={() => {
-                    setControlChoice("phone");
-                    setShowPhoneQr(true);
-                  }}
-                >
-                  <div className="phone-controller-choice-icon-wrap icon-phone">
-                    <Smartphone size={32} />
-                  </div>
-                  <div className="phone-controller-choice-text">
-                    <div className="phone-controller-choice-header">
-                      <span className="phone-controller-choice-title">Phone as Controller</span>
-                      <span className="phone-controller-choice-tag is-brand">Touch / Mobile Pad</span>
-                    </div>
-                    <span className="phone-controller-choice-sub">Scan a QR code — no app or account required on your phone</span>
-                  </div>
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : null}
-
-        {/* ── Defacto Phone Pairing Sheet ── */}
-        {gameLayout && controlChoice === "phone" && showPhoneQr ? (
-          <div
-            className="phone-controller-overlay"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="phone-controller-title"
-          >
-            <div className="phone-controller-sheet phone-controller-pairing-sheet">
-              <div className="phone-controller-header">
-                <div className="phone-controller-badge">
-                  <Smartphone size={17} />
-                  Connect Phone
-                </div>
-                <h2 id="phone-controller-title">Scan to connect your controller</h2>
-                <p className="phone-controller-lead">
-                  Scan this QR code with your phone&apos;s camera. This window stays your game view.
-                </p>
-              </div>
-
-              <div className="phone-controller-qr-container">
-                <div className="phone-controller-qr-frame">
-                  <Image unoptimized loading="eager" className="phone-controller-qr-img" src={qrSrc} alt="QR code that opens this session on your phone" width={140} height={140} />
-                </div>
-                <div className="phone-controller-qr-info">
-                  <div className="phone-controller-code-box">
-                    <span className="phone-controller-code-label">Room Code</span>
-                    <span className="phone-controller-code-val">{code}</span>
-                  </div>
-                  <p className="phone-controller-qr-hint">
-                    or open <span className="phone-controller-url">playbound.club/c</span> and enter <strong>{code}</strong>
-                  </p>
-                </div>
-              </div>
-
-              <div
-                className="phone-controller-footer"
-                style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
-              >
-                <button
-                  type="button"
-                  className="btn-ghost"
-                  onClick={() => setControlChoice("undecided")}
-                >
-                  ← Choose other controls
-                </button>
-                <button
-                  type="button"
-                  className="btn-ghost"
-                  style={{ color: "#38bdf8", fontWeight: 600 }}
-                  onClick={() => setShowPhoneQr(false)}
-                >
-                  Done / Hide QR
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : null}
-
-        {/* ── Controls Mapping Modal ── */}
-        {gameLayout && showControlsModal ? (
-          <div
-            className="phone-controller-overlay"
-            onClick={() => setShowControlsModal(false)}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Controls Mapping"
-          >
-            <div
-              className="phone-controller-sheet"
-              style={{ width: "min(600px, 94vw)" }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div
-                className="phone-controller-header"
-                style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}
-              >
-                <div>
-                  <div className="phone-controller-badge">
-                    <Gamepad2 size={17} />
-                    Controls Mapping
-                  </div>
-                  <h2 id="phone-controller-title">
-                    {controlChoice === "controller" || mode === "standard-gamepad"
-                      ? "Controller (Gamepad)"
-                      : controlChoice === "phone"
-                      ? "Phone Controller"
-                      : "Mouse and Keyboard"}
-                  </h2>
-                  <p className="phone-controller-lead">
-                    {controlChoice === "controller" || mode === "standard-gamepad"
-                      ? physicalLabel || "Standard Xbox, PlayStation, Switch Pro, or USB Gamepad"
-                      : controlChoice === "phone"
-                      ? `Phone paired to room ${code}`
-                      : "Keys and mouse buttons driving Player 1"}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="pbc-modal-close"
-                  onClick={() => setShowControlsModal(false)}
-                  aria-label="Close controls"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-
-              <div className="pbc-controls-grid" role="list">
-                {(controlChoice === "controller" || mode === "standard-gamepad"
-                  ? STANDARD_CONTROLLER_LEGEND
-                  : KEYBOARD_MOUSE_LEGEND
-                ).map((row) => (
-                  <div key={row.action} className="pbc-controls-row" role="listitem">
-                    <span className="pbc-controls-action">{row.action}</span>
-                    <span className="pbc-controls-keys">
-                      {"keys" in row
-                        ? row.keys.map((key) => (
-                            <kbd key={key} className="pbc-key">
-                              {key}
-                            </kbd>
-                          ))
-                        : row.buttons.map((btn) => (
-                            <kbd key={btn} className="pbc-key">
-                              {btn}
-                            </kbd>
-                          ))}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <div
-                className="phone-controller-footer"
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  borderTop: "1px solid rgba(255, 255, 255, 0.08)",
-                  paddingTop: "12px",
-                  marginTop: "6px",
-                }}
-              >
-                <button
-                  type="button"
-                  className="btn-ghost"
-                  onClick={() => {
-                    setShowControlsModal(false);
-                    setControlChoice("undecided");
-                  }}
-                >
-                  Switch control scheme…
-                </button>
-                <button
-                  type="button"
-                  className="pbc-hud-fs is-active"
-                  style={{ padding: "6px 18px", fontSize: "12px" }}
-                  onClick={() => setShowControlsModal(false)}
-                >
-                  Done
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : null}
-
-        {!gameLayout ? (
           <div className="pbc-kbm-panel">
             <h1 className="pbc-title">Keyboard &amp; mouse</h1>
             <ControlsLegend embedded />
             <p className="pbc-sub">Need a pad? Switch to Touch or Pad below.</p>
           </div>
-        ) : null}
-        {!gameLayout ? <StatusBar transport={transport} pingMs={pingMs} hz={hz} /> : null}
-        {!gameLayout ? <ModeToggle mode={mode} setMode={setMode} /> : null}
+        <StatusBar transport={transport} pingMs={pingMs} hz={hz} />
+        <ModeToggle mode={mode} setMode={setMode} />
       </main>
     );
   }
@@ -1900,17 +1186,11 @@ export function ControllerClient({
       className={[
         "pbc-pad",
         twinStick ? "is-twin-stick" : "",
-        hasVideo ? "is-gameview" : "",
-        gameLayout ? "is-popup-game" : "",
-        isFullscreen ? "is-fullscreen" : "",
       ]
         .filter(Boolean)
         .join(" ")}
     >
       <ControllerStyles />
-
-      {/* Host game view (P2P) — online multiplayer for local-only games */}
-      {gameView}
 
       {/* Three-zone background ambient glow */}
       <div className="pbc-ambient pbc-ambient-left" aria-hidden />
@@ -2029,22 +1309,6 @@ export function ControllerClient({
 }
 
 /* ── Chrome ──────────────────────────────────────────────────────────── */
-
-const STANDARD_CONTROLLER_LEGEND: ReadonlyArray<{
-  action: string;
-  buttons: ReadonlyArray<string>;
-}> = [
-  { action: "Movement", buttons: ["Left Stick", "D-Pad"] },
-  { action: "Aim / Camera", buttons: ["Right Stick"] },
-  { action: "A / Action", buttons: ["A Button (Bottom)"] },
-  { action: "B / Back", buttons: ["B Button (Right)"] },
-  { action: "X / Action", buttons: ["X Button (Left)"] },
-  { action: "Y / Special", buttons: ["Y Button (Top)"] },
-  { action: "Bumpers", buttons: ["LB", "RB"] },
-  { action: "Triggers", buttons: ["LT", "RT"] },
-  { action: "Start / Menu", buttons: ["Start"] },
-  { action: "Back / Select", buttons: ["Back"] },
-];
 
 function ControlsLegend({
   compact = false,
@@ -2595,459 +1859,6 @@ function ControllerStyles() {
 .pbc-pad {
   overflow: hidden;
   touch-action: none;
-}
-
-.pbc-gameview {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--pbc-safe-t) + 44px);
-  transform: translateX(-50%);
-  width: min(92vw, 720px);
-  height: min(38vh, 280px);
-  border-radius: 12px;
-  overflow: hidden;
-  background: #050508;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  z-index: 2;
-  pointer-events: none;
-}
-
-/* Fullscreen / popup-game fills 100% of viewport without restriction */
-.pbc-pad.is-popup-game .pbc-gameview,
-.pbc-pad.is-fullscreen .pbc-gameview,
-.pbc-pad.is-gameview .pbc-gameview,
-.pbc-pad.is-kbm .pbc-gameview,
-.pbc-pad:fullscreen .pbc-gameview,
-:fullscreen .pbc-gameview {
-  position: fixed !important;
-  inset: 0 !important;
-  left: 0 !important;
-  top: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  transform: none !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  max-width: 100vw !important;
-  max-height: 100vh !important;
-  border-radius: 0 !important;
-  border: none !important;
-  z-index: 1 !important;
-  background: #000 !important;
-  pointer-events: auto !important;
-  cursor: default;
-}
-
-.pbc-pad.is-popup-game .pbc-hud {
-  position: fixed;
-  top: 14px;
-  right: 14px;
-  left: auto;
-  transform: none;
-  background: rgba(10, 10, 16, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(12px);
-  border-radius: 999px;
-  padding: 5px 14px;
-  gap: 10px;
-  z-index: 10;
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-
-.pbc-pad.is-popup-game .pbc-hud.is-hidden {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-8px);
-}
-
-.pbc-pad.is-popup-game .pbc-hud:hover {
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  transform: none !important;
-}
-
-.pbc-pad.is-popup-game .pbc-status,
-.pbc-pad.is-popup-game .pbc-modes {
-  z-index: 3;
-}
-
-.pbc-hud-actions {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.pbc-hud-fs {
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(0, 0, 0, 0.45);
-  color: #fff;
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.pbc-hud-fs:hover {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.4);
-}
-
-.pbc-hud-fs.is-active {
-  background: rgba(61, 214, 140, 0.2);
-  border-color: rgba(61, 214, 140, 0.6);
-  color: #3dd68c;
-}
-
-/* ── Unified Input Setup & Controls Modal (Matches Launcher Defacto UI) ── */
-.phone-controller-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.78);
-  backdrop-filter: blur(14px);
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  animation: phoneModalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.phone-controller-sheet {
-  width: min(680px, 94vw);
-  background: #11141c;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 22px;
-  padding: 34px 34px 28px;
-  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  max-height: 90vh;
-  overflow-y: auto;
-}
-
-@keyframes phoneModalIn {
-  from {
-    opacity: 0;
-    transform: scale(0.96) translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-.phone-controller-header {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.phone-controller-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  align-self: flex-start;
-  padding: 5px 13px;
-  border-radius: 999px;
-  background: rgba(99, 102, 241, 0.18);
-  border: 1px solid rgba(99, 102, 241, 0.35);
-  color: #c7d2fe;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  margin-bottom: 2px;
-}
-
-.phone-controller-sheet h2 {
-  margin: 0;
-  font-size: 1.85rem;
-  font-weight: 800;
-  color: #f8fafc;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-}
-
-.phone-controller-lead {
-  margin: 0;
-  font-size: 1.05rem;
-  line-height: 1.5;
-  color: #cbd5e1;
-}
-
-.phone-controller-choices {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.phone-controller-choice-card {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 18px 22px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 16px;
-  text-align: left;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  color: inherit;
-  font: inherit;
-  width: 100%;
-}
-
-.phone-controller-choice-card:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(99, 102, 241, 0.5);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-}
-
-.phone-controller-choice-card.is-featured {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.05));
-  border-color: rgba(99, 102, 241, 0.38);
-}
-
-.phone-controller-choice-card.is-featured:hover {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(168, 85, 247, 0.1));
-  border-color: rgba(99, 102, 241, 0.65);
-  box-shadow: 0 6px 24px rgba(99, 102, 241, 0.25);
-}
-
-.phone-controller-choice-icon-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
-  flex-shrink: 0;
-}
-
-.phone-controller-choice-icon-wrap.icon-keyboard {
-  background: rgba(59, 130, 246, 0.15);
-  color: #60a5fa;
-  border: 1px solid rgba(59, 130, 246, 0.3);
-}
-
-.phone-controller-choice-icon-wrap.icon-controller {
-  background: rgba(34, 197, 94, 0.14);
-  color: #4ade80;
-  border: 1px solid rgba(34, 197, 94, 0.28);
-}
-
-.phone-controller-choice-icon-wrap.icon-phone {
-  background: rgba(99, 102, 241, 0.18);
-  color: #a5b4fc;
-  border: 1px solid rgba(99, 102, 241, 0.35);
-}
-
-.phone-controller-choice-text {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1;
-  min-width: 0;
-}
-
-.phone-controller-choice-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.phone-controller-choice-title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #f8fafc;
-  letter-spacing: -0.01em;
-}
-
-.phone-controller-choice-tag {
-  font-size: 12px;
-  font-weight: 600;
-  padding: 3px 9px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #94a3b8;
-  white-space: nowrap;
-}
-
-.phone-controller-choice-tag.is-brand {
-  background: rgba(99, 102, 241, 0.25);
-  color: #c7d2fe;
-}
-
-.phone-controller-choice-sub {
-  font-size: 0.98rem;
-  line-height: 1.45;
-  color: #94a3b8;
-}
-
-.phone-controller-footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  margin-top: 6px;
-}
-
-.btn-ghost {
-  background: transparent;
-  border: none;
-  color: #94a3b8;
-  font: inherit;
-  font-size: 1rem;
-  font-weight: 500;
-  padding: 8px 16px;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #f8fafc;
-}
-
-/* ── Pairing Screen ── */
-.phone-controller-pairing-sheet {
-  width: min(680px, 94vw);
-}
-
-.phone-controller-qr-container {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 20px;
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-}
-
-.phone-controller-qr-frame {
-  background: #fff;
-  padding: 10px;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
-}
-
-.phone-controller-qr-img {
-  display: block;
-  width: 160px;
-  height: 160px;
-}
-
-.phone-controller-qr-info {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
-}
-
-.phone-controller-code-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.phone-controller-code-label {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #94a3b8;
-  font-weight: 700;
-}
-
-.phone-controller-code-val {
-  font-family: ui-monospace, monospace;
-  font-size: 1.35rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.14);
-  padding: 4px 12px;
-  border-radius: 8px;
-  border: 1px solid rgba(56, 189, 248, 0.3);
-}
-
-.phone-controller-qr-hint {
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.4;
-  color: #cbd5e1;
-  word-break: break-all;
-}
-
-.phone-controller-url {
-  font-family: ui-monospace, monospace;
-  color: #cbd5e1;
-}
-
-.pbc-modal-close {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid var(--pbc-line);
-  color: var(--pbc-ink);
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 13px;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.pbc-modal-close:hover {
-  background: rgba(255, 255, 255, 0.18);
-}
-
-/* Touch pad preview size only for mobile touch when not in game view */
-.pbc-pad:not(.is-popup-game):not(.is-fullscreen):not(.is-gameview):not(.is-kbm) .pbc-gameview {
-  height: min(32vh, 240px);
-}
-.pbc-pad:not(.is-popup-game):not(.is-fullscreen):not(.is-gameview):not(.is-kbm) .pbc-hud {
-  top: calc(var(--pbc-safe-t) + 8px);
-}
-
-.pbc-gameview.is-live {
-  border-color: rgba(61, 214, 140, 0.45);
-}
-
-.pbc-gameview-video {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  background: #000;
-  transition: transform 0.25s ease-out;
-}
-
-/* Scale up and shift video upward to crop out the Windows program/caption bar (~32px) and borders */
-.pbc-gameview-video.is-cropped {
-  transform: scale(1.05) translateY(-2.2%);
-  transform-origin: center center;
-}
-
-.pbc-gameview-wait {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  padding: 12px;
-  text-align: center;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.55);
 }
 
 .pbc-kbm-panel {

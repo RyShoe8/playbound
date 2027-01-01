@@ -1,4 +1,4 @@
-const { app, BrowserWindow, globalShortcut, ipcMain, shell, dialog, Tray, Menu, nativeImage, screen, safeStorage, session, Notification, powerMonitor, desktopCapturer } = require("electron");
+const { app, BrowserWindow, globalShortcut, ipcMain, shell, dialog, Tray, Menu, nativeImage, screen, safeStorage, session, Notification, powerMonitor } = require("electron");
 
 // GPU Acceleration & Rendering Switches for silky-smooth scrolling on all hardware
 app.commandLine.appendSwitch("enable-gpu-rasterization");
@@ -4954,25 +4954,10 @@ async function shouldConfigureController(slug, profile, opts = {}) {
   }
   return allow;
 }
-
-/**
- * A real multiplayer couch party disqualifies PlayBound Controls outright —
- * one PC has one keyboard/mouse, so it can never sensibly serve more than
- * one player. A `solo` session (minted purely to plumb one phone's
- * transport for single-player, never by the real couch-party UI — see
- * `startCouchSessionQuiet`'s one solo caller) does not, and neither does a
- * `remotePlay` session (handleRemotePlayHostRequest) — exactly one remote
- * client drives this PC, same single-input shape as solo. Before this
- * exemption, every Remote Play session was silently treated as a real
- * multiplayer party and PlayBound Controls could never activate, no matter
- * what the client picked — the one thing standing between OutRun-class
- * keyboard-only games and Remote Play, independent of the ViGEm slot-timing
- * fix (which only helps native-gamepad games; OutRun has no native gamepad
- * support at all and needs this synthesis path or nothing works).
- */
+// Multiple phone controllers cannot share one keyboard mapping.
 function couchDisqualifiesPlayBoundControls() {
   const state = couchHost?.getState?.();
-  return Boolean(state?.active) && state?.session?.solo !== true && state?.session?.remotePlay !== true;
+  return Boolean(state?.active) && state?.session?.solo !== true;
 }
 
 /**
@@ -5053,6 +5038,7 @@ async function applyControllerConfig(slug, installDir, opts = {}) {
    */
   gamepadBridge.deactivatePlayBoundControls();
   notifyPlayBoundControlsState(false);
+  if(remoteHost.active()?.request.provider==="nightjar")return false;
   // Native non-gamepad methods must not activate a gamepad mapper or rewrite
   // controller bindings selected for a previous launch.
   if (["wheel", "touch", "flightstick"].includes(inputMode)) return false;
@@ -9129,6 +9115,12 @@ async function installModInner(slug, baseDirOverride, edition) {
  * playGameInner tags errors it already reported so this doesn't double them.
  */
 async function playGame(slug, join = null, editionSlug = null, opts = null) {
+  const ticket=remoteHost.lock.take("local");
+  if(!ticket) throw Error("A game or stream is already starting on this PC.");
+  try { return await playLocalGame(slug,join,editionSlug,opts); }
+  finally { remoteHost.lock.release(ticket); }
+}
+async function playLocalGame(slug, join, editionSlug, opts) {
   telemetry.note("play_requested", slug, editionSlug);
   editionSlug = require("./services/editionAliases").currentEditionSlug(slug, editionSlug);
   // Refuse before the failure cleanup: an existing session must not be altered.
@@ -10904,12 +10896,6 @@ function sendGameExited(slug, editionSlug, child) {
   experience.end(slug);
   require("./services/openborSession").restore(slug);
   undoPlayConfigs(slug, editionSlug);
-  // Stale crop data from this game must not leak into the next one's stream.
-  lastCropRect = null;
-  cropMeasuredForSlug = null;
-  cropMeasurePromise = null;
-  lastGameMonitor = null;
-  stopCropTracking();
   // Reported from here rather than the renderer so a session still closes when
   // the window is hidden to the tray or the game outlived the launcher UI.
   void telemetry.editionExited(editionInfoFor(slug, { editionSlug, exitCode: child?.exitCode, signal: child?.signalCode }));
@@ -10925,13 +10911,9 @@ function sendGameExited(slug, editionSlug, child) {
   // holding regardless of how the game actually stopped.
   gamepadBridge.deactivatePlayBoundControls();
   notifyPlayBoundControlsState(false);
-  // Remote Play's client PC needs to learn the stream ended so it can close
-  // its game-view window — but this must NOT change behavior for a real
-  // couch party or the solo phone-controller session, both of which stay
-  // open after exit exactly as they do today. Gated on the remotePlay
-  // marker set only by handleRemotePlayRequest below.
-  if (couchHost?.getState?.()?.session?.remotePlay) {
-    void endRemotePlaySession("player_exit").catch((err) => {
+  // Release only the remote reservation for the game that exited.
+  if (remoteHost.active()?.request.gameSlug===slug) {
+    void remoteHost.finish("player_exit").catch((err) => {
       console.warn("[remote-play] session end on exit failed:", err?.message || err);
     });
   }
@@ -11021,279 +11003,6 @@ function clearLaunchTracking(slug, { beat = false } = {}) {
   activeLaunches.delete(slug);
   if (overlayGuide?.slug === slug) overlayGuide = null;
   if (beat) void beatLauncherPresence();
-}
-
-/**
- * Last computed crop rectangle (fractions 0-1 of the captured frame) for the
- * game actually filling — or not filling — the streamed monitor. Screen
- * capture always grabs the whole monitor (see setDisplayMediaRequestHandler);
- * this is how a viewer still only sees the game rather than the desktop
- * around it, without needing the buggy per-window Chromium capture path.
- * Single slot: only one game is ever being couch-streamed at a time.
- */
-let lastCropRect = null;
-
-/**
- * Slug measureGameWindowForCrop() has already measured for the CURRENT
- * launch. setDisplayMediaRequestHandler calls measureGameWindowForCrop on
- * every single getDisplayMedia() request, and couch.js's onCouchCropRect
- * handler deliberately forces one fresh getDisplayMedia() call in response
- * to each crop-rect push it receives (to discard a possibly-stale
- * pre-display-mode-switch capture — see markStreamStale's docstring).
- * Without this guard those two behaviors feed each other forever: measure
- * -> push rect -> forced recapture -> measure again -> push again..., an
- * infinite loop that pegs the process spawning PowerShell nonstop, restarts
- * the capture/canvas pipeline every few milliseconds so it never settles,
- * and starves the couch-signal IPC channel (seen live on Open Tyrian as
- * "couch-signal-post ... TimeoutError" spam and a phone controller that
- * never finished connecting). One measurement per launch is enough — it
- * still runs after the same settle delay, and the one guaranteed follow-up
- * capture the crop-rect handler forces is exactly the "discard the
- * possibly-stale capture" retry it was meant to trigger, not the start of
- * another round.
- */
-let cropMeasuredForSlug = null;
-/** The in-flight or finished measurement for cropMeasuredForSlug, so the capture handler can wait for it. */
-let cropMeasurePromise = null;
-/**
- * The monitor the game window is on, in physical pixels ({ x, y, width, height }),
- * from the same measurement. The capture handler streams that screen — not
- * whichever monitor looks busiest, which picked a browser playing video over
- * TMNT on another monitor, then cropped the browser to the game's rect.
- */
-let lastGameMonitor = null;
-
-function parseMonitorRect(text) {
-  const m = /MONITOR=(-?\d+),(-?\d+),(-?\d+),(-?\d+)/.exec(String(text || ""));
-  if (!m) return null;
-  const [l, t, r, b] = m.slice(1).map(Number);
-  return r > l && b > t ? { x: l, y: t, width: r - l, height: b - t } : null;
-}
-
-function parseRectPair(text) {
-  // e.g. "RECT=100,200,1620,1400 MONITOR=0,0,3840,2160" — coordinates can be
-  // negative for a monitor positioned left of / above the primary.
-  const rectMatch = /RECT=(-?\d+),(-?\d+),(-?\d+),(-?\d+)/.exec(text);
-  const monMatch = /MONITOR=(-?\d+),(-?\d+),(-?\d+),(-?\d+)/.exec(text);
-  if (!rectMatch || !monMatch) return null;
-  const [, wl, wt, wr, wb] = rectMatch.map(Number);
-  const [, ml, mt, mr, mb] = monMatch.map(Number);
-  const monW = mr - ml;
-  const monH = mb - mt;
-  if (!(monW > 0) || !(monH > 0)) return null;
-  const clamp01 = (n) => Math.max(0, Math.min(1, n));
-  const left = clamp01((wl - ml) / monW);
-  const top = clamp01((wt - mt) / monH);
-  const width = clamp01((wr - wl) / monW);
-  const height = clamp01((wb - wt) / monH);
-  if (width <= 0 || height <= 0) return null;
-  // Window already fills (or overfills, e.g. borderless-fullscreen slightly
-  // beyond the visible monitor rect) the monitor — no crop needed.
-  if (left <= 0.01 && top <= 0.01 && width >= 0.98 && height >= 0.98) return null;
-  if (looksLikeScaledFullscreen(text, { left, top, width, height }, monW, monH)) return null;
-  return { left, top, width, height };
-}
-
-const WS_POPUP = 0x80000000;
-const WS_CAPTION = 0x00c00000;
-const WS_THICKFRAME = 0x00040000;
-
-/**
- * A fullscreen game whose swapchain is smaller than the monitor, scaled up by
- * the GPU/Windows (fullscreen optimizations). Its window still reports the
- * swapchain size: Castlevania ReVamped fullscreen on a 4K screen measures as
- * a 1920x1080 window in the middle, while the screen capture shows the game
- * filling the whole monitor — so cropping to the window zoomed the stream to
- * its centre quarter. Windowed, the same game is the same 1920x1080 rect but
- * with WS_POPUP set (style 94000000 vs 14000000), and that crop is right.
- *
- * Treated as fullscreen: no caption, no sizing frame, no WS_POPUP, centred,
- * and the monitor's aspect ratio. Anything else keeps its crop.
- */
-function looksLikeScaledFullscreen(text, rect, monW, monH) {
-  const styleMatch = /STYLE=([0-9A-F]{8})/i.exec(String(text || ""));
-  if (!styleMatch) return false;
-  const style = parseInt(styleMatch[1], 16) >>> 0;
-  if (style & (WS_POPUP | WS_CAPTION | WS_THICKFRAME)) return false;
-  const centred =
-    Math.abs(rect.left + rect.width / 2 - 0.5) < 0.01 && Math.abs(rect.top + rect.height / 2 - 0.5) < 0.01;
-  const sameAspect = Math.abs((rect.width * monW) / (rect.height * monH) - monW / monH) < 0.02;
-  return centred && sameAspect;
-}
-
-/**
- * Measure a running game's on-screen window rect, generically, for any game
- * being couch-streamed (Remote Play or a real couch/online-multiplayer
- * party) — never resizes or otherwise touches the game's own window.
- *
- * This used to also SW_MAXIMIZE the window and send it Alt+Enter (to try to
- * fill the monitor, or break a game out of exclusive fullscreen). Outrun
- * showed why that's a real regression risk, not just a "doesn't help"
- * no-op: it rendered visibly broken — cropped to its original small size
- * in the corner of the now-larger window — ON THE HOST'S OWN SCREEN,
- * nothing to do with streaming at all. Some games/engines just don't
- * re-render their framebuffer when their window is resized out from under
- * them. Capture only ever grabs the whole screen (see
- * setDisplayMediaRequestHandler — per-window capture was removed to fix a
- * separate real Chromium/DXGI cropping bug), so a windowed game still needs
- * ITS RECT measured and cropped to — this function does exactly that and
- * nothing else now. Mirrors the existing Pokemon-Online-specific maximize
- * block above (which is untouched — that one game is a known-good case),
- * generalized to any OTHER game via its own tracked process names, but
- * strictly measure-only. A game that genuinely needs exclusive-fullscreen
- * broken out of (bstars2-style — see maximize-window.ps1's own Alt+Enter
- * path) is a known, accepted limitation for now rather than something
- * applied blindly to every game.
- */
-function measureGameWindowForCrop(slug) {
-  if (process.platform !== "win32" || !slug) return Promise.resolve(null);
-  if (cropMeasuredForSlug === slug && cropMeasurePromise) return cropMeasurePromise;
-  cropMeasuredForSlug = slug;
-  cropMeasurePromise = new Promise((resolve) => measureGameWindowNow(slug, resolve));
-  return cropMeasurePromise;
-}
-
-function measureGameWindowNow(slug, done) {
-  try {
-    const imageNames = activeLaunches.get(slug)?.imageNames || [];
-    const targets = imageNames.map((n) => String(n).replace(/\.exe$/i, "")).filter(Boolean);
-    if (!targets.length) {
-      // imageNames may not be populated yet this early — allow a retry on
-      // the next getDisplayMedia() call rather than giving up for the launch.
-      cropMeasuredForSlug = null;
-      cropMeasurePromise = null;
-      done(null);
-      return;
-    }
-    const candidates = [
-      path.join(process.resourcesPath || "", "scripts", "maximize-window.ps1"),
-      path.join(__dirname, "resources", "scripts", "maximize-window.ps1"),
-    ];
-    const script = candidates.find((p) => p && fs.existsSync(p));
-    if (!script) {
-      done(null);
-      return;
-    }
-    const debugLog = (msg) => {
-      if (win && !win.isDestroyed()) win.webContents.send("couch-status", { message: msg });
-    };
-    debugLog(`[measure] checking window rect for: ${targets.join(", ")}`);
-    const bg = spawn(
-      "powershell.exe",
-      ["-ExecutionPolicy", "Bypass", "-File", script, "--measure-only", ...targets],
-      {
-        windowsHide: true,
-        stdio: ["ignore", "pipe", "pipe"],
-      }
-    );
-    let out = "";
-    bg.stdout?.on("data", (d) => {
-      out += d.toString();
-    });
-    bg.on("close", (code) => {
-      debugLog(`[measure] exit=${code} ${out.trim()}`);
-      const monitor = code === 0 ? parseMonitorRect(out) : null;
-      if (!monitor) {
-        // Remote Play may request capture while a newly launched game is
-        // still creating its window. A miss is not a completed measurement:
-        // let the next capture attempt look for the actual game window.
-        cropMeasuredForSlug = null;
-        cropMeasurePromise = null;
-        done(null);
-        return;
-      }
-      lastCropRect = parseRectPair(out);
-      lastGameMonitor = monitor;
-      if (win && !win.isDestroyed()) win.webContents.send("couch-crop-rect", lastCropRect);
-      debugLog(`[measure] crop rect: ${lastCropRect ? JSON.stringify(lastCropRect) : "none (fills monitor)"}`);
-      startCropTracking(slug, script, targets);
-      done(lastGameMonitor);
-    });
-    bg.on("error", () => {
-      cropMeasuredForSlug = null;
-      cropMeasurePromise = null;
-      done(null);
-    });
-    bg.unref();
-  } catch (err) {
-    if (win && !win.isDestroyed()) {
-      win.webContents.send("couch-status", { message: `[measure] error: ${err?.message || err}` });
-    }
-    done(null);
-  }
-}
-
-/*
- * Keep the crop in step with the game window for as long as it streams.
- *
- * The first measurement runs when capture starts, which for many games is
- * before they switch to fullscreen: Castlevania ReVamped measured as a
- * 1920x1080 window in the middle of a 4K screen, then went fullscreen, and the
- * stream kept cropping that middle quarter — the client saw a zoomed-in
- * picture. Re-measuring every few seconds also follows windowed <-> fullscreen
- * toggles and a player moving or resizing the window.
- */
-const CROP_TRACK_MS = 3000;
-let cropTrackTimer = null;
-let cropTrackSlug = null;
-
-function stopCropTracking() {
-  if (cropTrackTimer) clearInterval(cropTrackTimer);
-  cropTrackTimer = null;
-  cropTrackSlug = null;
-}
-
-function startCropTracking(slug, script, targets) {
-  if (cropTrackSlug === slug && cropTrackTimer) return;
-  stopCropTracking();
-  cropTrackSlug = slug;
-  let inFlight = false;
-  cropTrackTimer = setInterval(() => {
-    if (!activeLaunches.has(slug) || !couchHost?.getState?.()?.active) {
-      stopCropTracking();
-      return;
-    }
-    if (inFlight) return;
-    inFlight = true;
-    let out = "";
-    const bg = spawn("powershell.exe", ["-ExecutionPolicy", "Bypass", "-File", script, "--measure-only", ...targets], {
-      windowsHide: true,
-      stdio: ["ignore", "pipe", "ignore"],
-    });
-    bg.stdout?.on("data", (d) => {
-      out += d.toString();
-    });
-    bg.on("error", () => {
-      inFlight = false;
-    });
-    bg.on("close", (code) => {
-      inFlight = false;
-      if (cropTrackSlug !== slug || code !== 0) return;
-      // A minimized window reports -32000 coordinates; that is not a new
-      // layout, so keep cropping the last real one until it is restored.
-      if (/RECT=-3200\d/.test(out)) return;
-      const monitor = parseMonitorRect(out);
-      if (!monitor) return;
-      const next = parseRectPair(out);
-      if (JSON.stringify(next) === JSON.stringify(lastCropRect)) return;
-      // A different monitor size means the game switched the display mode
-      // (exclusive fullscreen): the running capture is stale and must be
-      // restarted, which is what the full couch-crop-rect push does. A window
-      // that only moved or resized needs nothing but the new crop.
-      const modeChanged =
-        !lastGameMonitor || lastGameMonitor.width !== monitor.width || lastGameMonitor.height !== monitor.height;
-      lastCropRect = next;
-      lastGameMonitor = monitor;
-      if (win && !win.isDestroyed()) {
-        win.webContents.send(modeChanged ? "couch-crop-rect" : "couch-crop-update", lastCropRect);
-        win.webContents.send("couch-status", {
-          message: `[measure] window changed, crop rect: ${lastCropRect ? JSON.stringify(lastCropRect) : "none (fills monitor)"}`,
-        });
-      }
-    });
-    bg.unref();
-  }, CROP_TRACK_MS);
-  cropTrackTimer.unref?.();
 }
 
 function onSpawnedProcessGone(slug) {
@@ -13815,173 +13524,9 @@ ipcMain.handle("open-external", async (_event, url, opts) => {
   }
 });
 
-/** Dedicated in-app window for Couch game view (HTTPS). */
-let couchGameViewWin = null;
-/**
- * Set only by the "remote-play-request" handler, right before it opens this
- * device's OWN stream window — never by a local player joining a couch
- * party's stream (open-couch-game-view), so closing a party's game-view
- * window keeps its current behavior exactly. Read by the "closed" handler
- * below to tell the HOST to end the game when the player closes this
- * window — the client has no other way to reach the host's game process.
- */
-let activeRemotePlayClientRequestId = null;
-
-async function endRemotePlayClientRequest(requestId) {
-  const settings = loadSettings();
-  if (!settings.launcherToken) return;
-  try {
-    await apiFetch(`${getApiBase()}/api/remote-play/requests/${encodeURIComponent(requestId)}`, {
-      method: "PATCH",
-      headers: launcherApiHeaders({ "content-type": "application/json" }),
-      body: JSON.stringify({ status: "ended", terminationReason: "player_exit" }),
-    });
-  } catch (err) {
-    console.warn("[remote-play] could not mark request ended (client close):", err?.message || err);
-  }
-}
-
-/**
- * Shared by the "open-couch-game-view" IPC handler (a local player joining
- * their own couch party's stream) and PlayBound Remote Play's client-side
- * orchestration (this device auto-opening its own remote-play stream) —
- * same window, same trust level, same reason mixed content/autoplay are
- * relaxed only here.
- */
-async function openCouchGameViewWindow(rawUrl) {
-  try {
-    let url = assertOpenExternalUrl(String(rawUrl || ""));
-    if (!/^https:\/\//i.test(url)) {
-      return { ok: false, error: "Game view must be https." };
-    }
-    // Mark launcher origin so the page can use LAN ws:// fallback (mixed content
-    // is otherwise blocked on https://playbound.club).
-    try {
-      const u = new URL(url);
-      u.searchParams.set("pbLauncher", "1");
-      url = u.toString();
-    } catch {
-      /* keep url */
-    }
-    const { width, height } = screen.getPrimaryDisplay().workAreaSize;
-    const w = Math.max(1024, Math.floor(width * 0.92));
-    const h = Math.max(640, Math.floor(height * 0.92));
-    if (couchGameViewWin && !couchGameViewWin.isDestroyed()) {
-      await couchGameViewWin.loadURL(url);
-      if (couchGameViewWin.isMinimized()) couchGameViewWin.restore();
-      couchGameViewWin.focus();
-      return { ok: true };
-    }
-    couchGameViewWin = new BrowserWindow({
-      width: w,
-      height: h,
-      x: Math.max(0, Math.floor((width - w) / 2)),
-      y: Math.max(0, Math.floor((height - h) / 2)),
-      show: true,
-      backgroundColor: "#0c0a12",
-      title: "PlayBound — Game view",
-      autoHideMenuBar: true,
-      webPreferences: {
-        contextIsolation: true,
-        nodeIntegration: false,
-        // Sandbox + site isolation has blocked LAN ws:// / host ICE for some guests.
-        sandbox: false,
-        backgroundThrottling: false,
-        // Same-LAN Couch: allow ws:// to the host and private ICE without Chrome PNA.
-        // Only this window — not the main launcher UI.
-        webSecurity: false,
-        allowRunningInsecureContent: true,
-        // The stream's audio track must play unmuted without the player
-        // having to click into the page first — this is PlayBound's own
-        // trusted content in a dedicated window, not arbitrary web content,
-        // so relaxing Chromium's autoplay gesture requirement here is safe.
-        autoplayPolicy: "no-user-gesture-required",
-      },
-    });
-    couchGameViewWin.on("closed", () => {
-      couchGameViewWin = null;
-      if (activeRemotePlayClientRequestId) {
-        const reqId = activeRemotePlayClientRequestId;
-        activeRemotePlayClientRequestId = null;
-        void endRemotePlayClientRequest(reqId);
-      }
-    });
-    couchGameViewWin.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
-    // This window runs with webSecurity off (LAN ws:// and private ICE), so it
-    // must never leave PlayBound's own origin — a navigation to any other site
-    // would inherit those relaxed rules.
-    const gameViewOrigin = new URL(url).origin;
-    couchGameViewWin.webContents.on("will-navigate", (event, target) => {
-      try {
-        if (new URL(target).origin === gameViewOrigin) return;
-      } catch {
-        /* unparseable — block */
-      }
-      event.preventDefault();
-    });
-    couchGameViewWin.webContents.on("will-redirect", (event, target) => {
-      try {
-        if (new URL(target).origin === gameViewOrigin) return;
-      } catch {
-        /* unparseable — block */
-      }
-      event.preventDefault();
-    });
-    // The window has no menu, so Chromium's DevTools shortcuts never fire —
-    // which left the viewer side of a stuck stream with no console to read.
-    couchGameViewWin.webContents.on("before-input-event", (event, input) => {
-      if (input.type !== "keyDown") return;
-      const key = String(input.key || "").toLowerCase();
-      if (key === "f12" || (input.control && input.shift && key === "i")) {
-        event.preventDefault();
-        couchGameViewWin?.webContents.toggleDevTools();
-      }
-    });
-    couchGameViewWin.webContents.on("render-process-gone", (_e, details) => {
-      console.warn("couchGameViewWin render-process-gone:", details?.reason, details?.exitCode);
-      reportCouchOps("failed", { phase: "stream_window", code: "RENDERER_CRASHED", message: String(details?.reason || "Renderer exited"), role: "client" }, activeRemotePlayClientRequestId ? "remote_play" : "couch");
-      void telemetry.track("couch_stream_crashed", {
-        reason: details?.reason,
-        exitCode: details?.exitCode,
-      });
-    });
-    couchGameViewWin.webContents.on("unresponsive", () => {
-      console.warn("couchGameViewWin became unresponsive");
-      reportCouchOps("failed", { phase: "stream_window", code: "RENDERER_UNRESPONSIVE", message: "Stream window stopped responding", role: "client" }, activeRemotePlayClientRequestId ? "remote_play" : "couch");
-      void telemetry.track("couch_stream_unresponsive", {});
-    });
-    await couchGameViewWin.loadURL(url);
-    return { ok: true };
-  } catch (err) {
-    console.warn("open-couch-game-view failed:", err?.message || err);
-    return { ok: false, error: err?.message || String(err) };
-  }
-}
-ipcMain.handle("open-couch-game-view", async (_event, rawUrl) => {
-  // A local player joining their own party's stream — not Remote Play. If
-  // this reuses a window last opened FOR a remote-play session (rare: both
-  // features used back to back), the stale id must not leak into whatever
-  // closes this window next.
-  activeRemotePlayClientRequestId = null;
-  return openCouchGameViewWindow(rawUrl);
-});
-
-/* ── PlayBound Remote Play (stream a game to another PC on this account) ──
- *
- * Built entirely on top of the Connect/couch WebRTC pipeline above — a
- * Remote Play session IS a CouchSession (via couchHost.createSession,
- * marked opts.remotePlay: true so sendGameExited's cleanup above only ever
- * touches sessions this feature created), and the client PC's stream window
- * IS openCouchGameViewWindow, the exact function a local player already
- * uses to join their own couch party's stream over the internet. The only
- * genuinely new piece is the handoff: how a client device asks a host
- * device (same PlayBound account only) to launch a game and hand back a
- * join URL. See platform's /api/remote-play/requests.
- */
-
 let remotePlayPollTimer = null;
 let remotePlayRegisterTimer = null;
-const remotePlayInFlight = new Set();
+
 const remotePlayHealth = createRemotePlayHealth({ report: (phase, message) => {
   reportCouchOps("failed", { phase, code: phase === "registration" ? "DEVICE_REGISTRATION_FAILED" : "HOST_POLL_FAILED", message }, "remote_play");
 } });
@@ -13999,21 +13544,32 @@ async function registerRemotePlayDevice() {
   if (!settings.launcherToken || remotePlayRegisterInFlight || !remotePlayHealth.ready("registration")) return;
   remotePlayRegisterInFlight = true;
   const reportedName = getRemoteDeviceName();
+  const roles = nativeStreams.roles();
+  const paired = roles.rubylightHost || roles.nightjarClient;
   try {
     const res = await apiFetch(`${getApiBase()}/api/devices`, {
       method: "POST",
-      headers: launcherApiHeaders({ "content-type": "application/json" }),
+      headers:
+        paired || fs.existsSync(path.join(app.getPath("userData"), "remote-play.device"))
+          ? remoteHeaders()
+          : launcherApiHeaders({ "content-type": "application/json" }),
       body: JSON.stringify({
         deviceId: getRemoteDeviceId(),
         name: reportedName,
         platform: process.platform === "darwin" ? "macos" : process.platform === "linux" ? "linux" : "windows",
-        capabilities: { remotePlayHost: settings.remotePlayHost !== false, remotePlayClient: true },
+        capabilities: {
+          remotePlayHost: settings.remotePlayHost !== false,
+          remotePlayClient: true,
+          remotePlayV2: paired,
+          ...roles,
+        },
       }),
     });
     if (res.status === 401) {
       const session = await handleRemotePlayUnauthorized(settings.launcherToken);
       if (session !== "valid") {
-        if (session === "unknown") remotePlayHealth.failed("registration", "Could not verify the linked session while reconnecting");
+        if (session === "unknown")
+          remotePlayHealth.failed("registration", "Could not verify the linked session while reconnecting");
         return;
       }
     }
@@ -14022,148 +13578,207 @@ async function registerRemotePlayDevice() {
       remotePlayHealth.recovered("registration");
       // Renamed from another computer or the website: use that name here too,
       // unless this PC was renamed or signed out while the request was in flight.
-      const name = adoptedDeviceName((await res.json().catch(() => null))?.name, reportedName, getRemoteDeviceName());
+      const name = adoptedDeviceName(
+        (await res.json().catch(() => null))?.name,
+        reportedName,
+        getRemoteDeviceName(),
+      );
       const latest = loadSettings();
-      if (name && latest.launcherToken === settings.launcherToken) saveSettings({ ...latest, remoteDeviceName: name });
+      if (name && latest.launcherToken === settings.launcherToken)
+        saveSettings({ ...latest, remoteDeviceName: name });
     }
   } catch (err) {
     console.warn("[remote-play] device registration failed:", err?.message || err);
     remotePlayHealth.failed("registration", err?.message || "Device registration connection failed");
-  } finally { remotePlayRegisterInFlight = false; }
-}
-
-/** Ends this device's own active Remote-Play-marked couch session, if any. Never touches a party or solo-phone session — see sendGameExited's gate. */
-async function endRemotePlaySession(terminationReason) {
-  const requestId = activeRemotePlayHostRequestId;
-  activeRemotePlayHostRequestId = null;
-  activeRemotePlayHostGameSlug = null;
-  try {
-    await couchHost.stopSession();
-  } catch (err) {
-    console.warn("[remote-play] stopSession failed:", err?.message || err);
-  }
-  if (!requestId) return;
-  const settings = loadSettings();
-  if (!settings.launcherToken) return;
-  try {
-    await apiFetch(`${getApiBase()}/api/remote-play/requests/${encodeURIComponent(requestId)}`, {
-      method: "PATCH",
-      headers: launcherApiHeaders({ "content-type": "application/json" }),
-      body: JSON.stringify({ status: "ended", terminationReason }),
-    });
-  } catch (err) {
-    console.warn("[remote-play] could not mark request ended:", err?.message || err);
-  }
-}
-
-let activeRemotePlayHostRequestId = null;
-let activeRemotePlayHostGameSlug = null;
-
-async function handleRemotePlayHostRequest(reqRow) {
-  if (remotePlayInFlight.has(reqRow.id)) return;
-  remotePlayInFlight.add(reqRow.id);
-  const settings = loadSettings();
-  const patch = async (body) => {
-    try {
-      const res = await apiFetch(`${getApiBase()}/api/remote-play/requests/${encodeURIComponent(reqRow.id)}`, {
-        method: "PATCH",
-        headers: launcherApiHeaders({ "content-type": "application/json" }),
-        body: JSON.stringify(body),
-      });
-      if (!res.ok) reportCouchOps("failed", { phase: "handoff", code: "STATUS_UPDATE_FAILED", message: `HTTP ${res.status}`, gameSlug: reqRow.gameSlug }, "remote_play");
-    } catch (err) {
-      console.warn("[remote-play] PATCH failed:", err?.message || err);
-      reportCouchOps("failed", { phase: "handoff", code: "STATUS_UPDATE_FAILED", message: err?.message, gameSlug: reqRow.gameSlug }, "remote_play");
-    }
-  };
-  try {
-    // A settings change can race an in-flight poll or registration.
-    if (settings.remotePlayHost === false) {
-      await patch({ status: "declined" });
-      return;
-    }
-    // One remote-play stream at a time from this PC — decline rather than
-    // interrupt whatever this device is already doing (its own couch party
-    // included; never end someone else's session to make room).
-    if (couchHost.getState().active || playingGameSlug()) {
-      reportCouchOps("failed", { phase: "host", code: "HOST_BUSY", message: "Host is already playing or streaming", gameSlug: reqRow.gameSlug }, "remote_play");
-      await patch({ status: "declined" });
-      return;
-    }
-    /*
-     * Session BEFORE launch, not after — deliberately the opposite order
-     * from how this read before. playGameInner only prewarms the ViGEm
-     * controller slot pre-launch when couchHost.getState().active is
-     * already true (main.js's applyControllerConfig gate, "make sure the
-     * first remote ViGEm slot exists before the game process enumerates
-     * devices"). A real couch party already satisfies this — the player
-     * starts Couch Mode before picking a game. Remote Play used to launch
-     * the game first, so that gate was never satisfied and OpenBOR-based
-     * games (which enumerate controllers once at their own startup and
-     * never rescan) never saw the virtual pad at all — connected, but no
-     * button ever did anything. Creating the session first makes Remote
-     * Play match the couch-party ordering that already works.
-     */
-    const couchPlayers = localCoopPlayerCapacity(catalogEntry(reqRow.gameSlug));
-    const state = await couchHost.createSession({
-      hostLabel: "Remote Play",
-      autoApprove: true,
-      remotePlay: true,
-      maxPlayers: couchPlayers || 4,
-    });
-    // Games such as OpenBOR enumerate pads only at startup. Present the local
-    // co-op slots before the process starts; neutral pads join only on input.
-    if (couchPlayers) {
-      for (let slot = 1; slot < couchPlayers; slot++) {
-        try {
-          const warmed = await couchHost.warmControllerSlot(slot);
-          if (!warmed?.ok) console.warn(`[remote-play] could not prewarm P${slot + 1}:`, warmed?.reason);
-        } catch (err) {
-          console.warn(`[remote-play] could not prewarm P${slot + 1}:`, err?.message || err);
-        }
-      }
-    }
-    const joinUrl = state?.session?.joinUrl;
-    if (!joinUrl) {
-      reportCouchOps("failed", { phase: "session", code: "JOIN_URL_MISSING", message: "Couch session has no join URL", gameSlug: reqRow.gameSlug }, "remote_play");
-      await patch({ status: "declined" });
-      return;
-    }
-    try {
-      // controlsPreview: true — Remote Play has no competing "just use the
-      // host's own keyboard" concern the way a local launch does (the local
-      // Input Setup modal only sets this when the player explicitly picks
-      // PlayBound Controls Preview); the client already made its own input
-      // choice on its end, so let a testing-status profile activate rather
-      // than silently doing nothing for keyboard_mouse-only games.
-      await playGameInner(reqRow.gameSlug, null, reqRow.editionSlug || null, { controlsPreview: true });
-    } catch (err) {
-      console.warn("[remote-play] launch failed:", err?.message || err);
-      reportCouchOps("failed", { phase: "game_launch", code: "HOST_GAME_LAUNCH_FAILED", message: err?.message, gameSlug: reqRow.gameSlug, editionSlug: reqRow.editionSlug }, "remote_play");
-      // Don't leave an orphaned session behind a request that never got to play.
-      try {
-        await couchHost.stopSession();
-      } catch (stopErr) {
-        console.warn("[remote-play] session cleanup after failed launch failed:", stopErr?.message || stopErr);
-      }
-      await patch({ status: "declined" });
-      return;
-    }
-    activeRemotePlayHostRequestId = reqRow.id;
-    activeRemotePlayHostGameSlug = reqRow.gameSlug;
-    reportCouchOps("started", { phase: "host_ready", code: "HOST_READY", gameSlug: reqRow.gameSlug, editionSlug: reqRow.editionSlug }, "remote_play");
-    await patch({ status: "ready", joinUrl });
-    if (settings.launcherToken) {
-      void telemetry.track("remote_play_host_started", { gameSlug: reqRow.gameSlug });
-    }
-  } catch (err) {
-    reportCouchOps("failed", { phase: "host_session", code: "HOST_SESSION_FAILED", message: err?.message, gameSlug: reqRow.gameSlug, editionSlug: reqRow.editionSlug }, "remote_play");
-    await patch({ status: "declined" });
   } finally {
-    remotePlayInFlight.delete(reqRow.id);
+    remotePlayRegisterInFlight = false;
   }
 }
 
+const remoteDevice = require("./services/main/remotePlayDevice");
+const { createCoordinator, createClient, canQuit } = require("./services/main/remotePlayCoordinator");
+let remoteProof;
+function remoteHeaders() {
+  remoteProof ||= remoteDevice.deviceHeaders(app.getPath("userData"), safeStorage);
+  return launcherApiHeaders({ "content-type": "application/json", ...remoteProof });
+}
+async function streamRequest(pathname, method, body) {
+  const res = await apiFetch(getApiBase() + "/api/remote-play/requests" + pathname, {
+    method,
+    headers: remoteHeaders(),
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json)
+    throw Object.assign(Error(json?.error || "Could not reach the streaming service."), { status: res.status });
+  return json;
+}
+function streamStatus(row, body) {
+  return streamRequest("/" + encodeURIComponent(row.id), body ? "PATCH" : "GET", body);
+}
+const nativeStreams = require("./services/streaming/native").nativeStreaming({
+  app,
+  storage: safeStorage,
+  settings: loadSettings,
+  dialog,
+  shell,
+  register: registerRemotePlayDevice,
+  ownerBusy: () => Boolean(remoteHost.lock.current() || remoteClient.current() || couchHost.getState().active),
+  devices: async () => {
+    const res = await apiFetch(getApiBase() + "/api/devices", { headers: launcherApiHeaders() });
+    const data = await res.json();
+    if (!res.ok || data.nativeStreamingAvailable !== true)
+      throw Error("Native streaming is unavailable. Update PlayBound on both PCs.");
+    return data.devices.filter((d) => d.deviceId !== getRemoteDeviceId());
+  },
+});
+const remoteHost = createCoordinator({
+  preflight: nativeStreams.preflight,
+  api: streamStatus,
+  allowed: () => Boolean(loadSettings().launcherToken) && loadSettings().remotePlayHost !== false,
+  busy: () =>
+    remoteClient.current() || couchHost.getState().active || playingGameSlug() || activeLaunches.size > 0,
+  async openSession(ticket) {
+    if (!nativeStreams.hostReady(ticket.request.clientDeviceId)) throw Error("HOST_NOT_PAIRED");
+    gamepadBridge.stopBridge();
+    await nativeStreams.accept(ticket, () => void remoteHost.finish("network_error", ticket));
+  },
+  async launch(ticket) {
+    const row = ticket.request;
+    if (!nativeStreams.hostReady(row.clientDeviceId)) throw Error("HOST_NOT_PAIRED");
+    // The reservation is already held. Keep the normal entitlement, save
+    // guard, edition resolution and launch recovery path inside it.
+    const result = await playLocalGame(row.gameSlug, null, row.editionSlug || null, { controlsPreview: false });
+    if (result?.status !== "launched") throw Error("HOST_GAME_LAUNCH_FAILED");
+    ticket.launch = activeLaunches.get(row.gameSlug);
+    if (ticket.launch?.child) ticket.birth = await remoteDevice.processWindow(ticket.launch.child);
+  },
+  async stopSession(ticket) {
+    ticket.bridge?.close();
+    const owned = activeLaunches.get(ticket.request.gameSlug);
+    if (canQuit(ticket, owned)) await remoteDevice.processWindow(owned.child, ticket.birth);
+  },
+  onError(row, error) {
+    const code = ["HOST_NOT_PAIRED", "HOST_GAME_LAUNCH_FAILED"].includes(error.message)
+      ? error.message
+      : "HOST_SESSION_FAILED";
+    reportCouchOps(
+      "failed",
+      {
+        phase: "host_session",
+        code,
+        message: "Remote Play handoff failed",
+        gameSlug: row.gameSlug,
+        editionSlug: row.editionSlug,
+      },
+      "remote_play",
+    );
+  },
+});
+const remoteClient = createClient({
+  api: streamStatus,
+  async create(params, ticket) {
+    const { hostDeviceId, gameSlug, editionSlug } = params;
+    const res = await apiFetch(getApiBase() + "/api/devices", { headers: launcherApiHeaders() });
+    const fleet = await res.json();
+    if (
+      !res.ok ||
+      fleet.nativeStreamingAvailable !== true ||
+      !fleet.devices?.some((d) => d.deviceId === hostDeviceId && d.capabilities?.rubylightHost)
+    )
+      throw Error("Set up Rubylight in Devices on the host and update both launchers.");
+    params.target = await nativeStreams.prepare(hostDeviceId);
+    if (ticket.aborted) throw Error("Connection cancelled.");
+    const requestKey = crypto.randomUUID();
+    return streamRequest("", "POST", {
+      provider: "nightjar",
+      hostDeviceId,
+      gameSlug,
+      editionSlug,
+      protocol: 2,
+      requestKey,
+      targetProof: nativeStreams.proof(params.target.binding, requestKey),
+      clientDeviceId: getRemoteDeviceId(),
+    });
+  },
+  progress: (message) => win?.webContents.send("remote-play-progress", message),
+  async open(_row, { target }, ticket) {
+    ticket.dispose = nativeStreams.start(
+      target.exe,
+      target.binding,
+      (summary) => {
+        if (remoteClient.current() !== ticket) return;
+        ticket.video = summary;
+        if (summary.shownFps > 0) void remoteClient.frame(ticket);
+      },
+      (reason) => {
+        if (remoteClient.current() !== ticket) return;
+        if (!ticket.playing) {
+          ticket.reason = reason;
+          win?.webContents.send("remote-play-progress", reason);
+        }
+        void remoteClient.stop(ticket.opened ? "leave" : "cancel", ticket);
+      },
+    );
+  },
+  dispose(ticket) {
+    ticket.dispose?.();
+    if (ticket.opening && win && !win.isDestroyed()) {
+      win.show();
+      win.focus();
+    }
+  },
+});
+ipcMain.handle("native-streaming", async (event, action, params) => {
+  requireTrustedIpc(event);
+  try {
+    if (action === "status")
+      return {
+        ok: true,
+        ...(await nativeStreams.command(action)),
+        playing: !!remoteClient.current()?.opened,
+        hosting: !!remoteHost.active(),
+        quality: remoteClient.current()?.video,
+      };
+    if (action === "stopHost") {
+      await remoteHost.finish();
+      return { ok: true };
+    }
+    if (action === "quit") {
+      const ticket = remoteClient.current();
+      if (!ticket?.playing) throw Error("There is no verified live game.");
+      const answer = await dialog.showMessageBox({
+        type: "question",
+        buttons: ["Keep playing", "Ask game to close"],
+        defaultId: 0,
+        cancelId: 0,
+        message: "End this game on the other PC?",
+        detail: "Save first. If the game needs confirmation or its window cannot be verified it will stay open.",
+      });
+      if (answer.response === 1 && remoteClient.current() === ticket) await remoteClient.stop("quit", ticket);
+      return { ok: true };
+    }
+    return { ok: true, ...(await nativeStreams.command(action, params)) };
+  } catch (error) {
+    return { ok: false, error: error.message };
+  }
+});
+async function handleRemotePlayHostRequest(row) {
+  if (await remoteHost.accept(row)) {
+    reportCouchOps(
+      "started",
+      { phase: "host_ready", code: "HOST_READY", gameSlug: row.gameSlug, editionSlug: row.editionSlug },
+      "remote_play",
+    );
+    void telemetry.track("remote_play_host_started", { gameSlug: row.gameSlug });
+  }
+}
+async function monitorRemotePlay() {
+  await remoteHost.tick();
+  const t = remoteClient.current();
+  if (t?.opened && (await remoteClient.watch()) === "ended" && t === remoteClient.current())
+    await remoteClient.stop("leave", t);
+}
 let remotePlayPollInFlight = false;
 async function pollRemotePlayRequests() {
   // The timer runs every four seconds, but a slow API call can take eight.
@@ -14172,24 +13787,29 @@ async function pollRemotePlayRequests() {
   remotePlayPollInFlight = true;
   try {
     await pollRemotePlayRequestsOnce();
+  } catch {
+    remotePlayHealth.failed("host_poll", "Session reconciliation failed");
   } finally {
     remotePlayPollInFlight = false;
   }
 }
 
 async function pollRemotePlayRequestsOnce() {
+  await monitorRemotePlay();
+  if (remoteHost.active() || !nativeStreams.roles().rubylightHost) return;
   const settings = loadSettings();
   if (!settings.launcherToken || settings.remotePlayHost === false || !remotePlayHealth.ready("host_poll")) return;
   try {
     const res = await apiFetch(
       `${getApiBase()}/api/remote-play/requests?forDevice=${encodeURIComponent(getRemoteDeviceId())}`,
-      { headers: launcherApiHeaders() }
+      { headers: remoteHeaders() },
     );
     if (!res.ok) {
       if (res.status === 401) {
         const session = await handleRemotePlayUnauthorized(settings.launcherToken);
         if (session === "valid") remotePlayHealth.failed("host_poll", "HTTP 401 with a valid linked session");
-        else if (session === "unknown") remotePlayHealth.failed("host_poll", "Could not verify the linked session while reconnecting");
+        else if (session === "unknown")
+          remotePlayHealth.failed("host_poll", "Could not verify the linked session while reconnecting");
         return;
       }
       remotePlayHealth.failed("host_poll", `HTTP ${res.status}`);
@@ -14199,43 +13819,13 @@ async function pollRemotePlayRequestsOnce() {
     if (!Array.isArray(data?.requests)) throw new Error("Invalid Remote Play request response");
     remotePlayHealth.recovered("host_poll");
     for (const reqRow of data?.requests || []) {
-      void handleRemotePlayHostRequest(reqRow);
+      void handleRemotePlayHostRequest(reqRow).catch(() =>
+        remotePlayHealth.failed("host_poll", "Could not finish session cleanup"),
+      );
     }
   } catch (err) {
     console.warn("[remote-play] poll failed:", err?.message || err);
     remotePlayHealth.failed("host_poll", err?.message || "Host polling connection failed");
-  }
-
-  /*
-   * Separate from the loop above — that one only ever sees brand-new
-   * "requested" rows. This checks whether the CLIENT ended the ONE session
-   * we're actively hosting (they closed the stream window) — see
-   * openCouchGameViewWindow's "closed" handler, which PATCHes the request
-   * to "ended" client-side. The client closing their view has no way to
-   * reach this PC's game process directly; this is what actually closes
-   * the game here in response.
-   */
-  if (activeRemotePlayHostRequestId) {
-    try {
-      const res = await apiFetch(
-        `${getApiBase()}/api/remote-play/requests/${encodeURIComponent(activeRemotePlayHostRequestId)}`,
-        { headers: launcherApiHeaders() }
-      );
-      if (res.ok) {
-        const row = await res.json().catch(() => null);
-        if (row?.status === "ended") {
-          const slug = activeRemotePlayHostGameSlug;
-          activeRemotePlayHostRequestId = null;
-          activeRemotePlayHostGameSlug = null;
-          if (slug) {
-            console.log(`[remote-play] client closed the stream — closing ${slug} on this PC`);
-            killGameImageNames(activeLaunches.get(slug)?.imageNames || []);
-          }
-        }
-      }
-    } catch (err) {
-      console.warn("[remote-play] active-session status check failed:", err?.message || err);
-    }
   }
 }
 
@@ -14250,6 +13840,9 @@ function startRemotePlayLoop() {
 }
 
 function stopRemotePlayLoop() {
+  void remoteHost.finish("host_offline");
+  void remoteClient.stop(remoteClient.current()?.opened ? "leave" : "cancel");
+  nativeStreams.cancelPair();
   if (remotePlayPollTimer) {
     clearInterval(remotePlayPollTimer);
     remotePlayPollTimer = null;
@@ -14267,58 +13860,13 @@ ipcMain.handle("remote-play-request", async (event, { hostDeviceId, gameSlug, ed
   if (!settings.launcherToken) {
     return { ok: false, error: "Sign in to use Remote Play." };
   }
-  try {
-    const createRes = await apiFetch(`${getApiBase()}/api/remote-play/requests`, {
-      method: "POST",
-      headers: launcherApiHeaders({ "content-type": "application/json" }),
-      body: JSON.stringify({
-        hostDeviceId,
-        clientDeviceId: getRemoteDeviceId(),
-        gameSlug,
-        editionSlug: editionSlug || null,
-      }),
-    });
-    const created = await createRes.json().catch(() => null);
-    if (!createRes.ok || !created?.id) {
-      reportCouchOps("failed", { phase: "request", code: "REQUEST_FAILED", message: created?.error || `HTTP ${createRes.status}`, gameSlug, editionSlug, role: "client" }, "remote_play");
-      return { ok: false, error: created?.error || "Could not reach that PC." };
-    }
-    const deadline = Date.now() + 45_000;
-    while (Date.now() < deadline) {
-      await new Promise((r) => setTimeout(r, 1500));
-      const pollRes = await apiFetch(
-        `${getApiBase()}/api/remote-play/requests/${encodeURIComponent(created.id)}`,
-        { headers: launcherApiHeaders() }
-      );
-      const row = await pollRes.json().catch(() => null);
-      if (!pollRes.ok || !row) continue;
-      if (row.status === "declined") {
-        reportCouchOps("failed", { phase: "host", code: "HOST_DECLINED", message: "Host declined or could not start game", gameSlug, editionSlug, role: "client" }, "remote_play");
-        return { ok: false, error: "That PC could not start the game (not installed, or already busy)." };
-      }
-      if (row.status === "ready" && row.joinUrl) {
-        // Read by openCouchGameViewWindow's "closed" handler below — the
-        // one link from "the player closed this window" back to "tell the
-        // host to close the game," since the client has no other way to
-        // reach the host's game process directly.
-        activeRemotePlayClientRequestId = created.id;
-        const sep = row.joinUrl.includes("?") ? "&" : "?";
-        const couchPlayers = localCoopPlayerCapacity(catalogEntry(gameSlug));
-        const opened = await openCouchGameViewWindow(`${row.joinUrl}${sep}view=game&remotePlay=1&gameSlug=${encodeURIComponent(gameSlug)}&editionSlug=${encodeURIComponent(editionSlug || "official")}${couchPlayers ? `&couchPlayers=${couchPlayers}` : ""}`);
-        if (!opened?.ok) {
-          reportCouchOps("failed", { phase: "stream_window", code: "WINDOW_OPEN_FAILED", message: opened?.error, gameSlug, editionSlug, role: "client" }, "remote_play");
-          activeRemotePlayClientRequestId = null;
-          return { ok: false, error: opened?.error || "Could not open the stream window." };
-        }
-        return { ok: true };
-      }
-    }
-    reportCouchOps("failed", { phase: "request", code: "HOST_TIMEOUT", message: "Host did not answer within 45 seconds", gameSlug, editionSlug, role: "client" }, "remote_play");
-    return { ok: false, error: "No response from that PC. Make sure PlayBound is running there." };
-  } catch (err) {
-    reportCouchOps("failed", { phase: "request", code: "REQUEST_EXCEPTION", message: err?.message, gameSlug, editionSlug, role: "client" }, "remote_play");
-    return { ok: false, error: err?.message || String(err) };
-  }
+  if (remoteHost.active()) return { ok: false, error: "This PC is already hosting." };
+  return remoteClient.run({ hostDeviceId, gameSlug, editionSlug: editionSlug || null });
+});
+ipcMain.handle("remote-play-cancel", async (event) => {
+  requireTrustedIpc(event);
+  if (remoteClient.current()?.opened) return;
+  await remoteClient.stop("cancel");
 });
 
 ipcMain.handle("linked-accessories", async (_event, change) => {
@@ -14360,6 +13908,7 @@ ipcMain.handle("remote-play-list-devices", async () => {
     const devices = data?.devices || [];
     return {
       ok: true,
+      nativeStreamingAvailable:data.nativeStreamingAvailable===true,
       streamingAllowed: devices.find((d) => d.deviceId === selfId)?.streamingAllowed,
       devices: devices.filter((d) => d.deviceId !== selfId),
     };
@@ -15389,7 +14938,7 @@ ipcMain.handle("get-compatibility-runners", async () => {
 /* ── Couch Mode (phone → virtual controller) ───────────────────────── */
 const couchHost = createHostService({
   getApiBase: () => getApiBase(),
-  onFailure: (fields) => reportCouchOps("failed", fields, fields.remotePlay ? "remote_play" : "couch"),
+  onFailure: (fields) => reportCouchOps("failed", fields, "couch"),
   broadcast: (channel, payload) => {
     if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
   },
@@ -15410,7 +14959,7 @@ gamepadBridge.setCouchActiveChecker(() => Boolean(couchHost?.getState?.()?.activ
 /** One diagnostic vocabulary for Remote Play and couch co-op; never send tokens, URLs or SDP. */
 const periodicCouchOpsLast = new Map();
 function reportCouchOps(status, fields = {}, kind = null) {
-  const mode = kind || (couchHost.getState()?.session?.remotePlay ? "remote_play" : "couch");
+  const mode = kind || "couch";
   if (status === "failed" && ["registration", "host_poll"].includes(fields.phase)) {
     const key = `${mode}:${fields.phase}:${fields.code}`;
     const now = Date.now();
@@ -15420,7 +14969,7 @@ function reportCouchOps(status, fields = {}, kind = null) {
   const sessionId = couchHost.getState()?.session?.sessionId;
   const isDevicePhase = fields.phase === "registration" || fields.phase === "host_poll";
   const activeStreamGameSlug = mode === "remote_play"
-    ? activeRemotePlayHostGameSlug
+    ? remoteHost.active()?.request.gameSlug
     : (couchHost.getState()?.active ? playingGameSlug() : null);
   const fallbackGameSlug = isDevicePhase ? undefined : (activeStreamGameSlug || undefined);
   const props = {
@@ -15455,6 +15004,8 @@ ipcMain.handle("couch-report-ops", (event, status, fields) => {
 
 ipcMain.handle("couch-start", async (event, opts) => {
   requireTrustedIpc(event);
+  const ticket=remoteHost.lock.take("couch");
+  if(!ticket)return {ok:false,error:"A game or stream is already starting."};
   try {
     // Host DualSense bridge on ViGEm slot 0 + remote on slot 1 ⇒ OpenBOR P1+P2
     // both move from the host stick. Kill the bridge before minting the session.
@@ -15463,13 +15014,13 @@ ipcMain.handle("couch-start", async (event, opts) => {
     } catch {
       /* ignore */
     }
-    const state = await couchHost.createSession(opts || {});
+    const state = await couchHost.createSession(opts);
     reportCouchOps("started", { phase: "session", code: "SESSION_CREATED" }, "couch");
     return { ok: true, state };
   } catch (err) {
     reportCouchOps("failed", { phase: "session", code: "SESSION_CREATE_FAILED", message: err?.message }, "couch");
     return { ok: false, error: err?.message || String(err) };
-  }
+  } finally {remoteHost.lock.release(ticket);}
 });
 ipcMain.handle("couch-stop", async () => {
   try {
@@ -15480,7 +15031,6 @@ ipcMain.handle("couch-stop", async () => {
   }
 });
 ipcMain.handle("couch-state", () => couchHost.getState());
-ipcMain.handle("couch-crop-rect", () => lastCropRect);
 ipcMain.handle("couch-refresh", async () => {
   await couchHost.refreshSnapshot();
   return couchHost.getState();
@@ -19040,144 +18590,6 @@ if (gotLock) {
     if (modCleanup.removed) console.log(`[mod-update] retired ${modCleanup.removed} abandoned backup folder(s)`);
 
     configureYoutubeEmbedIdentity();
-
-    /**
-     * Screen sources for Connect when window capture isn't available.
-     * On multi-monitor hosts, primary is often the wrong display — pick the
-     * screen whose thumbnail has the most pixel variance (active game content).
-     */
-    function thumbnailVariance(img) {
-      try {
-        if (!img || img.isEmpty?.()) return 0;
-        const { width, height } = img.getSize();
-        if (!width || !height) return 0;
-        const buf = img.toBitmap();
-        if (!buf || buf.length < 16) return 0;
-        let sum = 0;
-        let sumSq = 0;
-        let n = 0;
-        // BGRA stride; sample every 4th pixel for speed
-        for (let i = 0; i + 2 < buf.length; i += 16) {
-          const y = (buf[i] + buf[i + 1] + buf[i + 2]) / 3;
-          sum += y;
-          sumSq += y * y;
-          n += 1;
-        }
-        if (n < 8) return 0;
-        const mean = sum / n;
-        return sumSq / n - mean * mean;
-      } catch {
-        return 0;
-      }
-    }
-
-    /**
-     * The screen source for the monitor the game window is on. The measurement
-     * is in physical pixels; Electron's displays are in DIPs, so convert before
-     * matching (mixed-DPI setups put every monitor at a different scale).
-     */
-    function screenForGameMonitor(sources, monitor) {
-      if (!monitor) return null;
-      try {
-        const dip = typeof screen.screenToDipRect === "function" ? screen.screenToDipRect(null, monitor) : monitor;
-        const display = screen.getDisplayMatching(dip);
-        const match = (sources || []).find((src) => src.id?.startsWith("screen:") && String(src.display_id) === String(display.id));
-        if (match) console.log("[couch] display capture → game's monitor", match.name || match.id, "display_id=", match.display_id);
-        return match || null;
-      } catch (err) {
-        console.warn("[couch] could not map the game window to a display:", err?.message || err);
-        return null;
-      }
-    }
-
-    function findBestScreenSource(sources, hasActiveGame = false) {
-      const screens = (sources || []).filter((s) => s.id && s.id.startsWith("screen:"));
-      if (!screens.length) return null;
-      const primaryId = String(screen.getPrimaryDisplay()?.id || "");
-      const primaryScreen = screens.find((s) => String(s.display_id) === primaryId) || screens[0];
-
-      /*
-       * PC games default to the primary display, so trust it first — but
-       * verify rather than assume. On a multi-monitor desktop the OS
-       * "primary" display is not necessarily where THIS game actually
-       * opened (per-game monitor memory, launched while a different
-       * monitor had focus, etc.); blindly trusting it captured a static
-       * desktop instead of the game at least once. A screen showing an
-       * actively rendering game has real thumbnail variance; a screen
-       * showing the idle desktop does not. Only fall through to scanning
-       * every monitor (below) when the primary genuinely doesn't look like
-       * it has anything running on it.
-       */
-      if (hasActiveGame && primaryScreen) {
-        const primaryVar = thumbnailVariance(primaryScreen.thumbnail);
-        if (primaryVar > 20) return primaryScreen;
-      }
-
-      let best = null;
-      let bestVar = -1;
-      for (const s of screens) {
-        const v = thumbnailVariance(s.thumbnail);
-        if (v > bestVar) {
-          bestVar = v;
-          best = s;
-        }
-      }
-      if (best && bestVar > 20) return best;
-      return primaryScreen || null;
-    }
-
-    /*
-     * Connect streaming: confident game-window match only. Otherwise capture the
-     * most active screen — never "first random window" (wrong yellow border).
-     */
-    try {
-      session.defaultSession.setDisplayMediaRequestHandler(async (_request, callback) => {
-        try {
-          const remotePlayCapture = Boolean(couchHost?.getState?.()?.session?.remotePlay);
-          const slug = remotePlayCapture
-            ? activeRemotePlayHostGameSlug || playingGameSlug()
-            : playingGameSlug();
-          // The game can still be opening when Remote Play asks for its first
-          // frame. Wait longer for its process-owned window; a busy browser
-          // on another monitor is not a safe substitute for that game.
-          const gameMonitor = slug
-            ? await Promise.race([measureGameWindowForCrop(slug), new Promise((r) => setTimeout(() => r(null), remotePlayCapture ? 8000 : 3000))])
-            : null;
-          if (remotePlayCapture && !gameMonitor) {
-            console.warn("[remote-play] waiting for game window before display capture:", slug || "game not launched yet");
-            callback({});
-            return;
-          }
-          const sources = await desktopCapturer.getSources({
-            types: ["screen"],
-            thumbnailSize: { width: 160, height: 90 },
-          });
-          const matchedScreen = screenForGameMonitor(sources, gameMonitor);
-          if (remotePlayCapture && !matchedScreen) {
-            console.warn("[remote-play] game monitor has no matching capture source:", slug);
-            callback({});
-            return;
-          }
-          const screenSource = matchedScreen || findBestScreenSource(sources, Boolean(slug));
-          if (screenSource) {
-            console.log(
-              "[couch] display capture → screen",
-              screenSource.name || screenSource.id,
-              "display_id=",
-              screenSource.display_id
-            );
-            callback({ video: screenSource, audio: "loopback" });
-            return;
-          }
-          callback({});
-        } catch (err) {
-          console.warn("[couch] display media handler failed:", err?.message || err);
-          callback({});
-        }
-      });
-    } catch (err) {
-      console.warn("[couch] setDisplayMediaRequestHandler unavailable:", err?.message || err);
-    }
 
     // Cheap, and it is what lets an unattended launcher stop polling.
     startSystemIdleWatch();

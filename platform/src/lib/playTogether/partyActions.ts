@@ -152,13 +152,11 @@ export const PARTY_COPY = {
    * (± host video). Never say "no online play" — that contradicts the product.
    */
   couchBadge: "Online multiplayer · Connect",
-  couchLeaderNext: "Start Game to open online multiplayer — friends join with the link (keyboard & mouse by default).",
-  couchMemberNext: "When the host starts, use Join online — keyboard & mouse by default; pads optional.",
+  couchLeaderNext: "Start the game, then send each player a private Rubylight guest link. Choose controller access for co-op.",
+  couchMemberNext: "Ask the host for a private Rubylight link, then select Join online.",
   couchFailed: "Could not start online controllers on the host's PC.",
   joinOnline: "Join online",
-  waitingForController: "Waiting for host…",
-  waitingForControllerTitle: "The host is starting online multiplayer — your join link appears in a moment",
-  openControllerTitle: "Join the host session — keyboard & mouse by default (pads optional)",
+  openControllerTitle: "Open a private Rubylight guest link",
   waitingForPartyReady: "Everyone must ready up before starting",
   /*
    * A host with an administrable server has no way to discover that from the
@@ -225,31 +223,19 @@ export function computePartyActions(input: PartyActionsInput): PartyActions {
     ((Boolean(hosted.enabled) && hosted.status === "failed") ||
       (Boolean(lan.enabled) && lan.status === "failed"));
 
-  /*
-   * Couch / online local-co-op: leader starts the host session; members Join
-   * online by opening the controller link (pads ± stream), never a second game copy.
-   */
-  const couchReady =
-    couchOn &&
-    String(couch.status || "") === "ready" &&
-    Boolean(couch.joinCode || couch.joinUrl);
-  const couchMemberWaiting =
-    couchOn && !isLeader && (isReady || inFlight) && !couchReady && !ended;
+  // A Rubylight invitation is exchanged privately, independent of phone input.
   const allReadyUp =
     input.members.length > 0 && input.members.every((m) => Boolean(m.ready));
   const waitingForPartyReady = !inFlight && !allReadyUp && hasGame;
   const canJoin =
     hasGame &&
     !ended &&
-    (isReady || inFlight) &&
-    (!couchOn || isLeader || couchReady || couchMemberWaiting);
+    (isReady || inFlight);
   const waitingForServer = !isLeader && memberWaitingForConnect && !waitingForLeader;
 
   const label =
     couchOn && !isLeader
-      ? couchReady
-        ? PARTY_COPY.joinOnline
-        : PARTY_COPY.waitingForController
+      ? PARTY_COPY.joinOnline
       : isLeader && !inFlight
         ? PARTY_COPY.startGame
         : waitingForLeader
@@ -270,12 +256,10 @@ export function computePartyActions(input: PartyActionsInput): PartyActions {
       ? hosted.error || lan.error || PARTY_COPY.connectFailed
       : "";
   const title =
-    waitingForPartyReady && (isLeader || isReady)
-      ? PARTY_COPY.waitingForPartyReady
-      : couchOn && !isLeader
-      ? couchReady
-        ? PARTY_COPY.openControllerTitle
-        : PARTY_COPY.waitingForControllerTitle
+    couchOn && !isLeader
+      ? PARTY_COPY.openControllerTitle
+      : waitingForPartyReady && (isLeader || isReady)
+        ? PARTY_COPY.waitingForPartyReady
       : waitingForLeader
         ? PARTY_COPY.hostMustStart
         : connectError
@@ -309,7 +293,7 @@ export function computePartyActions(input: PartyActionsInput): PartyActions {
   }
 
   const joinEnabled = couchOn && !isLeader
-    ? couchReady
+    ? canJoin
     : !(
         joinConnectFailed ||
         waitingForLeader ||
@@ -333,9 +317,7 @@ export function computePartyActions(input: PartyActionsInput): PartyActions {
       title,
       icon:
         couchOn && !isLeader
-          ? couchReady
-            ? "phone"
-            : "loader"
+          ? "play"
           : waitingForLeader || waitingForServer
             ? "loader"
             : "play",
@@ -358,19 +340,14 @@ export function computePartyActions(input: PartyActionsInput): PartyActions {
       ? {
           badge: PARTY_COPY.couchBadge,
           where: isLeader
-            ? "Online multiplayer on your PC — friends join with the link (keyboard & mouse by default)."
-            : `Online multiplayer on ${input.leaderUsername || "the host"}'s PC — join with the link (keyboard & mouse by default).`,
+            ? "Stream from your PC with Rubylight."
+            : `Stream from ${input.leaderUsername || "the host"}'s PC with Rubylight.`,
           status: (couch.status as PartyCouchPanel["status"]) || "none",
           joinCode: couch.joinCode || null,
           joinUrl:
             couch.joinUrl ||
             (couch.joinCode ? `https://playbound.club/c/${couch.joinCode}` : null),
-          note:
-            couch.status === "failed"
-              ? couch.error || PARTY_COPY.couchFailed
-              : isLeader
-                ? PARTY_COPY.couchLeaderNext
-                : PARTY_COPY.couchMemberNext,
+          note: isLeader ? PARTY_COPY.couchLeaderNext : PARTY_COPY.couchMemberNext,
         }
       : null,
     notes,

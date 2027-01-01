@@ -1,3 +1,4 @@
+import { containsMediaSignal } from "@/lib/couch/rtcSignal";
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 import { ensureCouchStore } from "@/lib/couch/ensureStore";
@@ -48,6 +49,13 @@ export async function POST(req: Request, context: RouteContext) {
       await touchCouchSessionActivity(session, c);
     }
 
+    // The Couch channel only carries controller data. Older viewers must
+    // update instead of negotiating a desktop stream through this API.
+    let signal;
+    try { signal=JSON.parse(payload); } catch { return NextResponse.json({error:"Invalid signal"},{status:400}); }
+    if (containsMediaSignal(signal)) {
+      return NextResponse.json({error:"Game streaming now requires Rubylight."},{status:426});
+    }
     const message = await postCouchSignal(session, {
       senderRole,
       recipientRole,

@@ -23,17 +23,17 @@ const deviceId = "living-room-pc";
 const url = "http://localhost/api/devices";
 function request(body?: object, method = "POST", owner = userId) {
   return new Request(url, {
-    method, headers: {"test-user": owner, "content-type": "application/json"},
+    method, headers: {"x-playbound-stream-key":(body && "deviceId" in body && body.deviceId===deviceId?"a":"b").repeat(64),"test-user": owner, "content-type": "application/json"},
     body: JSON.stringify(body),
   });
 }
 const setAllowed = (streamingAllowed: boolean) => permission(request({deviceId, streamingAllowed}, "PATCH"));
 const heartbeat = (remotePlayHost: boolean) => register(request({
-  deviceId, name: "Living room", capabilities: {remotePlayHost, remotePlayClient: true},
+  deviceId, name: "Living room", capabilities: {remotePlayHost, remotePlayClient: true, remotePlayV2:true, rubylightHost:true,nightjarClient:true},
 }));
-const play = () => requestStream(request({hostDeviceId: deviceId, clientDeviceId: "other-computer", gameSlug: "openra"}));
+const play = () => requestStream(request({protocol:2,provider:"nightjar",targetProof:"a".repeat(64),requestKey:crypto.randomUUID(),hostDeviceId: deviceId, clientDeviceId: "other-computer", gameSlug: "openra"}));
 const pending = async () => (await (await poll(new Request(url + "?forDevice=" + deviceId, {
-  headers: {"test-user": userId},
+  headers: {"test-user": userId,"x-playbound-stream-key":"a".repeat(64)},
 }))).json()).requests;
 
 it("only edits an existing computer owned by the signed-in account", async () => {
@@ -50,8 +50,9 @@ it("only edits an existing computer owned by the signed-in account", async () =>
 
 it("blocks pending and future streams across heartbeats while preserving active sessions and local opt-outs", async () => {
   await heartbeat(true);
+  await register(request({deviceId:"other-computer",name:"Client",capabilities:{remotePlayV2:true,rubylightHost:true,nightjarClient:true,remotePlayClient:true}}));
   const active = await (await play()).json();
-  await RemotePlaySession.updateOne({_id: active.id}, {$set:{status:"streaming"}});
+  await RemotePlaySession.updateOne({_id: active.id}, {$set:{status:"streaming",phase:"streaming",reserved:false}});
   const queued = await (await play()).json();
   expect(await pending()).toHaveLength(1);
   expect((await setAllowed(false)).ok).toBe(true);

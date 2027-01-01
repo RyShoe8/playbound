@@ -1,3 +1,4 @@
+import { streamKey } from "@/lib/remotePlay/lifecycle";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import dbConnect from "@/lib/db";
@@ -22,6 +23,7 @@ export async function GET(req: Request) {
     .select("deviceId name customName platform lastSeenAt streamingAllowed capabilities lanAddresses hostPort")
     .lean();
   return NextResponse.json({
+    nativeStreamingAvailable:process.env.PLAYBOUND_NATIVE_STREAMING!=="off",
     devices: docs.map((d) => ({
       deviceId: d.deviceId,
       name: d.customName || d.name,
@@ -71,7 +73,7 @@ export async function PATCH(req: Request) {
   if (!streamingAllowed) {
     await RemotePlaySession.updateMany(
       { userId, hostDeviceId: deviceId, status: "requested" },
-      { $set: { status: "declined", endedAt: new Date() } }
+      { $set: { status: "declined", phase:"declined", reserved:false, endedAt: new Date() } }
     );
   }
   return NextResponse.json(streamingState(device));
@@ -96,17 +98,28 @@ export async function POST(req: Request) {
     const body = registerDeviceSchema.parse(await req.json());
     await dbConnect();
 
+    const key = streamKey(req);
+    if (body.capabilities?.remotePlayV2 && !key) {
+      return NextResponse.json({error:"Device verification required"},{status:400});
+    }
+    if((body.capabilities?.rubylightHost||body.capabilities?.nightjarClient) && (!body.capabilities.remotePlayV2 || !key)) {
+      return NextResponse.json({error:"Device verification required"},{status:403});
+    }
+    const bind=key && body.capabilities?.remotePlayV2;
+    const identity={userId,deviceId:body.deviceId,
+      ...(key ? {$or:[{streamKeyHash:null},{streamKeyHash:key}]} : {streamKeyHash:null})};
     // The latest rename wins: a PC reporting a new name was renamed on that PC,
     // so drop the name it was given elsewhere. An unchanged report keeps it.
     await Device.updateOne(
-      { userId, deviceId: body.deviceId, name: { $ne: body.name } },
+      { ...identity, name: { $ne: body.name } },
       { $set: { name: body.name }, $unset: { customName: 1 } }
     );
     const doc = await Device.findOneAndUpdate(
-      { userId, deviceId: body.deviceId },
+      identity,
       {
         $set: {
           name: body.name,
+          ...(bind ? {streamKeyHash:key} : {}),
           ...(body.platform ? { platform: body.platform } : {}),
           lastSeenAt: new Date(),
           ...(body.capabilities ? { capabilities: body.capabilities } : {}),
@@ -122,6 +135,7 @@ export async function POST(req: Request) {
     if (err instanceof z.ZodError) {
       return NextResponse.json({ error: err.issues[0]?.message ?? "Invalid device" }, { status: 400 });
     }
+    if ((err as {code?:number}).code===11000) return NextResponse.json({error:"Device key changed"},{status:409});
     console.error("Device register error:", err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }

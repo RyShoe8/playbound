@@ -61,6 +61,7 @@ type StreamPc = {
   deviceId: string;
   name: string;
   lastSeenAt?: string;
+  capabilities?: {rubylightHost?:boolean;nightjarClient?:boolean};
   streamingAllowed: boolean;
   launcherHosting: boolean;
 };
@@ -129,7 +130,7 @@ function StreamingComputer({pc}: {pc: StreamPc & {online: boolean}}) {
         if (next) setName(next);
         setRenaming(false);
       }} /> : <strong>{name}</strong>}
-      <p role="status">{pc.online ? "Online" : "Offline"} · {!streamingAllowed ? "Streaming off" : launcherHosting ? "Streaming on" : "Off in launcher"}</p>
+      <p role="status">{pc.online ? "Online" : "Offline"} · {!streamingAllowed ? "Streaming off" : launcherHosting ? "Streaming on" : "Off in launcher"}{streamingAllowed && launcherHosting ? pc.capabilities?.rubylightHost?" · Rubylight linked":" · Set up Rubylight in Devices":""}</p>
       {streamingAllowed && !launcherHosting && <p>To host games, turn on Streaming under Devices in this PC’s launcher.</p>}
       {failed && <p role="alert">Couldn’t confirm the change. Refresh Devices or try again.</p>}
     </div>
@@ -218,7 +219,7 @@ function DeviceList({owner,status,standalone}:{owner?:string;status:string;stand
     {owner ? <>
     <div className="pb-kit-panel">
       <h2>Streaming computers</h2>
-      <p>Keep PlayBound open on the PC with the game installed. On another PC, open the game in PlayBound and choose <strong>Play Remotely</strong>.</p>
+      <p>On Windows, open <strong>Devices</strong> in both launchers. Link Rubylight 8.3.1 on the gaming PC and Nightjar 8.3.1 on the receiving PC. Leave both launchers open, then choose <strong>Play remotely</strong> on a game.</p>
       <p>Turning off streaming blocks new sessions. Active sessions can finish.</p>
       <p role="status">{hostError ? "Couldn’t load your streaming computers. Try refreshing." : !hosts ? "Checking streaming…" : hosts.length ? null : "No linked computers yet."}</p>
       {hosts?.map(pc=><StreamingComputer key={pc.deviceId} pc={pc} />)}

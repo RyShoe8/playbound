@@ -8,9 +8,7 @@
 import { escapeHtml, setProgress, setStatus, views, api } from "../shared.js";
 import { mountDeviceHub } from "./devices.js";
 import { CADENCE } from "../cadence.js";
-import { ensureHostDisplayStream, stopHostDisplayStream, setCropRect, markStreamStale, getRawDisplayTrack } from "../hostDisplayStream.js";
 import { disableGamepadBridge } from "../gamepadBridge.js";
-import { COUCH_STATS_MS, createCouchVideo } from "./couchVideo.mjs";
 
 let wired = false;
 let phoneSetupPending = false;
@@ -20,8 +18,6 @@ const seenSignalIds = new Set();
 let pollTimer = null;
 /** @type {Map<string, RTCPeerConnection>} */
 const peers = new Map();
-const peerVideo = new WeakMap();
-let pulseEnabled;
 /** @type {Map<string, RTCDataChannel>} */
 const channels = new Map();
 /** @type {Map<string, Array<{ candidate: RTCIceCandidateInit | null, complete: boolean }>>} */
@@ -67,21 +63,9 @@ function reportOps(status, fields) {
 }
 let lastState = null;
 let stateRevision = 0;
-let pendingCaptureRefresh = false;
 
 function pb() {
   return window.playbound;
-}
-
-async function readPulsePreference() {
-  if (pulseEnabled !== undefined) return;
-  try {
-    const enabled = await pb().experience("pulse-enabled");
-    // A newer preference event wins over a late reply.
-    pulseEnabled ??= enabled === true;
-  } catch {
-    // No adaptation until the host confirms the setting.
-  }
 }
 
 function couchViewVisible() {
@@ -179,14 +163,6 @@ function ensureWired() {
   if (wired) return;
   wired = true;
 
-  pb().onExperience?.((event) => {
-    if (event?.type !== "pulse-preference" || typeof event.enabled !== "boolean") return;
-    pulseEnabled = event.enabled;
-    if (!pulseEnabled) {
-      for (const pc of peers.values()) void peerVideo.get(pc)?.reset();
-    }
-  });
-
   pb().onCouchState?.((state) => {
     stateRevision += 1;
     lastState = state;
@@ -214,55 +190,6 @@ function ensureWired() {
     }
   });
 
-  // The game window moved, resized or left fullscreen mid-stream: only the
-  // crop changes, the capture itself is still good.
-  pb().onCouchCropUpdate?.((rect) => applyCropRect(rect));
-
-  pb().onCouchCropRect?.((rect) => {
-    // This push fires exactly once, right when main.js's maximize/Alt+Enter/
-    // measure sequence finishes for THIS game launch — the one moment a
-    // display-resolution switch (see markStreamStale's docstring) is known
-    // to have already had time to happen. A capture that started before
-    // this point may be stale; discard it so the next one starts fresh,
-    // after the mode switch, not racing it. Deliberately NOT done in
-    // applyCropRect's other call site (a newly-connecting peer fetching the
-    // already-known rect) — that's just re-syncing state, nothing changed.
-    markStreamStale();
-    applyCropRect(rect);
-    // Usually a no-op: pre-answer capture attempts (couch.js's own retry
-    // loop) pick up the now-stale flag on their own before anyone has
-    // connected. This only matters for the rarer case where a peer's
-    // connection already succeeded (with a possibly-stale, pre-mode-switch
-    // capture) before this signal arrived — pushHostDisplayToPeers no-ops
-    // when there are no peers yet, per its own guard.
-    // A capture attached before the first answer can be refreshed there.
-    // Renegotiating while that answer is connecting races the first video.
-    pendingCaptureRefresh = true;
-    if ([...peers.values()].some((pc) => pc.connectionState === "connected" && pc.signalingState === "stable")) {
-      void pushHostDisplayToPeers().then((sent) => {
-        if (sent) pendingCaptureRefresh = false;
-      });
-    }
-  });
-}
-
-/**
- * Screen capture always grabs the whole monitor (Chromium's per-window
- * capture has a real cropping bug — see setDisplayMediaRequestHandler in
- * main.js), so when a game doesn't fill the monitor itself, main.js works
- * out the game's actual on-screen rectangle and hands it here. `rect` is
- * null when the game already fills the frame (nothing to crop) or hasn't
- * been measured yet.
- *
- * The crop is applied HOST-SIDE, baked into the canvas downscale pipeline
- * (hostDisplayStream.js) before the frame is ever encoded — cheaper for
- * every viewer (bitrate scales with the game's actual size, not the whole
- * monitor) than sending the full frame and cropping it client-side per
- * peer. Nothing is sent to peers here; they just receive an already-correct
- * stream.
- */
-function applyCropRect(rect) {
-  setCropRect(rect);
 }
 
 async function refresh() {
@@ -416,157 +343,9 @@ async function pollSignals() {
   }
 }
 
-async function attachDisplayTracks(pc) {
-  try {
-    const display = await ensureHostDisplayStream();
-    if (!display) return false;
-    const track = display.getVideoTracks()[0];
-    // Only skip ended tracks — muted/live-but-pending still renegotiate.
-    if (!track || track.readyState === "ended") return false;
-
-    const transceivers = pc.getTransceivers ? pc.getTransceivers() : [];
-    let videoTransceiver = transceivers.find(
-      (t) =>
-        t.receiver?.track?.kind === "video" ||
-        t.sender?.track?.kind === "video" ||
-        t.mid === "video"
-    );
-    // Guest offers recvonly video — reuse that transceiver as sendonly.
-    if (!videoTransceiver) {
-      videoTransceiver = transceivers.find(
-        (t) => t.direction === "recvonly" || t.direction === "inactive"
-      );
-    }
-
-    if (videoTransceiver) {
-      try {
-        videoTransceiver.direction = "sendonly";
-      } catch {
-        /* direction may already be sendrecv */
-      }
-      if (videoTransceiver.sender?.replaceTrack) {
-        await videoTransceiver.sender.replaceTrack(track);
-      }
-    } else {
-      const senders = pc.getSenders();
-      const already = senders.some((s) => s.track && s.track.id === track.id);
-      if (!already) pc.addTrack(track, display);
-    }
-    applyVideoEncodePrefs(pc);
-
-    // Best-effort, and only when the client actually offered an audio
-    // m-line (the full-window "Join online" popup does; a phone used as a
-    // local controller deliberately does not — see ControllerClient.tsx).
-    // No m-line means no transceiver to fill, and we don't fall back to
-    // pc.addTrack() here: that would add a new m-line as the answerer,
-    // which requires a fresh round of host-initiated renegotiation this
-    // signaling path doesn't support.
-    const audioTrack = display.getAudioTracks()[0];
-    if (audioTrack && audioTrack.readyState !== "ended") {
-      const audioTransceiver = transceivers.find(
-        (t) =>
-          t.receiver?.track?.kind === "audio" ||
-          t.sender?.track?.kind === "audio" ||
-          t.mid === "audio"
-      );
-      if (audioTransceiver) {
-        try {
-          audioTransceiver.direction = "sendonly";
-        } catch {
-          /* direction may already be sendrecv */
-        }
-        if (audioTransceiver.sender?.replaceTrack) {
-          await audioTransceiver.sender.replaceTrack(audioTrack);
-        }
-      }
-    }
-    return true;
-  } catch (err) {
-    console.warn("[couch] could not attach display track:", err?.message || err);
-    return false;
-  }
-}
-
-/**
- * Prefer smooth game frames over still-image quality when the pipe is tight.
- * Caps bitrate so remote TURN guests do not stall on unbounded 1080p.
- */
-function applyVideoEncodePrefs(pc) {
-  if (!pc?.getSenders) return;
-  const senders = pc.getSenders().filter((s) => s.track?.kind === "video");
-  const current = peerVideo.get(pc);
-  void current?.reset();
-  if (senders.length !== 1) {
-    peerVideo.delete(pc);
-    return;
-  }
-  if (current?.sender === senders[0]) return;
-  peerVideo.set(pc, createCouchVideo(senders[0]));
-}
-
-/**
- * Re-push host game view onto every live peer (e.g. capture started after Join).
- * An already-negotiated video sender only needs replaceTrack; only peers that
- * initially answered without video need a new offer.
- *
- * Always replaceTrack on the existing video transceiver when possible — a bare
- * addTrack after the first answer often skips renegotiation when the track id
- * already matched a dead sender, leaving joiners on "Waiting for host game view".
- */
-export async function pushHostDisplayToPeers() {
-  const display = await ensureHostDisplayStream();
-  if (!display || peers.size === 0) return false;
-  let sentAny = false;
-  for (const [controllerId, pc] of peers.entries()) {
-    // Re-offering during the initial answer interrupts first-frame delivery.
-    if (pc.connectionState !== "connected" || pc.signalingState !== "stable") continue;
-    try {
-      const hasNegotiatedVideo = pc.getTransceivers?.().some((transceiver) =>
-        transceiver.sender?.track?.kind === "video" &&
-        ["sendonly", "sendrecv"].includes(transceiver.currentDirection)
-      );
-      const attached = await attachDisplayTracks(pc);
-      if (!attached) continue;
-      if (hasNegotiatedVideo) {
-        sentAny = true;
-        continue;
-      }
-      /*
-       * iceRestart: true works around a real Chromium/libwebrtc bug — an
-       * answerer that later calls createOffer() to renegotiate (us, here)
-       * can hit "Failed to set SSL role for the transport" without it,
-       * because the DTLS role Chromium picked while answering doesn't
-       * carry over to a plain re-offer. Forcing an ICE restart makes
-       * Chromium regenerate the transport's role cleanly instead of trying
-       * to reuse the old one. The client already handles a mid-session
-       * offer generically (ControllerClient.tsx's payload.kind === "offer"
-       * branch), ICE-restarted or not, so this needs no client-side change.
-       */
-      const offer = await pc.createOffer({ iceRestart: true });
-      await pc.setLocalDescription(offer);
-      await pb().couchSignalPost({
-        recipientRole: "controller",
-        senderPeerId: "host",
-        payload: JSON.stringify({
-          kind: "offer",
-          sdp: offer,
-          to: controllerId,
-        }),
-      });
-      sentAny = true;
-    } catch (err) {
-      console.warn("[couch] renegotiate display failed:", err?.message || err);
-      reportOps("failed", { phase: "renegotiation", code: "DISPLAY_RENEGOTIATION_FAILED", message: err?.message });
-    }
-  }
-  return sentAny;
-}
-
 async function answerOffer(controllerId, remoteSdp, session) {
   let pc = peers.get(controllerId);
   if (pc) {
-    void peerVideo.get(pc)?.reset();
-    peerVideo.delete(pc);
     try {
       pc.close();
     } catch {
@@ -606,7 +385,6 @@ async function answerOffer(controllerId, remoteSdp, session) {
     console.warn(`[couch] ICE candidate error ${ev.errorCode || ""} ${ev.url || ""} ${ev.errorText || ""}`);
   };
   pc.onconnectionstatechange = () => {
-    if (pc.connectionState !== "connected") void peerVideo.get(pc)?.reset();
     if (pc.connectionState === "connected") reportOps("connected", { phase: "webrtc", code: "PEER_CONNECTED", transport: "webrtc", connectionState: "connected" });
     if (pc.connectionState === "failed") reportOps("failed", { phase: "webrtc", code: "PEER_CONNECTION_FAILED", message: "Host peer connection failed", transport: "webrtc", connectionState: "failed", iceState: pc.iceConnectionState });
   };
@@ -620,21 +398,6 @@ async function answerOffer(controllerId, remoteSdp, session) {
         controllerId,
         transport: "webrtc",
       });
-      // The first answer already carries video. Refresh only when the
-      // display mode changed after that track was attached.
-      if (pendingCaptureRefresh) {
-        void pushHostDisplayToPeers().then((sent) => {
-          if (sent) pendingCaptureRefresh = false;
-        });
-      }
-      // The rect may have been computed (and its one broadcast already sent)
-      // before this peer connected at all — fetch the current value directly
-      // rather than relying solely on that single push. Applied to the shared
-      // canvas pipeline, not per-peer — every viewer shares one capture.
-      void pb()
-        .couchCropRect?.()
-        .then((rect) => applyCropRect(rect))
-        .catch(() => {});
     };
     dc.onmessage = (e) => {
       if (typeof e.data !== "string") return;
@@ -693,38 +456,6 @@ async function answerOffer(controllerId, remoteSdp, session) {
   }
   pendingRemoteIce.delete(controllerId);
 
-  /*
-   * Online multiplayer for local-co-op games: push host application window to the peer so
-   * remotes see the game while sending pads. Capture is best-effort.
-   *
-   * Retry BEFORE the first answer rather than answering immediately and
-   * relying solely on the later renegotiated push (pushHostDisplayToPeers'
-   * 800ms/3s retries) to fix it up — that renegotiation hits a real
-   * Chromium bug ("Failed to set SSL role for the transport") when an
-   * answerer tries to re-offer, so a failed first capture used to mean no
-   * video, ever. A real couch party's game is already running before
-   * anyone joins, so attachDisplayTracks already succeeds on the very first
-   * try here and this loop exits immediately — zero behavior change for
-   * that case. Remote Play launches the game and the session in the same
-   * breath, so the window often isn't up yet when the offer arrives; this
-   * gives it up to ~6s to appear before the first answer goes out, so the
-   * working track is there from the start instead of depending on the
-   * broken retry path.
-   */
-  let capturedBeforeAnswer = false;
-  for (let attempt = 0; attempt < 12; attempt++) {
-    capturedBeforeAnswer = await attachDisplayTracks(pc);
-    if (capturedBeforeAnswer) break;
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }
-  console.log(
-    capturedBeforeAnswer
-      ? "[couch] display captured before first answer"
-      : "[couch] display NOT captured before first answer — will retry after"
-  );
-  pendingCaptureRefresh = !capturedBeforeAnswer;
-  if (!capturedBeforeAnswer) reportOps("failed", { phase: "capture", code: "DISPLAY_CAPTURE_MISSING", message: "No display track before first answer" });
-
   const answer = await pc.createAnswer();
   await pc.setLocalDescription(answer);
   await pb().couchSignalPost({
@@ -737,146 +468,6 @@ async function answerOffer(controllerId, remoteSdp, session) {
     }),
   });
 
-  /*
-   * Only fall back to the renegotiated push path when the first answer
-   * genuinely went out without a track — that path is known-fragile (see
-   * pushHostDisplayToPeers' iceRestart comment), so it must not run on
-   * every connection "just in case" once capture already succeeded above.
-   */
-  if (!capturedBeforeAnswer) {
-    window.setTimeout(() => {
-      void pushHostDisplayToPeers();
-    }, 800);
-    window.setTimeout(() => {
-      void pushHostDisplayToPeers();
-    }, 3000);
-  }
-
-  startStatsLogging(pc, controllerId);
-  startFrameWatchdog(pc, controllerId);
-}
-
-/**
- * Remote Play hang: the peer connects, the canvas draws at 60fps, yet the
- * video sender encodes nothing (framesEncoded 0, 0 kbps) so the client sits on
- * "waiting for the first video frame" forever. If the canvas-captured track
- * has produced no frames a few seconds after the answer, swap the sender to
- * the raw capture track — heavier (native resolution, no crop) but it makes
- * frames flow, and it logs which path failed.
- */
-function startFrameWatchdog(pc, controllerId) {
-  let attempts = 0;
-  const timer = window.setInterval(async () => {
-    attempts += 1;
-    if (!pc || ["closed", "failed", "disconnected"].includes(pc.connectionState) || attempts > 4) {
-      window.clearInterval(timer);
-      return;
-    }
-    if (pc.connectionState !== "connected") {
-      console.warn(`[couch] ${controllerId} WebRTC not connected after ${attempts * 3}s: conn=${pc.connectionState} ice=${pc.iceConnectionState} gathering=${pc.iceGatheringState} signaling=${pc.signalingState}`);
-      try {
-        const cands = {};
-        const pairs = {};
-        (await pc.getStats()).forEach((r) => {
-          if (r.type === "local-candidate") cands[`local:${r.candidateType}`] = (cands[`local:${r.candidateType}`] || 0) + 1;
-          if (r.type === "remote-candidate") cands[`remote:${r.candidateType}`] = (cands[`remote:${r.candidateType}`] || 0) + 1;
-          if (r.type === "candidate-pair") pairs[r.state] = (pairs[r.state] || 0) + 1;
-        });
-        console.warn(`[couch] ${controllerId} candidates=${JSON.stringify(cands)} pairs=${JSON.stringify(pairs)}`);
-      } catch {
-        /* diagnostic only */
-      }
-      return;
-    }
-    try {
-      const sender = pc.getSenders().find((s) => s.track?.kind === "video");
-      if (!sender) return;
-      let encoded = 0;
-      let bytes = 0;
-      (await pc.getStats()).forEach((r) => {
-        if (r.type === "outbound-rtp" && r.kind === "video") {
-          encoded = r.framesEncoded || 0;
-          bytes = r.bytesSent || 0;
-        }
-      });
-      if (encoded > 0 || bytes > 0) {
-        window.clearInterval(timer);
-        return;
-      }
-      console.warn(
-        `[couch] ${controllerId} sender has encoded no frames (track muted=${sender.track.muted}, ` +
-          `readyState=${sender.track.readyState}, dir=${pc.getTransceivers().find((t) => t.sender === sender)?.currentDirection})`
-      );
-      if (attempts < 2) return;
-      const raw = getRawDisplayTrack();
-      if (raw && sender.track.id !== raw.id) {
-        await sender.replaceTrack(raw);
-        applyVideoEncodePrefs(pc);
-        console.warn(`[couch] ${controllerId} canvas track produced no frames — fell back to raw capture track`);
-      }
-    } catch (err) {
-      console.warn("[couch] frame watchdog failed:", err?.message || err);
-    }
-  }, 3000);
-}
-
-/**
- * Periodic real numbers on what's actually being encoded — resolution,
- * framerate, bitrate, and (most useful) WHY the encoder is limited, if it
- * is. Answers "is this a video problem or an input problem" without
- * guessing from a subjective "feels laggy" report. Stops itself once the
- * connection is no longer live.
- */
-function startStatsLogging(pc, controllerId) {
-  void readPulsePreference();
-  let lastBytesSent = null;
-  let lastTs = null;
-  let reading = false;
-  const timer = window.setInterval(async () => {
-    if (peers.get(controllerId) !== pc || ["closed", "failed", "disconnected"].includes(pc.connectionState)) {
-      window.clearInterval(timer);
-      return;
-    }
-    if (reading) return;
-    reading = true;
-    try {
-      const video = peerVideo.get(pc);
-      const stats = await pc.getStats().catch(() => null);
-      if (peers.get(controllerId) !== pc || pc.connectionState !== "connected") return;
-      if (video && video === peerVideo.get(pc)) {
-        const metrics = lastState?.metrics?.find((m) => m.controllerId === controllerId);
-        const autoQuality = pulseEnabled === true && lastState?.active && lastState.session?.autoQuality !== false;
-        void video.observe(stats, metrics, autoQuality);
-      }
-      if (!stats) return;
-      stats.forEach((report) => {
-        if (report.type !== "outbound-rtp" || report.kind !== "video") return;
-        let bitrateKbps = null;
-        if (lastBytesSent != null && lastTs != null && report.bytesSent != null) {
-          const dtSec = (report.timestamp - lastTs) / 1000;
-          if (dtSec > 0) bitrateKbps = Math.round(((report.bytesSent - lastBytesSent) * 8) / dtSec / 1000);
-        }
-        lastBytesSent = report.bytesSent;
-        lastTs = report.timestamp;
-        console.log(
-          `[couch-stats] ${controllerId} video out: ${report.frameWidth || "?"}x${report.frameHeight || "?"}` +
-            ` @${report.framesPerSecond || "?"}fps` +
-            ` bitrate=${bitrateKbps != null ? bitrateKbps + "kbps" : "?"}` +
-            ` qualityLimitation=${report.qualityLimitationReason || "none"}` +
-            ` conn=${pc.connectionState}/ice=${pc.iceConnectionState}` +
-            ` encodeTimeAvg=${
-              report.totalEncodeTime && report.framesEncoded
-                ? `${Math.round((report.totalEncodeTime / report.framesEncoded) * 1000)}ms`
-                : "?"
-            }`
-        );
-      });
-    } catch {
-      /* best-effort diagnostic */
-    } finally {
-      reading = false;
-    }
-  }, COUCH_STATS_MS);
 }
 
 function paint(state) {
@@ -899,7 +490,6 @@ function paint(state) {
   }
 
   const s = state.session;
-  const isRemotePlay = Boolean(s.remotePlay);
   const snap = s.snapshot || {};
   const controllers = snap.controllers || [];
   const joinUrl = s.joinUrl || "";
@@ -916,9 +506,7 @@ function paint(state) {
     s.driverOk === false
       ? `<div class="couch-warn">${escapeHtml(
           s.driverReason ||
-            (isRemotePlay
-            ? "Controllers are still setting up. End Remote Play and start it again, then Allow if Windows asks."
-            : "Controllers are still setting up. End the session and click Start Couch Mode again, then Allow if Windows asks.")
+            "Controllers are still setting up. End the session and click Start Couch Mode again, then Allow if Windows asks."
         )}</div>`
       : "";
 
@@ -926,8 +514,8 @@ function paint(state) {
     <div class="couch-session">
       <div class="couch-session-head">
         <div>
-          <p class="couch-eyebrow">${isRemotePlay ? "Remote Play · live" : "Couch Mode · live"}</p>
-          <h1>${isRemotePlay ? "Streaming to your other PC" : "Connect Controllers"}</h1>
+          <p class="couch-eyebrow">Couch Mode &middot; live</p>
+          <h1>Connect Controllers</h1>
           <p class="couch-code">Code <strong>${escapeHtml(s.joinCode)}</strong></p>
         </div>
         <div class="couch-actions">
@@ -1016,24 +604,10 @@ async function startSession() {
   setStatus("Phone controllers live — scan the QR, or open playbound.club/c and enter the code");
 }
 
-/**
- * Tear down everything a session leaves behind client-side: the display
- * capture, live peer connections, data channels. Split out from
- * stopSession() (below) so it can also run when a session ends WITHOUT this
- * renderer's own Stop button — e.g. PlayBound Remote Play ending its session
- * from the main process on game exit. Without this, the next session would
- * silently reuse a stale display stream from the one that just ended (see
- * ensureHostDisplayStream's "reusing existing display stream" log) — a
- * screen-capture MediaStream stays "live" long after the game it was
- * capturing has closed.
- */
+// Release the controller data channels when a phone or party session ends.
 function cleanupPeerState() {
   stopSignalPoll();
-  stopHostDisplayStream();
-  pendingCaptureRefresh = false;
   for (const pc of peers.values()) {
-    void peerVideo.get(pc)?.reset();
-    peerVideo.delete(pc);
     try {
       pc.close();
     } catch {

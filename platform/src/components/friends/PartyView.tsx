@@ -385,23 +385,7 @@ export function PartyView({
     );
     if (hasCouchStream && !isLeader) {
       e?.preventDefault();
-      let base =
-        actions.couch?.joinUrl ||
-        party.couch.joinUrl ||
-        (party.couch.joinCode ? `https://playbound.club/c/${party.couch.joinCode}` : "");
-      if (!base) return;
-      try {
-        const u = new URL(base);
-        if (u.protocol === "http:") {
-          u.protocol = "https:";
-          base = u.toString();
-        }
-      } catch {
-        if (base.startsWith("http://")) base = `https://${base.slice(7)}`;
-      }
-      const sep = base.includes("?") ? "&" : "?";
-      const url = `${base}${sep}view=game`;
-      window.open(url, "playbound-game-view", "noopener,noreferrer");
+      window.open("/c/join?view=game","_blank","noopener,noreferrer");
       return;
     }
     // The original link could start a local game before a rejected join
@@ -1028,65 +1012,17 @@ export function PartyView({
               </ol>
             )}
 
-          {couchMode &&
-            actions.couch &&
-            (actions.couch.status === "ready" && actions.couch.joinCode ? (
-              <div className="w-full space-y-2 self-start">
-                <p className="text-sm font-semibold">
-                  Join couch co-op · code {actions.couch.joinCode}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Open the game view in a separate window (keyboard &amp; mouse by default). Phones
-                  can use <strong>playbound.club/c</strong> with the code.
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {actions.couch.joinUrl || actions.couch.joinCode ? (
-                    <button
-                      type="button"
-                      className={partyButtonClass("primary")}
-                      onClick={() => {
-                        let base =
-                          actions.couch!.joinUrl ||
-                          `https://playbound.club/c/${actions.couch!.joinCode}`;
-                        try {
-                          const u = new URL(base);
-                          if (u.protocol === "http:") {
-                            u.protocol = "https:";
-                            base = u.toString();
-                          }
-                        } catch {
-                          if (base.startsWith("http://")) base = `https://${base.slice(7)}`;
-                        }
-                        const sep = base.includes("?") ? "&" : "?";
-                        const url = `${base}${sep}view=game`;
-                        const w = Math.max(1024, Math.floor(window.screen.availWidth * 0.92));
-                        const h = Math.max(640, Math.floor(window.screen.availHeight * 0.92));
-                        window.open(
-                          url,
-                          "playbound-game-view",
-                          `popup=yes,noopener,noreferrer,width=${w},height=${h},left=40,top=20`
-                        );
-                      }}
-                    >
-                      Open game view
-                    </button>
-                  ) : null}
-                  {actions.couch.joinCode ? (
-                    <button
-                      type="button"
-                      className={partyButtonClass("secondary")}
-                      onClick={() => {
-                        void navigator.clipboard?.writeText(actions.couch!.joinCode || "");
-                      }}
-                    >
-                      Copy code
-                    </button>
-                  ) : null}
-                </div>
-              </div>
-            ) : (
-              actions.couch.status === "failed" ? <p className={partyNoteClass("error")}>{actions.couch.note}</p> : null
-            ))}
+          {couchMode && actions.couch && (
+            <div className="rounded-xl border border-border bg-card p-4">
+              <strong>{actions.couch.where}</strong>
+              <p className="mt-1 text-sm text-muted-foreground">{actions.couch.note}</p>
+              {isLeader && (
+                <a className="underline" href="https://rubylight.de/docs/browser-guests/" target="_blank" rel="noopener noreferrer">
+                  Set up guest access
+                </a>
+              )}
+            </div>
+          )}
 
           {/*
             Hosted and LAN notes, resolved server-side. The launcher renders the

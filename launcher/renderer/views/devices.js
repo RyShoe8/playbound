@@ -1,3 +1,4 @@
+import {mountStreaming} from "./nativeStreaming.js";
 import { state } from "../shared.js";
 import { navIconSvg } from "../navIcons.js";
 
@@ -11,6 +12,7 @@ export function mountDeviceHub(root) {
     <section class="pb-kit-panel pb-stream-host">
       <div class="pb-kit-line">
         <div><h2>Streaming</h2><p id="pb-stream-info">Checking this computer…</p>
+          <p>Rubylight can share your whole display and PC audio. Close private windows and mute notifications before hosting.</p>
           <p id="pb-stream-permission" role="status"></p></div>
         <button type="button" role="switch" aria-label="Stream games from this computer" id="pb-pc-host" disabled>Checking…</button>
       </div>
@@ -19,6 +21,7 @@ export function mountDeviceHub(root) {
       </details>
       <div role="status" id="pb-name-state"></div>
     </section>
+    <section class="pb-kit-panel" id="native-streaming"></section>
     <div class="pb-kit-pair">
       <section class="pb-kit-panel">
         <div class="pb-kit-line"><h2>Other computers</h2><button id="pb-pc-refresh">Refresh</button></div>
@@ -99,6 +102,8 @@ export function mountDeviceHub(root) {
       permission.textContent=data.streamingAllowed===false
         ? "Streaming is blocked on your account. Turn on Allow streaming for this PC on the PlayBound website under Devices."
         : "";
+      if (data.nativeStreamingAvailable) mountStreaming(root,data.devices);
+      else root.querySelector("#native-streaming").textContent="Remote Play is unavailable. Check for PlayBound updates.";
       list.replaceChildren();
       if (!data.devices.length) list.textContent="No other computers linked yet.";
       for(const pc of data.devices) {
@@ -109,8 +114,8 @@ export function mountDeviceHub(root) {
         const info=document.createElement("span");
         const last=Date.parse(pc.lastSeenAt);
         const fresh=Date.now()-last<150000;
-        const available=pc.capabilities?.remotePlayHost!==false && fresh;
-        info.textContent=[pc.platform,!fresh?"Offline":available?"Streaming on":"Streaming off"].filter(Boolean).join(" · ");
+        const available=pc.capabilities?.remotePlayHost===true && pc.capabilities?.rubylightHost===true && fresh;
+        info.textContent=[pc.platform,!fresh?"Offline":available?"Rubylight linked":pc.capabilities?.remotePlayHost?"Set up Rubylight":"Streaming off"].filter(Boolean).join(" · ");
         row.append(name,info);
         const actions=document.createElement("div");
         actions.className="pb-kit-line pb-pc-actions";

@@ -1,6 +1,6 @@
 # Couch Mode
 
-Phone → PC controller bridge for PlayBound. Phones are for **couch co-op** and for players who do not have a pad. Connect **online multiplayer** for local-only co-op titles still runs the game on the host PC; remotes join with a controller link (± P2P game view).
+PlayBound handles phone input. Rubylight 8.3.1 and Nightjar 8.3.1 handle game streaming. See [Remote Play](remote-play.md) for pairing and friend access.
 
 ## Phone join rule
 
@@ -24,8 +24,8 @@ Deep links / QR targets use the short path `playbound.club/c/CODE`. Legacy `/con
 ### Connect party (online multiplayer for local co-op)
 
 1. Create a party on a couch-only game (e.g. Streets of Rage Remake, TMNT, X-Men Arcade Remake).
-2. Host taps **Start Game** — Controllers start, and the host screen is shared best-effort for remotes.
-3. Friends use **Join online** — **keyboard & mouse by default** (Touch / Pad optional). Phones: scan QR or `playbound.club/c` + code.
+2. The host starts the game, opens Rubylight and creates a private controller invitation under Guests.
+3. Friends join through Rubylight. For local input only, pair a phone with the PlayBound code.
 4. Host tip for SoR / OpenBOR: **Escape** (or Alt+F4) quits when menus hide a Quit button.
 
 Local **Play** still offers the phone-controller popup when a game supports controllers — that flow is unchanged.
@@ -40,20 +40,9 @@ Local **Play** still offers the phone-controller popup when a game supports cont
 
 No separate driver download. PlayBound bundles and installs what it needs.
 
-## Architecture (pads + game view)
+## Input transport
 
-| Piece | Role |
-| --- | --- |
-| `/c` + `/c/[code]` | Short code entry + controller PWA (legacy `/controller` redirects / still works) |
-| `/api/couch/*` | Session codes, approve/kick, WebRTC signaling |
-| Launcher Couch Mode | Host UI, QR, WebRTC answerer (+ display tracks), LAN WebSocket fallback |
-| `VirtualControllerProvider` | Stable API; Windows uses ViGEm behind the scenes |
-
-Sessions are stored in Mongo (`couch_sessions`) so Vercel serverless instances share state. Input and video packets never go through the cloud — only signaling and session metadata. TURN is a rare NAT fallback, not the baseline path.
-
-**Hot path (do not put pads through Mongo):** guest pad → WebRTC DataChannel → Electron renderer → fire-and-forget IPC → ViGEm. Guest video is host `getDisplayMedia` → WebRTC. Signaling poll cadence is for join/ICE only, not steady-state input.
-
-Protocol details: [couch-input-protocol.md](./couch-input-protocol.md).
+The controller page uses a WebRTC data channel with platform signalling. Its LAN WebSocket fallback carries input only. The host authenticates controllers, assigns slots, neutralizes idle devices and forwards input through the virtual controller provider. Game video and audio never use this connection. Legacy game-view links lead to Rubylight guest setup.
 
 ## Bundled controller stack (Windows)
 
@@ -67,7 +56,7 @@ Maintainers: .NET SDK is optional (can build an alternate `PlayBound.VigemHost.e
 
 ## Proof game
 
-SuperTuxKart (`supertuxkart`) is a good smoke test: local multiplayer, standard gamepad. Connect couch titles (SoR / TMNT / X-Men) prove pads + optional host game view.
+SuperTuxKart (`supertuxkart`) is a good smoke test: local multiplayer, standard gamepad. Connect couch titles (SoR / TMNT / X-Men) prove phone input independently of Rubylight.
 
 ## Out of scope (later)
 

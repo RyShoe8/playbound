@@ -1,20 +1,6 @@
 import { Schema, model, models } from "mongoose";
 
-/**
- * The Remote Play request/handoff record — modeled on
- * `MultiplayerSession`'s ephemeral, TTL+heartbeat shape (short-lived
- * coordination record, not permanent history). A player's actual "played
- * remotely, 1h 42m" history is a `TelemetryEvent`, the same as any other
- * session-length stat already tracked — this model exists only while a
- * request is being handed off or a stream is live, not as an archive.
- *
- * This does NOT duplicate `CouchSession` — that still owns the actual WebRTC
- * signaling (offer/answer/ICE). This is just how the client device asks a
- * host device (both on the same account) to launch a game and hand back a
- * CouchSession join URL; see docs on `insert-catalog-wave` for the "don't
- * build a second system that does the same thing" lesson this mirrors.
- */
-
+/** Short-lived control plane only. Rubylight and Nightjar exchange video and input directly. */
 const RemotePlaySessionSchema = new Schema(
   {
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
@@ -23,23 +9,29 @@ const RemotePlaySessionSchema = new Schema(
     gameSlug: { type: String, required: true, index: true },
     editionSlug: { type: String, default: null },
 
+    provider: {type:String,enum:["builtin","nightjar"],default:"builtin"},
+    video: Schema.Types.Mixed,
+    protocol: { type: Number, default: 1 },
+    requestKey: String,
+    targetProof:String,
+    generation: String,
+    phase: String,
+    reserved: Boolean,
+    deadline: Date,
+    firstFrameAt: Date,
+    clientSeenAt: Date,
+    intent: String,
     status: {
       type: String,
       // requested: client asked, waiting for host to notice.
-      // ready: host launched the game and created a CouchSession — joinUrl is set.
-      // streaming: client has opened the game-view window (best-effort ack).
+      // ready: paired bridge connected and game launched.
+      // streaming: Nightjar reported actual displayed frames.
       // ended: game exited on the host, or the client disconnected.
       // declined: host was busy / user cancelled before "ready".
       enum: ["requested", "ready", "streaming", "ended", "declined"],
       default: "requested",
       index: true,
     },
-    /** Set once the host creates the CouchSession — what the client opens via openCouchGameView. */
-    joinUrl: { type: String, default: null },
-    resolution: { type: String, default: "1920x1080" },
-    fps: { type: Number, default: 60 },
-    codec: { type: String, default: "h264" },
-
     startedAt: { type: Date, required: true, default: Date.now },
     endedAt: { type: Date, default: null },
     terminationReason: {
@@ -61,6 +53,13 @@ const RemotePlaySessionSchema = new Schema(
 );
 
 RemotePlaySessionSchema.index({ hostDeviceId: 1, status: 1 });
+
+RemotePlaySessionSchema.index({userId:1, hostDeviceId:1}, {
+  unique:true, partialFilterExpression:{reserved:true},
+});
+RemotePlaySessionSchema.index({userId:1, clientDeviceId:1, requestKey:1}, {
+  unique:true, partialFilterExpression:{requestKey:{$type:"string"}},
+});
 
 const RemotePlaySession = models.RemotePlaySession || model("RemotePlaySession", RemotePlaySessionSchema);
 export default RemotePlaySession;

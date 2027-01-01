@@ -127,7 +127,13 @@ contextBridge.exposeInMainWorld("playbound", {
   openFolder: (dir) => ipcRenderer.invoke("open-folder", dir),
   clearContext: () => ipcRenderer.invoke("clear-context"),
   openExternal: (url, opts) => ipcRenderer.invoke("open-external", url, opts || null),
-  openCouchGameView: (url) => ipcRenderer.invoke("open-couch-game-view", url),
+  nativeStreaming:(action,params)=>ipcRenderer.invoke("native-streaming",action,params),
+  remotePlayCancel:()=>ipcRenderer.invoke("remote-play-cancel"),
+  onRemotePlayProgress:(cb)=>{
+    const listener=(_event,text)=>cb(text);
+    ipcRenderer.on("remote-play-progress",listener);
+    return ()=>ipcRenderer.removeListener("remote-play-progress",listener);
+  },
   remotePlayRequest: (opts) => ipcRenderer.invoke("remote-play-request", opts),
   linkedAccessories: (change) => ipcRenderer.invoke("linked-accessories",change),
   remotePlayRenameDevice: (deviceId, name) => ipcRenderer.invoke("remote-play-rename-device", deviceId, name),
@@ -384,7 +390,6 @@ contextBridge.exposeInMainWorld("playbound", {
   couchStart: (opts) => ipcRenderer.invoke("couch-start", opts || {}),
   couchStop: () => ipcRenderer.invoke("couch-stop"),
   couchState: () => ipcRenderer.invoke("couch-state"),
-  couchCropRect: () => ipcRenderer.invoke("couch-crop-rect"),
   couchRefresh: () => ipcRenderer.invoke("couch-refresh"),
   couchControllerAction: (action, controllerId, playerSlot) =>
     ipcRenderer.invoke("couch-controller-action", action, controllerId, playerSlot),
@@ -409,8 +414,6 @@ contextBridge.exposeInMainWorld("playbound", {
     ipcRenderer.on("couch-state", listener);
     return () => ipcRenderer.removeListener("couch-state", listener);
   },
-  onCouchCropRect: (cb) => ipcRenderer.on("couch-crop-rect", (_event, data) => cb(data || null)),
-  onCouchCropUpdate: (cb) => ipcRenderer.on("couch-crop-update", (_event, data) => cb(data || null)),
   onCouchStatus: (cb) => ipcRenderer.on("couch-status", (_event, data) => cb(data || {})),
   onCouchPeerSend: (cb) =>
     ipcRenderer.on("couch-peer-send", (_event, data) => cb(data || {})),

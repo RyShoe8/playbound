@@ -1,3 +1,4 @@
+import { advance, boundDevice, conflict, view } from "@/lib/remotePlay/lifecycle";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import dbConnect from "@/lib/db";
@@ -9,13 +10,6 @@ interface RouteContext {
   params: Promise<{ id: string }>;
 }
 
-const ACTIVE_TTL_MS = 2 * 60 * 1000;
-
-/**
- * GET /api/remote-play/requests/[id] — the client device polling its own
- * request for a status change ("requested" → "ready" once the host has
- * launched the game and created a CouchSession, or "declined"/"ended").
- */
 export async function GET(req: Request, context: RouteContext) {
   const userId = await getFriendsUserId(req);
   if (!userId) {
@@ -27,56 +21,24 @@ export async function GET(req: Request, context: RouteContext) {
   if (!doc) {
     return NextResponse.json({ error: "Request not found" }, { status: 404 });
   }
-  return NextResponse.json({
-    id: doc._id.toString(),
-    status: doc.status,
-    joinUrl: doc.joinUrl,
-    gameSlug: doc.gameSlug,
-    editionSlug: doc.editionSlug,
-    terminationReason: doc.terminationReason,
-  });
+  if (
+    doc.protocol === 2 &&
+    !(await boundDevice(req, userId, doc.clientDeviceId)) &&
+    !(await boundDevice(req, userId, doc.hostDeviceId))
+  )
+    return conflict("Device verification required", 403);
+  if (+doc.expiresAt <= Date.now()) return conflict("Request expired", 410);
+  return NextResponse.json(view(doc));
 }
 
-/**
- * PATCH /api/remote-play/requests/[id] — either side advances the handoff:
- * the host sets {status:"ready", joinUrl} once the game is launched and a
- * CouchSession exists, or {status:"declined"} if it can't serve the
- * request; the client can ack {status:"streaming"}; either side can end it.
- * Authorization is account-scoped only (both devices already belong to this
- * userId, enforced at request-creation time) — no separate host/client
- * token, matching how /api/devices itself is account-scoped.
- */
 export async function PATCH(req: Request, context: RouteContext) {
   try {
     const userId = await getFriendsUserId(req);
-    if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    if (!userId) return conflict("Unauthorized", 401);
     const { id } = await context.params;
     const body = patchRemotePlayRequestSchema.parse(await req.json());
     await dbConnect();
-
-    const update: Record<string, unknown> = { lastHeartbeat: new Date() };
-    if (body.status) update.status = body.status;
-    if (body.joinUrl) update.joinUrl = body.joinUrl;
-    if (body.status === "ended" || body.status === "declined") {
-      update.endedAt = new Date();
-      if (body.terminationReason) update.terminationReason = body.terminationReason;
-      // Let it drop off shortly rather than lingering as a dead row.
-      update.expiresAt = new Date(Date.now() + 30 * 1000);
-    } else {
-      update.expiresAt = new Date(Date.now() + ACTIVE_TTL_MS);
-    }
-
-    const doc = await RemotePlaySession.findOneAndUpdate(
-      { _id: id, userId },
-      { $set: update },
-      { returnDocument: "after" }
-    );
-    if (!doc) {
-      return NextResponse.json({ error: "Request not found" }, { status: 404 });
-    }
-    return NextResponse.json({ id: doc._id.toString(), status: doc.status, joinUrl: doc.joinUrl });
+    return await advance(req, userId, id, body);
   } catch (err) {
     if (err instanceof z.ZodError) {
       return NextResponse.json({ error: err.issues[0]?.message ?? "Invalid request" }, { status: 400 });

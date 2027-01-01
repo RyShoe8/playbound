@@ -1,3 +1,4 @@
+import { RubylightGuest } from "@/components/couch/RubylightGuest";
 import { ControllerClient } from "@/components/couch/ControllerClient";
 import { connection } from "next/server";
 
@@ -13,6 +14,6 @@ export default async function ControllerJoinPage({ params, searchParams }: PageP
   await connection();
   const { code } = await params;
   const q = searchParams ? await searchParams : {};
-  const layout = q.view === "game" ? "game" : "default";
-  return <ControllerClient code={String(code || "").toUpperCase()} layout={layout} />;
+  if(q.view==="game")return <RubylightGuest/>;
+  return <ControllerClient code={String(code || "").toUpperCase()} />;
 }

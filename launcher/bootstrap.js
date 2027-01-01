@@ -166,7 +166,11 @@ process.on("unhandledRejection", (reason) => {
 });
 
 try {
-  runtime = require("./main.js");
+  if (process.argv.includes("--playbound-stream")) {
+    app.disableHardwareAcceleration();
+    app.whenReady().then(()=>require("./services/streaming/bridge").runBridge(app,require("electron").safeStorage))
+      .catch(()=>app.exit(1));
+  } else runtime = require("./main.js");
 } catch (err) {
   reportCrash(err, "startup");
   const { message } = classifyError(err);

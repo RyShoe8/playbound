@@ -201,7 +201,8 @@ describe("couch parties", () => {
     ).toBe(true);
     expect(
       computePartyActions(couchInput({ viewerId: "u2" })).join.label
-    ).toBe(PARTY_COPY.waitingForController);
+    ).toBe(PARTY_COPY.joinOnline);
+    expect(computePartyActions(couchInput({viewerId:"u2"})).join.enabled).toBe(true);
     expect(
       computePartyActions(
         couchInput({
@@ -242,7 +243,7 @@ describe("couch parties", () => {
   it("never waits on a server a couch party does not have", () => {
     const a = computePartyActions(couchInput({ viewerId: "u2", hostMode: "self" }));
     expect(a.join.visible).toBe(true);
-    expect(a.join.label).toBe(PARTY_COPY.waitingForController);
+    expect(a.join.label).toBe(PARTY_COPY.joinOnline);
     expect(a.notes).toEqual([]);
   });
 

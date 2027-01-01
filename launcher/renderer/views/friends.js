@@ -9,7 +9,6 @@ import { componentCardHtml, openOfficialSite } from "../installPrompt.js";
 
 /** Third-party programs the party requirement banners explain and link to. */
 const PARTY_COMPONENTS = {
-  vigem: { icon: "controller", name: "ViGEmBus", role: "Controller support", maker: "Nefarius Software Solutions", license: "Open source", url: "https://github.com/nefarius/ViGEmBus", urlLabel: "ViGEmBus on GitHub" },
   netbird: { icon: "network", name: "NetBird", role: "Virtual LAN", maker: "NetBird GmbH", license: "Open source", url: "https://netbird.io", urlLabel: "netbird.io" },
 };
 const isMac = window.playbound?.platform?.getOS?.() === "macos";
@@ -23,8 +22,8 @@ import { createFreeOfferCard, createGameCard } from "../cards.js";
 import { CADENCE } from "../cadence.js";
 import { pollSuspended } from "../pollGate.js";
 import { maybeOfferPhoneControllerThenPlay } from "../phoneController.js";
-import { ensureCouchBackground, startCouchSessionQuiet, pushHostDisplayToPeers } from "./couch.js";
-import { ensureHostDisplayStream } from "../hostDisplayStream.js";
+import {openGuestStream} from "./nativeStreaming.js";
+
 import { maybeShowLaunchGuidance } from "../guidanceModal.js";
 import { browserEditionPartyUrl, browserPartyUrl, catalogGameSupportsParty, partyEditionChoices } from "../partyGameEligibility.js";
 import { friendDirectory } from "../friendDirectory.js";
@@ -1753,11 +1752,10 @@ const ICON = {
 
 let cachedNetBirdStatus = null;
 let cachedJavaStatus = null;
-let cachedVigemStatus = null;
 const loggedMissingReqs = new Set();
 
 function partyRequirementsFor(party) {
-  if (!party?.gameSlug) return { needsNetBird: false, needsJava: false, needsVigem: false };
+  if (!party?.gameSlug) return { needsNetBird: false, needsJava: false };
   const slug = String(party.gameSlug || "").toLowerCase();
   const hostMode = String(party.hostMode || "");
   const isLanEnabled = Boolean(party.lan?.enabled);
@@ -1765,37 +1763,13 @@ function partyRequirementsFor(party) {
   const needsNetBird = hostMode !== "couch" && (isLanEnabled || hostMode === "self" || isP2POrLanGame);
   const needsJava = /mindustry|triplea|freecol|megaglest/i.test(slug);
 
-  // Couch-over-online titles (e.g. TMNT Rescue-Palooza, X-Men, Streets of Rage, Lovers in a Dangerous Spacetime):
-  // When played in an online party, host runs the game and remote guests connect their pads via ViGEm.
-  const couchOnly = new Set(party.couchOnlyGames || []);
-  const isCouchGame = Boolean(
-    couchOnly.has(party.gameSlug) ||
-    /tmnt|rescue-palooza|x-men|streets-of-rage|metal-slug-remake|relic-hunters-zero|lovers-in-a-dangerous/i.test(slug)
-  );
-  const needsVigem = Boolean(party.couch?.enabled || hostMode === "couch" || isCouchGame);
-
-  return { needsNetBird, needsJava, needsVigem };
+  return { needsNetBird, needsJava };
 }
 
-function buildRequirementsBannerHtml(party, isLeader = false) {
+function buildRequirementsBannerHtml(party) {
   const reqs = partyRequirementsFor(party);
-  if (!reqs.needsNetBird && !reqs.needsJava && (!isLeader || !reqs.needsVigem)) return "";
+  if (!reqs.needsNetBird && !reqs.needsJava) return "";
 
-  if (isLeader && reqs.needsVigem && cachedVigemStatus !== null && !cachedVigemStatus.installed) {
-    return `
-      <div class="party-req-banner party-req-warning">
-        <div class="party-req-icon">${ICON.alert}</div>
-        <div class="party-req-body">
-          <p class="party-req-title">Install controller support (ViGEmBus)</p>
-          <p class="party-req-desc">Hosting ${escapeHtml(party.gameTitle || "this game")} online needs ViGEmBus, a free, open-source virtual-controller driver included with PlayBound from its official release. It lets remote friends join as Player 2, 3 or 4 with their own controller, and shows them to the game as standard Xbox pads. Windows asks for administrator approval once.</p>
-          ${componentCardHtml(PARTY_COMPONENTS.vigem, { compact: true })}
-        </div>
-        <button type="button" id="btn-party-install-vigem" class="party-btn btn-primary party-req-btn">
-          ${ICON.download} Install Controller Driver
-        </button>
-      </div>
-    `;
-  }
 
   if (reqs.needsNetBird && cachedNetBirdStatus !== null && !cachedNetBirdStatus.installed) {
     return `
@@ -2299,8 +2273,6 @@ function buildPartyViewHtml(party) {
           memberReqWarning = ` · <span class="party-member-warn" title="NetBird Virtual LAN required on this PC">${uiIcon("triangleAlert")} NetBird needed</span>`;
         } else if (reqs.needsJava && cachedJavaStatus && !cachedJavaStatus.usable) {
           memberReqWarning = ` · <span class="party-member-warn" title="Java Runtime required on this PC">${uiIcon("triangleAlert")} Java needed</span>`;
-        } else if (isLeader && reqs.needsVigem && cachedVigemStatus && !cachedVigemStatus.installed) {
-          memberReqWarning = ` · <span class="party-member-warn" title="ViGEm controller driver required on Host">${uiIcon("triangleAlert")} ViGEm needed</span>`;
         }
       }
       return `
@@ -2472,29 +2444,13 @@ function buildPartyViewHtml(party) {
       .map((step) => `<li>${escapeHtml(String(step))}</li>`).join("")}</ol></div>`
     : "";
 
-  /*
-   * The one thing a couch party needs on screen: the join link for remotes.
-   * The leader's launcher publishes the code when it starts the session, so until
-   * then members are told what is about to happen rather than shown nothing.
-   * Multiplayer Type (client filter) gates this — not server hostMode alone.
-   */
-  // Code, link and the what-happens-next line all come from actions.couch.
-  const couchPanel = isCouchMode && actions ? actions.couch : null;
-  const couchHtml = !isCouchMode || !couchPanel
-    ? ""
-    : couchPanel.status === "ready" && couchPanel.joinCode
+  const couchHtml = isCouchMode && actions?.couch
     ? `<div class="party-couch">
-         <p class="party-section-label">Join couch co-op</p>
-         <p class="party-couch-code">Code <strong>${escapeHtml(String(couchPanel.joinCode))}</strong></p>
-         <p class="view-sub">Players use their phone or controller to join on the host screen. Open playbound.club/c with the code for the touch controller.</p>
-         <button type="button" id="btn-party-couch-copy" class="party-btn btn-secondary" data-code="${escapeHtml(
-           String(couchPanel.joinCode)
-         )}">${ICON.phone} Copy code</button>
-         <button type="button" id="btn-party-couch-open" class="party-btn btn-primary" data-url="${escapeHtml(
-           couchPanel.joinUrl || `https://playbound.club/c/${couchPanel.joinCode}`
-         )}">${ICON.phone} Open controller view</button>
+         <p class="party-section-label">Rubylight co-op</p>
+         <p class="party-inline-note">${escapeHtml(actions.couch.note)}</p>
+         ${isLeader ? '<button type="button" id="btn-party-couch-open" class="party-btn btn-secondary">Open Rubylight</button>' : ""}
        </div>`
-    : couchPanel.status === "failed" ? `<p class="party-inline-note party-hosted-error">${escapeHtml(couchPanel.note)}</p>` : "";
+    : "";
 
   const playingPillHtml =
     actions && actions.playingPill
@@ -3939,40 +3895,15 @@ function wirePartyView(slot, party) {
         isCouchGame
       );
       if (hasCouchStream && !isLeader) {
-        let base =
-          party.actions?.couch?.joinUrl ||
-          couch.joinUrl ||
-          (couch.joinCode ? `https://playbound.club/c/${couch.joinCode}` : "");
-        if (!base) {
-          setStatus("Waiting for the host to start online multiplayer…");
+        await openGuestStream();
+        return;
+      }
+      if (hasCouchStream && isLeader) {
+        const stream = await window.playbound.nativeStreaming("status");
+        if (!stream.hostRunning) {
+          setStatus("Start Rubylight 8.3.1 on this Windows PC first. Use Open Rubylight for setup.");
           return;
         }
-        // Always HTTPS — http join URLs show Chrome "Not secure" and break mixed content.
-        try {
-          const u = new URL(base);
-          if (u.protocol === "http:") {
-            u.protocol = "https:";
-            base = u.toString();
-          }
-        } catch {
-          if (base.startsWith("http://")) base = `https://${base.slice(7)}`;
-        }
-        // Game view only — no phone-controller chrome. PC vs phone is asked in that window.
-        const sep = base.includes("?") ? "&" : "?";
-        const url = `${base}${sep}view=game`;
-        // Real Electron BrowserWindow (not window.open → denied → Chrome).
-        // Inherits launcher Chromium flags so LAN WebRTC can work like when it succeeded before.
-        if (window.playbound.openCouchGameView) {
-          const res = await window.playbound.openCouchGameView(url);
-          if (!res?.ok) {
-            setStatus(res?.error || "Could not open game view", true);
-            return;
-          }
-        } else if (window.playbound.openExternal) {
-          void window.playbound.openExternal(url);
-        }
-        setStatus("Opened game view — streaming game from host PC.");
-        return;
       }
       // A direct-IP game needs both the NetBird segment and the host's game
       // listener. Arm the join locally while the host's probe is catching up;
@@ -4039,18 +3970,11 @@ function wirePartyView(slot, party) {
               }
               if (game.instantPlay) await window.playbound.browserGame("start", updated.gameSlug);
               else await window.playbound.openExternal(room);
-              if (await maybeStartPartyCouch(partyId, updated)) {
-                const stream = await ensureHostDisplayStream(true);
-                if (stream) await pushHostDisplayToPeers();
-                setStatus(!stream ? "Could not capture your display. Check screen recording permissions." :
-                  updated.gameSlug === "panzer-marshal" ? "Choose a scenario and turn off AI for both sides. Take turns on this screen." :
-                  updated.gameSlug === "poolsim" ? "Choose Pass & Play. Take turns shooting on this screen." :
-                  "Game opened. Guests can join through the party.", !stream);
-              }
+              setStatus("Invite your players privately from Rubylight. Choose controller-only access for co-op.");
+              await window.playbound.nativeStreaming("console");
               return;
             }
           }
-          await maybeStartPartyCouch(partyId, updated);
           await launchPartyGame(updated);
         }
       } finally {
@@ -4120,30 +4044,11 @@ function wirePartyView(slot, party) {
     });
   }
 
-  const couchCopyBtn = slot.querySelector("#btn-party-couch-copy");
-  if (couchCopyBtn) {
-    couchCopyBtn.addEventListener("click", () => {
-      const code = couchCopyBtn.dataset.code || "";
-      if (!code) return;
-      void window.playbound.clipboardWrite?.(code);
-      setStatus("Copied code — friends Open game view, or phones use playbound.club/c.");
-    });
-  }
   const couchOpenBtn = slot.querySelector("#btn-party-couch-open");
   if (couchOpenBtn) {
     couchOpenBtn.addEventListener("click", () => {
-      const url = couchOpenBtn.dataset.url || "";
-      if (!url) return;
-      const sep = url.includes("?") ? "&" : "?";
-      const gameViewUrl = `${url}${sep}view=game`;
-      void (async () => {
-        if (window.playbound.openCouchGameView) {
-          const res = await window.playbound.openCouchGameView(gameViewUrl);
-          if (!res?.ok) setStatus(res?.error || "Could not open game view", true);
-          return;
-        }
-        if (window.playbound.openExternal) void window.playbound.openExternal(gameViewUrl);
-      })();
+      if(String(party.leaderId)===String(currentUserId(party))) void window.playbound.nativeStreaming("console");
+      else void openGuestStream();
     });
   }
 
@@ -4330,7 +4235,7 @@ function wirePartyView(slot, party) {
 async function wireRequirementsCheck(slot, party) {
   const reqs = partyRequirementsFor(party);
   const isLeader = String(party.leaderId) === String(currentUserId(party));
-  if (!reqs.needsNetBird && !reqs.needsJava && (!isLeader || !reqs.needsVigem)) return;
+  if (!reqs.needsNetBird && !reqs.needsJava) return;
 
   const container = slot.querySelector("#party-requirements-container");
   if (!container) return;
@@ -4351,13 +4256,6 @@ async function wireRequirementsCheck(slot, party) {
     }
   }
 
-  if (isLeader && reqs.needsVigem && cachedVigemStatus === null && window.playbound?.getVigemStatus) {
-    try {
-      cachedVigemStatus = await window.playbound.getVigemStatus();
-    } catch {
-      cachedVigemStatus = { installed: false };
-    }
-  }
 
   const partyKey = `${party.id}:${party.gameSlug}`;
   if (reqs.needsNetBird && cachedNetBirdStatus && !cachedNetBirdStatus.installed) {
@@ -4384,19 +4282,6 @@ async function wireRequirementsCheck(slot, party) {
       });
     }
   }
-  if (isLeader && reqs.needsVigem && cachedVigemStatus && !cachedVigemStatus.installed) {
-    const logKey = `${partyKey}:vigem`;
-    if (!loggedMissingReqs.has(logKey)) {
-      loggedMissingReqs.add(logKey);
-      postTelemetry("party_requirement_missing", {
-        partyId: party.id,
-        gameSlug: party.gameSlug,
-        requirement: "vigem",
-        role: "leader",
-      });
-    }
-  }
-
   const bannerHtml = buildRequirementsBannerHtml(party, isLeader);
   if (container.innerHTML.trim() !== bannerHtml.trim()) {
     container.innerHTML = bannerHtml;
@@ -4407,41 +4292,6 @@ async function wireRequirementsCheck(slot, party) {
     container.addEventListener("click", (event) => {
       const link = event.target.closest?.("[data-pb-link]");
       if (link) openOfficialSite(link.dataset.pbLink);
-    });
-  }
-
-  const vigemBtn = container.querySelector("#btn-party-install-vigem");
-  if (vigemBtn) {
-    vigemBtn.addEventListener("click", async () => {
-      vigemBtn.disabled = true;
-      vigemBtn.innerHTML = `${ICON.loader} Installing controller driver so your controllers work — approve Windows…`;
-      try {
-        const res = await window.playbound.installVigem?.({ confirmed: true });
-        if (res && res.ok) {
-          cachedVigemStatus = { installed: true };
-          container.innerHTML = `
-            <div class="party-req-banner party-req-success">
-              <div class="party-req-icon">${ICON.check}</div>
-              <div class="party-req-body">
-                <p class="party-req-title">ViGEm Driver Ready</p>
-                <p class="party-req-desc">Virtual controllers are ready to host remote players.</p>
-              </div>
-            </div>
-          `;
-          setTimeout(() => {
-            if (slot.dataset.sig) slot.dataset.sig = "";
-            void api.refreshFriendsData();
-          }, 2000);
-        } else {
-          vigemBtn.disabled = false;
-          vigemBtn.innerHTML = `${ICON.download} Retry Controller Driver Install`;
-          setStatus(res?.error || "ViGEm setup failed. Please approve the Windows prompt.", true);
-        }
-      } catch (err) {
-        vigemBtn.disabled = false;
-        vigemBtn.innerHTML = `${ICON.download} Retry Controller Driver Install`;
-        setStatus(err?.message || "Failed to setup controller driver.", true);
-      }
     });
   }
 
@@ -4624,45 +4474,6 @@ async function isGameReadyToPlay(slug) {
     // Unknown is not "missing": failing the check must not block a launch that
     // would have worked. play() still refuses if it really is not installed.
     return true;
-  }
-}
-
-/**
- * Start online multiplayer controllers for a couch party and publish the code.
- *
- * Only the leader reaches this — members Join online via the controller link —
- * because the session belongs to the machine running the game. Also starts host
- * display capture (best-effort) so remotes can receive the game view over WebRTC.
- */
-async function maybeStartPartyCouch(partyId, party) {
-  if (!party?.couch?.enabled) return;
-  try {
-    /*
-     * Through startCouchSessionQuiet rather than couchStart: it reuses a
-     * session that is already up, and — the part that matters — starts the
-     * WebRTC signalling poll. Calling the IPC directly mints a code that no
-     * phone can ever complete a connection against.
-     */
-    const state = await startCouchSessionQuiet({
-      hostLabel: "PlayBound Party",
-      reserveHostSlot: false,
-    });
-    const session = state?.session;
-    if (!state?.active || !session?.joinCode) {
-      throw new Error("Could not start online controllers.");
-    }
-    ensureCouchBackground();
-    await window.playbound.setPartyCouchSession(partyId, {
-      joinCode: session.joinCode,
-      joinUrl: session.joinUrl || "",
-    });
-    return true;
-  } catch (err) {
-    await window.playbound
-      .setPartyCouchSession(partyId, {
-        error: err.message || "Could not start online controllers.",
-      })
-      .catch(() => {});
   }
 }
 
@@ -5092,46 +4903,8 @@ async function launchPartyGame(party) {
           address: peerConnect?.host ? `${peerConnect.host}:${peerConnect.port}` : null,
         });
         if (party.couch?.enabled && isLeader) {
-          // The game process is running now — capture its application window and stream to peers.
-          // Retry: OpenBOR / fullscreen often aren't capturable for a few seconds after launch.
-          // Guests may open game view after the first minutes — keep trying while couch is live.
-          void (async () => {
-            const delays = [0, 1500, 3500, 7000, 12000, 20000, 35000, 55000, 90000];
-            let captured = false;
-            let pushed = false;
-            for (const wait of delays) {
-              if (wait) await new Promise((r) => setTimeout(r, wait));
-              try {
-                const couch = await window.playbound.couchState?.();
-                if (!couch?.active) return;
-              } catch {
-                return;
-              }
-              // Retries force a new capture in case the first grab was pre-game / black.
-              const stream = await ensureHostDisplayStream(wait > 0);
-              if (!stream) continue;
-              captured = true;
-              setStatus("Sharing game view for online multiplayer…");
-              const ok = await pushHostDisplayToPeers();
-              if (ok) {
-                pushed = true;
-                setStatus("Game view shared with connected guests.");
-                return;
-              }
-              setStatus("Game view ready — waiting for guests to open Join Game…");
-            }
-            if (!captured) {
-              setStatus(
-                "Online pads ready — could not capture the display. Keep the game on the main monitor.",
-                true
-              );
-            } else if (!pushed) {
-              setStatus(
-                "Pads ready — open Join Game on the guest PC so game view can connect.",
-                true
-              );
-            }
-          })();
+          setStatus("Open Rubylight → Guests to invite players. The PlayBound code pairs input only.");
+          await window.playbound.nativeStreaming("console");
         }
         if (!(isLeader && party.hostMode === "self")) {
           const peerAddress = peerConnect?.host

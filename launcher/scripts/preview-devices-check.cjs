@@ -74,8 +74,8 @@ const folder="dist/preview-checks";
    const denied=await ctx.request.post("/api/remote-play/requests",{data:{hostDeviceId:deviceId,clientDeviceId:"preview-player",gameSlug:"openra"}});
    expect(denied.status()).toBe(409);
    await register(true);
-   const allowed=await ctx.request.post("/api/remote-play/requests",{data:{hostDeviceId:deviceId,clientDeviceId:"preview-player",gameSlug:"openra"}});
-   expect(allowed.ok()).toBe(true);
+   const outdated=await ctx.request.post("/api/remote-play/requests",{data:{hostDeviceId:deviceId,clientDeviceId:"preview-player",gameSlug:"openra"}});
+   expect(outdated.status()).toBe(426);
    for(const [key,path] of [["devices","/devices"],["game","/games/openra"],["campaigns","/events"]]){
      await page.goto(path,{waitUntil:"domcontentloaded"});
      if(key==="devices"){

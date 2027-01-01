@@ -39,7 +39,6 @@ function createHostService(deps) {
   const metrics = createMetrics();
 
   let session = null; // { sessionId, joinCode, hostToken, joinUrl, ... }
-  let pendingRemotePlay = false;
   let wsServer = null;
   let wsPort = 0;
   let wsToken = "";
@@ -95,7 +94,7 @@ function createHostService(deps) {
         return handle;
       } catch (err) {
         console.warn("[couch] virtual controller create failed:", err?.message || err);
-        onFailure({ phase: "controller", code: "VIRTUAL_CONTROLLER_FAILED", message: err?.message, remotePlay: session?.remotePlay || pendingRemotePlay });
+        onFailure({ phase: "controller", code: "VIRTUAL_CONTROLLER_FAILED", message: err?.message });
         // Soft handle so transport/debug still work without ViGEm.
         const soft = {
           slot,
@@ -412,7 +411,6 @@ function createHostService(deps) {
 
   async function createSession(opts = {}) {
     await stopSession();
-    pendingRemotePlay = Boolean(opts.remotePlay);
 
     const notify = (message) => {
       broadcast("couch-status", { message: String(message || "") });
@@ -478,13 +476,6 @@ function createHostService(deps) {
       // PlayBound Controls can activate for the former without ever
       // running during actual multiplayer couch co-op.
       solo: Boolean(opts.solo),
-      // Set only by PlayBound Remote Play (main.js's remote-play-request
-      // handling) — never by the real couch-party UI flow or the solo
-      // phone-controller path above. Lets main.js end this specific
-      // session on game exit without changing exit behavior for a real
-      // party or a solo phone-controller session, both of which stay open
-      // after exit exactly as they do today.
-      remotePlay: Boolean(opts.remotePlay),
       streamingMetricsEnabled: Boolean(data.streamingMetricsEnabled),
       driverOk: probe.ok,
       driverReason: probe.ok
@@ -626,7 +617,6 @@ function createHostService(deps) {
       }
     }
     session = null;
-    pendingRemotePlay = false;
     clients.clear();
     lastInputBySlot.clear();
     for (const set of socketsByController.values()) {
