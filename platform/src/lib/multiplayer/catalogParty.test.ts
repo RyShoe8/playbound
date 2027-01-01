@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Game } from "@/lib/data/types";
 import type { Edition } from "@/lib/editionTypes";
-import { catalogParty } from "./catalogParty";
+import { catalogParty, catalogRecipe } from "./catalogParty";
 import { comparePartyLists, partyCoverage, partyLabels } from "./partyCoverage";
 import { supportsLauncherParty } from "./support";
 import { partyLaunchEdition, preferredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
@@ -16,6 +16,15 @@ const game = {
 } as Game;
 
 describe("catalog party eligibility", () => {
+  it("uses a backup recipe only if the game has no stored installer", () => {
+    const backup = { ...game, slug: "warzone-2100", launcherInstall: undefined };
+    expect(catalogRecipe(backup)?.addons?.length).toBeGreaterThan(0);
+    const stored = { ...game.launcherInstall!, addons: [], fixes: null };
+    expect(catalogRecipe({ ...backup, launcherInstall: stored })).toEqual(stored);
+    const replacement = { enabled: false, kind: "external" as const };
+    expect(catalogRecipe({ ...backup, launcherInstall: replacement })).toEqual(replacement);
+  });
+
   it.each([
     ["kerbal-space-program","luna-multiplayer",{kind:"locate-then-zip",overlayUrl:"https://github.com/LunaMultiplayer/LunaMultiplayer/releases/download/0.29.2/LunaMultiplayer-Client-Release.zip"},"science",undefined],
     ["star-wars-knights-of-the-old-republic","kjk-co-op",{kind:"github-zip",repo:"kjk-engine/kjk"},"lobby code",3],

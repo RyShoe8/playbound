@@ -110,7 +110,7 @@ const {
   sanitizePlayerName,
 } = require("./services/gamePlayerName");
 const playboundGameToken = require("./services/playboundGameToken");
-const { reconcileCatalog, startupCatalog } = require("./services/catalogMerge");
+const { mergeCatalogEntry, reconcileCatalog, startupCatalog } = require("./services/catalogMerge");
 const virtualLan = require("./services/virtualLan");
 const {
   firstRunnableOnPlatform,
@@ -2416,10 +2416,9 @@ async function ensureCatalogEntry(slug, forceRemote = false) {
     if (!entry?.slug) return existing || null;
     registerCatalogEntryHosts(entry);
     const merged = {
-      ...(existing || {}),
-      ...entry,
+      ...mergeCatalogEntry(existing, entry),
       fixes: entry.fixes ?? null,
-      hostLaunch: entry.hostLaunch ?? existing?.hostLaunch ?? null,
+      hostLaunch: entry.hostLaunch ?? null,
     };
     setCatalog([...catalog.filter((e) => e.slug !== entry.slug), merged]);
     saveCatalogCache(catalog);

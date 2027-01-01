@@ -14,10 +14,10 @@ type CatalogGame = Game & { integrations?: CatalogIntegrations | null };
 /** Resolve the same recipe for player-facing lists and admin reports. */
 export function catalogRecipe(game: Game) {
   if (!isPcInstallCandidate(game)) return null;
-  const fallback = launcherInstallBySlug[game.slug] ?? null;
-  const stored = game.launcherInstall;
-  if (!stored) return fallback;
-  return { ...fallback, ...stored, addons: stored.addons?.length ? stored.addons : fallback?.addons };
+  // The catalog has already resolved the database recipe. Treat it as a
+  // unit, just as /games/[slug]/install and generated Official editions do.
+  // Mixing in the old package can revive retired downloads and fixes.
+  return game.launcherInstall ?? launcherInstallBySlug[game.slug] ?? null;
 }
 
 export function isPublicPartyEdition(ed: Edition) {

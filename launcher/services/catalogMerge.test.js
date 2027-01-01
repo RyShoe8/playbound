@@ -13,9 +13,29 @@
 
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { reconcileCatalog, startupCatalog } = require("./catalogMerge");
+const { mergeCatalogEntry, reconcileCatalog, startupCatalog } = require("./catalogMerge");
 
 const g = (slug, extra = {}) => ({ slug, title: slug, ...extra });
+
+test("a new installer cannot inherit retired instructions after refresh, single-game fetch or offline restart", () => {
+  const old = g("example", {
+    kind: "direct-zip", url: "https://old.example/game", urlMacX64: "https://old.example/mac",
+    fixes: { exeHint: "old.exe" }, launchArgs: ["--old"], registryTitles: ["old"],
+    needsAdmin: true, checksumMd5: "a".repeat(32), addons: [{ id: "old" }],
+    hostLaunch: { port: 1234 }, coverImage: "cover.webp",
+  });
+  const update = g("example", { kind: "external", url: "https://new.example/game", addons: [] });
+  const expected = { ...update, coverImage: old.coverImage };
+  assert.deepEqual(mergeCatalogEntry(old, update), expected);
+  const bundled = [old];
+  const { games } = reconcileCatalog({ remote: [update], bundled, cached: [old] });
+  assert.deepEqual(games, [expected]);
+  for (const cachedIsTrusted of [false, true]) {
+    const cached = JSON.parse(JSON.stringify(games));
+    assert.deepEqual(startupCatalog({ cached, bundled, cachedIsTrusted }), [expected]);
+  }
+  assert.equal(old.launchArgs[0], "--old");
+});
 
 test("duplicate game listings stay out of offline and refreshed catalogs without losing real editions", () => {
   const stale = [

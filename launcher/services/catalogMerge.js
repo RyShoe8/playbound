@@ -33,14 +33,37 @@ function filterRetiredEditionsFromEntry(entry) {
   return { ...entry, editions: filtered };
 }
 
+// A complete installer replaces the old one. Keeping a removed argument,
+// overlay or digest can change the program that runs or reject its update.
+// Legacy display-only rows without a kind still need recipe enrichment.
+const installFields = [
+  "repo", "assetPattern", "assetPatternMac", "assetPatternLinux", "exeHint",
+  "url", "urlMac", "urlMacX64", "urlWinArm64", "urlLinux", "urlLinuxArm64",
+  "fileName", "fileNameMac", "fileNameLinux", "archiveInstallerName", "uploadId",
+  "versionLabel", "knownExePaths", "launchArgs", "steamAppId", "steamPrerequisites",
+  "checksumMd5", "registryTitles", "installRoot", "connectArgs", "note", "addons",
+  "overlayUrl", "overlayFileName", "overlayDest", "unwrapSingleRoot", "needsDosBox",
+  "needsAdmin", "needsDirectDrawWrapper", "needsDotNetMajor", "fixes", "requiresBaseDir",
+  "baseExeHint", "windowSize", "autoMaximize", "gameplayClients", "probeGameplayClient",
+  "gogPresenceId", "hostLaunch",
+];
+
+function mergeCatalogEntry(previous, entry) {
+  const merged = { ...previous, ...entry };
+  if (entry.kind) {
+    for (const key of installFields) {
+      if (!Object.hasOwn(entry, key)) delete merged[key];
+    }
+  }
+  return merged;
+}
+
 /** Field-level merge for one slug: bundled < cached < authoritative. */
 function enrich(entry, bundledBySlug, cachedBySlug) {
-  const merged = {
-    ...(bundledBySlug.get(entry.slug) || {}),
-    ...(cachedBySlug.get(entry.slug) || {}),
-    ...entry,
-  };
-  return filterRetiredEditionsFromEntry(merged);
+  const bundled = bundledBySlug.get(entry.slug);
+  const cached = cachedBySlug.get(entry.slug);
+  const previous = cached ? mergeCatalogEntry(bundled, cached) : bundled;
+  return filterRetiredEditionsFromEntry(mergeCatalogEntry(previous, entry));
 }
 
 function indexBySlug(list) {
@@ -106,14 +129,15 @@ function startupCatalog({ cached, bundled, cachedIsTrusted = true }) {
    */
   if (!cachedIsTrusted) {
     const cachedBySlug = indexBySlug(cachedList);
-    return bundledList.map((entry) =>
-      filterRetiredEditionsFromEntry({ ...entry, ...(cachedBySlug.get(entry.slug) || {}) })
-    );
+    return bundledList.map((entry) => {
+      const current = cachedBySlug.get(entry.slug);
+      return filterRetiredEditionsFromEntry(current ? mergeCatalogEntry(entry, current) : { ...entry });
+    });
   }
 
   return cachedList.map((entry) =>
-    filterRetiredEditionsFromEntry({ ...(bundledBySlug.get(entry.slug) || {}), ...entry })
+    filterRetiredEditionsFromEntry(mergeCatalogEntry(bundledBySlug.get(entry.slug), entry))
   );
 }
 
-module.exports = { reconcileCatalog, startupCatalog };
+module.exports = { mergeCatalogEntry, reconcileCatalog, startupCatalog };
