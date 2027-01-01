@@ -1,3 +1,4 @@
+import { checkRecordingSample } from "./campaignReviewFixture";
 import { expect, it } from "vitest";
 import { checkFearScoreboard, checkRebornRound } from "./campaignRoundLogs";
 
@@ -5,7 +6,7 @@ const roster=["red","blue","red","blue"].map((team,i)=>({
   id:"p"+i,team,side:team==="red"?"1":"2",bot:false,account:"uid"+i,
 }));
 const b={roster,attempt:"one",match:"one",map:"wake",build:"0.4.8.14",startedAfter:1,endedBy:9};
-const links=roster.map(({id},i)=>({id,name:"Test Pilot "+i}));
+const links=roster.map(({id,account,team},i)=>({id,account,team,name:"Test Pilot "+i}));
 const logs=links.map(({name},i)=>"[info] BF server stats: round over, "+name+(i%2?" lost":" won"));
 const end="BF rotation: the round is over; Iwo Jima in 15 s";
 
@@ -13,8 +14,11 @@ it("checks a Reborn round against a separately supplied roster without printing 
   const lines=[...logs].reverse().concat(end).join("\r\n");
   expect(checkRebornRound(b,lines,links)).toEqual({matchedNames:4,reportedWinner:"red",accountsVerified:false});
   for(const invalid of [
-    links.slice(1), [...links,links[1]], [...links.slice(1),{id:"p0",name:"test pilot 1"}],
-    [...links.slice(1),{id:"unknown",name:"Test Pilot 0"}],
+    links.slice(1), [...links,links[1]], [...links.slice(1),{...links[0],name:"test pilot 1"}],
+    [...links.slice(1),{...links[0],id:"unknown"}],
+    [...links.slice(1),{...links[0],account:"visitor"}],
+    [...links.slice(1),{...links[0],team:"blue"}],
+    links.map(({id,name})=>({id,name})),
   ]) expect(()=>checkRebornRound(b,lines,invalid)).toThrow();
 });
 
@@ -48,4 +52,9 @@ it("rejects incomplete, malformed or mixed scoreboards",()=>{
     text.replace(stamp+"Team Kills: 0\r\n",""),text.replace("Objective: 0","Score: 0"),
     text.slice(0,text.lastIndexOf("\r\n")),text+"\n"+text,text+"\n"+stamp+"Team: Team 3",
   ]) expect(()=>checkFearScoreboard(b,broken)).toThrow();
+});
+
+it("checks native files through the offline review command", async () => {
+  await checkRecordingSample("battlefield-1943",b,[[...logs].reverse().concat(end).join("\r\n"),links],{reportedWinner:"red"},"reborn");
+  await checkRecordingSample("f-e-a-r-platinum",b,[text],{matchedUids:4,winnerVerified:false},"fear-evo-combat-evolved");
 });

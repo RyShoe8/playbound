@@ -36,9 +36,13 @@ const env = {
   MIRROR_ARCHIVE_DIR: root + "/archives", PLAYBOUND_SITE_URL: url,
 };
 let agent;
-const rooms = [10, 6, 4].map(maxPlayers => ({
+const capacities = gameSlug === "nazi-zombies-portable" ? [4, 2, 3] : [10, 6, 4];
+// Exercise different bot populations in the same two simultaneous rooms.
+// A stale or cross-room query must fail even with zero humans connected.
+const botTargets = ["soldat", "cs2d"].includes(gameSlug) ? [2, 1, 0] : null;
+const rooms = capacities.map((maxPlayers, i) => ({
   gameSlug, editionSlug: "official", communityServerId: randomBytes(12).toString("hex"),
-  name: "Private preflight " + maxPlayers, settings: { maxPlayers },
+  name: "Private preflight " + maxPlayers, settings: { maxPlayers, ...(botTargets && { botTarget: botTargets[i] }) },
 }));
 async function api(route, method = "GET", body) {
   const res = await fetch(url + route, {
@@ -73,7 +77,8 @@ async function verify(room, expected) {
     const r = rooms.find(x => x.communityServerId === id);
     if (r && jobs[id]?.status === "running") {
       const result = await api("/managed/" + id + "/players");
-      if (result.maxPlayers === room.settings.maxPlayers && result.players === 0) {
+      if (result.maxPlayers === room.settings.maxPlayers && result.players === 0 &&
+          (!botTargets || result.bots === room.settings.botTarget)) {
         assert.ok(r.pid > 0 && r.roomId);
         assert.equal(r.gameSlug, gameSlug);
         assert.equal(r.settings.maxPlayers, room.settings.maxPlayers);
@@ -119,7 +124,7 @@ try {
   await remove(rooms[2], replacement);
   await remove(rooms[1], before[1]);
   assert.equal((await api("/managed")).rooms.length, 0);
-  console.log(gameSlug, "passed separate 10/6 rooms, recovery, 4-slot port reuse and shutdown");
+  console.log(gameSlug, "passed separate", capacities.slice(0,2).join("/"), "rooms, recovery,", capacities[2], "slot port reuse and shutdown");
 } finally {
   // The enclosing transient service reaps any orphan on error and removes its private /tmp.
   for (const room of rooms) await api("/managed/" + room.communityServerId, "DELETE").catch(() => {});

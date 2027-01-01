@@ -1,3 +1,4 @@
+import { checkRecordingFiles } from "./campaignReviewFixture";
 import { afterEach, expect, it } from "vitest";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -24,19 +25,25 @@ const roster=accounts.map((account,i)=>({id:"p"+i,account,side:"crew",team:"crew
 const binding={game:"no-more-room-in-hell",edition:"official",attempt,match:attempt,build:"1.1.5.0",map:"nmo_broadway",
   startedAfter:start,endedBy:end,goal:{objective:"extract"},roster};
 
-it("checks DayZ timed survival, displacement and final squad spacing over UTC midnight",()=>{
+it("checks DayZ timed survival, displacement and final squad spacing over UTC midnight",async ()=>{
   const time=Date.UTC(2026,0,1,23,56),file=join(dir(),"timed.ADM");
-  function run(stage:number,body:string){
+  function reservation(stage:number){
     const endedBy=time+(stage+1)*300000;
-    const b={...binding,game:"dayz",build:"test",startedAfter:time,endedBy,map:dayzMap,
+    return {...binding,game:"dayz",build:"test",startedAfter:time,endedBy,map:dayzMap,
       goal:{objective:dayzGoals[stage]},roster:roster.map((seat,i)=>({...seat,account:dayzIds[i]}))};
+  }
+  function run(stage:number,body:string){
+    const b=reservation(stage);
     writeFileSync(file,body);
-    const segment=readRecording(b,[String(time),String(endedBy),file]);
+    const segment=readRecording(b,[String(time),String(b.endedBy),file]);
     if(segment.kind!=="log")throw Error("Expected DayZ admin log");
     return logRound(b.game,b,segment).result;
   }
-  for(const [i,objective] of dayzGoals.entries())
+  for(const [i,objective] of dayzGoals.entries()){
     expect(run(i,dayzReport(time,i+1))).toEqual({kind:"cooperative",objective,cleared:true});
+    const b=reservation(i);
+    await checkRecordingFiles(b,[String(time),String(b.endedBy),file],{matchedSeats:b.roster.length});
+  }
   expect(run(1,dayzReport(time,2,249))).toMatchObject({cleared:false});
   expect(run(2,dayzReport(time,3,200,51))).toMatchObject({cleared:false});
   expect(run(2,dayzReport(time,3,200,50))).toMatchObject({cleared:true});
@@ -52,7 +59,7 @@ it("checks DayZ timed survival, displacement and final squad spacing over UTC mi
   ])expect(()=>run(0,invalid)).toThrow();
 });
 
-it("binds the GE:S map to balanced Steam teams and every consecutive round",()=>{
+it("binds the GE:S map to balanced Steam teams and every consecutive round",async ()=>{
   const b={...binding,game:"goldeneye-source",map:"ge_archives",build:"5.0.6",
     roster:roster.map((p,i)=>({...p,side:String(i+2),team:"team-"+i}))};
   const file=join(dir(),"pb_ge_"+attempt+".json");
@@ -69,6 +76,7 @@ it("binds the GE:S map to balanced Steam teams and every consecutive round",()=>
     return captureRound(b.game,b,readCaptureFiles(b,[file])).result;
   };
   expect(parse()).toEqual({kind:"teams",winner:"3"});
+  await checkRecordingFiles(b,[file]);
   expect(prepare).toThrow("already recorded");
   expect(parse({rounds:[rounds[0],{...rounds[1],final:true}]})).toEqual({kind:"teams",winner:null});
   for(const invalid of [{map:"ge_aztec"},{attempt:"b".repeat(32)},{ended:start+1000},{seats:[seats[1],seats[1]]},
@@ -77,7 +85,7 @@ it("binds the GE:S map to balanced Steam teams and every consecutive round",()=>
     {rounds:rounds.map(r=>({...r,team:"0"}))}]) expect(()=>parse(invalid)).toThrow();
 });
 
-it("imports a dedicated Kart heat only with a complete grid, unique finish times and an independent slot map",()=>{
+it("imports a dedicated Kart heat only with a complete grid, unique finish times and an independent slot map",async ()=>{
   const b={...binding,game:"sonic-robo-blast-2-kart",map:"MAP01",build:"1.6",
     roster:roster.map((p,i)=>({...p,side:String(i),team:"driver-"+i}))};
   const file=join(dir(),"pb-kart-result.txt"),slots=join(dir(),"links.json");
@@ -98,6 +106,7 @@ it("imports a dedicated Kart heat only with a complete grid, unique finish times
   expect(()=>readRecording(b,[String(start),String(end),join(dir(),"solo.lmp"),slots])).toThrow("Client replays");
   const body=["KART 1.6 "+attempt+" MAP01 2","GRID 1","GRID 2","TIME 1 1440","TIME 2 1380","END",""].join("\r\n");
   expect(run(body).result).toEqual({kind:"racing",finish:[{account:accounts[1],position:1},{account:accounts[0],position:2}]});
+  await checkRecordingFiles(b,[String(start),String(end),file,slots]);
   expect(prepare).toThrow("fresh Kart");
   for(const bad of [body+body,body.replace("MAP01","MAP02"),body.replace(attempt,"a".repeat(32)),
     body.replace("GRID 1","GRID 2"),body.replace("TIME 1","TIME 2"),body.replace("END","CANCEL disconnect"),
@@ -107,7 +116,7 @@ it("imports a dedicated Kart heat only with a complete grid, unique finish times
   expect(()=>run(body)).toThrow("Unlinked");
 });
 
-it("decodes a Linux UT log, credits the captor's side, and rejects unsafe or partial rounds",()=>{
+it("decodes a Linux UT log, credits the captor's side, and rejects unsafe or partial rounds",async ()=>{
   const b={...binding,game:"unreal-tournament",map:"CTF-Face",build:"469",match:utMatch,
     roster:roster.map((p,i)=>({...p,side:String(i),team:"team-"+i}))};
   const file=join(dir(),"ctf.log"),slots=join(dir(),"slots.json");
@@ -121,6 +130,7 @@ it("decodes a Linux UT log, credits the captor's side, and rejects unsafe or par
   const bytes=Buffer.alloc(log.length*4);
   for(let i=0;i<log.length;i++)bytes.writeUInt32LE(log.charCodeAt(i),4*i);
   writeFileSync(file,bytes);
+  await checkRecordingFiles(b,[String(start),String(end),file,slots]);
   expect(parse().result).toEqual({kind:"teams",winner:"0"});
   expect(parse().players.map(p=>p.score)).toEqual([1,0]);
   writeFileSync(file,bytes.subarray(0,-1));
@@ -138,7 +148,7 @@ it("decodes a Linux UT log, credits the captor's side, and rejects unsafe or par
   expect(parse).toThrow("linked human");
 });
 
-it("checks SWAT objectives independently of round success and requires the complete crew",()=>{
+it("checks SWAT objectives independently of round success and requires the complete crew",async ()=>{
   const b={...binding,game:"swat-4-gold-edition",map:"A-Bomb Nightclub",build:"1.1",
     match:"entry-a",goal:{objective:"rescue-civilians"}};
   const file=join(dir(),"coop.form"),slots=join(dir(),"slots.json");
@@ -150,6 +160,7 @@ it("checks SWAT objectives independently of round success and requires the compl
     return logRound(b.game,b,record).result;
   };
   expect(run(swatReport())).toMatchObject({cleared:true});
+  await checkRecordingFiles(b,[String(start),String(end),file,slots]);
   expect(run(swatReport({"5":"0","8":"3","9":"0"}).replace(/(2[57])\.(\d+)\.(\d+)/g,"$1[$2][$3]"))).toMatchObject({cleared:true});
   expect(run(swatReport({"22":"11"}))).toMatchObject({cleared:false});
   expect(run(swatReport({"25.0.1":"2"}))).toMatchObject({cleared:false});
@@ -161,7 +172,7 @@ it("checks SWAT objectives independently of round success and requires the compl
   expect(run(swatReport({"25.0.1":"2"}))).toMatchObject({cleared:true});
 });
 
-it("selects the bound advancement only and rejects partial, recycled or mixed-version snapshots",()=>{
+it("selects the bound advancement only and rejects partial, recycled or mixed-version snapshots",async ()=>{
   const world="survival-17",objective="minecraft:story/mine_stone";
   const b={...binding,game:"minecraft",edition:"java",goal:{world,objective,baseline:0,target:2},
     roster:roster.map((p,i)=>({...p,account:"56010ee0-fc0b-48a2-a44d-00000000000"+i}))};
@@ -180,15 +191,18 @@ it("selects the bound advancement only and rejects partial, recycled or mixed-ve
   save(before,1);
   expect(JSON.stringify(load())).not.toContain("unrelated");
   expect(captureRound(b.game,b,load()).players.map(p=>p.score)).toEqual([1,0]);
+  await checkRecordingFiles(b,[String(start),String(end),before,after]);
   expect(()=>readCaptureFiles(b,[String(start),String(end),after,after])).toThrow("independent");
   b.roster[0].account="../elsewhere";
   expect(load).toThrow("UUID");
 });
 
-it("imports a host's original commander result and rejects the wrong recording",()=>{
+it("imports a host's original commander result and rejects the wrong recording",async ()=>{
   const b={...binding,game:"total-annihilation-commander-pack",edition:"open-annihilation",build:"0.9.13",
     match:"a".repeat(64),map:"Metal",roster:roster.map((p,i)=>({...p,team:String(i+1),side:String(i+1)}))};
-  const files=["meta.json","index.json"].map(f=>join(dir(),f));
+  const files=["meta.json","index.json","observation.json"].map(f=>join(dir(),f));
+  writeFileSync(files[2],JSON.stringify({attempt,map:b.map,build:b.build,
+    players:b.roster.map(({side,account})=>({side,account}))}));
   writeFileSync(files[0],JSON.stringify({oademo:1,recording:{sha256:b.match},
     recorded:{by:"open-annihilation 0.9.13",how:"multiplayer",after_crash:false},
     game:{kind:"multiplayer",ended:"finished",length_ticks:1800},map:{name:b.map},
@@ -198,11 +212,12 @@ it("imports a host's original commander result and rejects the wrong recording",
     players:[1,2].map(number=>({number,watcher:false,final:{kills:5,losses:4,commanders_lost:2-number}}))}));
   const check=()=>captureRound(b.game,b,readCaptureFiles(b,[String(start),String(end),...files]));
   expect(check().result).toEqual({kind:"strategy",winner:"2"});
+  await checkRecordingFiles(b,[String(start),String(end),...files]);
   b.match="b".repeat(64);
   expect(check).toThrow("Unrelated");
 });
 
-it("requires the independent slot mapping for a closed Jedi Academy team log",()=>{
+it("requires the independent slot mapping for a closed Jedi Academy team log",async ()=>{
   const [red,blue]=["a".repeat(32),"b".repeat(32)];
   const b={...binding,game:"star-wars-jedi-knight-jedi-academy",roster:roster.map((p,i)=>({...p,
     account:i?blue:red,team:i?"blue":"red",side:i?"blue":"red"}))};
@@ -217,13 +232,14 @@ it("requires the independent slot mapping for a closed Jedi Academy team log",()
   }
   writeFileSync(slots,JSON.stringify({1:red,3:blue}));
   expect(read().result).toEqual({kind:"teams",winner:"blue"});
+  await checkRecordingFiles(b,[String(start),String(end),log,slots]);
   writeFileSync(slots,JSON.stringify({1:blue,3:red}));
   expect(read).toThrow("Unbound");
   writeFileSync(slots,JSON.stringify({32:red,3:blue}));
   expect(read).toThrow("slot map");
 });
 
-it("writes a single exclusive private order and reads the recorder's result",()=>{
+it("writes a single exclusive private order and reads the recorder's result",async ()=>{
   writeRescueOrder(binding,dir());
   expect(readFileSync(join(dir(),"pb_rescue_order.txt"),"utf8").trim().split("\n"))
     .toEqual([attempt,binding.map,"2",...accounts]);
@@ -235,6 +251,7 @@ it("writes a single exclusive private order and reads the recorder's result",()=
     const record={source:"nmrih",attempt,match:attempt,build:binding.build,map:binding.map,
       started:start,ended:end,connections,events};
     writeFileSync(file,JSON.stringify(record));
+    await checkRecordingFiles(binding,[file]);
     const read=()=>captureRound(binding.game,binding,readCaptureFiles(binding,[file]));
     expect(read().players.map(p=>p.extracted)).toEqual([false,success]);
     writeFileSync(file,JSON.stringify({...record,connections:[connections[0],{...connections[1],account:"other"}]}));
@@ -249,23 +266,29 @@ it("never writes orders for unsupported maps, bots, duplicated identities or mis
     {roster:[roster[0],{...roster[1],bot:true}]},{roster:[roster[0],{...roster[1],account:"invalid"}]}])
     expect(()=>writeRescueOrder({...binding,...edit},dir())).toThrow("private NMO");
 });
-it("imports raw Tracker and paired CnCNet files with an independent witness window",()=>{
+it("imports raw Tracker and paired CnCNet files with an independent witness window",async ()=>{
   const seats=roster.map((p,i)=>({...p,account:String(i+1),side:String(i+1),team:String(i+1)}));
   const tracker={...binding,game:"project-reality-bf2",roster:seats,map:"black_gold:gpm_cq:64"};
   const dune={...binding,game:"dune-2000",roster:seats,map:"arena"};
+  const observation=join(dir(),"observation.json");
+  writeFileSync(observation,JSON.stringify({attempt,map:dune.map,build:dune.build,
+    players:seats.map(({side,account})=>({side,account}))}));
   const replay=join(dir(),"game.PRdemo"), one=join(dir(),"1.dmp"), two=join(dir(),"2.dmp");
   writeFileSync(replay,Buffer.from(demo(start),"base64"));
   writeFileSync(one,Buffer.from(report("1"),"base64"));
   writeFileSync(two,Buffer.from(report("2"),"base64"));
   const args=[String(start),String(end)];
+  await checkRecordingFiles(tracker,[...args,replay]);
+  await checkRecordingFiles(dune,[...args,one,two,observation]);
   expect(captureRound(tracker.game,tracker,readCaptureFiles(tracker,[...args,replay])).result.kind).toBe("territory");
-  expect(captureRound(dune.game,dune,readCaptureFiles(dune,[...args,one,two])).result).toEqual({kind:"strategy",winner:"1"});
-  expect(()=>captureRound(dune.game,dune,readCaptureFiles(dune,[...args,one,one]))).toThrow("disagree");
+  expect(captureRound(dune.game,dune,readCaptureFiles(dune,[...args,one,two,observation])).result).toEqual({kind:"strategy",winner:"1"});
+  expect(()=>captureRound(dune.game,dune,readCaptureFiles(dune,[...args,one,one,observation]))).toThrow("disagree");
+  expect(()=>readCaptureFiles(dune,[...args,one,two])).toThrow();
   expect(()=>readCaptureFiles(dune,[...args,one])).toThrow();
   expect(()=>readCaptureFiles(tracker,[String(start-1),String(end),replay])).toThrow("reservation");
 });
 
-it.each(["counter-strike-source","team-fortress-2"])("requires final scores and an independent room witness for %s",game=>{
+it.each(["counter-strike-source","team-fortress-2"])("requires final scores and an independent room witness for %s",async game=>{
   const tf=game==="team-fortress-2";
   const [left,right]=tf?["Red","Blue"]:["CT","TERRORIST"];
   const map=tf?"koth_king":"de_dust2";
@@ -290,6 +313,7 @@ it.each(["counter-strike-source","team-fortress-2"])("requires final scores and 
     return logRound(game,b,segment).result;
   }
   expect(read()).toEqual({kind:"teams",winner:left});
+  await checkRecordingFiles(b,[score,room]);
   expect(read(tf?lines(0,2):lines(3,12))).toEqual({kind:"teams",winner:right});
   for(const invalid of [lines(1,0),lines(2,2),lines(3,1),final.replace(right,left),final.replace("Log file closed.",""),
     final+"\nLog file closed.",'World triggered "Round_Start"\n'+final,final.replace(/with "\d+"/,'with "1"')])
@@ -300,7 +324,7 @@ it.each(["counter-strike-source","team-fortress-2"])("requires final scores and 
     expect(()=>read(final,changes)).toThrow();
 });
 
-it("selects the reserved Red Eclipse team duel from server history and excludes other modes and players",()=>{
+it("selects the reserved Red Eclipse team duel from server history and excludes other modes and players",async ()=>{
   const file=join(dir(),"matches.json");
   const seats=roster.map((p,i)=>({...p,side:i?"omega":"alpha",team:i?"two":"one"}));
   const b={...binding,game:"red-eclipse",map:"bloodlust",match:"bloodlust-"+end/1000,roster:seats};
@@ -312,6 +336,7 @@ it("selects the reserved Red Eclipse team duel from server history and excludes 
     return readRecording(b,[file]);
   }
   expect(read()).toMatchObject({kind:"provider",body:match});
+  await checkRecordingFiles(b,[file]);
   expect(()=>read({},match)).toThrow();
   for(const changes of [{map:"other"},{ended:match.ended-1},{duration:61},{draw:true},{timed:true},{modeid:3},{mutators:1},
     {teams:teams.map(t=>({...t,score:1}))},{players:players.slice(1)},...[{bot:true},{handle:"unlinked"},{team:"omega"}]

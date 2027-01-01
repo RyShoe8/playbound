@@ -1,7 +1,6 @@
 import { lstatSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import games from "../game-host/sourceRooms.json";
-import { z } from "zod";
 import { sourceRecording } from "../src/lib/events/campaignHosted.server";
 import { eclipseHistory, type Binding, type Recording } from "../src/lib/events/campaignReaders";
 import { kartOrder, kartSlug } from "../src/lib/events/campaignKart.server";
@@ -19,7 +18,7 @@ export function readPrivateFile(file:string, limit:number) {
   return bytes;
 }
 
-function rescueOrder(b:Reservation) {
+export function rescueOrder(b:Reservation) {
   const ids=b.roster.map(p=>p.account);
   if(b.game!=="no-more-room-in-hell" || b.edition!=="official" || b.build!=="1.1.5.0" ||
       !/^[a-f0-9]{32}$/.test(b.attempt) || b.match!==b.attempt ||
@@ -68,10 +67,15 @@ function json(file:string,limit:number) {
   return JSON.parse(readPrivateFile(file,limit).toString("utf8").replace(/^\uFEFF/,""));
 }
 
-function advancements(b:Reservation,files:string[]) {
+export function advancementGoal(b:Reservation) {
   const {world,objective}=b.goal??{};
   if(!world || !objective || !/^minecraft:[a-z0-9_/-]+$/.test(objective))
     throw Error("Choose a specific Java advancement and world");
+  return {world,objective};
+}
+
+function advancements(b:Reservation,files:string[]) {
+  const {world,objective}=advancementGoal(b);
   const [before,after]=files.map(folder=>{
     const root=realpathSync(folder);
     if(!lstatSync(folder).isDirectory() || basename(root)!==world ||
@@ -112,13 +116,15 @@ export function readCaptureFiles(b:Reservation,args:string[]) {
   const meta=matchWindow(b,args);
   if(b.game==="minecraft" && b.edition==="java" && files.length===2)
     return {...meta,source:"java-advancements",...advancements(b,files)};
-  if(b.game==="total-annihilation-commander-pack" && b.edition==="open-annihilation" && files.length===2)
-    return {...meta,source:"oa-replay",meta:json(files[0],1024*1024),index:json(files[1],16*1024*1024)};
+  if(b.game==="total-annihilation-commander-pack" && b.edition==="open-annihilation" && files.length===3)
+    return {...meta,source:"oa-replay",meta:json(files[0],1024*1024),index:json(files[1],16*1024*1024),
+      observation:json(files[2],16*1024)};
   const pr=b.game==="project-reality-bf2";
-  if(b.edition!=="official" || (!pr && b.game!=="dune-2000") || files.length!==(pr?1:2))
+  if(b.edition!=="official" || (!pr && b.game!=="dune-2000") || files.length!==(pr?1:3))
     throw Error("Unexpected recording files for this game or edition");
   return pr ? {...meta,source:"tracker",demo:readPrivateFile(files[0],18*1024*1024).toString("base64")} :
-    {...meta,source:"cncnet",reports:files.map(path=>readPrivateFile(path,67500).toString("base64"))};
+    {...meta,source:"cncnet",observation:json(files[2],16*1024),
+      reports:files.slice(0,2).map(path=>readPrivateFile(path,67500).toString("base64"))};
 }
 
 // Linux UCC 469 writes four-byte TCHAR values. A plain UTF-8 read loses the

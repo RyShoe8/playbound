@@ -379,6 +379,8 @@ export const launchFixesSchema = z
     // For independently downloaded packages that still require the desktop
     // client. Steam store installs and Steam SDK dependencies are automatic.
     requiresSteam: perPlatform(z.boolean()).optional(),
+    // A single Steam sourcemods directory, never a command or executable.
+    sourceSdk2013Mod: z.union([z.literal(false), z.string().regex(/^[a-z][a-z0-9_]{0,47}$/)]).optional(),
     // Use only the matching GOG primary task's installed DOSBox config pair.
     gogDosBox: z.boolean().optional(),
     // Prepared by the publisher's setup, with original media supplied by the

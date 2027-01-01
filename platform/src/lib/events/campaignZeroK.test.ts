@@ -1,3 +1,4 @@
+import { checkRecordingSample } from "./campaignReviewFixture";
 import { gzipSync } from "node:zlib";
 import { expect, it } from "vitest";
 import { checkZeroKDuel } from "./campaignZeroK.server";
@@ -128,4 +129,9 @@ it("checks the expected build, map, roster and full time window", () => {
     {roster:expected.roster.map(p => ({...p, bot:true}))}]) {
     expect(() => checkZeroKDuel({...expected,...change},html,replay())).toThrow();
   }
+});
+
+it("checks native files through the offline review command", async () => {
+  await checkRecordingSample("zero-k",expected,[html,replay()],{matchedPlayers:2});
+  await checkRecordingSample("beyond-all-reason",bar,[report(),replay(1,"",true)],{reportedWinner:"crew1"});
 });

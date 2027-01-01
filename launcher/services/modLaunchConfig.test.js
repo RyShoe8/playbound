@@ -197,6 +197,7 @@ test("actual playGameInner appends scenario args to edition args and leaves a la
     directDrawWrapper: { needsDirectDrawWrapper: no }, gameControllerConfig: { sdlControllerEnv: () => null },
     app: { getPath: () => info.root }, screen: { getPrimaryDisplay: () => ({ workAreaSize: { width: 1280, height: 720 } }) },
     controllerProfiles: { pickPrimary: () => null }, lastKnownGamepads: [],
+    sourceSdkMod: require("./launchFixes/sourceSdkMod"),
     playboundGameToken: { isPlayboundNativeGame: no }, steamRuntimeForLaunch: () => ({}), steamCopyAppId: () => null,
     steamAppIdFor: () => null, steamAppIdFromLibraryPath: () => null, GES_SLUG: "unrelated",
     spawnWithElevationFallback: async (...args) => { calls.push(args); },

@@ -1,3 +1,4 @@
+import { checkRecordingSample } from "./campaignReviewFixture";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { expect, it } from "vitest";
 import { checkHypersomniaFinal } from "./campaignHypersomnia.server";
@@ -48,4 +49,9 @@ it("rejects signed but incomplete, unrelated or contradictory tournament reports
     const {body,signature}=signed(f);
     expect(()=>checkHypersomniaFinal(reservation,key,body,signature)).toThrow();
   }
+});
+
+it("checks native files through the offline review command", async () => {
+  const {body,signature}=signed(fixture());
+  await checkRecordingSample("hypersomnia",{...reservation,serverPublicKey:key},[body,signature],{signatureVerified:true,winner:"blue"});
 });

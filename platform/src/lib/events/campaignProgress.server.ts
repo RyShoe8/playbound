@@ -63,8 +63,24 @@ export function javaProgress(b:Binding,body:unknown):Round {
 // Open Annihilation v0.9.13 docs/replays.md. The host supplies the original
 // meta.json and its own replay index together. Ignore names and chat.
 const seat=z.number().int().positive().max(255);
+// Dune reports identify the accounts, while Open Annihilation recordings
+// identify numbered seats. In both cases check the pre-game assignments.
+export const duelObservation=z.object({
+  attempt:id, map:id, build:id,
+  players:z.array(z.object({side:id,account:id})).length(2),
+});
+
+export function checkDuelSeats(b:Binding,observation:z.infer<typeof duelObservation>) {
+  const observed=new Map(observation.players.map(p=>[p.side,p.account]));
+  if (observation.attempt!==b.attempt || observation.map!==b.map || observation.build!==b.build ||
+      observed.size!==2 || new Set(observed.values()).size!==2 || b.roster.length!==2 ||
+      b.roster.some(p=>p.bot || observed.get(p.side)!==p.account))
+    throw Error("Commander accounts did not match the observed duel");
+}
+
 const duel=envelope.extend({
   source:z.literal("oa-replay"),
+  observation:duelObservation,
   meta:z.object({
     oademo:z.literal(1),
     recording:z.object({sha256:z.string().regex(/^[0-9a-f]{64}$/)}),
@@ -86,7 +102,8 @@ const duel=envelope.extend({
 }).strict();
 
 export function commanderDuel(b:Binding,body:unknown):Round {
-  const {meta,index,...round}=duel.parse(body);
+  const {meta,index,observation,...round}=duel.parse(body);
+  checkDuelSeats(b,observation);
   const seats=new Set(meta.players.map(p=>p.number));
   const winner=index.result.winners[0];
   if(round.match!==meta.recording.sha256 || meta.map.name!==round.map ||

@@ -1,3 +1,4 @@
+import { checkRecordingSample } from "./campaignReviewFixture";
 import { expect, it } from "vitest";
 import { checkSiegeReplay } from "./campaignSiege";
 
@@ -38,4 +39,9 @@ it("rejects unrelated, duplicated and altered round data",()=>{
     mutate(rounds[4]);
     expect(()=>checkSiegeReplay(binding,{rounds})).toThrow();
   }
+});
+
+it("checks native files through the offline review command", async () => {
+  const {binding,rounds}=fixture();
+  await checkRecordingSample("rainbow-six-siege",binding,[{rounds}],{matchedSeats:10,winner:"orange"});
 });

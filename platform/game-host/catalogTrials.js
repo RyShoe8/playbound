@@ -159,8 +159,9 @@ function consoleTrial(gamesRoot, slug, spec) {
 // Private operator service only. Share immutable game assets, never a writable
 // console password, log directory, server config or Steam client session.
 export function prepareConsoleHome(root, home, game, password) {
-  if (game !== "svencoop" && game !== "zps") throw Error("Unexpected server package");
-  if (game === "zps" && (typeof password !== "string" || !/^[a-zA-Z0-9_-]{20,64}$/.test(password))) {
+  if (![...consoleTrials.values()].some(spec => spec.game === game)) throw Error("Unexpected server package");
+  const source = game !== "svencoop";
+  if (source && (typeof password !== "string" || !/^[a-zA-Z0-9_-]{20,64}$/.test(password))) {
     throw Error("Missing private console");
   }
   const assets = path.join(root, game);
@@ -176,7 +177,7 @@ export function prepareConsoleHome(root, home, game, password) {
   }
   linkFiles(root, home, [game, "Steam", "steamapps"]);
   linkFiles(assets, dir, ["cfg", "logs", "downloads", "downloadlists"]);
-  if (game === "zps") {
+  if (source) {
     const cfg = path.join(dir, "cfg");
     fs.mkdirSync(cfg, { mode: 0o700 });
     for (const name of ["valve.rc", "config_default.cfg"]) {
@@ -270,6 +271,8 @@ const managedPorts = new Map([
   ["unreal-tournament-2004", 38496],
   ["sven-co-op", 38504], ["zombie-panic-source", 38508],
   ["neverwinter-nights-enhanced-edition", 38512],
+  ["cs2d", 38528], ["soldat", 38532], ["nazi-zombies-portable", 38536],
+  ["dystopia", 38516], ["pirates-vikings-and-knights-ii", 38520], ["pre-fortress-2", 38524],
 ]);
 export const managedTrialGames = Object.freeze([...managedPorts.keys()]);
 const managedStride = slug => slug === "unreal-tournament-2004" ? 4 : 2;
@@ -346,43 +349,100 @@ export function readCs2dStatus(file) {
   } catch { return null; }
 }
 
-function cs2dTrial(gamesRoot) {
-  const root = path.join(gamesRoot, "cs2d");
+// These engines read or write beside their executable. Resolve the copy from
+// the validated room ID after preparation, never from another room's state.
+function copiedTrial(gamesRoot,slug) {
+  const soldat = slug === "soldat";
+  const root = path.join(gamesRoot,slug);
+  const folder = soldat ? path.join(root,"soldatserver2.8.2_1.7.1") : root;
+  const binary = soldat ? "soldatserver" : "cs2d_dedicated";
+  const first = soldat ? 28101 : 28190;
+  const launch = (slots, _, port) => soldat ? ["-ip","127.0.0.1"] : ["-port",String(port),"-maxplayers",String(slots)];
+  const base = trial(folder,binary,first,launch);
+  if (soldat) base.rcon = "soldat";
+  function prepare(dir,port,slots,ctx) {
+    const bots = trialBots(ctx,slots);
+    if (soldat && !/^[a-zA-Z0-9_-]{20,64}$/.test(ctx.rconPassword || "")) throw Error("Missing private Soldat console");
+    if (fs.readdirSync(dir).length) throw Error("Expected an empty room directory");
+    fs.cpSync(folder,dir,{recursive:true,filter:file=>!fs.lstatSync(file).isSymbolicLink()});
+    fs.chmodSync(dir,0o700);
+    if (soldat) writeSoldatConfig(dir,port,slots,bots,ctx);
+    else writeCs2dConfig(dir,bots,ctx);
+  }
+  if (managedTrialEnabled(slug)) {
+    const prepared = new WeakMap();
+    const recipe = managedTrial(slug, base, launch, (dir, port, slots, ctx) => {
+      prepare(dir, port, slots, ctx);
+      prepared.set(ctx, path.join(dir, binary));
+    }, true);
+    recipe.resolveBinary = ([file],ctx) => {
+      // The initial installation lookup uses the master. After preparation
+      // the host must never fall back to it, even if a room file vanished.
+      const copy = prepared.get(ctx);
+      if (copy) {
+        if (fs.lstatSync(copy, { throwIfNoEntry: false })?.isFile() && fs.realpathSync(copy) === copy) return copy;
+        throw Error("Missing private server executable");
+      }
+      return fs.statSync(file,{throwIfNoEntry:false})?.isFile() ? file : null;
+    };
+    return recipe;
+  }
   let dir;
   return {
-    ...trial(root, "cs2d_dedicated", 28190, slots => ["-port", "28190", "-maxplayers", String(slots)]),
-    prepareSpawn(port, ctx) {
-      const bots = trialBots(ctx, requireTrial(port, ctx, 28190));
-      if (dir) throw Error("CS2D test already running");
-      dir = fs.mkdtempSync(path.join(gamesRoot, ".cs2d-"));
-      fs.cpSync(root, dir, {recursive: true, filter: file => !fs.lstatSync(file).isSymbolicLink()});
-      const cfg = path.join(dir, "sys", "server.cfg");
-      let settings = fs.readFileSync(cfg, "utf8");
-      // bot_keepfreeslots is a switch, not a seat count. Native autofill
-      // ignores bot_count, so use fixed teams for reproducible trial counts.
-      for (const [key, value] of Object.entries({
-        sv_lan: 1, sv_maptransfer: 0, bot_autofill: 0, bot_keepfreeslots: 1, bot_count: bots,
-      })) {
-        const field = new RegExp("^" + key + " .*", "gm");
-        if (settings.match(field)?.length !== 1) throw Error("Unexpected CS2D configuration");
-        settings = settings.replace(field, key + " " + value);
-      }
-      fs.writeFileSync(cfg, settings);
-      fs.writeFileSync(path.join(dir, "sys", "lua", "server.lua"), cs2dStatusHook);
-      ctx.cs2dReadout = path.join(dir, "pb-status.txt");
-      fs.rmSync(ctx.cs2dReadout, {force:true});
+    ...base,
+    prepareSpawn(port,ctx) {
+      const slots = requireTrial(port,ctx,first);
+      if (dir) throw Error("Private test already running");
+      trialBots(ctx,slots);
+      dir = fs.mkdtempSync(path.join(gamesRoot,"." + slug + "-"));
+      prepare(dir,port,slots,ctx);
     },
     cwd: () => dir,
     spawnEnv: () => ({ HOME: dir }),
-    resolveBinary([base], ctx) {
-      const file = ctx?.testSpawn && dir ? path.join(dir, "cs2d_dedicated") : base;
-      return fs.statSync(file, {throwIfNoEntry:false})?.isFile() ? file : null;
+    resolveBinary([file],ctx) {
+      const target = ctx?.testSpawn && dir ? path.join(dir,binary) : file;
+      return fs.statSync(target,{throwIfNoEntry:false})?.isFile() ? target : null;
     },
     cleanupTestConfig() {
-      if (dir) fs.rmSync(dir, {recursive:true, force:true});
+      if (dir) fs.rmSync(dir,{recursive:true,force:true});
       dir = undefined;
     },
   };
+}
+
+function writeCs2dConfig(dir,bots,ctx) {
+  const cfg = path.join(dir, "sys", "server.cfg");
+  let settings = fs.readFileSync(cfg, "utf8");
+  // bot_keepfreeslots is a switch, not a seat count. Native autofill
+  // ignores bot_count, so use fixed teams for reproducible trial counts.
+  for (const [key, value] of Object.entries({
+    sv_lan: 1, sv_maptransfer: 0, bot_autofill: 0, bot_keepfreeslots: 1, bot_count: bots,
+  })) {
+    const field = new RegExp("^" + key + " .*", "gm");
+    if (settings.match(field)?.length !== 1) throw Error("Unexpected CS2D configuration");
+    settings = settings.replace(field, key + " " + value);
+  }
+  fs.writeFileSync(cfg, settings);
+  fs.writeFileSync(path.join(dir, "sys", "lua", "server.lua"), cs2dStatusHook);
+  ctx.cs2dReadout = path.join(dir, "pb-status.txt");
+  fs.rmSync(ctx.cs2dReadout, {force:true});
+}
+
+function writeSoldatConfig(dir,port,slots,bots,ctx) {
+  const config = path.join(dir, "soldat.ini");
+  let text = fs.readFileSync(config, "utf8");
+  for (const [key, value] of Object.entries({
+    Port: port, Max_Players: slots, Admin_Password: ctx.rconPassword,
+    Connection: "LAN", Lobby_Register: 0, ASE_Register: 0, Server_Name: "PlayBound Private",
+    Random_Bots: 0, Random_Bots_1: Math.ceil(bots / 2), Random_Bots_2: Math.floor(bots / 2),
+    Random_Bots_3: 0, Random_Bots_4: 0,
+  })) {
+    const field = new RegExp("^" + key + "=.*", "gm");
+    if (text.match(field)?.length !== 1) throw Error("Unexpected Soldat configuration");
+    text = text.replace(field, key + "=" + value);
+  }
+  fs.chmodSync(config, 0o600);
+  fs.writeFileSync(config, text);
 }
 
 // The patched UT2004 server answers the native five-byte server browser
@@ -581,8 +641,6 @@ export function catalogTrials(gamesRoot, { pair = null } = {}) {
   const urban = path.join(gamesRoot, "urban-terror", "UrbanTerror43");
   const srb = path.join(gamesRoot, "srb2");
   const ring = path.join(gamesRoot, "dr-robotniks-ring-racers");
-  const soldat = path.join(gamesRoot, "soldat");
-  const soldatBase = path.join(soldat, "soldatserver2.8.2_1.7.1");
   const cubeCfg = path.join(cube, "server-init.cfg");
   function cubeConfig(dir, port, slots) {
     fs.writeFileSync(path.join(dir, "server-init.cfg"), [
@@ -600,17 +658,16 @@ export function catalogTrials(gamesRoot, { pair = null } = {}) {
   }
   const cubeBase = trial(cube, "usr/lib/cube2/cube2_server", 28853, () => []);
   let generatedCubeConfig = false;
-  let soldatDir;
   return {
     ...Object.fromEntries([...consoleTrials].map(([slug, spec]) => [slug, consoleTrial(gamesRoot, slug, spec)])),
     ...Object.fromEntries([...idTechTrials].map(([slug, spec]) => [slug, idTechTrial(path.join(gamesRoot, slug), spec)])),
-    cs2d: cs2dTrial(gamesRoot),
+    cs2d: copiedTrial(gamesRoot,"cs2d"),
     // The current Linux nightly uses Vril, not the older FTE server.
     // Capacity is the argument to -dedicated. +maxclients is ignored.
     "nazi-zombies-portable": {
-      ...trial(path.join(gamesRoot, "nazi-zombies-portable"), "nzportable64", 28622, slots => {
+      ...paired("nazi-zombies-portable", path.join(gamesRoot, "nazi-zombies-portable"), "nzportable64", 28622, (slots, _, port) => {
         if (slots > 4) throw Error("Invalid trial slot count");
-        return ["-dedicated", String(slots), "-port", "28622", "+hostname", "PBTest", "+map", "ndu"];
+        return ["-dedicated", String(slots), "-port", String(port), "+hostname", "PBTest", "+map", "ndu"];
       }),
       startupTestOptions: () => ({ settings: { maxPlayers: 4 } }),
     },
@@ -646,39 +703,6 @@ export function catalogTrials(gamesRoot, { pair = null } = {}) {
         "+advertise", "0", "+maxconnections", String(slots), "+maxplayers", String(slots),
         "+map", "RR_ROBOTNIKCOASTER",
       ]),
-    soldat: {
-      ...trial(soldat, "soldatserver2.8.2_1.7.1/soldatserver", 28101, () => ["-ip", "127.0.0.1"]),
-      rcon: "soldat", cwd: () => soldatDir,
-      // Soldat reads the INI next to the actual binary, regardless of cwd.
-      resolveBinary([base], ctx) {
-        const file = ctx?.testSpawn && soldatDir ? path.join(soldatDir, "soldatserver") : base;
-        return fs.statSync(file, {throwIfNoEntry:false})?.isFile() ? file : null;
-      },
-      prepareSpawn(port, ctx) {
-        const slots = requireTrial(port, ctx, 28101);
-        const bots = trialBots(ctx, slots);
-        if (soldatDir || !/^[a-zA-Z0-9_-]{20,64}$/.test(ctx.rconPassword || "")) throw Error("Missing private Soldat console");
-        soldatDir = fs.mkdtempSync(path.join(soldat, ".trial-"));
-        fs.cpSync(soldatBase, soldatDir, { recursive: true, filter: file => !fs.lstatSync(file).isSymbolicLink() });
-        const config = path.join(soldatDir, "soldat.ini");
-        let text = fs.readFileSync(config, "utf8");
-        for (const [key, value] of Object.entries({
-          Port: port, Max_Players: slots, Admin_Password: ctx.rconPassword,
-          Connection: "LAN", Lobby_Register: 0, ASE_Register: 0, Server_Name: "PlayBound Private",
-          Random_Bots: 0, Random_Bots_1: Math.ceil(bots / 2), Random_Bots_2: Math.floor(bots / 2),
-          Random_Bots_3: 0, Random_Bots_4: 0,
-        })) {
-          const field = new RegExp("^" + key + "=.*", "gm");
-          if (text.match(field)?.length !== 1) throw Error("Unexpected Soldat configuration");
-          text = text.replace(field, key + "=" + value);
-        }
-        fs.chmodSync(config, 0o600);
-        fs.writeFileSync(config, text);
-      },
-      cleanupTestConfig() {
-        if (soldatDir) fs.rmSync(soldatDir, {recursive: true, force: true});
-        soldatDir = undefined;
-      },
-    },
+    soldat: copiedTrial(gamesRoot,"soldat"),
   };
 }

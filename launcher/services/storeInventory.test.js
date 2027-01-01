@@ -173,8 +173,9 @@ test("Add Game finds each installed server edition and files it under its base g
 function prepareScanContext(source, context) {
   context.totemArts = require("./totemArts");
   context.validGameTarget = require("./importUninstall").validGameTarget;
+  context.sourceSdkMod = require("./launchFixes/sourceSdkMod");
   vm.createContext(context);
-  const begin = source.indexOf("function acceptsKnownExecutable(");
+  const begin = source.indexOf("function installedSourceMod(");
   assert.ok(begin >= 0);
   vm.runInContext(source.slice(begin, source.indexOf("/**", begin)).replace('require("./services/totemArts")', "totemArts"), context);
 }

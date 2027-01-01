@@ -40,16 +40,17 @@ export function checkBarDuel(b: Binding, body: unknown, replay: Buffer) {
     throw Error("Battle times disagree or fall outside the reservation");
   }
 
-  const seats = new Map(b.roster.map(seat => [seat.account, seat.team]));
+  const seats = new Map(b.roster.map(seat => [seat.account, seat]));
   const slots = new Set<number>();
   const ids = new Set<number>();
   let winner: string | undefined;
   for (const ally of report.AllyTeams) {
     const [p] = ally.Players;
     const account = String(p.userId);
-    const team = seats.get(account);
+    const seat = seats.get(account);
     const position = demo.slots.get(account);
-    if (!team || ally.demoId !== b.match || ids.has(ally.id) || ally.id !== p.allyTeamId ||
+    if (!seat?.team || seat.side !== String(ally.allyTeamId) ||
+        ally.demoId !== b.match || ids.has(ally.id) || ally.id !== p.allyTeamId ||
         slots.has(p.playerId) || position?.player !== p.playerId || position.team !== p.teamId ||
         demo.players.get(account) !== String(ally.allyTeamId)) {
       throw Error("Unexpected commander, player slot or alliance");
@@ -57,7 +58,7 @@ export function checkBarDuel(b: Binding, body: unknown, replay: Buffer) {
     if (ally.winningTeam !== (String(ally.allyTeamId) === demo.winner)) {
       throw Error("Replay and report disagree on the winning side");
     }
-    if (ally.winningTeam) winner = team;
+    if (ally.winningTeam) winner = seat.team;
     seats.delete(account);
     slots.add(p.playerId);
     ids.add(ally.id);

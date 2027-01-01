@@ -94,6 +94,17 @@ function provider(slug:string,b:Binding,body:unknown):Round{
   throw Error("No provider reader for this game");
 }
 
+export function checkSeriesSides(slug:string,b:Binding,teams=new Map(b.roster.map(p=>[p.side,p.team]))) {
+  if(slug==="project-reality-bf2" && (!teams.has("1") || !teams.has("2") || !/^[a-z0-9_-]+:gpm_cq:[1-9]\d*$/i.test(b.map)) ||
+     slug==="star-wars-jedi-knight-jedi-academy" && (teams.size!==2 || !teams.has("red") || !teams.has("blue") ||
+       b.roster.some(p=>p.bot || !/^[a-f0-9]{32}$/i.test(p.account))) ||
+     slug==="total-annihilation-commander-pack" && (teams.size!==2 || b.roster.length!==2 ||
+       b.roster.some(p=>p.bot || !/^[1-9]\d{0,2}$/.test(p.side) || Number(p.side)>255)) ||
+     slug==="unreal-tournament" && (teams.size!==2 || !teams.has("0") || !teams.has("1")) ||
+     slug==="swat-4-gold-edition" && teams.size!==1 ||
+     slug==="no-more-room-in-hell" && !/^nmo_[a-z0-9_-]+$/i.test(b.map))throw Error("Unexpected campaign mode or side");
+}
+
 export function seriesReader(c:Campaign,b:Binding,read:(match:string)=>Promise<Recording>):ResultReader{
   const def=seriesDefinition(c.gameSlug);
   const template=seriesTemplates.find(t=>t.gameSlug===c.gameSlug && t.editions.includes(c.editionSlug));
@@ -109,14 +120,7 @@ export function seriesReader(c:Campaign,b:Binding,read:(match:string)=>Promise<R
   if(seats.size!==c.players.length||b.roster.length!==seats.size||new Set(b.roster.map(p=>p.id)).size!==seats.size||
     teams.size!==new Set(teams.values()).size||b.roster.some(p=>teams.get(p.side)!==p.team||
       !c.players.some(m=>m.id===p.id&&m.team===p.team&&!!m.bot===p.bot)))throw Error("Unbound roster");
-  if(c.gameSlug==="project-reality-bf2" && (!teams.has("1") || !teams.has("2") || !/^[a-z0-9_-]+:gpm_cq:[1-9]\d*$/i.test(b.map)) ||
-     c.gameSlug==="star-wars-jedi-knight-jedi-academy" && (teams.size!==2 || !teams.has("red") || !teams.has("blue") ||
-       b.roster.some(p=>p.bot || !/^[a-f0-9]{32}$/i.test(p.account))) ||
-     c.gameSlug==="total-annihilation-commander-pack" && (teams.size!==2 || b.roster.length!==2 ||
-       b.roster.some(p=>p.bot || !/^[1-9]\d{0,2}$/.test(p.side) || Number(p.side)>255)) ||
-     c.gameSlug==="unreal-tournament" && (teams.size!==2 || !teams.has("0") || !teams.has("1")) ||
-     c.gameSlug==="swat-4-gold-edition" && teams.size!==1 ||
-     c.gameSlug==="no-more-room-in-hell" && !/^nmo_[a-z0-9_-]+$/i.test(b.map))throw Error("Unexpected campaign mode or side");
+  checkSeriesSides(c.gameSlug,b,teams);
   return {gameSlug:c.gameSlug,editionSlug:c.editionSlug,source:c.source,build:c.build,async readFinal(attempt:string):Promise<Evidence>{
     if(attempt!==b.attempt||attempt!==c.chapters[c.next]?.attempts.at(-1))throw Error("Wrong attempt");
     const record=await read(b.match);

@@ -118,6 +118,30 @@ Check remote clients, permissions, isolation, recovery and the management
 path for the exact supported build. An empty-room response does not prove
 that human and bot counts work during play.
 
+### Recovery with two rooms
+
+From the test agent directory repeat the private service setup with read-only
+game files, an empty `/run`, `PrivateNetwork=yes`, `PrivateTmp=yes`, a 225-second
+timeout and `PB_PRIVATE_MANAGED_TEST=1`. Run
+`node tools/managed-catalog-smoke.mjs <slug>` once per game. The script uses
+a temporary registry and restarts only its own test agent. It compares both
+processes and capacities after recovery, replaces one room on the released
+port, checks the surviving room again and stops both.
+
+* Dystopia, Pirates, Vikings & Knights II and Pre-Fortress 2 each use a
+  private configuration and console password per room.
+* CS2D and Soldat run writable copies with two bots in the first room, one
+  in the second and none in the replacement. Each must report zero humans.
+* Nazi Zombies Portable uses four, two and three seats respectively.
+
+### Warband under Wine
+
+For the TaleWorlds 1.174 package, run `bash tools/warband-private-smoke.sh`
+in the same private service with a 32-bit Wine runtime, Xvfb, a 135-second
+timeout and a 3200 MiB memory limit. The Native test checks fresh logs and
+two simultaneous UDP listeners. It requests six and ten seats. Check the
+actual limits with a compatible client before relying on them.
+
 ### Nova-Life
 
 In the same private environment, run `bash tools/compile-nova-probe.sh`

@@ -1,3 +1,4 @@
+import { checkRecordingSample } from "./campaignReviewFixture";
 import { expect, it } from "vitest";
 import { checkFreecivFinal, checkOutcastFinal, checkQuake3Final, checkTeeworldsFinal } from "./campaignTeamReview.server";
 
@@ -158,4 +159,11 @@ it("rejects observations outside the reserved match or with conflicting humans",
     expect(() => checkFreecivFinal(b, {...o,...change}, final([true,false]))).toThrow();
     expect(() => checkOutcastFinal(b, {...o,...change}, log)).toThrow();
   }
+});
+
+it("checks native files through the offline review command", async () => {
+  await checkRecordingSample("freeciv",b,[o,final([false,true])],{reportedWinners:["blue"]});
+  await checkRecordingSample("star-wars-jedi-knight-ii",b,[o,log],{reportedWinners:["blue"]});
+  await checkRecordingSample("quake-iii-arena",qb,[qo,q3],{reportedWinners:["blue"]});
+  await checkRecordingSample("teeworlds",tees,[observed,teeFrame(),teeLog],{gameMode:"TDM"});
 });

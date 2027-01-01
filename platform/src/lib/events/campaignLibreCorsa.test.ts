@@ -1,3 +1,4 @@
+import { checkRecordingSample } from "./campaignReviewFixture";
 import { describe, expect, it } from "vitest";
 import { checkLibreCorsa } from "./campaignLibreCorsa";
 
@@ -71,4 +72,9 @@ describe("LibreCorsa offline review", () => {
     invalid[name](data);
     expect(() => checkLibreCorsa(data.b, data.result, data.grid)).toThrow();
   });
+});
+
+it("checks native files through the offline review command", async () => {
+  const {b,grid,result}=fixture();
+  await checkRecordingSample("librecorsa",b,[result,grid],{matchedSeats:2,firstCar:"07",hostVerified:false});
 });
