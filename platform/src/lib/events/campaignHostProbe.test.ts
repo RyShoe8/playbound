@@ -7,6 +7,16 @@ import { campaignCheck } from "./campaignVerification";
 
 const option = { version:"1.0", ready:true, verified:true, archived:false };
 
+it("uses the base OpenMoHAA host for the multiplayer client and excludes the co-op package", () => {
+  const slug = "medal-of-honor-allied-assault";
+  const coop = { ...option, slug, edition: "moh-coop-trilogy" };
+  expect(campaignHostProbe(slug, [coop], false)).toMatchObject({
+    client: "openmohaa", host: null, status: "Check the server edition",
+  });
+  expect(campaignHostProbe(slug, [coop, { ...option, slug, edition: null }], false))
+    .toMatchObject({ client: "openmohaa", host: null, status: "Startup verified" });
+});
+
 it.each([...hostTargets])("keeps %s observations separate from match evidence", (slug, target) => {
   const edition = target.host;
   const key = edition ? slug + ":" + edition : slug;

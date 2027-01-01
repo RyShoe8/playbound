@@ -16,6 +16,15 @@ function probe(before: string, control: string, client = "official", host: strin
 }
 
 export const hostTargets = new Map<string, Target>([
+  ["arma-3", probe(
+    "Use an unmodded mission. Save the mission instance, initial sector owners and each player's UID and side before the first capture.",
+    "Restart the mission after a sector changes hands. Require the winning side from the mission end event for that same instance. Exclude the restarted round.")],
+  ["firestorm", probe(
+    "In an authorized private test, bind the server and map to one round. Record both teams and their player IDs before the first objective.",
+    "Change maps before the round ends. A directory refresh or a map change cannot establish the winning team. Require a final result from the host.")],
+  ["medal-of-honor-allied-assault", probe(
+    "Use the OpenMoHAA client on the base server. Choose an objective map and record the attacker's side, round and player identities before the first objective.",
+    "Reconnect a different player in an occupied slot after a disconnect. Use the objective finish event and the new roster. Never credit a player by slot alone.", "openmohaa", null)],
   ["7-days-to-die", probe(
     "Pin the world, blood moon night and characters alive at dusk. Link each character to a player.",
     "Kill a character and respawn before dawn. Being online at sunrise must not count as surviving the night.")],

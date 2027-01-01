@@ -1,6 +1,7 @@
 import type { Edition } from "./editionTypes";
 
 export function isBaseRelease(e: Edition) {
+  if (e.installMethod === "steam" && e.installConfig?.steam?.baseAppId) return false;
   return e.virtual || e.type === "official" || ["official", "base", "__base__"].includes(e.slug);
 }
 

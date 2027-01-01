@@ -1,7 +1,36 @@
 import { describe, expect, it } from "vitest";
 import { editionUpdateSchema } from "@/lib/editionPayload";
+import { baseInstalledFrom, baseReleaseSlugs, editionInstalledFrom, editionNeedsBase } from "./editionInstalled";
+import { resolveInstallAction } from "./editionInstall";
+import type { Edition } from "./editionTypes";
 
 describe("edition install config", () => {
+  const dlc = {
+    gameSlug: "example", slug: "expansion", type: "official", name: "Expansion",
+    shortDescription: "An expansion", description: "Extra missions", installMethod: "steam",
+    installConfig: { steam: { appId: "456", baseAppId: "123" } },
+  };
+
+  it("keeps official Steam DLC separate from the required game in both directions", () => {
+    const edition = editionUpdateSchema.parse(dlc) as Edition;
+    expect(editionNeedsBase(edition)).toBe(true);
+    expect(resolveInstallAction(edition)).toMatchObject({ href: "https://store.steampowered.com/app/456" });
+    const base = { ...edition, slug: "steam", installConfig: { steam: { appId: "123" } } };
+    expect(editionNeedsBase(base)).toBe(false);
+    const names = baseReleaseSlugs([base, edition]);
+    expect(baseInstalledFrom({ editionSlug: "expansion" }, names)).toBe(false);
+    expect(baseInstalledFrom({ editionSlug: "steam" }, names)).toBe(true);
+    expect(editionInstalledFrom({ editionSlug: "steam" }, edition)).toBe(false);
+  });
+
+  it.each([
+    { isStandalone: true }, { isDefault: true }, { slug: "official" },
+    { installConfig: { steam: { appId: "456", baseAppId: "456" } } },
+    { installConfig: { steam: { appId: "456", baseAppId: "other" } } },
+  ])("rejects conflicting DLC dependencies %j", invalid => {
+    expect(editionUpdateSchema.safeParse({ ...dlc, ...invalid }).success).toBe(false);
+  });
+
   it("preserves longer installer notes when editing an edition", () => {
     const note = "Installation instructions".padEnd(599, ".");
     const parsed = editionUpdateSchema.parse({

@@ -171,7 +171,8 @@ export interface EditionInstallConfig {
     /** Optional per-platform overrides, e.g. { windows: "…", linux: "…" } */
     platformUrls?: Record<string, string>;
   };
-  steam?: { appId?: string };
+  // A DLC keeps its own store link. The parent ID is a prerequisite, never proof of ownership.
+  steam?: { appId?: string; baseAppId?: string };
   epic?: { productSlug?: string; launchUrl?: string };
   gog?: { productUrl?: string };
   itch?: { pageUrl?: string };

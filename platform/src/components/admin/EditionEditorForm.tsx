@@ -1526,12 +1526,20 @@ function InstallMethodFields({
   switch (method) {
     case "steam":
       return (
-        <Field
-          label="Steam app ID"
-          value={config.steam?.appId ?? ""}
-          onChange={(v) => patchConfig("steam", { appId: v })}
-          placeholder="440"
-        />
+        <>
+          <Field
+            label="Steam app ID"
+            value={config.steam?.appId ?? ""}
+            onChange={(v) => patchConfig("steam", { appId: v })}
+            placeholder="440"
+          />
+          <Field
+            label="Base game Steam app ID (DLC only)"
+            value={config.steam?.baseAppId ?? ""}
+            onChange={(v) => patchConfig("steam", { baseAppId: v || undefined })}
+          />
+          <p className="text-sm text-muted-foreground">For DLC, enter the add-on’s ID first and the required game’s ID second. Leave the second field blank for independent games.</p>
+        </>
       );
     case "epic":
       return (

@@ -1,4 +1,30 @@
 {
-  "id": null,
-  "operations": []
+  "id": "steam-dlc-parent-20270101-u",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "risk-of-rain-2/alloyed-collective",
+      "expected": {
+        "installConfig": {
+          "steam": {
+            "appId": "2781620"
+          }
+        },
+        "verified": false,
+        "verificationNote": "Steam lists this as downloadable content requiring Risk of Rain 2; PlayBound launches the base game's executable.",
+        "verifiedAt": null
+      },
+      "set": {
+        "installConfig": {
+          "steam": {
+            "appId": "2781620",
+            "baseAppId": "632360"
+          }
+        },
+        "verified": true,
+        "verificationNote": "Windows · We checked Steam’s DLC link (2781620), its required game (632360) and the PlayBound launch path for Risk of Rain 2.exe. There is no separate DLC executable. Only one player needs the expansion to enable it in a multiplayer lobby. We did not check your Steam license or run a match.",
+        "verifiedAt": "2027-01-01T23:51:42.164Z"
+      }
+    }
+  ]
 }

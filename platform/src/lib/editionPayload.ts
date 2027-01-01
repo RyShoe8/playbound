@@ -102,7 +102,10 @@ const installConfigSchema = z
         }).optional(),
       })
       .optional(),
-    steam: z.object({ appId: z.string().trim().max(30).optional() }).optional(),
+    steam: z.object({
+      appId: z.string().trim().max(30).optional(),
+      baseAppId: z.string().trim().regex(/^[1-9]\d{0,9}$/, "Enter the numeric base game Steam app ID.").optional(),
+    }).optional(),
     epic: z
       .object({
         productSlug: z.string().trim().max(200).optional(),
@@ -354,6 +357,12 @@ export const editionPayloadSchema = z
     switch (value.installMethod) {
       case "steam":
         require(Boolean(cfg.steam?.appId), "Steam install needs a Steam app ID.");
+        if (cfg.steam?.baseAppId) {
+          require(/^[1-9]\d{0,9}$/.test(cfg.steam.appId ?? "") && cfg.steam.baseAppId !== cfg.steam.appId,
+            "Use the DLC's own Steam app ID and a different base game ID.");
+          require(!value.isStandalone && !value.isDefault && !["official", "base", "default", "__base__"].includes(value.slug),
+            "A Steam DLC needs a separate edition slug and cannot be standalone or the default game.");
+        }
         break;
       case "epic":
         require(
