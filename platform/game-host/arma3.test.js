@@ -6,6 +6,7 @@ import path from "node:path";
 import dgram from "node:dgram";
 import { createArma3Recipe, privateArmaSettings } from "./arma3.js";
 import { queryRoomOccupancy } from "./playerQueries.js";
+import { missionEvidence } from "./tools/arma3-mission-evidence.mjs";
 
 test("Arma 3 isolates rooms, caps slots and refuses absent CWR dependencies", t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-arma3-"));
@@ -22,6 +23,12 @@ test("Arma 3 isolates rooms, caps slots and refuses absent CWR dependencies", t 
   fs.writeFileSync(binary, "", { mode: 0o700, flag: "wx" });
   assert.throws(() => recipe.prepareSpawn(2402, ctx), /mission archive/);
   fs.writeFileSync(path.join(root, "arma-3", "addons", "missions_f.pbo"), "fixture");
+  const characters = path.join(root, "arma-3", "addons", "characters_f.pbo");
+  fs.writeFileSync(characters + ".a3.bisign", "signature");
+  assert.throws(() => recipe.prepareSpawn(2402, ctx), /characters_f[.]pbo/);
+  fs.writeFileSync(characters, "");
+  assert.throws(() => recipe.prepareSpawn(2402, ctx), /characters_f[.]pbo/);
+  fs.writeFileSync(characters, "fixture");
   recipe.prepareSpawn(2402, ctx);
   const config = recipe.args(2402, ctx).find(arg => arg.startsWith("-config=")).slice(8);
   assert.match(fs.readFileSync(config, "utf8"), /maxPlayers=8;/);
@@ -159,4 +166,34 @@ test("private Arma 3 only hands typed mission settings to the Unix supervisor", 
   for (const bad of [{args:["-mod=untrusted"]},{startupPort:2409},{editionSlug:"cold-war-rearmed-iii"},
     {settings:{...plan.settings,maxPlayers:33}}, {settings:{...plan.settings,password:'";'}},
     {binary:"/tmp/arma3server_x64"}]) assert.throws(()=>customerIsolationLaunch({...plan,...bad}));
+});
+
+const startupWarning = "Warning Message: You cannot play/edit this mission; it is dependent on downloadable content that has been deleted.\\na3_characters_f";
+const loaded = "addons/characters_f.pbo - 151185";
+const missionLog = ["Reading mission ...", "Starting mission:", "Mission file: MP_COOP_m01",
+  "Mission world: Stratis", "Mission read.", "Game started."];
+
+function replay(lines) {
+  const evidence = missionEvidence("MP_COOP_m01.Stratis");
+  for (const line of lines) evidence.observe("12:34:56  " + line);
+  return evidence.result();
+}
+
+test("Arma 3 distinguishes a stock startup warning from missing mission content", () => {
+  const result = replay([loaded, startupWarning, ...missionLog]);
+  assert.ok(result.started && result.charactersLoaded && result.earlyCharacterWarning);
+  assert.equal(result.missingDependency, false);
+  assert.equal(replay([startupWarning, ...missionLog]).missingDependency, true);
+  assert.equal(replay([loaded, ...missionLog, startupWarning]).missingDependency, true);
+  assert.equal(replay([loaded, startupWarning + ", extra", ...missionLog]).missingDependency, true);
+  assert.equal(replay([loaded, missionLog[0], startupWarning, ...missionLog.slice(1)]).missingDependency, true);
+});
+
+test("Arma 3 requires the exact file and world, a successful read and a start", () => {
+  for (const missing of [0,2,3,4,5]) {
+    assert.equal(replay(missionLog.filter((_, i) => i !== missing)).started, false);
+  }
+  assert.equal(replay(missionLog.map(line => line.replace("Stratis","Altis"))).started, false);
+  assert.equal(replay(missionLog.map(line => line.replace("m01","m02"))).started, false);
+  assert.equal(replay([...missionLog, "Reading mission ..."]).started, false);
 });

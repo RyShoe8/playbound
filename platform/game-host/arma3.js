@@ -66,6 +66,11 @@ function missionConfig(base, ctx) {
   if (!readableContent(path.join(base, "addons", mission.archive))) {
     throw Error("Missing Arma 3 mission archive: " + mission.archive);
   }
+  // A partial server extraction can retain .bisign files and pass a
+  // Steam query even when the base game cannot load its characters.
+  if (!readableContent(path.join(base, "addons", "characters_f.pbo"))) {
+    throw Error("Missing Arma 3 base content: characters_f.pbo");
+  }
   // Keep saved mission IDs stable. Warlords registers a different class
   // from its directory name, which the server silently skips as a template.
   const missionClass = template === "MP_Warlords_01.Altis" ? "MP_Warlords_official_01.Altis" : template;

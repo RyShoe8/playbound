@@ -35,6 +35,19 @@ grep -q 'SERVER has joined the game with ID: 0' Logs/*.txt
 window=$(xdotool search --onlyvisible --name 'mb_warband_dedicated.exe$')
 [[ "$window" =~ ^[0-9]+$ ]]
 xdotool windowfocus --sync "$window"
+# These values are reported by the running game. The startup file alone
+# doesn't prove they took effect. Only capture this disposable test console.
+for command in get_max_players get_add_to_game_servers_list; do
+  xdotool type --delay 60 "$command"
+  xdotool key Return
+  sleep 1
+done
+if [[ "${PLAYBOUND_WARBAND_CAPTURE:-}" == 1 ]]; then
+  import -window "$window" -depth 8 "$HOME/limits.png"
+  printf 'Warband console (PNG): '
+  base64 -w0 "$HOME/limits.png"
+  printf '\n'
+fi
 xdotool type --delay 60 exit
 xdotool key Return
 sleep 2

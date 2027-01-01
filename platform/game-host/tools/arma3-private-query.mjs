@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import fs from "node:fs";
+import { createInterface } from "node:readline";
+import { missionEvidence } from "./arma3-mission-evidence.mjs";
 import { setTimeout as wait } from "node:timers/promises";
 import { createArma3Recipe } from "../arma3.js";
 import { catalogTrialsEnabled } from "../catalogTrials.js";
@@ -16,7 +18,11 @@ assert.ok(gamesRoot.startsWith("/tmp/"), "Use a disposable copy of the game");
 const homeRoot = fs.mkdtempSync("/tmp/pb-arma3-");
 const recipe = createArma3Recipe({gamesRoot, homeRoot, playerLimit: () => 12, onDemand: () => false});
 let blocked = false;
-for (const [mission, maxPlayers, port] of [["MP_COOP_m01.Stratis",4,2402], ["MP_COOP_m03.Altis",6,2408]]) {
+for (const [mission, maxPlayers, port] of [
+  ["MP_COOP_m01.Stratis",4,2402], ["MP_COOP_m03.Altis",6,2408],
+  ["MP_COOP_m02.Stratis",7,2414], ["MP_COOP_m04.Stratis",8,2420],
+  ["MP_Warlords_01.Altis",10,2402],
+]) {
   const ctx = {
     gameSlug:"arma-3", port, testSpawn:true, partyId:"test" + port, name:"Private test",
     settings:{mission, maxPlayers, password:randomBytes(16).toString("hex")},
@@ -26,32 +32,34 @@ for (const [mission, maxPlayers, port] of [["MP_COOP_m01.Stratis",4,2402], ["MP_
   };
   clear();
   recipe.prepareSpawn(port,ctx);
-  const child = spawn(recipe.binaries[0],recipe.args(port,ctx),{
+  // Force the mission to load without a human in this isolated trial only.
+  const args = recipe.args(port,ctx);
+  const config = args.find(s => s.startsWith("-config=")).slice(8);
+  assert.ok(config.startsWith(homeRoot + "/"));
+  const initial = fs.readFileSync(config, "utf8");
+  assert.ok(initial.includes("persistent=0;"));
+  fs.writeFileSync(config,initial.replace("persistent=0;", "persistent=1;"));
+  const evidence = missionEvidence(mission);
+  const child = spawn(recipe.binaries[0],[...args,"-autoInit","-world=empty"],{
     cwd:recipe.cwd(port,ctx), env:{PATH:"/usr/bin:/bin",...recipe.spawnEnv(port,ctx)},
     stdio:["ignore","pipe","pipe"],
   });
-  let missing = false;
-  for (const stream of [child.stdout,child.stderr]) {
-    let tail = "";
-    stream.on("data", chunk => {
-      const text = tail + chunk.toString();
-      if (/cannot play\/edit this mission|dependent on downloadable content that has been deleted/i.test(text)) missing = true;
-      tail = text.slice(-150);
-    });
+  for (const input of [child.stdout,child.stderr]) {
+    createInterface({input,crlfDelay:Infinity}).on("line", evidence.observe);
   }
   const alive = () => child.exitCode === null && !child.signalCode;
   let consecutive = 0;
   try {
     for (let i = 0; i < 50 && alive(); i++) {
       await wait(1000);
+      if (!evidence.result().started) continue;
       const count = await queryRoomOccupancy(ctx);
       if (!count) { consecutive = 0; continue; }
       assert.deepEqual(count, {players:0, bots:0, maxPlayers});
       assert.ok(isLinuxPortBound(port,"udp") && isLinuxPortBound(port+1,"udp"));
       if (++consecutive === 3) break;
     }
-    assert.equal(consecutive, 3, "Missing matching Steam query");
-    assert.ok(alive());
+    assert.ok(alive(), "Server exited before verification");
   } finally {
     if (alive()) child.kill("SIGINT");
     for (let i = 0; i < 120 && alive(); i++) await wait(100);
@@ -59,7 +67,8 @@ for (const [mission, maxPlayers, port] of [["MP_COOP_m01.Stratis",4,2402], ["MP_
   }
   assert.equal(child.exitCode, 0, "Server failed to stop cleanly");
   clear();
-  console.log(JSON.stringify({mission, port, maxPlayers, consecutive, missingMissionDependency:missing, portsReleased:true}));
-  blocked ||= missing;
+  const result = evidence.result();
+  console.log(JSON.stringify({mission, port, maxPlayers, consecutive, ...result, portsReleased:true}));
+  blocked ||= !result.started || result.missingDependency || consecutive !== 3;
 }
-assert.ok(!blocked, "Steam queries passed but the server reported missing mission content");
+assert.ok(!blocked, "Check mission identity, start, dependencies and post-start Steam queries");

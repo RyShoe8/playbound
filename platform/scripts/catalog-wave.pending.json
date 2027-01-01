@@ -1,4 +1,35 @@
 {
-  "id": null,
-  "operations": []
+  "id": "private-mission-and-roster-checks-20270101",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "arma-3",
+      "expected": {
+        "integrations.dedicatedServerPending": "Private base queries reported 0/4 on Stratis and 0/6 on Altis. Both logged a missing a3_characters_f dependency. Verify mission loading, mod presets and a real client before rentals. Cold War Rearmed III needs separate approval and tests."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "All five base missions started in private tests on Stratis and Altis. Steam confirmed 4, 6, 7, 8 and 10 seats. The early a3_characters_f warning preceded mission loading even with all 991 files verified. Check a live player join and mod presets. Cold War Rearmed III requires separate approval and tests."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "mount-and-blade-warband",
+      "expected": {
+        "integrations.dedicatedServerPending": "TaleWorlds 1.174 Native started two separate private Wine servers. Both wrote server logs and held their requested UDP ports at the same time. The configs requested 6 and 10 slots. Verify the reported limits, live player counts and graceful shutdown before hosting."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Warband 1.174 started two private Native rooms under Wine. The running servers reported 6 and 10 seats in separate retests with public listing off. Both exited cleanly and released UDP 7240. Verify a remote player joins, is counted and leaves."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wreckfest",
+      "expected": {
+        "integrations.dedicatedServerPending": "The free Windows server from Steam (361580 build 17145474) opened its game and query ports under Wine. No live counts came back. Test the Steam query and a clean shutdown on native Windows."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Wreckfest build 17145474 under Wine showed an empty roster then one marked bot in both private trials. Both servers exited cleanly and released the game and query ports. Steam queries returned no counts. Verify capacity and human joins on native Windows."
+      }
+    }
+  ]
 }

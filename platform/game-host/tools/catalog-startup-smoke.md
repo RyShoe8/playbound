@@ -281,23 +281,51 @@ Use the same unprivileged private service, with a disposable copy under
 `/tmp/NAME/arma-3` containing Steam depots 233781 and 233783. Set
 `GAME_HOST_GAMES_DIR=/tmp/NAME` and `PLAYBOUND_ARMA3_STAGING=1` alongside
 `PLAYBOUND_CATALOG_STAGING=1`. Run `node tools/arma3-private-query.mjs`.
-Three consecutive Steam responses and socket release are required per
-mission. The command fails separately on missing mission dependencies.
+Use a fresh extraction of both archives. Verify the content manifest before
+testing, including actual PBOs as well as their signatures. Allow 400 seconds
+for extraction and five sequential starts. In the temporary profiles only,
+the trial uses persistent mode and `-autoInit` to load the selected mission
+without a player. Production settings are unchanged.
 
-The January staging copy returned 0/4 on Stratis and 0/6 on Altis, then
-released both UDP ranges. Both missions reported `a3_characters_f`.
-The asset folder contained the signature without `characters_f.pbo`. A
-clean Steam query cannot establish that a mission works. Recheck the
-authorized server package and join both missions before approval. This
-test does not cover Cold War Rearmed III or modify an enrolled room.
+The trial requires a matching mission file and world, a completed mission read,
+a game start, three consecutive matching Steam replies after that start, clean
+exit and release of the UDP range. On the 991-file stock package the server
+logged `addons/characters_f.pbo` as loaded and then warned about
+`a3_characters_f` before it began reading a mission. Report that specific
+early warning separately. Missing files, any other dependency error or the
+same warning during mission loading still fail the trial. Only a client can
+confirm gameplay. Cold War Rearmed III requires its separate preset and tests.
 
 ### Warband under Wine
 
 For the TaleWorlds 1.174 package, run `bash tools/warband-private-smoke.sh`
 in the same private service with a 32-bit Wine runtime, Xvfb, a 135-second
 timeout and a 3200 MiB memory limit. The Native test checks fresh logs and
-two simultaneous UDP listeners. It requests six and ten seats. Check the
-actual limits with a compatible client before relying on them.
+two simultaneous UDP listeners. To check the reported capacity, run the
+single-room shutdown trial above with `-E PLAYBOUND_WARBAND_CAPTURE=1` in the
+systemd arguments. Review the emitted base64 PNG from the private console.
+The game reported six and ten total and private seats respectively, with
+listing disabled in both trials. The synthetic server ID is not a human.
+
+### Wreckfest under Wine
+
+Use the staged stock Steam tool 361580, Wine 64-bit, Xvfb, xdotool and
+ImageMagick. From `$STAGE`, with the `isolated` array defined above, run
+
+```bash
+for n in 6 10; do
+  "${isolated[@]}" -p "WorkingDirectory=$PWD" -E PLAYBOUND_WRECKFEST_CAPTURE=1 \
+    /usr/bin/xvfb-run -a /bin/bash "$PWD/agent/tools/wreckfest-private-smoke.sh" "$n"
+done
+```
+
+The two numbered archives next to the executable are required. The trial
+creates a temporary Wine prefix, requests a private room, checks both UDP
+ports and runs `list` before and after adding one bot. Review the emitted
+console image for the empty roster and the bot's `[B]` marker. The test
+requires a fresh join event and clean `exit` with both ports released.
+A null Steam query is unresolved, even if the console shows the bot.
+There is no public game listing or human client in this test.
 
 ### Nova-Life
 

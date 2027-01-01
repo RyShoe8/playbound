@@ -10,9 +10,15 @@ Windows SRB2 and Ring Racers reached isolated VPS servers through a tunnel. Thei
 
 A second pass tested clients through the managed registry. Cube 2, SRB2, Ring Racers, CS2D, Nazi Zombies, UT2004 and Urban Terror passed. In each case two rooms survived an agent restart, only the intended room counted the client, the count returned to zero and a replacement room reused the first port. These runs used a private network with no customer state.
 
-Operation: Harsh Doorstop returned actual roster and capacity data after the check waited for the first reply. The Arma 3 check passed the query step but failed the mission dependency check. Dysterra still exited with 222 after supplying its custom world configuration under Wine.
+Operation: Harsh Doorstop returned actual roster and capacity data after the check waited for the first reply. The first Arma 3 test reported a dependency warning before the mission started. The follow-up below checked actual mission loading. Dysterra still exited with 222 after supplying its custom world configuration under Wine.
 
 The [retest instructions](../platform/game-host/tools/catalog-startup-smoke.md) cover the client checks and the common 32-bit runtime. The packaged libraries passed two fresh starts per game. No files from an installed commercial game were available to complete the outstanding Caesar IV, Cossacks, Motocross or Slipstream gameplay and save checks. Cossacks II is a different game.
+
+### Mission and roster follow-up
+
+- **Arma 3** passed a fresh content check against all 991 files. The original staging folder contained only 767. The fresh installation loaded `characters_f.pbo` but still logged the warning before reading a mission. All five private starts matched the requested file and map. Each then returned three consecutive empty-room Steam replies with the expected limits. M01, M02 and M04 on Stratis used 4, 7 and 8 seats. M03 and Warlords on Altis used 6 and 10. Each server exited cleanly. The tests used disposable profiles and forced mission start without a human.
+- **Warband** reported the requested six and ten seats in the Native console and confirmed that the public listing was off. Both tests released UDP 7240 on exit.
+- **Wreckfest** started twice on Wine with six and ten seats requested. The console showed no players before the test and one bot afterward. Both runs released UDP 33540 and 27016 after the console exit command. Steam returned no count in either state.
 
 ## Earlier checks
 
@@ -28,7 +34,7 @@ The [retest instructions](../platform/game-host/tools/catalog-startup-smoke.md) 
 
 | Game | Integration | Stage | Remaining work |
 | --- | --- | --- | --- |
-| Arma 3 | Dedicated server | Client | Steam queries confirmed 0/4 and 0/6, but both missions reported a missing a3_characters_f dependency. Recheck the package and confirm clients can play. Cold War Rearmed III needs its six packages, keys, a separate mission and commercial authorization. |
+| Arma 3 | Dedicated server | Client | All five base missions started and reported the expected capacities. Confirm remote play and compatible mod presets with an actual client. Cold War Rearmed III needs its six packages, keys, a separate mission and commercial authorization. |
 | Caesar IV | Tested by PlayBound | Owned copy | Load a GOG 1.2 city from a restored .c4s file on Windows. Test the separate Apple silicon build on macOS 26 or later. |
 | Cossacks Anthology | Cloud saves | Save check | Compare new saves in all three original folders and the separate HD copy. Check for VirtualStore redirects on an installed system. |
 | Cossacks Anthology | Party | Two PCs | Keep invitations off until the original LAN lobby and skirmish pass between two machines. |
@@ -52,7 +58,7 @@ The [retest instructions](../platform/game-host/tools/catalog-startup-smoke.md) 
 | Motocross Madness 2 | Campaign verification | Race result | Capture a National race result with stable rider identity, human and bot separation, and final standings. |
 | Motocross Madness 2 | Tested by PlayBound | Owned copy | Launch an installed disc version, test RC1 on a duplicate and roll it back. |
 | Mount & Blade II: Bannerlord | Dedicated server | Module loaded | The Linux starter now reaches TaleWorlds discovery offline. An authorized online test must verify authentication, actual listening port, join and roster. |
-| Mount & Blade: Warband | Dedicated server | Mission started | Native deathmatch opened UDP 7240 and released it cleanly in both runs. Verify actual capacity and a remote player. |
+| Mount & Blade: Warband | Dedicated server | Mission started | Native confirmed six and ten seats and released UDP 7240. Verify remote join, human occupancy and departure. |
 | Neverwinter Nights: Enhanced Edition | Dedicated server | Two rooms | Replace the private DockerDemo fixture with a playable adventure, dependencies and a persistent vault per room. Join remotely. |
 | Operation: Harsh Doorstop | Dedicated server | Live counts | Argonne reported 0/6 and 0/10 twice each. Verify an occupied seat and Steam access rules. |
 | Path of Titans | Dedicated server | Credential | Provision an owner-authorized Alderon host token, then test the server. |
@@ -77,7 +83,7 @@ The [retest instructions](../platform/game-host/tools/catalog-startup-smoke.md) 
 | Unreal Tournament 2004 | Dedicated server | Linux join | DM-Rankin accepted a player. Both timed runs took 54 seconds to clear the count. Verify external access, isolation and hosting rights. |
 | Urban Terror | Dedicated server | Managed join | The native browser query counted a zero-ping player correctly on ut4_casa. Verify a public connection with a remote client. |
 | VALORANT | Campaign verification | Credential | Configure an authorized Riot production API key through secret management. Validate one completed match. |
-| Wreckfest | Dedicated server | Runtime | Wine bound game and query ports, but both local A2S queries returned no count and the test required forced shutdown. Test natively on Windows. |
+| Wreckfest | Dedicated server | Query | The private console distinguished a bot from an empty roster and both rooms exited cleanly. Test native Windows Steam queries, reported capacity and human occupancy. |
 | Zombie Panic! Source | Dedicated server | Packaged | The private runtime worked on zps_asylum at 6 and 10 slots. Check remote joins and departures with the managed package. |
 | BATTALION: Legacy | Dedicated server | Steam | Existing logs show Steam session creation failed after the local listener started. Verify registration and an actual game and query response. |
 | BROKE PROTOCOL | Dedicated server | Permission | Confirm hosting terms, master-server connectivity and actual capacity for the Default map. |
