@@ -12,9 +12,10 @@ import { isLinuxPortBound } from "../portReadiness.js";
 const gameSlug = process.argv[2];
 assert.ok(catalogTrialsEnabled && isolatedNetwork() && process.env.DISPLAY, "Use isolated Linux staging under Xvfb");
 const nzp = gameSlug === "nazi-zombies-portable";
+const cs2d = gameSlug === "cs2d";
 const urban = gameSlug === "urban-terror";
 const ut = gameSlug === "unreal-tournament-2004";
-assert.ok(urban || nzp || ut || ["srb2","dr-robotniks-ring-racers"].includes(gameSlug));
+assert.ok(cs2d || urban || nzp || ut || ["srb2","dr-robotniks-ring-racers"].includes(gameSlug));
 const source = fs.realpathSync(path.join(process.env.GAME_HOST_GAMES_DIR, gameSlug));
 const root = fs.mkdtempSync("/tmp/pb-client-");
 const game = path.join(root, gameSlug);
@@ -33,9 +34,9 @@ function portsFree() {
     for (const protocol of ["udp","tcp"]) assert.ok(!isLinuxPortBound(p, protocol), "Busy port " + p);
   }
 }
-async function start(binary, args, env) {
+async function start(binary, args, env, cwd = recipe.cwd(port, room)) {
   const child = spawn(binary, args, {
-    cwd: recipe.cwd(port, room), stdio: ["pipe","ignore","ignore"],
+    cwd, stdio: ["pipe","ignore","ignore"],
     env: { PATH:"/usr/bin:/bin", SDL_AUDIODRIVER:"dummy", LIBGL_ALWAYS_SOFTWARE:"1", ...env },
   });
   child.stdin.on("error", () => {});
@@ -81,7 +82,7 @@ try {
   else fs.cpSync(source, game, {recursive:true});
   fs.mkdirSync(home);
   await recipe.prepareSpawn?.(port, room);
-  const binary = recipe.binaries[0];
+  const binary = cs2d ? recipe.resolveBinary(recipe.binaries,room) : recipe.binaries[0];
   server = await start(binary, recipe.args(port, room), recipe.spawnEnv(port, room));
   room.child = server;
   await observe(0, 1);
@@ -89,7 +90,12 @@ try {
   const endpoint = "127.0.0.1:" + port;
   let exe = binary;
   let args = ["-win","-noaudio","-nofork","-nodownload","-connect",endpoint,"+name","PBGuest"];
-  if (nzp) {
+  if (cs2d) {
+    exe = path.join(game, "CS2D");
+    assert.ok(fs.lstatSync(exe).isFile(), "Expected a regular CS2D client");
+    fs.chmodSync(exe, 0o700);
+    args = ["-win","-nosfx","-noopenal","-nointro","-offline","-join",endpoint];
+  } else if (nzp) {
     args = ["-window","-width","640","-height","480","-nosound","-ip","127.0.0.1",
       "-port",String(port),"+connect","127.0.0.1"];
   } else if (urban) {
@@ -108,13 +114,30 @@ try {
   }
   client = await start(exe, args, {
     HOME:home, XDG_RUNTIME_DIR:home, DISPLAY:process.env.DISPLAY,
-    XAUTHORITY:process.env.XAUTHORITY, LD_LIBRARY_PATH:ut ? path.dirname(exe) : path.join(game,"runtime"),
-  });
+    XAUTHORITY:process.env.XAUTHORITY,
+    LD_LIBRARY_PATH:cs2d ? game : ut ? path.dirname(exe) : path.join(game,"runtime"),
+  }, cs2d ? game : undefined);
   await observe(1, 4);
-  await stop(client);
+  if (cs2d) {
+    // The graphical client has no stdin console. Exercise loss of the client
+    // process and insist that the unmodified server notices the departure.
+    const exited = once(client, "exit");
+    assert.ok(client.kill("SIGKILL"));
+    await exited;
+  } else await stop(client);
   await observe(0, 1);
-  await stop(server);
-  assert.equal(server.exitCode, 0);
+  assert.ok(alive(server), "Server disappeared before shutdown");
+  if (cs2d) {
+    // Match the dedicated smoke check. CS2D does not read quit from stdin.
+    const exited = once(server, "exit");
+    assert.ok(server.kill("SIGTERM"));
+    const timeout = setTimeout(() => server.kill("SIGKILL"), 4000);
+    try { await exited; } finally { clearTimeout(timeout); }
+    assert.ok(server.exitCode === 0 || server.signalCode === "SIGTERM");
+  } else {
+    await stop(server);
+    assert.equal(server.exitCode, 0);
+  }
   portsFree();
 } finally {
   try { await Promise.all([stop(client),stop(server)]); }

@@ -43,6 +43,7 @@ systemd-run --quiet --wait --pipe --collect -p User=playbound \
 
 | Slug | Real client required alongside the server | Capacity | Result |
 | --- | --- | ---: | --- |
+| `cs2d` | 1.0.1.8 p1, Linux CS2D client | 6 | de_dust2 cleared the seat 32 seconds after abrupt client loss |
 | `srb2` | 2.2.15, same four data archives | 6 | Greenflower Zone passed |
 | `dr-robotniks-ring-racers` | 2.4 with rendering available | 6 | Robotnik Coaster passed |
 | `nazi-zombies-portable` | Vril a66caa3, 20261224144452 | 4 | ndu passed with an explicit client port |
@@ -50,7 +51,10 @@ systemd-run --quiet --wait --pipe --collect -p User=playbound \
 | `urban-terror` | 4.3.4, UrbanTerror43/Quake3-UrT.x86_64 | 6 | ut4_casa passed |
 
 A pass requires a zero baseline, four consecutive occupied samples, an empty
-reply after client exit, clean server shutdown and free ports. The 75-poll
+reply after client exit, controlled server shutdown and free ports.
+For CS2D, the test terminates only its disposable graphical client with
+`SIGKILL` to simulate a lost connection. The Lua roster must return to zero
+before the server receives `SIGTERM`. A forced server kill fails the test. The 75-poll
 deadline accommodates UT2004. Never infer a departure from a timeout.
 The Windows clients for SRB2 and Ring Racers also reached the same maps
 via private UDP forwarding and returned to zero after disconnect. These

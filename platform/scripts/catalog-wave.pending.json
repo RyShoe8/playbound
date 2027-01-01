@@ -70,6 +70,16 @@
       "set": {
         "integrations.dedicatedServerPending": "Urban Terror 4.3.4 counted a Linux client on ut4_casa (0/6, 1/6, 0/6) in private staging. Verify the public connection and player count in a managed room before rentals."
       }
+    },
+    {
+      "kind": "game",
+      "key": "cs2d",
+      "expected": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Separate 6- and 10-slot rooms survived an agent restart. A new 4-slot room reused the released port while the other room stayed up. CS2D 1.0.1.8 p1 on de_dust2 used separate Lua reports and room files. Verify remote joins and an occupied seat before rentals."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "CS2D 1.0.1.8 p1 counted a Linux client on de_dust2. The Lua roster returned to 0/6 after the client process stopped. Verify a remote connection through a managed room before rentals."
+      }
     }
   ]
 }

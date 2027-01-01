@@ -6,7 +6,7 @@ The latest inbox export contains 67 checks across 56 games. 50 checks concern de
 
 The newest export no longer lists the Pre-Fortress 2 party check. Its dedicated room still needs a client. The table tracks all 67 current items. Private tests leave every hosting restriction in place.
 
-Windows SRB2 and Ring Racers reached isolated VPS servers through a tunnel. Their Linux clients also passed locally, as did Nazi Zombies, UT2004 and Urban Terror. Each run required an empty room, four consecutive readings of one player, and an empty room after departure. All five Linux trials released their reserved ports. A tunnel does not exercise public UDP or matchmaking.
+Windows SRB2 and Ring Racers reached isolated VPS servers through a tunnel. Their Linux clients also passed locally, as did Nazi Zombies, UT2004, Urban Terror and CS2D. Each run required an empty room, four consecutive readings of one player, and an empty room after departure. All six Linux trials released their reserved ports. A tunnel does not exercise public UDP or matchmaking.
 
 The [retest instructions](../platform/game-host/tools/catalog-startup-smoke.md) cover the client checks and the common 32-bit runtime. The packaged libraries passed two fresh starts per game. No files from an installed commercial game were available to complete the outstanding Caesar IV, Cossacks, Motocross or Slipstream gameplay and save checks. Cossacks II is a different game.
 
@@ -77,7 +77,7 @@ The [retest instructions](../platform/game-host/tools/catalog-startup-smoke.md) 
 | Zombie Panic! Source | Dedicated server | Packaged | The private runtime worked on zps_asylum at 6 and 10 slots. Check remote joins and departures with the managed package. |
 | BATTALION: Legacy | Dedicated server | Steam | Existing logs show Steam session creation failed after the local listener started. Verify registration and an actual game and query response. |
 | BROKE PROTOCOL | Dedicated server | Permission | Confirm hosting terms, master-server connectivity and actual capacity for the Default map. |
-| CS2D | Dedicated server | Two rooms | Verify remote connectivity and a nonempty Lua roster in a managed room. |
+| CS2D | Dedicated server | Linux join | The Lua roster detected a player on de_dust2 and cleared the seat after client loss. Check remote connectivity through a managed room. |
 | Dysterra | Dedicated server | Runtime | Reproduced exit 222 on a fresh 64-bit Wine prefix with the shipped dedicated binary. Test native Windows and verify a world, port and roster. |
 | Dystopia | Dedicated server | Packaged | The private runtime worked on dys_broadcast at 6 and 10 slots. Check remote joins and departures with the managed package. |
 | Gradius Remake | Media | Media | Obtain permitted cover and gameplay captures specifically from the luisfae project. |
