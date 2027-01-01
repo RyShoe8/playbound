@@ -27,8 +27,9 @@
 !define MUI_FINISHPAGE_TITLE "PlayBound is ready"
 !define MUI_FINISHPAGE_TEXT "Open your library to find installed games or start a party with friends."
 !macro customWelcomePage
-  !insertmacro skipPageIfUpdated
+  !define MUI_PAGE_CUSTOMFUNCTION_PRE pbBeforeWelcome
   !define MUI_PAGE_CUSTOMFUNCTION_SHOW pbStyleWelcome
+  !define MUI_PAGE_CUSTOMFUNCTION_LEAVE pbLeaveWelcome
   !insertmacro MUI_PAGE_WELCOME
 !macroend
 
@@ -82,8 +83,12 @@
   !insertmacro MUI_PAGE_FINISH
 !macroend
 
+Var pbStreamOption
+Var pbStreamChoice
+Var pbStreamNote
+
 !macro pbPage stage dialog first second
-  PBSetup::Skin /NOUNLOAD "${stage}" "${dialog}" "${first}" "${second}" "Version ${VERSION}    ·    Windows" "$PLUGINSDIR\setup-horizon.png"
+  PBSetup::Skin /NOUNLOAD "${stage}" "${dialog}" "${first}" "${second}" "Version ${VERSION}    ·    Windows" "$PLUGINSDIR\setup-horizon.png" "$pbStreamNote"
 !macroend
 
 !macro customHeader
@@ -105,11 +110,55 @@ Function pbStyleWindow
   Pop $0
 FunctionEnd
 
+Function pbBeforeWelcome
+  ${If} ${isUpdated}
+  ${OrIf} ${UAC_IsInnerInstance}
+    Abort
+  ${EndIf}
+FunctionEnd
+
 Function pbStyleWelcome
-  !insertmacro pbPage 0 $mui.WelcomePage 0 0
+  StrCpy $pbStreamOption 0
+  ${If} $hasPerMachineInstallation != "1"
+  ${AndIf} $hasPerUserInstallation != "1"
+    ${If} $pbStreamChoice == ""
+      StrCpy $pbStreamChoice ${BST_CHECKED}
+    ${EndIf}
+    ; The unskinned control also works with Windows high contrast enabled.
+    ${NSD_CreateCheckbox} 120u 87u 190u 55u "Include Remote Play (Rubylight service, display and controller drivers, and Nightjar). Downloads up to 130 MB. Requires administrator approval."
+    Pop $pbStreamOption
+    SetCtlColors $pbStreamOption "F4F8FB" "0B141D"
+    ${NSD_SetState} $pbStreamOption $pbStreamChoice
+  ${EndIf}
+  !insertmacro pbPage 0 $mui.WelcomePage $pbStreamOption 0
+FunctionEnd
+
+Function pbLeaveWelcome
+  ${If} $pbStreamOption != 0
+    ${NSD_GetState} $pbStreamOption $pbStreamChoice
+  ${Else}
+    StrCpy $pbStreamChoice 0
+  ${EndIf}
+FunctionEnd
+
+Function pbInstallStreaming
+!ifdef PB_PREVIEW
+  StrCpy $R9 0
+!else
+  ; Run in the original Windows account even when Setup elevated for all users.
+  ; Only the vendor service installer requests administrator privileges.
+  StrCpy $R9 3
+  ClearErrors
+  ExecWait '"$R8" --playbound-install-streaming' $R9
+  IfErrors 0 +2
+    StrCpy $R9 3
+!endif
 FunctionEnd
 
 Function pbStyleFinish
+  ${If} $pbStreamNote != ""
+    SendMessage $mui.FinishPage.Text ${WM_SETTEXT} 0 "STR:$pbStreamNote"
+  ${EndIf}
   ${If} ${RebootFlag}
     !insertmacro pbPage 3 $mui.FinishPage $mui.FinishPage.RebootNow $mui.FinishPage.RebootLater
   ${Else}
@@ -221,6 +270,40 @@ Var pbRemovalHandle
 !macroend
 !endif
 
+!macro pbProvisionStreaming
+    ${IfNot} ${isUpdated}
+    ${AndIfNot} ${Silent}
+      ${If} ${UAC_IsInnerInstance}
+        !insertmacro UAC_AsUser_GetGlobalVar $pbStreamChoice
+      ${EndIf}
+      ${If} $pbStreamChoice == ${BST_CHECKED}
+        DetailPrint "Setting up Remote Play. Approve Rubylight if Windows asks."
+        Push $R8
+        Push $R9
+        StrCpy $R8 "$appExe"
+        StrCpy $R9 3
+        ${If} ${UAC_IsInnerInstance}
+          !insertmacro UAC_AsUser_Call Function pbInstallStreaming ${UAC_SYNCREGISTERS}
+        ${Else}
+          Call pbInstallStreaming
+        ${EndIf}
+        ${If} $R9 == 0
+          StrCpy $pbStreamNote "Remote Play is installed. Link your PCs in Devices when you want to stream."
+        ${ElseIf} $R9 == 1
+          StrCpy $pbStreamNote "Nightjar needs attention. Choose Play remotely on a game to retry."
+        ${ElseIf} $R9 == 2
+          StrCpy $pbStreamNote "Rubylight needs attention. Open Devices to finish hosting setup."
+        ${Else}
+          StrCpy $pbStreamNote "Remote Play setup is incomplete. You can finish it later in Devices."
+        ${EndIf}
+        DetailPrint "$pbStreamNote"
+        Pop $R9
+        Pop $R8
+        ClearErrors
+      ${EndIf}
+    ${EndIf}
+!macroend
+
 !macro customInstall
   ; Refresh existing shortcuts even when electron-builder keeps them on update.
   ; Keep the icon path stable for taskbar pins copied from these shortcuts.
@@ -237,6 +320,8 @@ Var pbRemovalHandle
     brand_icon_refresh:
       System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
     brand_icon_done:
+
+  !insertmacro pbProvisionStreaming
 
   ; NetBird (Virtual LAN) and ViGEmBus (controller support) are no longer
   ; offered in a Windows message box here. PlayBound's first-run setup screen

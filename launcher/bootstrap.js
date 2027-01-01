@@ -166,7 +166,13 @@ process.on("unhandledRejection", (reason) => {
 });
 
 try {
-  if (process.argv?.includes("--playbound-stream")) {
+  if (process.argv?.length === 2 && process.argv[1] === "--playbound-install-streaming" &&
+      process.platform === "win32" && app.isPackaged && !process.env?.PORTABLE_EXECUTABLE_FILE) {
+    // Run without creating a window, taking the launcher lock or signing in.
+    app.disableHardwareAcceleration();
+    app.whenReady().then(() => require("./services/streaming/installer").provision(app.getPath("temp")))
+      .then(code => app.exit(code), () => app.exit(3));
+  } else if (process.argv?.includes("--playbound-stream")) {
     app.disableHardwareAcceleration();
     app.whenReady().then(()=>require("./services/streaming/bridge").runBridge(app,require("electron").safeStorage))
       .catch(()=>app.exit(1));

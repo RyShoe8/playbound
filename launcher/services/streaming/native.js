@@ -536,4 +536,4 @@ function nativeStreaming({
     },
   };
 }
-module.exports = { bridgeCommand, nativeStreaming, serverInfo, proof, waitForKey };
+module.exports = { bridgeCommand, rubylightActive, nativeStreaming, serverInfo, proof, waitForKey };

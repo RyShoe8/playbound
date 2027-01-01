@@ -13,7 +13,7 @@ namespace {
 constexpr int width = 780, height = 514, footer = 434;
 const Color paper(0xff0b141d), ink(0xfff4f8fb), muted(0xffa9b8c6), sky(0xff38bdf8);
 constexpr COLORREF paperRGB = RGB(11,20,29);
-enum Part : UINT_PTR { Parent, Page, Next, Back, Cancel, Current, Everyone, Launch, Details, Progress };
+enum Part : UINT_PTR { Parent, Page, Next, Back, Cancel, Current, Everyone, Launch, Streaming, Details, Progress };
 enum Stage { Welcome, Scope, Copy, Finish };
 Stage stage;
 float scale;
@@ -22,7 +22,8 @@ Bitmap *banner;
 HWND frame, panel, hover;
 HFONT normal;
 HBRUSH background;
-std::wstring version;
+std::wstring version, streamNote;
+bool streamingOffered = false;
 constexpr UINT_PTR activityTimer = 54214;
 DWORD copyStarted;
 BOOL animateCopy = TRUE;
@@ -97,7 +98,7 @@ void page(Graphics &g) {
   g.SetPixelOffsetMode(PixelOffsetModeHalf);
   g.DrawImage(banner,0,0,width,176);
   text(g,version.c_str(),42,115,360,22,13,Color(0xffc6deed));
-  if (stage == Welcome) {
+  if (stage == Welcome && !streamingOffered) {
     feature(g,296,true);
     feature(g,356,false);
   }
@@ -127,8 +128,8 @@ void button(Graphics &g, HWND h, Part part, float w, float size) {
   const bool selected = SendMessage(h,BM_GETCHECK,0,0) == BST_CHECKED;
   const bool focus = GetFocus()==h && !(SendMessage(h,WM_QUERYUISTATE,0,0) & UISF_HIDEFOCUS);
   const Color label = active ? ink : Color(0xff8195a6);
-  if (part == Current || part == Everyone || part == Launch) {
-    const bool run = part == Launch;
+  if (part == Current || part == Everyone || part == Launch || part == Streaming) {
+    const bool run = part == Launch || part == Streaming;
     box(g,2,2,w-4,size-4,10,Color(selected ? 0xff102e43 : hot ? 0xff193247 : 0xff11202e));
     box(g,2,2,w-4,size-4,10,selected ? sky : Color(0xff254055),true);
     const float mid = size/2;
@@ -140,7 +141,11 @@ void button(Graphics &g, HWND h, Part part, float w, float size) {
         g.DrawLine(&tick,25.f,mid,29.f,mid+4);
         g.DrawLine(&tick,29.f,mid+4,35.f,mid-4);
       }
-      text(g,L"Open PlayBound when setup closes",54,0,w-72,size,16,label,true);
+      if (part==Streaming) {
+        text(g,L"Include Remote Play",54,12,w-72,23,17,label,true);
+        text(g,L"Downloads Nightjar and the Rubylight service with display and controller drivers.",54,39,w-72,21,14,muted);
+        text(g,L"Up to 130 MB. Windows will ask for administrator approval.",54,61,w-72,21,14,muted);
+      } else text(g,L"Open PlayBound when setup closes",54,0,w-72,size,16,label,true);
     } else {
       g.DrawEllipse(&ring,21.f,mid-9,18.f,18.f);
       SolidBrush dot(sky);
@@ -358,7 +363,14 @@ void style(HWND parent, Stage current, HWND inner, HWND a, HWND b, const std::ws
   }
   switch (stage) {
   case Welcome:
-    label(L"Welcome to PlayBound",L"Install the launcher now. When it opens, you can choose two optional extras.");
+    streamingOffered = a != nullptr;
+    if (a) {
+#ifdef PB_PREVIEW
+      if (GetEnvironmentVariableW(L"PB_TEST_DECLINE_STREAMING",nullptr,0)) SendMessage(a,BM_CLICK,0,0);
+#endif
+      label(L"Welcome to PlayBound",L"Bring your games, friends and parties together on this PC.");
+      control(a,Streaming,40,288,700,100);
+    } else label(L"Welcome to PlayBound",L"Install the launcher now. When it opens, you can choose two optional extras.");
     break;
   case Scope:
     label(L"Who will use PlayBound?",L"Choose which Windows accounts can open the launcher.");
@@ -387,7 +399,7 @@ void style(HWND parent, Stage current, HWND inner, HWND a, HWND b, const std::ws
       position(a,42,293,696,42);
       position(b,42,350,696,42);
     } else {
-      label(L"PlayBound is ready",L"Open your library to find installed games or start a party with friends.");
+      label(L"PlayBound is ready",streamNote.empty() ? L"Open your library to find installed games or start a party with friends." : streamNote.c_str());
       control(a,Launch,40,299,700,60);
     }
     break;
@@ -417,5 +429,7 @@ extern "C" __declspec(dllexport) void __cdecl Skin(HWND parent, int, wchar_t*, E
   HWND a = HWND(wcstoul(pop(stack).c_str(),nullptr,0));
   HWND b = HWND(wcstoul(pop(stack).c_str(),nullptr,0));
   version=pop(stack);
-  style(parent,current,inner,a,b,pop(stack));
+  const auto path = pop(stack);
+  streamNote=pop(stack);
+  style(parent,current,inner,a,b,path);
 }

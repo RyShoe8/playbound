@@ -38,11 +38,14 @@ ${headers.build()}
 !include "${path.join(template,'multiUser.nsh')}"
 !include assistedInstaller.nsh
 !insertmacro MUI_LANGUAGE "English"
+Var appExe
 !insertmacro customHeader
 ${["chooseInstallationOptions","whoShouldThisApplicationBeInstalledFor","selectUserMode","forAll","onlyForMe","loginWithAdminAccount","perUserInstallExists","reinstallUpgrade","perUserInstall","freshInstallForCurrent","perMachineInstallExists","perMachineInstall","freshInstallForAll"].map(k=>'LangString '+k+' 1033 "'+k+'"').join("\n")}
 Function .onInit
+  StrCpy $appExe "preview"
   StrCpy $installMode CurrentUser
-  StrCpy $hasPerUserInstallation "0"
+  ReadEnvStr $hasPerUserInstallation PB_TEST_PREVIOUS_INSTALL
+  StrCpy $pbStreamNote ""
   StrCpy $hasPerMachineInstallation "0"
 FunctionEnd
 Section
@@ -50,6 +53,10 @@ Section
   Sleep 300
   DetailPrint "Copying launcher files..."
   Sleep 700
+  !insertmacro pbProvisionStreaming
+  FileOpen $0 "preview-result.txt" w
+  FileWrite $0 "$pbStreamNote"
+  FileClose $0
   DetailPrint "Done"
 SectionEnd
 `;
@@ -58,6 +65,17 @@ execFileSync(path.join(cache,"nsis-3.0.4.1/makensis.exe"),["/V2","preview.nsi"],
 if (process.argv.includes("--render")) {
   const start = Date.now();
   execFileSync(path.join(out,"Preview.exe"),[],{...opts,cwd:out,timeout:15000});
+  if (!fs.readFileSync(path.join(out,"preview-result.txt"),"utf8").includes("Remote Play is installed"))
+    throw Error("Remote Play was not selected by default");
+  if (process.argv.includes("--check-streaming")) {
+    for(const flag of ["PB_TEST_DECLINE_STREAMING","PB_TEST_PREVIOUS_INSTALL"]){
+      fs.writeFileSync(path.join(out,"preview-result.txt"),"pending");
+      execFileSync(path.join(out,"Preview.exe"),[],{...opts,cwd:out,timeout:15000,env:{...process.env,[flag]:"1"}});
+      if(fs.readFileSync(path.join(out,"preview-result.txt"),"utf8")!=="")throw Error("Unexpected setup for "+flag);
+      console.log("Skipped Remote Play for "+flag);
+    }
+    execFileSync(path.join(out,"Preview.exe"),[],{...opts,cwd:out,timeout:15000});
+  }
   for(const name of ["welcome","scope","copy","finish"]) {
     const file = path.join(out,name+".png");
     if(fs.statSync(file).mtimeMs < start-1000) throw new Error("Missing setup rendering: "+name);
