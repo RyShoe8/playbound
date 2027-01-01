@@ -4,7 +4,7 @@ import type { Game } from "../data/types";
 import type { AdapterInfo } from "../integrations/status";
 import type { IntegrationEntry } from "../integrations/types";
 import type { PartyCheck } from "../multiplayer/partyCoverage";
-import { launcherVersionLabel } from "../launcherInstall";
+import { catalogLaunchFixes, launcherVersionLabel } from "../launcherInstall";
 import { getMultiplayerAdapter, getOfficialPartySteps, lanPartySteps } from "../multiplayer/adapters";
 import { hostModesFor } from "../multiplayer/hostModes";
 import { scoringPath } from "./campaignScoring";
@@ -75,7 +75,7 @@ export function partyEvidenceScope({ game, editions, adapter, party, routes }: I
       requiresBaseDir:recipe.requiresBaseDir, baseExeHint:recipe.baseExeHint,
       exeHint:recipe.exeHint, fileName:recipe.fileName, fileNameMac:recipe.fileNameMac,
       fileNameLinux:recipe.fileNameLinux, checksumMd5:recipe.checksumMd5,
-      overlayUrl:recipe.overlayUrl, addons:recipe.addons, fixes:recipe.fixes,
+      overlayUrl:recipe.overlayUrl, addons:recipe.addons, fixes:catalogLaunchFixes(slug, recipe),
     };
   if (!entry || !entry.url || !game.platforms?.length) return;
   if (editions.some(ed => ed.gameSlug !== slug || !ed.slug || ed.slug === "official" ||

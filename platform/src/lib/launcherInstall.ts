@@ -378,6 +378,16 @@ const diskDefaults = new Map<string, LaunchFixes>([
   ["1942", { amigaKickstart: "1.3" }],
 ]);
 
+/** Match the runtime configuration when inspecting a stored recipe, including
+ * the GOG DOSBox default. Explicit revocations must survive cached clients. */
+export function catalogLaunchFixes(slug: string, recipe: LauncherInstall) {
+  const disk = diskDefaults.get(slug);
+  const cleared = recipe.fixes === null || (recipe.fixes && !Object.keys(recipe.fixes).length);
+  const fixes = disk && !cleared ? { ...disk, ...recipe.fixes } : recipe.fixes ?? null;
+  return usesGogDosBox(gogPresenceProduct(slug, recipe), recipe.fixes)
+    ? { gogDosBox: true, ...fixes } : fixes;
+}
+
 /** A GitHub install records the tag it actually downloads. Both the base
  * catalog and the generated Official installer must advertise that tag. */
 export function launcherVersionLabel(recipe: LauncherInstall) {
@@ -474,15 +484,7 @@ export function toLauncherCatalogEntry(input: {
   if (li.requiresBaseDir) entry.requiresBaseDir = true;
   if (li.baseExeHint) entry.baseExeHint = li.baseExeHint;
   if (li.windowSize) entry.windowSize = li.windowSize;
-  // Explicit null clears a revoked recipe in clients that merge cached fields.
-  const disk = diskDefaults.get(input.slug);
-  const cleared = li.fixes === null || (li.fixes && !Object.keys(li.fixes).length);
-  entry.fixes = disk && !cleared ? { ...disk, ...li.fixes } : li.fixes ?? null;
-  // The GOG product ID must match the acquisition URL. Steam installs of
-  // the same title and editions with their own engines keep their own args.
-  if (usesGogDosBox(gogId, li.fixes)) {
-    entry.fixes = { gogDosBox: true, ...entry.fixes };
-  }
+  entry.fixes = catalogLaunchFixes(input.slug, li);
   return entry;
 }
 

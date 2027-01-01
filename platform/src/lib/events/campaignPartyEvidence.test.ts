@@ -4,6 +4,7 @@ import { computeGameIntegrations, type IntegrationInput } from "../integrations/
 import type { Edition } from "../editionTypes";
 import type { Game } from "../data/types";
 import { catalogParty } from "../multiplayer/catalogParty";
+import { catalogLaunchFixes } from "../launcherInstall";
 import { partyEvidenceScope, reviewedPartyEvidence } from "./campaignPartyEvidence";
 import { campaignReview, reviewEntry } from "./campaignReview";
 import * as scoring from "./campaignScoring";
@@ -26,6 +27,17 @@ function challenge() {
 }
 
 const setup = { source:"Campaign setup", status:"todo", detail:"Online · Check result" } as const;
+
+it("checks the runtime DOSBox selection without overriding stored revocations", () => {
+  const recipe = {enabled:true, kind:"external", url:"https://www.gog.com/en/game/syndicate_wars"} as const;
+  const slug = "syndicate-wars";
+  expect(catalogLaunchFixes(slug,recipe)).toEqual({gogDosBox:true});
+  expect(catalogLaunchFixes(slug,{...recipe,fixes:{gogDosBox:true}})).toEqual({gogDosBox:true});
+  expect(catalogLaunchFixes(slug,{...recipe,fixes:{gogDosBox:false}})).toEqual({gogDosBox:false});
+  expect(catalogLaunchFixes(slug,{...recipe,fixes:null})).toBeNull();
+  expect(catalogLaunchFixes(slug,{...recipe,fixes:{}})).toEqual({});
+  expect(catalogLaunchFixes(slug,{...recipe,url:"https://example.org/other"})).toBeNull();
+});
 const report = (change:Partial<IntegrationInput> = {}) =>
   computeGameIntegrations({game:challenge().game, editions:[], modCount:0, ...change}, codeRegistries);
 
