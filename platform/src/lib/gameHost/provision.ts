@@ -285,7 +285,7 @@ export function hostedPayloadFromDoc(
    * something that would never become ready.
    */
   const configured = isGameHostConfigured();
-  const steps = enabled ? getHostedInGameSteps(recipe!.slug) : [];
+  const steps = enabled ? getHostedInGameSteps(recipe!.slug, editionSlug, gameSlug) : [];
   if (!hosted) return { ...base, enabled, configured, steps };
   const ready = hosted.status === "ready" && Boolean(hosted.host && hosted.port);
   return {

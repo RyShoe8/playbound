@@ -2,6 +2,33 @@ import { describe, expect, it } from "vitest";
 import { checkInstallPlatforms, desktopRecipeVerdict } from "./installPlatforms";
 
 describe("checkInstallPlatforms", () => {
+  it("counts only reviewed original-media ports on their pinned desktop platforms", () => {
+    const game = { slug: "the-legend-of-dragoon", platforms: ["PlayStation"] };
+    const port = { gameSlug: game.slug, name: "Severed Chains", platforms: ["Windows", "macOS", "Linux"],
+      status: "active", visibility: "public", verified: true, verificationLevel: "install_verified",
+      installMethod: "external_installer" };
+    const publisher = { url: "https://legendofdragoon.org/projects/severed-chains/" };
+    const targets = ["win32", "darwin", "linux"].map(platform => ({
+      platform, arch: "x64", mainClass: "legend.game.Main", digest: "a".repeat(64),
+    }));
+    const rule = { originalMedia: true, jar: "game.jar", javaMajor: 25, targets };
+    const check = (javaClasspath: unknown, ed = {}, installer = {}, external = {}) =>
+      checkInstallPlatforms(game, [{ ...port, ...ed, installConfig: {
+        external_installer: { ...publisher, ...external },
+        playbound_installer: { fixes: { javaClasspath }, ...installer },
+      } }]);
+    expect(check(rule).every(p => p.status === "live" && p.locateOnly)).toBe(true);
+    expect(check({ ...rule, targets: targets.slice(1) }).map(p => p.status)).toEqual(["todo", "live", "live"]);
+    for (const rows of [check(null), check({ ...rule, targets: [...targets, targets[0]] }),
+      check({ ...rule, originalMedia: false }), check({ ...rule, jar: "../wrong.jar" }),
+      check(rule, { verified: false }), check(rule, { verificationLevel: "deprecated" }),
+      check(rule, {}, { requiresBaseDir: true }), check(rule, {}, {}, { requiredGameSlug: game.slug }),
+      check(rule, {}, {}, { url: "http://legendofdragoon.org/" })]) {
+      expect(rows).toHaveLength(3);
+      expect(rows.some(p => p.status === "live")).toBe(false);
+    }
+  });
+
   it("recognizes only a matching Linux GOG launcher and respects a disabled platform path", () => {
     const urlLinux = "https://www.gog.com/en/game/flatout_2";
     const paths = ["%HOME%/GOG Games/FlatOut 2/start.sh"];

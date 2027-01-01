@@ -813,6 +813,20 @@ it.each(["apex-legends","marvel-rivals","omega-strikers","quake-champions","enli
     const check = (...editions:Edition[]) => computeGameIntegrations({...input,editions},reg).systems.campaigns.status;
     expect(check(alias)).toBe(slug==="quake-champions" ? "na" : "todo");
     expect(check(alias,alias)).toBe("todo");
+    if (slug === "strikers-club") {
+      const old = { ...alias, slug: "strikers-club-steam", installMethod: "steam" as const,
+        installConfig: { steam: { appId: "1952920" } }, features: ["Dedicated Servers"] };
+      const pro = { ...old, slug: "strikers-club-pro", isDefault: false, type: "enhanced" as const };
+      expect(check(old, pro)).toBe("na");
+      expect(check({ ...old, verified: false })).toBe("todo");
+      expect(check({ ...old, installConfig: {steam: { appId: "999" }} })).toBe("todo");
+      expect(check({ ...old, serverName: "Tournament" })).toBe("todo");
+      expect(check({ ...old, installConfig: { ...old.installConfig, official_download: { url: review.url } } })).toBe("todo");
+      expect(check({ ...old, visibility: "public" })).toBe("todo");
+      expect(check(old, { ...old, slug: "new-league" })).toBe("todo");
+      expect(computeGameIntegrations({ ...input, editions: [old], hasServerOption: true }, reg)
+        .systems.campaigns.status).toBe("todo");
+    }
     for (const update of [
       {slug:"private"}, {visibility:"public"}, {isDefault:false}, {verified:false}, {platforms:["Android"]},
       {serverName:"League"}, {installConfig:{steam:{appId:"611500"}}},

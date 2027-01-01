@@ -109,7 +109,7 @@ spectators. Only normally completed, undisputed, unhandicapped human duels quali
 This command cannot verify account ownership, bind a PlayBound attempt, establish an exact
 finish time or award campaign credit.
 
-### Freeciv, Jedi Outcast and Quake III team review
+### Freeciv, Teeworlds, Jedi Outcast and Quake III team review
 
 Use the reservation and a separate observation from the room operator. Keep this material
 private. Record the match and attempt IDs, map, build, UTC millisecond times and a seat for
@@ -130,6 +130,17 @@ every participant. For example, a two-player room might have this observation.
 node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts "$RESERVATION" --capture "$OBSERVATION_JSON" "$FINAL_REPORT"
 ```
 
+- For `teeworlds`, use `official`, build `0.7.5`, and a clean TDM or CTF match.
+  Supply one little-endian [serialized server snapshot](https://github.com/teeworlds/teeworlds/blob/0.7.5/src/engine/shared/snapshot.cpp)
+  at GAMEOVER as `FINAL_REPORT`. Extract a complete reconstructed frame using a server-side
+  demo decoder. Compressed demos, delta frames and DDNet recordings are incompatible.
+  Append a third path after `"$FINAL_REPORT"` for a UTF-8 file with every
+  [team_join and leave message](https://github.com/teeworlds/teeworlds/blob/0.7.5/src/game/server/gamecontroller.cpp)
+  from the game channel at debug level, one per line without timestamp or prefix.
+  Include the initial joins and stop at the end of the match. Any departure, slot reuse,
+  team change or spectator invalidates this rehearsal. Measure active match time in
+  milliseconds in the observation. The check allows two seconds of timing drift.
+  The snapshot cannot authenticate account IDs, the attempt, map or build.
 - For `freeciv` use the official edition and each nation's player ID as the slot.
   Supply a JSON array containing the decoded [Freeciv 3.2 endgame report and player bodies](https://github.com/freeciv/freeciv/blob/S3_2/common/networking/packets.def#L447-L461).
   Include every nation the report covers, even eliminated allies. The [server sorts players by points](https://github.com/freeciv/freeciv/blob/S3_2/server/report.c#L1743-L1764).

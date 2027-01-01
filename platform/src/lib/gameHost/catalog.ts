@@ -428,6 +428,10 @@ export function getHostableGame(slug: string): HostableGame | null {
 /** A few server recipes belong to a multiplayer edition, not its single-player parent. */
 export function getPartyHostableGame(gameSlug: string, editionSlug?: string | null): HostableGame | null {
   if (trialFor(gameSlug, editionSlug) || trialBySlug.has(gameSlug)) return null;
+  // These clients need separate server builds. Never allocate the stock
+  // OpenTTD or Space Station 14 recipe for a party on a fork.
+  if ((gameSlug === "openttd" && editionSlug === "jgrpp") ||
+      (gameSlug === "space-station-14" && editionSlug === "frontier-station")) return null;
   if (gameSlug === "arma-3") {
     if (editionSlug && !["official", "base", "cold-war-rearmed-iii"].includes(editionSlug)) return null;
     if (process.env.PLAYBOUND_ARMA3_STAGING === "1") {

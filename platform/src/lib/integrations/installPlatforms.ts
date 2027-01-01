@@ -1,4 +1,5 @@
 import { validPlatformDownload } from "../officialDownload";
+import { launchFixesSchema } from "../launchFixes";
 /**
  * Does every claimed platform have a configured acquisition/play route?
  *
@@ -38,7 +39,8 @@ type Recipe = {
   registryTitles?: string[];
   needsDosBox?: boolean;
   fileName?: string | null;
-  fixes?: { compatibility?: unknown; extraExePaths?: unknown } | null;
+  requiresBaseDir?: boolean;
+  fixes?: { compatibility?: unknown; extraExePaths?: unknown; javaClasspath?: unknown } | null;
 };
 
 export type InstallCheckGame = {
@@ -55,6 +57,8 @@ export type InstallCheckGame = {
 export type InstallCheckEdition = {
   gameSlug?: string;
   visibility?: string;
+  verified?: boolean;
+  verificationLevel?: string;
   slug?: string;
   name: string;
   isDefault?: boolean;
@@ -64,7 +68,7 @@ export type InstallCheckEdition = {
   platforms?: string[];
   installConfig?: {
     playbound_installer?: Recipe | null;
-    external_installer?: { url?: string } | null;
+    external_installer?: { url?: string; requiredGameSlug?: string } | null;
     official_download?: { url?: string; platformUrls?: Record<string, string> } | null;
     steam?: { appId?: string };
     gog?: { productUrl?: string };
@@ -91,7 +95,25 @@ export function toInstallPlatform(label: string): InstallPlatform | null {
   return null;
 }
 
-type Verdict = { status: IntegrationStatus; detail: string };
+type Verdict = { status: IntegrationStatus; detail: string; locateOnly?: boolean };
+
+// Match the launcher's mediaRecipe and targetFor checks. A console license
+// on its own is never a desktop installer. Each port needs a reviewed
+// publisher install and a pinned classpath for the OS the player selected.
+function originalMediaRoute(edition: InstallCheckEdition, platform: InstallPlatform): Verdict | null {
+  const publisher = edition.installConfig?.external_installer;
+  const recipe = edition.installConfig?.playbound_installer;
+  if (!edition.verified || !["install_verified", "community_verified", "playbound_verified", "official"].includes(edition.verificationLevel ?? "") ||
+      !publisher?.url?.startsWith("https://") || publisher.requiredGameSlug ||
+      recipe?.kind || recipe?.requiresBaseDir || !recipe?.fixes?.javaClasspath) return null;
+  const parsed = launchFixesSchema.safeParse(recipe.fixes);
+  const os = platform === "windows" ? "win32" : platform === "macos" ? "darwin" : platform;
+  const targets = parsed.success && parsed.data.javaClasspath?.targets.filter(t => t.platform === os);
+  if (!targets || !targets.length) return null;
+  return { status: "live", locateOnly: true,
+    detail: edition.name + " (" + targets.map(t => t.arch).join(", ") +
+      "). Run the publisher’s setup with your original media, then locate the extracted folder. PlayBound checks the Java package before launch." };
+}
 
 function present(value: string | null | undefined): boolean {
   return Boolean(value && String(value).trim());
@@ -347,7 +369,9 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
       if (consoleOnly && edition.installMethod === "external_installer") {
         const url = edition.installConfig?.external_installer?.url;
         if (url && hasDestination(url) && validPlatformDownload(url, platform)) {
-          candidates.push({ status: "todo", detail: edition.name + " offers manual setup. Verify installed-copy detection and first launch.", source: "edition installConfig" });
+          const route = originalMediaRoute(edition, platform);
+          candidates.push(route ? { ...route, source: "edition installConfig · fixes.javaClasspath" } :
+            { status: "todo", detail: edition.name + " offers manual setup. Verify installed-copy detection and first launch.", source: "edition installConfig" });
         }
       }
       if (edition.installMethod === "official_download") {

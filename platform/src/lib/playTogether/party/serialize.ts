@@ -368,14 +368,21 @@ export function applyConfigSync(
   const selfPlaying = viewerUserId
     ? Boolean(outcome.sync.members.find((m) => m.userId === viewerUserId)?.playing)
     : false;
+  const inherited = party.gameSlug && !party.editionSlug && outcome.sync.editionSlug;
   return {
     ...party,
     configSync: outcome.sync,
     // A party created on the game card can inherit the host's edition only
     // after the library lookup. Both clients must show that edition's steps.
-    ...(party.gameSlug && !party.editionSlug && outcome.sync.editionSlug
-      ? { inGameSteps: getOfficialPartySteps(party.gameSlug, party.hostMode ?? null, outcome.sync.editionSlug) }
-      : {}),
+    ...(inherited ? {
+      inGameSteps: getOfficialPartySteps(party.gameSlug, party.hostMode ?? null, inherited),
+      ...party.hostMode === "self" && party.lan?.enabled && {
+        lan: { ...party.lan, steps: lanPayloadFromDoc(party.gameSlug, "self", null, inherited).steps },
+      },
+      ...party.hostMode === "dedicated" && party.hosted?.enabled && {
+        hosted: { ...party.hosted, steps: hostedPayloadFromDoc(party.gameSlug, "dedicated", null, inherited).steps },
+      },
+    } : {}),
     selfPlaying,
     readiness: readinessFor(party, outcome.sync),
     actions: actionsFor(party, viewerUserId),

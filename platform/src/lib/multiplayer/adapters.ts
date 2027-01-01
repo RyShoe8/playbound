@@ -13,6 +13,7 @@
 
 import { catalogIntegrationEntries, catalogIntegrations } from "@/lib/integrations/overlay";
 import { editionPartyClients } from "./partyClients";
+import { roomJoinSteps } from "./roomJoinSteps";
 import { editionPartyGuides, nativePartyGuides, nativeVersusGuides, shardNames } from "./partyGuides";
 
 export type MultiplayerAdapterType =
@@ -3662,7 +3663,7 @@ export function getVirtualLanConfig(gameSlug: string): VirtualLanConfig | null {
 }
 
 /** In-game clicks still required after Connect joins a managed-server title. */
-export function getHostedInGameSteps(gameSlug: string): string[] {
+export function getHostedInGameSteps(gameSlug: string, edition?: string | null, partyGame = gameSlug): string[] {
   if (gameSlug === "battlefield-1943-reborn") return ["Launch Battlefield 1943 Reborn and open the server browser.", "Choose Direct Connect and enter the host address and UDP port shown by PlayBound."];
   if (gameSlug === "firestorm") {
     return ["Update Firestorm in Totem Arts Game Centre, then press Join Game here. It opens straight into the party's server.", "On the same team, hold Tab and click the middle mouse button to select the same squad. Choose a spawn and press Space."];
@@ -3674,7 +3675,11 @@ export function getHostedInGameSteps(gameSlug: string): string[] {
     return ["Launch the same edition as the party's server: the Platinum 1.07f game or openMERC", "Open Multiplayer and connect to the PlayBound server address and port shown in this party"];
   }
   const adapter = getMultiplayerAdapter(gameSlug);
-  return adapter.client?.inGameSteps || [];
+  const cfg = catalogIntegrations(partyGame);
+  if (cfg?.party?.enabled === false) return [];
+  if (cfg?.multiplayer) return cfg.multiplayer.client?.inGameSteps ?? [];
+  if (adapter.client?.inGameSteps?.length) return adapter.client.inGameSteps;
+  return roomJoinSteps(partyGame, edition, "dedicated");
 }
 
 function minecraftPartySteps(edition?: string | null): string[] {
@@ -3757,6 +3762,7 @@ function editionSetup(game: string, edition?: string | null) {
 }
 
 export function lanPartySteps(game: string, edition: string | null | undefined, steps: string[]): string[] {
+  if (catalogIntegrations(game)?.party?.enabled === false) return [];
   // A direct connection can use the party network without LAN discovery.
   // Prefer the overlay's own steps, then the verified host's instructions.
   if (!steps.length && (!edition || edition === "official" || edition === "base")) {
@@ -3777,7 +3783,9 @@ export function lanPartySteps(game: string, edition: string | null | undefined, 
   const setup = game === "arma-3" && edition === "cold-war-rearmed-iii"
     ? "Load the host's Cold War Rearmed III preset, required items and Missions pack before joining."
     : editionSetup(game, edition);
-  return setup ? [setup, ...steps] : steps;
+  if (setup) return [setup, ...steps];
+  if (steps.length || catalogIntegrations(game)?.multiplayer) return steps;
+  return roomJoinSteps(game, edition, "self");
 }
 
 export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode | null, editionSlug?: string | null): string[] {
@@ -3807,6 +3815,8 @@ export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode 
     "One player hosts a co-op game and picks a campaign. Everyone else finds the host on the server browser’s LAN tab.",
   ];
   if (!custom && hostMode === "public") {
+    const steps = roomJoinSteps(gameSlug, editionSlug, "public");
+    if (steps.length) return steps;
     if (retail && gameSlug === "beyond-all-reason") return [
       "Open Multiplayer and find the battle selected by your party. Match the room name, map and game mode.",
       "Check there’s room for everyone to play. Take a player slot instead of spectating, choose teams and ready up.",

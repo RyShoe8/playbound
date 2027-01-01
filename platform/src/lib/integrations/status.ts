@@ -1,4 +1,5 @@
 import { mediaRows } from "./media";
+import { retiredEditionRedirect } from "../editionRedirects";
 import { hasServerBrowser, isSingleMasterGame } from "@/lib/servers/browserGames";
 import { trialFor } from "@/lib/gameHost/stagingGames";
 import { campaignReview, reviewEntry, reviewedCampaignEditions } from "../events/campaignReview";
@@ -121,6 +122,21 @@ function reviewGameEditions(slug: string, editions: Edition[], basePlatforms: st
 
 // Old imports sometimes stored the same base launch as a hidden default.
 // Never infer that two releases play together just because their titles match.
+function retiredSteamMirror(game: Game, ed: Edition) {
+  const base = game.launcherInstall;
+  const steam = ed.installConfig?.steam;
+  if (ed.visibility !== "hidden" || ed.status !== "active" || !ed.verified || ed.serverName ||
+      retiredEditionRedirect(game.slug, ed.slug) !== "/games/" + game.slug ||
+      ed.installMethod !== "steam" || !steam?.appId || !/^\d+$/.test(steam.appId) ||
+      Object.keys(ed.installConfig).some(key => key !== "steam") ||
+      Object.keys(steam).some(key => key !== "appId") ||
+      ed.platforms?.some(p => !game.platforms?.includes(p))) return false;
+  return base?.enabled && base.kind === "external" &&
+    base.url === "https://store.steampowered.com/app/" + steam.appId + "/" &&
+    (!base.steamAppId || base.steamAppId === steam.appId) && !base.launchArgs?.length &&
+    !base.urlLinux && !base.urlLinuxArm64 && !base.urlMac && !base.urlMacX64 && !base.urlWinArm64;
+}
+
 function mirrorsBaseLaunch(game: Game, ed: Edition, browserOnly: boolean): boolean {
   if (ed.status !== "active" || ed.visibility !== "hidden" || !ed.isDefault || ed.type !== "official") return false;
   if (browserOnly) return !!game.browserPlayable && !!game.website &&
@@ -227,6 +243,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
         ? `${installPlatforms.length - bad.length} of ${installPlatforms.length} platforms configured · ${reasons.join(" / ")}`
         : installPlatforms.length === 1 && installPlatforms[0].locateOnly
           ? installPlatforms[0].detail
+          : installPlatforms.every(p => p.locateOnly)
+          ? "Publisher setup and Locate configured for all " + installPlatforms.length + " desktop platforms. Original media required."
           : `Install or play route configured for all ${installPlatforms.length} listed platform${installPlatforms.length === 1 ? "" : "s"}`,
       "launcherInstall / editions"
     );
@@ -462,8 +480,11 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
         (mp && !local && !COUCH_TAGS.test(text) && !routes.size)) routes.add("Online");
   }
   reviewTransport(tagText, multiplayer, couch);
-  for (const ed of editions) {
-    if (ed.gameSlug !== slug) continue;
+  // Retired aliases redirecting to the base game cannot start another
+  // session. Their old tags must not turn an invitation into a host route.
+  // Keep hidden but playable builds and actual host inventory in scope.
+  const campaignEditions = editions.filter(ed => ed.gameSlug === slug && !retiredSteamMirror(game, ed));
+  for (const ed of campaignEditions) {
     reviewTransport([...(ed.features ?? []), ...(ed.tags ?? [])].join(" | "), supportsMultiplayer(ed), false);
   }
   systems.campaigns = input.campaign ?? (routes.size
@@ -473,7 +494,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   // Browser-only games launch the website, even when a superseded desktop
   // recipe remains in storage. Mirror the actual destination, not the recipe.
   const browserOnly = game.launchMethods?.includes("browser") && !game.launchMethods.includes("install");
-  const otherReleases = editions.filter(ed => ed.gameSlug === slug && !ed.virtual &&
+  const otherReleases = campaignEditions.filter(ed => !ed.virtual &&
     !mirrorsBaseLaunch(game, ed, !!browserOnly));
   const campaignRelease = !reviewedCampaignEditions(slug, otherReleases, game.platforms ?? [], partyCheck.state === "together")
     ? undefined
