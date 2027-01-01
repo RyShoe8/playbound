@@ -1,4 +1,27 @@
 {
-  "id": null,
-  "operations": []
+  "id": "freelancer-liberty-upstream-republished-20261231",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "freelancer/liberty",
+      "expected": {
+        "version": "release 20",
+        "installConfig.playbound_installer.versionLabel": "release 20",
+        "installConfig.playbound_installer.overlayUrl": "https://github.com/HaydnTrigg/Liberty/releases/download/release-20/Liberty-windows-x86_64.zip",
+        "installConfig.playbound_installer.overlayFileName": "Liberty-windows-x86_64-release-20.zip",
+        "installConfig.playbound_installer.checksumMd5": "a6e6d0463a0e2192e623627e3f8916e4",
+        "installConfig.playbound_installer.sizeMB": 39,
+        "installConfig.playbound_installer.fixes.saves.win32.verified": "Folder and save format read from the Liberty source code for release 20. Restore not play-tested."
+      },
+      "set": {
+        "version": "release 3",
+        "installConfig.playbound_installer.versionLabel": "release 3",
+        "installConfig.playbound_installer.overlayUrl": "https://github.com/HaydnTrigg/Liberty/releases/download/release-3/Liberty-windows-x86_64.zip",
+        "installConfig.playbound_installer.overlayFileName": "Liberty-windows-x86_64-release-3-262e07e6.zip",
+        "installConfig.playbound_installer.checksumMd5": "256aa03d2956b8790cdc9158da1d8655",
+        "installConfig.playbound_installer.sizeMB": 126,
+        "installConfig.playbound_installer.fixes.saves.win32.verified": "Checked the Documents folder and Accts save format in Liberty release 3 source. Restore not play-tested."
+      }
+    }
+  ]
 }
