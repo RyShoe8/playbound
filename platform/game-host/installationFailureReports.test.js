@@ -15,6 +15,17 @@ function fixture(t) {
   return { stateDir, store, id };
 }
 
+test("keeps the candidate distinct from the installed build on a failed check", async t => {
+  const f = fixture(t);
+  f.store.write({ ...f.store.read(f.id), beforeBuild: "100", candidateBuild: "200" });
+  await createInstallationFailureReporter({ ...f, secret: "fixture-secret", request: async (_url, input) => {
+    const [failure] = JSON.parse(input.body).failures;
+    assert.equal(failure.beforeBuild, "100");
+    assert.equal(failure.candidateBuild, "200");
+    return new Response(JSON.stringify({ acknowledged: [f.id] }));
+  } }).tick();
+  assert.ok(f.store.read(f.id).failureReportedAt);
+});
 test("cancelled maintenance is never reported as an update failure", async t => {
   const f = fixture(t); f.store.write({ ...f.store.read(f.id), status: "cancelled" });
   let calls = 0;

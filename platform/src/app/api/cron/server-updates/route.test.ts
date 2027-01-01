@@ -9,6 +9,10 @@ const request = (body: unknown, authenticated = true) => new Request("https://pl
 });
 beforeEach(() => { vi.clearAllMocks(); vi.stubEnv("GAME_HOST_SECRET", "fixture-secret"); mocks.save.mockResolvedValue(undefined); });
 afterEach(() => vi.unstubAllEnvs());
+it.each([["200", "200"], [undefined, "100"]])("reports the candidate %s when available", async (candidateBuild, version) => {
+  await POST(request({ failures: [{ ...failure, beforeBuild: "100", candidateBuild }] }));
+  expect(mocks.save).toHaveBeenCalledWith(expect.objectContaining({ properties: expect.objectContaining({ version }) }));
+});
 it("requires the VPS credential before accepting reports", async () => {
   expect((await POST(request({ failures: [failure] }, false))).status).toBe(401); expect(mocks.save).not.toHaveBeenCalled();
 });

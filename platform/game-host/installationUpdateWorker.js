@@ -345,6 +345,9 @@ export async function runInstallationUpdate({ id, stateDir, gamesRoot }, { run =
     phase("validating", job.key === "xonotic" ? "Checking reviewed Xonotic native bytes and host libraries" : target.strategy === "reviewed-cmake-source" ? "Checking reviewed fgms relay and host libraries" : target.strategy === "reviewed-dotnet-source" ? "Checking reviewed patched RimWorld binary, upstream license and host libraries" : target.strategy === "reviewed-distro-native" ? "Checking reviewed native package, root ownership and host libraries" : job.key === "terraria" ? "Checking reviewed Terraria Linux package and runtime dependencies" : job.key === "factorio" ? "Checking Factorio headless executable, base data and package integrity" : target.strategy === "github-native-binaries" ? "Checking reviewed native executables without replacing server data" : ["github-appimage", "signed-appimage"].includes(target.strategy) ? "Checking official AppImage installation integrity and version" : target.strategy === "github-jar" ? "Checking JAR integrity, server version and Java compatibility" : "Checking Steam manifest and required executables");
     const prepared = job.action === "update" ? stage : previous;
     const verified = fullyVerify(prepared, job.key);
+    // Record the build under review before compatibility checks can reject it.
+    // afterBuild remains reserved for the activation phase.
+    phase("validating", "Checking candidate compatibility before activation", { candidateBuild: verified.buildId });
     if (job.action === "update" && target.appId && (original.branch || "public") !== (verified.branch || "public")) {
       throw new Error("SteamCMD changed the installed branch; activation was refused");
     }
