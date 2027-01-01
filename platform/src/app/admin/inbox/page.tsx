@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { requireAdminViewSession } from "@/lib/requireAdmin";
 import { connection } from "next/server";
 import { AlertTriangle, Bug, Inbox, ListChecks, Megaphone, type IconType } from "@/components/icons";
 import dbConnect from "@/lib/db";
@@ -9,7 +11,8 @@ import CatalogGame from "@/lib/models/CatalogGame";
 import CatalogMod from "@/lib/models/CatalogMod";
 import { recentRunCounts } from "@/lib/integrations/runs.server";
 import { loadIntegrationReports } from "@/lib/integrations/report.server";
-import { INTEGRATION_SYSTEMS, INTEGRATION_SYSTEM_LABELS } from "@/lib/integrations/types";
+import { integrationInbox } from "@/lib/integrations/inbox";
+import { IntegrationChecks } from "./IntegrationChecks";
 
 export const metadata: Metadata = { title: "Admin · Inbox" };
 
@@ -20,6 +23,9 @@ type Row = { label: string; href: string; icon: IconType; count: number; hint: s
 /** Everything waiting on a person, in one place. Each row opens the queue it counts. */
 export default async function AdminInboxPage() {
   await connection();
+  // The layout and the page can render concurrently. Gate data before any reads.
+  const { session, error } = await requireAdminViewSession();
+  if (error || !session?.user?.id) redirect("/");
   await dbConnect();
   const [bugs, feedback, submissions, brokenGames, brokenMods, reports, runs] = await Promise.all([
     BugReport.countDocuments({ kind: { $ne: "suggestion" }, status: { $nin: CLOSED } }),
@@ -31,22 +37,10 @@ export default async function AdminInboxPage() {
     recentRunCounts(),
   ]);
 
-  // Integration problems that need a person: a check failed or a step is blocked.
-  const problems = reports
-    .flatMap((r) =>
-      INTEGRATION_SYSTEMS.filter((s) => r.systems[s].status === "failed" || r.systems[s].status === "blocked").map((s) => ({
-        slug: r.slug,
-        title: r.title,
-        catalogStatus: r.catalogStatus,
-        system: s,
-        status: r.systems[s].status,
-        detail: r.systems[s].detail,
-      }))
-    )
-    .sort((a, b) => Number(b.catalogStatus === "published") - Number(a.catalogStatus === "published") || a.title.localeCompare(b.title));
+  const inbox = integrationInbox(reports);
 
   const rows: Row[] = [
-    { label: "Integration problems", href: "#integration", icon: ListChecks, count: problems.length, hint: "Failed checks and blocked steps across the catalog" },
+    { label: "Integration problems", href: "#integration", icon: ListChecks, count: inbox.checks.length, hint: `${inbox.failed} failed · ${inbox.blocked} blocked · ${inbox.games} ${inbox.games === 1 ? "game" : "games"}` },
     { label: "New games to test", href: "/admin/games/add", icon: ListChecks, count: runs.done, hint: `Integrated this week and waiting in Testing${runs.failed ? ` · ${runs.failed} runs failed` : ""}` },
     { label: "Bugs", href: "/admin/bugs", icon: Bug, count: bugs, hint: "Open or reviewing" },
     { label: "Version issues", href: "/admin/version-issues", icon: AlertTriangle, count: brokenGames + brokenMods, hint: `${brokenGames} games, ${brokenMods} mods with a broken download` },
@@ -73,28 +67,7 @@ export default async function AdminInboxPage() {
         ))}
       </div>
 
-      <section id="integration" className="space-y-2">
-        <h2 className="text-lg font-bold">Integration problems</h2>
-        {problems.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No failed or blocked integration steps.</p>
-        ) : (
-          <ul className="divide-y divide-border rounded-xl border border-border">
-            {problems.slice(0, 200).map((p) => (
-              <li key={`${p.slug}:${p.system}`} className="grid gap-1 px-4 py-2 text-sm sm:grid-cols-[14rem_9rem_1fr] sm:gap-3">
-                <Link href={`/admin/games/${p.slug}/status`} prefetch={false} className="font-semibold hover:underline">
-                  {p.title}
-                  <span className="ml-1 text-[11px] font-normal text-muted-foreground">{p.catalogStatus}</span>
-                </Link>
-                <span className={p.status === "failed" ? "text-red-600 dark:text-red-400" : "text-orange-700 dark:text-orange-400"}>
-                  {INTEGRATION_SYSTEM_LABELS[p.system]}
-                </span>
-                <span className="text-muted-foreground">{p.detail}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {problems.length > 200 && <p className="text-xs text-muted-foreground">Showing 200 of {problems.length}. Use the integration grid to filter.</p>}
-      </section>
+      <IntegrationChecks inbox={inbox} />
     </div>
   );
 }
