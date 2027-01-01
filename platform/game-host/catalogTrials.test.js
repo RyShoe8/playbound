@@ -156,29 +156,29 @@ test("managed trial games stay unavailable on a normal host even with a matching
   }
 });
 
-test("console trials keep secrets, logs and settings out of the shared installation", { skip: process.platform !== "linux" }, t => {
+for (const game of ["zps", "dystopia", "pvkii", "pf2"]) test(game + " console trials keep secrets, logs and settings out of the shared installation", { skip: process.platform !== "linux" }, t => {
   const root = testRoot(t), a = testRoot(t), b = testRoot(t);
-  for (const dir of ["Steam", "steamapps", "zps/cfg", "zps/logs", "zps/maps"]) {
+  for (const dir of ["Steam", "steamapps", `${game}/cfg`, `${game}/logs`, `${game}/maps`]) {
     fs.mkdirSync(path.join(root, dir), { recursive: true });
   }
-  const cfg = path.join(root, "zps/cfg");
+  const cfg = path.join(root, `${game}/cfg`);
   for (const name of ["valve.rc", "config_default.cfg", "server.cfg"]) fs.writeFileSync(path.join(cfg, name), name);
-  fs.writeFileSync(path.join(root, "zps/logs/history.log"), "old room");
-  assert.throws(() => prepareConsoleHome(root, a, "zps", "x".repeat(24) + "\nquit"), /private console/);
+  fs.writeFileSync(path.join(root, `${game}/logs/history.log`), "old room");
+  assert.throws(() => prepareConsoleHome(root, a, game, "x".repeat(24) + "\nquit"), /private console/);
   assert.throws(() => prepareConsoleHome(root, a, "../zps", "a".repeat(24)), /Unexpected/);
   for (const [home, char] of [[a, "a"], [b, "b"]]) {
-    prepareConsoleHome(root, home, "zps", char.repeat(24));
-    assert.equal(fs.realpathSync(path.join(home, "zps/maps")), path.join(root, "zps/maps"));
-    for (const name of ["Steam", "steamapps", "zps/cfg/server.cfg", "zps/logs/history.log"]) {
+    prepareConsoleHome(root, home, game, char.repeat(24));
+    assert.equal(fs.realpathSync(path.join(home, `${game}/maps`)), path.join(root, `${game}/maps`));
+    for (const name of ["Steam", "steamapps", `${game}/cfg/server.cfg`, `${game}/logs/history.log`]) {
       assert.equal(fs.existsSync(path.join(home, name)), false);
     }
-    const file = path.join(home, "zps/cfg/pb-trial.cfg");
+    const file = path.join(home, `${game}/cfg/pb-trial.cfg`);
     assert.equal(fs.statSync(file).mode & 0o777, 0o600);
     assert.ok(fs.readFileSync(file, "utf8").includes(char.repeat(24)));
-    assert.throws(() => prepareConsoleHome(root, home, "zps", "c".repeat(24)), /EEXIST/);
-    fs.writeFileSync(path.join(home, "zps/cfg/config_default.cfg"), char);
+    assert.throws(() => prepareConsoleHome(root, home, game, "c".repeat(24)), /EEXIST/);
+    fs.writeFileSync(path.join(home, `${game}/cfg/config_default.cfg`), char);
   }
-  assert.equal(fs.readFileSync(path.join(a, "zps/cfg/config_default.cfg"), "utf8"), "a");
+  assert.equal(fs.readFileSync(path.join(a, `${game}/cfg/config_default.cfg`), "utf8"), "a");
   assert.equal(fs.readFileSync(path.join(cfg, "config_default.cfg"), "utf8"), "config_default.cfg");
   assert.equal(fs.existsSync(path.join(cfg, "pb-trial.cfg")), false);
 });

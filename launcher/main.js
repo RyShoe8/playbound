@@ -75,6 +75,7 @@ const { hasManifest, hasRollbackRoom, mergeModFiles, modUpdateAction, normalized
 const controllerProfiles = require("./services/controllerProfiles");
 const launchFixes = require("./services/launchFixes");
 const catalogFixes = require("./services/launchFixes/catalogFixes");
+const sourceSdkMod = require("./services/launchFixes/sourceSdkMod");
 const gameControllerConfig = require("./services/gameControllerConfig");
 const deviceControllerStorage = require("./services/deviceControllerStorage");
 const { createCloudSaves } = require("./services/CloudSaves");
@@ -3288,7 +3289,22 @@ function exeHintFor(entry) {
  * that bat is a valid discovery target (GameLauncher resolves it at spawn).
  */
 const { ambiguousName, validGameTarget, externalRemoval, storeHandoff } = require("./services/importUninstall");
+function installedSourceMod(folder) {
+  // Scans run often. Reuse the cached Steam library list instead of
+  // spawning registry queries for every poll of the external installer.
+  for (const steamRoot of steamLibraryRoots()) {
+    const marker = sourceSdkMod.inspectMod(folder, { steamRoot });
+    if (marker && fs.existsSync(path.join(steamRoot, process.platform === "win32" ? "steam.exe" : "steam.sh"))) return marker;
+  }
+  return null;
+}
 function acceptsKnownExecutable(entry, candidate) {
+  const folder = entry?.fixes?.sourceSdk2013Mod;
+  if (folder) {
+    const marker = installedSourceMod(folder);
+    return Boolean(candidate && marker && sameFsPath(candidate, marker));
+  }
+  if (sourceSdkMod.isModMarker(candidate)) return false;
   if (!validGameTarget(entry?.slug, candidate)) return false;
   return entry?.slug !== "firestorm" || require("./services/totemArts").isFirestormClient(candidate);
 }
@@ -3668,6 +3684,9 @@ function findMacApplication(entry) {
 }
 
 function findKnownPathOnly(entry) {
+  if (entry?.fixes?.sourceSdk2013Mod) {
+    return installedSourceMod(entry.fixes.sourceSdk2013Mod);
+  }
   for (const raw of knownExecutablePathsFor(entry)) {
     const full = expandWinPath(raw);
     if (!full) continue;
@@ -3831,6 +3850,7 @@ function pickExeInFolder(dir, entry) {
 
 function findKnownExecutable(entry) {
   const known = findKnownPathOnly(entry);
+  if (entry?.fixes?.sourceSdk2013Mod) return known;
   if (known && acceptsKnownExecutable(entry, known)) return known;
   if (entry?.slug === "firestorm") {
     const exe = findExeInSlugGamesDir(entry);
@@ -4738,10 +4758,12 @@ async function scanCatalogInstalls(entries, scan, folders, registry, defer) {
     }
     if (catalog !== entries) break;
     const detected = byTitle.get(entry?.title?.toLowerCase());
-    if (!entry?.slug || excluded.has(entry.slug) || (!entry.knownExePaths?.length && !detected)) continue;
+    if (!entry?.slug || excluded.has(entry.slug) || (!entry.knownExePaths?.length && !entry.fixes?.sourceSdk2013Mod && !detected)) continue;
     const existing = state[entry.slug];
     if (exeOnDisk(existing)) continue;
-    let known = findKnownPathOnly(entry) || findExeInSlugGamesDir(entry, gamesDir);
+    let known = findKnownPathOnly(entry);
+    if (!known && entry.fixes?.sourceSdk2013Mod) continue;
+    known ||= findExeInSlugGamesDir(entry, gamesDir);
     if (!known && entry.slug !== "firestorm" && catalogFixes.storeFolderNames(fixesForEntry(entry)).length) {
       // Reserve full-library recursion for explicit installation/repair.
       // Startup should only probe matching folders and registered products.
@@ -9664,7 +9686,9 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   const eaLaunchUrl = info.store === "ea" ? require("./services/eaInventory").installedEaLaunchUrl(info) : null;
   const viaLutris = process.platform === "linux" && slug === "starcraft" && info.version === "lutris";
   if (epicLaunchUrl && !experience.quiet(slug,edSlug)) epicLaunchUrl=epicLaunchUrl.replace("&silent=true","");
-  if (viaLutris || ((steamLaunchId || epicLaunchUrl || eaLaunchUrl) && !opts?.modLaunch)) {
+  const sourceModInstall = !game.custom && (entry?.fixes?.sourceSdk2013Mod ||
+    info.editionFixes?.sourceSdk2013Mod || sourceSdkMod.isModMarker(info.exe));
+  if (!sourceModInstall && (viaLutris || ((steamLaunchId || epicLaunchUrl || eaLaunchUrl) && !opts?.modLaunch))) {
     let sentJoin = false;
     experience.send({phase:"stage",slug,message:"Waiting for "+(viaLutris?"Lutris":epicLaunchUrl?"Epic Games":eaLaunchUrl?"EA":"Steam")+"…"});
     if (viaLutris) {
@@ -9732,6 +9756,16 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     loadEdition: (key) => resolveEditionForInstall(slug, key),
   });
   const launchCatalogFixes = refreshedFixes.fixes;
+  // The mod folder belongs to this install. The shared SDK and Steam
+  // executable are launch-only, never stored in the library as this game.
+  let sdkLaunch = null;
+  if (!game.custom && (launchCatalogFixes?.sourceSdk2013Mod || sourceSdkMod.isModMarker(info.exe))) {
+    if (opts?.modLaunch) throw Error("Open this Source mod directly from your library.");
+    const steamRoot = steamBaseDir();
+    sdkLaunch = sourceSdkMod.launchPlan(launchCatalogFixes, info.exe, {
+      steamRoot, libraryRoots: steamLibraryRoots(steamRoot),
+    });
+  }
   if(!game.custom)try{
     require("./services/displayHistory").archive(app.getPath("userData"),slug,info.editionSlug||edSlug,info,launchCatalogFixes).capture();
   }catch{console.warn("[display] Snapshot unavailable for",slug);}
@@ -10460,7 +10494,13 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   );
   const targetSteamAppId = steamRuntime.appId;
 
-  if (steamRuntime.needsSteam) {
+  if (sdkLaunch) {
+    await ensureSteamRunning(experience.quiet(slug, editionSlug || game.editionSlug));
+    launchPath = sdkLaunch.steam;
+    args = sdkLaunch.args;
+    spawnOpts = { ...spawnOpts, extraWatchImages: [sdkLaunch.image],
+      successImages: [sdkLaunch.image], bootstrapGraceMs: 25000 };
+  } else if (steamRuntime.needsSteam) {
     // SteamAPI games such as Alien Swarm exit immediately when Steam is not
     // running. Start the client before spawning the game executable so its
     // SteamAPI initialization has a live client to attach to.
@@ -11848,6 +11888,9 @@ async function confirmAndUninstallImport(slug, editionSlug) {
   const record = externalRemoval(state, slug, key);
   if (!record.exe || !fs.existsSync(record.exe)) throw new Error("Game files not found. Check the install drive or use Locate.");
   const title = record.title || catalogEntry(slug)?.title || slug;
+  if (sourceSdkMod.isModMarker(record.exe)) {
+    throw Error("Remove this mod with its own installer. Keep Steam and Source SDK Base installed for your other games.");
+  }
   const manifest = record.exe && steamAppIdFromLibraryPath(record.exe);
   if (manifest) {
     if (record.store === "steam" && record.storeId && String(record.storeId) !== String(manifest))

@@ -21,6 +21,7 @@ Every key is optional.
 | `gogDosBox` | For a reviewed Windows GOG product, use the installed primary DOSBox task’s matching base and single-player configs. Requires a matching product ID and an unmodified official launch with no arguments. No settings are written. | `true` |
 | `amigaKickstart` | Prompt once for a player-supplied A500 ROM before launching a PUAE disk. Use `"aros"` to remove the requirement on an edition. | `"1.3"` |
 | `requiresSteam` | Check for the Steam desktop app before a separate download, globally or by platform | `{ "win32": true }` |
+| `sourceSdk2013Mod` | Locate a mod in Steam’s main sourcemods folder on Windows or Linux. Check its client, gameinfo and installed Source SDK Base 2013 Multiplayer previous2021 branch. Launch through Steam and choose a server in the game. Requires the updated launcher. An edition can disable this with `false`. | `"pf2"` |
 | `exeHint` | Which binary to pick at install, once or per platform | `{ "win32": "Game.exe" }` |
 | `extraExePaths` | Extra places to find an existing install | `["%ProgramFiles(x86)%\\7kaa\\7kaa.exe"]` |
 | `javaClasspath` | Identify an original-media port after publisher setup and start its reviewed Java entry point | See [prepared Java editions](#prepared-java-editions) |

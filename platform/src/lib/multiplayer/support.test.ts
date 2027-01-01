@@ -2,6 +2,17 @@ import { describe, it, expect } from "vitest";
 import { supportsMultiplayer, supportsOnlineMultiplayer, supportsLauncherParty, hasServerLaunchMethod, editionSupportsPartyPlay } from "./support";
 import { games } from "@/lib/data/games";
 
+it("requires a Source mod recipe and a multiplayer adapter for an external installer", () => {
+  const launcherInstall = { enabled: true, kind: "external", url: "https://prefortress.com/download/" };
+  const game = { slug: "pre-fortress-2", features: ["Multiplayer"], launcherInstall };
+  const configured = { ...launcherInstall, fixes: { sourceSdk2013Mod: "pf2" } };
+  expect(supportsLauncherParty(game)).toBe(false);
+  expect(supportsLauncherParty({ ...game, launcherInstall: configured })).toBe(true);
+  expect(supportsLauncherParty({ ...game, slug: "other-mod", launcherInstall: configured })).toBe(false);
+  expect(supportsLauncherParty({ ...game, launcherInstall: { ...configured, url: "file:///setup" } })).toBe(false);
+  expect(supportsLauncherParty({ ...game, launcherInstall: { ...configured, fixes: { sourceSdk2013Mod: "../pf2" } } })).toBe(false);
+});
+
 describe("supportsMultiplayer", () => {
   it("counts the play modes that used to be missed", () => {
     // Each of these was multiplayer to some call sites and not others before

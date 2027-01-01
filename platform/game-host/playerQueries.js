@@ -1,4 +1,5 @@
 import { palworldOccupancy } from "./palworldStaging.js";
+import { join as joinPath } from "node:path";
 /**
  * Player counts for managed rooms, asked of each server on its local port.
  *
@@ -997,7 +998,10 @@ export async function queryRoomOccupancy(room) {
   if (slug === "cs2d") {
     const request = Buffer.concat([Buffer.from([1, 0, 250]), randomBytes(4)]);
     const reply = await udpRequest(room.port, request, { requirePeerMatch: true, accept: p => request.equals(p) });
-    return reply ? readCs2dStatus(room.cs2dReadout) : null;
+    const file = managedTrialQuery(room)
+      ? joinPath(process.env.HOME, "cs2d", room.communityServerId, "pb-status.txt")
+      : room.cs2dReadout;
+    return reply ? readCs2dStatus(file) : null;
   }
   if (slug === "urban-terror") return queryQuake3(room.port);
   if (idTechTrials.has(slug)) return queryQuake3(room.port, {expectedMap: idTechTrials.get(slug).map});

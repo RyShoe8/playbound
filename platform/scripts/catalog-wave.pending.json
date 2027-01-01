@@ -1,4 +1,80 @@
 {
-  "id": null,
-  "operations": []
+  "id": "isolated-room-recovery-and-source-sdk-20270101",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "mount-and-blade-warband",
+      "expected": {
+        "integrations.dedicatedServerPending": "The free TaleWorlds 1.174 Windows server initialized logs under Wine but never opened its game port. Verify the Native module on Windows or resolve the Wine startup stall."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "TaleWorlds 1.174 Native started two separate private Wine servers. Both wrote server logs and held their requested UDP ports at the same time. The configs requested 6 and 10 slots. Verify the reported limits, live player counts and graceful shutdown before hosting."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "cs2d",
+      "expected": {
+        "integrations.dedicatedServerPending": "CS2D 1.0.1.8 p1 passed private Linux startup and shutdown on de_dust2. UDP ping and fresh Lua reports confirmed 0/6 and 0/10. Verify remote joins and managed room isolation before rentals."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Separate 6- and 10-slot rooms survived an agent restart. A new 4-slot room reused the released port while the other room stayed up. CS2D 1.0.1.8 p1 on de_dust2 used separate Lua reports and room files. Verify remote joins and an occupied seat before rentals."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dystopia",
+      "expected": {
+        "integrations.dedicatedServerPending": "Private VPS test passed at 6 and 10 slots with zero players. Steam build 27317830 on dys_broadcast. Package the 32-bit libraries and isolate each server configuration. Verify managed hosting before enabling rentals."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Separate 6- and 10-slot rooms survived an agent restart. A new 4-slot room reused the released port while the other room stayed up. Dystopia build 27317830 on dys_broadcast used private configs. Package the 32-bit dependencies and verify external joins and occupied counts before rentals."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "nazi-zombies-portable",
+      "expected": {
+        "integrations.dedicatedServerPending": "Vril Linux nightly returned the expected 4, 2 and 4 slots on ndu in private startup tests. Verify an occupied seat on a matching client, isolated rooms and public connectivity before hosting."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed on ndu. Separate 4- and 2-slot rooms survived an agent restart. A 3-slot room reused the released port while the other stayed up. Verify a matching client can connect from outside and occupy a seat before hosting."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "pirates-vikings-and-knights-ii",
+      "expected": {
+        "integrations.dedicatedServerPending": "Private VPS test passed at 6 and 10 slots with zero players. Steam build 24661910 on bt_island. Use the tested 32-bit server and isolate each server configuration. Verify managed hosting before enabling rentals."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Separate 6- and 10-slot rooms survived an agent restart. A new 4-slot room reused the released port while the other room stayed up. Build 24661910 on bt_island used separate configs and the 32-bit server. Verify remote joins, occupied counts and public port protection before rentals."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "pre-fortress-2",
+      "expected": {
+        "integrations.dedicatedServerPending": "Pre-Fortress 2 0.7.6 passed private Linux tests on ctf_2fort at 6 and 10 slots with the previous2021 SDK. Verify a matching client join and separate room files before hosting.",
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Separate 6- and 10-slot rooms survived an agent restart. A new 4-slot room reused the released port while the other room stayed up. Version 0.7.6 on ctf_2fort used the previous2021 SDK with separate room files. Verify a matching client can join and be counted before hosting.",
+        "launcherInstall.fixes": {
+          "sourceSdk2013Mod": "pf2",
+          "requiresSteam": true
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "soldat",
+      "expected": {
+        "integrations.dedicatedServerPending": "Private VPS test passed at 6 and 10 slots with zero players. Soldat 2.8.2 on ctf_Ash. Isolate each configuration and restrict the admin port. Verify managed hosting before enabling rentals."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Separate 6- and 10-slot rooms survived an agent restart. A new 4-slot room reused the released port while the other room stayed up. Soldat 2.8.2 on ctf_Ash used separate room files. Restrict the admin port and verify remote joins and occupied counts before rentals."
+      }
+    }
+  ]
 }

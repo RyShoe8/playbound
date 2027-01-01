@@ -36,7 +36,8 @@ const env = {
   MIRROR_ARCHIVE_DIR: root + "/archives", PLAYBOUND_SITE_URL: url,
 };
 let agent;
-const rooms = [10, 6, 4].map(maxPlayers => ({
+const capacities = gameSlug === "nazi-zombies-portable" ? [4, 2, 3] : [10, 6, 4];
+const rooms = capacities.map(maxPlayers => ({
   gameSlug, editionSlug: "official", communityServerId: randomBytes(12).toString("hex"),
   name: "Private preflight " + maxPlayers, settings: { maxPlayers },
 }));
@@ -119,7 +120,7 @@ try {
   await remove(rooms[2], replacement);
   await remove(rooms[1], before[1]);
   assert.equal((await api("/managed")).rooms.length, 0);
-  console.log(gameSlug, "passed separate 10/6 rooms, recovery, 4-slot port reuse and shutdown");
+  console.log(gameSlug, "passed separate", capacities.slice(0,2).join("/"), "rooms, recovery,", capacities[2], "slot port reuse and shutdown");
 } finally {
   // The enclosing transient service reaps any orphan on error and removes its private /tmp.
   for (const room of rooms) await api("/managed/" + room.communityServerId, "DELETE").catch(() => {});

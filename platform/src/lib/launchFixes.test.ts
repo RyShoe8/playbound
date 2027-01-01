@@ -12,6 +12,17 @@ const migrated: Record<string, unknown> = JSON.parse(
 );
 
 describe("launch fixes", () => {
+  it("keeps Source SDK detection scoped to a single mod directory", () => {
+    const fixes = { sourceSdk2013Mod: "pf2", requiresSteam: true };
+    const launcherInstall = { enabled: true, kind: "external", url: "https://prefortress.com/download/", fixes } as const;
+    const input = { slug: "pre-fortress-2", title: "Pre-Fortress 2", tagline: "", sizeMB: 1, art: { from: "#000", to: "#fff" } };
+    expect(toLauncherCatalogEntry({ ...input, launcherInstall }).fixes).toEqual(fixes);
+    expect(launchFixesSchema.parse(fixes)).toEqual(fixes);
+    expect(launchFixesSchema.parse({ sourceSdk2013Mod: false })).toEqual({ sourceSdk2013Mod: false });
+    for (const value of ["../pf2", "-game", "pf2/bin", "pf2 +quit", "pf2.exe", "pf2\n", true]) {
+      expect(launchFixesSchema.safeParse({ sourceSdk2013Mod: value }).success).toBe(false);
+    }
+  });
   it("round-trips a Steam client requirement only on selected platforms", () => {
     const fixes = { requiresSteam: { win32: true, linux: false }, exeHint: "Game.exe" };
     const launcherInstall = { enabled: true, kind: "direct-zip", fixes } as const;

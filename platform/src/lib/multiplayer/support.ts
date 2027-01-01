@@ -221,6 +221,9 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
       const url = new URL(install.url || "");
       if (url.username || url.password) return false;
       if (url.protocol === "https:" && game.slug !== "f-e-a-r-platinum" && !isEditionDrivenPartyGame(game.slug)) {
+        const mod = install.fixes?.sourceSdk2013Mod;
+        if (typeof mod === "string" && /^[a-z][a-z0-9_]{0,47}$/.test(mod) &&
+            game.slug && isPartyAdapterSlug(game.slug)) return true;
         // The launcher can locate an installed Steam game by app ID even
         // when its store page is elsewhere. Other clients need a real path.
         if (/^[1-9]\d*$/.test(install.steamAppId || "")) return true;
