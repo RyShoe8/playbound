@@ -6,6 +6,8 @@ it.each([
   ["renegade-x", "official", "Join IP"],
   ["veloren", "official", "character"],
   ["freeciv", "official", "Network Game"],
+  ["ysoccer", "official", "home team"],
+  ["ysoccer", "ysoccer-tournament", "home team"],
   ["star-wars-jedi-knight-ii", "jk2mv", "JK2MV"],
   ["star-wars-jedi-knight-ii", "official", "1.04"],
 ])("explains the selected public room for %s / %s", (slug, edition, phrase) => {
@@ -14,9 +16,16 @@ it.each([
   expect(getOfficialPartySteps(slug, "self", edition)).toEqual([]);
 });
 
-it.each(["star-wars-jedi-knight-ii", "veloren", "freeciv"])("shows one set of dedicated steps for %s", slug => {
+it.each(["star-wars-jedi-knight-ii", "veloren", "freeciv", "ysoccer"])("shows one set of dedicated steps for %s", slug => {
   expect(getHostedInGameSteps(slug)).toHaveLength(2);
   expect(getOfficialPartySteps(slug, "dedicated")).toEqual([]);
+});
+
+it("explains the two-connection start only when joining a YSoccer server", () => {
+  const hosted = getHostedInGameSteps("ysoccer");
+  expect(getOfficialPartySteps("ysoccer", "public", "ysoccer-tournament")).toEqual(hosted);
+  expect(hosted.join(" ")).toContain("starts automatically");
+  expect(getOfficialPartySteps("ysoccer", "couch", "official")).toEqual([]);
 });
 
 it("explains the Cry of Fear network prerequisite without offering an unverified PlayBound host", () => {

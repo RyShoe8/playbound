@@ -2349,10 +2349,9 @@ function findNamedPortableExe(dir, expectedName) {
 
 /** PlayBound's online patch ships ysoccer-online.jar; the official portable exe ignores --connect. */
 function findYSoccerOnlineJar(dir) {
-  if (!dir || !fs.existsSync(dir)) return null;
-  const named = findNamedPortableExe(dir, "ysoccer-online.jar");
-  if (named) return named;
-  return findExecutable(dir, "ysoccer-online");
+  // The general executable picker returns its best guess even when the hint
+  // doesn't match. On a stock install that can be the bundled JRE's rt.jar.
+  return findNamedPortableExe(dir, "ysoccer-online.jar");
 }
 
 function compatPrefixesRoot() {

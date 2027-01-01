@@ -105,7 +105,7 @@ const ysoccer = {
       const onlineJar = h.findYSoccerOnlineJar(info.dir);
       if (!onlineJar) {
         const message =
-          "YSoccer needs the PlayBound online build to join a party. Remove YSoccer from your library and install again from the party or game page.";
+          "YSoccer needs the PlayBound online client for Windows to join this server. Local play still works. If you have an older Windows install, back up your competitions before reinstalling through PlayBound.";
         h.reportLaunchFailed("YSOCCER_OFFLINE_BUILD", message, "resolve-install");
         const offlineErr = new Error(message);
         offlineErr.__launchFailedReported = true;

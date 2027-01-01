@@ -461,6 +461,9 @@ function deriveInstallMethod(game: Game): { method: InstallMethod; config: Editi
           fileNameLinux: recipe.fileNameLinux ?? null,
           versionLabel: recipe.versionLabel ?? null,
           steamPrerequisites: recipe.steamPrerequisites ?? [],
+          // The launcher merges this installer over the base recipe. Omitting
+          // the list there would discard required platform-specific packages.
+          addons: recipe.addons,
           knownExePaths: recipe.knownExePaths ?? [],
           installRoot: recipe.installRoot ?? null,
           connectArgs: recipe.connectArgs ?? [],

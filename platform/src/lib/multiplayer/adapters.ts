@@ -878,9 +878,8 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     client: {
       launchArguments: ["--connect={host}", "--tcp-port={port}", "--udp-port={port}"],
       inGameSteps: [
-        "Wait for the online lobby to load after connect.",
-        "Open Assign Players and pick your side.",
-        "Press Ready when your slot is set — the match starts when everyone is ready.",
+        "Both players need the PlayBound online client on Windows. The standalone YSoccer 19 game is for local play.",
+        "Join the same server. The first player takes the home team. The second takes the away team and the match starts automatically.",
       ],
     },
     notes: "Current upstream KryoNet dedicated server; PlayBound builds the GPL client/server and joins directly.",
@@ -3797,6 +3796,7 @@ export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode 
       "Check the map and team with your friends before spawning.",
     ];
     if ((retail && (gameSlug === "freeciv" || gameSlug === "veloren")) ||
+        (gameSlug === "ysoccer" && (retail || editionSlug === "ysoccer-tournament")) ||
         (gameSlug === "star-wars-jedi-knight-ii" && (retail || editionSlug === "jk2mv"))) {
       return getMultiplayerAdapter(gameSlug).client?.inGameSteps ?? [];
     }

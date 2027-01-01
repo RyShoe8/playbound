@@ -225,6 +225,17 @@ describe("listedEditionsFromStored", () => {
       { appId: "218", name: "Source SDK Base 2007" },
     ]);
   });
+
+  it("passes add-ons, including OS restrictions, through the generated official installer", () => {
+    const addons = [{
+      id: "online", name: "Online client", required: true, platforms: ["win32" as const],
+      fileName: "online.zip", url: "https://example.com/online.zip", dest: "online", extract: true,
+    }];
+    const launcherInstall = { enabled: true, kind: "direct-zip" as const, url: "https://example.com/local.zip", addons };
+    const official = deriveVirtualEdition({ ...game, launcherInstall });
+    expect(official.installConfig.playbound_installer?.addons).toEqual(addons);
+    expect(deriveVirtualEdition(game).installConfig.playbound_installer?.addons).toBeUndefined();
+  });
 });
 
 describe("the base game beside its editions", () => {

@@ -206,6 +206,7 @@ export interface EditionInstallConfig {
     archiveInstallerName?: string | null;
     steamAppId?: string | null;
     steamPrerequisites?: { appId: string; name: string }[];
+    addons?: import("./launcherInstall").LauncherInstallAddon[];
     needsDirectDrawWrapper?: boolean;
     needsDotNetMajor?: number | null;
     /** Per-edition launch fixes, layered over the game's. See launchFixes.ts. */
