@@ -49,6 +49,12 @@ it("shows an unresolved party fingerprint only for a known, unhosted configurati
   expect(first?.signature).toMatch(/^[a-f0-9]{64}$/);
   expect(JSON.stringify(first)).not.toContain("private-package");
   expect(original.systems.campaigns.status).toBe("todo");
+  const withVersion = (version?:string) => report({...input, game:{...input.game,
+    launcherInstall:{...input.game.launcherInstall, lastVersionCheckAt:"2027-01-01",
+      versionCheckStatus:"ok",versionCheckNote:"No change",detectedVersion:version}
+  }}).clientInspection;
+  expect(withVersion()?.signature).toBe(first?.signature);
+  expect(withVersion("2.0")?.signature).not.toBe(first?.signature);
   expect(report({...input,hasServerOption:undefined}).clientInspection).toBeUndefined();
   expect(report({...input,hasServerOption:true}).clientInspection).toBeUndefined();
   expect(report({...input,campaign:setup}).clientInspection).toBeUndefined();

@@ -4,7 +4,7 @@ import { hasServerBrowser, isSingleMasterGame } from "@/lib/servers/browserGames
 import { trialFor } from "@/lib/gameHost/stagingGames";
 import { campaignReview, reviewEntry, reviewedCampaignEditions } from "../events/campaignReview";
 import { reviewedPartyEvidence } from "../events/campaignPartyEvidence";
-import { inspectPartyClients } from "../events/campaignClientInspection";
+import { inspectPartyClients, matchedClientReview } from "../events/campaignClientInspection";
 import { serverBots } from "@/lib/communityHosting/bots";
 import { editionReview, reviewExperience } from "./experience";
 import { gogPresenceProduct } from "../gogPresence";
@@ -503,13 +503,14 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     : browserOnly ? game.website : game.launcherInstall?.enabled ? game.launcherInstall : undefined;
   const officialSteps = adapter.registered && adapter.adapterType === "official" && !adapter.optionalLan
     ? adapter.partySteps : undefined;
-  const evidence = !input.campaign && !input.hasServerOption && systems.dedicatedServer.status === "na"
+  const partyEvidence = !input.campaign && !input.hasServerOption && systems.dedicatedServer.status === "na"
     ? reviewedPartyEvidence({ game, editions: otherReleases, adapter, party: partyCheck, routes }, systems.campaigns)
     : undefined;
   const clientInspection = !input.campaign && input.hasServerOption === false && !botRecipes.size &&
-    systems.dedicatedServer.status === "na" && systems.campaigns.status === "todo" && !evidence
+    systems.dedicatedServer.status === "na" && systems.campaigns.status === "todo" && !partyEvidence
     ? inspectPartyClients({ game, editions: campaignEditions.filter(ed => !ed.virtual), adapter, party: partyCheck, routes })
     : undefined;
+  const evidence = partyEvidence ?? matchedClientReview(slug, clientInspection, routes, systems.campaigns);
   systems.campaigns = reviewEntry(slug, systems.campaigns, campaignRelease, officialSteps, evidence);
 
   // Player counter

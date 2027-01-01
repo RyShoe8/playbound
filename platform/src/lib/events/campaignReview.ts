@@ -23,7 +23,7 @@ export type CampaignReview = {
   declined?: boolean;
   finding?: string;
   /** Keep the investigation into a different, potentially scoreable route visible. */
-  alternative?: { level: string; data: string; next: string; reference?: string };
+  alternative?: { level: string; data: string; next: string; reference?: string; counterexample?: string };
   next: string;
   reference?: string;
   reviewed: string;
@@ -189,7 +189,11 @@ export function campaignReview(slug: string, entry: IntegrationEntry, release?: 
     ...(scoped && {
       reviewed: scoped.reviewed,
       next: row.next,
-      alternative: { level: row.level, data: row.data, next: row.next, ...("reference" in row && { reference: row.reference }) },
+      alternative: {
+        level: row.level, data: row.data, next: row.next,
+        ...("reference" in row && { reference: row.reference }),
+        ...(scoped.counterexample && { counterexample: scoped.counterexample }),
+      },
     }),
     level: entry.status === "live" && entry.detail.includes("accepted match") ? "Verified"
       : party ? "Unsupported" : row.level as CampaignReview["level"],

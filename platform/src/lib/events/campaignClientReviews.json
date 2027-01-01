@@ -1,0 +1,202 @@
+{
+  "battle-drones": {
+    "signature": "ab35a4e65bd1b656c4a1e5c34bc3eab591c33c8d7b386c9051d9a823321b7872",
+    "data": "Browser-hosted seats",
+    "finding": "The host page assigns seats and can fill empty ones with AI. A side can lose its HQ and keep fighting with a surviving Goliath. Neither an open seat link nor HQ destruction identifies the last surviving side.",
+    "counterexample": "Destroy one HQ while that team still has a Goliath. Check that it stays in play and that AI seats earn no human credit.",
+    "reference": "https://github.com/simonw/battledrones/blob/main/README.md",
+    "reviewed": "2027-01-01"
+  },
+  "daggerfall": {
+    "signature": "2ff6b70f59e9c5fc0c2ecf527776fcc8ea5aff9f54cf65d4a746adaadf8a1812",
+    "data": "Daggerfall Online quest claims",
+    "finding": "Online players can claim a reward after the witnessed event and guests can receive different payouts. Joining the server cannot determine who was present for the action. Classic and Unity saves are separate.",
+    "counterexample": "Claim the reward after a teammate leaves, then repeat the claim. Reward timing must not create another party clear.",
+    "reference": "https://github.com/Lattymoy/daggerfall-js-source/blob/a3eb1605ea1dc391b691fe314377458a7e63e483/server-account/src/questlines.js",
+    "reviewed": "2027-01-01"
+  },
+  "diaspora-shattered-armistice": {
+    "signature": "b5b62f16aa20b7bf8398d7c6b2dc2fde840ce3b0ec7246043f288c62ef29ab02",
+    "data": "Diaspora briefing and debrief",
+    "finding": "A pilot can lose a Viper while the wing completes its objective. Joining a briefing or returning from a dogfight cannot establish which pilots finished the co-op mission or whether they accepted the outcome.",
+    "counterexample": "Lose a player’s ship before the wing completes the objective. Compare the host’s accepted debrief with a retry.",
+    "reference": "https://diaspora.hard-light.net/faq.html",
+    "reviewed": "2027-01-01"
+  },
+  "dune-legacy": {
+    "signature": "e9d26ee8faf7b10cc144d3333c488271d48d0a8c9e4de863c18e3bc4abd8e33b",
+    "data": "Direct IP and saved commands",
+    "finding": "Dune Legacy can open auto.rpl when a game starts. A loaded game can carry old commands into that recording. A direct connection in the recommended setup or DuneCity never tells PlayBound which house won a new battle.",
+    "counterexample": "Load a saved skirmish and disconnect before any house wins. A new replay file must earn no credit.",
+    "reference": "https://github.com/henricj/dunelegacy/blob/4bb06ab68b57bf973dd024044d521203cd50929e/src/Game.cpp",
+    "reviewed": "2027-01-01"
+  },
+  "far-worlds": {
+    "signature": "14746d33c6dcdb8d784aab949dac12387bc9dbb4c7fe2df210754b775dd02cec",
+    "data": "Camp and expedition membership",
+    "finding": "A party at camp can hold eight players, while an open expedition has four places. A camp invite cannot tell PlayBound which four set out, whether they returned or whether they abandoned the trip.",
+    "counterexample": "Leave one invited player at camp and abandon the expedition. Nobody should receive return credit.",
+    "reference": "https://farworlds.com/support",
+    "reviewed": "2027-01-01"
+  },
+  "final-fantasy-xi": {
+    "signature": "42e541dbc5b4c7ce86116a696be67eb9776406ed1ad83f5437e75ef216f796bf",
+    "data": "HorizonXI character invite",
+    "finding": "Joining a party on HorizonXI identifies a group before it enters a battlefield. The server can distinguish a win from a loss, but the invitation and record party size are the same for different groups of six.",
+    "counterexample": "Keep the same party for a wipe and a clear. Check that only the clear lists the characters present for that attempt.",
+    "reference": "https://github.com/LandSandBoat/server/blob/ee1f794dd35b3c721d4706fcfdf95dd07fe4675d/scripts/globals/battlefield.lua",
+    "reviewed": "2027-01-01"
+  },
+  "freespace-2": {
+    "signature": "e035f2ba66a8032570e742a9399d1c225ddce69eaa5cbd9e76fed94a5b490f13",
+    "data": "FreeSpace Open co-op briefing",
+    "finding": "The FreeSpace 2, Great War and Silent Threat co-op packs all use a mission briefing. At debrief the group can replay the mission or accept the outcome. The party stops at joining a game, before that choice or any branch is recorded.",
+    "counterexample": "Replay the mission from debrief with the same pilots. The abandoned attempt must never advance the campaign.",
+    "reference": "https://raw.githubusercontent.com/scp-fs2open/fs2open.github.com/master/code/network/multi_campaign.cpp",
+    "reviewed": "2027-01-01"
+  },
+  "glest-and-glest-advanced-engine": {
+    "signature": "73414692d1d923f9e3e8f57e7cb54ea7198f0a9fd5529bcbca4ba6f72b391617",
+    "data": "Classic Glest custom-game slots",
+    "finding": "The host gives out an address and opens network slots. Factions and teams can change before the game begins. A lobby slot is not the final human player assignment, and Classic and GAE need separate results.",
+    "counterexample": "Switch a human slot to a CPU before starting. Confirm the result excludes that player and identifies the correct engine.",
+    "reference": "https://glest.org/en/engine.php",
+    "reviewed": "2027-01-01"
+  },
+  "heavy-gear": {
+    "signature": "0eb1ee5990cbf6519e7d1d98d9fc5b61e8af2714226062d18c36f975dbcd528b",
+    "data": "Redux pilot and map selection",
+    "finding": "The party shares a map and server. Redux can keep several pilots in CHARINFO.HG1, and World Studio edits maps. Neither a pilot file change nor a saved map identifies the winner of the LAN round.",
+    "counterexample": "Edit the same map in World Studio and switch pilots without finishing a round. Neither change can count as a result.",
+    "reference": "https://studiographene.dev/heavy-gear-downloads",
+    "reviewed": "2027-01-01"
+  },
+  "holocure": {
+    "signature": "b5bfcc7ea393f6fb36647d18c048301737a2ed2c1bfd4da9fc72e4cccce58d14",
+    "data": "Multiplayer Mod lobby return",
+    "finding": "The multiplayer host can distinguish gameWon from gameOvered before it clears the run. The party can see the guests connect, but returning to the lobby also happens on a retry or an exit.",
+    "counterexample": "Retry after a defeat and then leave from the lobby. Neither return should look like a stage clear.",
+    "reference": "https://github.com/PippleCultist/HoloCureMultiplayerMod/blob/405d501468e8ea687b8c5142f7050ce183568149/HolocureMultiplayerMod/HolocureMultiplayerMod/source/ScriptFunctions.cpp",
+    "reviewed": "2027-01-01"
+  },
+  "marathon-2": {
+    "signature": "46dc34a658c6f8df3bfd567e591a0a08c11281b662c39d8cd18e5d1d022ae377",
+    "data": "Aleph One gathering and level exit",
+    "finding": "The gatherer connects Marathon, Marathon 2 or Infinity players before the level begins. Teleporting out can follow a failed objective. Only the scenario’s completion state at cleanup can distinguish that exit from a clear.",
+    "counterexample": "Leave a required objective unfinished and take the exit. Check that the scenario and level match and no clear is recorded.",
+    "reference": "https://github.com/Aleph-One-Marathon/alephone/blob/release-20260930/docs/Lua.html",
+    "reviewed": "2027-01-01"
+  },
+  "megaglest": {
+    "signature": "3df8da7a375661c6f11e3b582743ade3daafe02d19c6918cfbeff2dd2cc556c9",
+    "data": "Map synchronization and victory rules",
+    "finding": "MegaGlest checks game data before launch. The engine uses different victory logic for standard play and scripted scenarios, including separate observer handling. Finishing map synchronization settles none of these outcomes.",
+    "counterexample": "Run a scripted scenario with an observer and trigger a scripted defeat before the last faction falls. Check that the script decides the outcome.",
+    "reference": "https://github.com/MegaGlest/megaglest-source/blob/develop/source/glest_game/game/game.cpp",
+    "reviewed": "2027-01-01"
+  },
+  "parking-garage-rally-circuit": {
+    "signature": "5821674a04c6fe20d7d64940fffae093fa42bbb0b52785b1efbaac3919cd4ab8",
+    "data": "Live grid and leaderboard ghosts",
+    "finding": "A driver can race a downloaded ghost without sharing a live lobby with its owner. The couch stream carries controls and pictures. Neither a personal best nor seeing another car identifies the live finishing order.",
+    "counterexample": "Beat a downloaded ghost with its driver offline. Confirm the driver never appears on the live grid.",
+    "reference": "https://store.steampowered.com/app/2737300/Parking_Garage_Rally_Circuit/",
+    "reviewed": "2027-01-01"
+  },
+  "pokemon-blaze-online": {
+    "signature": "eacb8138c89f981b9d4ee6973cf0807cdc651c1dcc508ed7147ea4be2afe02af",
+    "data": "Co-op Duo invitation",
+    "finding": "The two Windows clients can form a Co-op Duo. The same trainer can later enter ranked PvP or Crew Wars, which has separate free-for-all rules. The party invitation gives PlayBound no battle ID or final result for the duo.",
+    "counterexample": "Form a duo, disband it and start a separate PvP battle. The later result must never credit the duo.",
+    "reference": "https://www.pokemonblazeonline.com/news/discord-crew-wars-ranked-pvp-update-008551",
+    "reviewed": "2027-01-01"
+  },
+  "populous-the-beginning": {
+    "signature": "70843820c0b91d4ffe6c570123d09e8493212f3c153527fc27ba65caac40d8d9",
+    "data": "LAN discovery and PopRe matchmaking",
+    "finding": "The GOG party uses network discovery. Populous Reincarnated also offers ranked and unranked maps in its Matchmaker. Joining a discovered LAN game does not identify a recorded league match or the surviving tribe.",
+    "counterexample": "Play the same map outside the ranked queue. Do not associate a nearby league result based on map and names alone.",
+    "reference": "https://www.popre.net/matchmaker.php",
+    "reviewed": "2027-01-01"
+  },
+  "project-celeste": {
+    "signature": "64aa8c72c752ae71e07046b3c49024d0860a5089b97ec3d1ee5b6087dcf38b41",
+    "data": "Co-op quest invitation",
+    "finding": "A Celeste group can invite another player to a quest or arrange a PvP match. Both start with the same account and party. Service availability and an accepted invite give no quest completion or arena winner.",
+    "counterexample": "Accept a co-op invitation and abandon the quest, then meet the same player in PvP. Keep the two attempts separate.",
+    "reference": "https://projectceleste.github.io/",
+    "reviewed": "2027-01-01"
+  },
+  "resident-evil": {
+    "signature": "ac568d83e578fbb62f6d9f4f18ace11b0dc1fcef92f3c4496a13c0895882b9a3",
+    "data": "SHATTERED multiplayer connection",
+    "finding": "SHATTERED ships the multiplayer client separately from the server. PlayBound can bring the players together but the client launch carries no survival result. A Bio Crisis or original Resident Evil save belongs to another run.",
+    "counterexample": "Reconnect to the same SHATTERED room and load a solo save separately. Neither action should settle a survival attempt.",
+    "reference": "https://github.com/Depmify/Resident-Evil-SHATTERED/releases",
+    "reviewed": "2027-01-01"
+  },
+  "slapshot-rebound": {
+    "signature": "1c964756c26695461410f16aa7fa15eb26b17ae6e6f90463a9337923d74f7ae3",
+    "data": "Private lobby and team selection",
+    "finding": "Joining by lobby name and password lets friends choose sides. They can play several matches in that lobby. The separate league API requires authorized access, and the lobby name carries no final score or match ID.",
+    "counterexample": "Keep the lobby open for a rematch and switch sides. An overtime goal from game one must never decide game two.",
+    "reference": "https://steamdb.info/patchnotes/8176307/",
+    "reviewed": "2027-01-01"
+  },
+  "snapshot-vr": {
+    "signature": "966753578a1d43fb22c5715ee63029a698e3a3a7bc5c819741c69d94be3cce6c",
+    "data": "Paintball rooms and profile totals",
+    "finding": "Snapshot lets players practice against bots and tracks stats across sessions. Joining the same room or seeing a profile total change cannot establish the final score and human teams for one match.",
+    "counterexample": "Play a practice round with bots in the same arena. It must not count toward a subsequent human match.",
+    "reference": "https://store.steampowered.com/app/1133580/Snapshot_VR/",
+    "reviewed": "2027-01-01"
+  },
+  "stalker-anomaly": {
+    "signature": "0b14e045669c8dc8ac12f81346d0d626256d75f8fabe3d94de6eee5dcae51f87",
+    "data": "xrRazom Slim quest dialogue",
+    "finding": "A peer talking to a quest giver can repeat a shared task update. A connection and a local callback cannot identify the first turn-in for the host’s quest. G.A.M.M.A. saves belong to a different build.",
+    "counterexample": "Talk to the same NPC from both clients after turning in the task. Accept at most one host-confirmed completion.",
+    "reference": "https://github.com/Riabkov/xray-monolith-xrRazom/blob/8fe4b7aacecf40817bf87e05c1e63d1f57285dcc/xrRazom/gamedata/scripts/xrr_patch_quests.script#L1313-L1339",
+    "reviewed": "2027-01-01"
+  },
+  "star-wars-empire-at-war-gold-pack": {
+    "signature": "48c84345748a41212b4dde423cadb20a87dc455808d8fdd00f7ae81acfb91b8a",
+    "data": "Empire at War lobby and galactic victory",
+    "finding": "A fleet can win a battle while its faction loses the war. A Steam lobby or LAN address has no final galaxy state. Thrawn’s Revenge, the browser edition and Rebellion 2 each have their own sessions.",
+    "counterexample": "Win a tactical battle and return to an unfinished conquest. A change in planet ownership must not end the war.",
+    "reference": "https://www.gog.com/en/game/star_wars_empire_at_war_gold_pack",
+    "reviewed": "2027-01-01"
+  },
+  "top-eleven-be-a-football-manager": {
+    "signature": "ba685c4d30f177b419b6b8a4495d675f584e27c781d3888960403209152e9375",
+    "data": "Friendly fixture scheduling",
+    "finding": "The party helps managers schedule a friendly. A fixture in the schedule identifies an opponent and a time before kickoff. It carries no final score and cannot resolve a second fixture between the same clubs.",
+    "counterexample": "Schedule two friendlies between the same clubs. Check that the first score never settles the second fixture.",
+    "reference": "https://nordeus.helpshift.com/hc/en/3-top-eleven-be-a-soccer-manager/faq/1783-how-to-invite-a-friend-to-play-a-friendly-game-1778678017/",
+    "reviewed": "2027-01-01"
+  },
+  "umamusume-pretty-derby": {
+    "signature": "5bc37cf518efcdb1bcafa0b9cf62d7601dc338add3be56c6e151147e83c9ba42",
+    "data": "Room Match registration",
+    "finding": "The Race ID lets trainers find the room and register runners before the deadline. Sharing that ID proves neither that a trainer started nor which of their runners crossed the line first.",
+    "counterexample": "Share the Race ID with a trainer who never registers. Check that only starters appear in the final order.",
+    "reference": "https://kakaogames.oqupie.com/portals/1576/articles/40973",
+    "reviewed": "2027-01-01"
+  },
+  "warfork": {
+    "signature": "a56e45753f1cb71607f12baca5a4bc6a0efbcff94cd67ac0378adbbf757a8d06",
+    "data": "Server browser and Clan Arena rounds",
+    "finding": "A Warfork server can run several rounds of Clan Arena without changing its address. Winning one round does not settle the series. A server selection supplies no final team score or match boundary.",
+    "counterexample": "Win the first round and lose the series on the same map. Only the final series winner should advance.",
+    "reference": "https://warforkwiki.com/index.php?title=Clan_Arena",
+    "reviewed": "2027-01-01"
+  },
+  "zombie-panic": {
+    "signature": "75a8e355c26d8bbe65ad335b089988f89805798b96ea3134d30421160d4f9182",
+    "data": "Original Half-Life survivor roster",
+    "finding": "A human can die and play the rest of that round as a zombie. Joining the server and checking the last team list would lose the player’s original side and whether the survivors escaped.",
+    "counterexample": "Let a starting survivor turn before the others escape. Preserve the opening team and conversion without crediting that player with an escape.",
+    "reference": "https://store.steampowered.com/app/3825360/Zombie_Panic/",
+    "reviewed": "2027-01-01"
+  }
+}

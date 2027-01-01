@@ -119,4 +119,4 @@ export function reviewedPartyEvidence(input: Input, check: IntegrationEntry) {
   return { slug, data, finding, reference, reviewed, routes:[...input.routes].join(", ") };
 }
 
-export type PartyEvidence = ReturnType<typeof reviewedPartyEvidence>;
+export type PartyEvidence = NonNullable<ReturnType<typeof reviewedPartyEvidence>> & { counterexample?: string };

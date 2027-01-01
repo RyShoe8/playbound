@@ -23,6 +23,11 @@ it("retains unfinished research under its original assessment after reviewing th
   const html = renderToStaticMarkup(<CampaignResearch alternative={alternative} />);
   expect(html).toContain(alternative.next);
   expect(html).toContain("Research source");
+  expect(html).not.toContain("Check for false credit");
+  const step = "Reconnect after the team leaves.";
+  const detail = renderToStaticMarkup(<CampaignResearch alternative={{...alternative, counterexample:step}} />);
+  expect(detail).toContain(step);
+  expect(detail).toContain(alternative.next);
 });
 
 it("shows the matching offline steps only for audited games with file readers", () => {
@@ -61,4 +66,12 @@ it("uses published, visible parent games for both the Party panel and status row
   expect(html).toContain("1 published game outside the public catalog");
   expect(html).toContain("/off-site/status");
   expect(html).toContain("Preview evidence scoring");
+  expect(html).not.toContain("Party fingerprint");
+  const check = renderToStaticMarkup(<IntegrationGrid reports={[{
+    ...report("inspected"),
+    clientInspection:{signature:"01234",distribution:"steam",adapter:"official",modes:[],clients:["classic / steam / hidden"]},
+  }]} />);
+  expect(check).toContain("Party fingerprint 01234");
+  expect(check).toContain("classic / steam / hidden");
+  expect(check).toContain("cannot verify a match");
 });

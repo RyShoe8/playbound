@@ -8,6 +8,8 @@ import { getMultiplayerAdapter, getOfficialPartySteps, lanPartySteps } from "../
 import { hostModesFor } from "../multiplayer/hostModes";
 import type { PartyCheck } from "../multiplayer/partyCoverage";
 import { scoringPath } from "./campaignScoring";
+import type { IntegrationEntry } from "../integrations/types";
+import reviews from "./campaignClientReviews.json";
 
 type ClientInput = {
   game: Game;
@@ -43,7 +45,12 @@ export function inspectPartyClients({ game, editions, adapter, party, routes }: 
   const browser = game.launchMethods?.includes("browser") && !game.launchMethods.includes("install");
   const recipe = game.launcherInstall;
   const base = browser ? game.browserPlayable && game.website && {kind:"browser",url:game.website}
-    : recipe?.enabled && recipe.kind && recipe.url && {...recipe, fixes:catalogLaunchFixes(slug, recipe)};
+    : recipe?.enabled && recipe.kind && recipe.url && {
+      ...recipe, fixes:catalogLaunchFixes(slug, recipe),
+      // Background checks update these even if the installed release hasn't changed.
+      // Keep detectedVersion and all install, launch and platform options.
+      lastVersionCheckAt:undefined, versionCheckNote:undefined, versionCheckStatus:undefined,
+    };
   if (!base || !game.platforms?.length) return;
   if (editions.some(e => !e.slug || e.gameSlug !== slug || e.status !== "active" || !e.verified ||
       e.verificationLevel === "deprecated" || !e.installMethod || !e.installConfig ||
@@ -73,3 +80,15 @@ export function inspectPartyClients({ game, editions, adapter, party, routes }: 
 }
 
 export type ClientInspection = NonNullable<ReturnType<typeof inspectPartyClients>>;
+
+/** These are negative findings for particular client routes. Never apply one
+ * to a server, an automatic reader or a result with an independent status. */
+export function matchedClientReview(
+  slug: string, inspection: ClientInspection | undefined, routes: Set<string>, check: IntegrationEntry,
+) {
+  if (!inspection || !Object.hasOwn(reviews, slug) || check.status !== "todo" ||
+      check.source !== "Campaign setup" || scoringPath(slug).kind !== "none") return;
+  const {signature, ...review} = reviews[slug as keyof typeof reviews];
+  if (signature !== inspection.signature) return;
+  return { ...review, slug, routes: [...routes].join(", ") };
+}
