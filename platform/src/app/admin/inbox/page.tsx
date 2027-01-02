@@ -40,7 +40,7 @@ export default async function AdminInboxPage() {
   const inbox = integrationInbox(reports);
 
   const rows: Row[] = [
-    { label: "Integration problems", href: "#integration", icon: ListChecks, count: inbox.checks.length, hint: `${inbox.failed} failed · ${inbox.blocked} blocked · ${inbox.games} ${inbox.games === 1 ? "game" : "games"}` },
+    { label: "Integration problems", href: "#integration", icon: ListChecks, count: inbox.checks.length, hint: `${inbox.totals.failed} failed · ${inbox.totals.blocked} blocked · ${inbox.games} ${inbox.games === 1 ? "game" : "games"}` },
     { label: "New games to test", href: "/admin/games/add", icon: ListChecks, count: runs.done, hint: `Integrated this week and waiting in Testing${runs.failed ? ` · ${runs.failed} runs failed` : ""}` },
     { label: "Bugs", href: "/admin/bugs", icon: Bug, count: bugs, hint: "Open or reviewing" },
     { label: "Version issues", href: "/admin/version-issues", icon: AlertTriangle, count: brokenGames + brokenMods, hint: `${brokenGames} games, ${brokenMods} mods with a broken download` },

@@ -15,7 +15,8 @@ import { listAllEditions, listAllEditionsForGame, listedEditionsFromStored } fro
 import { modCountsByGame } from "@/lib/mods";
 import { loadServerInventory } from "@/lib/gameHost/catalogSnapshot";
 import { getOfficialPartySteps } from "../multiplayer/adapters";
-import { partyOnlyIntegration, personalHostingIntegration, serverIntegrationDetail } from "./serverIntegrationDetail";
+import { getPartyHostableGame } from "@/lib/gameHost/catalog";
+import { notOfferedIntegration, partyOnlyIntegration, personalHostingIntegration, serverIntegrationDetail } from "./serverIntegrationDetail";
 import { campaignHostProbe } from "../events/campaignHostProbe";
 import { isDoneStatus } from "./types";
 import type { Edition } from "@/lib/editionTypes";
@@ -139,6 +140,10 @@ export async function loadIntegrationReports(
           ? partyOnlyIntegration(options)
           : personalHostingIntegration(options, getOfficialPartySteps(game.slug, null));
         if (scoped) report.systems.dedicatedServer = scoped;
+      }
+      if (report.systems.dedicatedServer.status === "blocked" && inventory && !inventory.stale && !inventory.degraded) {
+        report.systems.dedicatedServer = notOfferedIntegration(options, recipe => Boolean(getPartyHostableGame(recipe))) ??
+          report.systems.dedicatedServer;
       }
       report.done = Object.values(report.systems).filter((s) =>
         isDoneStatus(s.status),

@@ -1,4 +1,6 @@
 import type { IntegrationEntry } from "./types";
+import { isPartyOnlyGame } from "@/lib/gameHost/partyOnlyGames";
+import { KLEI_TOKEN_NEEDED } from "@/lib/gameHost/readiness";
 import type { ServerOption } from "@/lib/gameHost/catalogSnapshot";
 import checks from "../../../game-host/tools/catalog-room-results.json";
 
@@ -25,13 +27,34 @@ const rentalOnly = new Map([
   ["mechwarrior-living-legends:base", "Party hosting only. Two private 0.20.2 rooms passed player queries and port reuse. All 782 Windows files matched revision 26110801. Verify public reachability, customer isolation and rental permission before selling servers."],
 ]);
 
-export function partyOnlyIntegration(options: readonly Pick<ServerOption,
-  "key" | "recipe" | "partyStartupVerified" | "reason" | "testPassed" | "eligible">[]): IntegrationEntry | undefined {
+export function partyOnlyIntegration(options: readonly (Pick<ServerOption,
+  "key" | "recipe" | "partyStartupVerified" | "reason" | "testPassed" | "eligible"> & Partial<Pick<ServerOption, "prerequisite">>)[]): IntegrationEntry | undefined {
   const [row] = options;
+  // A party-only game keeps its rental note in the catalog, so follow that note as it changes.
+  const reviewed = isPartyOnlyGame(row?.recipe) ? row.prerequisite : rentalOnly.get(row?.key);
   if (options.length !== 1 || row.key !== row.recipe + ":base" || row.eligible ||
-      !row.partyStartupVerified || !row.testPassed || rentalOnly.get(row.key) !== row.reason) return;
+      !row.partyStartupVerified || !row.testPassed || !reviewed || reviewed !== row.reason) return;
   return { status: "live", detail: "Party hosting only · Startup verified · Rentals unavailable. " + row.reason,
     source: "Current VPS party recipe", rentalCheck: row.reason };
+}
+
+/**
+ * Hosting that waits only for a recorded requirement (owned files, a key, a
+ * licence or more testing) is a feature PlayBound does not offer yet, not a
+ * fault. A failed startup, missing files or a stale check stays a problem.
+ */
+export function notOfferedIntegration(options: readonly (Option & { prerequisite?: string | null })[],
+  partyHosted: (recipe: string) => boolean): IntegrationEntry | undefined {
+  const waiting = options.filter(row => !row.ready || !row.verified);
+  if (!waiting.length || waiting.some(row => row.testPassed === false || !row.recipe || partyHosted(row.recipe) ||
+      (row.reason !== row.prerequisite && row.reason !== KLEI_TOKEN_NEEDED))) return;
+  const notOffered = waiting.map(row => options.length > 1 ? row.name + " · " + row.reason : row.reason).join(" / ");
+  const ready = options.filter(row => !waiting.includes(row));
+  return ready.length
+    ? { status: "live", source: "VPS installation and startup checks", notOffered,
+        detail: serverIntegrationDetail(ready) + " / Not offered yet: " + notOffered }
+    : { status: "na", source: "Hosting requirements", notOffered,
+        detail: "PlayBound hosting not offered yet. Needs: " + notOffered };
 }
 
 // Velan's bundled Windows user agreement and https://knockoutcity.com/legal/user-agreement

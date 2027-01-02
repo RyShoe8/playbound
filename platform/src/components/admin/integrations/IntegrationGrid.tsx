@@ -15,9 +15,11 @@ import {
   INTEGRATION_SYSTEM_LABELS,
   INTEGRATION_SYSTEM_SHORT,
   type GameIntegrationReport,
+  type IntegrationEntry,
   type IntegrationStatus,
   type IntegrationSystem,
 } from "@/lib/integrations/types";
+import { isOpen, OPEN_KINDS, openTotals, type OpenKind } from "@/lib/integrations/inbox";
 import { IntegrationStatusBadge } from "./IntegrationStatusBadge";
 import { PartyComparison } from "./PartyComparison";
 
@@ -27,6 +29,9 @@ const scoringLabels = {
   file: "Offline files only",
   none: "No automatic reader",
 };
+
+const gaps = ["failed", "blocked", "todo"] as const;
+const followUps = ["player", "rental", "notOffered"] as const;
 
 const CATALOG_STATUSES = ["all", "campaign scope", "published", "playtest", "ready", "testing", "draft", "watchlist"] as const;
 
@@ -47,13 +52,14 @@ export function matchesCampaignAssessment(r: GameIntegrationReport, level: strin
 }
 
 /** Games × systems. Click a game for its Status page; filter to find gaps. */
-export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] }) {
+export function IntegrationGrid({ reports, initialState, initialCatalog = "all" }:
+  { reports: GameIntegrationReport[]; initialState?: OpenKind; initialCatalog?: "all" | "published" }) {
   const [query, setQuery] = useState("");
   const [queue, setQueue] = useState<WorkQueue>("all");
   const [preview, setPreview] = useState(false);
-  const [catalogStatus, setCatalogStatus] = useState<(typeof CATALOG_STATUSES)[number]>("published");
+  const [catalogStatus, setCatalogStatus] = useState<(typeof CATALOG_STATUSES)[number]>(initialCatalog);
   const [system, setSystem] = useState<IntegrationSystem | "any">("any");
-  const [status, setStatus] = useState<IntegrationStatus | "gaps" | "any">("any");
+  const [status, setStatus] = useState<IntegrationStatus | OpenKind | "gaps" | "any">(initialState ?? "any");
 
   const [level, setLevel] = useState("");
   const [scoring, setScoring] = useState("");
@@ -80,8 +86,9 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
   const filteredReports = useMemo(() => {
     const q = query.trim().toLowerCase();
     const systems = system === "any" ? INTEGRATION_SYSTEMS : [system];
-    const matches = (s: IntegrationStatus) =>
-      status === "any" ? true : status === "gaps" ? s === "todo" || s === "failed" || s === "blocked" : s === status;
+    const matches = (entry: IntegrationEntry) =>
+      status === "any" || (status === "gaps" ? gaps.some(kind => isOpen(entry, kind))
+        : Object.hasOwn(OPEN_KINDS, status) ? isOpen(entry, status as OpenKind) : entry.status === status);
     const filtered = (coverage.get(party ? partyFilter : "all") ?? []).filter(
       (r) =>
         inQueue(r, queue) &&
@@ -89,7 +96,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
         (!reviewing || !capture || r.campaignReview?.capture === capture) &&
         (!reviewing || matchesCampaignAssessment(r, level)) &&
         (!q || r.title.toLowerCase().includes(q) || r.slug.includes(q)) &&
-        (status === "any" || systems.some((s) => matches((preview && s === "tested" ? reviewedSession(r) : r.systems[s]).status)))
+        (status === "any" || systems.some((s) => matches(preview && s === "tested" ? reviewedSession(r) : r.systems[s])))
     );
     if (reviewing && level === "queued") {
       filtered.sort((a, b) => (a.campaignReview?.priority ?? Number.MAX_SAFE_INTEGER) - (b.campaignReview?.priority ?? Number.MAX_SAFE_INTEGER));
@@ -104,9 +111,10 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
   const inspectable = rows.filter(r => r.clientInspection && !r.campaignReview?.declined && !r.campaignReview?.queued);
 
   const totals = useMemo(() => {
-    const out = {} as Record<IntegrationSystem, number>;
+    const out = {} as Record<IntegrationSystem, string>;
     for (const s of INTEGRATION_SYSTEMS) {
-      out[s] = rows.filter((r) => ["todo","failed","blocked"].includes(r.systems[s].status)).length;
+      const open = openTotals(rows, [s]);
+      out[s] = gaps.filter(kind => open[kind]).map(kind => open[kind] + " " + OPEN_KINDS[kind].toLowerCase()).join(", ");
     }
     return out;
   }, [rows]);
@@ -204,6 +212,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
           {INTEGRATION_STATUSES.map((s) => (
             <option key={s} value={s}>{INTEGRATION_STATUS_LABELS[s]}</option>
           ))}
+          {followUps.map(kind => <option key={kind} value={kind}>{OPEN_KINDS[kind]}</option>)}
         </select>
         <span className="text-xs text-muted-foreground">{countGames(rows)} games</span>
         {reviewing && (level || scoring || capture || query || status!=="any") && <button type="button" className="text-sm underline" onClick={()=>{
@@ -229,9 +238,9 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
               <th className="px-2 py-2 font-semibold">Done</th>
               {party ? <><th>Party eligibility</th><th>Configured modes</th><th>Evidence and next check</th></> :
               reviewing ? <><th>Assessment</th><th>Format</th><th className="text-left">Evidence and next check</th></> : INTEGRATION_SYSTEMS.map((s) => (
-                <th key={s} className="px-1 py-2 text-center text-xs font-semibold" title={`${INTEGRATION_SYSTEM_LABELS[s]}: ${totals[s]} to do, blocked or failed in this view`}>
+                <th key={s} className="px-1 py-2 text-center text-xs font-semibold" title={`${INTEGRATION_SYSTEM_LABELS[s]}: ${totals[s] || "nothing open"} in this view`}>
                   {INTEGRATION_SYSTEM_SHORT[s]}
-                  <div className="text-[10px] font-normal text-muted-foreground">{totals[s] || ""}</div>
+                  <div className="text-[10px] font-normal text-muted-foreground">{totals[s]}</div>
                 </th>
               ))}
             </tr>
@@ -297,7 +306,9 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
                     ) : <IntegrationStatusBadge
                       compact
                       status={r.systems[s].status}
-                      title={`${INTEGRATION_SYSTEM_LABELS[s]}: ${INTEGRATION_STATUS_LABELS[r.systems[s].status]}. ${r.systems[s].detail}`}
+                      pending={followUps.some(kind => isOpen(r.systems[s], kind))}
+                      title={[`${INTEGRATION_SYSTEM_LABELS[s]}: ${INTEGRATION_STATUS_LABELS[r.systems[s].status]}. ${r.systems[s].detail}`,
+                        ...followUps.filter(kind => isOpen(r.systems[s], kind)).map(kind => OPEN_KINDS[kind])].join(" · ")}
                     />}
                   </td>
                 ))}
@@ -307,7 +318,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
         </table>
       </div>
       <p className="text-xs text-muted-foreground">
-        ✓ live · • to do · ! blocked · ✕ failed · – not applicable. Hover a cell for the detail.
+        ✓ live · • to do · ! blocked · ✕ failed · – not applicable · * also waiting for a live player check, a rental requirement or an offer. Hover a cell for the detail.
       </p>
     </div>
   );

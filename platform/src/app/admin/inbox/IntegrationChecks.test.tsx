@@ -1,6 +1,6 @@
 import { liveCheck } from "@/lib/integrations/liveChecks";
 import { getOfficialPartySteps } from "@/lib/multiplayer/adapters";
-import { partyOnlyIntegration, personalHostingIntegration } from "@/lib/integrations/serverIntegrationDetail";
+import { notOfferedIntegration, partyOnlyIntegration, personalHostingIntegration } from "@/lib/integrations/serverIntegrationDetail";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { filterOpenChecks, integrationInbox } from "@/lib/integrations/inbox";
@@ -23,7 +23,7 @@ it("keeps partial successes open and counts checks separately from games", () =>
   b.systems.party = { status: "running", detail: "" };
   b.systems.launchFixes = { status: "todo", detail: "" };
   const inbox = integrationInbox([a,b]);
-  expect(inbox).toMatchObject({ games: 2, failed: 1, blocked: 2 });
+  expect(inbox).toMatchObject({ games: 2, totals: { failed: 1, blocked: 2, todo: 1 } });
   expect(inbox.checks.map(c => c.system)).toEqual(["install","lan","dedicatedServer"]);
   expect(filterOpenChecks(inbox.checks, "blocked", "dedicatedServer", " PuBlic ")).toHaveLength(1);
   expect(filterOpenChecks(inbox.checks, "failed", "dedicatedServer", "")).toHaveLength(0);
@@ -35,12 +35,13 @@ it("keeps partial successes open and counts checks separately from games", () =>
   expect(html).toContain("Startup passed. Verify public access.");
   expect(html).toContain("Broken installer");
   a.systems.dedicatedServer.status = "live";
-  expect(integrationInbox([a,b])).toMatchObject({ games: 2, failed: 1, blocked: 1 });
+  expect(integrationInbox([a,b])).toMatchObject({ games: 2, totals: { failed: 1, blocked: 1 } });
 });
 
 it("has no stale counts after all requirements are met", () => {
   const inbox = integrationInbox([game("ready")]);
-  expect(inbox).toEqual({ players: [], rentals: [], checks: [], games: 0, failed: 0, blocked: 0 });
+  expect(inbox).toEqual({ players: [], rentals: [], notOffered: [], checks: [], games: 0,
+    totals: { failed: 0, blocked: 0, todo: 0, player: 0, rental: 0, notOffered: 0 } });
   expect(renderToStaticMarkup(<IntegrationChecks inbox={inbox} />)).toContain("No failed or blocked");
 });
 
@@ -91,4 +92,35 @@ it("retains a LAN blocker until the matching client can host", () => {
   expect(liveCheck(report.slug, "lan", entry, report.systems, true)?.playerCheck).toContain("private IPv4");
   report.systems.party.status = "blocked";
   expect(liveCheck(report.slug, "lan", entry, report.systems, true)).toBeUndefined();
+});
+
+it("separates hosting PlayBound does not offer from faults", () => {
+  const row = { name: "Base game", key: "starbound:base", recipe: "starbound", ready: false, verified: false, testPassed: null,
+    testLabel: "No startup result on this host", reason: "Supply the owned server files.", prerequisite: "Supply the owned server files." };
+  const never = () => false;
+  const a = game("starbound");
+  a.systems.dedicatedServer = notOfferedIntegration([row], never)!;
+  expect(a.systems.dedicatedServer).toMatchObject({ status: "na", notOffered: row.reason, detail: expect.stringContaining("not offered yet") });
+  const inbox = integrationInbox([a]);
+  expect(inbox.checks).toEqual([]);
+  expect(renderToStaticMarkup(<IntegrationChecks inbox={inbox} />)).toContain("Not offered yet (1)");
+
+  for (const change of [{ testPassed: false }, { reason: "Server files missing" }, { prerequisite: null }]) {
+    expect(notOfferedIntegration([{ ...row, ...change }], never)).toBeUndefined();
+  }
+  // A game PlayBound does run for parties stays a problem until its startup passes.
+  expect(notOfferedIntegration([row], () => true)).toBeUndefined();
+
+  const ready = { ...row, ready: true, verified: true, testPassed: true, reason: "Ready", testLabel: "Startup verified", prerequisite: null };
+  expect(notOfferedIntegration([ready], never)).toBeUndefined();
+  expect(notOfferedIntegration([ready, { ...row, name: "Mod" }], never)).toMatchObject({ status: "live", notOffered: "Mod · " + row.reason });
+});
+
+it("shows a party-only game as live once its own server started", () => {
+  const note = "Private Linux tests passed. Verify direct UDP.";
+  const row = { key: "srb2:base", recipe: "srb2", partyStartupVerified: true, testPassed: true, eligible: false, reason: note, prerequisite: note };
+  expect(partyOnlyIntegration([row])).toMatchObject({ status: "live", rentalCheck: note });
+  for (const change of [{ partyStartupVerified: false }, { testPassed: false }, { reason: "Startup test failed" }, { prerequisite: null, reason: "Ready" }]) {
+    expect(partyOnlyIntegration([{ ...row, ...change }])).toBeUndefined();
+  }
 });

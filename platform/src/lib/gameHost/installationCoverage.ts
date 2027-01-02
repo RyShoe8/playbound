@@ -1,5 +1,6 @@
 import { DEDICATED_ONLY_GAMES, HOSTABLE_GAMES, HOSTABLE_SLUG_ALIASES } from "./catalog";
 import { PENDING_DEDICATED_GAMES, pendingEditions, pendingRuntimeEditions as runtimeEditions } from "../dedicatedHosting/pendingGames";
+import { PARTY_ONLY_GAMES } from "./partyOnlyGames";
 import { INSTALLATION_UPDATE_KEYS } from "./installationKeys";
 import type { InstallationCoverageRow, InstallationUpdateSnapshot } from "./installationTypes";
 
@@ -15,6 +16,7 @@ const GAPS: Record<string, Gap> = {
   "renegade-x": { category: "private-runtime", reason: "Verify the Totem Arts manifest, Wine Mono and DirectX dependencies before promoting a new read-only server package." },
   firestorm: { category: "private-runtime", reason: "Pin and stage a new Totem Arts server release together with Wine Mono, and match it to the current client version, before promoting it." },
   "mechwarrior-living-legends": { category: "private-runtime", reason: "Party hosting uses the installed 0.20.2 runtime. Two private rooms passed concurrent queries and port reuse. Verify public routing, an isolated customer runtime and commercial permission before rentals." },
+  ...Object.fromEntries(Object.keys(PARTY_ONLY_GAMES).map(slug => [slug, { category: "private-runtime", reason: "Party hosting only. Manual updates: match the client version players install, then repeat the two-room startup test before replacing the server files." } satisfies Gap])),
   "arma-3": { category: "private-runtime", reason: "Update the Linux dedicated tool 233780 with an authorized Steam account. Verify mission archives, executable permissions and the Rogly profile before promotion." },
   "arma-cold-war-assault-remastered": { category: "private-runtime", reason: "Manual updates: the licensed Remastered engine and retail assets must be updated together from the owner's GOG/Steam installation. Verify the client protocol and each selected mod before replacing the server. No anonymous retail download or automatic mod upgrade is configured." },
   "vintage-story": ARCHIVE,

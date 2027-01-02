@@ -30,6 +30,9 @@ export const PARTY_GAMES = Object.freeze({
   srb2: { first: 29270, last: 29279, cap: 32 },
   "dr-robotniks-ring-racers": { first: 29280, last: 29289, cap: 15 },
 });
+export const partyDefaultSettings = Object.fromEntries(Object.entries(PARTY_GAMES).map(([slug, game]) =>
+  [slug, { maxPlayers: Math.min(16, game.cap) }]));
+export const partySettingTypes = Object.fromEntries(Object.keys(PARTY_GAMES).map(slug => [slug, { maxPlayers: "number" }]));
 export const isPartyGame = slug => Object.hasOwn(PARTY_GAMES, slug);
 
 const sourceGames = {

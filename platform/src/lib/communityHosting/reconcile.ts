@@ -1,3 +1,4 @@
+import { PARTY_ONLY_GAMES } from "../gameHost/partyOnlyGames";
 import communityBots from "../../../game-host/communityBots.json";
 import { serverCapacity } from "@/lib/gameHost/serverCapacity";
 import { knownRecipePlayerLimit, recipePlayerLimit } from "@/lib/gameHost/playerLimits";
@@ -49,7 +50,7 @@ export const PLAYER_LIMIT_RECIPES = new Set([
   "monster-hunter-frontier",
   "renegade-x",
   "firestorm",
-  "mechwarrior-living-legends",
+  "mechwarrior-living-legends", ...Object.keys(PARTY_ONLY_GAMES),
   "arma-3",
   "arma-cold-war-assault-remastered",
   "aneurism-iv",

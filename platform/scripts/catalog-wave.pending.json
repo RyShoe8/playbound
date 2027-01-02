@@ -1,4 +1,160 @@
 {
-  "id": null,
-  "operations": []
+  "id": "party-servers-20270102",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "sven-co-op",
+      "expected": {
+        "launcherInstall.connectArgs": []
+      },
+      "set": {
+        "launcherInstall.connectArgs": [
+          "+connect",
+          "{host}:{port}"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dystopia",
+      "expected": {
+        "launcherInstall.connectArgs": []
+      },
+      "set": {
+        "launcherInstall.connectArgs": [
+          "+connect",
+          "{host}:{port}"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "zombie-panic-source",
+      "expected": {
+        "launcherInstall.connectArgs": []
+      },
+      "set": {
+        "launcherInstall.connectArgs": [
+          "+connect",
+          "{host}:{port}"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "pirates-vikings-and-knights-ii",
+      "expected": {
+        "launcherInstall.connectArgs": []
+      },
+      "set": {
+        "launcherInstall.connectArgs": [
+          "+connect",
+          "{host}:{port}"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "pre-fortress-2",
+      "expected": {
+        "launcherInstall.connectArgs": []
+      },
+      "set": {
+        "launcherInstall.connectArgs": [
+          "+connect",
+          "{host}:{port}"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "urban-terror",
+      "expected": {
+        "launcherInstall.connectArgs": []
+      },
+      "set": {
+        "launcherInstall.connectArgs": [
+          "+connect",
+          "{host}:{port}"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "cube-2-sauerbraten",
+      "expected": {
+        "launcherInstall.connectArgs": []
+      },
+      "set": {
+        "launcherInstall.connectArgs": [
+          "-xconnect {host} {port}"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dr-robotniks-ring-racers",
+      "expected": {
+        "launcherInstall.connectArgs": []
+      },
+      "set": {
+        "launcherInstall.connectArgs": [
+          "-connect",
+          "{host}:{port}"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "unreal-tournament-2004",
+      "expected": {
+        "launcherInstall.connectArgs": []
+      },
+      "set": {
+        "launcherInstall.connectArgs": [
+          "{host}:{port}"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "motocross-madness-2",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "mcm2.exe",
+                  "child": "profile",
+                  "maxParents": 1
+                },
+                "files": [
+                  "*/*.prf"
+                ]
+              },
+              "verified": "Each rider is stored as profile/<name>/<name>.prf with keys in control.ctl beside it, documented from Mcm2.exe at https://github.com/crspytopgn/openmcm2/blob/72b296e33b6a77aa1180af1eb265d65a37963fe0/crates/mm2-viewer/src/profile.rs. Not yet compared with a real career.",
+              "notice": "Windows original game only. Rider profiles are backed up. Controls, custom tracks and OpenMCM2 data are excluded."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dont-starve-together",
+      "expected": {
+        "longDescription": "The first night is a straightforward test: can everyone get a light before the darkness gets them? By the first winter, your group may be arguing about thermal stones, meatball ingredients and who planted the trees too close to camp. Don't Starve Together turns survival into a shared chain of practical disasters. Klei Entertainment's standalone multiplayer game drops its oddball cast into the Constant, a wilderness that looks like an illustrated storybook and behaves like it has been waiting for you to make one careless decision.\n\nWhat we love is how quickly a useful task becomes somebody's personal obsession. One player sees an empty chest and starts organizing supplies. Another discovers a suspicious structure and forgets why they left camp. Someone else decides the group needs a farm, despite the rather more immediate need for dinner. These are not assigned classes or formal jobs. They grow out of a survival system in which food, light, shelter and exploration compete for the same limited time. Cooperation gives you more hands without making the world less demanding.\n\nHunger is only one of the problems. Health measures the damage you can survive, while sanity introduces another pressure that changes how safe the world feels. Darkness, unsettling encounters and other stresses can push your character toward hostile shadow creatures. Feeding yourself does not automatically solve that, and curing one shortage can expose another. A trip for supplies might leave you far from camp at dusk; a fight that secures food can consume the healing you needed for tomorrow. The meters work together to make preparedness more interesting than stockpiling berries.\n\nDay, dusk and night give every outing a shape. Grass, twigs and flint are humble materials, but they lead to the tools and light sources that keep exploration possible. A torch can turn a badly timed return journey into a survivable mistake. A campfire buys breathing room, provided somebody brings fuel. The darkness is an actual threat rather than a visual filter, so light becomes a resource the group must discuss. Few games can make a friend asking whether anyone packed grass sound quite so urgent.\n\nCrafting gradually transforms a clearing into a functioning base. The Science Machine and Alchemy Engine open up practical possibilities, while storage and cooking equipment give scavenged resources somewhere useful to go. A Crock Pot is more than decoration: combining ingredients into recipes changes the value of what you gather. Food also spoils, so a mountain of supplies can become an impressively organized disappointment if you ignore it. The camp is strongest when it supports a routine of gathering, cooking and replenishing rather than simply displaying everything your group has found.\n\nFarming adds a surprisingly involved domestic project. The Reap What You Sow update introduced tools such as the Garden Rigamajig and Garden Hoe, making crop plots part of a broader system of soil, care and plant needs. Growing food is therefore an activity you can learn and improve, not just a button that removes hunger from the game. It gives a homebody player something meaningful to understand while explorers search farther afield. The wonderful joke is that tending vegetables can feel perfectly sensible even when the neighbors include walking nightmares.\n\nSeasons prevent that routine from becoming permanent security. Winter brings cold, shorter days and changes to reliable food sources. Summer asks a different set of questions about heat and keeping a base intact. Clothing and thermal stones become part of an expedition's equipment, while preparation has to start before the weather makes the need obvious. The calendar makes success temporary in a productive way. Surviving an autumn establishes a camp; surviving the next season tests whether that camp was designed for anything beyond the conditions in which you built it.\n\nCharacters bend these systems in memorable directions. Wilson's beard gives the apparently ordinary scientist a practical survival quirk. Wendy travels with the presence of her dead sister Abigail, whose ghost changes the shape of encounters. Wickerbottom's books offer a very different kind of expertise, while Wolfgang brings a more physical answer to problems. Their abilities make choosing a survivor more consequential than selecting a portrait. A group's composition can influence how it gathers resources and approaches danger, although understanding a character's weaknesses matters as much as admiring their special trick.\n\nCombat has a deliberate rhythm of baiting attacks, moving clear and taking an opening. Getting surrounded or fighting without suitable equipment can turn an ordinary creature into an expensive lesson. Larger threats such as Deerclops can also disrupt the comforting assumption that the base is separate from the wilderness. Death usually leaves a ghost, which means the player is still present while the group works out a revival. A Telltale Heart can bring a teammate back, but rescuing someone becomes another demand on the survivors' resources. Failure produces work as well as stories.\n\nBeyond the immediate camp are caves, ruins, ocean travel and stranger discoveries that can occupy a much more experienced group. These places give survival a direction without turning it into a conventional quest trail. You improve because you want to investigate something your current equipment cannot handle. Klei's continuing additions have made the Constant a place with considerable depth, but much of that depth remains deliberately unexplained. The pleasure of discovery is tied to the possibility of getting something wrong, sometimes spectacularly.\n\nFor multiplayer, PlayBound Connect lets you have PlayBound start a dedicated server for your group and host on your own PC. Connect puts the whole party on one private network, so the game's LAN mode works over the internet with no port forwarding.\n\nDon't Starve Together is a paid standalone game; owning the original Don't Starve is not the starting requirement. Its strongest appeal is a group willing to learn together and laugh when a sensible expedition becomes a recovery mission. The limited guidance and potential for costly deaths can frustrate players who want steady, guaranteed progress. Set expectations with your friends, then give the wilderness room to surprise you. A successful evening may end with a new machine and a full pantry. An unsuccessful one may leave a ghost explaining, at considerable length, why the bees were somebody else's fault.",
+        "verdictHighlight": "We’ll host the world on PlayBound so the whole group can join together. Our advice is to sort out who’s packing food before anyone volunteers for the much more exciting job of exploring."
+      },
+      "set": {
+        "longDescription": "The first night is a straightforward test: can everyone get a light before the darkness gets them? By the first winter, your group may be arguing about thermal stones, meatball ingredients and who planted the trees too close to camp. Don't Starve Together turns survival into a shared chain of practical disasters. Klei Entertainment's standalone multiplayer game drops its oddball cast into the Constant, a wilderness that looks like an illustrated storybook and behaves like it has been waiting for you to make one careless decision.\n\nWhat we love is how quickly a useful task becomes somebody's personal obsession. One player sees an empty chest and starts organizing supplies. Another discovers a suspicious structure and forgets why they left camp. Someone else decides the group needs a farm, despite the rather more immediate need for dinner. These are not assigned classes or formal jobs. They grow out of a survival system in which food, light, shelter and exploration compete for the same limited time. Cooperation gives you more hands without making the world less demanding.\n\nHunger is only one of the problems. Health measures the damage you can survive, while sanity introduces another pressure that changes how safe the world feels. Darkness, unsettling encounters and other stresses can push your character toward hostile shadow creatures. Feeding yourself does not automatically solve that, and curing one shortage can expose another. A trip for supplies might leave you far from camp at dusk; a fight that secures food can consume the healing you needed for tomorrow. The meters work together to make preparedness more interesting than stockpiling berries.\n\nDay, dusk and night give every outing a shape. Grass, twigs and flint are humble materials, but they lead to the tools and light sources that keep exploration possible. A torch can turn a badly timed return journey into a survivable mistake. A campfire buys breathing room, provided somebody brings fuel. The darkness is an actual threat rather than a visual filter, so light becomes a resource the group must discuss. Few games can make a friend asking whether anyone packed grass sound quite so urgent.\n\nCrafting gradually transforms a clearing into a functioning base. The Science Machine and Alchemy Engine open up practical possibilities, while storage and cooking equipment give scavenged resources somewhere useful to go. A Crock Pot is more than decoration: combining ingredients into recipes changes the value of what you gather. Food also spoils, so a mountain of supplies can become an impressively organized disappointment if you ignore it. The camp is strongest when it supports a routine of gathering, cooking and replenishing rather than simply displaying everything your group has found.\n\nFarming adds a surprisingly involved domestic project. The Reap What You Sow update introduced tools such as the Garden Rigamajig and Garden Hoe, making crop plots part of a broader system of soil, care and plant needs. Growing food is therefore an activity you can learn and improve, not just a button that removes hunger from the game. It gives a homebody player something meaningful to understand while explorers search farther afield. The wonderful joke is that tending vegetables can feel perfectly sensible even when the neighbors include walking nightmares.\n\nSeasons prevent that routine from becoming permanent security. Winter brings cold, shorter days and changes to reliable food sources. Summer asks a different set of questions about heat and keeping a base intact. Clothing and thermal stones become part of an expedition's equipment, while preparation has to start before the weather makes the need obvious. The calendar makes success temporary in a productive way. Surviving an autumn establishes a camp; surviving the next season tests whether that camp was designed for anything beyond the conditions in which you built it.\n\nCharacters bend these systems in memorable directions. Wilson's beard gives the apparently ordinary scientist a practical survival quirk. Wendy travels with the presence of her dead sister Abigail, whose ghost changes the shape of encounters. Wickerbottom's books offer a very different kind of expertise, while Wolfgang brings a more physical answer to problems. Their abilities make choosing a survivor more consequential than selecting a portrait. A group's composition can influence how it gathers resources and approaches danger, although understanding a character's weaknesses matters as much as admiring their special trick.\n\nCombat has a deliberate rhythm of baiting attacks, moving clear and taking an opening. Getting surrounded or fighting without suitable equipment can turn an ordinary creature into an expensive lesson. Larger threats such as Deerclops can also disrupt the comforting assumption that the base is separate from the wilderness. Death usually leaves a ghost, which means the player is still present while the group works out a revival. A Telltale Heart can bring a teammate back, but rescuing someone becomes another demand on the survivors' resources. Failure produces work as well as stories.\n\nBeyond the immediate camp are caves, ruins, ocean travel and stranger discoveries that can occupy a much more experienced group. These places give survival a direction without turning it into a conventional quest trail. You improve because you want to investigate something your current equipment cannot handle. Klei's continuing additions have made the Constant a place with considerable depth, but much of that depth remains deliberately unexplained. The pleasure of discovery is tied to the possibility of getting something wrong, sometimes spectacularly.\n\nFor multiplayer, PlayBound Connect lets you host the world on your own PC and bring your group into it. Connect puts the whole party on one private network, so the game's LAN mode works over the internet with no port forwarding.\n\nDon't Starve Together is a paid standalone game; owning the original Don't Starve is not the starting requirement. Its strongest appeal is a group willing to learn together and laugh when a sensible expedition becomes a recovery mission. The limited guidance and potential for costly deaths can frustrate players who want steady, guaranteed progress. Set expectations with your friends, then give the wilderness room to surprise you. A successful evening may end with a new machine and a full pantry. An unsuccessful one may leave a ghost explaining, at considerable length, why the bees were somebody else's fault.",
+        "verdictHighlight": "Host the world on your own PC through PlayBound Connect and the whole group can join. Our advice is to sort out who’s packing food before anyone volunteers for the much more exciting job of exploring."
+      }
+    }
+  ]
 }

@@ -15,6 +15,7 @@ import { createDedicatedRecipes } from "./dedicatedRecipes.js";
 import { firestormRoom, managedRecipes } from "./managedRooms.js";
 import { withFirestormParties } from "./firestormRuntime.js";
 import { MWLL_DEFAULT_SETTINGS, mwllRecipe } from "./mwllRuntime.js";
+import { partyDefaultSettings, partyGameRecipes, partySettingTypes } from "./partyGames.js";
 import { tournamentRecipe } from "./ut99.js";
 import { openSpadesRecipe } from "./openSpades.js";
 import { frontierRecipe } from "./frontier.js";
@@ -220,7 +221,7 @@ const RECIPE_DEFAULT_SETTINGS = {
   "monster-hunter-frontier": {maxPlayers:8},
   "renegade-x": {maxPlayers:8, map:"CNC-Canyon"},
   firestorm: {maxPlayers:16, map:"CQ-Rift"},
-  "mechwarrior-living-legends": MWLL_DEFAULT_SETTINGS,
+  "mechwarrior-living-legends": MWLL_DEFAULT_SETTINGS, ...partyDefaultSettings,
   "unfortunate-spacemen": { maxPlayers: 8 },
   ddnet: {map:"Tutorial", maxPlayers:8}, openrct2:{maxPlayers:8},
   openspades: { map: "classicgen", gameMode: "ctf", maxPlayers: 16 },
@@ -262,7 +263,7 @@ const RECIPE_SETTING_TYPES = {
   "monster-hunter-frontier": {maxPlayers:"number"},
   "renegade-x": {maxPlayers:"number",map:"string"},
   firestorm: {maxPlayers:"number",map:"string"},
-  "mechwarrior-living-legends": typesOf(MWLL_DEFAULT_SETTINGS),
+  "mechwarrior-living-legends": typesOf(MWLL_DEFAULT_SETTINGS), ...partySettingTypes,
   "unfortunate-spacemen": { maxPlayers: "number" },
   ddnet: {map:"string", maxPlayers:"number"}, openrct2:{maxPlayers:"number"},
   openspades: { map: "string", gameMode: "string", maxPlayers: "number" },
@@ -2128,6 +2129,7 @@ for (const slug of ["valheim", "rust", "7-days-to-die", "project-zomboid", "sati
 Object.assign(recipes, privateRecipes);
 recipes.firestorm = withFirestormParties(recipes.firestorm, { root: GAMES_ROOT, home: HOST_HOME, ...firestormRoom });
 recipes["mechwarrior-living-legends"] = mwllRecipe({ root: GAMES_ROOT, home: HOST_HOME });
+Object.assign(recipes, partyGameRecipes({ gamesRoot: GAMES_ROOT, home: HOST_HOME }));
 if (process.env.PLAYBOUND_UT99_STAGING === "1") recipes["unreal-tournament"] = tournamentRecipe(GAMES_ROOT);
 if (process.env.PLAYBOUND_OPENSPADES_STAGING === "1") recipes.openspades = openSpadesRecipe(GAMES_ROOT);
 if (process.env.PLAYBOUND_SOURCE_STAGING === "1") Object.assign(recipes, sourceRecipes(GAMES_ROOT));

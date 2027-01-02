@@ -116,7 +116,8 @@ export function campaignCheck(
     const date=build && reports?.[[slug,"official",build,"series-valorant-v1","series-valorant",1].join("|")];
     const gaps=checklistGaps(slug,"series-valorant");
     checks.push(provider.issue
-    ? { status: "blocked", source: "Match provider", detail: "Online · official · " + provider.name + " · " + provider.issue + "." }
+    ? { status: "na", source: "Match provider", notOffered: provider.issue + ".",
+        detail: "Campaign not offered yet. Online · official · " + provider.name + " · " + provider.issue + "." }
     : gaps.length ? {status:"todo",source:"Match provider",detail:"Missing "+gaps.join(", ")}
     : { status: "live", source: "Match provider", detail: "Online · official · " + provider.name +
       (date ? " · "+build+" · accepted match "+date : " · ready to play") });

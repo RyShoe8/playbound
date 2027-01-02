@@ -141,12 +141,13 @@ describe("host mode configuration", () => {
       expect(hostModesFor(slug)).toContain("self");
       expect(getMultiplayerAdapter(slug).virtualLan?.inGameSteps?.length).toBeGreaterThan(0);
     }
-    for (const slug of ["vintage-story", "counter-strike-source", "terraria", "core-keeper", "factorio", "necesse", "barotrauma", "unturned", "dont-starve-together", "rimworld-together", "trackmania"]) {
+    for (const slug of ["vintage-story", "counter-strike-source", "terraria", "core-keeper", "factorio", "necesse", "barotrauma", "unturned", "rimworld-together", "trackmania"]) {
       expect(canUseDedicated(slug)).toBe(true);
       expect(lanPayloadFromDoc(slug, "dedicated").enabled).toBe(false);
       expect(getHostedInGameSteps(slug).length).toBeGreaterThan(0);
     }
-    for (const slug of ["battlefield-1942-anthology", "aneurism-iv", "stardew-valley", "starbound", "risk-of-rain-2", "rimworld"]) {
+    // A Klei token belongs to one owner, so a party has no server of its own to start.
+    for (const slug of ["battlefield-1942-anthology", "aneurism-iv", "stardew-valley", "starbound", "risk-of-rain-2", "rimworld", "dont-starve-together"]) {
       expect(canUseDedicated(slug)).toBe(false);
     }
     expect(hostModesFor("stardew-valley")).toContain("couch");
@@ -155,7 +156,7 @@ describe("host mode configuration", () => {
   });
 
   it("offers the requested games their supported local and VPS party paths", () => {
-    for (const slug of ["dont-starve-together", "barotrauma", "necesse", "factorio", "counter-strike-source"]) {
+    for (const slug of ["barotrauma", "necesse", "factorio", "counter-strike-source"]) {
       expect(hostModesFor(slug)).toContain("self");
       expect(hostModesFor(slug)).toContain("dedicated");
     }
