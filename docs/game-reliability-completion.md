@@ -341,7 +341,7 @@ attempts. The recovery production timing was not relaxed. Native Mindustry with
 the reviewed Time Control revisions passed both updated and restored startup
 again using the new copy behavior, exact file inventories and a separate profile.
 Raw evidence: `playbound-laptop-20261212/timecontrol-native-atomic` in the local
-The local validation directory; no visual gameplay or multiplayer acceptance implied.
+validation directory; no visual gameplay or multiplayer acceptance implied.
 
 ## Recovery and native mod validation — December 12
 

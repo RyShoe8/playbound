@@ -5,7 +5,7 @@ platform/node_modules/
 platform/.next/
 platform/discord-bot/node_modules/
 .git/
-.claude/
+.c*/
 .agents/
 node_modules/
 **/dist/
