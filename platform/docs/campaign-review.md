@@ -466,6 +466,23 @@ Fistful of Frags reports each round separately. Check the final scoreboard yours
 The command checks the format locally and cannot verify accounts or the origin of
 the recording. It never stores results, grants credit or changes campaign status.
 
+### Earth 2140 Trilogy · OpenE2140
+
+Use the **server** recording from one private skirmish on a fixed map.
+Keep the replay outside the repository. Pass the unedited file (up to 64 MiB).
+
+```sh
+node --import tsx scripts/check-campaign-observation.ts earth-2140-trilogy opene2140 match.orarep
+```
+
+The [server](https://github.com/OpenE2140/OpenRA/blob/opene2140-engine-20261029/OpenRA.Game/Server/Server.cs)
+records individual losses before marking the remaining side as winners.
+Compare a surrender with a normally completed game. The summary counts each
+human outcome separately. Team zero players each form their own side.
+This checks the v1 metadata footer only. It cannot prove who controlled a
+slot, validate the sequence of orders or determine why a player lost.
+Keep the independent room roster, map and build for that comparison.
+
 ## Private round log checks
 
 Run these from `platform` with the reservation JSON described above. Each

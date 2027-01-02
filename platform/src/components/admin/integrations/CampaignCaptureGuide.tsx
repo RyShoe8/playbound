@@ -27,10 +27,11 @@ export function CampaignCaptureGuide({ slug, host }: { slug: string; host?: Host
           {host.control && <><p className="mt-2 font-medium">What to rule out</p><p>{host.control}</p></>}
         </div>}
         {observer && host?.client === observer.edition && <div>
-          <strong>Check a private test log</strong>
+          <strong>{observer.replay ? "Check a private replay" : "Check a private test log"}</strong>
           <p>{observer.setup}</p>
-          <p>Save only the observer lines in observation.txt and run this from the platform folder.</p>
-          <code className={codeStyle}>node --import tsx scripts/check-campaign-observation.ts {slug} {observer.edition} observation.txt</code>
+          <p>{observer.replay ? "Run from the platform folder with the path to the original .orarep file (up to 64 MB)."
+            : "Save only the observer lines in observation.txt and run this from the platform folder."}</p>
+          <code className={codeStyle}>node --import tsx scripts/check-campaign-observation.ts {slug} {observer.edition} {observer.replay ? "match.orarep" : "observation.txt"}</code>
           <p>The check runs locally. It cannot identify players or award progress.</p>
         </div>}
         {(plan || lookup) && <>

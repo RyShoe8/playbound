@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { observationPlans } from "./campaignObservations";
+import { inspectEarthReplay } from "./campaignEarthReplay";
 
 const integer = z.number().int().nonnegative().safe();
 const seats = integer.min(1).max(128);
@@ -51,14 +52,19 @@ function source(lines: string[], swarm: boolean) {
   return { event: end[1], connected, seconds: ended - began, ...(swarm ? {} : { rounds }) };
 }
 
-export function inspectObservation(game: string, edition: string, text: string) {
+export function inspectObservation(game: string, edition: string, input: string | Uint8Array) {
   const plan = observationPlans.get(game);
   if (!plan || plan.edition !== edition) throw Error("Unknown observer or edition");
+  const info = { game, edition, mode: "anonymous observation", stored: false, accountsVerified: false };
+  if (plan.replay) {
+    if (typeof input === "string") throw Error("Expected a binary replay");
+    return { ...info, ...inspectEarthReplay(input) };
+  }
+  const text = typeof input === "string" ? input : new TextDecoder("utf-8", { fatal: true }).decode(input);
   // Accept a dedicated observer excerpt, never search through console/chat lines
   // for a marker. Reject discarded, duplicate and concatenated sessions.
   const lines = text.trim().split(/\r?\n/);
   if (lines.length > 1026 || lines.some(l => l.length > 2048)) throw Error("Observation too large");
-  const info = { game, edition, mode: "anonymous observation", stored: false, accountsVerified: false };
   if (game === "rollercoaster-tycoon") {
     const result = park.parse(payload(lines, "PB_PARK_REVIEW "));
     return { ...info, outcome: result.outcome, connectedGuests: result.connectedGuests };
@@ -72,6 +78,7 @@ export function inspectObservation(game: string, edition: string, text: string) 
     return { ...info, score, limit, winningTeam, seats: result.seats };
   }
   const prefix = "PB_SOURCE_REVIEW ";
-  if (!lines.every(l => l.startsWith(prefix))) throw Error("Expected SourceMod observer lines only");
+  if (!["alien-swarm", "fistful-of-frags"].includes(game) ||
+      !lines.every(l => l.startsWith(prefix))) throw Error("Expected SourceMod observer lines only");
   return { ...info, ...source(lines.map(l => l.slice(prefix.length)), game === "alien-swarm") };
 }
