@@ -316,3 +316,9 @@ test("Dark Forces Co-op Edition joins by address with a name its server accepts"
   assert.deepEqual(staticLaunchArgs(clientConnectArgs(slug, "co-op-edition")), []);
   assert.equal(clientConnectArgs(slug, "original"), undefined);
 });
+
+test("Hurry Curry opens public servers over TLS and our own rooms without it", () => {
+  const open = (port) => applyConnectTemplates(clientConnectArgs("hurry-curry"), { host: "a.example", port });
+  assert.deepEqual(open(443), ["--", "wss://a.example:443"]);
+  assert.deepEqual(open(27032), ["--", "ws://a.example:27032"]);
+});

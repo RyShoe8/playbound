@@ -47,6 +47,7 @@ register("flightgear", "FlightGear", [], ["official"]);
 register("freedoom", "Freedoom", [], ["zandronum"]);
 register("goldeneye-source", "GoldenEye: Source", [], ["official"]);
 register("hedgewars", "Hedgewars", [], ["official"]);
+register("hurry-curry", "Hurry Curry!", ["official"]);
 register("openttd", "OpenTTD", [], ["official", "jgrpp"]);
 register("red-eclipse", "Red Eclipse", [], ["official"]);
 register("rollercoaster-tycoon", "RollerCoaster Tycoon", [], ["openrct2"]);

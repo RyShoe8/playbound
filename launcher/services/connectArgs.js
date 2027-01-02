@@ -108,10 +108,10 @@ const CLIENT_CONNECT_ARGS = {
    */
   bombsquad: null,
   // Everything after the bare dashes goes to the game, which opens an address.
-  "hurry-curry": ["--", "ws://{host}:{port}"],
+  "hurry-curry": ["--", "{ws}://{host}:{port}"],
   openspades: null,
   "warzone-2100": null,
-  hurrycurry: ["--", "ws://{host}:{port}"],
+  hurrycurry: ["--", "{ws}://{host}:{port}"],
   /*
    * AssaultCube's client accepts an assaultcube:// URL which main.cpp turns
    * into CubeScript `connect host port` after auth (default UDP 28763).
@@ -532,6 +532,8 @@ function applyConnectTemplates(templates, join, editionSlug) {
       .replaceAll("{mod}", mod || "ra")
       .replaceAll("{iwad}", iwad)
       .replaceAll("{colorset}", colorset)
+      // Public Hurry Curry servers sit behind TLS on 443. Our own rooms don't.
+      .replaceAll("{ws}", Number(join?.port) === 443 ? "wss" : "ws")
       /*
        * Which seat this player takes in a two-player peer game. Both sides run
        * the same command line except for this, and if they agree on it they
@@ -548,7 +550,7 @@ function applyConnectTemplates(templates, join, editionSlug) {
   );
 }
 
-const TEMPLATE_TOKEN = /\{(host|port|name|shortName|mod|playerNumber|iwad|nodes|colorset)\}/;
+const TEMPLATE_TOKEN = /\{(host|port|name|shortName|mod|playerNumber|iwad|nodes|colorset|ws)\}/;
 
 /**
  * Args to pass on a plain launch — one with no server to join.
