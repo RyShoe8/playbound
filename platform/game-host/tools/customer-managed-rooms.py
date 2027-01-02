@@ -11,18 +11,22 @@ SOURCE = {
     'fistful-of-frags': ('fof', 'srcds_linux64', ["fof_depot","fof_impact","fof_fistful","fof_cripplecreek","fof_desperados","fof_nest","fof_overtop","fof_revenge","fof_robertlee","fof_sweetwater","fof_winterlong","fof_nest_12","fof_robertlee_12","fof_sawmill_12","fof_sweetwater_12","fof_tortuga_12","fof_tramonto_12"]),
     'no-more-room-in-hell': ('nmrih', 'srcds_linux', ["nmo_broadway","nmo_cabin","nmo_anxiety","nmo_asylum","nmo_boardwalk","nmo_broadway2","nmo_brooklyn","nmo_chinatown","nmo_cleopas","nmo_fema","nmo_junction","nmo_lakeside","nmo_quarantine","nmo_rockpit","nmo_shelter","nmo_shoreline","nmo_suzhou","nmo_toxteth","nmo_toxtethdark","nmo_underground","nmo_zephyr","nms_arpley","nms_camilla","nms_campblood","nms_drugstore","nms_favela","nms_flooded","nms_isolated","nms_laundry","nms_midwest","nms_northway","nms_notld","nms_ransack","nms_silence"]),
 }
-# Party games with a rented form. Maps match partyRentals.js.
+# Party games with a rented form. Maps match partyMaps.json.
 SOURCE.update({
-    'pirates-vikings-and-knights-ii': ('pvkii','srcds_linux32',['bt_island']),
-    'pre-fortress-2': ('pf2','srcds_linux',['ctf_2fort']),
-    'dystopia': ('dystopia','bin/linux32/srcds',['dys_broadcast']),
+    'pirates-vikings-and-knights-ii': ('pvkii','srcds_linux32',["bt_island", "bt_forgotten", "bt_glacier", "bt_pinegrove", "bt_townsquare", "comp_arena", "comp_cara", "comp_forgotten", "comp_jade", "comp_vlaanderen", "dm_fort", "duel_arena", "duel_beach", "duel_desertruin", "duel_gravedanger", "duel_sacrilege", "duel_solascriptura", "lts_arena", "lts_cathedral", "lts_gravedanger", "lts_town", "te_cara", "te_mine", "te_sandstorm", "te_tortuga", "tw_desertruin", "tw_fort", "tw_frostbite", "tw_temple", "tw_tortuga"]),
+    'pre-fortress-2': ('pf2','srcds_linux',["ctf_2fort", "ad_dustbowl", "ad_gravelpit", "arena_bridge", "arena_trainyard", "arena_well", "cp_badlands", "cp_granary", "cp_staredown", "cp_well", "ctf_2fort_event", "ctf_badlands", "ctf_cloister", "ctf_well", "dom_canalzone", "koth_badlands", "koth_crossover", "pf_target", "pl_goldrush", "plr_chariots", "tc_hydro"]),
+    'dystopia': ('dystopia','bin/linux32/srcds',["dys_broadcast", "dys_assemble", "dys_coast", "dys_cybernetic", "dys_detonate", "dys_exodus", "dys_fortress", "dys_fortress_classic", "dys_fusion", "dys_injection", "dys_silo", "dys_undermine", "dys_vaccine"]),
 })
 SOURCE_LIBRARIES = {
     'pirates-vikings-and-knights-ii': ('.','bin','bin/sniper-runtime/usr/lib/i386-linux-gnu','bin/sniper-runtime/usr/lib32',
                                        'bin/steam','bin/scout-runtime/usr/lib/i386-linux-gnu','bin/scout-runtime/usr/lib32'),
-    'pre-fortress-2': ('runtime/sdk2013','runtime','pf2/bin','.','bin/linux32','bin'),
+    'pre-fortress-2': ('runtime','pf2/bin','.','bin/linux32','bin'),
     'dystopia': ('.','bin/linux32','bin_linux_extra','bin','dystopia/bin','runtime'),
 }
+# One loaded file under two names. As separate copies the engine would load each
+# library twice, so these links are made in the room, not stored in the package.
+PF2_LINKS = {**{name+'.so':'bin/'+name+'_srv.so' for name in ('shaderapiempty','libvstdlib','soundemittersystem','libtier0','engine','vphysics',
+                'datacache','dedicated','materialsystem','studiorender','replay','scenefilecache')}, 'server_srv.so':'pf2/bin/server.so'}
 PARTY_ENGINES = ('soldat','cs2d','cube-2-sauerbraten','srb2','dr-robotniks-ring-racers','nazi-zombies-portable')
 UT_MAPS = ('DM-Deck16][','DM-Agony','DM-Codex','DM-Conveyor','DM-Barricade','CTF-Face','CTF-Coret','CTF-Gauntlet','CTF-LavaGiant','CTF-November')
 WORLDS = ("rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded")
@@ -507,6 +511,11 @@ def party_command(game, port, c, root, work, env):
     if game in ('cs2d','soldat'):
         room=work/'room'
         private_copy(root,room)
+        if game=='soldat':
+            # The package leaves out the operator's own ban, admin and address lists.
+            (room/'logs').mkdir(mode=0o700,exist_ok=True)
+            for item in ('remote.txt','banned.txt','bannedhw.txt'):
+                (room/item).touch(mode=0o600)
         engine=room/('cs2d_dedicated' if game=='cs2d' else 'soldatserver')
         engine.chmod(0o700)
         config=room/('sys/server.cfg' if game=='cs2d' else 'soldat.ini')
@@ -694,8 +703,20 @@ def launch(game,port,c,root,work,server=Path("/server")):
     env['LD_LIBRARY_PATH']=':'.join(map(str,[runtime,runtime/'bin/linux64',runtime/'bin']))
     if party:
         env['LD_LIBRARY_PATH']=':'.join(str(root/item) for item in SOURCE_LIBRARIES[game])
+        if game=='pre-fortress-2':
+            links=work/'sdk2013'
+            links.mkdir(mode=0o700)
+            for item,target in PF2_LINKS.items():
+                if not (root/target).is_file():
+                    raise ValueError('Missing library: '+target)
+                (links/item).symlink_to(root/target)
+            env['LD_LIBRARY_PATH']=str(links)+':'+env['LD_LIBRARY_PATH']
+        # Steam locks this file, which the read-only game copy refuses.
+        if (root/'steam_appid.txt').is_file():
+            (runtime/'steam_appid.txt').unlink()
+            (runtime/'steam_appid.txt').write_bytes((root/'steam_appid.txt').read_bytes())
         # Steam looks for its client below the home folder.
-        steam=next((root/item for item in ('bin/steamclient.so','steamclient.so','runtime/steamclient.so','linux32/steamclient.so',
+        steam=next((root/item for item in ('bin/steamclient.so','bin/steam/steamclient.so','steamclient.so','runtime/steamclient.so','linux32/steamclient.so',
                                          'bin/linux32/steamclient.so') if (root/item).is_file()),None)
         if steam:
             link=server/'.steam/sdk32/steamclient.so'

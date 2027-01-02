@@ -13,6 +13,15 @@ SOURCE_EMPTY_DIRS = {'counter-strike-source':('cstrike/cfg','cstrike/logs'), 'te
 ROOT = Path('/usr/local/libexec/playbound-isolated-xonotic-data-086')
 CACHE_ROOT = Path('/var/lib/playbound-customer-runtime/asset-verification-cache')
 ROOM_PINS = {
+    "cube-2-sauerbraten": "e0645b5a14603ffc8557e51a191a4196077a1381adc9b260ff1c5fdc64d05adf",
+    "srb2": "1d75fdc90325c2d2561d55972eb776311deb321237afadf10e5b412f3c35fbbb",
+    "dr-robotniks-ring-racers": "1de2d4c96e054af14a2f322f90c853377d26ac553df929d82459fa27d36634a8",
+    "nazi-zombies-portable": "138b75caedb5cc6e300f3320edc42eb8bc3631039e549d72026c69d50b568c79",
+    "cs2d": "0a1ccca24af442995be024551be0ff9f45c1d826d30cbbe9ae9503174ba731dd",
+    "soldat": "fc6bd8eaa6630111b483c46a98f630173782a947c69ac12c23b3761b69a91ca9",
+    "pirates-vikings-and-knights-ii": "e1533bad4a7cd29319547c643abf19c12c35ad06918ffe1cc34b1fa82e2e801c",
+    "pre-fortress-2": "82db8e04c2d1d92f8af5ad48df1138932ce1c31165f3eefb621f62450a748695",
+    "dystopia": "c8e8ab2990b1041a3472969d1d7496a8bce131357ca81ba9baa0f9f397d3a2f6",
     "renegade-x": "abf3110e40e05dd72022e96f465f232502d26041742b157fd6e9d962b461b95b",
     "firestorm": "58e415c2c0215fe1264bbe522a65c2af59bd343c228d38272437e7d2cd7e9a2e",
     "unfortunate-spacemen": "a9dc6c7fbb8061b27f7d6faa0be0ef2849d3cdc33dece18bbd19cfa6cbf6593b",
@@ -210,7 +219,7 @@ def open_assets(root=None, game='xonotic', cache_root=None):
                 after=os.fstat(source.fileno())
                 if (before.st_size,before.st_mtime_ns,before.st_ctime_ns)!=(after.st_size,after.st_mtime_ns,after.st_ctime_ns):raise ValueError('Asset changed')
                 return before.st_size,cached_digest if use_cache else digest.hexdigest(),content,stamp
-        _,profile_digest,content,_=read_file('profile.json',package[2]*512 if package else 3*1024*1024 if game=="alien-swarm-reactive-drop" else 1024*1024 if game in ROOM_PINS or game=='red-eclipse' else 4*1024*1024 if game=='arma-cold-war-assault-remastered' else 16*1024*1024 if game=='goldeneye-source' else 64*1024 if game=='deus-ex-goty-edition' else 8*1024*1024 if game=='open-fortress' else 4*1024*1024 if game in ('veloren','dont-starve-together','unturned') else 1024*1024 if game in ('factorio','openra','space-station-14','barotrauma','morrowind','team-fortress-2','counter-strike-2','trackmania','unturned','counter-strike-source','open-fortress','battlefield-1942-anthology','core-keeper','re-volt-rvgl','aneurism-iv') else 512*1024 if game in ('freeciv','warzone-2100','bombsquad','bombsquad-python') else 32768)
+        _,profile_digest,content,_=read_file('profile.json',package[2]*512 if package else 12*1024*1024 if game=='dystopia' else 3*1024*1024 if game=="alien-swarm-reactive-drop" else 1024*1024 if game in ROOM_PINS or game=='red-eclipse' else 4*1024*1024 if game=='arma-cold-war-assault-remastered' else 16*1024*1024 if game=='goldeneye-source' else 64*1024 if game=='deus-ex-goty-edition' else 8*1024*1024 if game=='open-fortress' else 4*1024*1024 if game in ('veloren','dont-starve-together','unturned') else 1024*1024 if game in ('factorio','openra','space-station-14','barotrauma','morrowind','team-fortress-2','counter-strike-2','trackmania','unturned','counter-strike-source','open-fortress','battlefield-1942-anthology','core-keeper','re-volt-rvgl','aneurism-iv') else 512*1024 if game in ('freeciv','warzone-2100','bombsquad','bombsquad-python') else 32768)
         if game=='star-wars-jedi-knight-ii' and profile_digest!='cc0db1eedbeb4d1fb6206f925b691a5697367bee89f69bf07ca9ba8554b902ec':
             raise ValueError('Outcast master differs from the reviewed Rogly publication')
         if game in ROOM_PINS and profile_digest!=ROOM_PINS[game]:
@@ -219,7 +228,7 @@ def open_assets(root=None, game='xonotic', cache_root=None):
         cache_directory=Path(cache_root) if cache_root is not None else CACHE_ROOT if fixed_root and game in CACHED_FAMILIES else None
         cached=read_asset_cache(cache_directory,game,root,profile_digest) if cache_directory is not None else None
         new_cache={} if cache_directory is not None else None
-        if not isinstance(rows,list) or not 1<=len(rows)<=(package[2] if package else 8192 if game=='red-eclipse' else 16384 if game=='arma-cold-war-assault-remastered' else 65536 if game=='goldeneye-source' else 512 if game=='deus-ex-goty-edition' else 32768 if game=='open-fortress' else 16384 if game in ('veloren','dont-starve-together','unturned') else 1024 if game=='aneurism-iv' else 128 if game=='battlefield-1942-anthology' else 64 if game=='trackmania' else 512 if game=='morrowind' else 256 if game in ('triplea','necesse') else 4096 if game in ('space-station-14','barotrauma','team-fortress-2','counter-strike-2','trackmania','unturned','counter-strike-source','open-fortress','battlefield-1942-anthology','core-keeper','re-volt-rvgl','aneurism-iv') else 1 if game=='rimworld-together' else 4096 if game=='openra' else 1 if game in OPENRA_BINARIES else 128 if game=='unvanquished' else 12288 if game=="alien-swarm-reactive-drop" else 4096 if game=='factorio' or game in ROOM_PINS else 2048 if game in ('bombsquad','bombsquad-python') else 1024 if game in ('freeciv','warzone-2100') else 64 if game=='terraria' else 16):raise ValueError('Invalid immutable asset inventory')
+        if not isinstance(rows,list) or not 1<=len(rows)<=(package[2] if package else 49152 if game=='dystopia' else 8192 if game=='red-eclipse' else 16384 if game=='arma-cold-war-assault-remastered' else 65536 if game=='goldeneye-source' else 512 if game=='deus-ex-goty-edition' else 32768 if game=='open-fortress' else 16384 if game in ('veloren','dont-starve-together','unturned') else 1024 if game=='aneurism-iv' else 128 if game=='battlefield-1942-anthology' else 64 if game=='trackmania' else 512 if game=='morrowind' else 256 if game in ('triplea','necesse') else 4096 if game in ('space-station-14','barotrauma','team-fortress-2','counter-strike-2','trackmania','unturned','counter-strike-source','open-fortress','battlefield-1942-anthology','core-keeper','re-volt-rvgl','aneurism-iv') else 1 if game=='rimworld-together' else 4096 if game=='openra' else 1 if game in OPENRA_BINARIES else 128 if game=='unvanquished' else 12288 if game=="alien-swarm-reactive-drop" else 4096 if game=='factorio' or game in ROOM_PINS else 2048 if game in ('bombsquad','bombsquad-python') else 1024 if game in ('freeciv','warzone-2100') else 64 if game=='terraria' else 16):raise ValueError('Invalid immutable asset inventory')
         seen={'profile.json'};total=0
         for row in rows:
             name=row.get('path')

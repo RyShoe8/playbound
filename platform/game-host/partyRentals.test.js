@@ -22,9 +22,9 @@ test("the root helpers agree with the agent about ports, seats, programs and map
   const read = `
 import json,runpy
 at=lambda name:runpy.run_path("tools/"+name)
-rooms,runtime,binds,stage,limits=at("customer-managed-rooms.py"),at("customer-runtime.py"),at("customer-bind-policy.py"),at("stage-party-rentals.py"),at("customer-resources.py")
+rooms,runtime,binds,stage,limits,pins=at("customer-managed-rooms.py"),at("customer-runtime.py"),at("customer-bind-policy.py"),at("stage-party-rentals.py"),at("customer-resources.py"),at("customer-xonotic-assets.py")
 print(json.dumps({game:dict(limits=rooms["LIMITS"][game],native=runtime["NATIVE_GAMES"][game],managed=game in runtime["MANAGED_ROOMS"],
-  bind=binds["AUXILIARY_PROFILES"][game][:3],engine=stage["GAMES"][game][0],source=rooms["SOURCE"].get(game),budget=game in limits["PROFILES"]) for game in runtime["PARTY_RENTALS"]}))`;
+  bind=binds["AUXILIARY_PROFILES"][game][:3],engine=stage["GAMES"][game][0],source=rooms["SOURCE"].get(game),budget=game in limits["PROFILES"],pinned=game in pins["ROOM_PINS"]) for game in runtime["PARTY_RENTALS"]}))`;
   const helpers = JSON.parse(execFileSync("python3", ["-B", "-c", read], { cwd: import.meta.dirname }));
   assert.deepEqual(Object.keys(helpers).sort(), [...slugs].sort());
   for (const [slug, { port, end, stride, cap, engine, game, maps }] of Object.entries(PARTY_RENTALS)) {
@@ -34,7 +34,7 @@ print(json.dumps({game:dict(limits=rooms["LIMITS"][game],native=runtime["NATIVE_
     assert.deepEqual(helper.bind, [port, end, stride], slug);
     assert.deepEqual(CUSTOMER_IDENTITY_PORTS[slug], [port, end], slug);
     assert.equal(helper.engine, engine, slug);
-    assert.ok(helper.managed && helper.budget, slug);
+    assert.ok(helper.managed && helper.budget && helper.pinned, slug);
     assert.deepEqual(helper.source, game ? [game, engine, maps] : null, slug);
   }
 });
