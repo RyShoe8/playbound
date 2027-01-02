@@ -1,6 +1,7 @@
 import { captureArguments, capturePlan } from "@/lib/events/campaignFilePlans";
 import type { HostProbe } from "@/lib/events/campaignHostProbe";
 import { lookupPlans } from "@/lib/events/campaignLookupPlans";
+import { observationPlans } from "@/lib/events/campaignObservations";
 
 const command = "node --import tsx scripts/check-campaign-result.ts reservation.json";
 const codeStyle = "mt-1 block whitespace-pre-wrap break-words rounded bg-muted p-2 font-mono text-xs text-foreground";
@@ -8,6 +9,7 @@ const codeStyle = "mt-1 block whitespace-pre-wrap break-words rounded bg-muted p
 export function CampaignCaptureGuide({ slug, host }: { slug: string; host?: HostProbe }) {
   const plan = capturePlan(slug);
   const lookup = lookupPlans.get(slug);
+  const observer = observationPlans.get(slug);
   if (!plan && !lookup && !host) return null;
   return (
     <details className="my-2 min-w-0 max-w-2xl rounded-lg border border-border px-3 py-2 text-sm text-foreground">
@@ -23,6 +25,13 @@ export function CampaignCaptureGuide({ slug, host }: { slug: string; host?: Host
           {host.blocker && <p className="mt-2">{host.blocker}</p>}
           {host.before && <p className="mt-2">{host.before}</p>}
           {host.control && <><p className="mt-2 font-medium">What to rule out</p><p>{host.control}</p></>}
+        </div>}
+        {observer && host?.client === observer.edition && <div>
+          <strong>Check a private test log</strong>
+          <p>{observer.setup}</p>
+          <p>Save only the observer lines in observation.txt and run this from the platform folder.</p>
+          <code className={codeStyle}>node --import tsx scripts/check-campaign-observation.ts {slug} {observer.edition} observation.txt</code>
+          <p>The check runs locally. It cannot identify players or award progress.</p>
         </div>}
         {(plan || lookup) && <>
           <div>

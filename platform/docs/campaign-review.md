@@ -445,6 +445,27 @@ submits campaign results.
   regardless of whether they helped build the park. Remove the script when
   done. A live park run is still required.
 
+## Check anonymous observer output
+
+From `platform`, save the observer lines from **one complete test** in a private UTF-8
+file called `observation.txt`. Keep the `PB_…_REVIEW` prefixes, in order, without
+timestamps added by the console. Leave out chat, player details and unrelated
+console messages. Never splice sessions or remove a discard event.
+
+```sh
+node --import tsx scripts/check-campaign-observation.ts openspades official observation.txt
+node --import tsx scripts/check-campaign-observation.ts rollercoaster-tycoon openrct2 observation.txt
+node --import tsx scripts/check-campaign-observation.ts alien-swarm alien-swarm-reactive-drop observation.txt
+node --import tsx scripts/check-campaign-observation.ts fistful-of-frags official observation.txt
+```
+
+Choose the command for the exact test build. Compare a park completion with
+a failure, or a CTF win with the capture limit. For SourceMod, include the
+begin line, every round and the end event. A mission failure is a valid observation.
+Fistful of Frags reports each round separately. Check the final scoreboard yourself.
+The command checks the format locally and cannot verify accounts or the origin of
+the recording. It never stores results, grants credit or changes campaign status.
+
 ## Private round log checks
 
 Run these from `platform` with the reservation JSON described above. Each
