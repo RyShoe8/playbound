@@ -108,7 +108,7 @@ test("every crew mission hands off the assigned room and matching tracker",async
   for(const story of coopStories){
     const route=story.key,gameSlug=story.slug;
     const editionSlug=gameSlug==="freedoom"?"zandronum":"official";
-    const file=gameSlug==="freedoom"?"zandronum.exe":gameSlug==="mindustry"?"Mindustry.jar":"wesnoth.exe";
+    const file=gameSlug==="freedoom"?"zandronum.exe":gameSlug==="mindustry"?"Mindustry.jar":gameSlug==="hurry-curry"?"hurrycurry.exe":"wesnoth.exe";
     const installs={[editionSlug]:{exe:file}};
     for(const stage of routes[route].maps.keys()){
       const info=crewSetup(route,stage);
@@ -124,6 +124,9 @@ test("every crew mission hands off the assigned room and matching tracker",async
       if(gameSlug==="freedoom"){
         assert.deepEqual(args,["-iwad",story.requires[1],"-file",path.join(tmp,"campaigns","v1","pbcrew.pk3"),"+name","PB"+ticket,"+connect",address]);
         assert.ok(info.text.includes(story.requires[1]));
+      }else if(gameSlug==="hurry-curry"){
+        assert.deepEqual(args,["--","ws://"+address+"/"+ticket]);
+        assert.match(info.text,/straight into the kitchen/);
       }else{
         assert.deepEqual(args,["--username","PB"+ticket,"--server",address]);
         assert.match(info.text,/PlayBound tracking/);

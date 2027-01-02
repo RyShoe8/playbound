@@ -177,6 +177,7 @@ export function missionBriefing(c:Campaign,viewer?:string|null){
     const seat=c.players.findIndex(p=>p.id===viewer);
     const setup=route.slug==="mindustry"?"Enter /pb with your private code. The sector starts when both engineers are connected.":
       route.slug==="freedoom"?"Join through PlayBound with Zandronum. Keep both players in the level through the exit and intermission.":
+      route.slug==="hurry-curry"?"Join through PlayBound and accept the controls screen. The shift starts once both cooks are in the kitchen.":
       "Install "+route.story.requires.join(" and ")+". The leader hosts the multiplayer campaign in this lobby with PlayBound tracking enabled. Take one human side each. Save the next scenario before leaving.";
     const briefing=routeChapters(route.story,setup,c.players.map(p=>p.name))[i].sides[Math.max(0,seat)];
     return {...briefing,story:route.story.chapters[i].scene+"\n\n"+chapter.briefing};

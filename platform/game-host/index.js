@@ -1358,7 +1358,7 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
       }
     };
 
-    observeRoute(mission,child.stdout);
+    observeRoute(mission,room,child);
     observeDuel(mission,room,child,sendRoomRcon);
     child.stdout?.on("data", (buf) => {
       room.lastActivityAt = Date.now();
@@ -1432,6 +1432,7 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
           room.processStartedAt = Date.now();
           if (communityServerId) persistManagedRooms();
           else persistPartyRooms();
+          observeRoute(mission,room,next);
           observeDuel(mission,room,next,sendRoomRcon);
           next.stdout?.on("data", pushLog);
           next.stderr?.on("data", pushLog);

@@ -30,5 +30,6 @@
   "coop-first-freedoom": {"slug": "freedoom", "build": "3.2.1", "seats": 2, "maps": ["E1M1", "E1M2", "E1M3"]},
   "coop-second-freedoom": {"slug": "freedoom", "build": "3.2.1", "seats": 2, "maps": ["MAP01", "MAP02", "MAP03"]},
   "coop-serpulo": {"slug": "mindustry", "build": "160.9", "seats": 2, "maps": ["groundZero", "frozenForest", "crateredBattleground"]},
-  "coop-erekir": {"slug": "mindustry", "build": "160.9", "seats": 2, "maps": ["onset", "aegis", "lake"]}
+  "coop-erekir": {"slug": "mindustry", "build": "160.9", "seats": 2, "maps": ["onset", "aegis", "lake"]},
+  "coop-opening-week": {"slug": "hurry-curry", "build": "3.1.2", "seats": 2, "maps": ["paris", "sushibar", "duplex"]}
 }

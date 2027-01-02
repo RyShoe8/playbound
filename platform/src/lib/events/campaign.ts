@@ -146,7 +146,7 @@ export function campaignSummary(c:Campaign,viewer?:string|null){
         const o=result.objective;
         if(route){
           const crew=result.players.map(p=>c.players.find(member=>member.id===p.id)?.name).join(" and ");
-          const action=route.slug==="mindustry"?"captured":route.slug==="freedoom"?"reached the exit in":"won";
+          const action=route.slug==="mindustry"?"captured":route.slug==="freedoom"?"reached the exit in":route.slug==="hurry-curry"?"earned a star at":"won";
           notes[0]=crew+" "+(o.met?action:"fell short in")+" "+o.name+".";
         }
         else if(o.before!=null && o.after!=null && o.target!=null)

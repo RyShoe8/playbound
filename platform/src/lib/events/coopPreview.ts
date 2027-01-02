@@ -34,6 +34,16 @@ const playbooks = {
     finish: "Inspect the core and follow the busiest line to its first bottleneck.",
     rule: "The whole crew shares the result when the sector is captured or the last core falls.",
   },
+  "hurry-curry": {
+    sender: "The landlord", team: "Kitchen",
+    limits: [14, 120, 60],
+    tips: ["Put chopped ingredients on the nearest counter so the stove never waits for you.",
+      "Wash plates while something is in the oven. Running out of clean ones stops everything.",
+      "Call out what you put on a belt so the other cook has a free hand for it."],
+    start: "Agree who cooks and who serves before you press Accept.",
+    finish: "Serve whatever is ready before the clock runs out. Half a dish earns nothing.",
+    rule: "The kitchen’s closing score decides the shift. One star clears it, and a shift without a star starts over.",
+  },
 };
 
 // Preview fixtures have no player IDs, event IDs or scoring credentials.

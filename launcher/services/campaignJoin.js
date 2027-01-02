@@ -38,7 +38,8 @@ function campaignJoin(connect,editions,playable) {
     if(gameSlug!=="mindustry"){
       const entry=editions?.[editionSlug];
       if(!entry||entry.pending||!playable(entry))throw Error(gameSlug==="freedoom"?
-        "Install Freedoom with Zandronum to join.":"Install Wesnoth 1.18.x to join.");
+        "Install Freedoom with Zandronum to join.":
+        gameSlug==="hurry-curry"?"Install Hurry Curry! to join.":"Install Wesnoth 1.18.x to join.");
       return {gameSlug,join:{host,port},edition:editionSlug,options:{campaignSeat:{route:connect.route,stage:connect.stage,ticket}}};
     }
   }

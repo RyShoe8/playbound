@@ -4,6 +4,9 @@ import {createHash} from "node:crypto";
 import {execFile} from "node:child_process";
 import {promisify} from "node:util";
 import {sectorInput} from "./campaignSector.js";
+import {openCurry} from "./campaignCurry.js";
+import {innerPort} from "./campaignDuels.js";
+import {HURRY_BUILD} from "./hurryUpdates.js";
 
 const read=name=>JSON.parse(fs.readFileSync(new URL(name,import.meta.url),"utf8"));
 const routes=read("./campaignRoutes.json");
@@ -21,8 +24,20 @@ const pins={
     "freedoom2.wad":"5a9315fb7dedac6d11b42034d15b7f6828826b94c84c14078087fa4c97d88474"},
 };
 const checked=new Map();
+// Both reviewed builds of the kitchen server behave the same here.
+function kitchenReady(){
+  const dir=path.join(games,"hurry-curry"),file=path.join(dir,"hurrycurry-server"),st=fs.statSync(file);
+  const build=[HURRY_BUILD.binary,HURRY_BUILD.legacyBinary].find(row=>row.bytes===st.size);
+  const maps=Object.values(routes).filter(r=>r.slug==="hurry-curry").flatMap(r=>r.maps);
+  if(!build||!st.isFile()||!maps.every(map=>fs.statSync(path.join(dir,"data","maps",map+".yaml")).isFile()))return false;
+  const stamp=[st.ino,st.size,st.ctimeMs].join("/");
+  if(checked.get(file)?.stamp!==stamp)
+    checked.set(file,{stamp,valid:createHash("sha256").update(fs.readFileSync(file)).digest("hex")===build.sha256});
+  return checked.get(file).valid;
+}
 function installed(slug) {
   try {
+    if(slug==="hurry-curry")return kitchenReady();
     if(slug==="battle-for-wesnoth")fs.accessSync(bzip,fs.constants.X_OK);
     return Object.entries(pins[slug]).every(([name,pin])=>{
       const file=path.join(games,slug,name);
@@ -93,6 +108,12 @@ export function prepareRoute(spec,args){
       "-file",privateFile(dir,"pbcrew.pk3",pk3),"+sv_hostname","PlayBound campaign","+sv_updatemaster","0",
       "+sv_broadcast","0","+sv_nocallvote","1","+sv_maxplayers","2","+sv_maxclients","2","+map",spec.map];
   }
+  if(spec.gameSlug==="hurry-curry"){
+    if(!args.includes("--listen")||!args.includes("--data-dir"))throw Error("Requires the Hurry Curry server");
+    // The players reach it through the door in campaignCurry.js.
+    return ["--listen","127.0.0.1:"+innerPort(spec),"--server-name","PlayBound campaign","--data-dir",args[args.indexOf("--data-dir")+1],
+      "--skip-voting","--inactivity-timeout","900"];
+  }
   if(!args.includes("-p"))throw Error("Requires wesnothd");
   return ["-c",privateFile(dir,"wesnothd.cfg",wesnothRoomConfig(dir)),"-p",args[args.indexOf("-p")+1]];
 }
@@ -130,13 +151,22 @@ export function doomObserver(spec,save){
     }
   };
 }
-export function observeRoute(spec,stream){
+/** Follows the running server. A restarted one is followed too. */
+export function observeRoute(spec,room,child){
+  const stream=child.stdout;
   if(spec?.route && spec.gameSlug==="freedoom"){
     const dir=folder(spec);
     stream?.on("data",doomObserver(spec,result=>{
       try{verify(dir,spec);privateFile(dir,"pb-final.json",JSON.stringify(result));}
       catch{console.warn("Campaign room closed before the tally was saved");}
     }));
+  }
+  if(spec?.route && spec.gameSlug==="hurry-curry"){
+    const dir=folder(spec);
+    child.once("exit",openCurry({port:room.port,inner:innerPort(spec),map:spec.map,seats:spec.seats,save:(seconds,stats)=>{
+      try{verify(dir,spec);privateFile(dir,"pb-final.json",JSON.stringify({...identity(spec),stats,value:1,seconds}));}
+      catch{console.warn("Campaign room closed before the tally was saved");}
+    }}));
   }
 }
 export function wesnothReport(spec,wml,seconds){

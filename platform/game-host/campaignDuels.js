@@ -201,7 +201,7 @@ function writeZeroAd(spec){
 // The race server listens where only the relay looks for it. The Red Eclipse
 // account server, the Teeworlds console and OpenTTD's admin port listen where only their own room does. The tickets are private, so the
 // number can't be worked out from outside.
-const innerPort=spec=>31000+createHash("sha256").update("playbound-race-port:"+spec.attempt+spec.seats).digest().readUInt16BE(0)%1700;
+export const innerPort=spec=>31000+createHash("sha256").update("playbound-race-port:"+spec.attempt+spec.seats).digest().readUInt16BE(0)%1700;
 /** The room's folder holds its account server's address and its rules. */
 function eclipseArgs(spec,args){
   if(args.length!==2||!args[0].startsWith("-h")||!/^-sp\d+$/.test(args[1]))throw Error("Duel recipe changed");

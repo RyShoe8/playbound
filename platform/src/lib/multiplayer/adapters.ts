@@ -3389,11 +3389,8 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       binaryHint: "hurrycurry-server",
     },
     client: {
-      inGameJoinPrompt: true,
-      inGameSteps: [
-        "In the game menu, click Play / Connect",
-        "Paste the server address (copied to clipboard automatically) and click Join",
-      ],
+      launchArguments: ["--", "ws://{host}:{port}"],
+      inGameSteps: ["If the game opens at its menu, click Play and enter the PlayBound server address"],
     },
     selfHost: {
       port: 27032,

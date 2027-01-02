@@ -35,7 +35,7 @@ const command=z.union([
   z.object({action:z.literal("room"),game}).strict(),
   z.object({action:z.literal("go"),id:campaignId}).strict(),
   z.object({action:z.literal("solo"),game}).strict(),
-  z.object({action:z.literal("create"),game:game.or(z.enum(["freedoom","battle-for-wesnoth"])),route:z.string().min(1).max(100).optional(),region:shard.optional(),days:z.union([z.literal(1),z.literal(7)]).optional(),schedule:z.array(z.string().datetime().nullable()).min(2).max(12).optional()}).strict(),
+  z.object({action:z.literal("create"),game:game.or(z.enum(["freedoom","battle-for-wesnoth","hurry-curry"])),route:z.string().min(1).max(100).optional(),region:shard.optional(),days:z.union([z.literal(1),z.literal(7)]).optional(),schedule:z.array(z.string().datetime().nullable()).min(2).max(12).optional()}).strict(),
   z.object({action:z.literal("invite"),id:campaignId,friendId:campaignId.optional()}).strict(),
   z.object({action:z.literal("enter"),id:campaignId,code:z.string().regex(/^[0-9a-f]{24}$/)}).strict(),
   z.object({action:z.enum(["ready","progress","join"]),id:campaignId,/** Start with whoever is ready. */go:z.boolean().optional(),highlights:z.boolean().optional(),factoryName:z.string().trim().regex(factoryName).optional(),profile:z.number().int().positive().max(2147483647).optional()}).strict()

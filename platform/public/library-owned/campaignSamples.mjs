@@ -6,6 +6,7 @@ const coopGames = {
   "battle-for-wesnoth": ["The Battle for Wesnoth", "Follow the scenario objectives together. Keep every required leader alive."],
   freedoom: ["Freedoom", "Find the keys, regroup at the exit and finish the map together."],
   mindustry: ["Mindustry", "Protect your core and capture each sector before moving on."],
+  "hurry-curry": ["Hurry Curry!", "Cook what the customers order and earn at least one star before the kitchen closes."],
 };
 
 export const missions = [
@@ -134,6 +135,7 @@ export const previewCards = [...missions, {
     (route.key==="coop-world-conquest"?"Choose World Conquest for four players. ":"PlayBound installs the campaign and everything it needs. ")+
     "The leader creates or loads the campaign with PlayBound tracking enabled. Each player takes a human side. Save at each transition.":
     route.slug==="freedoom"?"Use the Zandronum edition. Stay together through the exit and the next map loading.":
+    route.slug==="hurry-curry"?"Join from PlayBound and you walk straight into the kitchen. The shift starts once both cooks are there.":
     "Join from PlayBound and enter /pb followed by your own seat code in chat. Both engineers must be connected.",
 
   credit: route.author,
@@ -178,7 +180,7 @@ export function countParts(slug, count) {
 export function campaignWait(slug) {
   if (slug === "openra" || duelForGame(slug)) return {status:"Waiting for an opponent", hint:"Both players must ready up to open the room."};
   if (slug === "wolfenstein-enemy-territory") return {status:"Waiting for an opponent", hint:"One player from each squad opens the room."};
-  if (slug === "mindustry" || slug === "factorio") return {status:"Waiting for a teammate", hint:"Ready up when you’re at your computer."};
+  if (slug === "mindustry" || slug === "factorio" || slug === "hurry-curry") return {status:"Waiting for a teammate", hint:"Ready up when you’re at your computer."};
   return {status:"Waiting for players", hint:"Everyone must ready up."};
 }
 
@@ -302,6 +304,7 @@ export const routeMetrics = {
   "battle-for-wesnoth":["Recruits","Moves","Attacks"],
   freedoom:["Attacks","Deaths","Active seconds"],
   mindustry:["Blocks built","Blocks removed","Deaths"],
+  "hurry-curry":["Dishes served together","Grabs","Dashes"],
 };
 
 /** A race is scored in tenths of a second. Zero means the driver never crossed the line. */

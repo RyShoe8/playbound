@@ -39,4 +39,5 @@ export const readerChecks = {
   "battle-for-wesnoth": "Verify scenario victory, carryover and player-to-side handoffs against an authoritative replay.",
   freedoom: "Verify map exit, player identity and scores on the correct WAD with a Zandronum server export.",
   mindustry: "Verify sector capture and core loss. The survival wave reader cannot decide a sector campaign.",
+  "hurry-curry": "Verify the closing star score with both cooks present. An interrupted shift must not count.",
 };

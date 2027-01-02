@@ -1,6 +1,6 @@
 export type CoopStory = {
   key: string;
-  slug: "battle-for-wesnoth" | "freedoom" | "mindustry";
+  slug: "battle-for-wesnoth" | "freedoom" | "mindustry" | "hurry-curry";
   title: string;
   seats: number;
   story: string;
