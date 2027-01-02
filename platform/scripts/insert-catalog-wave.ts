@@ -414,9 +414,13 @@ async function main() {
     if (!current) throw new Error(`${op.kind}:${op.key} does not exist; no upsert allowed`);
     if ("integrations.multiplayer.virtualLan" in op.set) {
       const cfg = catalogIntegrationsSchema.parse(current.integrations);
-      if (cfg.multiplayer?.adapterType !== "official" || cfg.multiplayer.host || cfg.multiplayer.selfHost ||
-          cfg.clientHosting?.verified === false || cfg.multiplayer.client?.launchArguments) {
-        throw new Error(op.key + ": review the existing adapter before adding a private LAN option");
+      const adapter = cfg.multiplayer;
+      if (!adapter || !["official", "virtual-lan"].includes(adapter.adapterType) || adapter.host || adapter.selfHost ||
+          cfg.clientHosting?.verified === false || adapter.client?.launchArguments?.length) {
+        stale.push(op.key + ": review the existing adapter " + JSON.stringify({
+          type: adapter?.adapterType, host: !!adapter?.host, selfHost: !!adapter?.selfHost,
+          clientHosting: cfg.clientHosting?.verified, arguments: adapter?.client?.launchArguments?.length,
+        }));
       }
     }
     const fields = Object.keys(op.set);

@@ -20,6 +20,8 @@ it.each([
     launcherInstall: { enabled: true, kind: "external", knownExePaths: [exe] } } as Game;
   setCatalogIntegrations([[slug, cfg]]);
   expect(catalogParty(game)).toMatchObject({ launchable: true, modes: ["self"] });
+  setCatalogIntegrations([[slug, { ...cfg, multiplayer: { adapterType: "virtual-lan", virtualLan } }]]);
+  expect(catalogParty(game)).toMatchObject({ launchable: true, modes: ["self"] });
   expect(hostModesFor(slug, edition)).not.toContain("self");
   expect(lanPayloadFromDoc(slug, "self", null, "official")).toMatchObject({ enabled: true, requiresHostReady: false });
   expect(lanPartySteps(slug, edition, virtualLan.inGameSteps)).toEqual([]);

@@ -246,8 +246,8 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
     // Disc releases use Locate. Require explicit original-only TCP/IP guidance
     // before treating a bare executable name as a launchable party client.
     const lan = cfg?.multiplayer?.virtualLan;
-    if (cfg?.party?.enabled && cfg.multiplayer?.adapterType === "official" &&
-        lan?.baseOnly && lan.requiresBroadcast === false && (lan.inGameSteps?.length ?? 0) >= 2 &&
+    if (cfg?.party?.enabled && (cfg.multiplayer?.adapterType === "official" ||
+        cfg.multiplayer?.adapterType === "virtual-lan") && lan?.baseOnly && lan.requiresBroadcast === false && (lan.inGameSteps?.length ?? 0) >= 2 &&
         install.knownExePaths?.some(file => /(?:^|[\\/])[a-z0-9][a-z0-9 _-]*\.exe$/i.test(file))) return true;
     // After purchase, Connect can start a detected GOG client
     // and the players still have to select the same LAN lobby.

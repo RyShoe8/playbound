@@ -1,5 +1,5 @@
 {
-  "id": "original-windows-lan-20270102",
+  "id": "original-windows-lan-isolated-20270102",
   "operations": [
     {
       "kind": "game",
@@ -51,6 +51,26 @@
             "Guests choose Multiplayer and TCP/IP, enter the host's private address and join the race. Skip IPX and MSN Gaming Zone."
           ]
         }
+      }
+    },
+    {
+      "key": "cube-2-sauerbraten",
+      "kind": "game",
+      "expected": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Cube 2 protocol 260 kept the Linux client connected through test agent recovery and neighboring room replacement. Verify both protected game and query ports remotely. Keep LAN discovery private."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Protocol 260 stayed connected through agent recovery and room replacement. Across isolated networks, ENet connected on UDP 28853, the query on 28854 reported 0/6, and the firewall blocked discovery on 28784. Verify production routing and startup on the customer host."
+      }
+    },
+    {
+      "key": "dr-robotniks-ring-racers",
+      "kind": "game",
+      "expected": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Ring Racers 2.4 kept the Linux driver on Robotnik Coaster across a test agent restart and neighboring room replacement. Windows joined separately over a tunnel. Verify direct UDP and race limits on a customer host."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Private Linux tests passed. Ring Racers 2.4 on Robotnik Coaster survived agent recovery and room replacement. A Linux client joined directly over UDP 28226 between isolated networks. Queries confirmed 0/6, 1/6 and 0/6 three times each. Verify production routing and race limits on the customer host."
       }
     }
   ]
