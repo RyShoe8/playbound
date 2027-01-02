@@ -156,7 +156,7 @@ const UNPARTYABLE_KINDS = new Set(["external"]);
 type LauncherPartyInput = MultiplayerInput & {
   integrations?: {
     party?: { enabled?: boolean };
-    multiplayer?: { adapterType?: string; client?: { inGameSteps?: string[] }; virtualLan?: { inGameSteps?: string[] } };
+    multiplayer?: { adapterType?: string; client?: { inGameSteps?: string[] }; virtualLan?: { inGameSteps?: string[]; baseOnly?: boolean; requiresBroadcast?: boolean } };
   } | null;
   launcherInstall?: { enabled?: boolean; kind?: string; url?: string | null; knownExePaths?: string[]; steamAppId?: string | null; fixes?: LaunchFixes | null } | null;
   browserPlayable?: boolean;
@@ -243,6 +243,12 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
     if (cfg?.party?.enabled && cfg.multiplayer?.adapterType === "official" &&
         cfg.multiplayer.client?.inGameSteps?.length &&
         install.knownExePaths?.some(p => p.trim())) return true;
+    // Disc releases use Locate. Require explicit original-only TCP/IP guidance
+    // before treating a bare executable name as a launchable party client.
+    const lan = cfg?.multiplayer?.virtualLan;
+    if (cfg?.party?.enabled && cfg.multiplayer?.adapterType === "official" &&
+        lan?.baseOnly && lan.requiresBroadcast === false && (lan.inGameSteps?.length ?? 0) >= 2 &&
+        install.knownExePaths?.some(file => /(?:^|[\\/])[a-z0-9][a-z0-9 _-]*\.exe$/i.test(file))) return true;
     // After purchase, Connect can start a detected GOG client
     // and the players still have to select the same LAN lobby.
     if (cfg?.party?.enabled && cfg.multiplayer?.adapterType === "virtual-lan" &&

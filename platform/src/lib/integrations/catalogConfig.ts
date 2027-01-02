@@ -46,6 +46,8 @@ export const multiplayerConfigSchema = z.object({
     .optional(),
   virtualLan: z
     .object({
+      /** Only the original executable can use this party route. */
+      baseOnly: z.boolean().optional(),
       requiresBroadcast: z.boolean().optional(),
       adapterFile: z.string().max(300).optional(),
       hostPort: z.number().int().min(1).max(65535).optional(),

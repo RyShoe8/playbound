@@ -176,7 +176,29 @@ export async function validateWaveValues(wave: Wave): Promise<void> {
         const playerCounter = op.kind === "game" && field === "integrations.playerCounter";
         const originalMultiplayer = op.kind === "game" && field === "integrations.originalMultiplayer";
         const pendingServer = op.kind === "game" && field === "integrations.dedicatedServerPending";
-        const integrationChild = playerCounter || originalMultiplayer || pendingServer;
+        const lanParty = op.kind === "game" && [
+          "integrations.party", "integrations.multiplayer.virtualLan", "integrations.multiplayer.notes",
+        ].includes(field);
+        if (lanParty) {
+          const { party, multiplayer } = catalogIntegrationsSchema.parse({
+            party: op.set["integrations.party"],
+            multiplayer: {
+              adapterType: "official",
+              virtualLan: op.set["integrations.multiplayer.virtualLan"],
+              notes: op.set["integrations.multiplayer.notes"],
+            },
+          });
+          const lan = multiplayer?.virtualLan;
+          if (!same(op.expected["integrations.party"], { enabled: false }) ||
+              op.expected["integrations.multiplayer.virtualLan"] !== null ||
+              typeof op.expected["integrations.multiplayer.notes"] !== "string" ||
+              !multiplayer?.notes?.trim() || !party?.enabled || !lan?.baseOnly ||
+              lan.requiresBroadcast !== false || lan.adapterFile !== undefined || lan.hostPort !== undefined ||
+              (lan.inGameSteps?.length ?? 0) < 2) {
+            throw new Error("Expected paired original-client LAN instructions and party enablement");
+          }
+        }
+        const integrationChild = playerCounter || originalMultiplayer || pendingServer || lanParty;
         if (field.startsWith("integrations.") && !integrationChild) throw new Error(`Unknown schema field ${field}`);
         const installPaths = op.kind === "game" && field === "launcherInstall.fixes.extraExePaths";
         if (!Model.schema.path(field) && !integrationChild && !installPaths) throw new Error(`Unknown schema field ${field}`);
@@ -390,6 +412,13 @@ async function main() {
   for (const op of wave.operations) {
     const current = await read(op);
     if (!current) throw new Error(`${op.kind}:${op.key} does not exist; no upsert allowed`);
+    if ("integrations.multiplayer.virtualLan" in op.set) {
+      const cfg = catalogIntegrationsSchema.parse(current.integrations);
+      if (cfg.multiplayer?.adapterType !== "official" || cfg.multiplayer.host || cfg.multiplayer.selfHost ||
+          cfg.clientHosting?.verified === false || cfg.multiplayer.client?.launchArguments) {
+        throw new Error(op.key + ": review the existing adapter before adding a private LAN option");
+      }
+    }
     const fields = Object.keys(op.set);
     if (fields.every((field) => same(atPath(current, field), op.set[field]))) {
       console.log(`already applied ${op.kind}:${op.key}`);

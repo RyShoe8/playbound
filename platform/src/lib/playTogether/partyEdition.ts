@@ -1,5 +1,6 @@
 import { editionSupportsPartyPlay } from "@/lib/multiplayer/support";
 import { editionPartyClients, hasSteamPartyClients, matchesPartyClient } from "@/lib/multiplayer/partyClients";
+import { catalogIntegrations } from "@/lib/integrations/overlay";
 import type { Edition } from "@/lib/editionTypes";
 
 /** A browser edition can still require user-provided data files. The
@@ -64,6 +65,9 @@ export function partyEditionOptions<T extends PartyEditionOption>(
 ): T[] {
   const visible = editions.filter(e => (!e.status || e.status === "active") &&
     (!e.visibility || e.visibility === "public"));
+  if (gameSlug && catalogIntegrations(gameSlug)?.multiplayer?.virtualLan?.baseOnly) {
+    return visible.filter(e => e.virtual && e.slug === "official");
+  }
   const required = requiredPartyEditionSlug(gameSlug);
   if (required) {
     const match = visible.filter(e => e.slug === required);

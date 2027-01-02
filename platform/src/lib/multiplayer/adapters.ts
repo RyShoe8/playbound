@@ -63,6 +63,7 @@ export interface ClientLaunchConfig {
  * adapter" instead of hunting for the overlay in a dropdown.
  */
 export interface VirtualLanConfig {
+  baseOnly?: boolean;
   /** Discovery needs L2 broadcast, so a routed overlay (WireGuard) will not do. */
   requiresBroadcast?: boolean;
   adapterFile?: string;
@@ -3788,7 +3789,8 @@ const freeSpaceMods = new Map<string, { title: string; first?: string }>([
 /** These two optional LAN guides assume a specific client and transport. */
 export function hasLanClient(game: string, edition?: string | null) {
   if (!edition || edition === "official" || edition === "base") return true;
-  if (catalogIntegrations(game)?.multiplayer) return true;
+  const custom = catalogIntegrations(game)?.multiplayer;
+  if (custom) return !custom.virtualLan?.baseOnly;
   if (game === "quake-iii-arena") return quakeMods.has(edition);
   return game !== "staxel";
 }
