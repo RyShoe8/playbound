@@ -1,21 +1,4 @@
 {
-  "id": "jazz-plus-windows-package-20270102-w",
-  "operations": [
-    {
-      "kind": "edition",
-      "key": "jazz-jackrabbit-2-collection/jazz-2-plus",
-      "expected": {
-        "verified": false,
-        "verificationLevel": "untested",
-        "verificationNote": "Draft edition added 2 December 2026; install not yet run end to end.",
-        "verifiedAt": null
-      },
-      "set": {
-        "verified": true,
-        "verificationLevel": "install_verified",
-        "verificationNote": "Windows · GOG 6.6i. We checked the GOG add-on and its file list in build 60287933505439178. The add-on requires Jazz Jackrabbit 2 Collection. Open Jazz2.exe in Jazz2Plus with plus.dll beside it. Jazz2_NonPlus.exe starts the original game. We haven’t run the installer or joined a match.",
-        "verifiedAt": "2027-01-02T01:46:11.000Z"
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
