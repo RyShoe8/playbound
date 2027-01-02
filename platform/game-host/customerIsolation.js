@@ -15,6 +15,7 @@ export { CUSTOMER_IDENTITY_GAMES } from "./customerIdentityProfiles.js";
 import { worldRooms } from "./worldRooms.js";
 import { roomRules } from "./roomRules.js";
 import { managedGames, managedConfig } from "./managedRooms.js";
+import { PARTY_RENTALS } from "./partyRentals.js";
 import { CUSTOMER_IDENTITY_GAMES, supportsCustomerIdentity } from "./customerIdentityProfiles.js";
 export const TEEWORLDS_ISOLATION = "teeworlds-bwrap-v1";
 export const CUSTOMER_ISOLATION_GAMES = Object.freeze(["teeworlds", "bzflag", "hedgewars", "openttd", "luanti"]);
@@ -47,6 +48,7 @@ const privateSource = new Map([
   ["triplea", "/usr/local/libexec/playbound-isolated-triplea-data-v1/jre/temurin-25/bin/java"],
   ["counter-strike-2", "/usr/local/libexec/playbound-isolated-cs2-data-v1/game/bin/linuxsteamrt64/cs2"],
   ["team-fortress-2", "/usr/local/libexec/playbound-isolated-tf2-data-v1/srcds_linux64"],
+  ...Object.entries(PARTY_RENTALS).map(([slug, { binary }]) => [slug, binary]),
 ]);
 
 export function privateSourceBinary(game, ctx) {

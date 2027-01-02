@@ -79,7 +79,9 @@ it("restricts the personal server exception to the reviewed Windows client and l
   const entry = { key: "knockout-city:base", reason: "Windows 10.0 build 13885734 authenticated a local test account on a password-protected server and disconnected. Verify an actual match and player counts. Velan limits use to personal, non-commercial play. Rentals need separate permission.",
     testPassed: null, installed: null, testLabel: "No startup result on this host", eligible:false };
   const steps = getOfficialPartySteps("knockout-city", null);
-  expect(personalHostingIntegration([entry],steps)).toMatchObject({ status:"na", playerCheck:expect.any(String), rentalCheck:expect.any(String) });
+  expect(personalHostingIntegration([entry],steps)).toMatchObject({ status:"na", playerCheck:expect.any(String) });
+  // The agreement settles this, so there is no requirement left to meet.
+  expect(personalHostingIntegration([entry],steps)?.rentalCheck).toBeUndefined();
   expect(personalHostingIntegration([entry],[])).toBeUndefined();
   expect(personalHostingIntegration([{...entry, testPassed:false}],steps)).toBeUndefined();
   expect(personalHostingIntegration([{...entry, reason:"Missing files"}],steps)).toBeUndefined();
@@ -120,6 +122,9 @@ it("shows a party-only game as live once its own server started", () => {
   const note = "Private Linux tests passed. Verify direct UDP.";
   const row = { key: "srb2:base", recipe: "srb2", partyStartupVerified: true, testPassed: true, eligible: false, reason: note, prerequisite: note };
   expect(partyOnlyIntegration([row])).toMatchObject({ status: "live", rentalCheck: note });
+  const settled = partyOnlyIntegration([{ ...row, key: "sven-co-op:base", recipe: "sven-co-op" }]);
+  expect(settled).toMatchObject({ status: "live", detail: expect.stringContaining("Not for rent") });
+  expect(settled?.rentalCheck).toBeUndefined();
   for (const change of [{ partyStartupVerified: false }, { testPassed: false }, { reason: "Startup test failed" }, { prerequisite: null, reason: "Ready" }]) {
     expect(partyOnlyIntegration([{ ...row, ...change }])).toBeUndefined();
   }

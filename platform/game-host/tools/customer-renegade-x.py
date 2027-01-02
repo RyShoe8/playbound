@@ -72,4 +72,6 @@ def start(root, work, port, config):
         for src, directory in ((dx, "system32"), (dx/"x86", "syswow64")):
             shutil.copyfile(src / file, prefix / "drive_c/windows" / directory / file.lower())
     env["WINEDLLOVERRIDES"] = "mshtml=;d3dcompiler_43,d3dx9_43,d3dx11_43=n"
+    # Neither library is needed by a server, and both open connections of their own.
+    env["WINEDLLOVERRIDES"] += ";discord=;rx_tcplink="
     return game, args, env

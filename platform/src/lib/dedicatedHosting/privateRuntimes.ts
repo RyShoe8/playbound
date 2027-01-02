@@ -32,6 +32,15 @@ export const privateRuntimes = {
   "necesse:base": "necesse",
   "space-station-14:base": "space-station-14",
   "rimworld:rimworld-together": "rimworld-together",
+  "pirates-vikings-and-knights-ii:base": "pirates-vikings-and-knights-ii",
+  "pre-fortress-2:base": "pre-fortress-2",
+  "dystopia:base": "dystopia",
+  "soldat:base": "soldat",
+  "cs2d:base": "cs2d",
+  "cube-2-sauerbraten:base": "cube-2-sauerbraten",
+  "srb2:base": "srb2",
+  "dr-robotniks-ring-racers:base": "dr-robotniks-ring-racers",
+  "nazi-zombies-portable:base": "nazi-zombies-portable",
 } as const;
 
 export type PrivateGame = (typeof privateRuntimes)[keyof typeof privateRuntimes];

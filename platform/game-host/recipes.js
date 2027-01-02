@@ -13,6 +13,7 @@ import { provisionableMaster, inventoryProbe, volumeRevision } from "./provision
 import { coldMaster, coldLayout, masterReceipt, statRevision, verifiedRevision } from "./coldMasterCache.js";
 import { createDedicatedRecipes } from "./dedicatedRecipes.js";
 import { firestormRoom, managedRecipes } from "./managedRooms.js";
+import { isPartyRental, withRentals } from "./partyRentals.js";
 import { withFirestormParties } from "./firestormRuntime.js";
 import { MWLL_DEFAULT_SETTINGS, mwllRecipe } from "./mwllRuntime.js";
 import { partyDefaultSettings, partyGameRecipes, partySettingTypes } from "./partyGames.js";
@@ -2129,7 +2130,8 @@ for (const slug of ["valheim", "rust", "7-days-to-die", "project-zomboid", "sati
 Object.assign(recipes, privateRecipes);
 recipes.firestorm = withFirestormParties(recipes.firestorm, { root: GAMES_ROOT, home: HOST_HOME, ...firestormRoom });
 recipes["mechwarrior-living-legends"] = mwllRecipe({ root: GAMES_ROOT, home: HOST_HOME });
-Object.assign(recipes, partyGameRecipes({ gamesRoot: GAMES_ROOT, home: HOST_HOME }));
+for (const [slug, party] of Object.entries(partyGameRecipes({ gamesRoot: GAMES_ROOT, home: HOST_HOME })))
+  recipes[slug] = isPartyRental(slug) ? withRentals(party, recipes[slug]) : party;
 if (process.env.PLAYBOUND_UT99_STAGING === "1") recipes["unreal-tournament"] = tournamentRecipe(GAMES_ROOT);
 if (process.env.PLAYBOUND_OPENSPADES_STAGING === "1") recipes.openspades = openSpadesRecipe(GAMES_ROOT);
 if (process.env.PLAYBOUND_SOURCE_STAGING === "1") Object.assign(recipes, sourceRecipes(GAMES_ROOT));

@@ -1,5 +1,6 @@
 import { frontierEnabled } from "@/lib/dedicatedHosting/frontierEnabled";
 import { enrolledRentalKeys, trialByProfile } from "../gameHost/stagingGames";
+import { rentalBarredReason } from "./rentalsBarred";
 import { catalogIntegrations } from "@/lib/integrations/overlay";
 
 /** Games we intend to add to Dedicated Basic but cannot currently provision.
@@ -94,7 +95,7 @@ export const PENDING_DEDICATED_GAMES = planned.filter(g => g.gameSlug !== "monst
 const requirements = new Map<string, string>(PENDING_DEDICATED_GAMES.map(game => [game.gameSlug, game.requirement]));
 
 export function pendingGameRequirement(slug: string) {
-  return catalogIntegrations(slug)?.dedicatedServerPending || requirements.get(slug) || null;
+  return catalogIntegrations(slug)?.dedicatedServerPending || requirements.get(slug) || rentalBarredReason(slug);
 }
 
 export function isPendingDedicatedGame(gameSlug: string): boolean {

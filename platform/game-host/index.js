@@ -23,6 +23,7 @@ import dgram from "node:dgram";
 import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import {managedTestOptions, spacemenTestToken} from "./managedRooms.js";
+import { isPartyRental } from "./partyRentals.js";
 import path from "node:path";
 import {verifiedRoutes,observeRoute} from "./campaignRouteRooms.js";
 import {duelControl,duelLaunch,observeDuel,openDuels} from "./campaignDuels.js";
@@ -1579,13 +1580,16 @@ function testPartyId(gameSlug) {
 
 const activeSpawnTests = new Map();
 
-function runTestSpawn(gameSlug) {
+function runTestSpawn(gameSlug, rental = false) {
+  const result = error => Promise.resolve({ ok: false, skipped: true, error, durationMs: 0 });
+  if (rental && !isPartyRental(gameSlug)) return result("This game has no separate rental test.");
   const existing = activeSpawnTests.get(gameSlug);
-  if (existing) return existing;
-  const task = testGameLifecycle(gameSlug).finally(() => {
+  if (existing) return existing.rental === rental ? existing : result("Another test of this game is still running.");
+  const task = testGameLifecycle(gameSlug, rental).finally(() => {
     activeSpawnTests.delete(gameSlug);
     if (!byParty.has(testPartyId(gameSlug))) recipes[gameSlug]?.cleanupTestConfig?.();
   });
+  task.rental = rental;
   activeSpawnTests.set(gameSlug, task);
   return task;
 }
@@ -1596,7 +1600,9 @@ async function stopTestRoom(room) {
   return waitForStoppedRoom(room.pid, room.processIdentity, waitMs + 750);
 }
 
-async function testGameLifecycle(gameSlug) {
+async function testGameLifecycle(gameSlug, rental = false) {
+  // A rented room of a party game is a separate installation, so its result never replaces the party one.
+  const record = result => recordSpawnTest(rental ? gameSlug + ":rental" : gameSlug, result);
   const started = Date.now();
   const partyId = testPartyId(gameSlug);
   // A Steam login token cannot be used by two simultaneous servers.
@@ -1620,7 +1626,7 @@ async function testGameLifecycle(gameSlug) {
     if (!(await stopTestRoom(rooms.get(existingId)))) {
       const error = "The previous test server did not confirm shutdown";
       const result = { ok: false, error, durationMs: Date.now() - started };
-      recordSpawnTest(gameSlug, result);
+      record(result);
       return result;
     }
   }
@@ -1629,17 +1635,17 @@ async function testGameLifecycle(gameSlug) {
   const resolved = resolveRecipe(gameSlug);
   if (!resolved) {
     const error = `Game ${gameSlug} is not hostable`;
-    recordSpawnTest(gameSlug, { ok: false, error, durationMs: Date.now() - started });
+    record({ ok: false, error, durationMs: Date.now() - started });
     return { ok: false, error, durationMs: Date.now() - started };
   }
   if (!resolved.binary) {
     const error = missingDedicatedBinaryMessage(gameSlug, resolved.recipe);
-    recordSpawnTest(gameSlug, { ok: false, error, durationMs: Date.now() - started });
+    record({ ok: false, error, durationMs: Date.now() - started });
     return { ok: false, error, durationMs: Date.now() - started };
   }
 
   const audit = resolved.recipe.startupTestOptions?.() ?? managedTestOptions(gameSlug, crypto.randomBytes(12).toString("hex"),
-    () => fs.readFileSync(path.join(GAMES_ROOT, "openrct2", "park.sv6")), steamToken);
+    () => fs.readFileSync(path.join(GAMES_ROOT, "openrct2", "park.sv6")), steamToken, rental);
   if (audit.communityServerId && byManaged.has(audit.communityServerId)) throw Error("Startup test identity collision");
   const result = await startRoom({
     gameSlug,
@@ -1655,7 +1661,7 @@ async function testGameLifecycle(gameSlug) {
     if (/maintenance|at capacity|insufficient available memory/i.test(result.error)) {
       return {ok:false, skipped:true, error:result.error, durationMs};
     }
-    recordSpawnTest(gameSlug, { ok: false, error: result.error, durationMs });
+    record({ ok: false, error: result.error, durationMs });
     return { ok: false, error: result.error, durationMs };
   }
 
@@ -1677,16 +1683,16 @@ async function testGameLifecycle(gameSlug) {
       result.room.child?.signalCode != null) {
     if (rooms.get(result.room.roomId) === result.room) await stopTestRoom(result.room);
     const failure = {ok:false, error:"Test server exited while sampling startup resources", durationMs, port};
-    recordSpawnTest(gameSlug, failure);
+    record(failure);
     return failure;
   }
   if (!(await stopTestRoom(result.room))) {
     const failure = { ok: false, error: "Test server started but shutdown could not be confirmed", durationMs, port, resources };
-    recordSpawnTest(gameSlug, failure);
+    record(failure);
     return failure;
   }
 
-  recordSpawnTest(gameSlug, { ok: true, durationMs, port, resources, revision: volume || installationRevision(resolveRecipe(gameSlug).binary, gameSlug), version: getCachedGameVersions().versions?.[gameSlug] });
+  record({ ok: true, durationMs, port, resources, revision: volume || installationRevision(resolveRecipe(gameSlug).binary, gameSlug), version: getCachedGameVersions().versions?.[gameSlug] });
   return { ok: true, durationMs, port, resources };
 }
 
@@ -2195,7 +2201,7 @@ const server = http.createServer(async (req, res) => {
         json(res, 400, { error: "gameSlug or all:true is required" });
         return;
       }
-      const result = await runTestSpawn(gameSlug);
+      const result = await runTestSpawn(gameSlug, body.rental === true);
       json(res, result.ok ? 200 : 409, {
         ...result,
         gameSlug,

@@ -2,12 +2,51 @@
 import json
 from pathlib import Path
 import runpy
+import shutil
 import tempfile
 import unittest
 
 room=runpy.run_path(str(Path(__file__).with_name('customer-managed-rooms.py')))
 
 class ManagedRooms(unittest.TestCase):
+    def party_engine(self,game,port,last,cap,c,root,work):
+        c['map']='default'
+        if game=='soldat':
+            self.assertRaises(ValueError,room['encode'],game,port,c)
+            self.assertRaises(ValueError,room['encode'],game,port,{**c,'rconPassword':'short'})
+            c['rconPassword']='x'*24
+        self.assertTrue(room['encode'](game,port,c))
+        for patch in ({'maxPlayers':True},{'maxPlayers':cap+1},{'map':'ndu'},{'name':'a;quit'},{'name':'a\nb'},{'script':'code'}):
+            self.assertRaises(ValueError,room['encode'],game,port,{**c,**patch})
+        self.assertRaises(ValueError,room['encode'],game,last+1,c)
+        files={'cs2d':{'cs2d_dedicated':'engine','sys/server.cfg':'sv_name "Old"\r\nsv_lan 1\r\nsv_maptransfer 1\r\nbot_autofill 1\r\nbot_keepfreeslots 0\r\nbot_count 5\r\nsv_rcon ""\r\n'},
+            'soldat':{'soldatserver':'engine','soldat.ini':'[NETWORK]\nPort=23073\nMax_Players=16\nAdmin_Password=\nConnection=LAN\nLobby_Register=1\nASE_Register=1\nServer_Name=Old\nRandom_Bots=4\nRandom_Bots_1=1\nRandom_Bots_2=1\nRandom_Bots_3=1\nRandom_Bots_4=1\n'}}.get(game,{'engine':''})
+        for name,text in files.items():
+            (root/name).parent.mkdir(parents=True,exist_ok=True)
+            (root/name).write_bytes(text.encode())
+            (root/name).chmod(0o444)
+        cwd,args,env=room['launch'](game,last,c,root,work,work)
+        text=' '.join(args)
+        self.assertNotIn('x'*24,text)
+        if game=='soldat':
+            ini=(cwd/'soldat.ini').read_text()
+            self.assertIn(f'\nPort={last}\nMax_Players={cap}\nAdmin_Password={"x"*24}\nConnection=Internet\n',ini)
+            self.assertIn('\nRandom_Bots_4=0\n',ini)
+        elif game=='cube-2-sauerbraten':
+            self.assertEqual((cwd/'server-init.cfg').read_text(),f'updatemaster 0\nserverport {last}\nserverdesc "Friends"\nmaxclients {cap}\n')
+        else:
+            self.assertIn('-port '+str(last),text)
+            self.assertIn(str(cap),args)
+        if game=='cs2d':
+            self.assertIn(b'sv_name "Friends"\r\nsv_lan 0\r\n',(cwd/'sys/server.cfg').read_bytes())
+        if files.get('engine')!='':
+            self.assertEqual(Path(args[0]).parent,cwd)
+            self.assertNotEqual(cwd,root)
+            (root/list(files)[1]).chmod(0o644)
+            (root/list(files)[1]).write_text('another version')
+            shutil.rmtree(cwd)
+            self.assertRaises(ValueError,room['launch'],game,last,c,root,work,work)
+
     def test_all_games(self):
         for game,(port,last,stride,cap) in room['LIMITS'].items():
             with self.subTest(game=game), tempfile.TemporaryDirectory() as temp:
@@ -76,10 +115,16 @@ class ManagedRooms(unittest.TestCase):
                         room['launch'](game,last,c,root,work,work)
                         self.assertEqual((cwd/'start.sv6').read_bytes(),b'changed')
                     continue
+                if game in room['PARTY_ENGINES']:
+                    self.party_engine(game,port,last,cap,c,root,work)
+                    continue
                 if game in room['SOURCE']:
                     folder,engine,maps=room['SOURCE'][game]
                     definitions=json.loads((Path(__file__).parents[1]/'sourceRooms.json').read_text())
-                    if game not in definitions:
+                    if game in room['SOURCE_LIBRARIES']:
+                        # partyRentals.test.js compares these with the agent.
+                        definitions[game]={'maps':maps}
+                    elif game not in definitions:
                         definitions={r['slug']:r for r in json.loads((Path(__file__).parents[1]/'stagingGames.json').read_text())}
                     self.assertEqual(maps,definitions[game]['maps'])
                     c.update(map=maps[0],mp_timelimit=24,rconPassword='x'*24)
@@ -113,7 +158,7 @@ class ManagedRooms(unittest.TestCase):
                     (root/'steam_appid.txt').write_text('original')
                 with patch('os.getuid',return_value=40001),patch('subprocess.Popen') as display,patch.object(Path,'is_socket',return_value=True):
                     display.return_value.poll.return_value=None
-                    cwd,args,env=room['launch'](game,last,c,root,work)
+                    cwd,args,env=room['launch'](game,last,c,root,work,work)
                     if game=='alien-swarm-reactive-drop':
                         self.assertEqual(env['DISPLAY'],':1001')
                         display.assert_called_once()
