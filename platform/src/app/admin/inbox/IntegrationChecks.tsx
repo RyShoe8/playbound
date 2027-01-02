@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ServerFileCheck } from "./ServerFileCheck";
 import { useMemo, useState } from "react";
 import { filterOpenChecks, type integrationInbox, type OpenCheck } from "@/lib/integrations/inbox";
 import { INTEGRATION_STATUS_LABELS, INTEGRATION_SYSTEM_LABELS } from "@/lib/integrations/types";
@@ -70,7 +71,10 @@ export function IntegrationChecks({ inbox }: { inbox: ReturnType<typeof integrat
                       {INTEGRATION_STATUS_LABELS[check.status]}
                     </span>
                   </div>
-                  <p className="break-words leading-relaxed text-muted-foreground">{check.detail}</p>
+                  <div className="min-w-0">
+                    <p className="break-words leading-relaxed text-muted-foreground">{check.detail}</p>
+                    {check.system === "dedicatedServer" && check.status === "blocked" && <ServerFileCheck slug={check.slug} />}
+                  </div>
                 </li>
               ))}
             </ul>

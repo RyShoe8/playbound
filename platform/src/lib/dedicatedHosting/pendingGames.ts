@@ -8,17 +8,17 @@ const planned = [
   {
     gameSlug: "freelancer",
     title: "Freelancer",
-    requirement: "Direct IP parties can use a player’s server. Managed hosting needs a licensed FLServer installation, isolated character saves and a verified human player count.",
+    requirement: "Direct IP parties can use a player’s server. Supply the licensed EXE/FLServer.exe and matching DATA folder. Verify isolated pilot saves and human player counts.",
   },
   {
     gameSlug: "dayz",
     title: "DayZ",
-    requirement: "Provide an authorized install of DayZ Server (Steam tool 223350), then verify startup, ports and player counts.",
+    requirement: "Provide an authorized copy of DayZ Server (Steam tool 223350) with the stock Chernarus mission. Test private startup, Steam player counts and persistence after restart.",
   },
   {
     gameSlug: "swat-4-gold-edition",
     title: "SWAT 4 Gold Edition",
-    requirement: "Supply the licensed Windows game files and dedicated executable. Verify the server configuration, mode limits and player query.",
+    requirement: "Supply a licensed copy of SWAT 4 version 1.1 with Content/System/Swat4DedicatedServer.exe. Verify mode limits and player counts on the separate query port. Test The Stetchkov Syndicate separately.",
   },
   {
     gameSlug: "mechwarrior-living-legends",
@@ -33,7 +33,7 @@ const planned = [
   {
     gameSlug: "star-wars-jedi-knight-jedi-academy",
     title: "Jedi Academy",
-    requirement: "OpenJK dependencies, private room credentials and read-only mounts passed offline checks. Supply licensed Jedi Academy base assets0.pk3 through assets3.pk3. Jedi Outcast files are incompatible.",
+    requirement: "OpenJK passed offline dependency and room preparation checks. Supply licensed GameData/base/assets0.pk3 through assets3.pk3 from Jedi Academy, then test mp/ffa1 and player counts. Jedi Outcast files are incompatible.",
   },
   {
     gameSlug: "monster-hunter-frontier",
@@ -53,17 +53,17 @@ const planned = [
   {
     gameSlug: "return-to-castle-wolfenstein",
     title: "Return to Castle Wolfenstein",
-    requirement: "Supply the pk3 files from the Main folder of an owned copy. Then stage an iortcw multiplayer server and verify its port, player query and saved settings.",
+    requirement: "The private iortcw 1.51c engine and 11 patch archives passed file checks. Supply Main/mp_pak0.pk3 through mp_pak2.pk3 from the original game. Verify mp_beach, occupancy and saved settings.",
   },
   {
     gameSlug: "starbound",
     title: "Starbound",
-    requirement: "SteamCMD rejected anonymous installation of server tool 533830 with No subscription. Supply server files from an account that owns Starbound.",
+    requirement: "Steam tool 533830 requires Starbound ownership. Supply the Linux server and assets/packed.pak. Check TCP 21025, occupancy and universe recovery.",
   },
   {
     gameSlug: "stardew-valley",
     title: "Stardew Valley",
-    requirement: "Needs a licensed game install and a verified headless server setup.",
+    requirement: "Players can host a co-op farm. Managed hosting requires a licensed client, an approved headless setup and tested farmhand and world recovery.",
   },
 ] as const;
 

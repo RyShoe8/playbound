@@ -193,7 +193,7 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
   "ark-survival-evolved": ["ARK: Survival Evolved","Launch ARK: Survival Evolved and select the map used by the server.","In Join ARK, find the host's session under Unofficial. Share its exact session name with the party."],
   "arma-3": ["Arma 3","Share the server address and port. Use the stock game for an unmodded mission.","In the Arma 3 Launcher, choose Servers, then Direct Connect. Enter the address and port. Review the required mods before joining."],
   "dark-age-of-camelot": ["Dark Age of Camelot","Pick the same edition first: the official game, Eden and Blackthorn are separate worlds. Then choose the same realm before making characters.","Share character names in party chat, meet in the same starting area and invite each other to a group."],
-  "dayz": ["DayZ","Share the server name, region and address with the party. Check that everyone is on the same branch.","Find the same server in the DayZ launcher and let it set up the required mods before joining."],
+  "dayz": ["DayZ","Match the DayZ branch first. Share the server name, map and region, and check whether it is Official or Community.","In the DayZ launcher, open Servers and find that entry in the matching tab. Choose Join, let the launcher set up required mods and wait for everyone to load the map."],
   "descent": ["Descent","For the original game, match your DOS network setup and mission files. Select Multiplayer on each copy.","One pilot starts a network game. The others join that game before the host starts the level. The DXX-Rebirth tracker needs the DXX-Rebirth edition."],
   "diablo-hellfire": ["Diablo + Hellfire","For multiplayer, launch the original Diablo game on matching versions.","Agree on a connection method in Multiplayer. The retail Hellfire expansion has no standard multiplayer menu."],
   "eden-daoc-net-fight-for-your-realm": ["Eden: Dark Age of Camelot","Choose the same realm before making characters. Share character names with your party.","Meet in the same starting area and invite the other characters to your group."],
@@ -262,6 +262,15 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
 
 // Only clients with direct addressing. NetBird cannot forward LAN broadcasts.
 const optionalLan = new Map<string, string[]>([
+  // https://wiki.playstaxel.com/Starting_a_Server
+  ["staxel", [
+    "The farm owner starts the server in the Staxel Server Wizard. Leave Public off for your private network and select the world you want to keep.",
+    "In Multiplayer, join the host's NetBird IPv4 address using the server port (normally 38465). Use the same mods as the host.",
+  ]],
+  ["quake-iii-arena", [
+    "On matching versions, open Multiplayer and create a server. Choose a map everyone has and keep Dedicated set to No so the host can play.",
+    "Friends open the console and enter /connect followed by the host's NetBird IPv4 address and game port (normally 27960).",
+  ]],
   ["heavy-gear-ii", [
     "Match Redux versions and mods, then connect every PC to PlayBound Connect. The host opens HG2 Redux Server Launcher.exe and selects the reachable NetBird IPv4 interface and UDP 23157.",
     "Start Server and wait for Online. With the game closed, share bootserv.txt from Client Files privately. Each guest backs up Game/bootserv.txt and replaces it with that file.",
@@ -306,9 +315,9 @@ const optionalLan = new Map<string, string[]>([
     "Choose Join Game Manually in the multiplayer menu. Enter the host's NetBird address and matching port instead of waiting for the game to appear in the local list.",
   ]],
   // https://swat4docs.gitlab.io/docs/nav/hostserver.html
-  ["swat-4-gold-edition", ["Use the same maps and launch either SWAT 4 or The Stetchkov Syndicate together. The leader hosts a LAN game and shares their NetBird IPv4 address and game port (normally 10480).","In Join Game, choose Direct IP and enter the leader's NetBird address and game port."]],
+  ["swat-4-gold-edition", ["Use the same maps and launch either SWAT 4 or The Stetchkov Syndicate together. The leader hosts a LAN game and shares their NetBird IPv4 address and game port (normally 10480).","In Join Game, choose Direct IP and enter the leader's NetBird address and game port. The query port is separate."]],
   // https://www.pcgamingwiki.com/wiki/Jedi_Academy
-  ["star-wars-jedi-knight-jedi-academy", ["Start the multiplayer client with matching mods. The leader creates a non-dedicated LAN server and shares their NetBird IPv4 address and port.","Open the multiplayer console and enter /connect address:port using the leader's NetBird details."]],
+  ["star-wars-jedi-knight-jedi-academy", ["Start Jedi Academy multiplayer with matching mods. The leader creates a non-dedicated LAN server and shares their NetBird IPv4 address and game port (normally 29070).","Open the multiplayer console and enter /connect address:port using the leader's NetBird details."]],
   // https://www.pcgamingwiki.com/wiki/Ut1999
   ["unreal-tournament", ["Use matching Unreal Tournament (1999) builds. The leader starts a multiplayer game and shares their NetBird IPv4 address and port (normally 7777).","Choose Multiplayer > Open Location and enter the leader's NetBird address and port."]],
   // https://www.pcgamingwiki.com/wiki/Supreme_Commander%3A_Forged_Alliance
@@ -630,7 +639,7 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       inGameSteps: [
         "Select Multiplayer (WolfMP.exe) and use the same version and mod as the leader.",
         "Leader: create a LAN server and choose a map.",
-        "Friends: open the multiplayer console and type /connect followed by a space and the leader’s PlayBound network address.",
+        "Friends: open the multiplayer console and enter /connect followed by the leader's NetBird IPv4 address and port (normally 27960).",
       ],
     },
   },
@@ -718,12 +727,25 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
   "stardew-valley": {
     gameSlug: "stardew-valley", title: "Stardew Valley", tier: "tier1_improved",
     adapterType: "virtual-lan", protocol: "udp",
-    virtualLan: { hostPort: 24642, inGameSteps: ["Host: load a co-op farm", "Friends: join the farm from the Co-op menu"] },
+    virtualLan: {
+      requiresBroadcast: false, hostPort: 24642,
+      inGameSteps: [
+        "The farm owner opens Co-op, then Host. Each new farmhand needs an unclaimed cabin. Robin can build extra cabins on an existing farm.",
+        "Friends open Co-op, choose Join LAN Game and enter the farm owner's NetBird IPv4 address. Save together by sleeping before the host quits.",
+      ],
+    },
   },
   starbound: {
     gameSlug: "starbound", title: "Starbound", tier: "tier1_improved",
-    adapterType: "virtual-lan", protocol: "udp",
-    virtualLan: { inGameSteps: ["Host: start a multiplayer world", "Friends: connect to the host's PlayBound network address in Join Game"] },
+    // https://starbounder.org/Guide:Setting_Up_Multiplayer
+    adapterType: "virtual-lan", protocol: "tcp",
+    virtualLan: {
+      requiresBroadcast: false, hostPort: 21025,
+      inGameSteps: [
+        "The host starts the Starbound dedicated server and leaves it running. Everyone launches the game with matching mods.",
+        "Choose Join Game, pick a character and enter the host's NetBird IPv4 address. Use port 21025 unless the host changed it. On the host PC, use 127.0.0.1.",
+      ],
+    },
   },
   necesse: {
     gameSlug: "necesse", title: "Necesse", tier: "tier1_improved",
@@ -2173,8 +2195,8 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     client: {
       inGameJoinPrompt: true,
       inGameSteps: [
-        "Multiplayer → LAN or Internet",
-        "Select or enter server IP and port (default UDP 2302)",
+        "Match the server's mods. For stock Freelancer, start Freelancer.exe with -s followed immediately by the server address and port, for example -s192.168.1.10:2302.",
+        "Open Multiplayer and select the named server. Saved pilots belong to that server.",
       ],
     },
     selfHost: {
@@ -2182,8 +2204,8 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       protocol: "udp",
       verified: true,
       inGameSteps: [
-        "Host: Launch FLServer.exe in the EXE folder to host a dedicated server, or host LAN from in-game",
-        "Friends: Connect to the host IP in Multiplayer",
+        "Host: start FLServer.exe /p2302 in the EXE folder. Choose a server name and leave FLServer running while you launch Freelancer separately.",
+        "Friends: use the host's party address in the Direct IP tool or start Freelancer.exe with -sADDRESS:2302. Select the named server in Multiplayer. Rejoin it to keep your pilot.",
       ],
     },
     notes: "Classic space combat & trading multiplayer. Supports LAN and Direct-IP connection (UDP 2302).",
@@ -3763,6 +3785,14 @@ const freeSpaceMods = new Map<string, { title: string; first?: string }>([
   ["silent-threat-reborn-co-op", { title: "Silent Threat: Reborn Co-op", first: "Silent Threat: Reborn Part 1" }],
 ]);
 
+/** These two optional LAN guides assume a specific client and transport. */
+export function hasLanClient(game: string, edition?: string | null) {
+  if (!edition || edition === "official" || edition === "base") return true;
+  if (catalogIntegrations(game)?.multiplayer) return true;
+  if (game === "quake-iii-arena") return quakeMods.has(edition);
+  return game !== "staxel";
+}
+
 function editionSetup(game: string, edition?: string | null) {
   const mod = game === "quake-iii-arena" && quakeMods.get(edition ?? "");
   if (mod) return "Everyone launches " + mod + " from Editions. Check the mod version and map pack against the server before joining.";
@@ -3771,6 +3801,7 @@ function editionSetup(game: string, edition?: string | null) {
 }
 
 export function lanPartySteps(game: string, edition: string | null | undefined, steps: string[]): string[] {
+  if (!hasLanClient(game, edition)) return [];
   if (catalogIntegrations(game)?.party?.enabled === false) return [];
   // A direct connection can use the party network without LAN discovery.
   // Prefer the overlay's own steps, then the verified host's instructions.

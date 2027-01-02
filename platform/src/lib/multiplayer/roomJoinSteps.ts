@@ -154,8 +154,8 @@ const guides = new Map<string, Guide>([
     "Use RimWorld Together to join the selected address. Sign in on that server to reach your shared world.")],
   ["rollercoaster-tycoon:openrct2", joinPublic("Open Multiplayer in OpenRCT2. Enter your player name and find the park, or add the selected server address.",
     "Use the same OpenRCT2 version. If you can see the park but can’t build, ask the host for building permissions.")],
-  ["star-wars-dark-forces-remaster:co-op-edition", host("Launch Dark Forces Co-op Edition and leave the host’s campaign server running.",
-    "Check the mission and difficulty first. The mission can begin as soon as two players are ready.")],
+  ["star-wars-dark-forces-remaster:co-op-edition", host("Use Dark Forces Co-op Edition on every PC. The Windows host needs the original game data. Leave the campaign server running while the host plays.",
+    "Check the mission and difficulty before you ready up. The mission can begin as soon as two players are ready.")],
   ["space-station-14", station("Space Station 14")],
   ["space-station-14:frontier-station", station("Frontier Station")],
   ["starcraft", {

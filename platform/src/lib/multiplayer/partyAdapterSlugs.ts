@@ -131,6 +131,7 @@ export const guidedPartySlugs: ReadonlySet<string> = new Set([
   "no-love-lost",
   "dysterra",
   "mount-and-blade-ii-bannerlord",
+  "staxel",
   "asphalt-legends",
   "feudlock",
   "gamebuddies-io",

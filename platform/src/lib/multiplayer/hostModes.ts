@@ -33,6 +33,7 @@ import { hasServerBrowser } from "@/lib/servers/browserGames";
 import { supportsPulseSelection } from "@/lib/servers/pulseCoverage";
 import {
   getMultiplayerAdapter,
+  hasLanClient,
   usesEditionLobby,
   MULTIPLAYER_ADAPTERS,
   type PartyHostMode,
@@ -278,7 +279,7 @@ export function hostModesFor(gameSlug: string, editionSlug?: string | null): Par
   if (gameSlug === "deus-ex-goty-edition" && editionSlug !== "hx-coop" && editionSlug !== "playbound-hx-coop") return [];
   const modes: PartyHostMode[] = [];
   if (canUsePublicServer(gameSlug)) modes.push("public");
-  if (canSelfHost(gameSlug)) modes.push("self");
+  if (canSelfHost(gameSlug) && hasLanClient(gameSlug, editionSlug)) modes.push("self");
   if (canUseCouch(gameSlug)) modes.push("couch");
   if (canUseDedicated(gameSlug, editionSlug)) modes.push("dedicated");
   // Public PlayBound rooms can be joined without a third-party directory.
