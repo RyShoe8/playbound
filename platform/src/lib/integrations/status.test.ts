@@ -1041,3 +1041,21 @@ it("offers the SCP desktop layout without claiming native support or replacing c
   expect(guided.controls?.schemes.some(s=>s.scheme==="controller")).toBe(false);
   expect(withInputGuide({...base,slug:"scp-labrat"}).controls?.manualLayout).toBeUndefined();
 });
+
+it("holds an announced game's open checks until its release date, then reopens them", () => {
+  const input = { game: game({ slug: "witchbrook", features: ["Multiplayer"], controls: undefined }), editions: [], modCount: 0 };
+  const before = computeGameIntegrations(input, none, "2027-01-27").systems;
+  for (const system of ["cloudSaves", "controls", "campaigns"] as const) {
+    expect(before[system]).toMatchObject({ status: "na", notOffered: expect.stringContaining("January 28, 2027") });
+  }
+  const after = computeGameIntegrations(input, none, "2027-01-28").systems;
+  for (const system of ["cloudSaves", "controls", "campaigns"] as const) expect(after[system].status).toBe("todo");
+});
+
+it("counts launcher sessions for a game whose PlayBound rooms are private", () => {
+  const dedicated = { ...none, dedicatedServer: () => ({ title: "Cube 2", port: 29250, protocol: "udp" }) };
+  const counter = (slug: string) => computeGameIntegrations({ game: game({ slug, features: ["Multiplayer"],
+    launcherInstall: { enabled: true, kind: "direct-zip", url: "https://x/win.zip", exeHint: "game.exe" } }), editions: [], modCount: 0 }, dedicated).systems.playerCounter;
+  expect(counter("cube-2-sauerbraten").detail).toContain("PlayBound launcher only");
+  expect(counter("assaultcube").detail).toContain("public PlayBound rooms only");
+});

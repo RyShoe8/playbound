@@ -35,7 +35,7 @@ test("only a reviewed game, build, map and pair of tickets can open a duel",()=>
 });
 
 test("a duel keeps the room's own port and password and replaces the party preset",()=>{
-  for(const slug of logged.filter(slug=>!["warzone-2100","luanti","supertuxkart","0ad"].includes(slug))){
+  for(const slug of logged.filter(slug=>!["warzone-2100","luanti","supertuxkart","0ad","red-eclipse"].includes(slug))){
     const args=duelArgs(spec(slug),recipes[slug].args(27999,{name:"Room",settings:{},rconPassword:"secret"}));
     assert.ok(args.includes("27999"));
     assert.ok(args.includes("secret"));
@@ -275,6 +275,17 @@ test("a 0 A.D. duel runs its own release with two named seats and nobody else's 
   assert.match(env.HOME,/d{32}$/);
   // launcher/services/campaignJoin.test.js expects this same name.
   assert.equal(zeroAdSeat("d".repeat(32)),"pb-d4024fc5b211b787");
+});
+test("a Red Eclipse duel keeps the port and reads its rules from its own folder",()=>{
+  const mission=spec("red-eclipse"),before=["-h/rooms/party","-sp28801"];
+  const args=duelArgs(mission,before);
+  assert.match(args[0],/^-h.*d{32}$/);
+  assert.equal(args[1],"-sp28801");
+  assert.throws(()=>duelArgs(mission,[...before,"-g1"]),/recipe changed/);
+  const {binary,env}=duelLaunch(mission,{binary:"server",env:{LD_LIBRARY_PATH:"/lib"}},"/games");
+  assert.equal(binary,"server");
+  assert.equal(env.LD_LIBRARY_PATH,"/lib");
+  assert.match(env.HOME,/d{32}$/);
 });
 test("other games keep their own program and settings",()=>{
   const launch={binary:"game",env:{A:"1"}};
