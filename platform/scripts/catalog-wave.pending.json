@@ -1,12 +1,12 @@
 {
-  "id": "ultima-install-targets-20270101-u",
+  "id": "ultima-install-targets-20270101-u2",
   "operations": [
     {
       "kind": "edition",
       "key": "ultima-7-complete/gog-dosbox",
       "expected": {
         "verified": false,
-        "verificationLevel": "playbound_verified",
+        "verificationLevel": "untested",
         "verificationNote": null,
         "verifiedAt": null
       },
@@ -14,7 +14,7 @@
         "verified": true,
         "verificationLevel": "install_verified",
         "verificationNote": "We checked the GOG bundle, the Windows packages for both games, their DOSBox settings and the U7.EXE and SI.EXE launch targets. GOG also lists a Mac installer. We did not run either game or verify a Mac launch.",
-        "verifiedAt": "2027-01-02T00:03:15.284Z"
+        "verifiedAt": "2027-01-02T00:05:48.737Z"
       }
     },
     {
@@ -22,7 +22,7 @@
       "key": "ultima-7-complete/exult",
       "expected": {
         "verified": false,
-        "verificationLevel": "playbound_verified",
+        "verificationLevel": "untested",
         "verificationNote": null,
         "verifiedAt": null,
         "installConfig": {
@@ -30,6 +30,9 @@
             "kind": "direct-installer",
             "url": "https://exult.sourceforge.io/",
             "exeHint": "exult.exe"
+          },
+          "manual": {
+            "steps": []
           }
         }
       },
@@ -37,7 +40,7 @@
         "verified": true,
         "verificationLevel": "install_verified",
         "verificationNote": "We checked Exult 1.12.1 against the official download list. The Windows installer targets Exult.exe. The Intel and Apple silicon disk image contains Exult.app. Bring your original Ultima VII data. We did not run setup or test gameplay.",
-        "verifiedAt": "2027-01-02T00:03:15.285Z",
+        "verifiedAt": "2027-01-02T00:05:48.737Z",
         "installConfig": {
           "playbound_installer": {
             "kind": "direct-installer",
@@ -75,6 +78,9 @@
                 "text": "Open the disk image and copy Exult to Applications. Set the game paths to your original data. If needed, use Locate to select Exult.app."
               }
             ]
+          },
+          "manual": {
+            "steps": []
           }
         }
       }
