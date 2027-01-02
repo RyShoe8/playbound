@@ -1,5 +1,5 @@
 {
-  "id": "original-windows-lan-isolated-20270102",
+  "id": "original-windows-direct-join-20270102",
   "operations": [
     {
       "kind": "game",
@@ -9,7 +9,13 @@
           "enabled": false
         },
         "integrations.multiplayer.notes": "Original LAN play only. Test network discovery between two Windows PCs before enabling party invitations.",
-        "integrations.multiplayer.virtualLan": null
+        "integrations.multiplayer.virtualLan": {
+          "inGameSteps": [
+            "Use matching copies of the same game in the anthology. Start with Back to War 1.35 without graphics upgrades.",
+            "Open Multiplayer and choose a local network game. The host creates a room and chooses the map.",
+            "Other players select the same network game, join the room and confirm teams before starting."
+          ]
+        }
       },
       "set": {
         "integrations.party": {
@@ -35,7 +41,13 @@
           "enabled": false
         },
         "integrations.multiplayer.notes": "Original LAN races only. MSN Gaming Zone is offline. Test discovery on two PCs before enabling parties.",
-        "integrations.multiplayer.virtualLan": null
+        "integrations.multiplayer.virtualLan": {
+          "inGameSteps": [
+            "Start matching original games on the same local network. Use a stock track for the first race.",
+            "Open Multiplayer. One rider hosts a LAN race and chooses the track.",
+            "Join the host from the network game list and confirm all riders are present before the start."
+          ]
+        }
       },
       "set": {
         "integrations.party": {

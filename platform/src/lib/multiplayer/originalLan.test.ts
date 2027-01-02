@@ -39,6 +39,11 @@ it("only enables an existing disabled party alongside new private join steps", a
     set: {"integrations.party": {enabled:true}, "integrations.multiplayer.virtualLan":lan, "integrations.multiplayer.notes":"Use the host address"}
   }]});
   await expect(validateWaveValues(wave(virtualLan))).resolves.toBeUndefined();
+  const existing = wave(virtualLan);
+  existing.operations[0].expected["integrations.multiplayer.virtualLan"] = { inGameSteps: ["Find a game"] };
+  await expect(validateWaveValues(existing)).resolves.toBeUndefined();
+  existing.operations[0].expected["integrations.multiplayer.virtualLan"] = { hostPort: 10000 };
+  await expect(validateWaveValues(existing)).rejects.toThrow();
   for (const override of [{baseOnly:false}, {hostPort:8080}, {requiresBroadcast:true}, {inGameSteps:[]}]) {
     await expect(validateWaveValues(wave({...virtualLan, ...override}))).rejects.toThrow();
   }

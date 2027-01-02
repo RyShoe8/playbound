@@ -189,8 +189,12 @@ export async function validateWaveValues(wave: Wave): Promise<void> {
             },
           });
           const lan = multiplayer?.virtualLan;
+          const prior = op.expected["integrations.multiplayer.virtualLan"];
+          // Replace reviewed discovery text only, preserving any host settings.
+          const plainSteps = isRecord(prior) && Object.keys(prior).length === 1 &&
+            Array.isArray(prior.inGameSteps) && prior.inGameSteps.every(step => typeof step === "string");
           if (!same(op.expected["integrations.party"], { enabled: false }) ||
-              op.expected["integrations.multiplayer.virtualLan"] !== null ||
+              (prior !== null && !plainSteps) ||
               typeof op.expected["integrations.multiplayer.notes"] !== "string" ||
               !multiplayer?.notes?.trim() || !party?.enabled || !lan?.baseOnly ||
               lan.requiresBroadcast !== false || lan.adapterFile !== undefined || lan.hostPort !== undefined ||
