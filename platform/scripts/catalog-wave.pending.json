@@ -1,4 +1,55 @@
 {
-  "id": null,
-  "operations": []
+  "id": "party-server-verification-20270101",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "firestorm",
+      "expected": {
+        "integrations.dedicatedServerPending": "Confirm commercial rental permission before offering paid Firestorm servers. For now, choose a server together from the in-game list."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Party servers are available. CQ-Rift and CQ-Fissure opened and released the same game port in private tests. Verify player counts and commercial hosting permission before rentals."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sbox",
+      "expected": {
+        "integrations.dedicatedServerPending": "Sandbox loaded Flatgrass on Linux build 27691438. Verify Steam registration, the assigned game port and player counts before hosting. Other games and maps need separate tests."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Sandbox loaded Flatgrass on Linux build 27691438. The private query port opened without a player count. Verify Steam registration, relay lobby ID and occupancy. Test other games and maps separately."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "mount-and-blade-ii-bannerlord",
+      "expected": {
+        "integrations.dedicatedServerPending": "Linux build 26569029 started loading Battle but reported missing module files and never opened the game port. Verify the server package and retest with a private TaleWorlds token."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Linux build 26569029 loaded multiplayer with ASP.NET Core 8.0.34 and reached offline service discovery. Supply an authorized TaleWorlds token and verify registration, game port and player counts."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "battalion-legacy",
+      "expected": {
+        "integrations.dedicatedServerPending": "Steam server 805140 build 9333212 opened its query port in a private Linux test. Steam did not connect and the game port stayed closed. Verify registration, startup and player counts before hosting."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Build 9333212 initialized the game driver but only the query socket was visible. Offline Steam session creation failed. Verify registration, routable gameplay and player counts before hosting."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "no-love-lost",
+      "expected": {
+        "integrations.dedicatedServerPending": "Steam tool 2833050 build 14189855 started a private session under Wine. Verify Steam registration and the query port with an actual client before enabling rentals."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Build 14189855 opened Atalanta under Wine at 5500 MiB after exhausting 4450 MiB. The query port stayed closed. Verify Steam registration, occupancy and steady-state memory before hosting."
+      }
+    }
+  ]
 }
