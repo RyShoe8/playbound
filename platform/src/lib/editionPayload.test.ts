@@ -150,6 +150,8 @@ describe("owned-base mod recipes", () => {
       expect(parse({ extraOverlays: [{ url: "https://example.test/p.zip", dest: path }] }).success, path).toBe(false);
     }
     for (const path of ["", ".", "Mods/./Game.exe", "Bin32/"]) expect(parse({ baseRootFiles: [path] }).success).toBe(false);
+    expect(parse({ baseCopySubdirs: ["Game - The Expansion/Data/Lobby Files"] }).success).toBe(true);
+    for (const path of ["", ".", "Data/", "../Other", "C:\\Windows"]) expect(parse({ baseCopySubdirs: [path] }).success, path).toBe(false);
     expect(parse({ extraOverlays: [{ url: "http://example.test/p.zip" }] }).success).toBe(false);
     expect(parse({ extraOverlays: [{ url: "https://example.test/p.zip", installerName: "a\\b.exe" }] }).success).toBe(false);
   });

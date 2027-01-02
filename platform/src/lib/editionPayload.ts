@@ -182,7 +182,10 @@ const installConfigSchema = z
           installerName: installFileName.nullish(),
         })).max(5).optional(),
         expectedPaths: z.array(relativeInstallPath).max(20).optional(),
-        baseCopySubdirs: z.array(z.string().trim().regex(/^[A-Za-z0-9._-]+$/)).min(1).max(8).optional(),
+        baseCopySubdirs: z.array(relativeInstallPath.refine(
+          (value) => value.split(/[\\/]/).every((part) => part !== "" && part !== "."),
+          "Use a folder path relative to the original game"
+        )).min(1).max(8).optional(),
         overlayBrowseUrl: z.string().trim().max(500).nullish(),
         steps: z.array(installStepSchema).max(30).optional(),
       })
