@@ -1,4 +1,4 @@
-import { isPartyRental } from "./partyRentals.js";
+import { PARTY_RENTALS, isPartyRental } from "./partyRentals.js";
 import { CUSTOMER_IDENTITY_GAMES } from "./customerIdentityProfiles.js";
 import { installationKey } from "./installationTargets.js";
 import { INSTALLATION_TARGETS } from "./installationTargets.js";
@@ -51,7 +51,7 @@ const RESTORE_ACCEPTED = Object.freeze({
 });
 
 // Private masters do not have anonymous installation update handlers.
-export const MANUAL_IDENTITY_MASTERS=Object.freeze(["renegade-x","firestorm","unfortunate-spacemen","arma-3","alien-swarm-reactive-drop","tf2-classified","ddnet","openrct2","ark-survival-ascended","enshrouded","arma-cold-war-assault-remastered","star-wars-jedi-knight-ii","openspades","unreal-tournament","sonic-robo-blast-2-kart"]);
+export const MANUAL_IDENTITY_MASTERS=Object.freeze(["renegade-x","firestorm","unfortunate-spacemen","arma-3","alien-swarm-reactive-drop","tf2-classified","ddnet","openrct2","ark-survival-ascended","enshrouded","arma-cold-war-assault-remastered","star-wars-jedi-knight-ii","openspades","unreal-tournament","sonic-robo-blast-2-kart",...Object.keys(PARTY_RENTALS)]);
 export function hostingReadiness(key) {
   if (key === "monster-hunter-frontier") return {
     isolation:"operator_rollout", identityProfile:null, executableContentEnabled:false,
