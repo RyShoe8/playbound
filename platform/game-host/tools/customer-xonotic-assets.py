@@ -16,6 +16,7 @@ ROOM_PINS = {
     "cube-2-sauerbraten": "e0645b5a14603ffc8557e51a191a4196077a1381adc9b260ff1c5fdc64d05adf",
     "srb2": "1d75fdc90325c2d2561d55972eb776311deb321237afadf10e5b412f3c35fbbb",
     "dr-robotniks-ring-racers": "1de2d4c96e054af14a2f322f90c853377d26ac553df929d82459fa27d36634a8",
+    "nazi-zombies-portable": "138b75caedb5cc6e300f3320edc42eb8bc3631039e549d72026c69d50b568c79",
     "cs2d": "0a1ccca24af442995be024551be0ff9f45c1d826d30cbbe9ae9503174ba731dd",
     "soldat": "fc6bd8eaa6630111b483c46a98f630173782a947c69ac12c23b3761b69a91ca9",
     "pirates-vikings-and-knights-ii": "e1533bad4a7cd29319547c643abf19c12c35ad06918ffe1cc34b1fa82e2e801c",
