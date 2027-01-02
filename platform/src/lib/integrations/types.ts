@@ -126,6 +126,8 @@ export type IntegrationEntry = {
   /** Follow-up work for a configured route, separate from operational failures. */
   playerCheck?: string;
   rentalCheck?: string;
+  /** What a missing feature waits for when PlayBound does not offer it yet: files, a key or a licence. */
+  notOffered?: string;
   status: IntegrationStatus;
   /** One line a person can act on: what is wired, or what is missing. */
   detail: string;

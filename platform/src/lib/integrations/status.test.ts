@@ -347,8 +347,8 @@ describe("computeGameIntegrations", () => {
       game: game({ slug: "gradius", launcherInstall: { enabled: true, kind, url: "https://github.com/luisfae/GradiusRemake" } }),
       editions: [], modCount: 0,
     }, none);
-    expect(review("external").systems.media.status).toBe("blocked");
-    expect(review("external").systems.install.status).toBe("blocked");
+    expect(review("external").systems.media).toMatchObject({ status: "na", notOffered: expect.stringContaining("captures") });
+    expect(review("external").systems.install).toMatchObject({ status: "na", notOffered: expect.stringContaining("Windows build") });
     expect(review("direct-zip").systems.install.status).toBe("live");
     expect(review("direct-zip").systems.media.status).toBe("todo");
   });

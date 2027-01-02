@@ -27,6 +27,7 @@ import path from "node:path";
 import { queryMinecraftJava } from "./minecraftJavaQuery.js";
 import { networkInterfaces } from "node:os";
 import { queryA2sOccupancy } from "./a2sQuery.js";
+import { PARTY_GAMES, isPartyGame, queryPartyGame } from "./partyGames.js";
 import { rimworldOccupancy } from "./rimworldControl.js";
 import { queryAnivOccupancy } from "./anivControl.js";
 import { queryArmaCwr } from "./armaCwrQuery.js";
@@ -926,7 +927,7 @@ export const LOCAL_QUERY_GAMES = new Set([
   ...(catalogTrialsEnabled ? PRIVATE_QUERY_GAMES : []),
   "enshrouded", "minecraft-java", "minecraft-bedrock", "minecraft", "7-days-to-die", "palworld", "satisfactory", "project-zomboid", "valheim", "rust", "ark-survival-evolved", "red-eclipse", "battlefield-1943-reborn",
   "deus-ex-goty-edition",
-  "mechwarrior-living-legends",
+  "mechwarrior-living-legends", ...Object.keys(PARTY_GAMES),
   "soldier-of-fortune-platinum-edition",
   ...QUAKE3_GAMES, ...A2S_GAMES, "unreal-tournament", "openspades", "fistful-of-frags", "no-more-room-in-hell", "mindustry", "assaultcube", "space-station-14", "morrowind",
   "openttd", "bzflag", "teeworlds", "ddnet", "veloren", "supertuxkart", "flightgear", "freedoom", "bombsquad",
@@ -1004,6 +1005,7 @@ export async function queryRoomOccupancy(room) {
   if (room?.gameSlug === "battlefield-1943-reborn") return rebornOccupancy(room);
   if (!room || !Number.isInteger(room.port)) return null;
   const slug = room.gameSlug;
+  if (isPartyGame(slug) && !catalogTrialsEnabled) return queryPartyGame(room);
   if (PRIVATE_QUERY_GAMES.has(slug) && (!catalogTrialsEnabled || (!room.testSpawn && !managedTrialQuery(room)))) return null;
   if (slug === "nazi-zombies-portable") {
     const request = Buffer.from("8000000c025155414b450003", "hex");

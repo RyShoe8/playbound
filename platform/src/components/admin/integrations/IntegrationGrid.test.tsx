@@ -1,6 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { INTEGRATION_SYSTEMS, type GameIntegrationReport } from "@/lib/integrations/types";
+import { gridLink, integrationInbox, isOpen, openKinds, openTotals } from "@/lib/integrations/inbox";
+import { IntegrationChecks } from "@/app/admin/inbox/IntegrationChecks";
+import { IntegrationTotals } from "./IntegrationTotals";
 import { IntegrationGrid, matchesCampaignAssessment } from "./IntegrationGrid";
 import { CampaignResearch } from "./CampaignResearch";
 import { CampaignCaptureGuide } from "./CampaignCaptureGuide";
@@ -80,7 +83,7 @@ it("uses published, visible parent games for both the Party panel and status row
   const html = renderToStaticMarkup(<IntegrationGrid reports={[
     report("visible"), report("visible"), report("needs-work", "published", "conflict"),
     report("testing-only", "testing"), report("off-site", "published", "excluded"),
-  ]} />);
+  ]} initialCatalog="published" />);
   expect(html).toContain("1 of 2 games eligible");
   expect(html).toContain("Compare with public launcher and marketing");
   expect(html).toContain("Setup conflict");
@@ -98,4 +101,35 @@ it("uses published, visible parent games for both the Party panel and status row
   expect(check).toContain("Party fingerprint 01234");
   expect(check).toContain("classic / steam / hidden");
   expect(check).toContain("cannot verify a match");
+});
+
+it("shows the inbox's totals and lists every game behind each one", () => {
+  const row = (slug: string, catalogStatus: string, change: Partial<GameIntegrationReport["systems"]>): GameIntegrationReport => ({
+    slug, title: slug, catalogStatus, installPlatforms: [], done: 0, total: INTEGRATION_SYSTEMS.length,
+    partyCheck: { state: "network", launchable: true, multiplayer: true, modes: [], detail: "" },
+    systems: { ...Object.fromEntries(INTEGRATION_SYSTEMS.map(s => [s, { status: "live", detail: "" }])) as GameIntegrationReport["systems"], ...change },
+  });
+  const reports = [
+    row("published-blocked", "published", { dedicatedServer: { status: "blocked", detail: "x" }, lan: { status: "failed", detail: "x" } }),
+    row("draft-blocked", "draft", { dedicatedServer: { status: "blocked", detail: "x" }, campaigns: { status: "todo", detail: "x" } }),
+    row("party-only", "published", { dedicatedServer: { status: "live", detail: "x", rentalCheck: "Permission", playerCheck: "Join" } }),
+    row("waiting", "testing", { dedicatedServer: { status: "na", detail: "x", notOffered: "Owned files" } }),
+  ];
+  const totals = integrationInbox(reports).totals;
+  expect(totals).toEqual({ failed: 1, blocked: 2, todo: 1, player: 1, rental: 1, notOffered: 1 });
+  const strip = renderToStaticMarkup(<IntegrationTotals totals={openTotals(reports)} />);
+  expect(renderToStaticMarkup(<IntegrationChecks inbox={integrationInbox(reports)} />)).toContain(strip);
+
+  for (const kind of openKinds) {
+    expect(strip).toContain(gridLink(kind));
+    const html = renderToStaticMarkup(<IntegrationGrid reports={reports} initialState={kind} />);
+    for (const report of reports) {
+      const open = INTEGRATION_SYSTEMS.some(s => isOpen(report.systems[s], kind));
+      expect(html.includes(`/${report.slug}/status`), kind + " " + report.slug).toBe(open);
+    }
+  }
+  const all = renderToStaticMarkup(<IntegrationGrid reports={reports} />);
+  expect(all).toContain("Dedicated server: 2 blocked in this view");
+  expect(all).toContain("Campaign verification: 1 to do in this view");
+  expect(all).toContain("✓*");
 });

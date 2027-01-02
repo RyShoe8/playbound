@@ -5,6 +5,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { recipes } from "../../platform/game-host/recipes.js";
+import { PARTY_GAMES } from "../../platform/game-host/partyGames.js";
 import {
   INSTALLATION_TARGETS, installationKey,
 } from "../../platform/game-host/installationTargets.js";
@@ -30,6 +31,8 @@ const locallyChecked = new Set([
 // have no installer for them, so remove an entry when its machine profile is added.
 // Frontier needs a dedicated supervisor and a private database on a managed host.
 export const awaitingHost = new Set(["mechwarrior-living-legends", "monster-hunter-frontier"]);
+// PlayBound runs these for parties only. Forge and Orbit have no installer for them.
+export const partyOnly = new Set(Object.keys(PARTY_GAMES));
 const prerequisites = {
   "arma-cold-war-assault-remastered": "Match the Cold War Assault Remastered server and edition files",
   "deus-ex-goty-edition": "Verify the HX co-op package and licensed Deus Ex data",
@@ -53,7 +56,7 @@ const prerequisites = {
 export function coverage(root) {
   const groups = new Map();
   for (const [slug, recipe] of Object.entries(recipes)) {
-    if (awaitingHost.has(slug)) continue;
+    if (awaitingHost.has(slug) || partyOnly.has(slug)) continue;
     if (!groups.has(recipe)) groups.set(recipe, { names: [], ubuntu: [], windows: [], optional: [] });
     groups.get(recipe).names.push(slug);
   }

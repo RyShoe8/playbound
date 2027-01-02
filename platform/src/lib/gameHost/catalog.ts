@@ -1,3 +1,4 @@
+import { PARTY_ONLY_GAMES, isPartyOnlyGame } from "./partyOnlyGames";
 import type { InstallProgress } from "./client";
 import { trialBySlug, trialFor } from "./stagingGames";
 import { recipePlayerLimit } from "./playerLimits";
@@ -387,6 +388,8 @@ export const DEDICATED_ONLY_GAMES: Record<string, HostableGame> = {
   "dont-starve-together": { slug: "dont-starve-together", title: "Don't Starve Together", defaultPort: 11020, portEnd: 11041, protocol: "udp" },
   barotrauma: { slug: "barotrauma", title: "Barotrauma", defaultPort: 27220, portEnd: 27239, protocol: "udp" },
   trackmania: { slug: "trackmania", title: "Trackmania", defaultPort: 23520, portEnd: 23539, protocol: "both" },
+  ...Object.fromEntries(Object.entries(PARTY_ONLY_GAMES).map(([slug, game]) =>
+    [slug, { slug, title: game.title, defaultPort: game.port, portEnd: game.portEnd, protocol: "udp" as const }])),
 };
 
 /** Dedicated recipes offered to parties, without enrolling them in community rotation. */
@@ -394,7 +397,9 @@ export const PARTY_DEDICATED_GAMES: Record<string, HostableGame> = Object.fromEn
   [
     "counter-strike-source", "terraria", "core-keeper", "vintage-story",
     "factorio", "necesse", "barotrauma", "unturned",
-    "mechwarrior-living-legends", "rimworld-together", "dont-starve-together", "trackmania", "open-fortress", "soldier-of-fortune-platinum-edition", "quake-ii-original", "battlefield-1943-reborn", "firestorm",
+    "mechwarrior-living-legends", "rimworld-together", "trackmania", "open-fortress", "soldier-of-fortune-platinum-edition", "quake-ii-original", "battlefield-1943-reborn", "firestorm",
+    // Don't Starve Together needs the owner's Klei token, so PlayBound cannot start a party room for it.
+    ...Object.keys(PARTY_ONLY_GAMES),
   ].map((slug) => [slug, DEDICATED_ONLY_GAMES[slug]])
 );
 
@@ -430,7 +435,7 @@ export function getHostableGame(slug: string): HostableGame | null {
 /** A few server recipes belong to a multiplayer edition, not its single-player parent. */
 export function getPartyHostableGame(gameSlug: string, editionSlug?: string | null): HostableGame | null {
   if (trialFor(gameSlug, editionSlug) || trialBySlug.has(gameSlug)) return null;
-  if ((gameSlug === "mechwarrior-living-legends" || gameSlug === "firestorm") &&
+  if ((gameSlug === "mechwarrior-living-legends" || gameSlug === "firestorm" || isPartyOnlyGame(gameSlug)) &&
       editionSlug && !["official", "base"].includes(editionSlug)) return null;
   // These clients need separate server builds. Never allocate the stock
   // OpenTTD or Space Station 14 recipe for a party on a fork.

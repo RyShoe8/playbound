@@ -9,6 +9,10 @@ const reviewed = new Map([
   ["cossacks-anthology:lan", "Check LAN discovery and a complete skirmish on two matching Back to War 1.35 installations before enabling parties."],
   ["motocross-madness-2:lan", "Confirm discovery and a complete LAN race using two compatible installations. RC1 network support has not been verified."],
   ["cossacks-anthology:cloudSaves", "Windows filters saved for each anthology folder and the separate HD copy. Synthetic restore kept same-named saves separate and preserved settings. Verify an existing .sav in each game, including whether Windows redirects writes to VirtualStore."],
+  ["motocross-madness-2:cloudSaves", "The original profile format points to profile/<rider>/<rider>.prf and control.ctl. Compare a real Pro Circuit save before and after a race on stock and RC1. Keep controls separate. OpenMCM2 uses its own format and is not evidence of a successful restore."],
+  ["slipstream-5000:install", "GOG Windows build 58887664246642649 lists dosboxSlip5k.conf and dosboxSlip5k_single.conf. The catalog DOSBox flag is set. Verify the product mapping and actual GOG shortcut on Windows, then check Mac and Linux packages and start Unity with owned data."],
+  ["slipstream-5000:cloudSaves", "Separate Windows rules saved for SLIPSTRM.SAV in the GOG game root and beside the Unity executable. Fixture restores passed. Confirm the DOSBox write location and reload a championship in both versions. Mac and Linux paths are unverified."],
+  ["slipstream-5000:tested", "Needs a GOG install, an actual race in both engines and a split-screen test with two inputs."],
 ]);
 
 export function liveCheck(slug: string, system: IntegrationSystem, entry: IntegrationEntry,

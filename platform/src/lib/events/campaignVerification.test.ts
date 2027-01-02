@@ -57,6 +57,6 @@ it("has a complete checklist for every campaign players can start",()=>{
 
 it("reports a match provider's own setup problem",()=>{
   const check=(issue:string|null)=>campaignCheck("valorant",[],true,null,undefined,undefined,{name:"VALORANT",issue});
-  expect(check("Riot Sign On callback required")).toMatchObject({status:"blocked",detail:expect.stringContaining("callback")});
+  expect(check("Riot Sign On callback required")).toMatchObject({status:"na",detail:expect.stringContaining("callback"),notOffered:expect.stringContaining("callback")});
   expect(check(null)?.status).toBe("live");
 });

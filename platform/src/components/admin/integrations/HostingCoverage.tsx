@@ -30,11 +30,11 @@ export async function HostingCoverage({
   return (
     <details className="rounded-xl border border-border bg-card px-4 py-3">
       <summary className="cursor-pointer font-semibold">
-        Hosting · {audit.games} expected public games · {audit.measured} of {audit.profiles}{" "}
+        Hosting pages and prices · {audit.games} expected public games · {audit.measured} of {audit.profiles}{" "}
         options measured · {audit.issues.length} games to review
       </summary>
       <p className="my-3 text-sm text-muted-foreground">
-        Checks public routes, sitemap entries, Arena pricing and hardware
+        A separate audit, not part of the integration totals. Checks public routes, sitemap entries, Arena pricing and hardware
         measurements. Guide-only games can stay listed while sales are closed.
       </p>
       <div className="mb-3 flex gap-4 text-sm font-semibold text-primary">
