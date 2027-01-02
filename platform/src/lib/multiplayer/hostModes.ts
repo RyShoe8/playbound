@@ -305,6 +305,9 @@ export function defaultHostMode(gameSlug: string, editionSlug?: string | null): 
   if (modes.includes("public") && canUsePublicServer(gameSlug)) return "public";
   if (modes.includes("dedicated")) return "dedicated";
   const adapter = getMultiplayerAdapter(gameSlug);
+  // An original-only address route needs the overlay on the first invitation.
+  // Optional LAN on a game with a native online lobby still defaults to that lobby.
+  if (adapter.virtualLan?.baseOnly && modes.includes("self")) return "self";
   if (adapter.adapterType === "official" && adapter.virtualLan?.inGameSteps?.length) return null;
   if (modes.includes("self")) return "self";
   // Preserve native lobbies unless the host explicitly chose streaming.

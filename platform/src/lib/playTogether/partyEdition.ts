@@ -48,6 +48,7 @@ const REQUIRED_PARTY_EDITIONS: Readonly<Record<string, string>> = {
 
 /** Editions whose network protocol is the only one supported by a party adapter. */
 export function requiredPartyEditionSlug(gameSlug?: string | null): string | null {
+  if (catalogIntegrations(gameSlug)?.multiplayer?.virtualLan?.baseOnly) return "official";
   return gameSlug ? REQUIRED_PARTY_EDITIONS[gameSlug] ?? null : null;
 }
 

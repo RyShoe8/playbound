@@ -19,6 +19,16 @@ describe("catalog wave offline schema validation", () => {
     await expect(validateWaveValues(wave({ [key]: "Pending" }, "edition", "example/mod"))).rejects.toThrow();
     await expect(validateWaveValues(wave({ "integrations.dedicatedServer": {} }, "game"))).rejects.toThrow();
   });
+  it("guards replacement of existing game lobby directions without changing launch arguments", async () => {
+    const field = "integrations.multiplayer.client.inGameSteps";
+    const change = wave({[field]: ["Pick the server", "Join the crew"]}, "game");
+    await expect(validateWaveValues(change)).rejects.toThrow();
+    change.operations[0].expected[field] = ["Start the game", "Choose a lobby"];
+    await expect(validateWaveValues(change)).resolves.toBeUndefined();
+    change.operations[0].set[field] = ["New instructions", ""];
+    await expect(validateWaveValues(change)).rejects.toThrow();
+    await expect(validateWaveValues(wave({"integrations.multiplayer.client.launchArguments":["-custom"]}, "game"))).rejects.toThrow();
+  });
   it("accepts a narrow player-counter patch and explicit removal", async () => {
     await expect(validateWaveValues(wave({ "integrations.playerCounter": {
       provider: "steam-concurrent", appId: 630, label: "Alien Swarm",

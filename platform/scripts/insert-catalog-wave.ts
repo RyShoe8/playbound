@@ -202,7 +202,14 @@ export async function validateWaveValues(wave: Wave): Promise<void> {
             throw new Error("Expected paired original-client LAN instructions and party enablement");
           }
         }
-        const integrationChild = playerCounter || originalMultiplayer || pendingServer || lanParty;
+        const clientSteps = op.kind === "game" && field === "integrations.multiplayer.client.inGameSteps";
+        if (clientSteps) {
+          for (const steps of [op.expected[field], op.set[field]]) {
+            if (!Array.isArray(steps) || steps.length < 2) throw new Error("Expected existing and replacement client instructions");
+            catalogIntegrationsSchema.parse({ multiplayer: { adapterType: "official", client: { inGameSteps: steps } } });
+          }
+        }
+        const integrationChild = playerCounter || originalMultiplayer || pendingServer || lanParty || clientSteps;
         if (field.startsWith("integrations.") && !integrationChild) throw new Error(`Unknown schema field ${field}`);
         const installPaths = op.kind === "game" && field === "launcherInstall.fixes.extraExePaths";
         if (!Model.schema.path(field) && !integrationChild && !installPaths) throw new Error(`Unknown schema field ${field}`);

@@ -1,4 +1,23 @@
 {
-  "id": null,
-  "operations": []
+  "id": "knockout-private-host-20270102",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "knockout-city",
+      "expected": {
+        "integrations.multiplayer.client.inGameSteps": [
+          "Start your own private server, or pick one from the list",
+          "Friends join the same server and form a crew"
+        ]
+      },
+      "set": {
+        "integrations.multiplayer.client.inGameSteps": [
+          "Use the Windows Private Server Edition. Pick the same community server or host a personal game on your LAN. Progress stays with the server.",
+          "For a LAN game, the host runs KnockoutCityServer.exe from the KnockoutCityServer folder with -secret= followed by a new room password. Keep it running.",
+          "Start KnockoutCity.exe with -backend=HOST:23600 and the matching -secret= value. Replace HOST with the host’s LAN address, or localhost on the host PC. Share the password privately.",
+          "Group up on that server and choose Private Match. The host should close the server after everyone disconnects."
+        ]
+      }
+    }
+  ]
 }

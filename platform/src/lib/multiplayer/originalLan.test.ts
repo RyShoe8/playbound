@@ -1,10 +1,10 @@
 import { afterEach, expect, it } from "vitest";
 import type { Game } from "@/lib/data/types";
 import { catalogIntegrationEntries, setCatalogIntegrations } from "@/lib/integrations/overlay";
-import { partyEditionOptions } from "@/lib/playTogether/partyEdition";
+import { partyEditionOptions, partyLaunchEdition, preferredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
 import { lanPayloadFromDoc } from "@/lib/virtualLan/provision";
 import { catalogParty } from "./catalogParty";
-import { hostModesFor } from "./hostModes";
+import { hostModesFor, defaultHostMode } from "./hostModes";
 import { lanPartySteps } from "./adapters";
 import { parseWave, validateWaveValues } from "../../../scripts/insert-catalog-wave";
 
@@ -20,6 +20,11 @@ it.each([
     launcherInstall: { enabled: true, kind: "external", knownExePaths: [exe] } } as Game;
   setCatalogIntegrations([[slug, cfg]]);
   expect(catalogParty(game)).toMatchObject({ launchable: true, modes: ["self"] });
+  expect(defaultHostMode(slug)).toBe("self");
+  expect(defaultHostMode(slug, edition)).toBeNull();
+  expect(partyLaunchEdition(slug, edition)).toBe("official");
+  expect(preferredPartyEditionSlug([{ slug: edition, isDefault: true }], edition, slug)).toBe("official");
+  expect(lanPayloadFromDoc(slug, null, null, "official")).toMatchObject({ enabled:true, steps:virtualLan.inGameSteps });
   setCatalogIntegrations([[slug, { ...cfg, multiplayer: { adapterType: "virtual-lan", virtualLan } }]]);
   expect(catalogParty(game)).toMatchObject({ launchable: true, modes: ["self"] });
   expect(hostModesFor(slug, edition)).not.toContain("self");
