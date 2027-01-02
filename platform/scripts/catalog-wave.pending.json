@@ -6,13 +6,12 @@
       "key": "the-lords-game",
       "requireStatus": "draft",
       "expected": {
-        "launcherInstall": null,
         "hardwareRequirements": null,
         "integrations": null,
         "hasControllerSupport": null,
         "controls.schemes": null,
         "qualityBar.verdict": null,
-        "qualityBar.lastVerified": null,
+        "qualityBar.lastVerified": "2027-01-01",
         "thatOneThing": null,
         "whyWePickedIt": null,
         "longDescription": null,
@@ -52,30 +51,12 @@
           }
         ],
         "faq.3.a": "No account is required to download or play.",
-        "faq.4.a": "Yes. The Lords' Game has multiplayer. Its multiplayer runs through the game's own online service or menus, so PlayBound Connect parties and PlayBound dedicated servers are not available for it. It also supports cross-play and local split-screen or couch co-op."
+        "launcherInstall.url": "https://legendsoftolria.com/",
+        "launcherInstall.steamAppId": null,
+        "launcherInstall.exeHint": null,
+        "launcherInstall.fixes": null
       },
       "set": {
-        "launcherInstall": {
-          "enabled": true,
-          "kind": "external",
-          "url": "https://store.steampowered.com/app/2853880/",
-          "steamAppId": "2853880",
-          "exeHint": "The Lords' Game.exe|The Lords' Game.app|the-lords-game",
-          "fixes": {
-            "saves": {
-              "path": {
-                "directory": "%APPDATA%/The Lords' Game",
-                "files": [
-                  "Saves/*.json",
-                  "Decks/*.json",
-                  "Progress/*.json"
-                ]
-              },
-              "verified": "Steam Auto-Cloud for app 2853880 lists these JSON files in Roaming AppData, Mac Application Support and Linux XDG Config. PlayBound uses the default folders. Battle logs are excluded.",
-              "notice": "Close the game and let Steam finish syncing before restoring. On Linux use the default ~/.config folder. In-game restore has not been tested."
-            }
-          }
-        },
         "hardwareRequirements": {
           "min": {
             "os": [
@@ -197,7 +178,6 @@
           }
         ],
         "faq.3.a": "Use the Steam account that owns the game to install it. For online play, everyone should launch their own copy and join the same campaign.",
-        "faq.4.a": "Yes. Up to eight people can play an online campaign together. Steam also lists shared-screen play and Remote Play Together.",
         "qualityBar.verdict": "Let your most trustworthy friend handle the peace talks. Send a spy to the city gate anyway. Tolria gives you a wonderfully personal reason to care about a siege.",
         "qualityBar.lastVerified": "2027-01-02",
         "thatOneThing": "The night before a siege you can send an agent to open the city gate. Imagine spending six turns boasting about your walls and losing to a guy with a key.",
@@ -210,20 +190,36 @@
         "notFor": [
           "Anyone after a quick drop-in campaign",
           "Players who want every battle to wait for their turn"
-        ]
+        ],
+        "launcherInstall.url": "https://store.steampowered.com/app/2853880/",
+        "launcherInstall.steamAppId": "2853880",
+        "launcherInstall.exeHint": "The Lords' Game.exe|The Lords' Game.app|the-lords-game",
+        "launcherInstall.fixes": {
+          "saves": {
+            "path": {
+              "directory": "%APPDATA%/The Lords' Game",
+              "files": [
+                "Saves/*.json",
+                "Decks/*.json",
+                "Progress/*.json"
+              ]
+            },
+            "verified": "Steam Auto-Cloud for app 2853880 lists these JSON files in Roaming AppData, Mac Application Support and Linux XDG Config. PlayBound uses the default folders. Battle logs are excluded.",
+            "notice": "Close the game and let Steam finish syncing before restoring. On Linux use the default ~/.config folder. In-game restore has not been tested."
+          }
+        }
       }
     },
     {
       "kind": "game",
       "key": "closed-beta-sign-up-firefall-rekindled-january-1-2027",
       "expected": {
-        "launcherInstall": null,
         "hardwareRequirements": null,
         "integrations": null,
         "hasControllerSupport": null,
         "controls.schemes": null,
         "qualityBar.verdict": null,
-        "qualityBar.lastVerified": null,
+        "qualityBar.lastVerified": "2026-12-21",
         "thatOneThing": null,
         "whyWePickedIt": null,
         "longDescription": null,
@@ -278,17 +274,18 @@
           {
             "q": "Do I need an account to play Closed Beta sign-up | Firefall: Rekindled, January 1, 2027?",
             "a": "No account is required to download or play."
-          },
-          {
-            "q": "Does Closed Beta sign-up | Firefall: Rekindled, January 1, 2027 have multiplayer?",
-            "a": "No. Closed Beta sign-up | Firefall: Rekindled, January 1, 2027 is a single-player game, so there is no multiplayer mode to join or host."
           }
         ],
         "title": "Closed Beta sign-up | Firefall: Rekindled, January 1, 2027",
         "tagline": "Sign up for the Firefall: Rekindled closed beta, opening January 1, 2027. Confirm your email and your invite code follows, in waves.",
         "description": "Sign up for the Firefall: Rekindled closed beta, opening January 1, 2027. Confirm your email and your invite code follows, in waves.",
         "systemRequirements.min": "Not yet verified",
-        "sizeMB": 500
+        "sizeMB": 500,
+        "launcherInstall.url": "https://rekindled.dev/beta/",
+        "launcherInstall.exeHint": null,
+        "launcherInstall.registryTitles": [],
+        "launcherInstall.knownExePaths": [],
+        "launcherInstall.note": null
       },
       "set": {
         "title": "Firefall: Rekindled",
@@ -319,19 +316,6 @@
             "sourceUrl": "https://rekindled.dev/firefall/requirements/",
             "verifiedAt": "2027-01-02"
           }
-        },
-        "launcherInstall": {
-          "enabled": true,
-          "kind": "external",
-          "url": "https://rekindled.dev/firefall/download/",
-          "exeHint": "FirefallLauncher.exe|Firefall-Rekindled-x86_64.AppImage",
-          "registryTitles": [
-            "Firefall: Rekindled"
-          ],
-          "knownExePaths": [
-            "~/.local/share/FirefallRevival/appimage/Firefall-Rekindled-x86_64.AppImage"
-          ],
-          "note": "Sign in to Rekindled to get the launcher. It patches a separate copy of Firefall client 1962. Use Locate to select the Rekindled launcher."
         },
         "installSteps": [
           {
@@ -442,7 +426,16 @@
         "notFor": [
           "Anyone looking for a finished endgame",
           "Players who want to run a private world offline"
-        ]
+        ],
+        "launcherInstall.url": "https://rekindled.dev/firefall/download/",
+        "launcherInstall.exeHint": "FirefallLauncher.exe|Firefall-Rekindled-x86_64.AppImage",
+        "launcherInstall.registryTitles": [
+          "Firefall: Rekindled"
+        ],
+        "launcherInstall.knownExePaths": [
+          "~/.local/share/FirefallRevival/appimage/Firefall-Rekindled-x86_64.AppImage"
+        ],
+        "launcherInstall.note": "Sign in to Rekindled to get the launcher. It patches a separate copy of Firefall client 1962. Use Locate to select the Rekindled launcher."
       }
     }
   ]
