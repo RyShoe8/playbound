@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {
-  PARTY_GAMES, parseCube2, parseQ3Info, parseSoldat, parseSourceConsole, parseUT2004, parseVril,
+  PARTY_GAMES, parseCube2, parseQ3Info, parseHarshDoorstop, parseSoldat, parseSourceConsole, parseUT2004, parseVril,
   partyGameRecipes, partySlots, parseCs2dInfo, readCs2d,
 } from "./partyGames.js";
 
@@ -19,7 +19,7 @@ test("every party game has matching public ports that no other game uses", () =>
   for (const [slug, game] of Object.entries(PARTY_GAMES)) {
     assert.deepEqual({ first: ports[slug]?.first, last: ports[slug]?.last, stride: ports[slug]?.stride },
       { first: game.first, last: game.last, stride: game.stride ?? 1 }, slug);
-    assert.ok(ports[slug].public.every(port => port.startsWith("udp") && ports[slug].limits[port]), slug);
+    assert.ok(ports[slug].public.every(port => (port.startsWith("udp") || game.protocol === "both") && ports[slug].limits[port]), slug);
     for (let port = game.first; port <= game.last; port++) assert.deepEqual(taken.get(port), [slug]);
   }
 });
@@ -64,6 +64,15 @@ test("player counts leave bots out and reject malformed replies", () => {
   const frame = Buffer.alloc(1992);
   frame[0] = frame[25] = 1; frame.writeUInt32LE(0x7f000001, 1536); frame[1972] = 8;
   assert.deepEqual(parseSoldat(frame), { players: 1, bots: 1, maxPlayers: 8 });
+});
+
+test("a Harsh Doorstop room never looks empty while someone is there", () => {
+  const limit = "0) HDGameSession /Michael/Maps/Argonne/GameplayLayers/Argonne.Argonne:PersistentLevel.HDGameSession_0.MaxPlayers = 16";
+  const status = (humans, bots, spectators) => `Map: Argonne [Argonne]\r\n${humans} Human Players, ${bots} Bots, ${spectators} Spectators\r\n`;
+  assert.deepEqual(parseHarshDoorstop(status(3, 2, 0), limit), { players: 3, bots: 2, maxPlayers: 16 });
+  assert.equal(parseHarshDoorstop(status(0, 0, 1), limit).players, 1);
+  assert.equal(parseHarshDoorstop("", limit), null);
+  assert.equal(parseHarshDoorstop(status(0, 0, 0), ""), null);
 });
 
 test("a rented CS2D room is counted by its own reply", () => {

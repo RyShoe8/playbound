@@ -17,8 +17,12 @@ vi.mock("@/lib/integrations/overlay", async load => ({ ...await load<object>(),
 
 const slugs = Object.keys(PARTY_RENTALS);
 
-it("sorts every party game into rentable or barred", () => {
-  for (const slug of Object.keys(PARTY_ONLY_GAMES)) expect(slugs.includes(slug), slug).toBe(!rentalBarredReason(slug));
+// Nobody has checked these games' terms on paid hosting, so they have no rental recipe.
+const licenceUnchecked = ["puck", "operation-harsh-doorstop", "mount-and-blade-warband"];
+
+it("sorts every party game into rentable, barred or unchecked", () => {
+  for (const slug of Object.keys(PARTY_ONLY_GAMES))
+    expect([slugs.includes(slug), Boolean(rentalBarredReason(slug)), licenceUnchecked.includes(slug)].filter(Boolean), slug).toHaveLength(1);
 });
 
 it("never rents a barred game, even without a catalog note", () => {

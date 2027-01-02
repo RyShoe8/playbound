@@ -97,5 +97,8 @@
   "urban-terror": {"first":29240,"last":29249,"stride":1,"public":["udp"],"limits":{"udp":"quake"}},
   "cube-2-sauerbraten": {"first":29250,"last":29269,"stride":2,"public":["udp","udp+1"],"limits":{"udp":"initial","udp+1":"query"}},
   "srb2": {"first":29270,"last":29279,"stride":1,"public":["udp"],"limits":{"udp":"initial"}},
-  "dr-robotniks-ring-racers": {"first":29280,"last":29289,"stride":1,"public":["udp"],"limits":{"udp":"initial"}}
+  "dr-robotniks-ring-racers": {"first":29280,"last":29289,"stride":1,"public":["udp"],"limits":{"udp":"initial"}},
+  "puck": {"first":29170,"last":29179,"stride":1,"public":["tcp","udp"],"limits":{"tcp":"connect","udp":"initial"}},
+  "operation-harsh-doorstop": {"first":29290,"last":29319,"stride":3,"public":["udp","udp+1"],"limits":{"udp":"initial","udp+1":"query"}},
+  "mount-and-blade-warband": {"first":29320,"last":29339,"stride":2,"public":["udp","udp+1"],"limits":{"udp":"initial","udp+1":"query"}}
 }

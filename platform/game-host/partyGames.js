@@ -9,6 +9,7 @@ import { createRequire } from "node:module";
 import net from "node:net";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import { queryA2sOccupancy } from "./a2sQuery.js";
 import { sendSourceRcon } from "./rcon.js";
 
@@ -30,6 +31,11 @@ export const PARTY_GAMES = Object.freeze({
   "cube-2-sauerbraten": { first: 29250, last: 29269, stride: 2, cap: 32 },
   srb2: { first: 29270, last: 29279, cap: 32 },
   "dr-robotniks-ring-racers": { first: 29280, last: 29289, cap: 15 },
+  puck: { first: 29170, last: 29179, cap: 12, protocol: "both" },
+  // Game, Steam query and a private console.
+  "operation-harsh-doorstop": { first: 29290, last: 29319, stride: 3, cap: 16 },
+  // Game and Steam query.
+  "mount-and-blade-warband": { first: 29320, last: 29339, stride: 2, cap: 32 },
 });
 /** Maps a host can pick, with the starting map first. The rented rooms and the website read the same file. */
 export const partyMaps = createRequire(import.meta.url)("./partyMaps.json");
@@ -182,8 +188,73 @@ function copiedRecipe(gamesRoot, slug, folder) {
   };
 }
 
+/** Unreal and Steam write beside the program, so a room links the assets and copies the binaries. */
+function harshDoorstopRecipe(root, folder) {
+  const program = "HarshDoorstop/Binaries/Linux/HarshDoorstopServer-Linux-Shipping";
+  return {
+    binary: path.join(root, program), ownProgram: program, rcon: "harsh-doorstop", timeout: 120_000, cwd: folder,
+    prepare(home, port, slots, ctx) {
+      if (!SECRET.test(ctx.rconPassword || "")) throw Error("Missing private console");
+      const config = path.join(home, "HarshDoorstop/Saved/Config/LinuxServer");
+      fs.mkdirSync(config, { recursive: true, mode: 0o700 });
+      fs.mkdirSync(path.join(home, ".steam/sdk64"), { recursive: true });
+      fs.symlinkSync(path.join(root, "Engine/Binaries/ThirdParty/Steamworks/Steamv157/x86_64-unknown-linux-gnu/steamclient.so"),
+        path.join(home, ".steam/sdk64/steamclient.so"));
+      fs.symlinkSync(path.join(root, "Engine"), path.join(home, "Engine"));
+      fs.symlinkSync(path.join(root, "HarshDoorstop/Content"), path.join(home, "HarshDoorstop/Content"));
+      fs.cpSync(path.join(root, "HarshDoorstop/Binaries"), path.join(home, "HarshDoorstop/Binaries"), { recursive: true });
+      // The console port has no public lease.
+      fs.writeFileSync(path.join(config, "Game.ini"), [
+        "[/script/rcon.rconserversystem]", "bEnabled=True", "ListenPort=" + (port + 2), "Password=" + ctx.rconPassword,
+        "MaxActiveConnections=4", "MaxAuthAttempts=3", "",
+      ].join("\n"), { mode: 0o600 });
+    },
+    args: (home, port, slots, ctx) => [
+      "HarshDoorstop", `Argonne?MaxPlayers=${slots}?bShouldAdvertise=False`, "-Port=" + port, "-QueryPort=" + (port + 1),
+      "-SteamServerName=" + roomName(ctx).replaceAll(" ", "_"), "-log", "-stdout", "-unattended", "-NoSound",
+    ],
+  };
+}
+
+function puckRecipe(root, folder) {
+  return {
+    binary: path.join(root, "Puck"), ownProgram: "Puck", timeout: 90_000, cwd: folder,
+    env: home => ({ LD_LIBRARY_PATH: [home, path.join(home, "Puck_Data/Plugins/AnyCPU")].join(":") }),
+    prepare(home, port, slots, ctx) {
+      for (const name of fs.readdirSync(root)) {
+        if (!/^(?:Puck|Puck_Data|steam_appid\.txt|.+\.so(?:\.0)?)$/.test(name)) continue;
+        fs.cpSync(path.join(root, name), path.join(home, name), { recursive: true });
+      }
+      fs.writeFileSync(path.join(home, "server_config.json"), JSON.stringify({
+        port, name: roomName(ctx), maxPlayers: slots, password: "", tickRate: 200, isPublic: false,
+        useVoip: false, useWhitelist: false, mods: [], gameMode: "public", level: "default", approvalTimeout: 8,
+      }), { mode: 0o600 });
+    },
+    args: home => ["-batchmode", "-nographics", "-logFile", path.join(home, "puck.log")],
+  };
+}
+
+const WARBAND = fileURLToPath(new URL("./warbandRoom.py", import.meta.url));
+
+/** TaleWorlds ships a Windows server only. Its bootstrap gives each room a private copy and Wine prefix. */
+function warbandRecipe(root, folder) {
+  const engine = path.join(root, "mb_warband_dedicated_1174/Mount&Blade Warband Dedicated");
+  return {
+    binary: path.join(engine, "mb_warband_dedicated.exe"), launcher: "/usr/bin/python3", timeout: 180_000, cwd: folder,
+    // A Wine prefix is slow to make, so the next room on this port reuses it.
+    keepHome: true,
+    args: (home, port, slots, ctx) => ["-I", WARBAND, engine, path.join(home, "runtime"), String(port),
+      JSON.stringify({ name: roomName(ctx), maxPlayers: slots })],
+    // Wine closes all its helpers on SIGINT. SIGTERM leaves some behind.
+    recipe: { shutdownSignal: "SIGINT", shutdownSignalGraceMs: 10_000 },
+  };
+}
+
 function engineRecipe(gamesRoot, slug, folder) {
   const root = path.join(gamesRoot, slug);
+  if (slug === "operation-harsh-doorstop") return harshDoorstopRecipe(root, folder);
+  if (slug === "puck") return puckRecipe(root, folder);
+  if (slug === "mount-and-blade-warband") return warbandRecipe(root, folder);
   const sonic = { binary: path.join(root, slug === "srb2" ? "lsdlsrb2" : "ringracers"), cwd: () => root,
     env: () => ({ LD_LIBRARY_PATH: path.join(root, "runtime") }) };
   const flags = port => ["-dedicated", "-nofork", "-port", String(port), "-noaudio", "+advertise", "0"];
@@ -234,7 +305,7 @@ const roomFolder = (home, slug, port) => path.join(home, "party-games", slug, St
 const hostHome = () => process.env.HOME || "/var/lib/playbound-host";
 
 export function partyGameRecipes({ gamesRoot, home = hostHome() }) {
-  return Object.fromEntries(Object.entries(PARTY_GAMES).map(([slug, { first, last, stride = 1 }]) => {
+  return Object.fromEntries(Object.entries(PARTY_GAMES).map(([slug, { first, last, stride = 1, protocol = "udp" }]) => {
     const folder = port => roomFolder(home, slug, port);
     const spec = sourceGames[slug] ? sourceRecipe(gamesRoot, slug, folder)
       : copied[slug] ? copiedRecipe(gamesRoot, slug, folder) : engineRecipe(gamesRoot, slug, folder);
@@ -243,17 +314,17 @@ export function partyGameRecipes({ gamesRoot, home = hostHome() }) {
       if (ctx?.customerOwned || ctx?.identityProfile) throw Error("Party hosting only");
     };
     return [slug, {
-      portStart: first, portEnd: last, portSpan: stride, portStride: stride, protocol: "udp",
+      portStart: first, portEnd: last, portSpan: stride, portStride: stride, protocol,
       binaries: [spec.binary], ...(spec.rcon ? { rcon: spec.rcon } : {}),
       resolveBinary([file], ctx) {
         const program = (ctx && prepared.get(ctx)) || file;
-        return fs.statSync(program, { throwIfNoEntry: false })?.isFile() ? program : null;
+        return fs.statSync(program, { throwIfNoEntry: false })?.isFile() ? spec.launcher ?? program : null;
       },
       async prepareSpawn(port, ctx) {
         shared(ctx);
         const dir = folder(port);
         // Nothing here outlives a party. The port lease keeps two rooms apart.
-        fs.rmSync(dir, { recursive: true, force: true });
+        if (!spec.keepHome) fs.rmSync(dir, { recursive: true, force: true });
         fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
         spec.prepare?.(dir, port, partySlots(slug, ctx), ctx);
         if (spec.ownProgram) prepared.set(ctx, path.join(dir, spec.ownProgram));
@@ -263,7 +334,7 @@ export function partyGameRecipes({ gamesRoot, home = hostHome() }) {
         shared(ctx);
         return spec.args(folder(port), port, partySlots(slug, ctx), ctx);
       },
-      spawnEnv: port => ({ HOME: folder(port), ...spec.env?.() }),
+      spawnEnv: port => ({ HOME: folder(port), ...spec.env?.(folder(port)) }),
       startupReadyTimeoutMs: spec.timeout ?? 60_000,
       async waitReady(room, child, timeout, query) {
         const until = Date.now() + timeout;
@@ -276,7 +347,7 @@ export function partyGameRecipes({ gamesRoot, home = hostHome() }) {
         return false;
       },
       readinessRequirement: "answer a player count query with the requested seats",
-      shutdownSignalGraceMs: 5000,
+      shutdownSignalGraceMs: 5000, ...spec.recipe,
     }];
   }));
 }
@@ -328,6 +399,23 @@ async function querySource(room) {
     const players = /^(\d+) users?\s*$/m.exec(await run("users"))?.[1];
     const limit = /^"maxplayers" is "(\d+)"/m.exec(await run("maxplayers"))?.[1];
     return players && limit ? { players: +players, maxPlayers: +limit } : null;
+  } catch { return null; }
+}
+
+/** Harsh Doorstop's console. Spectators are people too, and whether the human count includes them is not documented. */
+export function parseHarshDoorstop(status, limit) {
+  const counts = [...status.matchAll(/^(\d+) Human Players, (\d+) Bots, (\d+) Spectators\r?$/gm)];
+  const caps = [...limit.matchAll(/^\d+\) HDGameSession \S+\.MaxPlayers = (\d+)\r?$/gm)];
+  if (counts.length !== 1 || caps.length !== 1) return null;
+  const [humans, bots, spectators] = counts[0].slice(1).map(Number);
+  return { players: Math.max(humans, spectators), bots, maxPlayers: Number(caps[0][1]) };
+}
+
+async function queryHarshDoorstop(room) {
+  if (!SECRET.test(room.rconPassword || "")) return null;
+  const run = command => sendSourceRcon({ port: room.port + 2, password: room.rconPassword, command, requireReply: true, timeoutMs: 6000 });
+  try {
+    return parseHarshDoorstop(await run("status"), await run("getall GameSession MaxPlayers"));
   } catch { return null; }
 }
 
@@ -445,6 +533,7 @@ export async function queryPartyGame(room, home = hostHome()) {
   const { gameSlug: slug, port } = room;
   if (sourceGames[slug]) return querySource(room);
   if (slug === "soldat") return querySoldat(room);
+  if (slug === "operation-harsh-doorstop") return queryHarshDoorstop(room);
   if (slug === "cs2d" && room.customerOwned) return ask(port, CS2D_INFO, parseCs2dInfo);
   if (slug === "cs2d") {
     const echo = Buffer.concat([Buffer.from([1, 0, 250]), randomBytes(4)]);
