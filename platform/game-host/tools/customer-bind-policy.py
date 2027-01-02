@@ -86,7 +86,8 @@ AUXILIARY_PROFILES = {
     'cube-2-sauerbraten': (29250,29268,2,((1,socket.IPPROTO_UDP),)),
     'srb2': (29270,29279,1,()),
     'dr-robotniks-ring-racers': (29280,29289,1,()),
-    'nazi-zombies-portable': (29160,29169,1,()),
+    # The engine first opens a UDP socket on a port the system picks.
+    'nazi-zombies-portable': (29160,29169,1,((None,socket.IPPROTO_UDP),)),
     'arma-3': (2402,2420,6,tuple((i,socket.IPPROTO_UDP) for i in (1,2,3,4,None))+((None,socket.IPPROTO_TCP),)),
     'red-eclipse': (28801,28839,2,((1,socket.IPPROTO_UDP),)),
     # Remastered's dedicated transport also creates a client peer with bind(0).

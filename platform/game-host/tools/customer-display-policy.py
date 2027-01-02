@@ -54,6 +54,7 @@ profile '''+name+''' flags=(attach_disconnected,mediate_deleted) {
   /python/** mrix,
   /server/** rwklm,
   /server/runtime/rvgl.64 ix,
+  /tmp/room/soldatserver ix,
   /tmp/** rwklm,
   /dev/** rw,
   /dev/shm/** rwk,

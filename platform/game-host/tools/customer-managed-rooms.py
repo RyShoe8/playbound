@@ -513,11 +513,19 @@ def party_command(game, port, c, root, work, env):
         private_copy(root,room)
         if game=='soldat':
             # The package leaves out the operator's own ban, admin and address lists.
-            (room/'logs').mkdir(mode=0o700,exist_ok=True)
+            # Without the kills folder the server stops with "File not open".
+            (room/'logs/kills').mkdir(mode=0o700,parents=True,exist_ok=True)
             for item in ('remote.txt','banned.txt','bannedhw.txt'):
                 (room/item).touch(mode=0o600)
         engine=room/('cs2d_dedicated' if game=='cs2d' else 'soldatserver')
-        engine.chmod(0o700)
+        if game=='cs2d':
+            # Programs cannot run from the room's temporary folder.
+            engine.unlink()
+            engine.symlink_to(root/engine.name)
+        else:
+            # Soldat finds its files beside its real program, so the room's own copy must run.
+            # customer-display-policy.py allows exactly this path.
+            engine.chmod(0o500)
         config=room/('sys/server.cfg' if game=='cs2d' else 'soldat.ini')
         text=config.read_bytes().decode('latin1')
         if game=='cs2d':
@@ -539,6 +547,7 @@ def party_command(game, port, c, root, work, env):
         (room/'server-init.cfg').write_text(f'updatemaster 0\nserverport {port}\nserverdesc "{name}"\nmaxclients {slots}\n')
         return room,[str(root/'usr/lib/cube2/cube2_server')],env
     if game=='nazi-zombies-portable':
+        env['SDL_AUDIODRIVER']='dummy'
         # Capacity is the number after -dedicated. +maxclients is ignored.
         return root,[str(root/'nzportable64'),'-dedicated',str(slots),'-port',str(port),
                      '+hostname',name.replace(' ','_')[:15],'+map','ndu'],env

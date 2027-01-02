@@ -40,9 +40,11 @@ EXCLUDED = {
     'nazi-zombies-portable': re.compile(r'^nzp/(?:gfx/env/[^/]*waldon|_cache/)', re.I),
     # Live ban, admin and player address lists, and programs for other systems.
     'soldat': re.compile(r'^(?:iphist\.dat|remote\.txt|banned(?:hw)?\.txt|soldatserver\.exe|soldatserver_arm)$'),
-    # The system supplies the first. The room links the rest to the files they stand for.
-    'pre-fortress-2': re.compile(r'^runtime/(?:libstdc\+\+\.so\.6|sdk2013/[^/]+\.so)$'),
+    # The room links these to the files they stand for.
+    'pre-fortress-2': re.compile(r'^runtime/sdk2013/[^/]+\.so$'),
 }
+# Reviewed links to a file outside the source folder. The package gets a copy, and its digest covers it.
+OUTSIDE = {'pre-fortress-2': {'runtime/libstdc++.so.6'}}
 
 
 def members(root, game):
@@ -64,7 +66,7 @@ def members(root, game):
             if LEFTOVERS.search(relative) or skip and skip.search(relative):
                 continue
             target = path.resolve(strict=True)
-            if not target.is_relative_to(root) or not stat.S_ISREG(target.lstat().st_mode):
+            if not (target.is_relative_to(root) or relative in OUTSIDE.get(game, ())) or not stat.S_ISREG(target.lstat().st_mode):
                 raise ValueError('Unexpected package file: ' + relative)
             found.append((relative, target))
     for engine in GAMES[game]:
