@@ -23,6 +23,21 @@ export function IntegrationChecks({ inbox }: { inbox: ReturnType<typeof integrat
   return (
     <section id="integration" className="space-y-3 scroll-mt-20">
       <h2 className="text-lg font-bold">Integration problems</h2>
+      {([["Live player checks", inbox.players], ["Rental requirements", inbox.rentals]] as const).map(([label, rows]) =>
+        rows.length > 0 && (
+          <details key={label} className="rounded-lg border border-border bg-card p-3 text-sm">
+            <summary className="cursor-pointer font-medium">{label} ({rows.length})</summary>
+            <ul className="mt-2 divide-y divide-border">
+              {rows.map(row => (
+                <li key={row.slug + "/" + row.system} className="py-2">
+                  <Link href={"/admin/games/" + row.slug + "/status"} className="font-medium hover:underline">{row.title}</Link>
+                  {" · "}{INTEGRATION_SYSTEM_LABELS[row.system]}
+                  <p className="text-muted-foreground">{row.detail}</p>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
       {!checks.length ? (
         <p className="text-sm text-muted-foreground">No failed or blocked integration steps.</p>
       ) : (

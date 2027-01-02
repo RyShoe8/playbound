@@ -1,3 +1,6 @@
+import { liveCheck } from "@/lib/integrations/liveChecks";
+import { getOfficialPartySteps } from "@/lib/multiplayer/adapters";
+import { partyOnlyIntegration, personalHostingIntegration } from "@/lib/integrations/serverIntegrationDetail";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { filterOpenChecks, integrationInbox } from "@/lib/integrations/inbox";
@@ -37,6 +40,55 @@ it("keeps partial successes open and counts checks separately from games", () =>
 
 it("has no stale counts after all requirements are met", () => {
   const inbox = integrationInbox([game("ready")]);
-  expect(inbox).toEqual({ checks: [], games: 0, failed: 0, blocked: 0 });
+  expect(inbox).toEqual({ players: [], rentals: [], checks: [], games: 0, failed: 0, blocked: 0 });
   expect(renderToStaticMarkup(<IntegrationChecks inbox={inbox} />)).toContain("No failed or blocked");
+});
+
+it("tracks human checks without certifying gameplay or masking regressions", () => {
+  const a = game("caesar-iv");
+  const entry = { status: "blocked" as const, detail: "Run a GOG 1.2 city and restore a .c4s save on Windows. Verify the separate Mac build on Apple silicon with macOS 26 or later." };
+  expect(liveCheck(a.slug, "tested", {...entry, status:"failed"}, a.systems, false)).toBeUndefined();
+  expect(liveCheck(a.slug, "tested", {...entry, detail:"Missing installation"}, a.systems, false)).toBeUndefined();
+  a.systems.install.status = "blocked";
+  expect(liveCheck(a.slug, "tested", entry, a.systems, false)).toBeUndefined();
+  a.systems.install.status = "live";
+  a.systems.tested = liveCheck(a.slug, "tested", entry, a.systems, false)!;
+  expect(a.systems.tested.status).toBe("todo");
+  const html = renderToStaticMarkup(<IntegrationChecks inbox={integrationInbox([a])} />);
+  expect(html).toContain("Live player checks (1)");
+  expect(html).toContain(entry.detail);
+});
+
+it("requires actual party startup and retains separate commercial requirements", () => {
+  const a = game("firestorm");
+  const row = { key:"firestorm:base", recipe:"firestorm", partyStartupVerified:true, testPassed:true, eligible:false,
+    reason:"Party servers are available. CQ-Rift and CQ-Fissure opened and released the same game port in private tests. Verify player counts and commercial hosting permission before rentals." };
+  expect(partyOnlyIntegration([row,row])).toBeUndefined();
+  for (const change of [{partyStartupVerified:false}, {testPassed:false}, {eligible:true}, {reason:"New outage"}, {recipe:"other"}]) {
+    expect(partyOnlyIntegration([{...row,...change}])).toBeUndefined();
+  }
+  a.systems.dedicatedServer = partyOnlyIntegration([row])!;
+  expect(a.systems.dedicatedServer.status).toBe("live");
+  const html = renderToStaticMarkup(<IntegrationChecks inbox={integrationInbox([a])} />);
+  expect(html).toContain("Rental requirements (1)");
+  expect(html).toContain(row.reason);
+});
+
+it("restricts the personal server exception to the reviewed Windows client and launch guide", () => {
+  const entry = { key: "knockout-city:base", reason: "Windows 10.0 build 13885734 authenticated a local test account on a password-protected server and disconnected. Verify an actual match and player counts. Velan limits use to personal, non-commercial play. Rentals need separate permission.",
+    testPassed: null, installed: null, testLabel: "No startup result on this host", eligible:false };
+  const steps = getOfficialPartySteps("knockout-city", null);
+  expect(personalHostingIntegration([entry],steps)).toMatchObject({ status:"na", playerCheck:expect.any(String), rentalCheck:expect.any(String) });
+  expect(personalHostingIntegration([entry],[])).toBeUndefined();
+  expect(personalHostingIntegration([{...entry, testPassed:false}],steps)).toBeUndefined();
+  expect(personalHostingIntegration([{...entry, reason:"Missing files"}],steps)).toBeUndefined();
+});
+
+it("retains a LAN blocker until the matching client can host", () => {
+  const report = game("motocross-madness-2");
+  const entry = {status:"blocked" as const, detail:"Confirm discovery and a complete LAN race using two compatible installations. RC1 network support has not been verified."};
+  expect(liveCheck(report.slug, "lan", entry, report.systems, false)).toBeUndefined();
+  expect(liveCheck(report.slug, "lan", entry, report.systems, true)?.playerCheck).toContain("private IPv4");
+  report.systems.party.status = "blocked";
+  expect(liveCheck(report.slug, "lan", entry, report.systems, true)).toBeUndefined();
 });

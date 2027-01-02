@@ -1,3 +1,4 @@
+import type { IntegrationEntry } from "./types";
 import type { ServerOption } from "@/lib/gameHost/catalogSnapshot";
 import checks from "../../../game-host/tools/catalog-room-results.json";
 
@@ -16,6 +17,38 @@ const resolvedNotes = new Map([
 
 type Option = Pick<ServerOption, "name" | "ready" | "verified" | "reason" | "testLabel"> &
   Partial<Pick<ServerOption, "key" | "recipe" | "testPassed">>;
+
+// Only these reviewed restrictions apply solely to rentals. A changed note,
+// an added edition, or missing live startup proof needs operator review.
+const rentalOnly = new Map([
+  ["firestorm:base", "Party servers are available. CQ-Rift and CQ-Fissure opened and released the same game port in private tests. Verify player counts and commercial hosting permission before rentals."],
+  ["mechwarrior-living-legends:base", "Party hosting only. Two private 0.20.2 rooms passed player queries and port reuse. All 782 Windows files matched revision 26110801. Verify public reachability, customer isolation and rental permission before selling servers."],
+]);
+
+export function partyOnlyIntegration(options: readonly Pick<ServerOption,
+  "key" | "recipe" | "partyStartupVerified" | "reason" | "testPassed" | "eligible">[]): IntegrationEntry | undefined {
+  const [row] = options;
+  if (options.length !== 1 || row.key !== row.recipe + ":base" || row.eligible ||
+      !row.partyStartupVerified || !row.testPassed || rentalOnly.get(row.key) !== row.reason) return;
+  return { status: "live", detail: "Party hosting only · Startup verified · Rentals unavailable. " + row.reason,
+    source: "Current VPS party recipe", rentalCheck: row.reason };
+}
+
+// Velan's bundled Windows user agreement and https://knockoutcity.com/legal/user-agreement
+// limit this build to personal use. A licensed managed offering would need a new review.
+const personalServer = "Windows 10.0 build 13885734 authenticated a local test account on a password-protected server and disconnected. Verify an actual match and player counts. Velan limits use to personal, non-commercial play. Rentals need separate permission.";
+export function personalHostingIntegration(options: readonly Pick<ServerOption,
+  "key" | "reason" | "testPassed" | "testLabel" | "eligible" | "installed">[], steps: readonly string[]): IntegrationEntry | undefined {
+  const [row] = options;
+  if (options.length !== 1 || row.key !== "knockout-city:base" || row.reason !== personalServer ||
+      row.testPassed !== null || row.testLabel !== "No startup result on this host" || row.eligible || row.installed ||
+      !steps.some(step => step.includes("KnockoutCityServer.exe")) ||
+      !steps.some(step => step.includes("-backend=HOST:23600"))) return;
+  return { status: "na", source: "https://knockoutcity.com/legal/user-agreement",
+    detail: "Personal hosting only. Windows Private Server Edition supports a player-run LAN server. PlayBound hosting and rentals are unavailable under the current license.",
+    playerCheck: "Finish a private match on the player’s Windows server and confirm joins and departures. Local sign-in and disconnect passed.",
+    rentalCheck: "Velan permits personal, non-commercial use. Separate permission is required for managed hosting." };
+}
 
 // Historical operator evidence only. Never use this for readiness, rentals,
 // a different edition, or in place of an actual result from this host.

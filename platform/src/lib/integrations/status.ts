@@ -1,3 +1,4 @@
+import { liveCheck } from "./liveChecks";
 import { mediaRows } from "./media";
 import { retiredEditionRedirect } from "../editionRedirects";
 import { hasServerBrowser, isSingleMasterGame } from "@/lib/servers/browserGames";
@@ -589,6 +590,12 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   const stored: Partial<Record<IntegrationSystem, { status: IntegrationEntry["status"]; detail: string }>> = game.integrations?.status ?? {};
   for (const system of INTEGRATION_SYSTEMS) {
     const entry = stored[system];
+    const followUp = entry && liveCheck(slug, system, entry, systems,
+      partyCheck.launchable && partyCheck.modes.includes("self") && !!game.integrations?.multiplayer?.virtualLan?.baseOnly);
+    if (followUp) {
+      systems[system] = followUp;
+      continue;
+    }
     // Pipeline history can explain a discrepancy but cannot grant or revoke a party launch.
     if (system === "party" && entry && ["failed", "blocked", "running"].includes(entry.status)) {
       systems.party.detail += " Pipeline " + entry.status + " · " + entry.detail;

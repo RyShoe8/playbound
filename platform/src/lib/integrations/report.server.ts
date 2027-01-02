@@ -14,7 +14,8 @@ import { normalizeStatus } from "@/lib/catalogStatus";
 import { listAllEditions, listAllEditionsForGame, listedEditionsFromStored } from "@/lib/editions";
 import { modCountsByGame } from "@/lib/mods";
 import { loadServerInventory } from "@/lib/gameHost/catalogSnapshot";
-import { serverIntegrationDetail } from "./serverIntegrationDetail";
+import { getOfficialPartySteps } from "../multiplayer/adapters";
+import { partyOnlyIntegration, personalHostingIntegration, serverIntegrationDetail } from "./serverIntegrationDetail";
 import { campaignHostProbe } from "../events/campaignHostProbe";
 import { isDoneStatus } from "./types";
 import type { Edition } from "@/lib/editionTypes";
@@ -133,6 +134,12 @@ export async function loadIntegrationReports(
         detail: serverIntegrationDetail(options),
         source: "VPS installation and startup checks",
       };
+      if (inventory && !inventory.stale && !inventory.degraded && report.partyCheck?.launchable) {
+        const scoped = report.partyCheck.modes.includes("dedicated")
+          ? partyOnlyIntegration(options)
+          : personalHostingIntegration(options, getOfficialPartySteps(game.slug, null));
+        if (scoped) report.systems.dedicatedServer = scoped;
+      }
       report.done = Object.values(report.systems).filter((s) =>
         isDoneStatus(s.status),
       ).length;

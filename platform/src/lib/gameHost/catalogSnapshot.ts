@@ -12,6 +12,7 @@ import { rotationFromIndex } from "@/lib/communityHosting/rotationCatalog";
 import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
 import { pendingEditions, pendingGameRequirement, rentalProfileAllowed, isPendingEditionOnlyGame } from "@/lib/dedicatedHosting/pendingGames";
 import { fetchGameHostHealth, type GameHostHealth } from "./client";
+import { getPartyHostableGame } from "./catalog";
 import { inspectRecipe, readyRecipes } from "./readiness";
 import boundaries from "../../../game-host/network/room-ports.json";
 import { rentalTrial, trialFor } from "./stagingGames";
@@ -148,6 +149,12 @@ export async function catalogSnapshot() {
     );
     return {
       ...state,
+      // Report the existing party service independently. Do not use this
+      // signal for rental, rotation, event, or edition eligibility.
+      partyStartupVerified: Boolean(!edition && !trial && published && !probe.degraded &&
+        !mappingMismatch && state.verified && ports?.public.length &&
+        ports.public.every(port => Object.hasOwn(ports.limits, port)) &&
+        getPartyHostableGame(slug)?.slug === recipe),
       verified,
       ready,
       reason,
