@@ -6,7 +6,7 @@
       "key": "jazz-jackrabbit-2-collection/jazz-2-plus",
       "expected": {
         "verified": false,
-        "verificationLevel": "playbound_verified",
+        "verificationLevel": "untested",
         "verificationNote": "Draft edition added 2 December 2026; install not yet run end to end.",
         "verifiedAt": null
       },
