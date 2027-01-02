@@ -14,6 +14,7 @@
 import { catalogIntegrationEntries, catalogIntegrations } from "@/lib/integrations/overlay";
 import { editionPartyClients } from "./partyClients";
 import { roomJoinSteps } from "./roomJoinSteps";
+import { PARTY_ONLY_GAMES, isPartyOnlyGame } from "@/lib/gameHost/partyOnlyGames";
 import { editionPartyGuides, nativePartyGuides, nativeVersusGuides, shardNames } from "./partyGuides";
 
 export type MultiplayerAdapterType =
@@ -3709,6 +3710,8 @@ export function getHostedInGameSteps(gameSlug: string, edition?: string | null, 
   const adapter = getMultiplayerAdapter(gameSlug);
   const cfg = catalogIntegrations(partyGame);
   if (cfg?.party?.enabled === false) return [];
+  // The stored steps describe the public server list, not the party's own room.
+  if (isPartyOnlyGame(gameSlug)) return PARTY_ONLY_GAMES[gameSlug].menu ? [PARTY_ONLY_GAMES[gameSlug].menu] : [];
   if (cfg?.multiplayer) return cfg.multiplayer.client?.inGameSteps ?? [];
   if (adapter.client?.inGameSteps?.length) return adapter.client.inGameSteps;
   return roomJoinSteps(partyGame, edition, "dedicated");

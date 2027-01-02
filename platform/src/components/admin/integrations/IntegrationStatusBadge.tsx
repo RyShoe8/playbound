@@ -19,7 +19,8 @@ const DOT: Record<IntegrationStatus, string> = {
   na: "–",
 };
 
-export function IntegrationStatusBadge({ status, compact = false, title }: { status: IntegrationStatus; compact?: boolean; title?: string }) {
+export function IntegrationStatusBadge({ status, compact = false, title, pending = false }:
+  { status: IntegrationStatus; compact?: boolean; title?: string; /** Live or excluded, with follow-up work left. */ pending?: boolean }) {
   return (
     <span
       title={title ?? INTEGRATION_STATUS_LABELS[status]}
@@ -27,7 +28,7 @@ export function IntegrationStatusBadge({ status, compact = false, title }: { sta
         compact ? "size-6 text-xs" : "px-2 py-0.5 text-xs whitespace-nowrap"
       }`}
     >
-      {compact ? DOT[status] : INTEGRATION_STATUS_LABELS[status]}
+      {compact ? DOT[status] + (pending ? "*" : "") : INTEGRATION_STATUS_LABELS[status]}
     </span>
   );
 }

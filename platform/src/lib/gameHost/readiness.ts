@@ -1,5 +1,7 @@
 import type { GameHostHealth } from "./client";
 
+export const KLEI_TOKEN_NEEDED = "Add a private Klei cluster token to the test room and retry";
+
 // Older agents saved preflight blocks as failed starts. Keep the gate closed
 // without copying raw host diagnostics (which can contain paths) to the report.
 export function startupBlock(test?: { ok?: boolean; error?: string | null }) {
@@ -8,7 +10,7 @@ export function startupBlock(test?: { ok?: boolean; error?: string | null }) {
     return "Retry after the shared installation update finishes";
   }
   if (test.error?.endsWith("A Klei cluster token is required at this server's private cluster_token.txt")) {
-    return "Add a private Klei cluster token to the test room and retry";
+    return KLEI_TOKEN_NEEDED;
   }
   return null;
 }

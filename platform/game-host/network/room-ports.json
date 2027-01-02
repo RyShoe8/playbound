@@ -84,5 +84,18 @@
   "openspades": {"first":32887,"last":32905,"stride":2,"public":["udp"],"limits":{"udp":"busy"}},
   "unreal-tournament": {"first":27770,"last":27789,"stride":2,"public":["udp","udp+1"],"limits":{"udp":"initial","udp+1":"query"}},
   "fistful-of-frags": {"first":27650,"last":27659,"stride":1,"public":["udp"],"limits":{"udp":"source"}},
-  "no-more-room-in-hell": {"first":27660,"last":27669,"stride":1,"public":["udp"],"limits":{"udp":"source"}}
+  "no-more-room-in-hell": {"first":27660,"last":27669,"stride":1,"public":["udp"],"limits":{"udp":"source"}},
+  "sven-co-op": {"first":29100,"last":29109,"stride":1,"public":["udp"],"limits":{"udp":"source"}},
+  "dystopia": {"first":29110,"last":29119,"stride":1,"public":["udp"],"limits":{"udp":"source"}},
+  "zombie-panic-source": {"first":29120,"last":29129,"stride":1,"public":["udp"],"limits":{"udp":"source"}},
+  "pirates-vikings-and-knights-ii": {"first":29130,"last":29139,"stride":1,"public":["udp"],"limits":{"udp":"source"}},
+  "pre-fortress-2": {"first":29140,"last":29149,"stride":1,"public":["udp"],"limits":{"udp":"source"}},
+  "cs2d": {"first":29150,"last":29159,"stride":1,"public":["udp"],"limits":{"udp":"initial"}},
+  "nazi-zombies-portable": {"first":29160,"last":29169,"stride":1,"public":["udp"],"limits":{"udp":"initial"}},
+  "soldat": {"first":29180,"last":29189,"stride":1,"public":["udp"],"limits":{"udp":"initial"}},
+  "unreal-tournament-2004": {"first":29200,"last":29239,"stride":4,"public":["udp","udp+1"],"limits":{"udp":"initial","udp+1":"query"}},
+  "urban-terror": {"first":29240,"last":29249,"stride":1,"public":["udp"],"limits":{"udp":"quake"}},
+  "cube-2-sauerbraten": {"first":29250,"last":29269,"stride":2,"public":["udp","udp+1"],"limits":{"udp":"initial","udp+1":"query"}},
+  "srb2": {"first":29270,"last":29279,"stride":1,"public":["udp"],"limits":{"udp":"initial"}},
+  "dr-robotniks-ring-racers": {"first":29280,"last":29289,"stride":1,"public":["udp"],"limits":{"udp":"initial"}}
 }

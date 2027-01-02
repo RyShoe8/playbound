@@ -1,5 +1,6 @@
 import { editionRecipes, editionRecipeSlug, knownRecipePlayerLimit } from "./playerLimits";
 import { trialSampleKey } from "./stagingGames";
+import { PARTY_ONLY_GAMES } from "./partyOnlyGames";
 
 // Numeric game limits are simultaneous player slots on the supported build.
 // A configured/default lobby size or the number of network clients (which can
@@ -100,6 +101,7 @@ const capacities: Record<string, Capacity> = {
   "wolfenstein-enemy-territory": { players: 64 },
   xonotic: { managed: 64 },
   ysoccer: { varies: "mode" },
+  ...Object.fromEntries(Object.entries(PARTY_ONLY_GAMES).map(([slug, game]) => [slug, { players: game.cap, managed: null }])),
 };
 
 const aliases = new Map([

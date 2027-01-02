@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { IntegrationTotals } from "@/components/admin/integrations/IntegrationTotals";
 import { ServerFileCheck } from "./ServerFileCheck";
 import { useMemo, useState } from "react";
 import { filterOpenChecks, type integrationInbox, type OpenCheck } from "@/lib/integrations/inbox";
 import { INTEGRATION_STATUS_LABELS, INTEGRATION_SYSTEM_LABELS } from "@/lib/integrations/types";
 
 export function IntegrationChecks({ inbox }: { inbox: ReturnType<typeof integrationInbox> }) {
-  const { checks, games, failed, blocked } = inbox;
+  const { checks, games, totals } = inbox;
   const [status, setStatus] = useState<OpenCheck["status"] | "all">("all");
   const [system, setSystem] = useState("");
   const [query, setQuery] = useState("");
@@ -18,12 +19,13 @@ export function IntegrationChecks({ inbox }: { inbox: ReturnType<typeof integrat
     return [...counts].sort((a, b) => b[1] - a[1]);
   }, [checks]);
   const visible = filterOpenChecks(checks, status, system, query);
-  const tabs = [["all", "All", checks.length], ["failed", "Failed", failed], ["blocked", "Blocked", blocked]] as const;
+  const tabs = [["all", "All", checks.length], ["failed", "Failed", totals.failed], ["blocked", "Blocked", totals.blocked]] as const;
 
   return (
     <section id="integration" className="space-y-3 scroll-mt-20">
       <h2 className="text-lg font-bold">Integration problems</h2>
-      {([["Live player checks", inbox.players], ["Rental requirements", inbox.rentals]] as const).map(([label, rows]) =>
+      <IntegrationTotals totals={totals} />
+      {([["Live player checks", inbox.players], ["Rental requirements", inbox.rentals], ["Not offered yet", inbox.notOffered]] as const).map(([label, rows]) =>
         rows.length > 0 && (
           <details key={label} className="rounded-lg border border-border bg-card p-3 text-sm">
             <summary className="cursor-pointer font-medium">{label} ({rows.length})</summary>

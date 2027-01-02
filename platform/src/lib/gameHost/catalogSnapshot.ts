@@ -149,15 +149,16 @@ export async function catalogSnapshot() {
     );
     return {
       ...state,
-      // Report the existing party service independently. Do not use this
-      // signal for rental, rotation, event, or edition eligibility.
-      partyStartupVerified: Boolean(!edition && !trial && published && !probe.degraded &&
+      // Report the existing party service independently, including for games
+      // still in Testing. Do not use this signal for rental, rotation, event, or edition eligibility.
+      partyStartupVerified: Boolean(!edition && !trial && game && !probe.degraded &&
         !mappingMismatch && state.verified && ports?.public.length &&
         ports.public.every(port => Object.hasOwn(ports.limits, port)) &&
         getPartyHostableGame(slug)?.slug === recipe),
       verified,
       ready,
       reason,
+      prerequisite,
       key,
       slug,
       edition,
