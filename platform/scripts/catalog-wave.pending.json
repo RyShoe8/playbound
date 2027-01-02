@@ -1,4 +1,417 @@
 {
-  "id": null,
-  "operations": []
+  "id": "empire-earth-and-next-20270102",
+  "mode": "insert-only",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "empire-earth",
+      "expected": null,
+      "insert": {
+        "status": "draft",
+        "title": "Empire Earth: Gold Edition",
+        "tagline": "Start with a club. Finish with a giant robot. Try not to starve in between.",
+        "description": "The 2001 real-time strategy game that covers all of human history in one match, from cavemen throwing rocks to lasers and war machines. Rick Goodman made it after Age of Empires and clearly felt he had stopped too early. The Gold Edition includes The Art of Conquest, which adds a Space Age on top.",
+        "developerSlug": "stainless-steel-studios",
+        "developerName": "Stainless Steel Studios",
+        "genres": [
+          "RTS",
+          "Strategy"
+        ],
+        "tags": [
+          "Classic",
+          "Historical",
+          "Base Building",
+          "LAN",
+          "Sci-Fi"
+        ],
+        "aliases": [
+          "Empire Earth",
+          "Empire Earth 1",
+          "Empire Earth Gold",
+          "Empire Earth The Art of Conquest",
+          "EE1"
+        ],
+        "license": "Proprietary (commercial)",
+        "engine": "Titan",
+        "releaseYear": 2001,
+        "sizeMB": 636,
+        "platforms": [
+          "Windows"
+        ],
+        "features": [
+          "Singleplayer",
+          "Story Campaign",
+          "Multiplayer",
+          "LAN Support",
+          "Map Editor",
+          "Custom Maps"
+        ],
+        "maxPlayers": 8,
+        "launchMethods": [
+          "install"
+        ],
+        "website": "https://www.gog.com/en/game/empire_earth_gold_edition",
+        "steamAppId": "254760",
+        "access": {
+          "priceType": "PAID",
+          "regularPriceCents": 599,
+          "currentPriceCents": 359,
+          "currency": "USD",
+          "purchaseRequired": true,
+          "offers": [
+            {
+              "retailer": "GOG",
+              "url": "https://www.gog.com/en/game/empire_earth_gold_edition",
+              "priceCents": 599,
+              "listPriceCents": 599,
+              "affiliate": false,
+              "lastCheckedAt": "2027-01-02",
+              "isActive": true,
+              "matchSource": "manual"
+            },
+            {
+              "retailer": "Steam",
+              "url": "https://store.steampowered.com/app/254760/",
+              "priceCents": 359,
+              "listPriceCents": 599,
+              "affiliate": false,
+              "lastCheckedAt": "2027-01-02",
+              "isActive": true,
+              "matchSource": "manual"
+            }
+          ]
+        },
+        "coverImage": "https://images.gog-statics.com/df49f2b1be2f16ce1664b0653fd623223066cf80e9723cc86049185eea1fa0c9.jpg",
+        "screenshots": [
+          "https://images.gog-statics.com/4a40d0bc7d402ce84ef514aa2dab8fa82ec0e85f0ada136acbe60474127af75a.jpg",
+          "https://images.gog-statics.com/9602796220a2bf538e7510865d79aced54e143045e43ace4da7cb3a78aee7da9.jpg",
+          "https://images.gog-statics.com/5528481ff53c8220c10356ef50ff60456f43da4f814f5a819c0c4ff155580e60.jpg",
+          "https://images.gog-statics.com/12428d5ac0ef83c84077359009e1d2bede2450aa929171f3dcf2f44ffb1475b5.jpg",
+          "https://images.gog-statics.com/f747b3ff16c8002297c59cc46ae3384ead216d0fb81a8f960ec514d8315db1f7.jpg",
+          "https://images.gog-statics.com/a966e9af55d84c841490ed46c260e5e2deca06918b3e5675758cfa67edd94469.jpg",
+          "https://images.gog-statics.com/aa2739df2c41b8a8e048f879e1d4dc4b07ff7e9953b8b3e969efcc3e2fd8d31f.jpg",
+          "https://images.gog-statics.com/b0f98e4afee9e5a86e1e2f23d1d1419b77c98d921d138f8c8fc48a614b569c33.jpg"
+        ],
+        "videos": [
+          "https://www.youtube.com/watch?v=k6ik9Stjc60"
+        ],
+        "systemRequirements": {
+          "min": "Windows 10 or 11; 1.8 GHz processor; 2 GB RAM; 3D graphics card with DirectX 9.0c. Steam lists 1 GB RAM and 4 GB of free space.",
+          "recommended": "Not published."
+        },
+        "hardwareRequirements": {
+          "min": {
+            "os": [
+              "windows"
+            ],
+            "arch": [
+              "x86",
+              "x64"
+            ],
+            "cpuText": "1.8 GHz processor",
+            "gpuText": "3D graphics card compatible with DirectX 9.0c",
+            "ramMB": 2048,
+            "storageMB": 4096,
+            "apis": [
+              "dx9"
+            ]
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://www.gog.com/en/game/empire_earth_gold_edition",
+            "verifiedAt": "2027-01-02"
+          }
+        },
+        "launcherInstall": {
+          "enabled": true,
+          "kind": "external",
+          "url": "https://www.gog.com/en/game/empire_earth_gold_edition",
+          "steamAppId": "254760",
+          "exeHint": "Empire Earth.exe",
+          "knownExePaths": [
+            "C:\\GOG Games\\Empire Earth Gold Edition\\Empire Earth\\Empire Earth.exe",
+            "C:\\GOG Games\\Empire Earth Gold\\Empire Earth\\Empire Earth.exe",
+            "%PROGRAMFILES(X86)%\\GOG Galaxy\\Games\\Empire Earth Gold Edition\\Empire Earth\\Empire Earth.exe",
+            "%PROGRAMFILES(X86)%\\GOG Galaxy\\Games\\Empire Earth Gold\\Empire Earth\\Empire Earth.exe"
+          ],
+          "registryTitles": [
+            "Empire Earth Gold Edition",
+            "Empire Earth: Gold Edition",
+            "Empire Earth Gold"
+          ],
+          "note": "Paid game. Buy and install it from GOG or Steam. PlayBound finds the installed copy, or use Locate to point to it."
+        },
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": true,
+          "activelyMaintained": false,
+          "standsAlone": true,
+          "highQuality": true,
+          "lastVerified": "2027-01-02",
+          "verdict": "Slow to start and impossible to leave. You spend ten minutes picking berries, look up, and somebody has invented the bomber."
+        },
+        "thatOneThing": "A Prophet can call an earthquake down on the enemy's town. Your neighbor spent an hour on those walls, and you brought one bearded man.",
+        "whyWePickedIt": "We picked Empire Earth because nobody has really done this again. Plenty of strategy games cover a century or two. This one hands you a club and a campfire, and if you survive long enough it hands you a robot the size of a building. It is a little lumpy and the early game takes its time, but the payoff of crossing a whole age ahead of your rival still lands. It is also inexpensive, DRM-free on GOG, and now has fans rebuilding it for modern PCs.",
+        "bestFor": [
+          "one match that runs from stone clubs to laser weapons",
+          "to design your own civilization, bonus by bonus",
+          "long evenings of base building with a few friends"
+        ],
+        "notFor": [
+          "a match should be over in twenty minutes",
+          "you expect online play to work out of the box",
+          "old 3D graphics and stubborn unit pathfinding would bother you"
+        ],
+        "comparableTo": [
+          "Age of Empires II",
+          "Rise of Nations",
+          "Age of Mythology"
+        ],
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Buy Empire Earth Gold Edition on GOG for a DRM-free copy. Steam sells it too."
+          },
+          {
+            "platform": "windows",
+            "text": "Install it. PlayBound finds the installed copy and adds it to your library."
+          },
+          {
+            "platform": "windows",
+            "text": "If it does not appear, press Locate on this page and pick Empire Earth.exe in the folder named Empire Earth."
+          }
+        ],
+        "firstPlaySteps": [
+          {
+            "platform": "all",
+            "text": "Start with the Learning Campaign. It teaches the controls through the rise of Phoenicia and Byzantium."
+          },
+          {
+            "platform": "all",
+            "text": "For a first random map, pick a later starting epoch. The Prehistoric opening is the slowest part of the game."
+          },
+          {
+            "platform": "all",
+            "text": "Run the original game once before you open The Art of Conquest."
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does Empire Earth: Gold Edition have multiplayer?",
+            "a": "Yes, for up to 8 players on a local network or by direct connection. The official online servers closed in November 2008. The fan-run NeoEE project offers a replacement lobby."
+          },
+          {
+            "q": "What is in the Gold Edition?",
+            "a": "The original 2001 game and its 2002 expansion, The Art of Conquest. The expansion adds a Space Age, Japan and Korea, a special power for every civilization and three more campaigns. Each part has its own program."
+          },
+          {
+            "q": "How many epochs are there?",
+            "a": "Fourteen in the original, from the Prehistoric Age to the Nano Age. The Art of Conquest adds the Space Age, which makes fifteen. You can pick where a match starts and where it ends."
+          },
+          {
+            "q": "Should I buy Empire Earth on GOG or Steam?",
+            "a": "Both normally cost $5.99. The GOG copy is DRM-free and is the one we suggest as the base for the Empire Earth Next edition."
+          },
+          {
+            "q": "What is the Empire Earth Next edition?",
+            "a": "A fan-made rebuild of The Art of Conquest for current Windows PCs, with matches for up to 16 players and its own online lobby. It is a separate install and leaves your original game alone."
+          }
+        ],
+        "longDescription": "Most strategy games pick a war. Empire Earth picks all of them. A single match can open with five half-dressed people beside a hut and close with lasers, bombers and walking machines arguing over the same hill.\n\nIt came out in November 2001 from Stainless Steel Studios, led by Rick Goodman, who had designed the first Age of Empires. The family resemblance is obvious. Citizens chop, dig, hunt and farm. You spend the haul on buildings, train an army and advance to the next age. The difference is that the ages refuse to stop. There are fourteen epochs in the original, running from the Prehistoric Age through the Renaissance and two World Wars into the Digital and Nano ages.\n\nThat sweep changes how you think. Spearmen beat horsemen until somebody shows up with muskets. Walls are wonderful right up to the invention of artillery, and then the sky becomes a problem too. Arriving in a new epoch first is the best feeling in the game. Arriving second means watching airplanes cross a town that is still very proud of its catapults.\n\nThere are smaller ideas worth finding. Heroes come in two types: strategists heal troops and unsettle the enemy, while warriors fight hard and lift morale. Prophets call down disasters, including earthquakes, which is a rude way to settle a border dispute. You can spend points to build your own civilization and decide whether your people are farmers, sailors or simply very good at tanks. If you would rather not, 21 ready-made ones are waiting.\n\nSolo players get campaigns too. The Greeks run from the Trojan War to Alexander. The English go from William the Conqueror to Waterloo. The Germans cover both World Wars, and the Russian story heads into an invented future with a great deal of shouting. The Gold Edition also includes The Art of Conquest from 2002, with Roman, Pacific and Asian campaigns, a Space Age, two more civilizations and a special power for each side.\n\nNow the honest part. This is a game from 2001 and it moves like one. The Prehistoric opening is slow. Units get stuck on each other. The menus and panels stretch on a wide screen. The official online service closed in 2008, so playing with friends now means a local network, a direct connection or a fan-run lobby.\n\nNone of that has dulled the main idea. Nothing else makes progress feel this physical: you remember the mud, because an hour ago you were standing in it. For a few dollars and no DRM on GOG, that is the whole of history with very little small print. If you want the same game with fewer old habits, look at the Empire Earth Next edition."
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "empire-earth/empire-earth-next",
+      "expected": null,
+      "insert": {
+        "name": "Empire Earth Next",
+        "shortDescription": "The Art of Conquest rebuilt by fans for current PCs, with 16-player matches, an online lobby and smarter computer opponents.",
+        "description": "Protryon is rebuilding Empire Earth: The Art of Conquest from source, and the whole game now runs on new code. It starts without old system files, fills a modern screen and has a working online lobby again.\n\nIt is an unofficial fan project that changes almost daily. You need your own copy of Empire Earth: Gold Edition.",
+        "isStandalone": false,
+        "platforms": [
+          "Windows"
+        ],
+        "links": {
+          "website": "https://github.com/Protryon/empire_earth_next",
+          "discord": "",
+          "wiki": "",
+          "github": "https://github.com/Protryon/empire_earth_next",
+          "forum": ""
+        },
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "locate-then-zip",
+            "requiresBaseDir": true,
+            "versionLabel": "Rolling release",
+            "sizeMB": 397,
+            "baseExeHint": "EE-AOC.exe",
+            "baseRootFiles": [
+              "Empire Earth - The Art of Conquest/EE-AOC.exe"
+            ],
+            "baseCopySubdirs": [
+              "Empire Earth - The Art of Conquest/Data/WONLobby Resources"
+            ],
+            "note": "Needs your own installed copy of Empire Earth: Gold Edition (GOG or Steam). PlayBound checks for it, then downloads the rebuilt game into a separate folder. Your original stays untouched.",
+            "overlayUrl": "https://github.com/Protryon/empire_earth_next/releases/download/rolling/EE-AOC-main-windows-x86_64.zip",
+            "overlayFileName": "EE-AOC-main-windows-x86_64.zip",
+            "extraOverlays": [
+              {
+                "url": "https://github.com/Protryon/empire_earth_next/releases/download/open-media-bf3053b49/ee_open_media-bf3053b49.zip",
+                "fileName": "ee_open_media-bf3053b49.zip",
+                "checksumMd5": "71de7c66361fc0d0655a27ebb3388bde"
+              }
+            ],
+            "exeHint": "EE-AOC.exe",
+            "expectedPaths": [
+              "EE-AOC.exe",
+              "Data/db",
+              "Data/ai",
+              "Data/Models",
+              "Data/Textures",
+              "Data/Campaigns",
+              "Users"
+            ]
+          }
+        },
+        "firstPlaySteps": [
+          {
+            "platform": "all",
+            "text": "For a quick first match choose Single Player, Play Random Map, then Start Game."
+          },
+          {
+            "platform": "all",
+            "text": "To play online, choose Multiplayer, then Play as Guest. No account is needed."
+          },
+          {
+            "platform": "all",
+            "text": "Everyone in a match needs the same build. If a friend cannot join, both of you should reinstall this edition."
+          },
+          {
+            "platform": "all",
+            "text": "Your saved games are in Data/Saved Games. Copy that folder somewhere safe before you reinstall."
+          }
+        ],
+        "version": "Rolling release",
+        "license": "No license granted; unofficial fan project, original game required",
+        "verificationNote": "",
+        "branding": {
+          "logo": "",
+          "heroImage": "https://playbound.club/games/empire-earth/next/middle-ages.webp",
+          "screenshots": [
+            "https://playbound.club/games/empire-earth/next/middle-ages.webp",
+            "https://playbound.club/games/empire-earth/next/atomic-age.webp",
+            "https://playbound.club/games/empire-earth/next/prehistoric-age.webp",
+            "https://playbound.club/games/empire-earth/next/game-setup.webp",
+            "https://playbound.club/games/empire-earth/next/main-menu.webp"
+          ],
+          "videos": []
+        },
+        "features": [
+          "Singleplayer",
+          "Story Campaign",
+          "Multiplayer",
+          "LAN Support",
+          "Cross-play",
+          "Mod Support",
+          "Map Editor",
+          "Custom Maps"
+        ],
+        "tags": [
+          "Classic",
+          "Historical",
+          "Base Building",
+          "LAN"
+        ],
+        "aliases": [
+          "EE Next",
+          "EENext",
+          "empire_earth_next",
+          "Empire Earth Rust"
+        ],
+        "languages": [
+          "English",
+          "Czech",
+          "German",
+          "Spanish",
+          "French",
+          "Italian",
+          "Korean",
+          "Polish",
+          "Portuguese (Brazil)",
+          "Russian",
+          "Chinese (Simplified)",
+          "Chinese (Traditional)"
+        ],
+        "requirements": {
+          "min": "64-bit Windows PC with a DirectX 12 or Vulkan graphics card. The project does not publish processor or memory figures.",
+          "recommended": "Not published.",
+          "notes": "You need Empire Earth: Gold Edition installed, plus about 600 MB for this edition. The optional high-resolution textures are a separate 1.3 GB download from the project."
+        },
+        "releaseYear": 2026,
+        "developerSlug": "protryon",
+        "developerName": "Protryon",
+        "credits": [
+          {
+            "name": "Protryon",
+            "role": "Creator and lead developer",
+            "url": "https://github.com/Protryon/empire_earth_next"
+          },
+          {
+            "name": "Grille",
+            "role": "Age of AI computer opponent",
+            "url": "https://github.com/Grille/Empire-Earth-Age-of-AI"
+          },
+          {
+            "name": "Stainless Steel Studios",
+            "role": "Original game",
+            "url": ""
+          },
+          {
+            "name": "Mad Doc Software",
+            "role": "The Art of Conquest",
+            "url": ""
+          }
+        ],
+        "longDescription": "Old games usually get a patch. Empire Earth got a transplant. Empire Earth Next takes The Art of Conquest, the 2002 expansion, and replaces the code underneath it, all half a million lines or so, while leaving the game on top looking exactly as you remember.\n\nIt began with a community effort to reconstruct the original source. Protryon then moved the whole thing to Rust, a modern programming language, and kept going. The result opens straight into the familiar red menu, fills a wide screen and no longer leans on graphics files from the year of its birth.\n\nThe best change is company. The original stopped at 8 players; random maps here take 16, with the population limit raised to 2,000 and adjustable up to 10,000. There is an online lobby again, with guest names and no account needed, as well as local network play. Windows players can even share a match with people using the project's browser version, as long as the host turns on Browser crossplay and everyone has the same build.\n\nThe computer has been to school too. Classic is a tuned version of the original opponent. Age of AI, based on Grille's mod of the same name, is the other choice, and each seat can have its own. The Roman, Pacific and Asian campaigns are in the menu, along with the scenario and campaign editors. The campaigns from the first game are not included, so keep your original install for the Greeks and the Germans.\n\nNow the honest part. This is a moving target. New builds appear almost every day, and the project makes no promise to open old saves or to join games with the original version. There are no movies. Some screens still show their old square layout at the edges. Online matches need matching builds, so two friends who installed a week apart may have to reinstall before they can play.\n\nIt is also unofficial. Rebellion owns Empire Earth and has not endorsed this, and the project grants no license of its own. It asks that you own the game, so PlayBound looks for your installed Gold Edition first and then puts this in its own folder.\n\nIf you have a soft spot for this game and a group chat that remembers it, this is the version that gets sixteen of you onto one very crowded map.",
+        "whyWePickedIt": "We picked Empire Earth Next because it fixes the two things that kept people from coming back: getting the old game to behave, and finding anyone to play with. It keeps the look and rules, doubles the player count and brings back an online lobby. It is changing fast and it says so, which we respect. Keep the original nearby for its first four campaigns, and use this one when friends are around.",
+        "bestFor": [
+          "to put up to 16 players on one Empire Earth map",
+          "an online lobby you can join as a guest",
+          "the old look and rules without the old setup trouble"
+        ],
+        "notFor": [
+          "you want the Greek, English, German or Russian campaigns",
+          "a build that changes every few days would annoy you",
+          "you need saves that are sure to open in later versions"
+        ],
+        "faq": [
+          {
+            "q": "Do I need to own Empire Earth?",
+            "a": "Yes. The project asks for a legal copy, and PlayBound checks for an installed Empire Earth: Gold Edition before it downloads anything."
+          },
+          {
+            "q": "How many people can play Empire Earth Next?",
+            "a": "Up to 16 on random maps, online or on a local network. Computer players can fill the empty seats."
+          },
+          {
+            "q": "Can I play with people who have the original Empire Earth?",
+            "a": "No. Everyone needs Empire Earth Next, and everyone needs the same build of it."
+          },
+          {
+            "q": "Is this an official version?",
+            "a": "No. It is a fan project with no connection to Rebellion, which owns Empire Earth. The project grants no license of its own."
+          },
+          {
+            "q": "Does it work on Mac or Linux?",
+            "a": "The project publishes builds for Apple Silicon Macs and Linux on its GitHub page. PlayBound installs the Windows one."
+          },
+          {
+            "q": "Does it change my original game?",
+            "a": "No. It goes into its own folder with its own saves and settings."
+          }
+        ]
+      }
+    }
+  ]
 }
