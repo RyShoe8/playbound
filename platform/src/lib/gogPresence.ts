@@ -20,6 +20,9 @@ const games = new Map<string, [string, string]>([
   ["syndicate-wars", ["syndicate_wars", "1207659193"]],
   ["strike-commander", ["strike_commander", "1207659195"]],
   ["slipstream-5000", ["slipstream_5000", "1207658953"]],
+  // The store sells Might and Magic 1–6 together. The installed 4–5 game
+  // has its own GOG ID and primary task. Never match the bundle's DOSBox.
+  ["might-and-magic-4-5-world-of-xeen", ["might_and_magic_6_limited_edition", "1207661233"]],
   ["top-hunter-roddy-and-cathy", ["top_hunter_roddy_cathy", "1635944408"]],
 ]);
 

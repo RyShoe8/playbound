@@ -11,6 +11,18 @@ export function serverBots(recipe: string) {
   if (limited) return { kind: "mode", detail: limited } as const;
   if (none.has(recipe)) return { kind: "none", detail: "No automatic player bots in this server recipe." } as const;
 
+  // https://steamcommunity.com/app/489940/discussions/0/3432326055086314919/
+  if (recipe === "battalion-legacy") {
+    return { kind: "review", detail: "Start with NumBots=0 and FillEmptySlotsWithBots=False. Restart with fill enabled and compare both team rosters against MaxPlayersPerTeam. Verify a human replaces a bot and the team refills after they leave. A console acknowledgement alone can be misleading." } as const;
+  }
+  // https://store.steampowered.com/app/1527890/Dysterra/
+  if (recipe === "dysterra") {
+    return { kind: "review", detail: "On the Windows server, record occupancy before and after a player enters a robot or mercenary encounter. Check whether the server can put AI in a vacant player slot and return it to a joining human. Exclude enemies from player counts." } as const;
+  }
+  // https://steamcommunity.com/app/655780/allnews/
+  if (recipe === "project-5-sightseer") {
+    return { kind: "review", detail: "Check P5SServer for an AI player option. Compare the roster before and after visiting an NPC outpost. Verify that an arriving human can take an AI player’s slot. NPC outposts alone do not count." } as const;
+  }
   // https://steamcommunity.com/games/dystopia/announcements?l=english
   if (recipe === "dystopia") {
     return { kind: "review", detail: "On dys_detonate, check bot_quota and bot_status with a human connected. Verify the reserved human slot, then rotate to a map outside bot_allowed_maps and confirm the bots leave. Check empty-server behavior separately." } as const;

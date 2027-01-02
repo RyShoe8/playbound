@@ -11,6 +11,15 @@ function game(slug: string, ...extra: ControlSchemeBlock[]) {
 }
 
 describe("catalog input guidance", () => {
+  it("labels Death Rover as a suggested layout and keeps authored gamepad bindings", () => {
+    const base = game("death-rover");
+    const pad = withInputGuide(base).controls?.schemes.find(s => s.scheme === "controller");
+    expect(pad).toMatchObject({ layout: "Suggested layout", sourceUrl: "https://store.steampowered.com/app/5715370/" });
+    expect(pad?.bindings?.find(b => b.input === "LT / L2")?.action).toContain("magnet");
+    const custom = game("death-rover", { scheme: "controller", supported: true, bindings: [{ input: "A", action: "Shoot" }] });
+    expect(withInputGuide(custom)).toBe(custom);
+  });
+
   it.each([
     ["dystopia","Run second hacking program","2"],
     ["zombie-panic","Reload","R"],

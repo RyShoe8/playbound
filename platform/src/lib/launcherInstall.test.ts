@@ -14,14 +14,17 @@ const base = {
 };
 
 describe("GOG catalog routes", () => {
-  it("matches Slipstream's GOG product without restoring a removed catalog DOSBox fix", () => {
-    const url = "https://www.gog.com/en/game/slipstream_5000";
+  it.each([
+    ["might-and-magic-4-5-world-of-xeen", "might_and_magic_6_limited_edition", "1207661233"],
+    ["slipstream-5000", "slipstream_5000", "1207658953"],
+  ])("matches the GOG product for %s without restoring a removed DOSBox fix", (slug, store, id) => {
+    const url = "https://www.gog.com/en/game/" + store;
     const read = (fixes?: { gogDosBox?: boolean } | null, destination = url) => toLauncherCatalogEntry({
-      ...base, slug: "slipstream-5000",
+      ...base, slug,
       launcherInstall: { kind: "external", enabled: true, url: destination, fixes },
     });
     expect(read({ gogDosBox: true })).toMatchObject({
-      gogPresenceId: "1207658953", fixes: { gogDosBox: true },
+      gogPresenceId: id, fixes: { gogDosBox: true },
     });
     expect(read({ gogDosBox: true }, url + "_other")?.gogPresenceId).toBeUndefined();
     for (const removed of [undefined, null, {}, { gogDosBox: false }]) {

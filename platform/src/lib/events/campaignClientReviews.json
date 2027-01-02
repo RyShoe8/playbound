@@ -1,4 +1,12 @@
 {
+  "death-rover": {
+    "signature": "1abfd6dbfe5f14857cbffa180c147c62477ecedf79e967d15f879bc73f1b5cc8",
+    "data": "Break room and three-round table",
+    "finding": "PlayBound can bring the group to the same game over the network. It cannot tell which seats went down from the break room, who was ejected in each round or who topped the three-round standings.",
+    "counterexample": "Keep the same party for two trips. Let the same driver win Air Rover both times and change who wins Ball and Tank Rover. The connection and last survivor can match while the overall winner changes.",
+    "reference": "https://store.steampowered.com/app/5715370/DEATH_ROVER/",
+    "reviewed": "2027-01-02"
+  },
   "blackwake": {
     "signature": "1fec0206a9831f213ed8f37a3c1dbd72b2317d46f4a854af5485dc9ca1388e53",
     "data": "Crew assignments on a public server",

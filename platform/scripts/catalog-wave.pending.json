@@ -1,4 +1,106 @@
 {
-  "id": null,
-  "operations": []
+  "id": "windows-local-progress-20270102-w",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "might-and-magic-4-5-world-of-xeen",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "gogDosBox": true,
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "goggame-1207661233.info",
+                  "child": "cloud_saves",
+                  "maxParents": 1
+                },
+                "files": [
+                  "XEEN??.SAV",
+                  "DARK??.SAV",
+                  "XEEN??.WOX",
+                  "DARK??.WOX",
+                  "WORLD/XEEN??.SAV",
+                  "WORLD/DARK??.SAV",
+                  "WORLD/XEEN??.WOX",
+                  "WORLD/DARK??.WOX"
+                ]
+              },
+              "verified": "GOG product 1207661233, Windows build 52098174859503914. https://www.pcgamingwiki.com/wiki/World_of_Xeen and https://www.gog.com/forum/might_and_magic_series/world_of_xeen_save_conversion document DOSBox redirection and WORLD slots. Tested using synthetic Windows snapshots and restores only.",
+              "notice": "Windows GOG version only. Back up numbered DOSBox saves and restore with the same version. Speech and text saves use different formats. ScummVM saves and settings are excluded. In-game loading is untested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "battalion-legacy",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/Battalion/Saved/SaveGames",
+                "files": [
+                  "*.sav"
+                ]
+              },
+              "verified": "Steam Auto-Cloud for app 489940 lists WinAppDataLocal/Battalion/Saved/SaveGames/*.sav on Windows. https://steamdb.info/app/489940/ufs/ Tested using synthetic Windows snapshots and restores only.",
+              "notice": "Windows only. Backs up local .sav files. Online rank and server data stay with the service. Let Steam finish syncing before restoring. In-game loading is untested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dysterra",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/Dysterra/Saved/SaveGames",
+                "files": [
+                  "*.sav",
+                  "*.json"
+                ]
+              },
+              "verified": "Steam Auto-Cloud for app 1527890 lists .sav and .json in WinAppDataLocal/Dysterra/Saved/SaveGames on Windows. https://steamdb.info/app/1527890/ufs/ Tested using synthetic Windows snapshots and restores only.",
+              "notice": "Windows only. Backs up local .sav files and their JSON data. A server’s world stays on the server. Close the game and let Steam finish syncing before restoring. In-game loading is untested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "project-5-sightseer",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": "%DOCUMENTS%/Sightseer/Worlds",
+              "verified": "The accepted Windows save location and host transfer instructions identify local world folders. https://steamcommunity.com/app/655780/discussions/0/2686880925151051904/ and https://steamcommunity.com/app/655780/discussions/0/1692659135912340455/ Tested using synthetic Windows snapshots and restores only.",
+              "notice": "Windows only. Backs up all locally hosted worlds together. Restoring replaces the local Worlds folder. Keep a copy of newer worlds first. Dedicated servers and server settings are separate. In-game loading is untested."
+            }
+          }
+        }
+      }
+    }
+  ]
 }

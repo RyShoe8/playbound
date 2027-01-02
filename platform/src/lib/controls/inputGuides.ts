@@ -38,6 +38,10 @@ function metalSlug(edition: 2 | 4): Guide {
 }
 
 const pcPadGuides: Record<string, Guide> = {
+  "death-rover": padGuide(5715370,
+    "Steam lists partial controller support. Try these assignments in Steam Input if you need a custom layout. In Ball Rover, catch a ball with the magnet and fire it back. Check your fire button again when the round switches to tanks or aircraft.",
+    { "Left stick": "Move the rover", "LT / L2": "Catch with the magnet in Ball Rover",
+      "RT / R2": "Fire a captured ball or shoot in Tank and Air Rover" }),
   "cubic-odyssey": padGuide(3400000,
     "Start on foot. Try scanning a resource, mining it and switching slots before takeoff. Check the flight prompts separately for warp and stabilization.",
     { ...shooter, LT: "Secondary fire", A: "Jump", B: "Crouch", X: "Interact", Y: "Scanner",
