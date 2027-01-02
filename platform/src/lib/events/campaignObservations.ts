@@ -50,10 +50,6 @@ export const observationPlans = new Map<string, { edition:string; setup:string; 
     setup: "Copy the same TES3MP world.json before and after delivering the package to Caius. Use a fresh shared journal. This checks the world milestone only.",
     command: "python scripts/observe-saves.py morrowind before.json after.json"
   }],
-  ["openttd", {
-    edition: "official",
-    setup: "Include game-host/pb_goal_review.nut in the private GameScript. Call PBGoalBefore(id) and PBGoalAfter(ticket, id) around SetCompleted. Copy the PB_GOAL_REVIEW line without the log prefix."
-  }],
   ["trackmania", {
     edition: "official",
     setup: "For legacy Time Attack, save one JSON array of XML-RPC [method, params] pairs. Include BeginMap, BeginMatch, PlayerFinish, EndMatch and EndMap. Keep logins local. Script-mode rankings without BestTime cannot be checked."

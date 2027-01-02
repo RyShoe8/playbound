@@ -29,7 +29,6 @@ it.each([
   ["counter-strike-2",cs({interrupted:false,scores:[8,2],sideSwitches:0}),cs({interrupted:false,scores:[8,3],sideSwitches:0})],
   ["assaultcube",ctf,ctf.replace("game finished","2 minutes remaining")],
   ["trackmania",track,track.replace("35000","0")],
-  ["openttd","PB_GOAL_REVIEW goal=0 from=1 to=4","PB_GOAL_REVIEW goal=0 from=3 to=1"],
   ["bombsquad",night,night.replace("[0,3]","[0,0]")],
   ["morrowind",saves("morrowind",{quest:"a1_1_findspymaster",milestone:14,personalCredit:false}),
     saves("morrowind",{quest:"a1_1_findspymaster",milestone:14,personalCredit:true})],

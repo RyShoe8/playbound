@@ -9593,6 +9593,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
         playerName: activePlayerName,
         serverName: activeServerName,
         userDataPath: app.getPath("userData"),
+        documentsDir: app.getPath("documents"),
       });
     } catch (err) {
       console.warn(`[player-name] auto-config skipped for ${slug}:`, err?.message || err);
@@ -9919,6 +9920,23 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   } else if (resolvedJoin?.host && Array.isArray(connectArgs) && connectArgs.length > 0) {
     args = args.filter((a) => !/^--connect(?:=|$)/i.test(String(a)));
     args.push(...require("./services/campaignJoin").seatArgs(slug,opts?.missionSeat));
+    if (slug === "openttd" && opts?.missionSeat) {
+      args.push(...require("./services/ttdSeat").ttdSeatArgs({
+        ticket: opts.missionSeat,
+        folder: path.join(app.getPath("userData"), "campaigns", "openttd"),
+        home: app.getPath("home"),
+        documents: app.getPath("documents"),
+      }));
+    }
+    if (slug === "hypersomnia" && opts?.missionSeat) {
+      args.push(...require("./services/hyperSeat").hyperSeatArgs({
+        ticket: opts.missionSeat,
+        folder: path.join(app.getPath("userData"), "campaigns", "hypersomnia"),
+        playerName: activePlayerName,
+        home: app.getPath("home"),
+        documents: app.getPath("documents"),
+      }));
+    }
     args.push(...applyConnectTemplates(connectArgs, resolvedJoin, edSlug));
   } else {
     args.push(...staticLaunchArgs(connectArgs));

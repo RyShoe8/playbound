@@ -6,12 +6,11 @@ import { kartOrder, kartSlug } from "../src/lib/events/campaignKart.server";
 import { checkFearScoreboard, checkRebornRound } from "../src/lib/events/campaignRoundLogs";
 import { checkHawakeningHistory, checkHawakeningReservation, lookupHawakening } from "../src/lib/events/campaignHawakening.server";
 import { checkPlanetSideCapture, checkPlanetSideReservation } from "../src/lib/events/campaignPlanetSide";
-import { checkHypersomniaFinal } from "../src/lib/events/campaignHypersomnia.server";
 import { checkSiegeReplay, checkSiegeRoster } from "../src/lib/events/campaignSiege";
 import { checkLibreCorsa } from "../src/lib/events/campaignLibreCorsa";
 import { checkZeroKDuel } from "../src/lib/events/campaignZeroK.server";
 import { checkBarDuel } from "../src/lib/events/campaignBar.server";
-import { checkFreecivFinal, checkOutcastFinal, checkQuake3Final } from "../src/lib/events/campaignTeamReview.server";
+import { checkOutcastFinal, checkQuake3Final } from "../src/lib/events/campaignTeamReview.server";
 import { capturePlan, captureArguments } from "../src/lib/events/campaignFilePlans";
 import { z } from "zod";
 import { beginChapter, planFromTemplate, applyFinal, type ResultReader } from "../src/lib/events/campaign";
@@ -25,7 +24,7 @@ const key=z.string().trim().min(1).max(160);
 const time=z.number().int().positive();
 const input=z.object({
   game:key, edition:key, build:key, map:key, match:key, attempt:key,
-  startedAfter:time, endedBy:time, region:key.optional(), serverPublicKey:key.optional(),
+  startedAfter:time, endedBy:time, region:key.optional(),
   roster:z.array(z.object({account:key,id:key,team:key,side:key,bot:z.boolean()})).min(2).max(128),
   goal:z.object({objective:key,world:key.optional(),baseline:z.number().int().optional(),target:z.number().int().optional()}).optional(),
   record:z.discriminatedUnion("kind",[
@@ -43,8 +42,7 @@ function checkReservation(b: z.infer<typeof input>) {
       new Set(b.roster.map(p => p.id)).size !== b.roster.length)
     throw Error("Each seat needs a different player and account");
   if (b.roster.some(seat => seat.bot)) throw Error("Reserve linked human seats only");
-  // LibreCorsa uses "driver" for every seat. Freeciv can have several
-  // nations in an alliance. Neither reader assigns a team by side.
+  // LibreCorsa uses "driver" for every seat, so its side says nothing about the team.
   if (b.game === "librecorsa" || (!seriesTemplates.some(t => t.gameSlug === b.game) && !lookupPlans.has(b.game))) return;
   const sides = new Map(b.roster.map(p => [p.side, p.team]));
   if (new Set(sides.values()).size !== sides.size || b.roster.some(p => sides.get(p.side) !== p.team))
@@ -69,9 +67,6 @@ function preflight(b: z.infer<typeof input>) {
   checkSeriesSides(b.game,b);
   const teams = new Set(b.roster.map(p=>p.team));
   switch (b.game) {
-    case "freeciv":
-      if (teams.size < 2) throw Error("Reserve opposing nations or alliances");
-      break;
     case "star-wars-jedi-knight-ii":
     case "quake-iii-arena":
       if (teams.size !== 2 || !teams.has("red") || !teams.has("blue"))
@@ -99,13 +94,6 @@ function preflight(b: z.infer<typeof input>) {
     case "dayz":
       checkDayzBinding(b);
       if (!dayzGoals.some(goal => goal === b.goal?.objective)) throw Error("Choose a DayZ objective");
-      break;
-    case "hypersomnia":
-      if (!b.serverPublicKey || !/^[a-f0-9]{64}$/i.test(b.serverPublicKey) || b.match !== b.attempt)
-        throw Error("Pin the tournament server public key and match the attempt to the tournament name");
-      if (teams.size !== 2 || b.roster.length > 10 ||
-          b.roster.filter(p => p.team === b.roster[0].team).length * 2 !== b.roster.length)
-        throw Error("Use two equally sized tournament teams of one to five people");
       break;
     case "battlefield-1943":
       if (b.build !== "0.4.8.14") throw Error("Use Reborn 0.4.8.14");
@@ -169,15 +157,14 @@ export async function runCampaignCheck(args: string[]): Promise<Record<string, u
     }
     if (!prepare && rest.length !== expected.length) throw Error("Expected --capture " + expected.join(" "));
   }
-  if (b.game === "freeciv" || b.game === "star-wars-jedi-knight-ii" || b.game === "quake-iii-arena") {
+  if (b.game === "star-wars-jedi-knight-ii" || b.game === "quake-iii-arena") {
     const outcast = b.game === "star-wars-jedi-knight-ii";
     if ((b.edition !== "official" && !(outcast && b.edition === "jk2mv")) ||
         option !== "--capture" || rest.length !== 2) throw Error("Provide the room observation and final report");
     const decode = new TextDecoder("utf-8", { fatal: true });
     const observation = JSON.parse(decode.decode(readPrivateFile(rest[0], 128 * 1024)));
     const report = decode.decode(readPrivateFile(rest[1], 1024 * 1024));
-    const review = b.game === "freeciv" ? checkFreecivFinal(b, observation, JSON.parse(report)) :
-      (outcast ? checkOutcastFinal : checkQuake3Final)(b, observation, report);
+    const review = (outcast ? checkOutcastFinal : checkQuake3Final)(b, observation, report);
     return {mode:"review only", game:b.game, edition:b.edition, ...review, stored:false};
   }
   if (b.game === "zero-k" || b.game === "beyond-all-reason") {
@@ -225,14 +212,6 @@ export async function runCampaignCheck(args: string[]): Promise<Record<string, u
     const events=JSON.parse(readPrivateFile(rest[0],64*1024).toString("utf8"));
     const result=checkPlanetSideCapture(b,events);
     return {mode:"review only",game:b.game,edition:b.edition,...result,stored:false};
-  }
-  if (b.game==="hypersomnia") {
-    if (b.edition!=="official" || option!=="--capture" || rest.length!==2 || !b.serverPublicKey)
-      throw Error("Provide a pinned serverPublicKey and --capture with the original result and signature files");
-    const result=checkHypersomniaFinal(b,b.serverPublicKey,readPrivateFile(rest[0],256*1024),
-      readPrivateFile(rest[1],256).toString("utf8").trim());
-    return {mode:"review only",game:b.game,edition:b.edition,...result,
-      signatureVerified:true,finishTimeVerified:false,buildVerified:false,stored:false};
   }
   if (b.game==="rainbow-six-siege") {
     if (b.edition!=="official" || option!=="--capture" || rest.length!==1)

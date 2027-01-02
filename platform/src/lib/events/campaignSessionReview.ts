@@ -118,13 +118,6 @@ export function inspectSession(game:string, text:string) {
       if (totals[0].players+totals[1].players!==Number(closed[1])) throw Error("Review roster changes");
       return {totals};
     }
-    case "openttd": {
-      const row = /^PB_GOAL_REVIEW goal=(\d+) from=(\d+) to=(\d+)$/.exec(text);
-      if (!row) throw Error("Missing goal transition");
-      const [goal,start,end] = row.slice(1).map(v=>count.parse(Number(v)));
-      if (start>end) throw Error("Out of order");
-      return {goal,completed:true};
-    }
     case "bombsquad": {
       const result = z.object({scores:z.tuple([score,score]),lower:z.boolean(),
         winner:count.max(1).nullable(),accountsVerified:unlinked}).strict().parse(single(text,"PB_BALLISTICA_REVIEW "));

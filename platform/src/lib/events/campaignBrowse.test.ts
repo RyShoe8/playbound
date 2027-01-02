@@ -45,7 +45,7 @@ describe("campaign filters", () => {
     expect(keys({ players: "2" })).not.toContain("coop-world-conquest");
   });
   it("combines style, library, search and open campaigns", () => {
-    expect(keys({ style: "versus" })).toEqual(["dead-letter", "northline", "series-valorant", "duel-openarena", "duel-xonotic", "duel-openhv", "duel-unvanquished", "duel-warzone-2100", "duel-luanti", "duel-supertuxkart", "duel-0ad", "duel-red-eclipse", "duel-teeworlds", "series-project-reality-bf2", "series-dune-2000",
+    expect(keys({ style: "versus" })).toEqual(["dead-letter", "northline", "series-valorant", "duel-openarena", "duel-xonotic", "duel-openhv", "duel-unvanquished", "duel-warzone-2100", "duel-luanti", "duel-supertuxkart", "duel-0ad", "duel-red-eclipse", "duel-teeworlds", "duel-openttd", "duel-hypersomnia", "duel-freeciv", "series-project-reality-bf2", "series-dune-2000",
       "series-goldeneye-source", "series-sonic-robo-blast-2-kart", "series-unreal-tournament",
       "series-star-wars-jedi-knight-jedi-academy", "series-total-annihilation-commander-pack"]);
     expect(keys({ access: "paid" })).toEqual(["series-dune-2000"]);

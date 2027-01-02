@@ -214,7 +214,7 @@ echo "==> copy agent"
 cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/forgeControl.js" "$AGENT_SRC/forgeRuntime.js" "$AGENT_SRC/forgeGames.json" "$AGENT_SRC/stagingGames.json" "$AGENT_SRC/agentRoutes.js" "$AGENT_SRC/firestormRooms.js" "$AGENT_SRC/roomNetwork.js" "$AGENT_SRC/masterHedgewars.js" "$AGENT_SRC/recipes.js" "$AGENT_SRC/ensureGame.js" \
   "$AGENT_SRC/campaignRouteRooms.js" "$AGENT_SRC/campaignRoutes.json" "$AGENT_SRC/campaignSector.js" "$AGENT_SRC/campaignTracker.json" \
   "$AGENT_SRC/campaignRooms.js" "$AGENT_SRC/campaignDuels.js" "$AGENT_SRC/campaignDuels.json" "$AGENT_SRC/campaignCoop.js" "$AGENT_SRC/campaignCoop.json" "$AGENT_SRC/campaignSquads.json" "$AGENT_SRC/campaign-et.lua" "$AGENT_SRC/campaign-luanti.lua" \
-  "$AGENT_SRC/campaignRace.js" "$AGENT_SRC/campaignEclipse.js" "$AGENT_SRC/campaignTee.js" "$AGENT_SRC/campaign-0ad-host.js" "$AGENT_SRC/campaign-0ad-result.js" "$AGENT_SRC/campaign0adPackage.py" \
+  "$AGENT_SRC/campaignRace.js" "$AGENT_SRC/campaignEclipse.js" "$AGENT_SRC/campaignTee.js" "$AGENT_SRC/campaignTtd.js" "$AGENT_SRC/campaignHyper.js" "$AGENT_SRC/campaignCiv.js" "$AGENT_SRC/campaign-0ad-host.js" "$AGENT_SRC/campaign-0ad-result.js" "$AGENT_SRC/campaign0adPackage.py" "$AGENT_SRC/campaignTtdPackage.py" \
   "$AGENT_SRC/deusExHx.js" \
   "$AGENT_SRC/hxRuntimeFiles.js" \
   "$AGENT_SRC/crystallizedNexusUpdates.js" \

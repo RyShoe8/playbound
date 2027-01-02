@@ -127,9 +127,6 @@ export const hostTargets = new Map<string, Target>([
   ["openspades", probe(
     "Use a piqueserver CTF match. Record the capture limit and the players on each side.",
     "Switch a player to spectator before the winning capture. Verify the final team and exclude spectator time.")],
-  ["openttd", probe(
-    "Use an active GameScript goal. Record that it is valid and incomplete and link each builder to a company.",
-    "Change company or delete the goal before completion. Check validity again before reading its completion flag.")],
   ["re-volt-rvgl", probe(
     "Save the race grid, track variant and lap target. Associate every name in the race export with a party seat.",
     "Disconnect a driver and reuse their display name. Do not assign a finishing time by name alone.", "rvgl-online")],
@@ -154,7 +151,7 @@ export const hostTargets = new Map<string, Target>([
   ["battlefield-1943", { client:"reborn", host:"reborn", build:"0.4.8.14" }],
   ["goldeneye-source", { client:"official", host:null, build:"5.0.6" }],
   ["no-more-room-in-hell", { client:"official", host:null, build:"1.1.5.0" }],
-  ...["counter-strike-source","freeciv","hypersomnia","sonic-robo-blast-2-kart",
+  ...["counter-strike-source","sonic-robo-blast-2-kart",
     "star-wars-jedi-knight-ii","team-fortress-2","unreal-tournament"]
     .map((slug):[string,Target] => [slug,{client:"official",host:null}]),
 ]);

@@ -267,6 +267,9 @@ html[data-pb~="catalog"] #search-games-grid .game-card {
 .pb-campaign .pb-briefing[data-mural="duel-0ad"]{background-image:url("./duel-0ad.webp")}
 .pb-campaign .pb-briefing[data-mural="duel-red-eclipse"]{background-image:url("./duel-red-eclipse.webp")}
 .pb-campaign .pb-briefing[data-mural="duel-teeworlds"]{background-image:url("./duel-teeworlds.webp")}
+.pb-campaign .pb-briefing[data-mural="duel-openttd"]{background-image:url("./duel-openttd.webp")}
+.pb-campaign .pb-briefing[data-mural="duel-hypersomnia"]{background-image:url("./duel-hypersomnia.webp")}
+.pb-campaign .pb-briefing[data-mural="duel-freeciv"]{background-image:url("./duel-freeciv.webp")}
 .pb-campaign .pb-briefing:is([data-mural="mindustry"],[data-mural="factorio"],[data-mural="valorant"],[data-mural^="duel-"]){
   background-size:auto 300%;background-position:65% 0%;overflow-wrap:anywhere
 }
@@ -580,6 +583,9 @@ html[data-pb] :is(.pb-shelf,#pb-refine) :focus-visible {outline:2px solid #77dff
 .pb-route[data-route="duel-0ad"] {background-image:url("./duel-0ad-route.svg")}
 .pb-route[data-route="duel-red-eclipse"] {background-image:url("./duel-red-eclipse-route.svg")}
 .pb-route[data-route="duel-teeworlds"] {background-image:url("./duel-teeworlds-route.svg")}
+.pb-route[data-route="duel-openttd"] {background-image:url("./duel-openttd-route.svg")}
+.pb-route[data-route="duel-hypersomnia"] {background-image:url("./duel-hypersomnia-route.svg")}
+.pb-route[data-route="duel-freeciv"] {background-image:url("./duel-freeciv-route.svg")}
 .pb-campaign .pb-mission-media .pb-route button {
   padding:0;margin:0;position:absolute;translate:-50% -50%;width:44px;height:44px;
   display:grid;place-items:center;background:transparent;border:0;cursor:pointer;

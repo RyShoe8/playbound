@@ -18,8 +18,18 @@
     "verified": "same user-data root the launcher writes Mindustry mods into"
   },
   "openttd": {
-    "path": "%APPDATA%\\OpenTTD\\save",
-    "verified": "same user-data root the launcher writes OpenTTD content into"
+    "win32": {
+      "path": "%DOCUMENTS%\\OpenTTD\\save",
+      "verified": "OpenTTD 16.0 source: the settings and save folder each system uses"
+    },
+    "darwin": {
+      "path": "%HOME%/Documents/OpenTTD/save",
+      "verified": "OpenTTD 16.0 source: the settings and save folder each system uses"
+    },
+    "linux": {
+      "path": "%HOME%/.local/share/openttd/save",
+      "verified": "OpenTTD 16.0 source: the settings and save folder each system uses"
+    }
   },
   "endless-sky": {
     "path": "%APPDATA%\\endless-sky\\saves",

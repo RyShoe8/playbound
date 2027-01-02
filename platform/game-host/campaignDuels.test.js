@@ -35,7 +35,7 @@ test("only a reviewed game, build, map and pair of tickets can open a duel",()=>
 });
 
 test("a duel keeps the room's own port and password and replaces the party preset",()=>{
-  for(const slug of logged.filter(slug=>!["warzone-2100","luanti","supertuxkart","0ad","red-eclipse","teeworlds"].includes(slug))){
+  for(const slug of logged.filter(slug=>!["warzone-2100","luanti","supertuxkart","0ad","red-eclipse","teeworlds","openttd","hypersomnia","freeciv"].includes(slug))){
     const args=duelArgs(spec(slug),recipes[slug].args(27999,{name:"Room",settings:{},rconPassword:"secret"}));
     assert.ok(args.includes("27999"));
     assert.ok(args.includes("secret"));
@@ -299,6 +299,17 @@ test("a Teeworlds duel keeps the port and reads its rules from its own folder",(
   assert.equal(env.A,"1");
   assert.match(env.HOME,/d{32}$/);
 });
+test("an OpenTTD duel runs its own release on one known world",()=>{
+  const mission=spec("openttd"),before=recipes.openttd.args(3979,{partyId:"x",settings:{}});
+  const args=duelArgs(mission,before);
+  assert.deepEqual(args.slice(0,2),["-D","0.0.0.0:3979"]);
+  assert.match(args[3],/d{32}\/openttd\.cfg$/);
+  assert.deepEqual(args.slice(4),["-G","1951","-g"]);
+  assert.throws(()=>duelArgs(mission,before.slice(1)),/recipe changed/);
+  const {binary,env}=duelLaunch(mission,{binary:"/usr/games/openttd",env:{A:"1"}},"/games");
+  assert.equal(binary,path.join("/games","openttd-campaign","openttd"));
+  assert.match(env.HOME,/d{32}$/);
+});
 test("other games keep their own program and settings",()=>{
   const launch={binary:"game",env:{A:"1"}};
   assert.equal(duelLaunch(spec("openarena"),launch,"/games"),launch);
@@ -319,4 +330,22 @@ test("the observer listens where each server prints",()=>{
     assert.equal(child.stdout.listenerCount("data")+child.stderr.listenerCount("data"),1);
   }
   assert.equal(observeDuel(undefined,{},{},null),undefined);
+});
+test("a Hypersomnia duel books both places by key in a folder of its own",()=>{
+  const mission=spec("hypersomnia"),before=recipes.hypersomnia.args(8412,{partyId:"x",settings:{}});
+  const args=duelArgs(mission,before),after=flag=>args[args.indexOf(flag)+1];
+  assert.match(after("--appdata-dir"),/campaigns\/d{32}$/);
+  assert.match(after("--tournament-teams"),/^Player 1=0x[a-f0-9]{64}; Player 2=0x[a-f0-9]{64}$/);
+  assert.equal(after("--tournament-maps"),"fy_minilab");
+  assert.equal(after("--tournament-name"),mission.attempt);
+  assert.equal(after("--server-port"),"8412");
+  assert.ok(args.includes("--no-update-on-launch"));
+  assert.throws(()=>duelArgs(mission,args),/recipe changed/);
+});
+test("a Freeciv duel reads its world from a folder of its own",()=>{
+  const mission=spec("freeciv"),before=recipes.freeciv.args(5600,{partyId:"x",settings:{}});
+  const args=duelArgs(mission,before);
+  assert.deepEqual(args.slice(0,4),["-p","5600","-A","none"]);
+  assert.match(args[args.indexOf("--read")+1],/campaigns\/d{32}\/match\.serv$/);
+  assert.throws(()=>duelArgs(mission,["--port","5600"]),/recipe changed/);
 });

@@ -12,6 +12,8 @@ export type DuelStory = {
   strategy?:boolean;
   /** A race is decided by time alone. The score is each player's time in tenths of a second. */
   race?:boolean;
+  /** The one number a result shows, for games that report no kills. Company value is in thousands of pounds. */
+  counts?:"Company value"|"Rounds won"|"Civilization score";
   /** Example board: winning seat, score or time, then kills and deaths by seat if the server reports them. */
   sample:[number,string,[number,number][]][];
 };

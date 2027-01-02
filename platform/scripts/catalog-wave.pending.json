@@ -1,4 +1,46 @@
 {
-  "id": null,
-  "operations": []
+  "id": "openttd-folders-20270102",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "openttd",
+      "expected": {
+        "launcherInstall.fixes": {
+          "modsDir": "%APPDATA%/OpenTTD",
+          "saves": {
+            "path": "%APPDATA%\\OpenTTD\\save",
+            "verified": "same user-data root the launcher writes OpenTTD content into"
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "modsDir": {
+            "win32": "%DOCUMENTS%/OpenTTD",
+            "darwin": "%DOCUMENTS%/OpenTTD",
+            "linux": {
+              "paths": [
+                "%HOME%/.openttd"
+              ],
+              "fallback": "%HOME%/.local/share/openttd"
+            }
+          },
+          "saves": {
+            "win32": {
+              "path": "%DOCUMENTS%\\OpenTTD\\save",
+              "verified": "OpenTTD 16.0 source: the settings and save folder each system uses"
+            },
+            "darwin": {
+              "path": "%HOME%/Documents/OpenTTD/save",
+              "verified": "OpenTTD 16.0 source: the settings and save folder each system uses"
+            },
+            "linux": {
+              "path": "%HOME%/.local/share/openttd/save",
+              "verified": "OpenTTD 16.0 source: the settings and save folder each system uses"
+            }
+          }
+        }
+      }
+    }
+  ]
 }

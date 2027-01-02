@@ -22,9 +22,13 @@ test -s "$stage/campaign-luanti.lua"
 test -s "$stage/campaignRace.js"
 test -s "$stage/campaignEclipse.js"
 test -s "$stage/campaignTee.js"
+test -s "$stage/campaignTtd.js"
+test -s "$stage/campaignHyper.js"
+test -s "$stage/campaignCiv.js"
 test -s "$stage/campaign-0ad-host.js"
 test -s "$stage/campaign-0ad-result.js"
 test -s "$stage/campaign0adPackage.py"
+test -s "$stage/campaignTtdPackage.py"
 test ! -e "$backup"
 
 set -a
@@ -57,7 +61,7 @@ for src in "$stage"/*.js; do
   chown playbound:playbound "$live/$(basename "$src")"
   chmod 644 "$live/$(basename "$src")"
 done
-install -m 644 -o playbound -g playbound "$stage/campaignSquads.json" "$stage/campaign-et.lua" "$stage/campaign-luanti.lua" "$stage/campaign0adPackage.py" "$stage/campaignCoop.json" "$stage/campaignDuels.json" "$live/"
+install -m 644 -o playbound -g playbound "$stage/campaignSquads.json" "$stage/campaign-et.lua" "$stage/campaign-luanti.lua" "$stage/campaign0adPackage.py" "$stage/campaignTtdPackage.py" "$stage/campaignCoop.json" "$stage/campaignDuels.json" "$live/"
 cp -a "$stage/tes3mp" "$live/"
 cp -a "$stage/netbird" "$live/"
 cp -a "$stage/assets/." "$live/assets/"

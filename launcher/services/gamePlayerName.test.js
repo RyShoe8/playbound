@@ -171,9 +171,11 @@ async function runTests() {
     await autoConfigureGamePlayerName({
       slug: "openttd",
       playerName: "Jacky Daytona",
-      appDataDir: appData,
+      homeDir: tmpDir,
+      documentsDir: path.join(tmpDir, "Documents"),
     });
-    const ttdContent = await fsp.readFile(path.join(appData, "OpenTTD", "private.cfg"), "utf8");
+    const ttdFolder = require("./ttdSeat").ttdFolders({ home: tmpDir, documents: path.join(tmpDir, "Documents") }).at(-1);
+    const ttdContent = await fsp.readFile(path.join(ttdFolder, "private.cfg"), "utf8");
     assert.match(ttdContent, /client_name = Jacky Daytona/);
     assert.match(ttdContent, /server_name = Jacky Daytona's Server/);
 

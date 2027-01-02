@@ -4,7 +4,7 @@ const {createHash}=require("node:crypto");
 
 // A campaign must never silently fall through to a different mod. In particular
 // the ET: Legacy installer is also used for the base "official" library entry.
-const duels={openarena:"OpenArena",xonotic:"Xonotic",unvanquished:"Unvanquished","warzone-2100":"Warzone 2100",luanti:"Luanti",supertuxkart:"SuperTuxKart","0ad":"0 A.D.","red-eclipse":"Red Eclipse",teeworlds:"Teeworlds"};
+const duels={openarena:"OpenArena",xonotic:"Xonotic",unvanquished:"Unvanquished","warzone-2100":"Warzone 2100",luanti:"Luanti",supertuxkart:"SuperTuxKart","0ad":"0 A.D.","red-eclipse":"Red Eclipse",teeworlds:"Teeworlds",openttd:"OpenTTD",hypersomnia:"Hypersomnia",freeciv:"Freeciv"};
 
 // The server matches this private ticket to a score. OpenArena and Unvanquished
 // read it from the player's own info. Xonotic hears it as each game starts.
@@ -12,15 +12,19 @@ const duels={openarena:"OpenArena",xonotic:"Xonotic",unvanquished:"Unvanquished"
 // with it, under a name that luantiSeat makes the same way on the game host.
 // 0 A.D. plays under a name made from it, and SuperTuxKart does too, in kartSeat.js.
 // Red Eclipse signs in with a key made from it, in eclipseSeat.js. Teeworlds
-// plays under a name made from it, in teeSeat.js.
+// plays under a name made from it, in teeSeat.js, and so does OpenTTD, in ttdSeat.js.
+// Hypersomnia gets a signing key made from it, in hyperSeat.js.
 function seatArgs(gameSlug,ticket){
   if(!/^[a-f0-9]{32}$/.test(ticket||""))return [];
   if(gameSlug==="luanti")
     return ["--name","pb-"+createHash("sha256").update("playbound-luanti-seat:"+ticket).digest("hex").slice(0,16),"--password",ticket];
   if(gameSlug==="0ad")
     return ["-autostart-playername=pb-"+createHash("sha256").update("playbound-0ad-seat:"+ticket).digest("hex").slice(0,16)];
+  // Freeciv only takes letters and numbers in a name.
+  if(gameSlug==="freeciv")
+    return ["--name","pb"+createHash("sha256").update("playbound-freeciv-seat:"+ticket).digest("hex").slice(0,14)];
   if(gameSlug==="red-eclipse")return ["-x"+require("./eclipseSeat").seatScript(ticket)];
-  if(["supertuxkart","teeworlds"].includes(gameSlug))return [];
+  if(["supertuxkart","teeworlds","openttd","hypersomnia"].includes(gameSlug))return [];
   return gameSlug==="xonotic"?["+alias","cl_hook_gamestart_all","say_team PB-"+ticket]:["+setu","pbseat",ticket];
 }
 

@@ -314,8 +314,8 @@ export function campaignScores(players, et, totals, gameSlug) {
         values:[...(totals?[p.wins,p.played]:[p.decision]),...(p.campaignStats??["—","—","—"])].map(v=>String(v??"—"))})) };
   }
   const duel = duelForGame(gameSlug);
-  const shooter = gameSlug === "valorant" || Boolean(duel && !duel.strategy && !duel.race);
-  const fields = duel?.race ? (totals ? [["wins","Won"],["played","Played"]] : [["decision","Result"],["score","Time"]]) : totals
+  const shooter = gameSlug === "valorant" || Boolean(duel && !duel.strategy && !duel.race && !duel.counts);
+  const fields = duel?.race || duel?.counts ? (totals ? [["wins","Won"],["played","Played"]] : [["decision","Result"],["score",duel.counts??"Time"]]) : totals
     ? [["wins","Won"],["played","Played"],...(et || shooter ? [["kills","Kills"],["deaths","Deaths"]] : []),...(et ? [["assists","Assists"],["xp","XP"]] : [])]
     : [["decision","Result"],["kills","Kills"],["losses",et||shooter?"Deaths":"Losses"],["assists","Assists"],["score",et?"XP":"Points"]];
   const columns = fields.filter(([key]) => players.some(p => p[key] != null));
@@ -323,7 +323,7 @@ export function campaignScores(players, et, totals, gameSlug) {
     labels: columns.map(([,label]) => label),
     rows: players.map(p => ({
       name: p.name, team: p.team,
-      values: columns.map(([key,label]) => label === "Time" && p[key] != null ? raceTime(p[key]) : typeof p[key] === "number" ? p[key].toLocaleString("en-US") : p[key] ?? "—"),
+      values: columns.map(([key,label]) => label === "Time" && p[key] != null ? raceTime(p[key]) : label === "Company value" && p[key] != null ? "£"+p[key].toLocaleString("en-US")+"k" : typeof p[key] === "number" ? p[key].toLocaleString("en-US") : p[key] ?? "—"),
     })),
   };
 }

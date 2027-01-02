@@ -35,39 +35,6 @@ function reviewed(b: Binding, winners: string[]) {
     accountsVerified: false, attemptVerified: false, finishTimeVerified: false };
 }
 
-// Freeciv 3.2, decoded PACKET_ENDGAME_REPORT followed by PACKET_ENDGAME_PLAYER.
-// The server sorts by points, which need not correspond to the winning team.
-// https://github.com/freeciv/freeciv/blob/S3_2/server/report.c#L1743-L1764
-const categories = z.number().int().min(1).max(32);
-const score = z.number().int().min(-2147483648).max(2147483647);
-const report = z.object({
-  player_num: number, category_num: categories, category_name: z.array(key).max(32),
-}).strict();
-const player = z.object({
-  player_id: number, winner: z.boolean(), score, category_num: categories, category_score: z.array(score).max(32),
-}).strict();
-
-export function checkFreecivFinal(b: Binding, data: unknown, packets: unknown) {
-  const { seats, teams } = observedSeats(b, data);
-  if (!Array.isArray(packets) || packets.length !== seats.size + 1) throw Error("Incomplete final report");
-  const header = report.parse(packets[0]);
-  if (header.player_num !== seats.size || header.category_num !== header.category_name.length) {
-    throw Error("Wrong player or category count");
-  }
-  const outcomes = new Map<string, boolean>();
-  for (const raw of packets.slice(1)) {
-    const p = player.parse(raw);
-    const team = seats.get(p.player_id);
-    if (!team || p.category_num !== header.category_num || p.category_score.length !== p.category_num ||
-        (outcomes.has(team) && outcomes.get(team) !== p.winner)) throw Error("Conflicting Freeciv result");
-    seats.delete(p.player_id);
-    outcomes.set(team, p.winner);
-  }
-  const winners = [...teams].filter(team => outcomes.get(team));
-  if (!winners.length || winners.length === teams.size) throw Error("No decisive Freeciv outcome");
-  return reviewed(b, winners);
-}
-
 function fields(value: string) {
   const parts = value.replace(/^\\/, "").split("\\");
   const values = new Map<string, string>();

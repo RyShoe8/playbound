@@ -23,10 +23,8 @@ const layouts = new Map<string, Layout>([
   ["dota-2", { ...versus("radiant","dire",5), map:"dota" }],
   ["dune-2000", versus("1","2")],
   ["f-e-a-r-platinum", versus("1","2")],
-  ["freeciv", versus("1","2")],
   ["goldeneye-source", { ...versus("2","3"), build:"5.0.6", sameMatch:true }],
   ["hawken-hawkening", { ...versus("0","1"), goal:{ objective:"" } }],
-  ["hypersomnia", { ...versus("1","2"), sameMatch:true }],
   ["league-of-legends", versus("100","200",5)],
   ["librecorsa", { sides:["driver"], perSide:2 }],
   ["minecraft", { sides:["squad"], perSide:2, goal:{ objective:"", world:"", baseline:null, target:2 } }],
@@ -59,7 +57,6 @@ export function reservationDraft(game: string, edition: string, host?: HostProbe
       attempt:"", match:"", startedAfter:null, endedBy:null, roster,
       ...(layout.goal && {goal: { ...layout.goal }}),
       ...(game === "league-of-legends" && {region:""}),
-      ...(game === "hypersomnia" && {serverPublicKey:""}),
     },
   };
 }

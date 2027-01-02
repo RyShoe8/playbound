@@ -266,8 +266,11 @@ async function autoConfigureGamePlayerName(opts = {}) {
   try {
     // 1. OpenTTD
     if (s === "openttd") {
-      const privateCfg = path.join(appDataDir, "OpenTTD", "private.cfg");
-      const openTtdCfg = path.join(appDataDir, "OpenTTD", "openttd.cfg");
+      // OpenTTD keeps its settings in Documents, not in AppData.
+      const folders = require("./ttdSeat").ttdFolders({ home: homeDir, documents: opts.documentsDir });
+      const folder = folders.find((dir) => fs.existsSync(path.join(dir, "openttd.cfg"))) || folders.at(-1);
+      const privateCfg = path.join(folder, "private.cfg");
+      const openTtdCfg = path.join(folder, "openttd.cfg");
       const candidates = [privateCfg, openTtdCfg, gameDir ? path.join(gameDir, "openttd.cfg") : null].filter(Boolean);
       for (const p of candidates) {
         await modifyConfigFile(p, (txt) => {

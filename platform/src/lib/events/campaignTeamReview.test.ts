@@ -1,6 +1,6 @@
 import { checkRecordingSample } from "./campaignReviewFixture";
 import { expect, it } from "vitest";
-import { checkFreecivFinal, checkOutcastFinal, checkQuake3Final } from "./campaignTeamReview.server";
+import { checkOutcastFinal, checkQuake3Final } from "./campaignTeamReview.server";
 
 function sample(teams: string[]) {
   const roster = teams.map((team, n) => ({
@@ -76,41 +76,17 @@ it.each([
   expect(() => checkQuake3Final(qb, qo, body)).toThrow();
 });
 
-function final(wins: boolean[]) {
-  return [{ player_num:wins.length, category_num:1, category_name:["Cities"] },
-    ...wins.map((winner, player_id) => ({ player_id, category_num:1, category_score:[2], score:20-player_id, winner }))];
-}
-
-it("retains joint Freeciv winners even when another player has more points", () => {
-  const game = sample(["one","two","two","three"]);
-  expect(checkFreecivFinal(game.b, game.o, final([false,true,true,true]))).toMatchObject({
-    reportedWinners: ["two","three"], matchedPlayers:4, attemptVerified:false,
-  });
-  expect(() => checkFreecivFinal(game.b, game.o, final([false,true,false,true]))).toThrow();
-});
-
-it("requires complete Freeciv categories, every nation once and a decisive outcome", () => {
-  const [head, first, last] = final([false,true]);
-  for (const broken of [final([true,true]), final([false,false]), [head,first], [head,first,first],
-    [head,last,{ ...first, player_id:4 }], [head,first,{...last, winner:"false"}],
-    [head,first,{...last, category_score:[]}], [{...head, player_num:3},first,last]]) {
-    expect(() => checkFreecivFinal(b, o, broken)).toThrow();
-  }
-});
-
 it("rejects observations outside the reserved match or with conflicting humans", () => {
   for (const change of [{ map:"other" },{ build:"other" },{ attempt:"second" },{ match:"old" },
     { started:100 },{ ended:500000 },{ seats:[o.seats[0],o.seats[0]] },
     ...[{bot:true},{account:"other"},{team:"blue"},{slot:1}].map(edit => ({
       seats:[{...o.seats[0],...edit},o.seats[1]],
     }))]) {
-    expect(() => checkFreecivFinal(b, {...o,...change}, final([true,false]))).toThrow();
     expect(() => checkOutcastFinal(b, {...o,...change}, log)).toThrow();
   }
 });
 
 it("checks native files through the offline review command", async () => {
-  await checkRecordingSample("freeciv",b,[o,final([false,true])],{reportedWinners:["blue"]});
   await checkRecordingSample("star-wars-jedi-knight-ii",b,[o,log],{reportedWinners:["blue"]});
   await checkRecordingSample("quake-iii-arena",qb,[qo,q3],{reportedWinners:["blue"]});
 });
