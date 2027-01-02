@@ -1,12 +1,12 @@
 {
-  "id": "testing-edition-sources-20270101-u",
+  "id": "testing-edition-sources-20270101-u2",
   "operations": [
     {
       "kind": "edition",
       "key": "microsoft-allegiance/steam",
       "expected": {
         "verified": false,
-        "verificationLevel": "untested",
+        "verificationLevel": "playbound_verified",
         "verificationNote": null,
         "verifiedAt": null
       },
@@ -14,7 +14,7 @@
         "verified": true,
         "verificationLevel": "install_verified",
         "verificationNote": "Windows · We checked the publisher’s Steam link, app 700480 and its public game package. Both the windowed and fullscreen options use Allegiance.exe in the Allegiance folder. We did not launch the client or join a match.",
-        "verifiedAt": "2027-01-02T00:14:22.529Z"
+        "verifiedAt": "2027-01-02T00:16:32.374Z"
       }
     },
     {
@@ -55,13 +55,16 @@
       "key": "s-t-a-l-k-e-r-shadow-of-chernobyl/true-stalker",
       "expected": {
         "installConfig": {
-          "manual": {
-            "steps": []
+          "external_installer": {
+            "url": "https://www.moddb.com/mods/true-stalker"
           }
         }
       },
       "set": {
         "installConfig": {
+          "external_installer": {
+            "url": "https://www.moddb.com/mods/true-stalker"
+          },
           "manual": {
             "steps": [
               {
@@ -130,7 +133,7 @@
         "verified": true,
         "verificationLevel": "install_verified",
         "verificationNote": "Windows · We checked all 6,735 archive entries and tested executable selection against the package layout. PlayBound prefers bin/XR_3DA.exe over the dedicated server and protect.exe. We did not run the game.",
-        "verifiedAt": "2027-01-02T00:14:22.547Z"
+        "verifiedAt": "2027-01-02T00:16:32.395Z"
       }
     }
   ]
