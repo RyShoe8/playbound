@@ -505,6 +505,10 @@ export const launchFixesSchema = z
       z.union([shortText, z.array(shortText).min(1).max(10), z.object({ paths: z.array(shortText).min(1).max(10), fallback: shortText.optional() }).strict()])
     ).optional(),
     uninstallSettleMs: z.number().int().positive().max(30000).optional(),
+    /** The publisher's own .vbs beside the program, for a mod that only works when its script starts it (Windows). */
+    startScript: z.string().regex(/^[\w-][\w .-]{0,79}\.vbs$/i, "Use the name of a .vbs file beside the program").optional(),
+    /** Minutes to wait for a publisher's setup that downloads the game after it closes. Default 10. */
+    installWaitMinutes: z.number().int().positive().max(240).optional(),
     /**
      * Data the player brings that PlayBound cannot ship (Gallean's asset
      * pack). Before launch the launcher checks searchDirs for fileName; if it

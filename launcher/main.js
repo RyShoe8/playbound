@@ -3326,6 +3326,9 @@ function acceptsKnownExecutable(entry, candidate) {
   }
   if (sourceSdkMod.isModMarker(candidate)) return false;
   if (!validGameTarget(entry?.slug, candidate)) return false;
+  // Two editions can share a program name (openmohaa.exe). The one with its
+  // own start script is only installed where that script is.
+  if (candidate && !catalogFixes.hasRequiredStartScript(fixesForEntry(entry), candidate)) return false;
   return entry?.slug !== "firestorm" || require("./services/totemArts").isFirestormClient(candidate);
 }
 
@@ -4206,7 +4209,10 @@ function startInstallerPoll(slug, entry, version, onComplete, started = Date.now
 
   const generation = installerPollGeneration;
   let discoveryInFlight = false;
-  const maxMs = isDarkModSlug(entry?.slug || slug) ? tdmInstallerPollMaxMs() : 10 * 60 * 1000;
+  // Some setups only fetch the game after they close, so the catalog can allow longer.
+  const maxMs = isDarkModSlug(entry?.slug || slug)
+    ? tdmInstallerPollMaxMs()
+    : catalogFixes.installWaitMs(fixesForEntry(entry), 10 * 60 * 1000);
   const title = entry?.title || slug;
 
   /*
@@ -10599,8 +10605,19 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     }
   }
 
+  /*
+   * A mod whose own script has to start it. The script updates the files and
+   * passes the folders of the player's game, then starts the program, so watch
+   * for the program instead of the script, which closes at once.
+   */
+  const startScript = opts?.modLaunch || game.custom ? null : catalogFixes.startScriptBeside(launchCatalogFixes, launchPath);
+  if (startScript) {
+    spawnOpts = { ...spawnOpts, startScript, elevate: false,
+      successImages: [path.basename(launchPath)], bootstrapGraceMs: 5 * 60 * 1000 };
+  }
+
   try {
-    experience.send({phase:"stage",slug,message:"Starting the game…"});
+    experience.send({phase:"stage",slug,message:startScript ? "Checking for updates, then starting the game…" : "Starting the game…"});
     await spawnWithElevationFallback(slug, launchPath, args, spawnOpts);
     if (openborBorderless) {
       const gamePid = activeLaunches.get(slug)?.child?.pid;
@@ -11180,6 +11197,7 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
         ),
       env: opts.env,
       cwd: opts.cwd,
+      startScript: opts.startScript,
     });
   } catch (err) {
     const msg =
@@ -11359,6 +11377,12 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
       : `The game exited immediately after launch (${path.basename(exePath)}). Open Folder and try running it manually, check GPU drivers, or reinstall.`;
 
     const failEarly = () => {
+      if (opts.startScript) {
+        const err = new Error("The game's own updater hasn't started it yet. If an update is downloading, the game opens when it finishes. If nothing is on screen, press Play again.");
+        err.code = "UPDATER_PENDING";
+        fail(err);
+        return;
+      }
       const err = new Error(earlyExitMsg);
       err.code = isJar ? "JAVA_EARLY_EXIT" : "EARLY_EXIT";
       err.exitCode = child.exitCode;

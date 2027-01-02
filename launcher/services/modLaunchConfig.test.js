@@ -164,10 +164,12 @@ test("actual playGameInner appends scenario args to edition args and leaves a la
   let state = { base: { editions: { official: edition }, editionSlug: "official" } };
   let settings = { playerSetting: "keep" };
   const calls = [], noop = () => {}, no = () => false;
+  let liveFixes = null;
+  const realFixes = require("./launchFixes/catalogFixes");
   const modules = {
     "./services/launchArtwork": require("./launchArtwork"),
     "./services/downloadSelection": require("./downloadSelection"),
-    "./services/launchFixes/refresh": { refreshEditionFixes: async () => ({ fixes: null, refreshed: false }) },
+    "./services/launchFixes/refresh": { refreshEditionFixes: async () => ({ fixes: liveFixes, refreshed: false }) },
     "./services/retroArchNetplay": { getNetplayConfig: () => null },
     "./services/ManagedRetroArch": { isRetroImage: no },
     "./services/flightAdapters": { autoApplyFlightDevices: noop },
@@ -198,6 +200,7 @@ test("actual playGameInner appends scenario args to edition args and leaves a la
     app: { getPath: () => info.root }, screen: { getPrimaryDisplay: () => ({ workAreaSize: { width: 1280, height: 720 } }) },
     controllerProfiles: { pickPrimary: () => null }, lastKnownGamepads: [],
     sourceSdkMod: require("./launchFixes/sourceSdkMod"),
+    catalogFixes: { ...realFixes, startScriptBeside: (fixes, file) => realFixes.startScriptBeside(fixes, file, "win32") },
     playboundGameToken: { isPlayboundNativeGame: no }, steamRuntimeForLaunch: () => ({}), steamCopyAppId: () => null,
     steamAppIdFor: () => null, steamAppIdFromLibraryPath: () => null, GES_SLUG: "unrelated",
     spawnWithElevationFallback: async (...args) => { calls.push(args); },
@@ -225,4 +228,14 @@ test("actual playGameInner appends scenario args to edition args and leaves a la
   assert.deepEqual(Array.from(calls[3][2]), ["--catalog", ...configured.args]);
   assert.equal(state.base.editions.official.exe, exe);
   assert.equal(settings.playerSetting, "keep");
+  // A publisher's start script runs in place of the program, and only when it is there.
+  liveFixes = { startScript: "start_mod.vbs" };
+  await context.playGameInner("base", null, "official", null);
+  assert.equal(calls.at(-1)[3].startScript, undefined);
+  const script = path.join(info.root, "start_mod.vbs");
+  fs.writeFileSync(script, "");
+  await context.playGameInner("base", null, "official", null);
+  assert.equal(calls.at(-1)[1], exe);
+  assert.equal(calls.at(-1)[3].startScript, script);
+  assert.deepEqual(Array.from(calls.at(-1)[3].successImages), ["base.exe"]);
 });

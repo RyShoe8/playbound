@@ -133,6 +133,20 @@ class GameLauncher {
       ...(opts.env && typeof opts.env === "object" ? opts.env : {}),
     };
 
+    // The publisher's own script starts the program (catalog fix startScript).
+    // Windows Script Host runs it as its shortcut does, with no console.
+    if (opts.startScript) {
+      const host = path.win32.join(process.env.SystemRoot || "C:\\Windows", "System32", "wscript.exe");
+      return spawn(host, [opts.startScript], {
+        cwd: path.dirname(launchPath),
+        detached: true,
+        stdio: "ignore",
+        env,
+        windowsHide: false,
+        shell: false,
+      });
+    }
+
     if (/\.jar$/i.test(launchPath)) {
       const javaBin = opts.javaLaunch?.bin || this.assertJavaReady();
       const command = opts.javaLaunch?.args || ["-jar", launchPath];
