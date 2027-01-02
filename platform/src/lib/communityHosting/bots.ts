@@ -11,6 +11,18 @@ export function serverBots(recipe: string) {
   if (limited) return { kind: "mode", detail: limited } as const;
   if (none.has(recipe)) return { kind: "none", detail: "No automatic player bots in this server recipe." } as const;
 
+  // https://steamcommunity.com/games/dystopia/announcements?l=english
+  if (recipe === "dystopia") {
+    return { kind: "review", detail: "On dys_detonate, check bot_quota and bot_status with a human connected. Verify the reserved human slot, then rotate to a map outside bot_allowed_maps and confirm the bots leave. Check empty-server behavior separately." } as const;
+  }
+  // https://github.com/AgitationSkeleton/prefortress2-nextbot
+  if (recipe === "pre-fortress-2") {
+    return { kind: "review", detail: "Check the stock PF2 server first. A puppet in a player slot does not prove it can play. Test the optional NextBot plugin separately for flag captures, human joins and accurate player counts." } as const;
+  }
+  if (recipe === "pirates-vikings-and-knights-ii") {
+    return { kind: "review", detail: "Test bot_quota on the dedicated build. Check the Pirates, Vikings and Knights separately as players join and leave. Compare the visible player count with the connected humans." } as const;
+  }
+
   // https://www.cs2d.com/help.php?cmd=bot_autofill
   if (recipe === "cs2d") {
     return { kind: "review", detail: "Fixed bot counts passed on de_dust2 with 6 and 10 slots. Native bot_autofill ignores bot_count and bot_keepfreeslots is an on/off switch. Test a human joining and leaving before enabling automatic fill." } as const;
