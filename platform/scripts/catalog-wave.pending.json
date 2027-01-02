@@ -1,4 +1,450 @@
 {
-  "id": null,
-  "operations": []
+  "id": "lords-rekindled-integration-20270102-v",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "the-lords-game",
+      "requireStatus": "draft",
+      "expected": {
+        "launcherInstall": null,
+        "hardwareRequirements": null,
+        "integrations": null,
+        "hasControllerSupport": null,
+        "controls.schemes": null,
+        "qualityBar.verdict": null,
+        "qualityBar.lastVerified": null,
+        "thatOneThing": null,
+        "whyWePickedIt": null,
+        "longDescription": null,
+        "bestFor": null,
+        "notFor": null,
+        "maxPlayers": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Alternatively, download The Lords' Game directly from the official site at https://legendsoftolria.com/. Always download from the official source — third-party mirrors of free games are a common malware vector.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The Lords' Game is also on Steam. Check the store page for access requirements and installation options.",
+            "command": "steam://install/2853880"
+          },
+          {
+            "platform": "windows",
+            "text": "Run the downloaded installer and follow the prompts. If Windows SmartScreen warns about an unrecognised publisher, that is normal for open-source projects without a paid code-signing certificate — choose More info, then Run anyway.",
+            "command": null
+          },
+          {
+            "platform": "macos",
+            "text": "Open the downloaded .dmg and drag the app into Applications. On first launch macOS may refuse to open it as unidentified — right-click the app and choose Open to approve it once.",
+            "command": null
+          },
+          {
+            "platform": "linux",
+            "text": "Check your distribution's package manager first, which is usually the easiest route. Otherwise download the AppImage from the official site, mark it executable and run it.",
+            "command": "chmod +x *.AppImage && ./*.AppImage"
+          },
+          {
+            "platform": "all",
+            "text": "Launch the game and look at the settings menu before your first session — resolution and control defaults are worth checking. The Lords' Game needs roughly 2.0 GB of free disk space.",
+            "command": null
+          }
+        ],
+        "faq.3.a": "No account is required to download or play.",
+        "faq.4.a": "Yes. The Lords' Game has multiplayer. Its multiplayer runs through the game's own online service or menus, so PlayBound Connect parties and PlayBound dedicated servers are not available for it. It also supports cross-play and local split-screen or couch co-op."
+      },
+      "set": {
+        "launcherInstall": {
+          "enabled": true,
+          "kind": "external",
+          "url": "https://store.steampowered.com/app/2853880/",
+          "steamAppId": "2853880",
+          "exeHint": "The Lords' Game.exe|The Lords' Game.app|the-lords-game",
+          "fixes": {
+            "saves": {
+              "path": {
+                "directory": "%APPDATA%/The Lords' Game",
+                "files": [
+                  "Saves/*.json",
+                  "Decks/*.json",
+                  "Progress/*.json"
+                ]
+              },
+              "verified": "Steam Auto-Cloud for app 2853880 lists these JSON files in Roaming AppData, Mac Application Support and Linux XDG Config. PlayBound uses the default folders. Battle logs are excluded.",
+              "notice": "Close the game and let Steam finish syncing before restoring. On Linux use the default ~/.config folder. In-game restore has not been tested."
+            }
+          }
+        },
+        "hardwareRequirements": {
+          "min": {
+            "os": [
+              "Windows 10"
+            ],
+            "arch": [
+              "x64"
+            ],
+            "cpuText": "Dual-core 2 GHz (Core i3-4000 or AMD FX)",
+            "gpuText": "Intel HD 4000 or better",
+            "ramMB": 4096,
+            "storageMB": 2048,
+            "apis": [
+              "dx11"
+            ],
+            "notes": "Mac requires Monterey 12, M1 or Intel Core i5 with integrated graphics, 4 GB RAM and 2.5 GB free. Linux requires 64-bit Ubuntu 20.04, Debian 10 or SteamOS 3, a 2 GHz dual core, OpenGL 3.3 with Mesa 21+, 4 GB RAM and 2 GB free."
+          },
+          "recommended": {
+            "os": [
+              "Windows 11"
+            ],
+            "arch": [
+              "x64"
+            ],
+            "cpuText": "Quad-core Core i5 or better",
+            "gpuText": "Modern integrated or dedicated graphics",
+            "ramMB": 8192,
+            "storageMB": 2048
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/2853880/",
+            "verifiedAt": "2027-01-02"
+          }
+        },
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Open The Lords’ Game through Steam on each computer. Use the same version.",
+                "Choose a host and have them start an online campaign. Pick Infinite for a group of six to eight.",
+                "Join the host’s campaign in the game. Make sure everyone has a realm before the host starts."
+              ]
+            },
+            "notes": "The game handles campaign invitations and saves. A PlayBound party keeps everyone together while you join."
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 2853880,
+            "label": "Playing on Steam"
+          }
+        },
+        "maxPlayers": 8,
+        "hasControllerSupport": false,
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "input": "Hover over a unit",
+                "action": "Read its quick summary"
+              },
+              {
+                "input": "Double-click a unit",
+                "action": "Inspect the full unit card"
+              },
+              {
+                "input": "I",
+                "action": "Inspect the highlighted unit"
+              },
+              {
+                "input": "H",
+                "action": "Hide or show both hands"
+              }
+            ],
+            "notes": "These shortcuts are for Lords’ Gambit, the card game in The Lords’ Game. Use the mouse to inspect units. Steam lists shared play without a native gamepad layout.",
+            "sourceUrl": "https://store.steampowered.com/news/app/2853880/view/1851095567581919"
+          }
+        ],
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose Install to open The Lords’ Game in Steam. Sign in to the account that owns it and finish the download in Steam.",
+            "command": "steam://install/2853880"
+          },
+          {
+            "platform": "all",
+            "text": "Start the game once from Steam. If PlayBound still shows Install, use Steam’s Browse local files option, then Locate in PlayBound.",
+            "command": null
+          },
+          {
+            "platform": "windows",
+            "text": "Choose The Lords' Game.exe inside the The Lords Game folder.",
+            "command": null
+          },
+          {
+            "platform": "macos",
+            "text": "Select The Lords' Game.app. Leave the application bundle intact.",
+            "command": null
+          },
+          {
+            "platform": "linux",
+            "text": "Choose the native the-lords-game executable in the Steam game folder.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "For online play, start a party and meet in the host’s campaign. Finite has five realms and Infinite has eight.",
+            "command": null
+          }
+        ],
+        "faq.3.a": "Use the Steam account that owns the game to install it. For online play, everyone should launch their own copy and join the same campaign.",
+        "faq.4.a": "Yes. Up to eight people can play an online campaign together. Steam also lists shared-screen play and Remote Play Together.",
+        "qualityBar.verdict": "Let your most trustworthy friend handle the peace talks. Send a spy to the city gate anyway. Tolria gives you a wonderfully personal reason to care about a siege.",
+        "qualityBar.lastVerified": "2027-01-02",
+        "thatOneThing": "The night before a siege you can send an agent to open the city gate. Imagine spending six turns boasting about your walls and losing to a guy with a key.",
+        "whyWePickedIt": "A bad treaty can follow you around the map. Get a few friends into the same campaign and it’ll probably follow you into the next game, too.",
+        "longDescription": "You've agreed to leave your neighbour alone. Their grain stores are full, their army is away and you happen to have an agent nearby. How much do you like this neighbour?\n\nThe Lords' Game puts you in charge of one of Tolria's realms. You decide which settlements get supplies, who gets troops and what to say when someone brings a grievance to court. Keep the nobles happy and you might have to explain yourself to the army. Break a promise to another ruler and they'll remember it.\n\nWhen the armies meet, you get to fight the battle in real time. You can send cavalry around a flank, storm a city or take the fight out to sea. The best bit comes a little earlier, when you realise that the gate you're planning to batter down could be open by morning.\n\nFor a long evening with friends, pick a campaign. Finite gives you five realms to argue over. Infinite has room for eight rulers. If you've only got time for a hand of cards, Lords' Gambit has its own decks and turn-based battles right there in the game.",
+        "bestFor": [
+          "Strategy groups who enjoy negotiating with each other",
+          "Players who want to command the battle after planning the invasion"
+        ],
+        "notFor": [
+          "Anyone after a quick drop-in campaign",
+          "Players who want every battle to wait for their turn"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "closed-beta-sign-up-firefall-rekindled-january-1-2027",
+      "requireStatus": "draft",
+      "expected": {
+        "launcherInstall": null,
+        "hardwareRequirements": null,
+        "integrations": null,
+        "hasControllerSupport": null,
+        "controls.schemes": null,
+        "qualityBar.verdict": null,
+        "qualityBar.lastVerified": null,
+        "thatOneThing": null,
+        "whyWePickedIt": null,
+        "longDescription": null,
+        "bestFor": null,
+        "notFor": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Alternatively, download Closed Beta sign-up | Firefall: Rekindled, January 1, 2027 directly from the official site at https://rekindled.dev/beta/. Always download from the official source — third-party mirrors of free games are a common malware vector.",
+            "command": null
+          },
+          {
+            "platform": "windows",
+            "text": "Run the downloaded installer and follow the prompts. If Windows SmartScreen warns about an unrecognised publisher, that is normal for open-source projects without a paid code-signing certificate — choose More info, then Run anyway.",
+            "command": null
+          },
+          {
+            "platform": "macos",
+            "text": "Open the downloaded .dmg and drag the app into Applications. On first launch macOS may refuse to open it as unidentified — right-click the app and choose Open to approve it once.",
+            "command": null
+          },
+          {
+            "platform": "linux",
+            "text": "Check your distribution's package manager first, which is usually the easiest route. Otherwise download the AppImage from the official site, mark it executable and run it.",
+            "command": "chmod +x *.AppImage && ./*.AppImage"
+          },
+          {
+            "platform": "all",
+            "text": "Launch the game and look at the settings menu before your first session — resolution and control defaults are worth checking. Closed Beta sign-up | Firefall: Rekindled, January 1, 2027 needs roughly small of free disk space.",
+            "command": null
+          }
+        ],
+        "platforms": [
+          "Windows",
+          "macOS",
+          "Linux"
+        ],
+        "features": null,
+        "faq": [
+          {
+            "q": "Is Closed Beta sign-up | Firefall: Rekindled, January 1, 2027 free?",
+            "a": "No. Closed Beta sign-up | Firefall: Rekindled, January 1, 2027 is a paid release (Free to play)."
+          },
+          {
+            "q": "How big is the Closed Beta sign-up | Firefall: Rekindled, January 1, 2027 download?",
+            "a": "Check the official site for current download size and system requirements."
+          },
+          {
+            "q": "What platforms does Closed Beta sign-up | Firefall: Rekindled, January 1, 2027 run on?",
+            "a": "Windows, macOS, Linux."
+          },
+          {
+            "q": "Do I need an account to play Closed Beta sign-up | Firefall: Rekindled, January 1, 2027?",
+            "a": "No account is required to download or play."
+          },
+          {
+            "q": "Does Closed Beta sign-up | Firefall: Rekindled, January 1, 2027 have multiplayer?",
+            "a": "No. Closed Beta sign-up | Firefall: Rekindled, January 1, 2027 is a single-player game, so there is no multiplayer mode to join or host."
+          }
+        ],
+        "title": "Closed Beta sign-up | Firefall: Rekindled, January 1, 2027",
+        "tagline": "Sign up for the Firefall: Rekindled closed beta, opening January 1, 2027. Confirm your email and your invite code follows, in waves.",
+        "description": "Sign up for the Firefall: Rekindled closed beta, opening January 1, 2027. Confirm your email and your invite code follows, in waves.",
+        "systemRequirements.min": "Not yet verified",
+        "sizeMB": 500
+      },
+      "set": {
+        "title": "Firefall: Rekindled",
+        "tagline": "Call down a mining rig and see how long your squad can keep it in one piece.",
+        "description": "A fan-run revival of Firefall’s 2014–15 online world. Pick a battleframe, meet up in Coral Forest and defend your thumper as it digs. The open beta covers levels 1–24 and requires a verified Rekindled account for players aged 18 or older.",
+        "sizeMB": 17408,
+        "platforms": [
+          "Windows",
+          "Linux"
+        ],
+        "features": [
+          "Multiplayer"
+        ],
+        "systemRequirements.min": "64-bit Windows 10 or 11 and an internet connection. Allow about 17 GB for a fresh download and 4 GB for the update. Linux is experimental and needs Steam with Proton Experimental. CPU, graphics and memory minimums are still untested.",
+        "hardwareRequirements": {
+          "min": {
+            "os": [
+              "Windows 10",
+              "Windows 11"
+            ],
+            "arch": [
+              "x64"
+            ],
+            "notes": "Online only. The update needs about 4 GB in addition to the game. A fresh launcher download is about 17 GB. Linux x86-64 needs Steam and Proton Experimental and may crash. The project has not tested CPU, GPU or RAM minimums."
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://rekindled.dev/firefall/requirements/",
+            "verifiedAt": "2027-01-02"
+          }
+        },
+        "launcherInstall": {
+          "enabled": true,
+          "kind": "external",
+          "url": "https://rekindled.dev/firefall/download/",
+          "exeHint": "FirefallLauncher.exe|Firefall-Rekindled-x86_64.AppImage",
+          "registryTitles": [
+            "Firefall: Rekindled"
+          ],
+          "knownExePaths": [
+            "~/.local/share/FirefallRevival/appimage/Firefall-Rekindled-x86_64.AppImage"
+          ],
+          "note": "Sign in to Rekindled to get the launcher. It patches a separate copy of Firefall client 1962. Use Locate to select the Rekindled launcher."
+        },
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Create a Rekindled account and follow the confirmation link in your email. You must be at least 18. Sign in on the project’s download page.",
+            "command": null
+          },
+          {
+            "platform": "windows",
+            "text": "Download FirefallLauncher.exe from Rekindled. Check it against the project’s install guide and install it for your Windows account. Steam is optional.",
+            "command": null
+          },
+          {
+            "platform": "linux",
+            "text": "Linux support is experimental. Install Steam and Proton Experimental first. Download the x86-64 AppImage from Rekindled, enable execution in file properties and open it. On Steam Deck use Desktop Mode.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Let the launcher find your original Firefall 1962 client or choose Get the Game. For an existing copy, choose the folder containing system. Rekindled patches a separate copy.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Select Update, then Play. Sign in to the game with your Rekindled account. If you need Locate, select the Rekindled launcher, not the old Firefall game executable.",
+            "command": null
+          }
+        ],
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Everyone needs a separate confirmed Rekindled account. Open the Rekindled launcher and choose Update, then Play.",
+                "Sign in and load your characters. Share character names in party chat.",
+                "Send squad invitations in Firefall. Confirm the whole squad is together before starting a job."
+              ]
+            },
+            "notes": "Rekindled runs the shared beta world. A PlayBound party cannot create a private server."
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online"
+        },
+        "hasControllerSupport": false,
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "sourceUrl": "https://rekindled.dev/firefall/updates/",
+            "notes": "The beta’s release notes document these shortcuts. Check the in-game settings for your current bindings.",
+            "bindings": [
+              {
+                "input": "L",
+                "action": "Open the Mission Ledger"
+              },
+              {
+                "input": "E",
+                "action": "Use a terminal or talk to a vendor"
+              },
+              {
+                "input": "Esc",
+                "action": "Open the menu to submit a bug"
+              },
+              {
+                "input": "\\unstuck",
+                "action": "Free a stuck character",
+                "note": "Leave any vehicle or turret first. Type the command in chat."
+              }
+            ]
+          }
+        ],
+        "faq": [
+          {
+            "q": "How do I join the beta?",
+            "a": "Create a free Rekindled account, confirm your email and sign in to download the launcher. You must be 18 or older."
+          },
+          {
+            "q": "How much space should I allow?",
+            "a": "The full game download is about 17 GB. Allow another 4 GB for updates. Reusing a clean Steam copy on the same drive saves space."
+          },
+          {
+            "q": "Which systems work?",
+            "a": "Use 64-bit Windows 10 or 11. Linux support is experimental and needs Steam with Proton Experimental. There is no Mac launcher."
+          },
+          {
+            "q": "Will it change my original Firefall installation?",
+            "a": "The Rekindled launcher makes a separate copy of client 1962 for its patches. Point it at the folder containing system."
+          },
+          {
+            "q": "Can we play together?",
+            "a": "Yes. Sign in to the Rekindled world and invite each other to a squad. Character progress stays with the server."
+          }
+        ],
+        "qualityBar.verdict": "A mining trip in Firefall is a bet you make with your squad. The rig is nearly full, the wildlife is furious and somebody still wants to wait another ten seconds.",
+        "qualityBar.lastVerified": "2027-01-02",
+        "thatOneThing": "A thumper is a mining drill you drop out of the sky. It also happens to be a dinner bell. Guess who’s standing right next to it.",
+        "whyWePickedIt": "It's rare to find a mining job where the person with the best aim is as useful as the person who found the ore. That's a good excuse to get the old squad back together.",
+        "longDescription": "The first thing to learn about mining in Firefall is when to quit. You find a promising patch of dirt, call in a thumper and watch it hammer away at the ground. The longer you can stand there defending it, the better the haul. Then someone looks over the hill and suggests you send it home right now.\n\nThat's the sort of job that gets a squad working together fast. One player keeps an eye on the rig while the others take to the air in their battleframes and try to keep the creatures off it. A quiet stretch of Coral Forest can get busy in a hurry.\n\nThe original servers closed in 2017. Rekindled is a fan project bringing back the game as it played around 2014 and 2015. The open beta covers levels 1 through 24. You'll need a new account with the project, and you have to be at least 18 to join.\n\nWindows is the safer pick for a group night. The team is still working through crashes on Linux. Give everyone time to install the launcher, update the game and get a character into the world before you start sending squad invites.",
+        "bestFor": [
+          "Friends who like defending a position together",
+          "Returning Firefall players who miss the early battleframes"
+        ],
+        "notFor": [
+          "Anyone looking for a finished endgame",
+          "Players who want to run a private world offline"
+        ]
+      }
+    }
+  ]
 }

@@ -197,6 +197,11 @@ export function matchSaveReview(slug: string, appId?: string): string | null {
 }
 
 export function saveExclusion(slug: string): string | null {
+  // The project restores characters on its shard, including recovery from
+  // retired missions. https://rekindled.dev/firefall/updates/
+  if (slug === "closed-beta-sign-up-firefall-rekindled-january-1-2027") {
+    return "Your characters and mission progress stay on the Rekindled server. Sign in with the same Rekindled account. Local launcher files cannot restore a character.";
+  }
   // https://www.star-conflict.com/ — autonomous edition, local host database
   if (slug === "star-conflict") return "Pilot progress lives in the host’s server database. Return to the same host. A client backup cannot move pilots between servers.";
   // https://store.steampowered.com/app/1133580/Snapshot_VR/

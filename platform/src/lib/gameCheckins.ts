@@ -4,6 +4,9 @@
 // global population feed. Private playtests use the same expiring, voluntary
 // sessions as the public page with the existing admin-only access check.
 const manualSessions = [
+  // The Rekindled updater can stay open between sessions. The original
+  // Steam game's count doesn't describe this separate community world.
+  "closed-beta-sign-up-firefall-rekindled-january-1-2027",
   // Community editions and shared runtimes cannot identify an individual
   // game reliably. Only count explicit check-ins on its own catalog page.
   "resident-evil", "stalker-anomaly", "crossed-swords",
