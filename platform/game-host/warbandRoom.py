@@ -44,14 +44,15 @@ def settings(sample, port, config):
         "set_add_to_game_servers_list": 0,
         # Warband also sells outside Steam, and those copies cannot join a VAC server.
         "set_enable_valve_anti_cheat": 0,
+        "set_num_bots_voteable": 0,
         "set_pass_admin": secrets.token_hex(12),
     }
     lines = [line for line in sample.splitlines()
-             if line.split(" ")[0].strip() not in {*values, "set_num_bots_in_team", "set_pass", "set_pass_private"}]
+             if line.split(" ")[0].strip() not in {*values, "set_bot_count", "set_pass", "set_pass_private"}]
     start = [i for i, line in enumerate(lines) if line.strip() == "start"]
     if len(start) != 1:
         raise ValueError("Unexpected sample configuration")
-    added = [f"{key} {value}" for key, value in values.items()] + ["set_num_bots_in_team 1 0", "set_num_bots_in_team 2 0"]
+    added = [f"{key} {value}" for key, value in values.items()] + ["set_bot_count 1 0", "set_bot_count 2 0"]
     return "\r\n".join(lines[:start[0]] + added + lines[start[0]:]) + "\r\n"
 
 

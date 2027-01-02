@@ -210,7 +210,8 @@ function harshDoorstopRecipe(root, folder) {
       ].join("\n"), { mode: 0o600 });
     },
     args: (home, port, slots, ctx) => [
-      "HarshDoorstop", `Argonne?MaxPlayers=${slots}?bShouldAdvertise=False`, "-Port=" + port, "-QueryPort=" + (port + 1),
+      // Without bIsLanMatch the game port exists only inside Steam's network, and nobody can join by address.
+      "HarshDoorstop", `Argonne?MaxPlayers=${slots}?bIsLanMatch=True?bShouldAdvertise=False`, "-Port=" + port, "-QueryPort=" + (port + 1),
       "-SteamServerName=" + roomName(ctx).replaceAll(" ", "_"), "-log", "-stdout", "-unattended", "-NoSound",
     ],
   };

@@ -1,4 +1,46 @@
 {
-  "id": null,
-  "operations": []
+  "id": "party-servers-20270102b",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "operation-harsh-doorstop",
+      "expected": {
+        "integrations.dedicatedServerPending": "Build 26092802 ran two simultaneous Argonne rooms in separate networks. RCON confirmed 0/6 twice and the survivor still reported 0/10 twice after its neighbor stopped. Verify occupied seats and Steam access rules.",
+        "launcherInstall.connectArgs": []
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Party servers run build 26092802 on Argonne. Two rooms reported 0/16 and 0/6 together. Check its terms on paid hosting before rentals.",
+        "launcherInstall.connectArgs": [
+          "{host}:{port}"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "puck",
+      "expected": {
+        "integrations.dedicatedServerPending": "Puck B1692 rejects duplicate IP and port registrations even for unlisted rooms. Two password-protected Steam rooms passed together using distinct TCP and UDP ports 30609 and 30610. Verify reported capacity, player counts and managed port allocation.",
+        "launcherInstall.connectArgs": []
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Party servers run build B1692. Two rooms signed in to Steam and reported 0/12 and 0/6 together. Check its terms on paid hosting before rentals.",
+        "launcherInstall.connectArgs": [
+          "+ipAddress",
+          "{host}",
+          "+port",
+          "{port}"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "mount-and-blade-warband",
+      "expected": {
+        "integrations.dedicatedServerPending": "Warband 1.174 Native confirmed six and ten seats. Two missions under Wine shared port number 7240 in separate networks. The survivor kept its listener and both released UDP on exit. Verify a remote join, player counts and departure."
+      },
+      "set": {
+        "integrations.dedicatedServerPending": "Party servers run Native 1.174 under Wine. Two rooms reported 0/16 and 0/6 together. Check its terms on paid hosting before rentals."
+      }
+    }
+  ]
 }
