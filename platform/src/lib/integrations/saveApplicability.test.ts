@@ -14,7 +14,8 @@ describe("desktop save portability", () => {
     expect(saveExclusion("snapshot-vr")).toContain("SnapshotVR.com");
     expect(saveExclusion("blackwake")).toBeNull();
     expect(saveReviewNote("blackwake")).toContain("Steam");
-    expect(saveExclusion("nazi-zombies-portable")).toBeNull();
+    expect(saveExclusion("nazi-zombies-portable")).toContain("no high scores");
+    expect(saveExclusion("sbox")).toContain("Steam Cloud");
     expect(saveExclusion("no-love-lost")).toBeNull();
     expect(saveExclusion("umamusume-pretty-derby")).toContain("Data Link");
     expect(saveExclusion("trackmania")).toContain("Ubisoft account");

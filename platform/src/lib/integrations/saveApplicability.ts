@@ -130,7 +130,6 @@ const sessionOnly = new Set([
 const saveReviewNotes = new Map<string, string>([
   ["broke-protocol", "The online server owns character and apartment data. Check the Steam client’s separate single-player database with a fresh character, a purchase and an offline reload before enabling backups."],
   ["tung", "Steam 4341400 uses TUNG.exe. Compare Saved/SaveGames before and after collecting a note and restarting in the factory. Exclude settings and Steam achievements from the backup."],
-  ["witchbrook", "Steam 1846700 lists Steam Cloud ahead of release. Verify the shipping save path and separate host world data from each visiting character."],
   ["death-rover", "Compare the prison shop balance before and after a full three-round match. Verify whether a local file or the Steam account restores purchases on another PC."],
   ["formula-max", "Both Demo 8 builds identify the Unity project as Le Crew / Formula MAX. Check whether a time or unlock persists on Windows and Linux independently of camera and input settings."],
   ["blackwake", "Players report Steam-linked rank and XP. Verify on a clean profile and check for other local unlocks before excluding native saves."],
@@ -139,7 +138,6 @@ const saveReviewNotes = new Map<string, string>([
   ["the-king-of-fighters-2003", "Use the GOG 2003 release. Compare an arcade clear with a control change. Verify the record survives a clean restore before including any Neo Geo memory files."],
   ["no-plates", "Compare a completed race and a rematch. Confirm whether points persist after leaving the lobby. Keep player names and network settings local."],
   ["no-love-lost", "Compare a successful extraction with a failure. Check whether perks survive relaunch through Steam or a local profile. Do not sync server logs or a dedicated server directory."],
-  ["nazi-zombies-portable", "Check high scores after a full map and a restart on Vril. The nzp folder contains game assets and configuration. Keep it separate from the web version and FTE."],
   // https://steamdb.info/app/2448570/ufs/ and https://www.pcgamingwiki.com/wiki/Total_Annihilation
   ["hand-to-hand-wizardry", "VFS VGX3 uses in-session respawn checkpoints. Verify persistence on the Epic build before syncing. Never back up Unity settings as game progress."],
   ["1942", "Check the RetroDNA 1.0.4 ADF upload and any disabled save rule. Other versions require separate score layout verification. Never upload the disk image."],
@@ -164,7 +162,6 @@ const saveReviewNotes = new Map<string, string>([
   ["unfortunate-spacemen", "Rank and XP use Steam Stats. Match the local progression and loadout filenames to the signed-in player before syncing."],
   ["wings-of-dawn", "Verify the campaign filename and active FreeSpace Open pilot directory. Keep other campaigns and shared pilot settings local."],
   ["shock-troopers", "Identify the active UserDefault.xml and separate progression from preferences before enabling backups."],
-  ["sbox", "Each game made in s&box keeps its own data. Check which files hold progress in the most played ones before syncing anything."],
   ["earth-2140-trilogy", "Only the native Windows save folder is covered. Check for a disabled install recipe or an explicit override before enabling backups."],
 ]);
 
@@ -276,6 +273,12 @@ export function saveExclusion(slug: string): string | null {
   if (slug === "dr-langeskov-the-tiger-and-the-terribly-cursed-emerald-a-whirlwind-heist") return "Plan to play the heist in one sitting. The game has no save function. Its local settings do not resume the story.";
   // https://www.playtyr.com/dev-blog/685256480243319635
   if (slug === "tyr") return "Tyr tracks unlocks, tank progress and SLVR on its servers. Use the same account to keep playing. Local backups cannot undo a server wipe.";
+  // https://github.com/nzp-team/quakec and https://github.com/nzp-team/vril-engine (Dec 31 2026) — the
+  // game code writes only user_settings.cfg. The engine's console `save` is a leftover with no menu.
+  if (slug === "nazi-zombies-portable") return "Nazi Zombies: Portable keeps no high scores, unlocks or resumable rounds. Each map starts at round one. Controls and video settings stay on this PC.";
+  // Steam's own file rules for app 590830 cover data/*.* recursively, where FileSystem.Data writes.
+  // https://steamdb.info/app/590830/ufs/ and https://sbox.game/dev/doc/assets/file-system.md
+  if (slug === "sbox") return "Steam Cloud already carries the data folder of every s&box game. Use the same Steam account on another PC.";
   // https://wiki.resonite.com/Inventory
   if (slug === "resonite") return "Your inventory and saved worlds belong to your Resonite account. Sign in on another PC to find them there.";
   if (accountProgress.has(slug)) return "Progress belongs to the account or server. No client world to sync.";

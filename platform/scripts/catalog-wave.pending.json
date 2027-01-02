@@ -1,4 +1,53 @@
 {
-  "id": null,
-  "operations": []
+  "id": "pre-fortress-2-lan-20270102",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "pre-fortress-2",
+      "expected": {
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "For the standalone mod, install Source SDK Base 2013 Multiplayer on the same drive as Steam. In its Properties under Betas select previous2021. Restart Steam after installing the mod.",
+                "Use the same mod build. Open the server browser and share the server name and map, then join the same listing."
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "dedicatedServerPending": "Private Linux tests passed. Two ctf_2fort rooms on 0.7.6 with the previous2021 SDK retained their profiles and limits after an abrupt agent stop. A replacement reused the released port. Verify a compatible player joining and leaving, then customer provisioning."
+        }
+      },
+      "set": {
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "For the standalone mod, install Source SDK Base 2013 Multiplayer on the same drive as Steam. In its Properties under Betas select previous2021. Restart Steam after installing the mod.",
+                "Use the same mod build. Open the server browser and share the server name and map, then join the same listing."
+              ]
+            },
+            "virtualLan": {
+              "inGameSteps": [
+                "Host: open the console and enter sv_lan 1, then map ctf_2fort",
+                "Friends open the server browser, pick the LAN tab and join the host’s game"
+              ]
+            }
+          },
+          "party": {
+            "enabled": true
+          },
+          "dedicatedServerPending": "Private Linux tests passed. Two ctf_2fort rooms on 0.7.6 with the previous2021 SDK retained their profiles and limits after an abrupt agent stop. A replacement reused the released port. Verify a compatible player joining and leaving, then customer provisioning."
+        }
+      }
+    }
+  ]
 }

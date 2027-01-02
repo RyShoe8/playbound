@@ -158,7 +158,26 @@ function mirrorsBaseLaunch(game: Game, ed: Edition, browserOnly: boolean): boole
     Object.keys(ed.installConfig).every(k => k === "official_download");
 }
 
-export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLookups): GameIntegrationReport {
+/**
+ * Announced games with nothing to install yet. The open checks wait until the
+ * release date, then come back by themselves.
+ */
+const UNRELEASED: Readonly<Record<string, { date: string; label: string }>> = {
+  // https://store.steampowered.com/app/1846700/Witchbrook/
+  witchbrook: { date: "2027-01-28", label: "January 28, 2027" },
+};
+
+function waitForRelease(slug: string, systems: Record<IntegrationSystem, IntegrationEntry>, today: string) {
+  const release = Object.hasOwn(UNRELEASED, slug) ? UNRELEASED[slug] : undefined;
+  if (!release || today >= release.date) return;
+  for (const system of ["cloudSaves", "controls", "campaigns"] as const) {
+    if (systems[system].status !== "todo") continue;
+    systems[system] = { ...e("na", `Not out yet. Check again after the release on ${release.label}.`, "Release date"),
+      notOffered: `The game's release on ${release.label}.` };
+  }
+}
+
+export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLookups, today = new Date().toISOString().slice(0, 10)): GameIntegrationReport {
   const { game, modCount } = input;
   const editions = input.editions.filter((ed) => ed.status !== "archived");
   const slug = game.slug;
@@ -630,6 +649,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     }
   }
 
+  waitForRelease(slug, systems, today);
   const done = INTEGRATION_SYSTEMS.filter((s) => isDoneStatus(systems[s].status)).length;
   return {
     slug,
