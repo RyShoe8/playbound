@@ -35,8 +35,9 @@ LEFTOVERS = re.compile(
     r'^Steam/|(?:^|/)(?:\.[^/]*|steamapps|logs|downloads|downloadlists|crash_log|appcache|userdata)(?:/|$)'
     r'|\.(?:log|mdmp|dmp|pid|tmp)$|(?:^|/)(?:playbound[^/]*\.cfg|banned_(?:user|ip)\.cfg|profile\.json)$', re.I)
 EXCLUDED = {
-    # Its readme restricts commercial use. Only players' own copies draw the sky.
-    'nazi-zombies-portable': re.compile(r'^nzp/gfx/env/[^/]*waldon', re.I),
+    # The sky's readme restricts commercial use, and only players' own copies draw it.
+    # The cache is rebuilt by the engine.
+    'nazi-zombies-portable': re.compile(r'^nzp/(?:gfx/env/[^/]*waldon|_cache/)', re.I),
     # Live ban, admin and player address lists, and programs for other systems.
     'soldat': re.compile(r'^(?:iphist\.dat|remote\.txt|banned(?:hw)?\.txt|soldatserver\.exe|soldatserver_arm)$'),
     # The system supplies the first. The room links the rest to the files they stand for.

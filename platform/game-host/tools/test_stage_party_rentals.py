@@ -24,7 +24,7 @@ class StageTest(unittest.TestCase):
         self.assertEqual(kept, ['bin/steam/steamclient.so', 'srcds_linux32'])
 
     def test_leaves_out_restricted_and_private_files(self):
-        self.assertEqual(self.package('nazi-zombies-portable', ['nzp/gfx/env/Sky_Waldon01BK.jpg', 'nzp/gfx/env/ndubk.jpg']),
+        self.assertEqual(self.package('nazi-zombies-portable', ['nzp/gfx/env/Sky_Waldon01BK.jpg', 'nzp/_cache/sdl/assets.cache', 'nzp/gfx/env/ndubk.jpg']),
                          ['nzp/gfx/env/ndubk.jpg', 'nzportable64'])
         self.assertEqual(self.package('soldat', ['iphist.dat', 'remote.txt', 'banned.txt', 'bannedhw.txt', 'soldatserver.exe', 'maps/Ash.pms']),
                          ['maps/Ash.pms', 'soldatserver'])

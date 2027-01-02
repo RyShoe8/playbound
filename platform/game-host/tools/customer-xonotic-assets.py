@@ -13,6 +13,14 @@ SOURCE_EMPTY_DIRS = {'counter-strike-source':('cstrike/cfg','cstrike/logs'), 'te
 ROOT = Path('/usr/local/libexec/playbound-isolated-xonotic-data-086')
 CACHE_ROOT = Path('/var/lib/playbound-customer-runtime/asset-verification-cache')
 ROOM_PINS = {
+    "cube-2-sauerbraten": "e0645b5a14603ffc8557e51a191a4196077a1381adc9b260ff1c5fdc64d05adf",
+    "srb2": "1d75fdc90325c2d2561d55972eb776311deb321237afadf10e5b412f3c35fbbb",
+    "dr-robotniks-ring-racers": "1de2d4c96e054af14a2f322f90c853377d26ac553df929d82459fa27d36634a8",
+    "cs2d": "0a1ccca24af442995be024551be0ff9f45c1d826d30cbbe9ae9503174ba731dd",
+    "soldat": "fc6bd8eaa6630111b483c46a98f630173782a947c69ac12c23b3761b69a91ca9",
+    "pirates-vikings-and-knights-ii": "e1533bad4a7cd29319547c643abf19c12c35ad06918ffe1cc34b1fa82e2e801c",
+    "pre-fortress-2": "82db8e04c2d1d92f8af5ad48df1138932ce1c31165f3eefb621f62450a748695",
+    "dystopia": "c8e8ab2990b1041a3472969d1d7496a8bce131357ca81ba9baa0f9f397d3a2f6",
     "renegade-x": "abf3110e40e05dd72022e96f465f232502d26041742b157fd6e9d962b461b95b",
     "firestorm": "58e415c2c0215fe1264bbe522a65c2af59bd343c228d38272437e7d2cd7e9a2e",
     "unfortunate-spacemen": "a9dc6c7fbb8061b27f7d6faa0be0ef2849d3cdc33dece18bbd19cfa6cbf6593b",
