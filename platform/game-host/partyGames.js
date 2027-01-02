@@ -34,8 +34,8 @@ export const PARTY_GAMES = Object.freeze({
   puck: { first: 29170, last: 29179, cap: 12, protocol: "both" },
   // Game, Steam query and a private console.
   "operation-harsh-doorstop": { first: 29290, last: 29319, stride: 3, cap: 16 },
-  // Game and Steam query.
-  "mount-and-blade-warband": { first: 29320, last: 29339, stride: 2, cap: 32 },
+  // The game also answers status requests on TCP. The second port is for Steam, which party rooms leave off.
+  "mount-and-blade-warband": { first: 29320, last: 29339, stride: 2, cap: 32, protocol: "both" },
 });
 /** Maps a host can pick, with the starting map first. The rented rooms and the website read the same file. */
 export const partyMaps = createRequire(import.meta.url)("./partyMaps.json");
@@ -377,6 +377,44 @@ function ask(port, payload, parse) {
   });
 }
 
+/** One TCP request to this host. Resolves with the first reply so far that the parser accepts. */
+function askTcp(port, payload, parse) {
+  return new Promise(resolve => {
+    const socket = net.createConnection({ host: "127.0.0.1", port });
+    let data = "";
+    const finish = result => { clearTimeout(timer); socket.destroy(); resolve(result); };
+    const timer = setTimeout(() => finish(null), 2500);
+    socket.setEncoding("utf8");
+    socket.once("error", () => finish(null));
+    socket.once("end", () => finish(null));
+    socket.once("connect", () => socket.write(payload));
+    socket.on("data", chunk => {
+      data += chunk;
+      if (data.length > 16384) return finish(null);
+      const result = parse(data);
+      if (result) finish(result);
+    });
+  });
+}
+
+const sane = ({ players, maxPlayers }) => Number.isInteger(players) && players >= 0 && Number.isInteger(maxPlayers) &&
+  maxPlayers > 0 && players <= maxPlayers ? { players, maxPlayers } : null;
+
+/** Puck's reply to the server browser. The engine adds no line end, so wait until the object is whole. */
+export function parsePuck(text) {
+  try { return sane(JSON.parse(text)); } catch { return null; }
+}
+
+/** Warband answers a web request with bare XML. */
+export function parseWarband(text) {
+  if (!text.startsWith("<ServerStats>") || !text.trimEnd().endsWith("</ServerStats>")) return null;
+  const field = name => {
+    const found = [...text.matchAll(new RegExp(`^<${name}>(\\d+)</${name}>\\r?$`, "gm"))];
+    return found.length === 1 ? Number(found[0][1]) : null;
+  };
+  return sane({ players: field("NumberOfActivePlayers"), maxPlayers: field("MaxNumberOfPlayers") });
+}
+
 /** Source consoles disagree on the wording of the players line, and ZPS answers only the separate commands. */
 export function parseSourceConsole(text) {
   let match = /^players\s*:\s*(\d+)\s+humans?,\s*(\d+)\s+bots?\s+\((\d+)(?:\/\d+)? max\)/im.exec(text);
@@ -534,6 +572,8 @@ export async function queryPartyGame(room, home = hostHome()) {
   if (sourceGames[slug]) return querySource(room);
   if (slug === "soldat") return querySoldat(room);
   if (slug === "operation-harsh-doorstop") return queryHarshDoorstop(room);
+  if (slug === "puck") return askTcp(port, "{}\n", parsePuck);
+  if (slug === "mount-and-blade-warband") return askTcp(port, "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n", parseWarband);
   if (slug === "cs2d" && room.customerOwned) return ask(port, CS2D_INFO, parseCs2dInfo);
   if (slug === "cs2d") {
     const echo = Buffer.concat([Buffer.from([1, 0, 250]), randomBytes(4)]);

@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {
-  PARTY_GAMES, parseCube2, parseQ3Info, parseHarshDoorstop, parseSoldat, parseSourceConsole, parseUT2004, parseVril,
+  PARTY_GAMES, parseCube2, parseQ3Info, parseHarshDoorstop, parsePuck, parseSoldat, parseWarband, parseSourceConsole, parseUT2004, parseVril,
   partyGameRecipes, partySlots, parseCs2dInfo, readCs2d,
 } from "./partyGames.js";
 
@@ -73,6 +73,18 @@ test("a Harsh Doorstop room never looks empty while someone is there", () => {
   assert.equal(parseHarshDoorstop(status(0, 0, 1), limit).players, 1);
   assert.equal(parseHarshDoorstop("", limit), null);
   assert.equal(parseHarshDoorstop(status(0, 0, 0), ""), null);
+});
+
+test("Puck and Warband replies count only when whole", () => {
+  const puck = '{"name":"Friday","players":2,"maxPlayers":6,"isPasswordProtected":false,"clientRequiredModIds":[],"type":1}';
+  assert.deepEqual(parsePuck(puck), { players: 2, maxPlayers: 6 });
+  assert.equal(parsePuck(puck.slice(0, -1)), null);
+  assert.equal(parsePuck('{"name":"Friday"}'), null);
+
+  const warband = "<ServerStats>\n<Name>Friday</Name>\n<NumberOfActivePlayers>3</NumberOfActivePlayers>\n<MaxNumberOfPlayers>10</MaxNumberOfPlayers>\n</ServerStats>";
+  assert.deepEqual(parseWarband(warband), { players: 3, maxPlayers: 10 });
+  assert.equal(parseWarband(warband.slice(0, 90)), null);
+  assert.equal(parseWarband(warband.replace(">3<", "><")), null);
 });
 
 test("a rented CS2D room is counted by its own reply", () => {

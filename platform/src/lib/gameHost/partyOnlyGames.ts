@@ -27,7 +27,7 @@ export const PARTY_ONLY_GAMES: Readonly<Record<string, PartyOnlyGame>> = {
   "dr-robotniks-ring-racers": { title: "Dr. Robotnik's Ring Racers", port: 29280, portEnd: 29289, cap: 15 },
   puck: { title: "Puck", port: 29170, portEnd: 29179, cap: 12, protocol: "both", menu: "If the game stops at its menu, open Direct Connect and enter the party address and port." },
   "operation-harsh-doorstop": { title: "Operation: Harsh Doorstop", port: 29290, portEnd: 29319, cap: 16, menu: "If the game stops at its menu, open the console and enter: open <party address>:<port>" },
-  "mount-and-blade-warband": { title: "Mount & Blade: Warband", port: 29320, portEnd: 29339, cap: 32, menu: "Choose Native, open Multiplayer, then Join a Game and enter the party address and port." },
+  "mount-and-blade-warband": { title: "Mount & Blade: Warband", port: 29320, portEnd: 29339, cap: 32, protocol: "both", menu: "Choose Native, open Multiplayer, then Join a Game and enter the party address and port." },
 };
 
 export const isPartyOnlyGame = (slug: string) => Object.hasOwn(PARTY_ONLY_GAMES, slug);
