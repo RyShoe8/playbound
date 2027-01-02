@@ -199,7 +199,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
       : e("live", `Cover, ${shots} screenshots${game.videos?.length ? `, ${game.videos.length} video${game.videos.length === 1 ? "" : "s"}` : ""}`, "coverImage / screenshots");
 
   if (gradiusSource && systems.media.status === "todo") {
-    systems.media = e("blocked", "Waiting for cover and gameplay captures of the luisfae project. Original NES footage and other remakes do not match.", "coverImage / screenshots");
+    systems.media = { ...e("na", "Nothing to show yet. Waiting for cover and gameplay captures of the luisfae project. Original NES footage and other remakes do not match.", "coverImage / screenshots"),
+      notOffered: "Cover and gameplay captures from a playable build of the luisfae project." };
   }
 
   // Hardware
@@ -223,8 +224,9 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   if (gradiusSource) {
     for (const route of installPlatforms) {
       if (route.platform === "windows" && route.status === "todo") {
-        route.status = "blocked";
+        route.status = "na";
         route.detail = "The developer supplies Godot source only. Wait for a Windows build before configuring install and detection.";
+        route.notOffered = "A Windows build from the developer.";
       }
     }
   }
@@ -251,6 +253,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
           : `Install or play route configured for all ${installPlatforms.length} listed platform${installPlatforms.length === 1 ? "" : "s"}`,
       "launcherInstall / editions"
     );
+    const waiting = installPlatforms.flatMap(p => p.notOffered ?? []);
+    if (status === "na" && waiting.length) systems.install.notOffered = waiting.join(" ");
   }
 
   // Launch fixes
@@ -594,6 +598,11 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
       partyCheck.launchable && partyCheck.modes.includes("self") && !!game.integrations?.multiplayer?.virtualLan?.baseOnly);
     if (followUp) {
       systems[system] = followUp;
+      continue;
+    }
+    // Every game without a verified result reader is open work. An older note adds detail, not a second state.
+    if (system === "campaigns" && entry?.status === "blocked" && systems.campaigns.status === "todo") {
+      systems.campaigns.detail += " " + entry.detail;
       continue;
     }
     // Pipeline history can explain a discrepancy but cannot grant or revoke a party launch.

@@ -1,4 +1,5 @@
 import { stagingGames } from "./stagingGames";
+import { PARTY_ONLY_GAMES } from "./partyOnlyGames";
 
 /** Fixed limits enforced by the room implementations. An edition can use a
  * different engine from the base game. Never infer tier enrollment from a cap. */
@@ -12,6 +13,7 @@ const recipeCaps = new Map<string, number>([
   ["no-more-room-in-hell", 8], ["star-wars-jedi-knight-ii", 32],
 ]);
 
+for (const [slug, game] of Object.entries(PARTY_ONLY_GAMES)) recipeCaps.set(slug, game.cap);
 for (const trial of stagingGames) recipeCaps.set(trial.slug, trial.cap);
 
 /** An explicit server limit is distinct from the agent's 64-slot safety ceiling. */

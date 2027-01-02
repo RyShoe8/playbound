@@ -1,3 +1,4 @@
+import { isPartyGame } from "./partyGames.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -132,8 +133,8 @@ test("trials reserve all ports, expose a query and refuse non-test starts", asyn
   const leases = createPortReservations(() => true);
   for (const [slug, recipe] of Object.entries(recipes)) {
     assert.ok(recipe.privateTrial && PRIVATE_QUERY_GAMES.has(slug), slug);
-    assert.equal(LOCAL_QUERY_GAMES.has(slug), false, slug);
-    assert.equal(await queryRoomOccupancy({gameSlug:slug, port:recipe.portStart}), null);
+    assert.equal(LOCAL_QUERY_GAMES.has(slug), isPartyGame(slug), slug);
+    if (!isPartyGame(slug)) assert.equal(await queryRoomOccupancy({gameSlug:slug, port:recipe.portStart}), null);
     assert.equal(await leases.allocate(recipe, slug), recipe.portStart);
     assert.equal(await leases.allocate(recipe, slug), null);
     for (const unsafe of [{testSpawn:false}, {managed:true}, {customerOwned:true}, {identityProfile:"tenant"}, {settings:{maxPlayers:2.5}}]) {

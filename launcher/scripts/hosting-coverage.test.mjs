@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { awaitingHost, coverage, preparedCatalog } from "./hosting-coverage.mjs";
+import { awaitingHost, coverage, partyOnly, preparedCatalog } from "./hosting-coverage.mjs";
 import { recipes } from "../../platform/game-host/recipes.js";
 
 const catalog = createRequire(import.meta.url)("../services/selfHosted/games.json");
@@ -82,7 +82,7 @@ test("every recipe and configuration appears once, including edition-only aliase
   assert.match(rows.find(r=>r.slug==="assaultcube").windowsCheck,/32-bit/);
   assert.ok(rows.every(r => !!r.ubuntu.length !== !!r.optional.length));
   assert.deepEqual(rows.flatMap(r => r.optional).sort(), Object.keys(createRequire(import.meta.url)("../services/selfHosted/forgeGames.json")).sort());
-  const released = Object.keys(recipes).filter(slug => !awaitingHost.has(slug));
+  const released = Object.keys(recipes).filter(slug => !awaitingHost.has(slug) && !partyOnly.has(slug));
   assert.equal(rows.length, new Set(released.map(slug => recipes[slug])).size);
   assert.deepEqual(rows.flatMap(r => [r.slug, ...r.aliases]).sort(), released.sort());
   assert.deepEqual(rows.flatMap(r => r.ubuntu).sort(), Object.keys(catalog).sort());
@@ -99,6 +99,17 @@ test("recipes awaiting their first host check stay blocked and have no machine p
   for (const slug of awaitingHost) {
     assert.ok(Object.hasOwn(recipes, slug), slug);
     assert.ok(pending.includes(`gameSlug: "${slug}"`), slug);
+    assert.ok(!Object.hasOwn(catalog, slug) && !Object.hasOwn(forge, slug), slug);
+  }
+});
+
+test("party-only recipes match the site's list and have no machine profile", () => {
+  const site = fs.readFileSync(new URL("../../platform/src/lib/gameHost/partyOnlyGames.ts", import.meta.url), "utf8");
+  const forge = createRequire(import.meta.url)("../services/selfHosted/forgeGames.json");
+  assert.equal(partyOnly.size, 13);
+  for (const slug of partyOnly) {
+    assert.ok(Object.hasOwn(recipes, slug), slug);
+    assert.ok(site.includes(slug), slug);
     assert.ok(!Object.hasOwn(catalog, slug) && !Object.hasOwn(forge, slug), slug);
   }
 });
