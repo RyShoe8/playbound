@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { observationPlans } from "./campaignObservations";
 import { inspectEarthReplay } from "./campaignEarthReplay";
+import { inspectSession } from "./campaignSessionReview";
 
 const integer = z.number().int().nonnegative().safe();
 const seats = integer.min(1).max(128);
@@ -61,6 +62,8 @@ export function inspectObservation(game: string, edition: string, input: string 
     return { ...info, ...inspectEarthReplay(input) };
   }
   const text = typeof input === "string" ? input : new TextDecoder("utf-8", { fatal: true }).decode(input);
+  const session = inspectSession(game,text.trim());
+  if (session) return { ...info, ...session };
   // Accept a dedicated observer excerpt, never search through console/chat lines
   // for a marker. Reject discarded, duplicate and concatenated sessions.
   const lines = text.trim().split(/\r?\n/);

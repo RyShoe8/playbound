@@ -4,9 +4,10 @@ import { TextDecoder } from "node:util";
 
 // Configure these channels at server startup from the isolated process, never
 // from a submitted result. The independent observer must see every roster change.
+const sourceGames = new Set(["team-fortress-2", "counter-strike-source"]);
 export function trialObserver({gameSlug, closedMatch, scoreSegment, historyPort}) {
   if (typeof closedMatch !== "function") throw Error("Missing host match observer");
-  if (gameSlug === "team-fortress-2" && scoreSegment) {
+  if (sourceGames.has(gameSlug) && scoreSegment) {
     return {closedMatch, async finalScores() {
       const file = await open(scoreSegment, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
       try {
@@ -50,7 +51,7 @@ export function trialCapture(lookup) {
     const room = lookup(id);
     if (!room?.testSpawn || !instance || room.instance !== instance ||
         !attempt || room.attempt !== attempt || room.editionSlug !== "official" ||
-        !["team-fortress-2","red-eclipse"].includes(room.gameSlug)) throw Error("Wrong trial room");
+        !(sourceGames.has(room.gameSlug) || room.gameSlug === "red-eclipse")) throw Error("Wrong trial room");
     const {gameSlug:game, editionSlug:edition, map, build, observer} = room;
     const end = observer?.closedMatch();
     if (!build || !map || !end?.completed || end.uninterrupted !== true ||
@@ -59,7 +60,7 @@ export function trialCapture(lookup) {
     const common = {id,instance,attempt,game,edition,map,build,completed:true,uninterrupted:true,
       started:end.started,ended:end.ended};
     let result;
-    if (game === "team-fortress-2") {
+    if (sourceGames.has(game)) {
       const slots = structuredClone(end.slots);
       // This is a closed three-line segment, not a player's transcript.
       const scores = await observer.finalScores(attempt);

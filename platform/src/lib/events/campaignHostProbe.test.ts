@@ -40,7 +40,7 @@ it.each([...hostTargets])("keeps %s observations separate from match evidence", 
   expect(campaignCheck(slug,[row],false,{})).toBeUndefined();
 });
 
-it.each(["dayz", "minecraft", "project-reality-bf2", "quake-iii-arena"])("checks the private %s capture target without making it rentable", slug => {
+it.each(["dayz", "minecraft", "project-reality-bf2", "quake-iii-arena", "swat-4-gold-edition"])("checks the private %s capture target without making it rentable", slug => {
   const java = slug === "minecraft";
   const row = { ...option, slug, edition: java ? "java" : null, ready: false, reason: "Approval required" };
   const unrelated = { ...row, edition: "bedrock", ready: true, reason: "Other edition" };

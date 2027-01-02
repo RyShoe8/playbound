@@ -97,6 +97,8 @@ const filePlans = new Map<string, CapturePlan>([
     "Use the battle results page and the matching compressed duel replay. Check the reported winner against the replay.")],
 ]);
 
+export const captureGames = [...filePlans.keys()];
+
 export function capturePlan(slug: string) {
   return filePlans.get(slug);
 }

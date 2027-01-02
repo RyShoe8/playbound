@@ -43,13 +43,14 @@ function fixture(game:typeof seriesGames[number],eventId:string, sides=["red","b
   const body={match:"123",map,started:start,ended:start+5000,build,attempt:reservation.attempt,players:roster};
   return {input,reservation,body};
 }
-it.each(["red-eclipse","team-fortress-2"] as const)("binds %s trial rooms to a linked roster across all three chapters",async game=>{
+it.each(["red-eclipse","team-fortress-2","counter-strike-source"] as const)("binds %s trial rooms to a linked roster across all three chapters",async game=>{
   const id="host-"+game, tf=game==="team-fortress-2";
-  const sides=tf?["Red","Blue","Red","Blue"]:["alpha","omega"];
+  const css=game==="counter-strike-source";
+  const sides=tf?["Red","Blue","Red","Blue"]:css?["CT","TERRORIST","CT","TERRORIST"]:["alpha","omega"];
   const {input,reservation}=fixture(game,id,sides);
   const {roster}=reservation;
-  const map=tf?"koth_king":"bloodlust";
-  roster.forEach((p,i)=>p.account=tf?"7656119800000000"+i:"account-"+i);
+  const map=tf?"koth_king":css?"de_inferno":"bloodlust";
+  roster.forEach((p,i)=>p.account=tf||css?"7656119800000000"+i:"account-"+i);
   const accounts=new Map(roster.map(p=>[p.id,p.account]));
   let active:unknown;
   const series=campaignSeries(table,async(_,user)=>accounts.get(user)??null,trialCapture(()=>active));
@@ -67,8 +68,9 @@ it.each(["red-eclipse","team-fortress-2"] as const)("binds %s trial rooms to a l
       const history=[{map,ended:ended/1000,duration:60,modeid:2,mutators:0,
         teams:[{team:"alpha",score:3},{team:"omega",score:2}],
         players:slots.map(p=>({handle:p.account,team:p.side,frags:2,deaths:1,bot:false}))}];
-      const scores='Team "Red" scored "2" with "2" players\nTeam "Blue" scored "1" with "2" players\nLog file closed.';
-      const observer={closedMatch:()=>end,finalScores:async()=>scores,matchHistory:async()=>history};
+      const scores=css?'Team "CT" scored "9" with "2" players\nTeam "TERRORIST" scored "6" with "2" players\nLog file closed.':
+        'Team "Red" scored "2" with "2" players\nTeam "Blue" scored "1" with "2" players\nLog file closed.';
+      const observer={closedMatch:()=>end,finalScores:async():Promise<string>=>scores,matchHistory:async()=>history};
       const room={gameSlug:game,editionSlug:"official",attempt,instance,build:input.build,map,testSpawn:true,observer};
       clock.mockReturnValue(ended+100);
       for(const delta of [{instance:"old"},{build:"other"},{attempt:"old"},{testSpawn:false}]) {
@@ -80,6 +82,11 @@ it.each(["red-eclipse","team-fortress-2"] as const)("binds %s trial rooms to a l
       end.uninterrupted=false;
       await expect(series.finish(id,attempt)).rejects.toThrow();
       end.uninterrupted=true;
+      if(css){
+        observer.finalScores=async()=>scores.replace('"6"', '"5"');
+        await expect(series.finish(id,attempt)).rejects.toThrow("round limit");
+        observer.finalScores=async()=>scores;
+      }
       slots[0].side=sides[1];
       history[0].players[0].team=sides[1];
       await expect(series.finish(id,attempt)).rejects.toThrow();

@@ -11,10 +11,11 @@ const witness={attempt:"attempt",instance:"process",map:"map",build:"build",star
 const active={...witness,testSpawn:true,editionSlug:"official"};
 const binding={id:"room",instance:witness.instance};
 
-test("reads only a private bounded final segment and rejects room replacement",async t=>{
+for (const gameSlug of ["team-fortress-2", "counter-strike-source"])
+test(gameSlug + " reads only a private bounded final segment and rejects room replacement",async t=>{
   const dir=await mkdtemp(join(tmpdir(),"pb-trial-"));
   t.after(()=>rm(dir,{recursive:true,force:true}));
-  const gameSlug="team-fortress-2",scoreSegment=join(dir,"final.log");
+  const scoreSegment=join(dir,"final.log");
   const observer=trialObserver({gameSlug,scoreSegment,closedMatch:()=>witness});
   let room={...active,gameSlug,observer};
   const read=trialCapture(id=>id==="room"?room:undefined);

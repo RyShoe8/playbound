@@ -165,8 +165,11 @@ type Option = Pick<ServerOption, "slug"|"edition"|"version"|"ready"|"verified"|"
 
 // File capture is possible on a permitted private host before PlayBound
 // rentals are enabled. Do not treat a reader as a deployable machine recipe.
-const privateCaptures = new Set(["dayz", "minecraft", "project-reality-bf2", "quake-iii-arena"]);
+const privateCaptures = new Set(["dayz", "minecraft", "project-reality-bf2", "quake-iii-arena", "swat-4-gold-edition"]);
 function privateTarget(slug: string): Target | undefined {
+  if (slug==="unreal-tournament-2004") return probe(
+    "Record one private stock UT2004 CTF map with stats logging enabled. Keep an independent list of human players.",
+    "Disconnect a player or stop the server before the last capture. Exclude conversions and UT 469 logs.");
   if (!privateCaptures.has(slug)) return;
   const editions = capturePlan(slug)?.editions;
   if (editions?.length !== 1) return;

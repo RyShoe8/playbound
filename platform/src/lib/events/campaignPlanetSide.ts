@@ -14,6 +14,15 @@ const payload = z.discriminatedUnion("event_name", [
 ]);
 const events = z.array(payload).min(3).max(13);
 
+export function checkPlanetSideReservation(b:Binding) {
+  if (![b.goal?.world, b.map, b.goal?.objective].every(value => id.safeParse(value).success))
+    throw Error("Use numeric world, zone and facility IDs");
+  if (b.roster.length < 2 || b.roster.length > 12 ||
+      new Set(b.roster.map(p=>p.team)).size !== 1 || new Set(b.roster.map(p=>p.side)).size !== 1 ||
+      b.roster.some(p=>p.bot || !id.safeParse(p.account).success || !faction.safeParse(p.side).success))
+    throw Error("Reserve one squad with character IDs on faction 1, 2 or 3");
+}
+
 // Offline consistency check for one cooperative squad only. A public
 // facility flip has no PlayBound attempt ID, match boundary or signed build.
 export function checkPlanetSideCapture(b:Binding, raw:unknown) {

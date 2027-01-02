@@ -14,6 +14,15 @@ export function sourceMapAllowed(b:Reservation) {
   return (tf || b.game==="counter-strike-source") && b.edition==="official" && maps.includes(b.map);
 }
 
+export function checkSourceReservation(b:Reservation) {
+  const sides = b.game === "team-fortress-2" ? ["Red","Blue"] : ["CT","TERRORIST"];
+  if (!sourceMapAllowed(b) || ![4,6,8].includes(b.roster.length) ||
+      !sides.every(side => b.roster.filter(p => p.side === side).length === b.roster.length / 2) ||
+      new Set(b.roster.map(p => p.account)).size !== b.roster.length ||
+      b.roster.some(p => p.bot || !/^7656\d{13}$/.test(p.account)))
+    throw Error("Reserve equal Steam teams on a supported Source map");
+}
+
 // A room witness is independent of the score file. Closing a Source log
 // alone does not mean a match ended or identify the players on each side.
 export function sourceRecording(b:Reservation,body:string,observed:unknown):Recording {
@@ -45,14 +54,11 @@ export function sourceRecording(b:Reservation,body:string,observed:unknown):Reco
 // reservation separate from the evidence, including across a restart on a reused port.
 export function checkHostReservation(b:Reservation, host:HostRoom) {
   room.parse(host);
-  if(b.edition!=="official" || !["team-fortress-2","red-eclipse"].includes(b.game) ||
+  if(b.edition!=="official" || !["team-fortress-2","counter-strike-source","red-eclipse"].includes(b.game) ||
     b.roster.some(p=>p.bot) || b.match!==b.attempt) throw Error("Invalid host reservation");
   if(b.game==="red-eclipse" && (b.roster.length!==2 ||
       !["alpha","omega"].every(side=>b.roster.some(p=>p.side===side)))) throw Error("Reserve one player on each side");
-  if(b.game==="team-fortress-2" && (!sourceMapAllowed(b) ||
-      b.roster.length<4 || b.roster.length>8 ||
-      !["Blue","Red"].every(side=>b.roster.filter(p=>p.side===side).length===b.roster.length/2) ||
-      b.roster.some(p=>!/^7656\d{13}$/.test(p.account)))) throw Error("Reserve two equal Steam teams on a KOTH map");
+  if(b.game!=="red-eclipse") checkSourceReservation(b);
 }
 
 export function readHostFinal(b:Reservation, host:HostRoom, data:unknown):{match:string; record:Recording} {
@@ -65,7 +71,7 @@ export function readHostFinal(b:Reservation, host:HostRoom, data:unknown):{match
     history:z.array(z.unknown()).max(1000).optional(),
   }).strict().parse(data);
   if(final.started<b.startedAfter || final.ended>b.endedBy || final.ended<=final.started) throw Error("Outside the reservation window");
-  if(b.game==="team-fortress-2") {
+  if(b.game==="team-fortress-2" || b.game==="counter-strike-source") {
     if(!final.scores || final.history) throw Error("Expected one closed Source log");
     return {match:b.match,record:sourceRecording(b,final.scores,{...final,match:b.match})};
   }

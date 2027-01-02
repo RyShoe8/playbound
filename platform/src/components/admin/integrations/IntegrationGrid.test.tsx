@@ -39,6 +39,13 @@ it("shows the matching offline steps only for audited games with file readers", 
     if (!plan) continue;
     const html = renderToStaticMarkup(<CampaignCaptureGuide slug={slug} />);
     expect(html).toContain(plan.editions.join(" or "));
+    const forms = [...html.matchAll(/href="data:application\/json;charset=utf-8,([^"]+)"/g)]
+      .map(match => JSON.parse(decodeURIComponent(match[1])));
+    expect(forms.map(form => form.edition)).toEqual(plan.editions);
+    for (const form of forms) {
+      expect(form).toMatchObject({game:slug,attempt:"",match:"",startedAfter:null,endedBy:null});
+      for (const seat of form.roster) expect(seat).toMatchObject({id:"",account:"",bot:false});
+    }
     expect(html).toContain("--preflight");
     expect(html).toContain("--capture " + captureArguments(plan).join(" "));
     expect(html.includes("--prepare-")).toBe(!!plan.prepare);

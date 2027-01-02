@@ -5,7 +5,7 @@ import { gesOrder, gesSlug } from "../src/lib/events/campaignGoldenEye.server";
 import { kartOrder, kartSlug } from "../src/lib/events/campaignKart.server";
 import { checkFearScoreboard, checkRebornRound } from "../src/lib/events/campaignRoundLogs";
 import { checkHawakeningHistory, checkHawakeningReservation, lookupHawakening } from "../src/lib/events/campaignHawakening.server";
-import { checkPlanetSideCapture } from "../src/lib/events/campaignPlanetSide";
+import { checkPlanetSideCapture, checkPlanetSideReservation } from "../src/lib/events/campaignPlanetSide";
 import { checkHypersomniaFinal } from "../src/lib/events/campaignHypersomnia.server";
 import { checkSiegeReplay, checkSiegeRoster } from "../src/lib/events/campaignSiege";
 import { checkLibreCorsa } from "../src/lib/events/campaignLibreCorsa";
@@ -16,7 +16,7 @@ import { capturePlan, captureArguments } from "../src/lib/events/campaignFilePla
 import { z } from "zod";
 import { beginChapter, planFromTemplate, applyFinal, type ResultReader } from "../src/lib/events/campaign";
 import { checkSeriesSides, seriesReader, type Recording } from "../src/lib/events/campaignReaders";
-import { sourceMapAllowed } from "../src/lib/events/campaignHosted.server";
+import { checkSourceReservation } from "../src/lib/events/campaignHosted.server";
 import { seriesTemplates } from "../src/lib/events/campaignFormats";
 import { checkLookupId, fetchSeriesMatch } from "../src/lib/events/campaignProvider.server";
 import { lookupPlans } from "../src/lib/events/campaignLookupPlans";
@@ -89,19 +89,15 @@ function preflight(b: z.infer<typeof input>) {
     case "minecraft":
       advancementGoal(b);
       if (b.goal?.target !== b.roster.length || b.goal?.baseline === undefined ||
-          b.goal.baseline < 0 || b.goal.baseline > b.roster.length ||
-          new Set(b.roster.map(p => p.side)).size !== 1)
+          b.goal.baseline < 0 || b.goal.baseline >= b.roster.length ||
+          new Set(b.roster.map(p => p.side)).size !== 1 || teams.size !== 1)
         throw Error("Set a Java baseline and a target covering the whole squad");
+      if (b.roster.some(p=>!z.string().uuid().safeParse(p.account).success) ||
+          new Set(b.roster.map(p=>p.account.toLowerCase())).size !== b.roster.length)
+        throw Error("Provide a different Java UUID for each player");
       break;
     case "counter-strike-source":
-    case "team-fortress-2": {
-      const sides = b.game === "team-fortress-2" ? ["Red","Blue"] : ["CT","TERRORIST"];
-      if (!sourceMapAllowed(b) || ![4,6,8].includes(b.roster.length) ||
-          !sides.every(side => b.roster.filter(p => p.side === side).length === b.roster.length / 2) ||
-          b.roster.some(p => !/^7656\d{13}$/.test(p.account)))
-        throw Error("Reserve equal Steam teams on a supported Source map");
-      break;
-    }
+    case "team-fortress-2": checkSourceReservation(b); break;
     case "dayz":
       checkDayzBinding(b);
       if (!dayzGoals.some(goal => goal === b.goal?.objective)) throw Error("Choose a DayZ objective");
@@ -122,10 +118,7 @@ function preflight(b: z.infer<typeof input>) {
         throw Error("Use SWAT 4 version 1.1 with a mission or rescue-civilians objective");
       break;
     case "planetside-2":
-      if (!b.goal?.world) throw Error("Provide the world and facility IDs");
-      if (teams.size !== 1 || new Set(b.roster.map(p=>p.side)).size !== 1)
-        throw Error("Reserve one squad on one faction");
-      break;
+      checkPlanetSideReservation(b); break;
     case "zero-k":
     case "beyond-all-reason":
     case "dune-2000":
