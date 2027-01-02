@@ -9,6 +9,8 @@ import {verifyXonoticInstallation} from "./xonoticUpdates.js";
 import {verifyUnvanquishedInstallation} from "./unvanquishedUpdates.js";
 import {verifyPairedInstallation,verifyPairedTree} from "./pairedRuntimeUpdates.js";
 import {kartSeat,openRace} from "./campaignRace.js";
+import {eclipseConfig,openEclipse} from "./campaignEclipse.js";
+import {verifyReviewedComponent} from "./reviewedComponentUpdates.js";
 import {isLinuxPortBound} from "./portReadiness.js";
 
 const duels=JSON.parse(fs.readFileSync(new URL("./campaignDuels.json",import.meta.url),"utf8"));
@@ -28,6 +30,7 @@ export const duelBuilds={
   "warzone-2100":dir=>verifyPairedInstallation(dir,"warzone-2100"),
   luanti(dir){verifyNativePackageInstallation(dir,"luanti");return {buildId:duels.luanti.build};},
   supertuxkart(dir){verifyNativePackageInstallation(dir,"supertuxkart");return {buildId:duels.supertuxkart.build};},
+  "red-eclipse"(dir){verifyReviewedComponent(dir,"red-eclipse");return {buildId:duels["red-eclipse"].build};},
   // Ordinary rooms still run Alpha 26. The launcher installs release 28, so a
   // campaign has its own copy beside it, made by campaign0adPackage.py.
   "0ad":dir=>verifyPairedTree(zeroAd(path.dirname(dir)),"0ad",{profile:{binaries:["bin/pyrogenesis"],versions:[
@@ -164,13 +167,19 @@ function writeZeroAd(spec){
     write(path.join(...to),fs.readFileSync(new URL("./"+from,import.meta.url),"utf8"));
 }
 
-// The race server listens where only the relay looks for it. The tickets are
-// private, so the number can't be worked out from outside.
-const racePort=spec=>31000+createHash("sha256").update("playbound-race-port:"+spec.attempt+spec.seats).digest().readUInt16BE(0)%1700;
+// The race server listens where only the relay looks for it, and the Red Eclipse
+// account server where only its own room does. The tickets are private, so the
+// number can't be worked out from outside.
+const innerPort=spec=>31000+createHash("sha256").update("playbound-race-port:"+spec.attempt+spec.seats).digest().readUInt16BE(0)%1700;
+/** The room's folder holds its account server's address and its rules. */
+function eclipseArgs(spec,args){
+  if(args.length!==2||!args[0].startsWith("-h")||!/^-sp\d+$/.test(args[1]))throw Error("Duel recipe changed");
+  return ["-h"+folder(spec),args[1]];
+}
 function kartArgs(spec,args){
   const name=args.find(a=>a.startsWith("--lan-server="));
   if(!name||args.filter(a=>/^--port=\d+$/.test(a)).length!==1||!args.includes("--no-graphics"))throw Error("Duel recipe changed");
-  return ["--server-config="+path.join(folder(spec),"race.xml"),name,"--port="+racePort(spec),"--no-graphics"];
+  return ["--server-config="+path.join(folder(spec),"race.xml"),name,"--port="+innerPort(spec),"--no-graphics"];
 }
 /** One race over the track's usual laps. The clock ends it soon after the first racer is home. */
 function writeKart(spec){
@@ -200,6 +209,7 @@ export function duelLaunch(spec,launch,games){
   if(spec.gameSlug==="0ad")
     return {...launch,binary:path.join(zeroAd(games),"bin","pyrogenesis"),
       env:{...launch.env,HOME:dir,XDG_DATA_HOME:path.join(dir,"data"),XDG_CONFIG_HOME:path.join(dir,"config"),XDG_CACHE_HOME:path.join(dir,"cache")}};
+  if(spec.gameSlug==="red-eclipse")return {...launch,env:{...launch.env,HOME:dir}};
   return launch;
 }
 /** Keep the transport, paths and control password. Replace the party preset. */
@@ -207,6 +217,7 @@ export function duelArgs(spec,args){
   checkDuel(spec);
   if(spec.gameSlug==="supertuxkart")return kartArgs(spec,args);
   if(spec.gameSlug==="0ad")return zeroAdArgs(spec,args);
+  if(spec.gameSlug==="red-eclipse")return eclipseArgs(spec,args);
   if(spec.gameSlug==="warzone-2100")return warzoneArgs(spec,args);
   if(spec.gameSlug==="luanti")return luantiArgs(spec,args);
   const mission=settings[spec.gameSlug](spec.map);
@@ -483,6 +494,7 @@ export function prepareDuel(spec,args,games){
   if(spec.gameSlug==="luanti")writeLuanti(spec);
   if(spec.gameSlug==="supertuxkart")writeKart(spec);
   if(spec.gameSlug==="0ad")writeZeroAd(spec);
+  if(spec.gameSlug==="red-eclipse")fs.writeFileSync(path.join(dir,"servinit.cfg"),eclipseConfig(spec.map,innerPort(spec)),{mode:0o600});
   return duelArgs(spec,args);
 }
 /** Listens to the room's own output. A restarted server is followed too. */
@@ -496,10 +508,16 @@ export function observeDuel(spec,room,child,rcon){
     }catch{console.warn("Duel room closed before the result was saved");}
   }
   if(spec.gameSlug==="supertuxkart"){
-    const inner=racePort(spec);
+    const inner=innerPort(spec);
     const close=openRace({port:room.port,inner,names:spec.seats.map(kartSeat),track:spec.map,ready:()=>isLinuxPortBound(inner,"udp"),
       save:(winner,seconds)=>save({attempt:spec.attempt,map:spec.map,seats:spec.seats,winner,seconds:Math.ceil(seconds[winner]),
         players:[0,1].map(seat=>({score:Math.round((seconds[seat]??0)*10),kills:0,deaths:0}))})});
+    child.once("exit",close);
+    return;
+  }
+  if(spec.gameSlug==="red-eclipse"){
+    const close=openEclipse({port:innerPort(spec),map:spec.map,seats:spec.seats,output:child.stdout,
+      save:(winner,seconds,players)=>save({attempt:spec.attempt,map:spec.map,seats:spec.seats,winner,seconds,players})});
     child.once("exit",close);
     return;
   }

@@ -343,6 +343,48 @@ export const duelStories = [
     honors: ["A foot in the door", "Next of kin", "Sole heir", "The whole road"],
     sample: [[0, "24:18", [[86, 51], [51, 86]]], [1, "31:40", [[74, 108], [108, 74]]], [0, "38:05", [[142, 97], [97, 142]]]],
   },
+  {
+    key: "duel-red-eclipse",
+    slug: "red-eclipse",
+    game: "Red Eclipse",
+    title: "Signed For",
+    label: "Arena shooter · 1v1",
+    story: "One parcel, two couriers and the same delivery slip. It has been to three addresses and nobody will take it. Win the most drops and the fee is yours.",
+    summary: "One parcel. Two couriers. Three addresses, all of them wrong.",
+    setup: "PlayBound opens a private server with two seats. The clock waits until you’re both in.",
+    credit: "Real gameplay · Bot match · Red Eclipse maps and art are CC BY-SA",
+    sender: "The depot",
+    role: "Red Eclipse · 1v1",
+    goal: "Finish the match with more points than the other courier.",
+    rule: "A frag is one point and an accident costs you one. First to 15, or the most after 10 minutes. A level score goes to overtime.",
+    contact: "The other courier is",
+    log: "Delivery slip",
+    caption: "The addresses · Seen from above",
+    pins: [[17, 82], [50, 82], [83, 82]],
+    chapters: [
+      {
+        name: "Trespass", title: "Nobody home",
+        story: "The label says “the gallery, around the back”. The depot printed it twice, so two couriers are standing in the same courtyard with the same slip and one parcel between them.\n\nIt’s a nice address. There are planters, a few brick houses and a long hall of paintings that all look like the same painting. Nobody has answered the door. The doorbell may also be a painting.\n\nWhoever clears the courtyard gets to leave the card. The other one can explain the scorch marks to the gardener.",
+        steps: ["Pick your two weapons before you go in. One for the long hall and one for the corners suits this place.", "Use the crates in the courtyard as cover. Everyone ends up there sooner or later.", "Hold the special key next to a wall to run along it. The ramps are slower and your rival knows them."],
+        tip: "You heal once nobody has hit you for a while. Losing a fight? Leave it and come back.",
+      },
+      {
+        name: "Ennui", title: "Left with a neighbor",
+        story: "The card came back with a new address on it, in handwriting. It’s a tower in the part of the city where the rain never stops and the ground floor is now a rumor.\n\nThe neighbor has agreed to take the parcel, if somebody will please carry it up. The walkways are wet, the lights work when they feel like it, and every wall is trying to sell you something.\n\nThe depot has asked that the parcel stay dry. The depot has never been here.",
+        steps: ["Learn the ring of walkways first. It loops, so you can always come at a rival from behind.", "Press jump again in the air for a boost across the gap. It uses up your energy, so save one for the way back.", "Crouch as you land to slide. You’re hard to hit and you can shoot the whole way."],
+        tip: "Nearly everyone reloads straight after a fight. That’s the best moment to start the next one.",
+      },
+      {
+        name: "Auster", title: "Proof of delivery",
+        story: "The neighbor was wrong too. The sender, it turns out, is also the recipient. They posted it to themselves from a research station in the desert and then moved desk.\n\nSo here you are at the last address. The rains are late, the pool is for staff and the view is mostly sand. Somebody left the good windows in and the air conditioning out.\n\nThere’s one line on the slip and it needs one name. The depot would like it to be legible.",
+        steps: ["Long windows mean long shots. Cross the pool room quickly or go around it.", "Aim a little ahead of anyone who’s boosting. They can’t turn until they land.", "If you’re ahead late on, make your rival come to you. The clock does the rest."],
+        tip: "Both weapon buttons do something different. Try the second one before the match that decides it.",
+      },
+    ],
+    ending: ["Your name is on the slip and the fee is in your account. The parcel was a doorbell.", "The other courier signed for it. The depot has sent you a survey about your experience."],
+    honors: ["Out for delivery", "Second attempt", "Signature required", "First class"],
+    sample: [[0, "15–11", [[15, 11], [11, 15]]], [1, "12–15", [[12, 16], [15, 13]]], [0, "14–9", [[14, 10], [9, 15]]]],
+  },
 ];
 
 const bySlug = new Map(duelStories.map(duel => [duel.slug, duel]));

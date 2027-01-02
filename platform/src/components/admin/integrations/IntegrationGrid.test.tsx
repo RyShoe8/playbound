@@ -35,7 +35,7 @@ it("retains unfinished research under its original assessment after reviewing th
 
 it("shows the matching offline steps only for audited games with file readers", () => {
   const slugs = Object.keys(audit).filter(slug => scoringPath(slug).kind === "file");
-  expect(slugs.length).toBeGreaterThanOrEqual(26);
+  expect(slugs.length).toBeGreaterThanOrEqual(25);
   for (const slug of Object.keys(audit)) {
     const plan = capturePlan(slug);
     expect(!!plan, slug).toBe(slugs.includes(slug));

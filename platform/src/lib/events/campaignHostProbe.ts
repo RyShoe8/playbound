@@ -155,7 +155,7 @@ export const hostTargets = new Map<string, Target>([
   ["teeworlds", { client:"official", host:null, build:"0.7.5" }],
   ["goldeneye-source", { client:"official", host:null, build:"5.0.6" }],
   ["no-more-room-in-hell", { client:"official", host:null, build:"1.1.5.0" }],
-  ...["counter-strike-source","freeciv","hypersomnia","red-eclipse","sonic-robo-blast-2-kart",
+  ...["counter-strike-source","freeciv","hypersomnia","sonic-robo-blast-2-kart",
     "star-wars-jedi-knight-ii","team-fortress-2","unreal-tournament"]
     .map((slug):[string,Target] => [slug,{client:"official",host:null}]),
 ]);

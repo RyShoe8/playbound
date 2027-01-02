@@ -18,7 +18,7 @@ const definitions = {
   "dota-2": ["teams","OpenDota","Ancient rivals"],
   "league-of-legends": ["teams","Match V5","Three cracks at the Nexus"],
   valorant: ["teams","VAL match","After the buy round"],
-  "red-eclipse": ["teams","Red Eclipse matches","Last light"],
+  "red-eclipse": ["teams","Red Eclipse","Signed For"],
   "team-fortress-2": ["teams","Source","Overtime"],
   "counter-strike-source": ["teams","Source","Last buy"],
   openarena: ["teams","Quake","Three arenas"],
