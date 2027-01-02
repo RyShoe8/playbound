@@ -1,6 +1,12 @@
 name: Check native Mac game installation
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - launcher/services/macUnrealAssets.js
+      - launcher/scripts/check-mac-unreal-install.js
+      - .github/workflows/check-mac-game-install.yml
 permissions:
   contents: read
 jobs:
