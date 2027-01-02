@@ -9938,6 +9938,16 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
       }));
     }
     args.push(...applyConnectTemplates(connectArgs, resolvedJoin, edSlug));
+    // Hedgewars only reads the room's address when it comes first.
+    if (slug === "hedgewars" && opts?.missionSeat) {
+      args.push(...require("./services/hogSeat").hogSeatArgs({
+        ticket: opts.missionSeat,
+        folder: path.join(app.getPath("userData"), "campaigns", "hedgewars"),
+        playerName: activePlayerName,
+        home: app.getPath("home"),
+        documents: app.getPath("documents"),
+      }));
+    }
   } else {
     args.push(...staticLaunchArgs(connectArgs));
   }

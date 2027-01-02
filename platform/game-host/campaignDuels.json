@@ -13,6 +13,7 @@
     "package": {"treeSha256": "71f174199f8895f708ba512d4ea345f77cc4f4cdc5a8783b753dda6635ca84c6", "fileCount": 164, "totalBytes": 104998012}},
   "hypersomnia": {"key": "duel-hypersomnia", "build": "4", "maps": ["fy_minilab", "de_silo", "de_cyberaqua"]},
   "freeciv": {"key": "duel-freeciv", "build": "3.2.5", "winBy": "side", "maps": ["valley", "islands", "winter"]},
+  "hedgewars": {"key": "duel-hedgewars", "build": "1.0", "winBy": "side", "maps": ["Cheese", "Cake", "Hammock"]},
   "openhv": {"key": "duel-openhv", "build": "20250725", "mod": "hv", "maps": [
     "812393d7e3aab475c2665bb04a42805cb779d888", "7d23f5a8ac33463d3e79beaf9a9f9ea9b4c956a9", "3d7d3992519b329bb36c461552e435d138f87ce4"]}
 }

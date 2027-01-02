@@ -22,7 +22,6 @@ it.each([
   ["re-volt-rvgl",saves("re-volt-rvgl",{finishers:4,allClassified:true}),
     saves("re-volt-rvgl",{finishers:3,allClassified:false})],
   ["medal-of-honor-allied-assault","Allies win!","AXIS secured an objective"],
-  ["hedgewars","PB_CLAN_REVIEW clan=0\nPB_CLAN_REVIEW clan=0","PB_CLAN_REVIEW clan=0\nPB_CLAN_REVIEW clan=1"],
   ["ysoccer",JSON.stringify([{stateId:"INTRO"},{stats:[{goals:2},{goals:1}]},{stateId:"FULL_TIME_STOP"},{stateId:"END"}]),
     JSON.stringify([{stateId:"INTRO"},{stats:[{goals:0},{goals:0}]},{stateId:"HALF_TIME_STOP"},{stateId:"END"}])],
   ["counter-strike-2",cs({interrupted:true}),cs({interrupted:true,scores:[8,2]})],

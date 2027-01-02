@@ -53,7 +53,7 @@ test("both game host installers ship mission runtime dependencies", () => {
   const bootstrap=readFileSync(new URL("./install.sh",import.meta.url),"utf8");
   const deploy=readFileSync(new URL("./tools/deploy-community-agent.sh",import.meta.url),"utf8");
   for (const file of ["campaignCoop.js","campaignCoop.json","campaignBuilds.js","campaignRooms.js","campaignSquads.json","campaign-et.lua","campaign-luanti.lua",
-    "campaignRace.js","campaignEclipse.js","campaignTee.js","campaignTtd.js","campaignHyper.js","campaignCiv.js","campaign-0ad-host.js","campaign-0ad-result.js","campaign0adPackage.py","campaignTtdPackage.py"]) {
+    "campaignRace.js","campaignEclipse.js","campaignTee.js","campaignTtd.js","campaignHyper.js","campaignCiv.js","campaignHogs.js","campaign-0ad-host.js","campaign-0ad-result.js","campaign0adPackage.py","campaignTtdPackage.py"]) {
     assert.ok(bootstrap.includes('"$AGENT_SRC/'+file+'"'),file);
     assert.ok(deploy.includes('test -s "$stage/'+file+'"'),file);
     if (!file.endsWith(".js")) assert.ok(deploy.split("\n").some(line=>line.startsWith("install ") && line.includes('"$stage/'+file+'"')),file);

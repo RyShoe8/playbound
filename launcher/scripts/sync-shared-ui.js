@@ -30,7 +30,7 @@ const files = [
   "duel-warzone-2100.webp", "duel-warzone-2100-route.svg",
   "duel-luanti.webp", "duel-luanti-route.svg", "duel-supertuxkart.webp", "duel-supertuxkart-route.svg",
   "duel-0ad.webp", "duel-0ad-route.svg", "duel-red-eclipse.webp", "duel-red-eclipse-route.svg",
-  "duel-teeworlds.webp", "duel-teeworlds-route.svg", "duel-openttd.webp", "duel-openttd-route.svg", "duel-hypersomnia.webp", "duel-hypersomnia-route.svg", "duel-freeciv.webp", "duel-freeciv-route.svg",
+  "duel-teeworlds.webp", "duel-teeworlds-route.svg", "duel-openttd.webp", "duel-openttd-route.svg", "duel-hypersomnia.webp", "duel-hypersomnia-route.svg", "duel-freeciv.webp", "duel-freeciv-route.svg", "duel-hedgewars.webp", "duel-hedgewars-route.svg",
   "trial-dayz.svg", "trial-dayz-route.svg",
   "trial-goldeneye-source.svg", "trial-goldeneye-source-route.svg",
   "trial-sonic-robo-blast-2-kart.svg", "trial-sonic-robo-blast-2-kart-route.svg",

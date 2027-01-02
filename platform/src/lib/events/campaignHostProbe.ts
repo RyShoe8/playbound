@@ -115,9 +115,6 @@ export const hostTargets = new Map<string, Target>([
   ["flightgear", probe(
     "Reserve a course, gate order and clock. Bind a pilot account to each observed call sign.",
     "Reconnect with the same call sign after missing a gate. Arrival alone cannot establish a valid lap.")],
-  ["hedgewars", probe(
-    "Pin the scheme, map seed, clan colors and the player controlling each team before accepting turns.",
-    "Compare a completed game with a desync. Check that independent clients agree on the final standings.")],
   ["hurry-curry", probe(
     "Pin the restaurant and shift. Bind the cooks present at opening to their accounts.",
     "Disconnect before closing and retry the same restaurant. Do not merge orders across shifts.")],

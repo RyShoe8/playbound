@@ -35,7 +35,7 @@ test("only a reviewed game, build, map and pair of tickets can open a duel",()=>
 });
 
 test("a duel keeps the room's own port and password and replaces the party preset",()=>{
-  for(const slug of logged.filter(slug=>!["warzone-2100","luanti","supertuxkart","0ad","red-eclipse","teeworlds","openttd","hypersomnia","freeciv"].includes(slug))){
+  for(const slug of logged.filter(slug=>!["warzone-2100","luanti","supertuxkart","0ad","red-eclipse","teeworlds","openttd","hypersomnia","freeciv","hedgewars"].includes(slug))){
     const args=duelArgs(spec(slug),recipes[slug].args(27999,{name:"Room",settings:{},rconPassword:"secret"}));
     assert.ok(args.includes("27999"));
     assert.ok(args.includes("secret"));
@@ -348,4 +348,11 @@ test("a Freeciv duel reads its world from a folder of its own",()=>{
   assert.deepEqual(args.slice(0,4),["-p","5600","-A","none"]);
   assert.match(args[args.indexOf("--read")+1],/campaigns\/d{32}\/match\.serv$/);
   assert.throws(()=>duelArgs(mission,["--port","5600"]),/recipe changed/);
+});
+test("a Hedgewars duel keeps its server behind the door",()=>{
+  const mission=spec("hedgewars"),args=duelArgs(mission,recipes.hedgewars.args(46631,{}));
+  assert.equal(args[0],"-p");
+  assert.notEqual(args[1],"46631");
+  assert.match(duelLaunch(mission,{env:{}},"/games").env.HOME,/campaigns\/d{32}$/);
+  assert.throws(()=>duelArgs(mission,["--port","1"]),/recipe changed/);
 });

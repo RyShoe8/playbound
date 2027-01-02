@@ -86,11 +86,6 @@ export function inspectSession(game:string, text:string) {
       if (!goals) throw Error("Missing team stats");
       return {goals, shootout:states.some(s=>s.startsWith("PENALTIES"))};
     }
-    case "hedgewars": {
-      const result = /^PB_CLAN_REVIEW clan=(-1|[0-7])\r?\nPB_CLAN_REVIEW clan=(-1|[0-7])$/.exec(text);
-      if (!result || result[1]!==result[2]) throw Error("Expected two agreeing clan reports");
-      return {winningClan:result[1]==="-1"?null:Number(result[1])};
-    }
     case "medal-of-honor-allied-assault": {
       const outcome = z.enum(["Axis win!","Allies win!","It's a draw!"]).parse(text);
       return {roundMessage:outcome};

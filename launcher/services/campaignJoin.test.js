@@ -24,7 +24,7 @@ test("mission recognizes both installs of the ET Legacy client",()=>{
 });
 test("a duel uses the official install and presents the seat each server can read",()=>{
   const ticket="d".repeat(32);
-  for(const gameSlug of ["openarena","xonotic","unvanquished","warzone-2100","luanti","supertuxkart","0ad","red-eclipse","teeworlds","openttd","hypersomnia","freeciv"]){
+  for(const gameSlug of ["openarena","xonotic","unvanquished","warzone-2100","luanti","supertuxkart","0ad","red-eclipse","teeworlds","openttd","hypersomnia","freeciv","hedgewars"]){
     const input={...endpoint,gameSlug,editionSlug:"official",ticket};
     const plan=campaignJoin(input,{official:{exe:"game.exe"}},exe);
     assert.deepEqual(plan,{gameSlug,join:endpoint,edition:"official",options:{missionSeat:ticket}});
@@ -43,7 +43,7 @@ test("a duel uses the official install and presents the seat each server can rea
   assert.deepEqual(seatArgs("0ad",ticket),["-autostart-playername=pb-d4024fc5b211b787"]);
   assert.deepEqual(seatArgs("0ad","x --go"),[]);
   // kartSeat.js and teeSeat.js write these seats into a settings folder instead.
-  for(const slug of ["supertuxkart","teeworlds","openttd","hypersomnia"])assert.deepEqual(seatArgs(slug,ticket),[]);
+  for(const slug of ["supertuxkart","teeworlds","openttd","hypersomnia","hedgewars"])assert.deepEqual(seatArgs(slug,ticket),[]);
   assert.deepEqual(seatArgs("red-eclipse",ticket),["-x"+require("./eclipseSeat").seatScript(ticket)]);
   assert.deepEqual(seatArgs("red-eclipse",'x"; quit'),[]);
   assert.deepEqual(seatArgs("openarena"),[]);

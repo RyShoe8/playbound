@@ -57,7 +57,7 @@ describe.each(duelSlugs)("%s campaign",slug=>{
   });
 });
 it("lets the last side standing win with the lower score only where sides decide",async()=>{
-  expect(duelSlugs.filter(slug=>duelPlan(slug)!.bySide)).toEqual(["unvanquished","warzone-2100","supertuxkart","0ad","openttd","freeciv"]);
+  expect(duelSlugs.filter(slug=>duelPlan(slug)!.bySide)).toEqual(["unvanquished","warzone-2100","supertuxkart","0ad","openttd","freeciv","hedgewars"]);
   const campaign=scheduleMissions("unvanquished","event","one",people,new Date(start)),mission=order("unvanquished",0);
   const read=ticketDuelReader(campaign,mission,{...report("unvanquished",0),winner:1},start,start+600000);
   await expect(read.readFinal(mission.attempt)).resolves.toMatchObject({winner:"South"});
