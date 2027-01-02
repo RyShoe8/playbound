@@ -1,4 +1,297 @@
 {
-  "id": null,
-  "operations": []
+  "id": "hotseat-and-two-windows-editions-20270102-y",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "the-lords-game",
+      "requireStatus": "draft",
+      "expected": {
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Open The Lords’ Game through Steam on each computer. Use the same version.",
+                "Choose a host and have them start an online campaign. Pick Infinite for a group of six to eight.",
+                "Join the host’s campaign in the game. Make sure everyone has a realm before the host starts."
+              ]
+            },
+            "notes": "The game handles campaign invitations and saves. A PlayBound party keeps everyone together while you join."
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 2853880,
+            "label": "Playing on Steam"
+          }
+        }
+      },
+      "set": {
+        "integrations": {
+          "multiplayer": {
+            "adapterType": "official",
+            "tier": "tier3_official",
+            "protocol": "official",
+            "client": {
+              "inGameJoinPrompt": true,
+              "inGameSteps": [
+                "Open The Lords’ Game through Steam on each computer. Use the same version.",
+                "Choose a host and have them start an online campaign. Pick Infinite for a group of six to eight.",
+                "Join the host’s campaign in the game. Make sure everyone has a realm before the host starts."
+              ]
+            },
+            "notes": "The game handles campaign invitations and saves. A PlayBound party keeps everyone together while you join."
+          },
+          "party": {
+            "enabled": true
+          },
+          "originalMultiplayer": "online",
+          "playerCounter": {
+            "provider": "steam-concurrent",
+            "appId": 2853880,
+            "label": "Playing on Steam"
+          },
+          "couch": {
+            "mode": "online"
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "dragons-dogma-online/dogma-rising",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "untested",
+        "verificationNote": "Wired from the server's official how-to-play page; not installed and played end to end by the PlayBound team.",
+        "verifiedAt": null,
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "windows",
+                "text": "Open the server's How To Play page (https://play.dogmarising.org/howtoplay). The complete client is a 15 GB compressed archive hosted on four Google Drive mirrors; all of them contain the same client and the latest launcher. PlayBound cannot one-click this because the client is only distributed as that archive.",
+                "command": null
+              },
+              {
+                "platform": "windows",
+                "text": "Extract the archive with 7-Zip or WinRAR; Windows' built-in extractor causes errors. Leave plenty of space for the extracted client.",
+                "command": null
+              },
+              {
+                "platform": "windows",
+                "text": "Open the extracted folder and run DDO_Launcher.exe as Administrator. Install .NET and DirectX if it asks. The launcher should already point at the Dogma Rising lobby (dogmarising.org, port 52100) and download server (port 52099).",
+                "command": null
+              },
+              {
+                "platform": "windows",
+                "text": "Register an account inside the launcher (any account ID and password; no email) and save the details somewhere safe. Click the translation icon to install the English patch, then Login.",
+                "command": null
+              },
+              {
+                "platform": "windows",
+                "text": "Afterwards use Locate in PlayBound and point it at the extracted folder so the launcher adds DDO_Launcher.exe to your library. A launcher-only build is on GitHub (D00MK1D/DDON-Launcher-WPF) but must sit beside the client's DDO.exe.",
+                "command": null
+              }
+            ]
+          }
+        },
+        "faq": [
+          {
+            "q": "Is Dogma Rising free?",
+            "a": "Yes. The server's page says free to play, and there is nothing to buy."
+          },
+          {
+            "q": "Can PlayBound install it in one click?",
+            "a": "Not today. The complete client is distributed as a 15 GB compressed archive on Google Drive mirrors, and the launcher-only GitHub build has to be placed next to the client's DDO.exe. PlayBound can Locate the finished install, but it cannot fetch it for you."
+          },
+          {
+            "q": "What are the connection details?",
+            "a": "Lobby server dogmarising.org port 52100 and download server dogmarising.org port 52099. They are normally pre-configured in the Dogma Rising launcher."
+          },
+          {
+            "q": "Is it in English?",
+            "a": "Only through the community translation patch, installed from the translation icon in the launcher."
+          },
+          {
+            "q": "Do I need an email address?",
+            "a": "No. The server says to choose any account ID and password; no email is required."
+          },
+          {
+            "q": "How is it different from LegacyDDON?",
+            "a": "Dogma Rising aims for a single-player-like pace with forgiving XP, elite enemies and extra loot. LegacyDDON modernizes the game with class rebalancing, new vocations, activities and systems, and ships a downloader launcher."
+          },
+          {
+            "q": "Is Dogma Rising actively maintained?",
+            "a": "The server's About page says it is actively maintained as of October 2026."
+          }
+        ]
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows · Checked the public 7z directory from mirror 1 against its CRC. DDO_Launcher.exe and DDO.exe share the Dragon's Dogma Online folder. Install manually, then locate the launcher. We did not sign in or play.",
+        "verifiedAt": "2027-01-02T02:52:30.427Z",
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "windows",
+                "text": "Get the full client from https://play.dogmarising.org/howtoplay. Choose Google Drive mirror 1 or 4. Both offer the 15 GB Dragon’s Dogma Online.7z archive. The launcher-only download needs an existing client.",
+                "command": null
+              },
+              {
+                "platform": "windows",
+                "text": "Extract the archive with 7-Zip or WinRAR; Windows' built-in extractor causes errors. Leave plenty of space for the extracted client.",
+                "command": null
+              },
+              {
+                "platform": "windows",
+                "text": "Open the extracted Dragon's Dogma Online folder. Check that DDO.exe and DDO_Launcher.exe are together, then start DDO_Launcher.exe. Check the lobby and download server settings. Both use dogmarising.org, with port 52100 for the lobby and 52099 for downloads.",
+                "command": null
+              },
+              {
+                "platform": "windows",
+                "text": "Register in the launcher with an account ID, password and an email you can access. Use the translation icon to install the English patch, then sign in.",
+                "command": null
+              },
+              {
+                "platform": "windows",
+                "text": "In PlayBound, choose Locate and select DDO_Launcher.exe in that same folder. Launch through the server client so it can handle updates and sign-in.",
+                "command": null
+              }
+            ]
+          }
+        },
+        "faq": [
+          {
+            "q": "Is Dogma Rising free?",
+            "a": "Yes. The server's page says free to play, and there is nothing to buy."
+          },
+          {
+            "q": "Can PlayBound install it in one click?",
+            "a": "Not today. The complete client is distributed as a 15 GB compressed archive on Google Drive mirrors, and the launcher-only GitHub build has to be placed next to the client's DDO.exe. PlayBound can Locate the finished install, but it cannot fetch it for you."
+          },
+          {
+            "q": "What are the connection details?",
+            "a": "Lobby server dogmarising.org port 52100 and download server dogmarising.org port 52099. They are normally pre-configured in the Dogma Rising launcher."
+          },
+          {
+            "q": "Is it in English?",
+            "a": "Only through the community translation patch, installed from the translation icon in the launcher."
+          },
+          {
+            "q": "Do I need an email address?",
+            "a": "Yes. Register in the Dogma Rising launcher with an email address you can access. The server sends password reset links there."
+          },
+          {
+            "q": "How is it different from LegacyDDON?",
+            "a": "Dogma Rising aims for a single-player-like pace with forgiving XP, elite enemies and extra loot. LegacyDDON modernizes the game with class rebalancing, new vocations, activities and systems, and ships a downloader launcher."
+          },
+          {
+            "q": "Is Dogma Rising actively maintained?",
+            "a": "The server's About page says it is actively maintained as of October 2026."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "unreal-tournament-2004/out-of-hell",
+      "expected": {
+        "verified": false,
+        "verificationLevel": "playbound_verified",
+        "verificationNote": "",
+        "verifiedAt": null,
+        "installConfig": {
+          "playbound_installer": {
+            "sizeMB": 1034,
+            "kind": "locate-then-zip",
+            "exeHint": "UT2004.exe",
+            "versionLabel": "2009",
+            "launchArgs": [
+              "-mod=Out_Of_Hell"
+            ],
+            "note": "Needs Unreal Tournament 2004 installed first, which is free. PlayBound copies it to a separate folder and adds the mod there. Your original stays untouched.",
+            "checksumMd5": "a0d3c5e47d429b1b6569876f04714086",
+            "overlayUrl": "https://www.moddb.com/mods/out-of-hell/downloads/out-of-hell-2009",
+            "overlayFileName": "Out_Of_Hell_2009_Release.rar",
+            "requiresBaseDir": true,
+            "baseExeHint": "UT2004.exe",
+            "baseRootDirs": [
+              "System",
+              "Maps"
+            ],
+            "expectedPaths": [
+              "Out_Of_Hell/UT2K4Mod.ini",
+              "System/UT2004.exe"
+            ],
+            "baseRootFiles": [
+              "System/UT2004.exe"
+            ],
+            "steps": [
+              {
+                "platform": "windows",
+                "text": "Choose the Unreal Tournament 2004 folder containing Maps and System. PlayBound adds the mod to a separate copy."
+              },
+              {
+                "platform": "windows",
+                "text": "Launch this edition to start the Out of Hell single-player campaign. Use the original UT2004 entry for regular matches."
+              }
+            ]
+          }
+        }
+      },
+      "set": {
+        "verified": true,
+        "verificationLevel": "install_verified",
+        "verificationNote": "Windows · Checked the complete ModDB download and extracted the solid RAR into a test folder using the updated PlayBound installer. The mod manifest matches -mod=Out_Of_Hell. Older launchers need manual extraction. The retail executable and gameplay were not tested.",
+        "verifiedAt": "2027-01-02T02:52:30.427Z",
+        "installConfig": {
+          "playbound_installer": {
+            "sizeMB": 1034,
+            "kind": "locate-then-zip",
+            "exeHint": "UT2004.exe",
+            "versionLabel": "2009",
+            "launchArgs": [
+              "-mod=Out_Of_Hell"
+            ],
+            "note": "Needs Unreal Tournament 2004 installed first, which is free. PlayBound copies it to a separate folder and adds the mod there. Your original stays untouched.",
+            "checksumMd5": "a0d3c5e47d429b1b6569876f04714086",
+            "overlayUrl": "https://www.moddb.com/mods/out-of-hell/downloads/out-of-hell-2009",
+            "overlayFileName": "Out_Of_Hell_2009_Release.rar",
+            "requiresBaseDir": true,
+            "baseExeHint": "UT2004.exe",
+            "baseRootDirs": [
+              "System",
+              "Maps"
+            ],
+            "expectedPaths": [
+              "Out_Of_Hell/UT2K4Mod.ini",
+              "System/UT2004.exe"
+            ],
+            "baseRootFiles": [
+              "System/UT2004.exe"
+            ],
+            "steps": [
+              {
+                "platform": "windows",
+                "text": "Locate the original Unreal Tournament 2004 folder with Maps and System/UT2004.exe. Keep enough space for a separate copy of the game, the download and 3.5 GB of mod files."
+              },
+              {
+                "platform": "windows",
+                "text": "Start Out of Hell from the edition. If your launcher cannot unpack the solid RAR, use 7-Zip or WinRAR to extract the ModDB download into a separate copy of UT2004. Check for Out_Of_Hell/UT2K4Mod.ini and start the mod from the in-game mod menu. Keep the included readme."
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
 }

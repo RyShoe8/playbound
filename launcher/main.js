@@ -3146,8 +3146,12 @@ async function extractArchive(archivePath, destDir) {
       );
     });
   } else if (lower.endsWith(".rar") && process.platform === "win32") {
-    // The bundled 7za is built without the RAR decoder. Windows tar is
-    // libarchive and can extract RAR without installing another program.
+    // Windows tar can list the first entries of a solid RAR, then fails
+    // partway through extraction. Detect it before writing any overlay.
+    const rar = require("./services/solidRar");
+    if (await rar.isSolidRar(archivePath)) {
+      return rar.extract(archivePath, destDir, pct => sendProgress({ phase: "extracting", pct }));
+    }
     await new Promise((resolve, reject) => {
       const child = spawn("tar.exe", ["-xf", String(archivePath), "-C", String(destDir)], { windowsHide: true });
       let err = "";

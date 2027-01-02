@@ -311,7 +311,8 @@ export function defaultHostMode(gameSlug: string, editionSlug?: string | null): 
   if (adapter.adapterType === "official" && adapter.virtualLan?.inGameSteps?.length) return null;
   if (modes.includes("self")) return "self";
   // Preserve native lobbies unless the host explicitly chose streaming.
-  if (ONLINE_COUCH_GAMES.has(gameSlug) && gameSlug !== "stardew-valley") return null;
+  if ((ONLINE_COUCH_GAMES.has(gameSlug) || catalogIntegrations(gameSlug)?.couch?.mode === "online")
+    && gameSlug !== "stardew-valley") return null;
   return modes[0] ?? null;
 }
 
@@ -415,6 +416,7 @@ export function couchPayloadFromDoc(
 export function hostModeOptions(gameSlug: string, editionSlug?: string | null): HostModeOption[] {
   const availableModes = new Set(hostModesFor(gameSlug, editionSlug));
   const couchHint: Record<string, string> = {
+    "the-lords-game": "Choose Hotseat and take turns on one shared map. On the host PC, use Steam Input to map the guest pad to mouse movement and clicks. Everyone can see each turn.",
     "samurai-shodown-iv-amakusas-revenge": "Start the arcade game on the host. Have your guest join the stream as player two, then press Start on their controller to challenge you.",
     "the-last-blade-2": "Choose local versus on the host. Your guest joins the stream with the second controller.",
     "the-king-of-fighters-97-global-match": "Open local versus and let your guest join the stream as player two. Pick your teams on the host’s screen.",

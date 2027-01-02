@@ -145,6 +145,8 @@ module.exports = {
   asarUnpack: [
     "**/node_modules/systeminformation/**",
     "**/node_modules/7zip-bin/**",
+    "**/node_modules/node-unrar-js/**",
+    "services/rarWorker.js",
     "assets/**/*",
   ],
   protocols: {

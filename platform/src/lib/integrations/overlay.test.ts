@@ -3,13 +3,29 @@ import { setCatalogIntegrations } from "./overlay";
 import { getMultiplayerAdapter, getOfficialPartySteps } from "@/lib/multiplayer/adapters";
 import { codeRegistries } from "./registries";
 import { isPartyAdapterSlug, isCouchPartySlug } from "@/lib/multiplayer/partyAdapterSlugs";
-import { canUseCouch, canSelfHost, couchCapableGameSlugs } from "@/lib/multiplayer/hostModes";
+import { canUseCouch, canSelfHost, couchCapableGameSlugs, defaultHostMode, hostModeOptions } from "@/lib/multiplayer/hostModes";
 import { getHostableGame } from "@/lib/gameHost/catalog";
 import { isPendingDedicatedGame } from "@/lib/dedicatedHosting/pendingGames";
 import { supportsSavedWorlds } from "@/lib/savedWorldGames";
 import { hasServerProvider, serverProviderSlugs } from "@/lib/servers/registry";
 
 afterEach(() => setCatalogIntegrations([]));
+
+it("keeps native campaign invitations alongside optional catalog hotseat streaming", () => {
+  const slug = "the-lords-game";
+  const native = { party: { enabled: true }, multiplayer: {
+    adapterType: "official", tier: "tier3_official", protocol: "official",
+    client: { inGameJoinPrompt: true, inGameSteps: ["Join the host's campaign."] },
+  }};
+  setCatalogIntegrations([[slug, { ...native, couch: { mode: "online" } }]]);
+  expect(defaultHostMode(slug)).toBeNull();
+  expect(hostModeOptions(slug).map(o => o.mode)).toEqual(["native", "couch"]);
+  expect(getOfficialPartySteps(slug, null)).toEqual(native.multiplayer.client.inGameSteps);
+  expect(getOfficialPartySteps(slug, "couch").join(" ")).toContain("Steam Input");
+  setCatalogIntegrations([[slug, native]]);
+  expect(canUseCouch(slug)).toBe(false);
+  expect(getOfficialPartySteps(slug, "couch")).toEqual([]);
+});
 
 describe("catalog integrations override the code registries", () => {
   it("falls back to the code registry when the catalog says nothing", () => {

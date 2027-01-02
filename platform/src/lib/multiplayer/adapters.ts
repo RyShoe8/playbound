@@ -3836,6 +3836,11 @@ export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode 
   const retail = !editionSlug || editionSlug === "official" || editionSlug === "base";
   const key = gameSlug + ":" + editionSlug;
   const custom = cfg?.multiplayer;
+  if (gameSlug === "the-lords-game" && retail && hostMode === "couch" && cfg?.couch?.mode === "online") return [
+    "Connect your guest before launching. On the host PC, enable Steam Input for the guest controller and choose a keyboard and mouse layout with mouse movement and both clicks.",
+    "Start Hotseat and assign one human realm to each player. Take turns moving the same pointer. Everyone sees the active realm.",
+    "For separate screens, switch to In-game lobby and join an online campaign from your own copies.",
+  ];
   const guide = editionPartyGuides.get(key);
   if (!hostMode && guide && custom?.adapterType === "official" && custom.client?.inGameSteps?.length) {
     return custom.client.inGameSteps;
