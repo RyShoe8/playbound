@@ -8,6 +8,12 @@
   "0ad": {"key": "duel-0ad", "build": "0.28.0", "winBy": "side", "maps": ["arabian_oases_2p", "gallic_highlands_2p", "punjab_2p"],
     "package": {"treeSha256": "d56ed05f48c6d68740ac7dce029d68fab706ea33073161f25cfec71026392eb1", "fileCount": 128, "totalBytes": 227471028}},
   "red-eclipse": {"key": "duel-red-eclipse", "build": "2.0.0", "maps": ["trespass", "ennui", "auster"]},
+  "teeworlds": {"key": "duel-teeworlds", "build": "0.7.5", "maps": ["dm1", "dm9", "dm8"]},
+  "openttd": {"key": "duel-openttd", "build": "16.0", "winBy": "side", "maps": ["temperate", "arctic", "tropic"],
+    "package": {"treeSha256": "71f174199f8895f708ba512d4ea345f77cc4f4cdc5a8783b753dda6635ca84c6", "fileCount": 164, "totalBytes": 104998012}},
+  "hypersomnia": {"key": "duel-hypersomnia", "build": "4", "maps": ["fy_minilab", "de_silo", "de_cyberaqua"]},
+  "freeciv": {"key": "duel-freeciv", "build": "3.2.5", "winBy": "side", "maps": ["valley", "islands", "winter"]},
+  "hedgewars": {"key": "duel-hedgewars", "build": "1.0", "winBy": "side", "maps": ["Cheese", "Cake", "Hammock"]},
   "openhv": {"key": "duel-openhv", "build": "20250725", "mod": "hv", "maps": [
     "812393d7e3aab475c2665bb04a42805cb779d888", "7d23f5a8ac33463d3e79beaf9a9f9ea9b4c956a9", "3d7d3992519b329bb36c461552e435d138f87ce4"]}
 }

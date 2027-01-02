@@ -66,7 +66,7 @@ test("campaign shows the chosen template, persists the host story and preserves 
     await search.fill("");
     await expect(desk.locator("[data-operation]")).toHaveCount(8);
     await desk.getByRole("button",{name:/^Show all/}).click();
-    await expect(desk.locator('[data-operation^="coop-"]:visible')).toHaveCount(32);
+    await expect(desk.locator('[data-operation^="coop-"]:visible')).toHaveCount(33);
     await desk.getByRole("group",{name:"Game"}).getByRole("button",{name:/^Mindustry/}).click();
     await expect(desk.locator("[data-operation]")).toHaveCount(3);
     await desk.getByRole("button",{name:"Open to start now"}).click();

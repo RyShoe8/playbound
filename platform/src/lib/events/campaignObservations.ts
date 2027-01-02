@@ -24,10 +24,6 @@ export const observationPlans = new Map<string, { edition:string; setup:string; 
     setup: "Use a closed 2v2 or 5v5 server demo from a trusted test host. Run with demoparser2 0.42.2 installed in an isolated Python environment. A disconnect or restart requires a fresh attempt.",
     command: "python scripts/observe-cs2.py match.dem"
   }],
-  ["hedgewars", {
-    edition: "official",
-    setup: "Load game-host/pb_clan_review.lua at the end of a private Lua style on both clients. Save one PB_CLAN_REVIEW line from each console in the same text file. Both clients must agree. Keep the scheme and seed with the replay."
-  }],
   ["medal-of-honor-allied-assault", {
     edition: "openmohaa",
     setup: "For one English OpenMoHAA objective round, copy only the final Axis win!, Allies win! or It's a draw! message from the round transition. Never use a chat line. This identifies the round outcome alone."
@@ -49,10 +45,6 @@ export const observationPlans = new Map<string, { edition:string; setup:string; 
     edition: "tes3mp",
     setup: "Copy the same TES3MP world.json before and after delivering the package to Caius. Use a fresh shared journal. This checks the world milestone only.",
     command: "python scripts/observe-saves.py morrowind before.json after.json"
-  }],
-  ["openttd", {
-    edition: "official",
-    setup: "Include game-host/pb_goal_review.nut in the private GameScript. Call PBGoalBefore(id) and PBGoalAfter(ticket, id) around SetCompleted. Copy the PB_GOAL_REVIEW line without the log prefix."
   }],
   ["trackmania", {
     edition: "official",

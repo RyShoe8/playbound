@@ -7,7 +7,7 @@ import { previewCampaign } from "@/lib/events/campaignPreview";
 import { CampaignPreview } from "@/components/events/CampaignPreview";
 
 // Everyone plays on the same side in these.
-const coop = new Set(["battle-for-wesnoth", "freedoom", "mindustry", "factorio", "no-more-room-in-hell"]);
+const coop = new Set(["battle-for-wesnoth", "freedoom", "mindustry", "hurry-curry", "factorio", "no-more-room-in-hell"]);
 
 export function generateStaticParams() {
   return missions.filter(card=>!isTrial(card)).map(({key}) => ({key}));

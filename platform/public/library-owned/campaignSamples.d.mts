@@ -46,4 +46,4 @@ export function campaignScores(players: readonly {name:string;team:string}[], et
 
 export function planWithGroup(card:MissionCard): Promise<{schedule?:(string | null)[]} | null>;
 
-export const routeMetrics: Record<"battle-for-wesnoth"|"freedoom"|"mindustry",string[]>;
+export const routeMetrics: Record<"battle-for-wesnoth"|"freedoom"|"mindustry"|"hurry-curry",string[]>;

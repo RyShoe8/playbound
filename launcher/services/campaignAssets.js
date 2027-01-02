@@ -54,6 +54,8 @@ async function campaignArgs(slug,edition,join,seat,exe,cache,run=exec,download){
     if(addons&&download)await require("./wesnothAddons").installAddons(addons,{dir:path.join(user,"data","add-ons"),download});
     return ["--username",name,"--server",address];
   }
+  // The seat code is the address the kitchen door checks. It never shows as a name.
+  if(slug==="hurry-curry")return ["--","ws://"+address+"/"+seat.ticket];
   throw Error("Unsupported campaign connection.");
 }
 module.exports={checkSeat,campaignArgs};

@@ -1,6 +1,6 @@
 import { checkRecordingSample } from "./campaignReviewFixture";
 import { expect, it } from "vitest";
-import { checkFreecivFinal, checkOutcastFinal, checkQuake3Final, checkTeeworldsFinal } from "./campaignTeamReview.server";
+import { checkOutcastFinal, checkQuake3Final } from "./campaignTeamReview.server";
 
 function sample(teams: string[]) {
   const roster = teams.map((team, n) => ({
@@ -15,58 +15,6 @@ function sample(teams: string[]) {
 
 const { b, o } = sample(["red", "blue"]);
 
-// Serialize a minimal server frame in the little-endian 0.7.5 wire layout.
-function teeFrame({ state = 8, mode = 1, red = 2, blue = 3, flags = 0, side = 1, local = 0,
-  elapsed = 15000, extra = [] as number[][] } = {}) {
-  const rows = [
-    [6 << 16, 333, state, elapsed], [7 << 16, red, blue], [14 << 16, mode, 0, 5, 0, 1],
-    [11 << 16, flags, 50, 40], [(11 << 16) + 1, 0, 5, 40],
-    [13 << 16, local, 0, ...Array(56).fill(0)], [(13 << 16) + 1, 0, side, ...Array(56).fill(0)],
-    ...mode === 3 ? [[8 << 16, -1, -1, 0, 0]] : [], ...extra,
-  ];
-  const words: number[] = [];
-  const offsets = rows.map(row => {
-    const offset = words.length * 4;
-    words.push(...row);
-    return offset;
-  });
-  const data = [words.length * 4, rows.length, ...offsets, ...words];
-  const bytes = Buffer.alloc(data.length * 4);
-  data.forEach((word, i) => bytes.writeInt32LE(word, i * 4));
-  return bytes;
-}
-
-const teeLog = "team_join player='0:Guest' team=0\nteam_join player='1:Guest' team=1";
-const tees = { ...b, build: "0.7.5" };
-const observed = { ...o, build: "0.7.5" };
-it("compares server team totals, not individual scores or player names, for native Teeworlds", () => {
-  const frame = teeFrame();
-  const sliced = Buffer.concat([Buffer.alloc(3), frame]).subarray(3);
-  expect(checkTeeworldsFinal(tees, observed, sliced, teeLog)).toMatchObject({
-    gameMode: "TDM", reportedWinners: ["blue"], accountsVerified: false, attemptVerified: false, mapVerified: false,
-  });
-  expect(checkTeeworldsFinal(tees, observed, teeFrame({mode: 3, state: 10, red: 6}), teeLog))
-    .toMatchObject({ gameMode: "CTF", reportedWinners: ["red"] });
-});
-
-it("rejects a switched roster, departures, the wrong build and a partial or malformed Teeworlds frame", () => {
-  const frame = teeFrame();
-  for (const log of [teeLog.split("\n")[0], teeLog + "\nleave player='0:Guest'", teeLog + "\n" + teeLog,
-    teeLog.replace("team=1", "team=1->0"), teeLog.replace("1:Guest", "2:Guest")]) {
-    expect(() => checkTeeworldsFinal(tees, observed, frame, log)).toThrow();
-  }
-  expect(() => checkTeeworldsFinal(b, o, frame, teeLog)).toThrow();
-  expect(() => checkTeeworldsFinal(tees, { ...observed, match: "other" }, frame, teeLog)).toThrow();
-  for (const data of [{state:4}, {state:0}, {mode:5}, {mode:0}, {side:0}, {side:-1}, {elapsed:3}, {blue:2},
-    {flags:64}, {local:1}, {extra:[[(11 << 16) + 3,0,1,0]]}, {extra:[[7 << 16,4,3]]}]) {
-    expect(() => checkTeeworldsFinal(tees, observed, teeFrame(data), teeLog)).toThrow();
-  }
-  const corrupted = Buffer.from(frame);
-  corrupted.writeInt32LE(999999, 12);
-  for (const bad of [Buffer.alloc(0), frame.subarray(4), frame.subarray(0, frame.length - 4), corrupted]) {
-    expect(() => checkTeeworldsFinal(tees, observed, bad, teeLog)).toThrow();
-  }
-});
 const log = String.raw`  0:00 InitGame: \mapname\ctf_yavin\g_gametype\7
   0:01 ClientConnect: 0
   0:01 ClientUserinfoChanged: 0 n\Pilot\t\3\model\kyle
@@ -128,42 +76,17 @@ it.each([
   expect(() => checkQuake3Final(qb, qo, body)).toThrow();
 });
 
-function final(wins: boolean[]) {
-  return [{ player_num:wins.length, category_num:1, category_name:["Cities"] },
-    ...wins.map((winner, player_id) => ({ player_id, category_num:1, category_score:[2], score:20-player_id, winner }))];
-}
-
-it("retains joint Freeciv winners even when another player has more points", () => {
-  const game = sample(["one","two","two","three"]);
-  expect(checkFreecivFinal(game.b, game.o, final([false,true,true,true]))).toMatchObject({
-    reportedWinners: ["two","three"], matchedPlayers:4, attemptVerified:false,
-  });
-  expect(() => checkFreecivFinal(game.b, game.o, final([false,true,false,true]))).toThrow();
-});
-
-it("requires complete Freeciv categories, every nation once and a decisive outcome", () => {
-  const [head, first, last] = final([false,true]);
-  for (const broken of [final([true,true]), final([false,false]), [head,first], [head,first,first],
-    [head,last,{ ...first, player_id:4 }], [head,first,{...last, winner:"false"}],
-    [head,first,{...last, category_score:[]}], [{...head, player_num:3},first,last]]) {
-    expect(() => checkFreecivFinal(b, o, broken)).toThrow();
-  }
-});
-
 it("rejects observations outside the reserved match or with conflicting humans", () => {
   for (const change of [{ map:"other" },{ build:"other" },{ attempt:"second" },{ match:"old" },
     { started:100 },{ ended:500000 },{ seats:[o.seats[0],o.seats[0]] },
     ...[{bot:true},{account:"other"},{team:"blue"},{slot:1}].map(edit => ({
       seats:[{...o.seats[0],...edit},o.seats[1]],
     }))]) {
-    expect(() => checkFreecivFinal(b, {...o,...change}, final([true,false]))).toThrow();
     expect(() => checkOutcastFinal(b, {...o,...change}, log)).toThrow();
   }
 });
 
 it("checks native files through the offline review command", async () => {
-  await checkRecordingSample("freeciv",b,[o,final([false,true])],{reportedWinners:["blue"]});
   await checkRecordingSample("star-wars-jedi-knight-ii",b,[o,log],{reportedWinners:["blue"]});
   await checkRecordingSample("quake-iii-arena",qb,[qo,q3],{reportedWinners:["blue"]});
-  await checkRecordingSample("teeworlds",tees,[observed,teeFrame(),teeLog],{gameMode:"TDM"});
 });

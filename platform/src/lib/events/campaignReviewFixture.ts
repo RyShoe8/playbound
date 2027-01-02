@@ -6,7 +6,7 @@ import { runCampaignCheck } from "../../../scripts/campaign-review";
 import { capturePlan, captureArguments } from "./campaignFilePlans";
 import type { Binding } from "./campaignReaders";
 
-type Reservation = Binding & { game: string; edition: string; serverPublicKey?: string };
+type Reservation = Binding & { game: string; edition: string };
 
 // Run the same offline import as the CLI against the existing native-format
 // examples. No operator's files or remote accounts are used.
@@ -55,10 +55,6 @@ export async function checkRecordingFiles(b: Reservation, args: string[], expect
       save({ map: "invalid map!" });
       await expect(preflight()).rejects.toThrow();
     }
-    if (b.game === "hypersomnia") {
-      save({ serverPublicKey: undefined });
-      await expect(preflight()).rejects.toThrow("public key");
-    }
     save({ endedBy: b.startedAfter });
     await expect(capture()).rejects.toThrow("reservation window");
     return result;
@@ -67,7 +63,7 @@ export async function checkRecordingFiles(b: Reservation, args: string[], expect
   }
 }
 
-export async function checkRecordingSample(game: string, binding: Binding & { serverPublicKey?: string },
+export async function checkRecordingSample(game: string, binding: Binding,
   parts: unknown[], expected: Record<string, unknown>, edition = "official") {
   const root = mkdtempSync(join(tmpdir(), "pb-rehearsal-"));
   try {

@@ -115,21 +115,12 @@ export const hostTargets = new Map<string, Target>([
   ["flightgear", probe(
     "Reserve a course, gate order and clock. Bind a pilot account to each observed call sign.",
     "Reconnect with the same call sign after missing a gate. Arrival alone cannot establish a valid lap.")],
-  ["hedgewars", probe(
-    "Pin the scheme, map seed, clan colors and the player controlling each team before accepting turns.",
-    "Compare a completed game with a desync. Check that independent clients agree on the final standings.")],
-  ["hurry-curry", probe(
-    "Pin the restaurant and shift. Bind the cooks present at opening to their accounts.",
-    "Disconnect before closing and retry the same restaurant. Do not merge orders across shifts.")],
   ["necesse", probe(
     "Pin the world, encounter and boss identity and record the participating player accounts.",
     "Reload the world and fight the same boss again. Check that separate encounters have distinct identifiers.")],
   ["openspades", probe(
     "Use a piqueserver CTF match. Record the capture limit and the players on each side.",
     "Switch a player to spectator before the winning capture. Verify the final team and exclude spectator time.")],
-  ["openttd", probe(
-    "Use an active GameScript goal. Record that it is valid and incomplete and link each builder to a company.",
-    "Change company or delete the goal before completion. Check validity again before reading its completion flag.")],
   ["re-volt-rvgl", probe(
     "Save the race grid, track variant and lap target. Associate every name in the race export with a party seat.",
     "Disconnect a driver and reuse their display name. Do not assign a finishing time by name alone.", "rvgl-online")],
@@ -152,10 +143,9 @@ export const hostTargets = new Map<string, Target>([
     "Pin the fixture, both connections and the competition rules for extra time and penalties.",
     "Check a draw and a shootout separately. A level score at full time need not be the final result.")],
   ["battlefield-1943", { client:"reborn", host:"reborn", build:"0.4.8.14" }],
-  ["teeworlds", { client:"official", host:null, build:"0.7.5" }],
   ["goldeneye-source", { client:"official", host:null, build:"5.0.6" }],
   ["no-more-room-in-hell", { client:"official", host:null, build:"1.1.5.0" }],
-  ...["counter-strike-source","freeciv","hypersomnia","sonic-robo-blast-2-kart",
+  ...["counter-strike-source","sonic-robo-blast-2-kart",
     "star-wars-jedi-knight-ii","team-fortress-2","unreal-tournament"]
     .map((slug):[string,Target] => [slug,{client:"official",host:null}]),
 ]);

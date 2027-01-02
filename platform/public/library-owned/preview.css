@@ -266,6 +266,11 @@ html[data-pb~="catalog"] #search-games-grid .game-card {
 .pb-campaign .pb-briefing[data-mural="duel-supertuxkart"]{background-image:url("./duel-supertuxkart.webp")}
 .pb-campaign .pb-briefing[data-mural="duel-0ad"]{background-image:url("./duel-0ad.webp")}
 .pb-campaign .pb-briefing[data-mural="duel-red-eclipse"]{background-image:url("./duel-red-eclipse.webp")}
+.pb-campaign .pb-briefing[data-mural="duel-teeworlds"]{background-image:url("./duel-teeworlds.webp")}
+.pb-campaign .pb-briefing[data-mural="duel-openttd"]{background-image:url("./duel-openttd.webp")}
+.pb-campaign .pb-briefing[data-mural="duel-hypersomnia"]{background-image:url("./duel-hypersomnia.webp")}
+.pb-campaign .pb-briefing[data-mural="duel-freeciv"]{background-image:url("./duel-freeciv.webp")}
+.pb-campaign .pb-briefing[data-mural="duel-hedgewars"]{background-image:url("./duel-hedgewars.webp")}
 .pb-campaign .pb-briefing:is([data-mural="mindustry"],[data-mural="factorio"],[data-mural="valorant"],[data-mural^="duel-"]){
   background-size:auto 300%;background-position:65% 0%;overflow-wrap:anywhere
 }
@@ -578,6 +583,11 @@ html[data-pb] :is(.pb-shelf,#pb-refine) :focus-visible {outline:2px solid #77dff
 .pb-route[data-route="duel-supertuxkart"] {background-image:url("./duel-supertuxkart-route.svg")}
 .pb-route[data-route="duel-0ad"] {background-image:url("./duel-0ad-route.svg")}
 .pb-route[data-route="duel-red-eclipse"] {background-image:url("./duel-red-eclipse-route.svg")}
+.pb-route[data-route="duel-teeworlds"] {background-image:url("./duel-teeworlds-route.svg")}
+.pb-route[data-route="duel-openttd"] {background-image:url("./duel-openttd-route.svg")}
+.pb-route[data-route="duel-hypersomnia"] {background-image:url("./duel-hypersomnia-route.svg")}
+.pb-route[data-route="duel-freeciv"] {background-image:url("./duel-freeciv-route.svg")}
+.pb-route[data-route="duel-hedgewars"] {background-image:url("./duel-hedgewars-route.svg")}
 .pb-campaign .pb-mission-media .pb-route button {
   padding:0;margin:0;position:absolute;translate:-50% -50%;width:44px;height:44px;
   display:grid;place-items:center;background:transparent;border:0;cursor:pointer;
@@ -765,6 +775,8 @@ html[data-pb] :is(.pb-shelf,#pb-refine) :focus-visible {outline:2px solid #77dff
 .pb-route[data-collection="freedoom"] {background-image:url("./coop-freedoom-route.svg")}
 .pb-mission-list article[data-collection="mindustry"],.pb-campaign .pb-briefing[data-mural="coop-mindustry"] {background-image:url("./coop-mindustry.svg");--tone:#f8dc92}
 .pb-route[data-collection="mindustry"] {background-image:url("./coop-mindustry-route.svg")}
+.pb-mission-list article[data-collection="hurry-curry"],.pb-campaign .pb-briefing[data-mural="coop-hurry-curry"] {background-image:url("./coop-hurry-curry.svg");--tone:#9ff0b4}
+.pb-route[data-collection="hurry-curry"] {background-image:url("./coop-hurry-curry-route.svg")}
 .pb-route[data-route="series-dayz"] {background-image:url("./trial-dayz-route.svg")}
 .pb-campaign .pb-briefing[data-mural="trial-dayz"],.pb-mission-list article[data-operation="series-dayz"],.pb-camp-mural[data-art="series-dayz"]{background-image:url("./trial-dayz.svg");--tone:#8ce69b}
 .pb-route[data-route="series-goldeneye-source"] {background-image:url("./trial-goldeneye-source-route.svg")}

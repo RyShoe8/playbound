@@ -11,7 +11,7 @@ describe("co-op library", () => {
     expect(missions.filter(c=>c.slug==="mindustry").map(c=>c.key)).toEqual(["series-mindustry"]);
     expect(previewCards.filter(c=>matchesCampaign(c,"Mindustry"," ereKIR ")).map(c=>c.key)).toEqual(["coop-erekir"]);
     expect(previewCards.filter(c=>matchesCampaign(c,"Freedoom","erekir"))).toHaveLength(0);
-    expect(["battle-for-wesnoth","freedoom","mindustry"].map(slug=>coopStories.filter(c=>c.slug===slug).length)).toEqual([28,2,2]);
+    expect(["battle-for-wesnoth","freedoom","mindustry","hurry-curry"].map(slug=>coopStories.filter(c=>c.slug===slug).length)).toEqual([28,2,2,1]);
   });
   it.each(coopStories)("checks files, seats and totals for $key", route => {
     const preview=previewCampaign(route.key)!;

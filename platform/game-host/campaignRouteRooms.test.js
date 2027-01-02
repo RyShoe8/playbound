@@ -60,6 +60,8 @@ for(const [route,r] of Object.entries(routes)){
         assert.equal(results.length,0);
         log("*** "+map.slice(0,-1)+(stage+2)+": End ***\n");
         assert.deepEqual(results[0].stats,[[5,6,7],[1,2,3]]);
+      }else if(r.slug==="hurry-curry"){
+        assert.throws(()=>mindustryInput(order,2300));
       }else{
         const input=mindustryInput(order,2300);
         assert.ok(input.includes("SectorPresets."+map+".sector"));

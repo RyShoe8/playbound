@@ -102,15 +102,16 @@ const CLIENT_CONNECT_ARGS = {
   teeworlds: ['"connect {host}:{port}"'],
   ddnet: ['"connect {host}:{port}"'],
   /*
-   * BombSquad and Hurry Curry prompt for the address in-game — their adapter
-   * rows specify inGameJoinPrompt. Declared null so the launcher knows there
-   * is no CLI join and copies the server address to the clipboard.
+   * BombSquad prompts for the address in-game — its adapter row specifies
+   * inGameJoinPrompt. Declared null so the launcher knows there is no CLI join
+   * and copies the server address to the clipboard.
    */
   bombsquad: null,
-  "hurry-curry": null,
+  // Everything after the bare dashes goes to the game, which opens an address.
+  "hurry-curry": ["--", "{ws}://{host}:{port}"],
   openspades: null,
   "warzone-2100": null,
-  hurrycurry: null,
+  hurrycurry: ["--", "{ws}://{host}:{port}"],
   /*
    * AssaultCube's client accepts an assaultcube:// URL which main.cpp turns
    * into CubeScript `connect host port` after auth (default UDP 28763).
@@ -283,7 +284,6 @@ const CLIENT_CONNECT_ARGS = {
 
   // In-game Room Code / Lobby Joins / Direct Network — no CLI join; show host:port to paste.
   holocure: null,
-  "hurry-curry": null,
   "dungeon-keeper-gold": null,
   starcraft: null,
   "deus-ex-goty-edition": null, // HX joins a dedicated server through Net Game → IP Address.
@@ -532,6 +532,8 @@ function applyConnectTemplates(templates, join, editionSlug) {
       .replaceAll("{mod}", mod || "ra")
       .replaceAll("{iwad}", iwad)
       .replaceAll("{colorset}", colorset)
+      // Public Hurry Curry servers sit behind TLS on 443. Our own rooms don't.
+      .replaceAll("{ws}", Number(join?.port) === 443 ? "wss" : "ws")
       /*
        * Which seat this player takes in a two-player peer game. Both sides run
        * the same command line except for this, and if they agree on it they
@@ -548,7 +550,7 @@ function applyConnectTemplates(templates, join, editionSlug) {
   );
 }
 
-const TEMPLATE_TOKEN = /\{(host|port|name|shortName|mod|playerNumber|iwad|nodes|colorset)\}/;
+const TEMPLATE_TOKEN = /\{(host|port|name|shortName|mod|playerNumber|iwad|nodes|colorset|ws)\}/;
 
 /**
  * Args to pass on a plain launch — one with no server to join.

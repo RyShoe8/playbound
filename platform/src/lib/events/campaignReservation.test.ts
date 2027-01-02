@@ -55,7 +55,6 @@ it.each(cases)("checks the $game / $edition form locally without contacting a pr
       match:game==="league-of-legends"?"NA1_12345":game==="dota-2"?"12345":attempt,
       goal:objectives[game as keyof typeof objectives] ?? draft.goal,
       ...(game==="league-of-legends" && {region:"americas"}),
-      ...(game==="hypersomnia" && {serverPublicKey:"b".repeat(64)}),
     };
     await expect(run(b)).resolves.toMatchObject({game,edition,seats:roster.length,stored:false});
     const withFirst = (delta:Partial<typeof roster[number]>) => [{...roster[0],...delta},...roster.slice(1)];

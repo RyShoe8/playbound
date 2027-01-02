@@ -146,7 +146,7 @@
   },
   "mindustry": { "modsDir": "%APPDATA%/Mindustry" },
   "0ad": { "modsDir": { "darwin": "%APPDATA%/0ad/mods", "default": "%DOCUMENTS%/My Games/0ad" } },
-  "openttd": { "modsDir": "%APPDATA%/OpenTTD" },
+  "openttd": {"modsDir": {"win32": "%DOCUMENTS%/OpenTTD", "darwin": "%DOCUMENTS%/OpenTTD", "linux": {"paths": ["%HOME%/.openttd"], "fallback": "%HOME%/.local/share/openttd"}}},
   "endless-sky": { "modsDir": "%APPDATA%/endless-sky" },
   "luanti": { "modsDir": { "paths": ["%APPDATA%/Luanti"], "fallback": "%APPDATA%/Minetest" } },
   "naev": { "modsDir": "%APPDATA%/naev" },

@@ -1032,5 +1032,36 @@ export const coopStories = [
       "Mindustry 160.9",
       "Erekir"
     ]
+  },
+  {
+    "key": "coop-opening-week",
+    "slug": "hurry-curry",
+    "title": "Opening Week",
+    "seats": 2,
+    "story": "Two cooks sign a lease on three restaurants in one afternoon. The landlord mentions, on the way out, that all three open this week.",
+    "author": "Hurry Curry! Contributors",
+    "version": "3.1.2",
+    "url": "https://codeberg.org/hurrycurry/hurrycurry",
+    "capture": "Paris",
+    "chapters": [
+      {
+        "name": "Paris",
+        "scene": "The sign outside says bistro. The stove says otherwise. The first customer sits down before anybody has found the plates.",
+        "goal": "Split the kitchen between cooking and serving, and earn a star before closing time."
+      },
+      {
+        "name": "Sushi Bar",
+        "scene": "One long counter stands between the kitchen and the guests. Every dish has to cross it, and every dirty plate has to come back.",
+        "goal": "Keep one cook on each side of the counter and pass dishes across."
+      },
+      {
+        "name": "Duplex",
+        "scene": "The third restaurant turns out to be two halves of a kitchen joined by a pair of conveyor belts. The belts do not wait.",
+        "goal": "Take one half each and send the other cook what they need on the belts."
+      }
+    ],
+    "requires": [
+      "Hurry Curry! 3.1.2"
+    ]
   }
 ];

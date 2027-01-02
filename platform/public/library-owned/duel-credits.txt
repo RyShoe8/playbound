@@ -87,4 +87,53 @@ recaps/duel-red-eclipse.jpg and .mp4
   Changes: cropped, cut together, scaled and brightened.
   https://www.redeclipse.net
 
+duel-teeworlds.webp, duel-teeworlds-route.svg,
+recaps/duel-teeworlds.jpg and .mp4
+  Made from Teeworlds 0.7.5: footage of matches between computer players, and
+  drawings of the maps dm1, dm9 and dm8 made from the game's own tiles.
+  By android272, Chi11y, Crises, Daniel, Echchouik, Fisico, Landil, Lappi,
+  LordSk, maikka, matricks, Pocram, red_com, serpis, SkizZ, somerunce, Sonix,
+  Stephanator, teetow, Ubu and Zatline.
+  Licensed under CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+  Changes: cropped, cut together and scaled. The maps are drawn without their
+  skies.
+  https://www.teeworlds.com
+
+duel-openttd.webp, duel-openttd-route.svg, recaps/duel-openttd.jpg and .mp4
+  Made from OpenTTD 16.0 with OpenGFX 8.0: footage of games between computer
+  players, and pictures of the three worlds the matches use.
+  OpenTTD is by the OpenTTD team and OpenGFX by the OpenGFX team. Both are
+  licensed under GPL version 2. Changes: cropped, cut together and scaled.
+  https://www.openttd.org
+
+duel-hypersomnia.webp, duel-hypersomnia-route.svg, recaps/duel-hypersomnia.jpg and .mp4
+  Made from Hypersomnia 4.5.0: footage of matches between computer players on
+  fy_minilab and de_cyberaqua by Pythagoras and de_silo by lia, and the
+  pictures of the three maps that come with the game.
+  Hypersomnia is by TeamHypersomnia. The game is licensed under AGPL version 3
+  and its art is public domain (CC0). Changes: cropped, cut together and scaled.
+  https://hypersomnia.io
+
+duel-freeciv.webp, duel-freeciv-route.svg, recaps/duel-freeciv.jpg and .mp4
+  Made from Freeciv 3.2: footage of games between computer players, and
+  pictures of the three worlds the matches use.
+  Freeciv is by the Freeciv contributors and is licensed under GPL version 2
+  or later. Changes: cropped, cut together and scaled.
+  https://www.freeciv.org
+
+duel-hedgewars.webp, duel-hedgewars-route.svg, recaps/duel-hedgewars.jpg and .mp4
+  Made from Hedgewars 1.0.2: footage of matches between computer players, and
+  the pictures of the maps Cheese by CopherNeue, Cake by Josh and Hammock by
+  John Dum that come with the game.
+  Hedgewars is by the Hedgewars Project and is licensed under GPL version 2.
+  Changes: cropped, cut together and scaled.
+  https://www.hedgewars.org
+
+coop-hurry-curry.svg, coop-hurry-curry-route.svg, recaps/coop-opening-week.jpg and .mp4
+  Made from Hurry Curry! 3.1.2: footage of shifts worked by computer players
+  in the kitchens Paris, Sushi Bar and Duplex.
+  Hurry Curry! is by the Hurry Curry! contributors and is licensed under AGPL
+  version 3. Changes: cropped, cut together and scaled.
+  https://codeberg.org/hurrycurry/hurrycurry
+
 These files are available under the same licenses as the games they come from.

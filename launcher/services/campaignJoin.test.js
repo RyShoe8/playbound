@@ -24,7 +24,7 @@ test("mission recognizes both installs of the ET Legacy client",()=>{
 });
 test("a duel uses the official install and presents the seat each server can read",()=>{
   const ticket="d".repeat(32);
-  for(const gameSlug of ["openarena","xonotic","unvanquished","warzone-2100","luanti","supertuxkart","0ad","red-eclipse"]){
+  for(const gameSlug of ["openarena","xonotic","unvanquished","warzone-2100","luanti","supertuxkart","0ad","red-eclipse","teeworlds","openttd","hypersomnia","freeciv","hedgewars"]){
     const input={...endpoint,gameSlug,editionSlug:"official",ticket};
     const plan=campaignJoin(input,{official:{exe:"game.exe"}},exe);
     assert.deepEqual(plan,{gameSlug,join:endpoint,edition:"official",options:{missionSeat:ticket}});
@@ -42,8 +42,8 @@ test("a duel uses the official install and presents the seat each server can rea
   // The same file expects this name from zeroAdSeat.
   assert.deepEqual(seatArgs("0ad",ticket),["-autostart-playername=pb-d4024fc5b211b787"]);
   assert.deepEqual(seatArgs("0ad","x --go"),[]);
-  // kartSeat.js writes this seat into a settings folder instead.
-  assert.deepEqual(seatArgs("supertuxkart",ticket),[]);
+  // kartSeat.js and teeSeat.js write these seats into a settings folder instead.
+  for(const slug of ["supertuxkart","teeworlds","openttd","hypersomnia","hedgewars"])assert.deepEqual(seatArgs(slug,ticket),[]);
   assert.deepEqual(seatArgs("red-eclipse",ticket),["-x"+require("./eclipseSeat").seatScript(ticket)]);
   assert.deepEqual(seatArgs("red-eclipse",'x"; quit'),[]);
   assert.deepEqual(seatArgs("openarena"),[]);
@@ -108,7 +108,7 @@ test("every crew mission hands off the assigned room and matching tracker",async
   for(const story of coopStories){
     const route=story.key,gameSlug=story.slug;
     const editionSlug=gameSlug==="freedoom"?"zandronum":"official";
-    const file=gameSlug==="freedoom"?"zandronum.exe":gameSlug==="mindustry"?"Mindustry.jar":"wesnoth.exe";
+    const file=gameSlug==="freedoom"?"zandronum.exe":gameSlug==="mindustry"?"Mindustry.jar":gameSlug==="hurry-curry"?"hurrycurry.exe":"wesnoth.exe";
     const installs={[editionSlug]:{exe:file}};
     for(const stage of routes[route].maps.keys()){
       const info=crewSetup(route,stage);
@@ -124,6 +124,9 @@ test("every crew mission hands off the assigned room and matching tracker",async
       if(gameSlug==="freedoom"){
         assert.deepEqual(args,["-iwad",story.requires[1],"-file",path.join(tmp,"campaigns","v1","pbcrew.pk3"),"+name","PB"+ticket,"+connect",address]);
         assert.ok(info.text.includes(story.requires[1]));
+      }else if(gameSlug==="hurry-curry"){
+        assert.deepEqual(args,["--","ws://"+address+"/"+ticket]);
+        assert.match(info.text,/straight into the kitchen/);
       }else{
         assert.deepEqual(args,["--username","PB"+ticket,"--server",address]);
         assert.match(info.text,/PlayBound tracking/);

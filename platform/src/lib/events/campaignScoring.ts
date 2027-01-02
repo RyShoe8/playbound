@@ -46,13 +46,10 @@ export function scoringPath(slug:string) {
   if(slug==="battlefield-1943")return {kind:"file",capture:"Reborn 0.4.8.14 round log and separate name map"} as const;
   if(slug==="f-e-a-r-platinum")return {kind:"file",capture:"Combat Evolved scoreboard excerpt"} as const;
   if(slug==="planetside-2")return {kind:"file",capture:"Census facility control and squad captures"} as const;
-  if(slug==="hypersomnia")return {kind:"file",capture:"Signed two-team tournament final"} as const;
   if(slug==="rainbow-six-siege")return {kind:"file",capture:"Siege custom Bomb replay (regulation only)"} as const;
   if(slug==="librecorsa")return {kind:"file",capture:"Final private race JSON and independent grid (review only)"} as const;
   if(slug==="zero-k")return {kind:"file",capture:"Zero-K duel report with winners and .sdfz replay (review only)"} as const;
   if(slug==="beyond-all-reason")return {kind:"file",capture:"BAR duel JSON and .sdfz replay (review only)"} as const;
-  if(slug==="freeciv")return {kind:"file",capture:"Freeciv endgame packets and observed player assignments (review only)"} as const;
-  if(slug==="teeworlds")return {kind:"file",capture:"Teeworlds 0.7.5 server snapshot and roster log (review only)"} as const;
   if(slug==="star-wars-jedi-knight-ii")return {kind:"file",capture:"Outcast team game log and observed client slots (review only)"} as const;
   if(slug==="quake-iii-arena")return {kind:"file",capture:"Baseq3 team log and observed client slots (review only)"} as const;
   const file=existingChecks.get(slug) ?? (slug==="red-eclipse"?"Match history file":

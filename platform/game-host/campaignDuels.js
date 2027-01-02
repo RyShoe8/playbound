@@ -10,6 +10,12 @@ import {verifyUnvanquishedInstallation} from "./unvanquishedUpdates.js";
 import {verifyPairedInstallation,verifyPairedTree} from "./pairedRuntimeUpdates.js";
 import {kartSeat,openRace} from "./campaignRace.js";
 import {eclipseConfig,openEclipse} from "./campaignEclipse.js";
+import {openTee,teeConfig,teePassword} from "./campaignTee.js";
+import {civConfig,openCiv} from "./campaignCiv.js";
+import {openHogs,playBack} from "./campaignHogs.js";
+import {hyperArgs,hyperConfig,hyperObserver} from "./campaignHyper.js";
+import {verifyHypersomniaInstallation} from "./hypersomniaUpdates.js";
+import {openTtd,ttdConfig,ttdPassword,ttdWorlds} from "./campaignTtd.js";
 import {verifyReviewedComponent} from "./reviewedComponentUpdates.js";
 import {isLinuxPortBound} from "./portReadiness.js";
 
@@ -31,11 +37,36 @@ export const duelBuilds={
   luanti(dir){verifyNativePackageInstallation(dir,"luanti");return {buildId:duels.luanti.build};},
   supertuxkart(dir){verifyNativePackageInstallation(dir,"supertuxkart");return {buildId:duels.supertuxkart.build};},
   "red-eclipse"(dir){verifyReviewedComponent(dir,"red-eclipse");return {buildId:duels["red-eclipse"].build};},
+  teeworlds(dir){verifyNativePackageInstallation(dir,"teeworlds");return {buildId:duels.teeworlds.build};},
   // Ordinary rooms still run Alpha 26. The launcher installs release 28, so a
   // campaign has its own copy beside it, made by campaign0adPackage.py.
   "0ad":dir=>verifyPairedTree(zeroAd(path.dirname(dir)),"0ad",{profile:{binaries:["bin/pyrogenesis"],versions:[
     {buildId:duels["0ad"].build,...duels["0ad"].package}]}}),
+  openttd:dir=>verifyPairedTree(ttd(path.dirname(dir)),"openttd",{profile:{binaries:["openttd"],versions:[
+    {buildId:duels.openttd.build,...duels.openttd.package}]}}),
+  // The first copy on the server and the reviewed rebuild are the same release.
+  freeciv:dir=>({buildId:verifyPairedInstallation(dir,"freeciv").buildId.replace(/^legacy-/,"")}),
+  // The system's own copy. Every 1.0 release plays the same round the same way.
+  hedgewars(){
+    for(const [binary,profile] of Object.entries(hogFiles))verifyNativePackageInstallation(HOGS,"hedgewars",{profile:{binary,component:binary,version:"1.0.2",...profile}});
+    if(!hogData())throw Error("The Hedgewars maps are missing");
+    return {buildId:duels.hedgewars.build};
+  },
+  // The players' games update themselves, so the server has to follow. Any signed release with the same rules will do.
+  hypersomnia(dir){
+    const {buildId}=verifyHypersomniaInstallation(dir);
+    return {buildId:buildId.split(".")[0]===duels.hypersomnia.build?duels.hypersomnia.build:buildId};
+  },
 };
+// Ubuntu's OpenTTD is years older than the release the launcher installs, and
+// the two can't play together. This copy is made by campaignTtdPackage.py.
+const HOGS="/usr/lib/hedgewars/bin";
+const hogFiles={
+  "hedgewars-server":{binaryBytes:21576136,binarySha256:"1a939d287e6ced7cd0d118452860b31c534dde837c9c99c97730a8ef4f28c950"},
+  hwengine:{binaryBytes:1960016,binarySha256:"aeaf9b4d3df7163c039cac52c9aa0b442bb4d158d4885e8f7523a8055e145e7b"},
+};
+const hogData=()=>["/usr/share/games/hedgewars/Data"].find(dir=>duels.hedgewars.maps.every(map=>fs.existsSync(path.join(dir,"Maps",map,"map.png"))));
+const ttd=games=>path.join(games,"openttd-campaign");
 const zeroAd=games=>path.join(games,"0ad-campaign");
 
 /** Unvanquished rooms have no control password of their own. A duel needs one to read its seats. */
@@ -167,14 +198,31 @@ function writeZeroAd(spec){
     write(path.join(...to),fs.readFileSync(new URL("./"+from,import.meta.url),"utf8"));
 }
 
-// The race server listens where only the relay looks for it, and the Red Eclipse
-// account server where only its own room does. The tickets are private, so the
+// The race server listens where only the relay looks for it. The Red Eclipse
+// account server, the Teeworlds console and OpenTTD's admin port listen where only their own room does. The tickets are private, so the
 // number can't be worked out from outside.
-const innerPort=spec=>31000+createHash("sha256").update("playbound-race-port:"+spec.attempt+spec.seats).digest().readUInt16BE(0)%1700;
+export const innerPort=spec=>31000+createHash("sha256").update("playbound-race-port:"+spec.attempt+spec.seats).digest().readUInt16BE(0)%1700;
 /** The room's folder holds its account server's address and its rules. */
 function eclipseArgs(spec,args){
   if(args.length!==2||!args[0].startsWith("-h")||!/^-sp\d+$/.test(args[1]))throw Error("Duel recipe changed");
   return ["-h"+folder(spec),args[1]];
+}
+function teeArgs(spec,args){
+  if(args.length!==3||args[0]!=="-f"||!/^sv_port \d+$/.test(args[2]))throw Error("Duel recipe changed");
+  return ["-f",path.join(folder(spec),"server.cfg"),args[2]];
+}
+function hogArgs(spec,args){
+  if(args.length!==2||args[0]!=="-p"||!/^\d{4,5}$/.test(args[1]))throw Error("Duel recipe changed");
+  return ["-p",String(innerPort(spec))];
+}
+function civArgs(spec,args){
+  if(args[0]!=="-p"||!/^\d{4,5}$/.test(args[1]))throw Error("Duel recipe changed");
+  const dir=folder(spec);
+  return ["-p",args[1],"-A","none","--saves",dir,"--read",path.join(dir,"match.serv")];
+}
+function ttdArgs(spec,args){
+  if(args[0]!=="-D"||!/^0\.0\.0\.0:\d+$/.test(args[1]))throw Error("Duel recipe changed");
+  return ["-D",args[1],"-c",path.join(folder(spec),"openttd.cfg"),"-G",String(ttdWorlds[spec.map].seed),"-g"];
 }
 function kartArgs(spec,args){
   const name=args.find(a=>a.startsWith("--lan-server="));
@@ -209,7 +257,10 @@ export function duelLaunch(spec,launch,games){
   if(spec.gameSlug==="0ad")
     return {...launch,binary:path.join(zeroAd(games),"bin","pyrogenesis"),
       env:{...launch.env,HOME:dir,XDG_DATA_HOME:path.join(dir,"data"),XDG_CONFIG_HOME:path.join(dir,"config"),XDG_CACHE_HOME:path.join(dir,"cache")}};
+  if(spec.gameSlug==="hedgewars")return {...launch,binary:path.join(HOGS,"hedgewars-server"),env:{...launch.env,HOME:dir}};
   if(spec.gameSlug==="red-eclipse")return {...launch,env:{...launch.env,HOME:dir}};
+  if(spec.gameSlug==="teeworlds")return {...launch,env:{...launch.env,HOME:dir,XDG_DATA_HOME:dir}};
+  if(spec.gameSlug==="openttd")return {...launch,binary:path.join(ttd(games),"openttd"),env:{...launch.env,HOME:dir,XDG_DATA_HOME:dir,XDG_CONFIG_HOME:dir}};
   return launch;
 }
 /** Keep the transport, paths and control password. Replace the party preset. */
@@ -218,6 +269,11 @@ export function duelArgs(spec,args){
   if(spec.gameSlug==="supertuxkart")return kartArgs(spec,args);
   if(spec.gameSlug==="0ad")return zeroAdArgs(spec,args);
   if(spec.gameSlug==="red-eclipse")return eclipseArgs(spec,args);
+  if(spec.gameSlug==="teeworlds")return teeArgs(spec,args);
+  if(spec.gameSlug==="openttd")return ttdArgs(spec,args);
+  if(spec.gameSlug==="freeciv")return civArgs(spec,args);
+  if(spec.gameSlug==="hedgewars")return hogArgs(spec,args);
+  if(spec.gameSlug==="hypersomnia")return hyperArgs(spec,args,folder(spec));
   if(spec.gameSlug==="warzone-2100")return warzoneArgs(spec,args);
   if(spec.gameSlug==="luanti")return luantiArgs(spec,args);
   const mission=settings[spec.gameSlug](spec.map);
@@ -495,6 +551,14 @@ export function prepareDuel(spec,args,games){
   if(spec.gameSlug==="supertuxkart")writeKart(spec);
   if(spec.gameSlug==="0ad")writeZeroAd(spec);
   if(spec.gameSlug==="red-eclipse")fs.writeFileSync(path.join(dir,"servinit.cfg"),eclipseConfig(spec.map,innerPort(spec)),{mode:0o600});
+  if(spec.gameSlug==="teeworlds")fs.writeFileSync(path.join(dir,"server.cfg"),teeConfig(spec.map,innerPort(spec),teePassword(spec.seats)),{mode:0o600});
+  if(spec.gameSlug==="openttd")fs.writeFileSync(path.join(dir,"openttd.cfg"),ttdConfig(spec.map,innerPort(spec),ttdPassword(spec.seats)),{mode:0o600});
+  if(spec.gameSlug==="freeciv")fs.writeFileSync(path.join(dir,"match.serv"),civConfig(spec.map),{mode:0o600});
+  if(spec.gameSlug==="hypersomnia"){
+    const conf=path.join(dir,"user","conf.d");
+    fs.mkdirSync(conf,{recursive:true,mode:0o700});
+    fs.writeFileSync(path.join(conf,"50-playbound.json"),hyperConfig(args),{mode:0o600});
+  }
   return duelArgs(spec,args);
 }
 /** Listens to the room's own output. A restarted server is followed too. */
@@ -519,6 +583,33 @@ export function observeDuel(spec,room,child,rcon){
     const close=openEclipse({port:innerPort(spec),map:spec.map,seats:spec.seats,output:child.stdout,
       save:(winner,seconds,players)=>save({attempt:spec.attempt,map:spec.map,seats:spec.seats,winner,seconds,players})});
     child.once("exit",close);
+    return;
+  }
+  if(spec.gameSlug==="teeworlds"){
+    child.once("exit",openTee({port:innerPort(spec),seats:spec.seats,
+      save:(winner,seconds,players)=>save({attempt:spec.attempt,map:spec.map,seats:spec.seats,winner,seconds,players})}));
+    return;
+  }
+  if(spec.gameSlug==="openttd"){
+    child.once("exit",openTtd({port:innerPort(spec),map:spec.map,seats:spec.seats,
+      save:(winner,seconds,players)=>save({attempt:spec.attempt,map:spec.map,seats:spec.seats,winner,seconds,players})}));
+    return;
+  }
+  if(spec.gameSlug==="hedgewars"){
+    child.once("exit",openHogs({port:room.port,inner:innerPort(spec),map:spec.map,seats:spec.seats,
+      judge:playBack({binary:path.join(HOGS,"hwengine"),data:hogData(),folder:dir,env:{PATH:"/usr/bin:/bin",LANG:"C.UTF-8",HOME:dir}}),
+      save:(winner,seconds)=>save({attempt:spec.attempt,map:spec.map,seats:spec.seats,winner,seconds,
+        players:[0,1].map(seat=>({score:seat===winner?1:0,kills:0,deaths:0}))})}));
+    return;
+  }
+  if(spec.gameSlug==="freeciv"){
+    openCiv({child,seats:spec.seats,
+      save:(winner,seconds,players)=>save({attempt:spec.attempt,map:spec.map,seats:spec.seats,winner,seconds,players})});
+    return;
+  }
+  if(spec.gameSlug==="hypersomnia"){
+    child.stdout?.on("data",hyperObserver(spec.seats,
+      (winner,seconds,players)=>save({attempt:spec.attempt,map:spec.map,seats:spec.seats,winner,seconds,players})));
     return;
   }
   // These print on stdout. The others print everything on stderr.
