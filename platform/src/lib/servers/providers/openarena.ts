@@ -50,7 +50,30 @@ function toInt(raw: string | null | undefined, fallback: number | null): number 
   return Number.isFinite(n) ? n : fallback;
 }
 
-function parseDeathmaskOpenArenaXml(xml: string): GameServer[] {
+/**
+ * Urban Terror servers from the same dpmaster feed. Its player total includes
+ * bots and most listed servers are full of them, so each row needs the
+ * server's own bot number. Other games answering on this master are left out.
+ */
+export function parseUrbanTerrorXml(xml: string): GameServer[] {
+  const servers = parseDeathmaskXml(xml, "Urban Terror", (body) => {
+    if (ruleValue(body, "game") !== "q3ut4") return null;
+    const total = toInt(tagText(body, "numplayers"), null);
+    const bots = toInt(ruleValue(body, "bots"), null);
+    return { players: total === null || bots === null ? null : Math.max(0, total - bots), bots };
+  });
+  // The feed lists no servers at all while it refreshes. That is not zero players.
+  if (!servers.length) throw new Error("Urban Terror server list unavailable while the master refreshes");
+  return servers;
+}
+
+function parseDeathmaskXml(
+  xml: string,
+  label: string,
+  population: (body: string) => Pick<GameServer, "players" | "bots"> | null = (body) => ({
+    players: toInt(tagText(body, "numplayers"), 0),
+  }),
+): GameServer[] {
   const servers: GameServer[] = [];
   const re = /<server\b([^>]*)>([\s\S]*?)<\/server>/gi;
   let m: RegExpExecArray | null;
@@ -69,20 +92,21 @@ function parseDeathmaskOpenArenaXml(xml: string): GameServer[] {
 
     const nameRaw = tagText(body, "name") || tagText(body, "hostname") || address;
     const name = stripQuakeColors(nameRaw) || address;
-    const players = toInt(tagText(body, "numplayers"), 0);
+    const counted = population(body);
+    if (!counted) continue;
     const maxPlayers = toInt(tagText(body, "maxplayers"), null);
     const map = stripQuakeColors(tagText(body, "map") || "") || null;
     const gameType =
       stripQuakeColors(tagText(body, "gametype") || "") ||
       ruleValue(body, "gamename") ||
-      "OpenArena";
+      label;
 
     servers.push({
       id: `${host}:${port}`,
       name,
       host,
       port,
-      players,
+      ...counted,
       maxPlayers,
       map,
       gameType,
@@ -92,14 +116,13 @@ function parseDeathmaskOpenArenaXml(xml: string): GameServer[] {
     });
   }
 
-  servers.sort(
+  return servers.sort(
     (a, b) => (b.players ?? -1) - (a.players ?? -1) || a.name.localeCompare(b.name)
   );
-  return servers.slice(0, MAX_SERVERS);
 }
 
-export async function fetchOpenArenaServers(): Promise<GameServer[]> {
-  const res = await fetch(DEATHMASK_XML, {
+async function fetchDeathmask(url: string, label: string): Promise<string> {
+  const res = await fetch(url, {
     headers: {
       "user-agent": "PlayBound/1.0",
       accept: "application/xml,text/xml,*/*",
@@ -107,8 +130,25 @@ export async function fetchOpenArenaServers(): Promise<GameServer[]> {
     next: { revalidate: 45 },
     signal: AbortSignal.timeout(15_000),
   });
-  if (!res.ok) throw new Error(`OpenArena deathmask returned ${res.status}`);
-  const xml = await res.text();
-  const mapped = parseDeathmaskOpenArenaXml(xml);
-  return attachGeo(mapped);
+  if (!res.ok) throw new Error(`${label} deathmask returned ${res.status}`);
+  return res.text();
+}
+
+export async function fetchOpenArenaServers(): Promise<GameServer[]> {
+  const xml = await fetchDeathmask(DEATHMASK_XML, "OpenArena");
+  return attachGeo(parseDeathmaskXml(xml, "OpenArena").slice(0, MAX_SERVERS));
+}
+
+const urbanTerrorList = async () =>
+  parseUrbanTerrorXml(await fetchDeathmask("http://dpmaster.deathmask.net/?game=urbanterror&xml=1", "Urban Terror"));
+
+export async function fetchUrbanTerrorServers(): Promise<GameServer[]> {
+  return attachGeo((await urbanTerrorList()).slice(0, MAX_SERVERS));
+}
+
+/** People on servers that report their bots separately. */
+export async function fetchUrbanTerrorPlayerCount(): Promise<{ players: number; servers: number }> {
+  const rows = (await urbanTerrorList()).filter((row) => row.players !== null);
+  if (!rows.length) throw new Error("Urban Terror player count unavailable");
+  return { players: rows.reduce((sum, row) => sum + (row.players ?? 0), 0), servers: rows.length };
 }

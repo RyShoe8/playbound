@@ -3,7 +3,7 @@ import { directoryEditions } from "./directoryEditions";
 import { activityTotals, editionPopulation } from "./populationSummary";
 import { catalogIntegrationEntries, catalogIntegrations } from "@/lib/integrations/overlay";
 import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
-import { fetchSrb2Servers, fetchSrb2PlayerCount, fetchSrb2KartServers, fetchSrb2KartPlayerCount } from "./providers/srb2";
+import { fetchSrb2Servers, fetchSrb2PlayerCount, fetchSrb2KartServers, fetchSrb2KartPlayerCount, fetchRingRacersServers, fetchRingRacersPlayerCount } from "./providers/srb2";
 import { getServerLobbyAuth } from "@/lib/catalog";
 import dbConnect from "@/lib/db";
 import { loadSnapshot, type SnapshotRow, type Totals } from "./snapshot";
@@ -15,7 +15,7 @@ import { fetchFlightGearServers } from "./providers/flightgear";
 import { fetchFreecivServers } from "./providers/freeciv";
 import { fetchHurryCurryServers } from "./providers/hurry-curry";
 import { fetchLuantiServers } from "./providers/luanti";
-import { fetchOpenArenaServers } from "./providers/openarena";
+import { fetchOpenArenaServers, fetchUrbanTerrorServers, fetchUrbanTerrorPlayerCount } from "./providers/openarena";
 import { fetchRebornServers } from "./providers/battlefield1943";
 import { fetchOpenRaPlayerCount, fetchOpenRaServers } from "./providers/openra";
 import { fetchHedgewarsServers, fetchRemoteMaster, fetchViaAdapterOrDirect } from "./providers/remote";
@@ -198,6 +198,8 @@ const providers: Record<string, ServerProvider> = {
   "arma-cold-war-assault-remastered": { slug: "arma-cold-war-assault-remastered", fetchServers: fetchArmaCwrServers },
   srb2: { slug: "srb2", fetchServers: fetchSrb2Servers, fetchPlayerCount: fetchSrb2PlayerCount },
   srb2kart: { slug: "srb2kart", fetchServers: fetchSrb2KartServers, fetchPlayerCount: fetchSrb2KartPlayerCount },
+  "dr-robotniks-ring-racers": { slug: "dr-robotniks-ring-racers", fetchServers: fetchRingRacersServers, fetchPlayerCount: fetchRingRacersPlayerCount },
+  "urban-terror": { slug: "urban-terror", fetchServers: fetchUrbanTerrorServers, fetchPlayerCount: fetchUrbanTerrorPlayerCount },
   unturned: { slug: "unturned", fetchServers: fetchUnturnedServers, fetchPlayerCount: fetchUnturnedPlayerCount },
   rimworld: { slug: "rimworld", fetchServers: fetchRimworldServers },
   openra: { slug: "openra", fetchServers: fetchOpenRaServers, fetchPlayerCount: fetchOpenRaPlayerCount },
@@ -595,6 +597,8 @@ const providers: Record<string, ServerProvider> = {
  *   in a server browser, and the Steam count went with it since the registry is
  *   what supplies both)
  * - freedoom, lincity-ng, daggerfall, pixreveal (not server-browser games)
+ * - unreal-tournament-2004 (333networks lists its servers, but UT2004 reports
+ *   bots inside numplayers and the list has no bot number to subtract)
  * - gamebuddies-io (browser party; no public master)
  * - bombsquad (Ballistica public parties are in-client only; no official
  *   complete HTTP master list for PlayBound to browse or sum)

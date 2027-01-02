@@ -531,7 +531,9 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
       (recipe?.enabled && p.source === "launcherInstall") ||
       (p.source === "edition installConfig" && (slug === "valorant" || slug === "dragons-dogma-online"))
     ));
-  const launcherCounter = desktop && multiplayer && !dedicated && !game.steamAppId &&
+  // Hosted rooms with a public count are answered first below. Private party
+  // rooms have none, so those games still rely on launcher sessions.
+  const launcherCounter = desktop && multiplayer && !game.steamAppId &&
     recipe?.enabled && recipe.kind !== "external" &&
     (recipe.exeHint?.trim() || recipe.knownExePaths?.some(path => path.trim())) &&
     installPlatforms.some(p => p.status === "live" && p.source === "launcherInstall" &&
