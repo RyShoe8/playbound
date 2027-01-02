@@ -173,3 +173,28 @@ test("openbor-pak-replace writer: TMNT boot scene replaced once", async () => {
     pak.replacePackFile = orig;
   }
 });
+
+test("startScript: only a plain .vbs beside the program, on Windows", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "start-script-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const mine = path.join(dir, "mine");
+  const other = path.join(dir, "other");
+  fs.mkdirSync(mine);
+  fs.mkdirSync(other);
+  fs.writeFileSync(path.join(mine, "launch_coop.vbs"), "");
+  const fixes = { startScript: "launch_coop.vbs" };
+  const exe = path.join(mine, "openmohaa.exe");
+  const otherExe = path.join(other, "openmohaa.exe");
+  assert.equal(cf.startScriptBeside(fixes, exe, "win32"), path.join(mine, "launch_coop.vbs"));
+  assert.equal(cf.startScriptBeside(fixes, otherExe, "win32"), null);
+  assert.equal(cf.startScriptBeside(fixes, exe, "linux"), null);
+  assert.equal(cf.hasRequiredStartScript(fixes, exe, "win32"), true);
+  assert.equal(cf.hasRequiredStartScript(fixes, otherExe, "win32"), false);
+  assert.equal(cf.hasRequiredStartScript({}, otherExe, "win32"), true);
+  for (const bad of ["../launch_coop.vbs", "a\\b.vbs", "x.bat", "", null, 3]) assert.equal(cf.startScript({ startScript: bad }, "win32"), null);
+});
+
+test("installWaitMs: whole minutes within four hours, else the default", () => {
+  assert.equal(cf.installWaitMs({ installWaitMinutes: 180 }, 600_000), 10_800_000);
+  for (const bad of [0, -5, 241, 1.5, "x", undefined]) assert.equal(cf.installWaitMs({ installWaitMinutes: bad }, 600_000), 600_000);
+});

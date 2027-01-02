@@ -32,6 +32,8 @@ Every key is optional.
 | `window` | Maximize or resize the game window after start (Windows) | `{ "resize": { "processName": "Game", "width": 1280, "height": 720 } }` |
 | `configs` | Run a config writer before launch | `[{ "writer": "json-merge", "path": "%LOCALAPPDATA%/Game/settings.json", "params": { "set": { "fullscreen": true } } }]` |
 | `modsDir` | Where the game's mods go | `"%APPDATA%/OpenTTD"` |
+| `startScript` | Start the game through the publisher's own `.vbs` beside the program, for a mod whose script updates it and passes its folders. Windows only. Also stops another edition's program with the same name from counting as this install. Needs the updated launcher. | `"launch_coop.vbs"` |
+| `installWaitMinutes` | How long to wait for a publisher's setup that downloads the game after it closes (default 10, at most 240). Needs the updated launcher. | `180` |
 | `uninstallSettleMs` | Wait after the vendor uninstaller before cleaning up | `4000` |
 | `requiredFiles` | A file the player must bring (PlayBound can't ship it): checked before launch, installed from Downloads or a picked file into `dest`, else the launcher opens `pageUrl` | `[{ "id": "galleanAssetPack", "label": "Gallean asset pack", "fileName": "\\.galleanpack$", "downloadName": "galleanpack.*\\.zip$", "dest": "%LOCALAPPDATA%/Gallean/Assets", "pageUrl": "https://…" }]` |
 

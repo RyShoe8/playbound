@@ -174,6 +174,8 @@ function prepareScanContext(source, context) {
   context.totemArts = require("./totemArts");
   context.validGameTarget = require("./importUninstall").validGameTarget;
   context.sourceSdkMod = require("./launchFixes/sourceSdkMod");
+  context.catalogFixes ||= require("./launchFixes/catalogFixes");
+  context.fixesForEntry ||= (entry) => entry?.fixes || null;
   vm.createContext(context);
   const begin = source.indexOf("function installedSourceMod(");
   assert.ok(begin >= 0);

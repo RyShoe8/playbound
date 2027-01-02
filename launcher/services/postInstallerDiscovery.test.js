@@ -95,6 +95,7 @@ function pollHarness() {
     abortInstallerPoll() { context.stopInstallerPoll(); },
     stopInstallerPoll() { context.installerPollGeneration++; context.installerPollSlug = null; context.installerPollOnComplete = null; },
     stopExeScan() {}, markPendingInstall() {}, isDarkModSlug: () => false,
+    catalogFixes: require("./launchFixes/catalogFixes"), fixesForEntry: (entry) => entry?.fixes || null,
     findKnownPathOnly: () => null, findExeInSlugGamesDir: () => null,
     findKnownExecutable: () => null, invalidateUninstallCache() {},
     fs: { existsSync: () => false }, win: null, Date, console,

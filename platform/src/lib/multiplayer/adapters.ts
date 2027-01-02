@@ -3740,7 +3740,7 @@ const clientLobbies = new Map<string, string[]>([
     "Join that lobby and choose a team before the host starts. Check that nobody who wants to play is spectating.",
   ]],
   ["medal-of-honor-allied-assault:moh-coop-trilogy", [
-    "Launch MOH Coop Trilogy on the same release. The host chooses a co-op mission and shares the server address with the squad.",
+    "Launch Medal of Honor Ultimate Assault on the same release. The host chooses a co-op mission and shares the server address with the squad.",
     "Join the host from the co-op client. Check the mission name before loading in. The regular Allied Assault server list includes competitive matches.",
   ]],
   ["star-wars-empire-at-war-gold-pack:browser-edition", [

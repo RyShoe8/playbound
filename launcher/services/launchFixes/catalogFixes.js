@@ -26,6 +26,8 @@
  *   modsDir          "%APPDATA%/OpenTTD" | [first existing, else first] | { paths, fallback },
  *                    optionally per platform { win32, darwin, linux, default }
  *   uninstallSettleMs 4000
+ *   startScript      "launch_coop.vbs"  start the game through its own script (Windows)
+ *   installWaitMinutes 180              how long to wait for a publisher's setup to deliver the game
  *
  * Platform filters use Node's names: win32, darwin, linux. Edition filters
  * use edition slugs. Catalog keys must match /^[A-Za-z][A-Za-z0-9_]*$/, which
@@ -240,6 +242,39 @@ function uninstallSettleMs(fixes, fallback = 1500) {
   return Number.isFinite(n) && n > 0 && n <= 30_000 ? n : fallback;
 }
 
+/**
+ * The publisher's own start script, for a mod that only works when its script
+ * starts it (it updates the files and passes the game's folders). Windows
+ * Script Host only, and only a plain file name: the script has to sit beside
+ * the installed program.
+ */
+function startScript(fixes, platform = process.platform) {
+  const name = fixes?.startScript;
+  return platform === "win32" && typeof name === "string" && /^[\w-][\w .-]{0,79}\.vbs$/i.test(name) ? name : null;
+}
+
+/** The script beside this program, or null when it is not there. */
+function startScriptBeside(fixes, exe, platform = process.platform) {
+  const name = startScript(fixes, platform);
+  if (!name || !exe) return null;
+  const file = path.join(path.dirname(exe), name);
+  try {
+    return fs.lstatSync(file).isFile() ? file : null;
+  } catch {
+    return null;
+  }
+}
+
+/** False only when the catalog names a start script and this copy lacks it (another edition's program). */
+function hasRequiredStartScript(fixes, exe, platform = process.platform) {
+  return !startScript(fixes, platform) || startScriptBeside(fixes, exe, platform) !== null;
+}
+
+function installWaitMs(fixes, fallback) {
+  const n = Number(fixes?.installWaitMinutes);
+  return Number.isInteger(n) && n > 0 && n <= 240 ? n * 60_000 : fallback;
+}
+
 /** Run each config writer the catalog names. Errors are logged; the launch goes on. */
 async function runConfigs(fixes, ctx) {
   const writers = require("./writers");
@@ -280,11 +315,15 @@ module.exports = {
   firstExistingPath,
   forPlatform,
   hasFixes,
+  hasRequiredStartScript,
+  installWaitMs,
   mergeFixes,
   modsDir,
   resolvePreferredExe,
   runConfigs,
   undoAfterPlay,
+  startScript,
+  startScriptBeside,
   storeFolderNames,
   uninstallSettleMs,
   windowFixes,
