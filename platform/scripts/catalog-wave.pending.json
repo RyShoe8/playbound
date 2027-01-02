@@ -1,4 +1,57 @@
 {
-  "id": null,
-  "operations": []
+  "id": "original-windows-lan-20270102",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "cossacks-anthology",
+      "expected": {
+        "integrations.party": {
+          "enabled": false
+        },
+        "integrations.multiplayer.notes": "Original LAN play only. Test network discovery between two Windows PCs before enabling party invitations.",
+        "integrations.multiplayer.virtualLan": null
+      },
+      "set": {
+        "integrations.party": {
+          "enabled": true
+        },
+        "integrations.multiplayer.notes": "Back to War 1.35 for Windows only. Use the host's private address. HD multiplayer is unconfirmed.",
+        "integrations.multiplayer.virtualLan": {
+          "baseOnly": true,
+          "requiresBroadcast": false,
+          "inGameSteps": [
+            "Everyone opens the original Back to War 1.35 on Windows with the same maps and mods. Enable Windows DirectPlay if prompted.",
+            "The host selects Multiplayer and TCP/IP, creates a game and shares the host's private PlayBound network IPv4 address with the party.",
+            "Guests select TCP/IP, enter the host's private address and join the game. Skip automatic LAN discovery."
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "motocross-madness-2",
+      "expected": {
+        "integrations.party": {
+          "enabled": false
+        },
+        "integrations.multiplayer.notes": "Original LAN races only. MSN Gaming Zone is offline. Test discovery on two PCs before enabling parties.",
+        "integrations.multiplayer.virtualLan": null
+      },
+      "set": {
+        "integrations.party": {
+          "enabled": true
+        },
+        "integrations.multiplayer.notes": "Original Windows disc release only. Locate MCM2.EXE first. Use TCP/IP instead of MSN Gaming Zone. RC1 multiplayer is unconfirmed.",
+        "integrations.multiplayer.virtualLan": {
+          "baseOnly": true,
+          "requiresBroadcast": false,
+          "inGameSteps": [
+            "Locate MCM2.EXE from the original Windows installation. Everyone needs the same version and track. Enable Windows DirectPlay if prompted.",
+            "The host opens Multiplayer, chooses TCP/IP and creates a race. Share the host's private PlayBound network IPv4 address with the party.",
+            "Guests choose Multiplayer and TCP/IP, enter the host's private address and join the race. Skip IPX and MSN Gaming Zone."
+          ]
+        }
+      }
+    }
+  ]
 }
