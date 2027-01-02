@@ -385,6 +385,48 @@ export const duelStories = [
     honors: ["Out for delivery", "Second attempt", "Signature required", "First class"],
     sample: [[0, "15–11", [[15, 11], [11, 15]]], [1, "12–15", [[12, 16], [15, 13]]], [0, "14–9", [[14, 10], [9, 15]]]],
   },
+  {
+    key: "duel-teeworlds",
+    slug: "teeworlds",
+    game: "Teeworlds",
+    title: "Last Seat Home",
+    label: "Side-view shooter · 1v1",
+    story: "The last bus home has one seat left and two passengers who both saw it first. Settle it at each stop. Whoever wins the most rides up front.",
+    summary: "One bus. Two passengers. One seat, and it’s by the window.",
+    setup: "PlayBound opens a private server with two seats. The match starts once you’re both in.",
+    credit: "Real gameplay · Bot match · Teeworlds maps and art are CC BY-SA",
+    sender: "The driver",
+    role: "Teeworlds · 1v1",
+    goal: "Finish the match with more points than the other passenger.",
+    rule: "A knockout is one point and an accident costs you one. First to 15, or the most after 10 minutes. A level score plays on until somebody leads.",
+    contact: "Also waiting for the bus is",
+    log: "Ticket stubs",
+    caption: "The route · Whole maps, side on",
+    pins: [[17, 82], [50, 82], [83, 82]],
+    chapters: [
+      {
+        name: "Meadow", title: "Request stop",
+        story: "The bus stops in a meadow because somebody pressed the button. Both passengers say it was the other one. The driver has turned the engine off and opened a flask, which means this could take a while.\n\nIt’s a nice enough place to wait. There are trees, a picket fence and a sun with a face on it that has seen plenty of these. There’s a shotgun on either side and a pile of hearts under the middle platform, where a careful person would be.\n\nThe driver would like it settled before the tea gets cold.",
+        steps: ["Hold the right mouse button to throw your hook. Let go at the top of the swing and you’ll keep the speed.", "You have a second jump in the air. Save it for the landing you got wrong.", "Collect the hearts under the middle platform when you’re low. Your rival will expect you there, so look up first."],
+        tip: "The hammer needs no ammo and it hits harder than it looks. Up close, try it.",
+      },
+      {
+        name: "Jungle", title: "Diversion",
+        story: "There were roadworks, so the driver took a short cut. The short cut has vines. It’s dark now, the moon is watching through the leaves, and a large stone owl is standing where the timetable should be.\n\nThe map is one big loop around a tall shaft. Anybody up top can drop something on anybody down below, and one of the two grenade launchers is tucked away at the top right for whoever gets there first.\n\nThe driver says the owl was not here last week.",
+        steps: ["Go for the grenade launcher early. Bounce a shot round a corner when you can hear company.", "Hook the walls of the shaft to climb it. Jumping alone won’t get you up there.", "Keep moving around the loop. Standing under the opening is how people meet the grenades."],
+        tip: "You can hook the other player too. Pull them in close, then introduce the shotgun.",
+      },
+      {
+        name: "Snowfield", title: "Last stop",
+        story: "End of the line. The heater has given up and the driver has put on a second hat. There’s a village up here with an igloo, a snowman and a statue of somebody who waited for the return bus.\n\nMind the gap in the middle of the road. The council filled it with spikes, and the sign warning about them is at the bottom. Right above the spikes, on a small ledge, somebody has left a ninja sword.\n\nOne seat, one window, one flask of tea. The driver has started the engine.",
+        steps: ["Learn where the spikes are in the first minute. Falling on them costs you a point.", "Time the ninja sword on the middle ledge. It comes back, and it cuts through anyone in your way.", "If you’re in front near the end, take the high ground and make your rival come up to you."],
+        tip: "A hit in midair sends people a long way. Fight near the gap, with your back to the wall.",
+      },
+    ],
+    ending: ["You’re in the window seat and the heater has come back on. The other passenger is enjoying the walk.", "The other passenger waved from the back window. There’s a night bus at four. Possibly."],
+    honors: ["Exact change", "Room on top", "Window seat", "Driver’s favorite"],
+    sample: [[0, "15–11", [[16, 12], [12, 16]]], [1, "9–15", [[9, 15], [15, 9]]], [0, "13–10", [[15, 11], [11, 15]]]],
+  },
 ];
 
 const bySlug = new Map(duelStories.map(duel => [duel.slug, duel]));

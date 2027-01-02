@@ -779,9 +779,10 @@ export const recipes = {
     protocol: "udp",
     // install.sh installs the apt package, whose binary is /usr/games/teeworlds-server.
     binaries: gameBin("teeworlds", ["teeworlds_srv", "teeworlds-server"]),
-    // sv_port in the -f config was ignored (the server bound the default
-    // 8303), so the port also goes on the command line as a console command.
     args: (port, ctx) => ["-f", teeworldsConfigPath(ctx), `sv_port ${port}`],
+    // The server only opens settings files below the folder it starts in. From
+    // its own folder it skipped ours, so rooms ran on defaults and went public.
+    cwd: () => "/",
     prepareSpawn: async (port, ctx) => {
       fs.mkdirSync(TEEWORLDS_CONFIG_DIR, { recursive: true });
       const s = effectiveSettings("teeworlds", ctx.settings);

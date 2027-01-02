@@ -152,7 +152,6 @@ export const hostTargets = new Map<string, Target>([
     "Pin the fixture, both connections and the competition rules for extra time and penalties.",
     "Check a draw and a shootout separately. A level score at full time need not be the final result.")],
   ["battlefield-1943", { client:"reborn", host:"reborn", build:"0.4.8.14" }],
-  ["teeworlds", { client:"official", host:null, build:"0.7.5" }],
   ["goldeneye-source", { client:"official", host:null, build:"5.0.6" }],
   ["no-more-room-in-hell", { client:"official", host:null, build:"1.1.5.0" }],
   ...["counter-strike-source","freeciv","hypersomnia","sonic-robo-blast-2-kart",

@@ -40,7 +40,6 @@ const layouts = new Map<string, Layout>([
   ["star-wars-jedi-knight-jedi-academy", versus("red","blue")],
   ["swat-4-gold-edition", { sides:["squad"], perSide:2, build:"1.1", goal:{ objective:"" } }],
   ["team-fortress-2", { ...versus("Red","Blue",2), sameMatch:true }],
-  ["teeworlds", { ...versus("red","blue"), build:"0.7.5" }],
   ["total-annihilation-commander-pack", versus("1","2")],
   ["unreal-tournament", versus("0","1")],
   ["zero-k", versus("0","1")],

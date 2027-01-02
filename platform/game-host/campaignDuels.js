@@ -10,6 +10,7 @@ import {verifyUnvanquishedInstallation} from "./unvanquishedUpdates.js";
 import {verifyPairedInstallation,verifyPairedTree} from "./pairedRuntimeUpdates.js";
 import {kartSeat,openRace} from "./campaignRace.js";
 import {eclipseConfig,openEclipse} from "./campaignEclipse.js";
+import {openTee,teeConfig,teePassword} from "./campaignTee.js";
 import {verifyReviewedComponent} from "./reviewedComponentUpdates.js";
 import {isLinuxPortBound} from "./portReadiness.js";
 
@@ -31,6 +32,7 @@ export const duelBuilds={
   luanti(dir){verifyNativePackageInstallation(dir,"luanti");return {buildId:duels.luanti.build};},
   supertuxkart(dir){verifyNativePackageInstallation(dir,"supertuxkart");return {buildId:duels.supertuxkart.build};},
   "red-eclipse"(dir){verifyReviewedComponent(dir,"red-eclipse");return {buildId:duels["red-eclipse"].build};},
+  teeworlds(dir){verifyNativePackageInstallation(dir,"teeworlds");return {buildId:duels.teeworlds.build};},
   // Ordinary rooms still run Alpha 26. The launcher installs release 28, so a
   // campaign has its own copy beside it, made by campaign0adPackage.py.
   "0ad":dir=>verifyPairedTree(zeroAd(path.dirname(dir)),"0ad",{profile:{binaries:["bin/pyrogenesis"],versions:[
@@ -167,14 +169,18 @@ function writeZeroAd(spec){
     write(path.join(...to),fs.readFileSync(new URL("./"+from,import.meta.url),"utf8"));
 }
 
-// The race server listens where only the relay looks for it, and the Red Eclipse
-// account server where only its own room does. The tickets are private, so the
+// The race server listens where only the relay looks for it. The Red Eclipse
+// account server and the Teeworlds console listen where only their own room does. The tickets are private, so the
 // number can't be worked out from outside.
 const innerPort=spec=>31000+createHash("sha256").update("playbound-race-port:"+spec.attempt+spec.seats).digest().readUInt16BE(0)%1700;
 /** The room's folder holds its account server's address and its rules. */
 function eclipseArgs(spec,args){
   if(args.length!==2||!args[0].startsWith("-h")||!/^-sp\d+$/.test(args[1]))throw Error("Duel recipe changed");
   return ["-h"+folder(spec),args[1]];
+}
+function teeArgs(spec,args){
+  if(args.length!==3||args[0]!=="-f"||!/^sv_port \d+$/.test(args[2]))throw Error("Duel recipe changed");
+  return ["-f",path.join(folder(spec),"server.cfg"),args[2]];
 }
 function kartArgs(spec,args){
   const name=args.find(a=>a.startsWith("--lan-server="));
@@ -210,6 +216,7 @@ export function duelLaunch(spec,launch,games){
     return {...launch,binary:path.join(zeroAd(games),"bin","pyrogenesis"),
       env:{...launch.env,HOME:dir,XDG_DATA_HOME:path.join(dir,"data"),XDG_CONFIG_HOME:path.join(dir,"config"),XDG_CACHE_HOME:path.join(dir,"cache")}};
   if(spec.gameSlug==="red-eclipse")return {...launch,env:{...launch.env,HOME:dir}};
+  if(spec.gameSlug==="teeworlds")return {...launch,env:{...launch.env,HOME:dir,XDG_DATA_HOME:dir}};
   return launch;
 }
 /** Keep the transport, paths and control password. Replace the party preset. */
@@ -218,6 +225,7 @@ export function duelArgs(spec,args){
   if(spec.gameSlug==="supertuxkart")return kartArgs(spec,args);
   if(spec.gameSlug==="0ad")return zeroAdArgs(spec,args);
   if(spec.gameSlug==="red-eclipse")return eclipseArgs(spec,args);
+  if(spec.gameSlug==="teeworlds")return teeArgs(spec,args);
   if(spec.gameSlug==="warzone-2100")return warzoneArgs(spec,args);
   if(spec.gameSlug==="luanti")return luantiArgs(spec,args);
   const mission=settings[spec.gameSlug](spec.map);
@@ -495,6 +503,7 @@ export function prepareDuel(spec,args,games){
   if(spec.gameSlug==="supertuxkart")writeKart(spec);
   if(spec.gameSlug==="0ad")writeZeroAd(spec);
   if(spec.gameSlug==="red-eclipse")fs.writeFileSync(path.join(dir,"servinit.cfg"),eclipseConfig(spec.map,innerPort(spec)),{mode:0o600});
+  if(spec.gameSlug==="teeworlds")fs.writeFileSync(path.join(dir,"server.cfg"),teeConfig(spec.map,innerPort(spec),teePassword(spec.seats)),{mode:0o600});
   return duelArgs(spec,args);
 }
 /** Listens to the room's own output. A restarted server is followed too. */
@@ -519,6 +528,11 @@ export function observeDuel(spec,room,child,rcon){
     const close=openEclipse({port:innerPort(spec),map:spec.map,seats:spec.seats,output:child.stdout,
       save:(winner,seconds,players)=>save({attempt:spec.attempt,map:spec.map,seats:spec.seats,winner,seconds,players})});
     child.once("exit",close);
+    return;
+  }
+  if(spec.gameSlug==="teeworlds"){
+    child.once("exit",openTee({port:innerPort(spec),seats:spec.seats,
+      save:(winner,seconds,players)=>save({attempt:spec.attempt,map:spec.map,seats:spec.seats,winner,seconds,players})}));
     return;
   }
   // These print on stdout. The others print everything on stderr.

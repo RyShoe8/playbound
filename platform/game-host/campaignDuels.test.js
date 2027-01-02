@@ -35,7 +35,7 @@ test("only a reviewed game, build, map and pair of tickets can open a duel",()=>
 });
 
 test("a duel keeps the room's own port and password and replaces the party preset",()=>{
-  for(const slug of logged.filter(slug=>!["warzone-2100","luanti","supertuxkart","0ad","red-eclipse"].includes(slug))){
+  for(const slug of logged.filter(slug=>!["warzone-2100","luanti","supertuxkart","0ad","red-eclipse","teeworlds"].includes(slug))){
     const args=duelArgs(spec(slug),recipes[slug].args(27999,{name:"Room",settings:{},rconPassword:"secret"}));
     assert.ok(args.includes("27999"));
     assert.ok(args.includes("secret"));
@@ -285,6 +285,18 @@ test("a Red Eclipse duel keeps the port and reads its rules from its own folder"
   const {binary,env}=duelLaunch(mission,{binary:"server",env:{LD_LIBRARY_PATH:"/lib"}},"/games");
   assert.equal(binary,"server");
   assert.equal(env.LD_LIBRARY_PATH,"/lib");
+  assert.match(env.HOME,/d{32}$/);
+});
+test("a Teeworlds duel keeps the port and reads its rules from its own folder",()=>{
+  const mission=spec("teeworlds"),before=recipes.teeworlds.args(8303,{partyId:"x",settings:{}});
+  const args=duelArgs(mission,before);
+  assert.match(args[1],/d{32}\/server\.cfg$/);
+  assert.equal(args[2],"sv_port 8303");
+  // The game refuses a settings file from any folder but the one it starts in.
+  assert.equal(recipes.teeworlds.cwd(),"/");
+  assert.throws(()=>duelArgs(mission,before.slice(1)),/recipe changed/);
+  const {env}=duelLaunch(mission,{binary:"server",env:{A:"1"}},"/games");
+  assert.equal(env.A,"1");
   assert.match(env.HOME,/d{32}$/);
 });
 test("other games keep their own program and settings",()=>{

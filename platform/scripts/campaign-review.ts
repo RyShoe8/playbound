@@ -11,7 +11,7 @@ import { checkSiegeReplay, checkSiegeRoster } from "../src/lib/events/campaignSi
 import { checkLibreCorsa } from "../src/lib/events/campaignLibreCorsa";
 import { checkZeroKDuel } from "../src/lib/events/campaignZeroK.server";
 import { checkBarDuel } from "../src/lib/events/campaignBar.server";
-import { checkFreecivFinal, checkOutcastFinal, checkQuake3Final, checkTeeworldsFinal } from "../src/lib/events/campaignTeamReview.server";
+import { checkFreecivFinal, checkOutcastFinal, checkQuake3Final } from "../src/lib/events/campaignTeamReview.server";
 import { capturePlan, captureArguments } from "../src/lib/events/campaignFilePlans";
 import { z } from "zod";
 import { beginChapter, planFromTemplate, applyFinal, type ResultReader } from "../src/lib/events/campaign";
@@ -74,10 +74,8 @@ function preflight(b: z.infer<typeof input>) {
       break;
     case "star-wars-jedi-knight-ii":
     case "quake-iii-arena":
-    case "teeworlds":
       if (teams.size !== 2 || !teams.has("red") || !teams.has("blue"))
         throw Error("Use red and blue as the reserved teams");
-      if (b.game === "teeworlds" && b.build !== "0.7.5") throw Error("Use Teeworlds 0.7.5");
       break;
     case "f-e-a-r-platinum":
       if (teams.size !== 2 || b.roster.some(p => !/^\d$/.test(p.side))) throw Error("Reserve two numbered Combat teams");
@@ -170,15 +168,6 @@ export async function runCampaignCheck(args: string[]): Promise<Record<string, u
       };
     }
     if (!prepare && rest.length !== expected.length) throw Error("Expected --capture " + expected.join(" "));
-  }
-  if (b.game === "teeworlds") {
-    if (b.edition !== "official" || option !== "--capture" || rest.length !== 3)
-      throw Error("Provide the official Teeworlds observation, final server snapshot and team log");
-    const decode = new TextDecoder("utf-8", { fatal: true });
-    const observation = JSON.parse(decode.decode(readPrivateFile(rest[0], 128 * 1024)));
-    const review = checkTeeworldsFinal(b, observation, readPrivateFile(rest[1], 65536),
-      decode.decode(readPrivateFile(rest[2], 65536)));
-    return { mode: "review only", game: b.game, edition: b.edition, ...review, stored: false };
   }
   if (b.game === "freeciv" || b.game === "star-wars-jedi-knight-ii" || b.game === "quake-iii-arena") {
     const outcast = b.game === "star-wars-jedi-knight-ii";
