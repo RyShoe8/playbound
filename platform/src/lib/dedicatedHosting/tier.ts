@@ -91,6 +91,8 @@ const enrolledProfiles = [
   "valheim:base",
   "openspades:base", "unreal-tournament:base", "fistful-of-frags:base",
   "no-more-room-in-hell:base", "star-wars-jedi-knight-ii:base", "star-wars-jedi-knight-ii:jk2mv",
+  // Each stays closed while its catalog entry has a dedicatedServerPending note.
+  "pirates-vikings-and-knights-ii:base", "pre-fortress-2:base", "dystopia:base", "soldat:base", "cs2d:base", "cube-2-sauerbraten:base", "srb2:base", "dr-robotniks-ring-racers:base", "nazi-zombies-portable:base",
 ];
 
 export function withEnrolledRooms(tier: HostingTier): HostingTier {

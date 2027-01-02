@@ -103,7 +103,7 @@ install -o root -g root -m 755 "$source_dir/customer-renegade-x.py" /usr/local/l
 python3 -m py_compile "$source_dir/customer-firestorm.py"
 install -o root -g root -m 755 "$source_dir/customer-firestorm.py" /usr/local/libexec/playbound-customer-firestorm
 install -o root -g root -m 755 "$source_dir/pending_room_assets.py" /usr/local/libexec/playbound-customer-rx-assets
-for key in renegade-x firestorm unfortunate-spacemen ddnet openrct2 tf2-classified alien-swarm-reactive-drop openspades unreal-tournament fistful-of-frags no-more-room-in-hell arma-3 star-wars-jedi-knight-ii; do
+for key in renegade-x firestorm unfortunate-spacemen ddnet openrct2 tf2-classified alien-swarm-reactive-drop openspades unreal-tournament fistful-of-frags no-more-room-in-hell pirates-vikings-and-knights-ii pre-fortress-2 dystopia soldat cs2d cube-2-sauerbraten srb2 dr-robotniks-ring-racers nazi-zombies-portable arma-3 star-wars-jedi-knight-ii; do
   install -d -o playbound -g playbound -m 700 "/var/lib/playbound-host/$key-servers"
 done
 install -d -o playbound -g playbound -m 700 /var/lib/playbound-host/arma-cwr-servers

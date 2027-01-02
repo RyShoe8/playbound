@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import {
   PARTY_GAMES, parseCube2, parseQ3Info, parseSoldat, parseSourceConsole, parseUT2004, parseVril,
-  partyGameRecipes, partySlots, readCs2d,
+  partyGameRecipes, partySlots, parseCs2dInfo, readCs2d,
 } from "./partyGames.js";
 
 const ports = JSON.parse(fs.readFileSync(new URL("./network/room-ports.json", import.meta.url), "utf8"));
@@ -64,6 +64,15 @@ test("player counts leave bots out and reject malformed replies", () => {
   const frame = Buffer.alloc(1992);
   frame[0] = frame[25] = 1; frame.writeUInt32LE(0x7f000001, 1536); frame[1972] = 8;
   assert.deepEqual(parseSoldat(frame), { players: 1, bots: 1, maxPlayers: 8 });
+});
+
+test("a rented CS2D room is counted by its own reply", () => {
+  const reply = (flags, ...end) => Buffer.concat([Buffer.from([1, 0, 251, 1, flags, 2]), Buffer.from("PB"), Buffer.from([3]), Buffer.from("fun"), Buffer.from(end)]);
+  assert.deepEqual(parseCs2dInfo(reply(0, 3, 16, 0)), { players: 3, bots: 0, maxPlayers: 16 });
+  assert.deepEqual(parseCs2dInfo(reply(32, 3, 16, 0, 0)), { players: 3, bots: 0, maxPlayers: 16 });
+  assert.equal(parseCs2dInfo(reply(32, 3, 16, 0, 2)), null);
+  assert.equal(parseCs2dInfo(Buffer.from([1, 0, 250, 1])), null);
+  assert.throws(() => parseCs2dInfo(reply(0)));
 });
 
 test("a stale CS2D count is unknown, never empty", t => {

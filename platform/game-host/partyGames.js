@@ -1,6 +1,6 @@
 /**
- * Free games that PlayBound runs for parties. Rentals need an isolated
- * runtime and are refused. Keep this file self-contained: the live host
+ * Free games that PlayBound runs for parties. Rentals run through
+ * partyRentals.js and are refused here. Keep this file self-contained: the live host
  * carries its own revision of the larger agent files.
  */
 import dgram from "node:dgram";
@@ -408,6 +408,19 @@ function querySoldat(room) {
   });
 }
 
+const CS2D_INFO = Buffer.from([1, 0, 251, 1]);
+
+/** A rented room's files belong to its own user, so ask the server instead of reading the hook's file. */
+export function parseCs2dInfo(packet) {
+  if (!packet.subarray(0, 4).equals(CS2D_INFO)) return null;
+  let offset = 5;
+  for (let i = 0; i < 2; i++) offset += 1 + packet.readUInt8(offset); // name, map
+  const players = packet.readUInt8(offset), maxPlayers = packet.readUInt8(offset + 1);
+  // Bit 5 adds a bot count. Whether the players include bots is not documented, so a mix stays unknown.
+  const bots = packet[4] & 32 ? packet.readUInt8(offset + 3) : 0;
+  return bots ? null : { players, bots, maxPlayers };
+}
+
 export function readCs2d(file, now = Date.now()) {
   try {
     const stat = fs.lstatSync(file);
@@ -422,6 +435,7 @@ export async function queryPartyGame(room, home = hostHome()) {
   const { gameSlug: slug, port } = room;
   if (sourceGames[slug]) return querySource(room);
   if (slug === "soldat") return querySoldat(room);
+  if (slug === "cs2d" && room.customerOwned) return ask(port, CS2D_INFO, parseCs2dInfo);
   if (slug === "cs2d") {
     const echo = Buffer.concat([Buffer.from([1, 0, 250]), randomBytes(4)]);
     const count = readCs2d(path.join(roomFolder(home, slug, port), "pb-status.txt"));

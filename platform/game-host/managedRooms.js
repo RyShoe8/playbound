@@ -6,6 +6,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import path from "node:path";
 import { readFileSync } from "node:fs";
 import { utMaps } from "./ut99.js";
+import { PARTY_RENTALS, isPartyRental } from "./partyRentals.js";
 
 const source = createRequire(import.meta.url)("./sourceRooms.json");
 const nativeTrials = createRequire(import.meta.url)("./stagingGames.json");
@@ -26,6 +27,7 @@ const profiles = {
   openspades: {port:32887, end:32905, stride:2, maps:["classicgen","random"], cap:32, binary:"lib/piqueserver/__main__.py"},
   "unreal-tournament": {port:27770, end:27788, stride:2, maps:utMaps, cap:16, binary:"System/ucc-bin"},
   ...Object.fromEntries(Object.entries(source).map(([key, spec]) => [key, {...spec, end:spec.port+9, stride:1}])),
+  ...PARTY_RENTALS,
 };
 export const firestormRoom = profiles.firestorm;
 export const managedGames = Object.freeze(Object.keys(profiles));
@@ -68,14 +70,14 @@ function sealTestPassword(slug, id, value = randomBytes(12).toString("hex")) {
   const body = cipher.update(value);
   return Buffer.concat([sealed, iv, body, cipher.final(), cipher.getAuthTag()]).toString("base64");
 }
-export function managedTestOptions(slug, id, park, steamToken = null) {
+export function managedTestOptions(slug, id, park, steamToken = null, rental = false) {
   // The supervisor uses the host's registered server account for community checks.
   if (slug === "aneurism-iv") {
     if (!/^[a-f0-9]{24}$/.test(id)) throw Error("Invalid test identity");
     return {communityServerId:id, partyId:null, customerOwned:false};
   }
   const spec = profiles[slug];
-  if (!managedGames.includes(slug) || slug === "sonic-robo-blast-2-kart") return {};
+  if (!managedGames.includes(slug) || slug === "sonic-robo-blast-2-kart" || (isPartyRental(slug) && !rental)) return {};
   if (!/^[a-f0-9]{24}$/.test(id)) throw Error("Invalid test identity");
   return {
     communityServerId: id, partyId: null, customerOwned: true,
@@ -96,7 +98,7 @@ function check(slug, port, ctx) {
     throw Error("Isolated managed room required");
   const s = ctx.settings || {};
   const map = s.map ?? spec.maps[0];
-  const maxPlayers = s.maxPlayers ?? s.sv_maxplayers ?? spec.cap;
+  const maxPlayers = s.maxPlayers ?? s.sv_maxplayers ?? (spec.party ? Math.min(16, spec.cap) : spec.cap);
   if (!spec.maps.includes(map) || !Number.isInteger(maxPlayers) || maxPlayers<2 || maxPlayers>spec.cap || (spec.fixed && maxPlayers!==spec.cap))
     throw Error("Invalid managed map or player limit");
   const config = {name:String(ctx.name || "PlayBound").replace(/[^A-Za-z0-9 ._-]/g,"").trim().slice(0,30)||"PlayBound", map, maxPlayers};
@@ -105,6 +107,9 @@ function check(slug, port, ctx) {
     if (!Number.isInteger(limit) || limit<0 || limit>600 || !/^[A-Za-z0-9_-]{24,64}$/.test(ctx.rconPassword || ""))
       throw Error("Missing console credential or invalid time limit");
     Object.assign(config, {mp_timelimit:limit, rconPassword:ctx.rconPassword});
+  } else if (spec.console) {
+    if (!/^[A-Za-z0-9_-]{24,64}$/.test(ctx.rconPassword || "")) throw Error("Missing console credential");
+    config.rconPassword = ctx.rconPassword;
   } else if (slug==="openspades") {
     config.gameMode = s.gameMode ?? "ctf";
     if (!["ctf","tc"].includes(config.gameMode)) throw Error("Invalid OpenSpades mode");
@@ -121,8 +126,8 @@ export function managedRecipes(root) {
   return Object.fromEntries(managedGames.filter(slug => slug !== "sonic-robo-blast-2-kart").map(slug => {
     const spec = profiles[slug];
     return [slug, {
-      portStart:spec.port, portEnd:spec.end + (spec.span ? spec.span-1 : slug==="valheim" ? 2 : Number(slug==="unreal-tournament")),
-      portSpan:spec.span || (slug==="valheim"?3:slug==="unreal-tournament"?2:1), portStride:spec.stride, protocol:spec.protocol || "udp",
+      portStart:spec.port, portEnd:spec.end + (spec.span ? spec.span-1 : slug==="valheim" ? 2 : spec.party ? spec.stride-1 : Number(slug==="unreal-tournament")),
+      portSpan:spec.span || (slug==="valheim"?3:slug==="unreal-tournament"?2:spec.party?spec.stride:1), portStride:spec.stride, protocol:spec.protocol || "udp",
       binaries:[spec.binary.startsWith("/") ? spec.binary : path.join(root,slug,spec.binary)], startupReadyTimeoutMs:spec.span?360000:slug==="tf2-classified"?240000:slug==="valheim"?180000:90000,
       ...(spec.span ? {shutdownSignal:"SIGINT",shutdownSignalGraceMs:45000} : slug==="valheim" ? {shutdownSignal:"SIGINT",shutdownSignalGraceMs:30000} : {}),
       ...(["unfortunate-spacemen","rust","ark-survival-evolved"].includes(slug) ? {async waitReady(room, child, timeout, query) {
@@ -141,6 +146,7 @@ export function managedRecipes(root) {
         }
         return false;
       }, readinessRequirement:"confirm factory administrator ownership"} : {}),
+      ...(spec.console ? {rcon:"soldat"} : {}),
       cwd:()=>"/", args(port,ctx){ check(slug,port,ctx); return []; },
       ...(spec.game ? {rcon:"source", afterStartCommands:ctx=>["mp_timelimit "+(ctx.settings?.mp_timelimit??0),...sourceCommands(slug,ctx.settings)]} : {}),
     }];

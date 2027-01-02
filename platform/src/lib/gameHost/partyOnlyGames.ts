@@ -1,6 +1,7 @@
 /**
- * Free games PlayBound runs for parties and nothing else. Rentals and
- * community rotation stay closed by each game's `dedicatedServerPending` note.
+ * Free games PlayBound added for parties. Rentals and community rotation stay
+ * closed while a game has a `dedicatedServerPending` note, and always for the
+ * games in dedicatedHosting/rentalsBarred.ts.
  *
  * Ports and caps must match PARTY_GAMES in game-host/partyGames.js; a test
  * checks them. `menu` is for clients that cannot open an address themselves:

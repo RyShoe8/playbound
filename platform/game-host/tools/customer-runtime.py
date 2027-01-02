@@ -23,8 +23,19 @@ PROFILE = 'teeworlds-unix-v1'
 GAME = 'teeworlds'
 WORLD_ROOMS = ('rust', '7-days-to-die', 'project-zomboid', 'satisfactory', 'palworld', 'ark-survival-evolved', 'ark-survival-ascended', 'enshrouded')
 WORLD_PASSWORDS = ('valheim','7-days-to-die', 'project-zomboid', 'satisfactory', 'palworld', 'ark-survival-evolved', 'ark-survival-ascended', 'enshrouded')
-MANAGED_ROOMS = WORLD_ROOMS + ('valheim','sonic-robo-blast-2-kart','openspades','unreal-tournament','tf2-classified','alien-swarm-reactive-drop','unfortunate-spacemen','renegade-x','firestorm','ddnet','openrct2','fistful-of-frags','no-more-room-in-hell')
+# Party games with a rented form. Each room gets the party game's own port range.
+PARTY_RENTALS = ('pirates-vikings-and-knights-ii','pre-fortress-2','dystopia','soldat','cs2d','cube-2-sauerbraten','srb2','dr-robotniks-ring-racers','nazi-zombies-portable')
+MANAGED_ROOMS = WORLD_ROOMS + PARTY_RENTALS + ('valheim','sonic-robo-blast-2-kart','openspades','unreal-tournament','tf2-classified','alien-swarm-reactive-drop','unfortunate-spacemen','renegade-x','firestorm','ddnet','openrct2','fistful-of-frags','no-more-room-in-hell')
 NATIVE_GAMES = {
+    'pirates-vikings-and-knights-ii': ('pirates-vikings-and-knights-ii-servers',29130,29139),
+    'pre-fortress-2': ('pre-fortress-2-servers',29140,29149),
+    'dystopia': ('dystopia-servers',29110,29119),
+    'soldat': ('soldat-servers',29180,29189),
+    'cs2d': ('cs2d-servers',29150,29159),
+    'cube-2-sauerbraten': ('cube-2-sauerbraten-servers',29250,29268),
+    'srb2': ('srb2-servers',29270,29279),
+    'dr-robotniks-ring-racers': ('dr-robotniks-ring-racers-servers',29280,29289),
+    'nazi-zombies-portable': ('nazi-zombies-portable-servers',29160,29169),
     'renegade-x': ('renegade-x-servers',28500,28506),
     'firestorm': ('firestorm-servers',28520,28547),
     'unfortunate-spacemen': ('unfortunate-spacemen-servers',28490,28498),
@@ -643,7 +654,7 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
             *(['--ro-bind','/usr/local/libexec/playbound-customer-corekeeper','/corekeeper-bootstrap.py','--ro-bind','/usr/local/libexec/playbound-customer-display','/display-helper.py'] if GAME=='core-keeper' else []),
             *[part for descriptor, name in identity_files for part in ('--bind','/proc/self/fd/'+str(descriptor),'/game-data/'+name)],
             *(['--ro-bind','/usr/local/libexec/playbound-customer-rvgl','/rvgl-bootstrap.py','--ro-bind','/usr/local/libexec/playbound-customer-display','/display-helper.py'] if GAME=='re-volt-rvgl' else []),
-            '--proc', '/proc', '--dev', '/dev', '--size', '2684354560' if GAME in ('unfortunate-spacemen','renegade-x','firestorm') else '1610612736' if GAME=='alien-swarm-reactive-drop' else '1073741824' if GAME in ('ark-survival-ascended','enshrouded') or GAME in ('openra','openhv','earth-2140-trilogy') and settings['family']!='openra' else '268435456' if GAME in ('hypersomnia','rimworld-together') else '67108864', '--tmpfs', '/tmp', '--bind', str(data), '/server', '--ro-bind-data', str(fd), '/server/base/private.cfg' if GAME=='star-wars-jedi-knight-ii' else '/server/baseoa/playbound.cfg' if GAME == 'openarena' else '/server/data/server.cfg' if GAME == 'xonotic' else '/server/servinit.cfg' if GAME == 'red-eclipse' else '/server/legacy/playbound.cfg' if GAME == 'wolfenstein-enemy-territory' else '/server/main/playbound.cfg' if GAME=='medal-of-honor-allied-assault' else '/server/autohost/playbound.json' if GAME=='warzone-2100' else '/server/user/conf.d/50-playbound.json' if GAME=='hypersomnia' else '/server/server.cfg',
+            '--proc', '/proc', '--dev', '/dev', '--size', '2684354560' if GAME in ('unfortunate-spacemen','renegade-x','firestorm') else '1610612736' if GAME=='alien-swarm-reactive-drop' else '1073741824' if GAME in ('ark-survival-ascended','enshrouded') or GAME in ('openra','openhv','earth-2140-trilogy') and settings['family']!='openra' else '268435456' if GAME in ('hypersomnia','rimworld-together','cs2d','soldat') else '67108864', '--tmpfs', '/tmp', '--bind', str(data), '/server', '--ro-bind-data', str(fd), '/server/base/private.cfg' if GAME=='star-wars-jedi-knight-ii' else '/server/baseoa/playbound.cfg' if GAME == 'openarena' else '/server/data/server.cfg' if GAME == 'xonotic' else '/server/servinit.cfg' if GAME == 'red-eclipse' else '/server/legacy/playbound.cfg' if GAME == 'wolfenstein-enemy-territory' else '/server/main/playbound.cfg' if GAME=='medal-of-honor-allied-assault' else '/server/autohost/playbound.json' if GAME=='warzone-2100' else '/server/user/conf.d/50-playbound.json' if GAME=='hypersomnia' else '/server/server.cfg',
             *world_mounts(GAME, asset_directory),
             # The root Steam library is 32-bit. Keep both x64 lookups on the
             # pinned build and isolate BattlEye's launch directory per room.
@@ -701,7 +712,7 @@ def verify_supervisor_scope(scope):
 
 # 32-bit engines that open sockets through the socketcall multiplexer. They run inside
 # the enforced per-UID AppArmor profile, which keeps Unix sockets to same-label peers.
-GUARDED_X86_GAMES = ('renegade-x','firestorm','unfortunate-spacemen','alien-swarm-reactive-drop','unreal-tournament','no-more-room-in-hell','counter-strike-source', 'open-fortress', 'battlefield-1942-anthology', 'goldeneye-source', 'deus-ex-goty-edition')
+GUARDED_X86_GAMES = ('renegade-x','firestorm','unfortunate-spacemen','alien-swarm-reactive-drop','unreal-tournament','no-more-room-in-hell','pirates-vikings-and-knights-ii','pre-fortress-2','dystopia','soldat','cs2d','counter-strike-source', 'open-fortress', 'battlefield-1942-anthology', 'goldeneye-source', 'deus-ex-goty-edition')
 # Games that use the private-display profile. It admits AF_UNIX stream sockets and
 # datagram pairs inside the enforced per-UID AppArmor profile. Valheim, ARK,
 # Rust and Palworld need the pairs for Steam networking without a display.

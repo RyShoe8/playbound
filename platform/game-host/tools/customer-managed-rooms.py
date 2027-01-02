@@ -11,6 +11,19 @@ SOURCE = {
     'fistful-of-frags': ('fof', 'srcds_linux64', ["fof_depot","fof_impact","fof_fistful","fof_cripplecreek","fof_desperados","fof_nest","fof_overtop","fof_revenge","fof_robertlee","fof_sweetwater","fof_winterlong","fof_nest_12","fof_robertlee_12","fof_sawmill_12","fof_sweetwater_12","fof_tortuga_12","fof_tramonto_12"]),
     'no-more-room-in-hell': ('nmrih', 'srcds_linux', ["nmo_broadway","nmo_cabin","nmo_anxiety","nmo_asylum","nmo_boardwalk","nmo_broadway2","nmo_brooklyn","nmo_chinatown","nmo_cleopas","nmo_fema","nmo_junction","nmo_lakeside","nmo_quarantine","nmo_rockpit","nmo_shelter","nmo_shoreline","nmo_suzhou","nmo_toxteth","nmo_toxtethdark","nmo_underground","nmo_zephyr","nms_arpley","nms_camilla","nms_campblood","nms_drugstore","nms_favela","nms_flooded","nms_isolated","nms_laundry","nms_midwest","nms_northway","nms_notld","nms_ransack","nms_silence"]),
 }
+# Party games with a rented form. Maps match partyRentals.js.
+SOURCE.update({
+    'pirates-vikings-and-knights-ii': ('pvkii','srcds_linux32',['bt_island']),
+    'pre-fortress-2': ('pf2','srcds_linux',['ctf_2fort']),
+    'dystopia': ('dystopia','bin/linux32/srcds',['dys_broadcast']),
+})
+SOURCE_LIBRARIES = {
+    'pirates-vikings-and-knights-ii': ('.','bin','bin/sniper-runtime/usr/lib/i386-linux-gnu','bin/sniper-runtime/usr/lib32',
+                                       'bin/steam','bin/scout-runtime/usr/lib/i386-linux-gnu','bin/scout-runtime/usr/lib32'),
+    'pre-fortress-2': ('runtime/sdk2013','runtime','pf2/bin','.','bin/linux32','bin'),
+    'dystopia': ('.','bin/linux32','bin_linux_extra','bin','dystopia/bin','runtime'),
+}
+PARTY_ENGINES = ('soldat','cs2d','cube-2-sauerbraten','srb2','dr-robotniks-ring-racers','nazi-zombies-portable')
 UT_MAPS = ('DM-Deck16][','DM-Agony','DM-Codex','DM-Conveyor','DM-Barricade','CTF-Face','CTF-Coret','CTF-Gauntlet','CTF-LavaGiant','CTF-November')
 WORLDS = ("rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded")
 PASSWORDS = ('valheim',"7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded")
@@ -38,6 +51,15 @@ LIMITS = {
     'unreal-tournament': (27770,27788,2,16),
     'fistful-of-frags': (27650,27659,1,20),
     'no-more-room-in-hell': (27660,27669,1,8),
+    'pirates-vikings-and-knights-ii': (29130,29139,1,24),
+    'pre-fortress-2': (29140,29149,1,24),
+    'dystopia': (29110,29119,1,32),
+    'soldat': (29180,29189,1,32),
+    'cs2d': (29150,29159,1,32),
+    'cube-2-sauerbraten': (29250,29268,2,32),
+    'srb2': (29270,29279,1,32),
+    'dr-robotniks-ring-racers': (29280,29289,1,15),
+    'nazi-zombies-portable': (29160,29169,1,4),
 }
 
 # Privileged validation is independent of the panel and agent.
@@ -231,6 +253,8 @@ def encode(game, port, config):
         validate_rules(game,config['rules'])
     if game in SOURCE:
         keys.update(('mp_timelimit','rconPassword'))
+    elif game=='soldat':
+        keys.add('rconPassword')
     elif game=='openspades':
         keys.add('gameMode')
     if not isinstance(config,dict) or set(config)!=keys:
@@ -241,10 +265,10 @@ def encode(game, port, config):
         raise ValueError('Invalid slots')
     if game == 'valheim' and config['maxPlayers'] != cap:
         raise ValueError('Valheim requires the full world allocation')
+    if 'rconPassword' in keys and (not isinstance(config['rconPassword'],str) or not re.fullmatch(r'[A-Za-z0-9_-]{24,64}',config['rconPassword'])):
+        raise ValueError('Missing private console credential')
     if game in SOURCE:
         maps=SOURCE[game][2]
-        if not isinstance(config['rconPassword'],str) or not re.fullmatch(r'[A-Za-z0-9_-]{24,64}',config['rconPassword']):
-            raise ValueError('Missing private console credential')
         if type(config['mp_timelimit']) is not int or not 0<=config['mp_timelimit']<=600:
             raise ValueError('Invalid time limit')
     elif game=='renegade-x':
@@ -253,7 +277,7 @@ def encode(game, port, config):
         maps=FIRESTORM_MAPS
     elif game=='ddnet':
         maps=DDNET_MAPS
-    elif game in ('openrct2','unfortunate-spacemen'):
+    elif game in ('openrct2','unfortunate-spacemen',*PARTY_ENGINES):
         maps=('default',)
     elif game=='openspades':
         maps=('classicgen','random')
@@ -461,6 +485,60 @@ def world_command(game, port, name, slots, root, work, home, env, password, rule
     url = f'{level}?listen?SessionName={name}?Port={port}?QueryPort={port+2}?MaxPlayers={slots}?RCONEnabled=False'
     return runtime/folder,(['/usr/lib/wine/wine64'] if wine else [])+[binary,url,'-server','-log','-NoBattlEye'],env
 
+def set_lines(text, values, joiner):
+    """Replace settings the shipped file already has. A missing or repeated one means another version."""
+    for key,value in values.items():
+        text,count=re.subn(r'(?m)^'+re.escape(key)+(r'=' if joiner=='=' else r' ')+r'[^\r\n]*',lambda _:key+joiner+str(value),text)
+        if count!=1:
+            raise ValueError('Unexpected server configuration: '+key)
+    return text
+
+def private_copy(source, dest):
+    """Writable files for engines that read and write beside their program. Modes are not copied."""
+    dest.mkdir(mode=0o700)
+    for entry in source.iterdir():
+        if entry.is_dir():
+            private_copy(entry,dest/entry.name)
+        else:
+            shutil.copyfile(entry,dest/entry.name)
+
+def party_command(game, port, c, root, work, env):
+    name,slots=c['name'],c['maxPlayers']
+    if game in ('cs2d','soldat'):
+        room=work/'room'
+        private_copy(root,room)
+        engine=room/('cs2d_dedicated' if game=='cs2d' else 'soldatserver')
+        engine.chmod(0o700)
+        config=room/('sys/server.cfg' if game=='cs2d' else 'soldat.ini')
+        text=config.read_bytes().decode('latin1')
+        if game=='cs2d':
+            text=set_lines(text,dict(sv_name=f'"{name}"',sv_lan=0,sv_maptransfer=0,bot_autofill=0,
+                                     bot_keepfreeslots=1,bot_count=0),' ')
+            args=['-port',str(port),'-maxplayers',str(slots)]
+        else:
+            # The console is a TCP listener on the game port. Only UDP is opened to the internet.
+            text=set_lines(text,dict(Port=port,Max_Players=slots,Admin_Password=c['rconPassword'],Connection='Internet',
+                                     Lobby_Register=0,ASE_Register=0,Server_Name=name,Random_Bots=0,Random_Bots_1=0,
+                                     Random_Bots_2=0,Random_Bots_3=0,Random_Bots_4=0),'=')
+            args=[]
+        config.write_bytes(text.encode('latin1'))
+        config.chmod(0o600)
+        return room,[str(engine),*args],env
+    if game=='cube-2-sauerbraten':
+        room=work/'room'
+        room.mkdir(mode=0o700)
+        (room/'server-init.cfg').write_text(f'updatemaster 0\nserverport {port}\nserverdesc "{name}"\nmaxclients {slots}\n')
+        return room,[str(root/'usr/lib/cube2/cube2_server')],env
+    if game=='nazi-zombies-portable':
+        # Capacity is the number after -dedicated. +maxclients is ignored.
+        return root,[str(root/'nzportable64'),'-dedicated',str(slots),'-port',str(port),
+                     '+hostname',name.replace(' ','_')[:15],'+map','ndu'],env
+    ring=game=='dr-robotniks-ring-racers'
+    env['LD_LIBRARY_PATH']=str(root/'runtime')
+    return root,[str(root/('ringracers' if ring else 'lsdlsrb2')),'-home','/server','-dedicated','-nofork',
+                 '-port',str(port),'-noaudio','+advertise','0',*(['+maxconnections',str(slots)] if ring else []),
+                 '+maxplayers',str(slots),'+servername',name,'+map','RR_ROBOTNIKCOASTER' if ring else 'map01'],env
+
 def launch(game,port,c,root,work,server=Path("/server")):
     password = None
     if game=='unfortunate-spacemen':
@@ -536,6 +614,8 @@ def launch(game,port,c,root,work,server=Path("/server")):
         return home, [str(root/'usr/bin/openrct2-cli'), 'host', str(park), '--headless',
                       '--address','0.0.0.0','--port',str(port),'--user-data-path',str(home),
                       '--openrct2-data-path',str(root/'usr/share/openrct2')], env
+    if game in PARTY_ENGINES:
+        return party_command(game,port,c,root,work,env)
     if game in WORLDS:
         return world_command(game,port,name,slots,root,work,Path('/server'),env,password,rules)
     if game == 'valheim':
@@ -587,8 +667,16 @@ def launch(game,port,c,root,work,server=Path("/server")):
     mirror(root,runtime,(folder,))
     mirror(root/folder,runtime/folder,('cfg','logs','gameinfo.txt') if game=='tf2-classified' else ('cfg','logs'))
     cfg=runtime/folder/'cfg'
-    shutil.copytree(root/folder/'cfg',cfg)
-    cfg.chmod(0o700)
+    party=game in ('pirates-vikings-and-knights-ii','pre-fortress-2','dystopia')
+    if party:
+        # The shipped server.cfg and autoexec.cfg would override the room's own settings.
+        cfg.mkdir(mode=0o700)
+        for item in ('valve.rc','config_default.cfg'):
+            if (root/folder/'cfg'/item).is_file():
+                shutil.copyfile(root/folder/'cfg'/item,cfg/item)
+    else:
+        shutil.copytree(root/folder/'cfg',cfg)
+        cfg.chmod(0o700)
     (runtime/folder/'logs').mkdir(mode=0o700)
     with (cfg/'playbound-private.cfg').open('x') as output:
         output.write('hostname "'+name+'"\nrcon_password "'+c['rconPassword']+'"\nsv_lan 0\nmp_timelimit '+str(c['mp_timelimit'])+'\n')
@@ -604,6 +692,19 @@ def launch(game,port,c,root,work,server=Path("/server")):
                 continue
             output.write(key+' '+str(value)+'\n')
     env['LD_LIBRARY_PATH']=':'.join(map(str,[runtime,runtime/'bin/linux64',runtime/'bin']))
+    if party:
+        env['LD_LIBRARY_PATH']=':'.join(str(root/item) for item in SOURCE_LIBRARIES[game])
+        # Steam looks for its client below the home folder.
+        steam=next((root/item for item in ('bin/steamclient.so','steamclient.so','runtime/steamclient.so','linux32/steamclient.so',
+                                         'bin/linux32/steamclient.so') if (root/item).is_file()),None)
+        if steam:
+            link=server/'.steam/sdk32/steamclient.so'
+            link.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
+            link.unlink(missing_ok=True)
+            link.symlink_to(steam)
+        return runtime,[str(runtime/engine),'-console','-game',str(runtime/folder),'-strictportbind','-ip','0.0.0.0','-port',str(port),
+                        '+clientport',str(port+1000),'-nohltv','+sv_lan','0','+servercfgfile','playbound-private.cfg',
+                        '-maxplayers',str(slots),'+maxplayers',str(slots),'+map',level],env
     if game=='no-more-room-in-hell':
         # Steam locks this file. The mirrored link points into the read-only
         # game copy, where the lock is refused and sign-in fails.

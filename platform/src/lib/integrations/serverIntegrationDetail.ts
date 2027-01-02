@@ -1,5 +1,6 @@
 import type { IntegrationEntry } from "./types";
 import { isPartyOnlyGame } from "@/lib/gameHost/partyOnlyGames";
+import { rentalBarredReason } from "@/lib/dedicatedHosting/rentalsBarred";
 import { KLEI_TOKEN_NEEDED } from "@/lib/gameHost/readiness";
 import type { ServerOption } from "@/lib/gameHost/catalogSnapshot";
 import checks from "../../../game-host/tools/catalog-room-results.json";
@@ -34,6 +35,9 @@ export function partyOnlyIntegration(options: readonly (Pick<ServerOption,
   const reviewed = isPartyOnlyGame(row?.recipe) ? row.prerequisite : rentalOnly.get(row?.key);
   if (options.length !== 1 || row.key !== row.recipe + ":base" || row.eligible ||
       !row.partyStartupVerified || !row.testPassed || !reviewed || reviewed !== row.reason) return;
+  const barred = rentalBarredReason(row.recipe);
+  if (barred) return { status: "live", detail: "Party hosting only · Startup verified · Not for rent. " + barred,
+    source: "Current VPS party recipe" };
   return { status: "live", detail: "Party hosting only · Startup verified · Rentals unavailable. " + row.reason,
     source: "Current VPS party recipe", rentalCheck: row.reason };
 }
@@ -76,8 +80,7 @@ export function personalHostingIntegration(options: readonly Pick<ServerOption,
       !steps.some(step => step.includes("-backend=HOST:23600"))) return;
   return { status: "na", source: "https://knockoutcity.com/legal/user-agreement",
     detail: "Personal hosting only. Windows Private Server Edition supports a player-run LAN server. PlayBound hosting and rentals are unavailable under the current license.",
-    playerCheck: "Finish a private match on the player’s Windows server and confirm joins and departures. Local sign-in and disconnect passed.",
-    rentalCheck: "Velan permits personal, non-commercial use. Separate permission is required for managed hosting." };
+    playerCheck: "Finish a private match on the player’s Windows server and confirm joins and departures. Local sign-in and disconnect passed." };
 }
 
 // Historical operator evidence only. Never use this for readiness, rentals,

@@ -1,3 +1,4 @@
+import { isPartyRental } from "./partyRentals.js";
 import { CUSTOMER_IDENTITY_GAMES } from "./customerIdentityProfiles.js";
 import { installationKey } from "./installationTargets.js";
 import { INSTALLATION_TARGETS } from "./installationTargets.js";
@@ -62,7 +63,7 @@ export function hostingReadiness(key) {
     reason:"Requires a pinned Rogly package, dedicated memory and a private Unix identity. Customer gameplay has not been live-tested.",
     executableContentEnabled:false, contentReason:"Only reviewed server builds are allowed."
   };
-  if (["ddnet","renegade-x","firestorm","unfortunate-spacemen","alien-swarm-reactive-drop","tf2-classified","openrct2","valheim", "sonic-robo-blast-2-kart", "openspades", "unreal-tournament", "fistful-of-frags", "no-more-room-in-hell"].includes(key)) return {
+  if (["ddnet","renegade-x","firestorm","unfortunate-spacemen","alien-swarm-reactive-drop","tf2-classified","openrct2","valheim", "sonic-robo-blast-2-kart", "openspades", "unreal-tournament", "fistful-of-frags", "no-more-room-in-hell"].includes(key) || isPartyRental(key)) return {
     identityProfile:key+"-unix-v1", isolation:"operator_rollout",
     reason:"Requires a pinned Rogly installation and per-room Unix identity. Customer gameplay has not been live-tested.",
     executableContentEnabled:false, contentReason:"Only operator-enrolled game files may execute."

@@ -8,7 +8,8 @@ import { CUSTOMER_IDENTITY_PORTS } from "./customerIdentityProfiles.js";
 
 for (const [slug,recipe] of Object.entries(managedRecipes("/opt/playbound-host/games"))) {
   test(slug+" customer contract enforces identity, port stride and credentials",()=>{
-    const ctx={managed:true,customerOwned:true,name:"New Room",identityProfile:slug+"-unix-v1",rconPassword:"a".repeat(24),settings:{maxPlayers:slug==="valheim"?10:6}};
+    const players=slug==="valheim"?10:slug==="nazi-zombies-portable"?4:6;
+    const ctx={managed:true,customerOwned:true,name:"New Room",identityProfile:slug+"-unix-v1",rconPassword:"a".repeat(24),settings:{maxPlayers:players}};
     if (["ddnet","openrct2","tf2-classified","alien-swarm-reactive-drop"].includes(slug)) {
       assert.throws(()=>recipe.args(recipe.portStart,ctx));
       ctx.editionSlug=slug;
@@ -19,7 +20,7 @@ for (const [slug,recipe] of Object.entries(managedRecipes("/opt/playbound-host/g
       const args=recipe.args(port,ctx);
       assert.deepEqual(args,[]);
       const config=managedConfig(slug,port,ctx,recipe.binaries[0],args);
-      assert.equal(config.maxPlayers,slug==="valheim"?10:6);
+      assert.equal(config.maxPlayers,players);
       if(slug==="valheim") assert.throws(()=>recipe.args(port,{...ctx,settings:{maxPlayers:8}}));
       assert.equal(config.rconPassword,recipe.rcon ? ctx.rconPassword : undefined);
     }
