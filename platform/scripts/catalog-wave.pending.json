@@ -216,7 +216,6 @@
     {
       "kind": "game",
       "key": "closed-beta-sign-up-firefall-rekindled-january-1-2027",
-      "requireStatus": "draft",
       "expected": {
         "launcherInstall": null,
         "hardwareRequirements": null,
