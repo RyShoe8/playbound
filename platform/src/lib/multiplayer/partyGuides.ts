@@ -1,6 +1,26 @@
 // The leader and guests see these same steps on the website and in the launcher.
 // A game's own browser or lobby is not a PlayBound server reservation.
 export const nativePartyGuides: Record<string, [string, string, ...string[]]> = {
+  // These use the game's own service. Never pass lobby IDs as public UDP addresses.
+  // https://sbox.game/dev/doc/networking/dedicated-servers/
+  "sbox": ["s&box",
+    "Choose the same game and map in s&box. Have one player start a multiplayer session, then join their lobby and check the roster.",
+    "For a dedicated server, ask the host to share the numeric lobby ID from the status command. In the game console, type connect followed by a space and the number. Leave out the steamid: prefix."],
+  // https://steamcommunity.com/app/489940/discussions/0/3432326055078758588/
+  "battalion-legacy": ["BATTALION: Legacy",
+    "Pick a server with room for your party and share its exact name, game mode and map.",
+    "Find that name in the server browser. Check the map before you join and agree on sides before the round begins."],
+  // https://steamcommunity.com/app/1873120/allnews/
+  "no-love-lost": ["No Love Lost",
+    "Have the host share the session name. Look for that exact name in the session list.",
+    "Enter any required password in the game. Check that your crew is together before heading out for Nectar."],
+  // https://steamcommunity.com/sharedfiles/filedetails/?id=3031245134
+  "dysterra": ["Dysterra",
+    "Share the world name from the server list. Check the world rules together before making a character.",
+    "Select that world in the lobby. If it is private, enter the password in the game and pick a landmark where everyone can meet."],
+  "mount-and-blade-ii-bannerlord": ["Mount & Blade II: Bannerlord",
+    "Open Multiplayer with matching game versions and modules. Choose Custom Server List and share the server name, mode and region.",
+    "Join the same server. Choose the same faction when a place is available and check your formation before the round starts."],
   "feudlock": ["FeudLock",
     "Open the shared world in your browser and post your ruler’s name in party chat.",
     "Pick a landmark near one player’s settlement. Compare the surrounding towns before moving your troops."],
@@ -52,9 +72,6 @@ export const nativePartyGuides: Record<string, [string, string, ...string[]]> = 
   "knockout-city": ["Knockout City",
     "Use the Private Server Edition. Choose a running community server and share its entry with the crew.",
     "Connect to that same server through your launcher and group up there. Progress can differ between servers."],
-  "mount-and-blade-ii-bannerlord": ["Mount & Blade II Bannerlord",
-    "Launch Bannerlord multiplayer on the same version. Check the required modules before choosing a custom server.",
-    "Share the server name and mode. Join through the custom server list and check team balance before deploying."],
   "neverwinter-nights-enhanced-edition": ["Neverwinter Nights Enhanced Edition",
     "Pick a module and a host. Everyone needs the same game version, expansions and any required custom content.",
     "In Multiplayer, find the host’s game or use Direct Connect. Let any NWSync downloads finish, then select a character on that server."],
@@ -85,9 +102,6 @@ export const nativePartyGuides: Record<string, [string, string, ...string[]]> = 
   "mount-and-blade-warband": ["Mount & Blade Warband",
     "Select Native in the Warband launcher. Everyone needs the same module and patch.",
     "Choose Multiplayer and join the same Native server. Share the name and mode before choosing factions."],
-  sbox: ["s&box",
-    "Share the exact game in s&box first. Different games can use the same map.",
-    "Have one player start a multiplayer session. Join that player’s lobby or server from the same game and compare the roster."],
 };
 
 // Directions specific to a release that shares the parent's transport.

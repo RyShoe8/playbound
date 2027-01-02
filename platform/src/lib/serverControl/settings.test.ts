@@ -334,7 +334,6 @@ describe("coverage of the games PlayBound hosts", () => {
     openspades: "Private Piqueserver only. Not enrolled for customer hosting.",
     "fistful-of-frags": "Loopback-only Source staging until tenant isolation and public joins pass.",
     "no-more-room-in-hell": "Loopback-only Source staging until tenant isolation and public joins pass.",
-    "mechwarrior-living-legends": "Passed private staging. Not installed on the live host, and no player has joined yet.",
     "star-wars-dark-forces-remaster":
       "The Co-op Edition's server needs the player's own Dark Forces data, so it runs on the leader's PC. Its settings reach it through the launcher's config file.",
     "zero-k":

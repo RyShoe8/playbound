@@ -17,3 +17,9 @@ export function hostedPartyLimit(doc: {
   const recipe = getPartyHostableGame(game, edition);
   return recipe ? recipePlayerLimit(recipe.slug) : undefined;
 }
+
+export function partyBrowserName(title: string, partyId: string): string {
+  const suffix = partyId.replace(/[^a-zA-Z0-9]/g, "").slice(-6);
+  const label = title.replace(/[^A-Za-z0-9 ._-]/g, "").trim().slice(0, 23).trim() || "PlayBound";
+  return suffix ? label + "-" + suffix : label;
+}

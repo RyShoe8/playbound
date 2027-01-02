@@ -31,7 +31,7 @@ for n in range(2):
  config('worker'+str(n),f'PLAYBOUND_PRIVATE_ROOM_ID={sid}\nPLAYBOUND_PRIVATE_ROOM_GAME=minecraft-java\nPLAYBOUND_PRIVATE_SOCKET=1\nPLAYBOUND_MINECRAFT_JAVA_STAGING=1\nGAME_HOST_SECRET={key}\n',40262+n)
 config('fleet',json.dumps(rows),40261)
 PY
-common=(systemd-run --collect --quiet -p ProtectProc=invisible -p NoNewPrivileges=yes -p PrivateNetwork=yes -p PrivateTmp=yes -p ProtectHome=yes -p ProtectSystem=strict -p MemoryMax=2600M -p RuntimeMaxSec=360 -p WorkingDirectory=/tmp --setenv=HOME=/tmp --setenv=GAME_HOST_PUBLIC_IP=127.0.0.1 --setenv=GAME_HOST_BIND_ADDRESS=127.0.0.1 --setenv=GAME_HOST_STATE_DIR=/tmp/state --setenv=GAME_HOST_MANAGED_LOG_DIR=/tmp/logs --setenv=GAME_HOST_GAMES_DIR=/srv/games)
+common=(systemd-run --collect --quiet -p ProtectProc=invisible -p NoNewPrivileges=yes -p PrivateNetwork=yes -p InaccessiblePaths=-/etc/playbound-network -p InaccessiblePaths=-/run/playbound-network -p TasksMax=200 -p CPUQuota=135% -p PrivateTmp=yes -p ProtectHome=yes -p ProtectSystem=strict -p MemoryMax=2600M -p RuntimeMaxSec=360 -p WorkingDirectory=/tmp --setenv=HOME=/tmp --setenv=GAME_HOST_PUBLIC_IP=127.0.0.1 --setenv=GAME_HOST_BIND_ADDRESS=127.0.0.1 --setenv=GAME_HOST_STATE_DIR=/tmp/state --setenv=GAME_HOST_MANAGED_LOG_DIR=/tmp/logs --setenv=GAME_HOST_GAMES_DIR=/srv/games)
 units=()
 trap 'for unit in "${units[@]}";do systemctl stop "$unit" || :;done' EXIT
 for n in 0 1;do

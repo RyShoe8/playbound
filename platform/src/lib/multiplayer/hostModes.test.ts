@@ -509,3 +509,34 @@ it("runs a Firestorm party on a PlayBound server and joins by address", () => {
   expect(getHostedInGameSteps("firestorm")[0]).toContain("Join Game");
   expect(getOfficialPartySteps("firestorm", null).join(" ")).toContain("server name");
 });
+
+it("lets the standard MWLL client join by server name without advertising a rental or a mod", async () => {
+  const slug = "mechwarrior-living-legends";
+  const { getPartyHostableGame, partyDedicatedPlayerLimit } = await import("../gameHost/catalog");
+  const { partyBrowserName } = await import("../gameHost/partyLimits");
+  const { rentalProfileAllowed } = await import("../dedicatedHosting/pendingGames");
+  expect(hostModesFor(slug)).toContain("dedicated");
+  expect(getPartyHostableGame(slug, "official")).toMatchObject({ defaultPort: 28560, portEnd: 28569, protocol: "udp" });
+  expect(getPartyHostableGame(slug, "unverified")).toBeNull();
+  expect(getPartyHostableGame("firestorm", "unverified")).toBeNull();
+  expect(rentalProfileAllowed(slug + ":base")).toBe(false);
+  expect(partyDedicatedPlayerLimit(slug, 64)).toBe(32);
+  expect(getHostedInGameSteps(slug).join(" ")).toContain("Internet Games");
+  const title = "Friday's squad with a much longer name!";
+  const name = partyBrowserName(title, "0123456789abcdef");
+  expect(name).toMatch(/^[A-Za-z0-9 ._-]{1,23}-abcdef$/);
+  expect(name).not.toEqual(partyBrowserName(title, "0123456789abcde0"));
+  expect(partyBrowserName("!!", "abcdef")).toBe("PlayBound-abcdef");
+});
+
+it.each([
+  ["sbox", "numeric lobby ID"],
+  ["battalion-legacy", "server browser"],
+  ["dysterra", "world name"],
+  ["no-love-lost", "session name"],
+  ["mount-and-blade-ii-bannerlord", "Custom Server List"],
+])("coordinates %s through the game without promising a hosted room", (slug, step) => {
+  expect(getOfficialPartySteps(slug, null).join(" ")).toContain(step);
+  expect(getOfficialPartySteps(slug, null, "unverified")).toEqual([]);
+  expect(hostModesFor(slug)).not.toContain("dedicated");
+});

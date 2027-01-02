@@ -351,6 +351,8 @@ export const HOSTABLE_SLUG_ALIASES: Record<string, string> = {
 export const DEDICATED_ONLY_GAMES: Record<string, HostableGame> = {
   "monster-hunter-frontier": { slug: "monster-hunter-frontier", title: "Monster Hunter Frontier", defaultPort: 28611, portEnd: 28622, protocol: "tcp" },
   "renegade-x": { slug: "renegade-x", title: "Renegade X", defaultPort: 28500, portEnd: 28508, protocol: "udp" },
+  // Party hosting only. Customer runtimes remain blocked by pendingGames and the agent.
+  "mechwarrior-living-legends": { slug: "mechwarrior-living-legends", title: "MechWarrior: Living Legends", defaultPort: 28560, portEnd: 28569, protocol: "udp" },
   firestorm: { slug: "firestorm", title: "Firestorm", defaultPort: 28520, portEnd: 28549, protocol: "udp" },
   "arma-3": { slug: "arma-3", title: "Arma 3", defaultPort: 2402, portEnd: 2425, protocol: "udp" },
   "aneurism-iv": { slug: "aneurism-iv", title: "ANEURISM IV", defaultPort: 27700, portEnd: 27715, protocol: "udp" },
@@ -392,7 +394,7 @@ export const PARTY_DEDICATED_GAMES: Record<string, HostableGame> = Object.fromEn
   [
     "counter-strike-source", "terraria", "core-keeper", "vintage-story",
     "factorio", "necesse", "barotrauma", "unturned",
-    "rimworld-together", "dont-starve-together", "trackmania", "open-fortress", "soldier-of-fortune-platinum-edition", "quake-ii-original", "battlefield-1943-reborn", "firestorm",
+    "mechwarrior-living-legends", "rimworld-together", "dont-starve-together", "trackmania", "open-fortress", "soldier-of-fortune-platinum-edition", "quake-ii-original", "battlefield-1943-reborn", "firestorm",
   ].map((slug) => [slug, DEDICATED_ONLY_GAMES[slug]])
 );
 
@@ -428,6 +430,8 @@ export function getHostableGame(slug: string): HostableGame | null {
 /** A few server recipes belong to a multiplayer edition, not its single-player parent. */
 export function getPartyHostableGame(gameSlug: string, editionSlug?: string | null): HostableGame | null {
   if (trialFor(gameSlug, editionSlug) || trialBySlug.has(gameSlug)) return null;
+  if ((gameSlug === "mechwarrior-living-legends" || gameSlug === "firestorm") &&
+      editionSlug && !["official", "base"].includes(editionSlug)) return null;
   // These clients need separate server builds. Never allocate the stock
   // OpenTTD or Space Station 14 recipe for a party on a fork.
   if ((gameSlug === "openttd" && editionSlug === "jgrpp") ||

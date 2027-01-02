@@ -22,6 +22,15 @@ describe("hostedPayloadFromDoc", () => {
     expect(payload.roomCode).toBeNull();
   });
 
+  it("gives MWLL players the exact browser name only after readiness", () => {
+    const slug = "mechwarrior-living-legends";
+    const room = { host: "203.0.113.10", port: 28560, name: "Friday-abcdef" };
+    for (const status of ["none", "pending", "failed", "ready"] as const) {
+      const data = hostedPayloadFromDoc(slug, "dedicated", { ...room, status });
+      expect(data.steps.join(" ").includes(room.name)).toBe(status === "ready");
+    }
+  });
+
   it("exposes connection details once the room is ready", () => {
     const payload = hostedPayloadFromDoc("freedoom", "dedicated", {
       status: "ready",
@@ -50,7 +59,7 @@ describe("starting a room with what the host planned", () => {
     vi.resetModules();
   });
 
-  async function provisionWith(settings: Record<string, unknown>) {
+  async function provisionWith(settings: Record<string, unknown>, gameSlug = "openra") {
     vi.doMock("./client", () => ({
       isGameHostConfigured: () => true,
       listHostRooms: async () => ({ ok: true as const, rooms: [] }),
@@ -69,7 +78,7 @@ describe("starting a room with what the host planned", () => {
     const { provisionPartyHost } = await import("./provision");
     const party = {
       _id: { toString: () => "party1" },
-      gameSlug: "openra",
+      gameSlug,
       editionSlug: null,
       openRaMod: "ra",
       hosted: { status: "none", settings },
@@ -78,6 +87,22 @@ describe("starting a room with what the host planned", () => {
     await provisionPartyHost(party as unknown as Parameters<typeof provisionPartyHost>[0]);
     return created[0];
   }
+
+  it("sends the MWLL party name and enforces the server cap at allocation", async () => {
+    vi.doMock("@/lib/models/CommunityHostingConfig", () => ({
+      default: { findOne: () => ({ select: () => ({ lean: async () => ({ maxPlayersPerServer: 64 }) }) }) },
+    }));
+    try {
+      const opts = await provisionWith({ maxPlayers: 100 }, "mechwarrior-living-legends");
+      expect(opts).toMatchObject({
+        name: "PlayBound Server-party1",
+        settings: { maxPlayers: 32 },
+        gameSlug: "mechwarrior-living-legends",
+      });
+    } finally {
+      vi.doUnmock("@/lib/models/CommunityHostingConfig");
+    }
+  });
 
   it("hands the planned values to the agent", async () => {
     const opts = await provisionWith({ "Server.LockBots": true });

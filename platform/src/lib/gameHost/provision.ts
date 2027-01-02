@@ -3,6 +3,7 @@
  * Soft-fails so parties still work if the host box is down.
  */
 
+import { partyBrowserName } from "./partyLimits";
 import type { Document } from "mongoose";
 import User from "@/lib/models/User";
 import CommunityHostingConfig from "@/lib/models/CommunityHostingConfig";
@@ -136,6 +137,11 @@ export async function provisionPartyHost(party: PartyLike): Promise<boolean> {
     }
   }
   if (!name) name = "PlayBound Server";
+  // The MWLL browser is the join path. Match the server's ASCII and length
+  // constraints and keep two parties with the same name distinguishable.
+  if (recipe.slug === "mechwarrior-living-legends") {
+    name = partyBrowserName(name, String(party._id));
+  }
   /*
    * The agent keys its recipes by its own slug, which is not always the
    * catalog's — 0 A.D. is `0ad` here and `0-ad` on the box. Sending the
@@ -285,9 +291,11 @@ export function hostedPayloadFromDoc(
    * something that would never become ready.
    */
   const configured = isGameHostConfigured();
-  const steps = enabled ? getHostedInGameSteps(recipe!.slug, editionSlug, gameSlug) : [];
+  const ready = hosted?.status === "ready" && Boolean(hosted.host && hosted.port);
+  const steps = enabled
+    ? getHostedInGameSteps(recipe!.slug, editionSlug, gameSlug, ready ? hosted?.name : null)
+    : [];
   if (!hosted) return { ...base, enabled, configured, steps };
-  const ready = hosted.status === "ready" && Boolean(hosted.host && hosted.port);
   return {
     enabled,
     configured,

@@ -199,8 +199,10 @@ Run `node tools/dst-offline-smoke.mjs` inside the same isolated service
 described below with `GAME_HOST_GAMES_DIR` set to the absolute games root.
 It uses a temporary offline cluster at 11000. Build 768999 silently falls
 back to 10999 for LAN ports outside 10998–11018. The test checks two live
-console replies per world, 4 and 6 slots, clean exit after the save-and-stop
-command and port release. It does not verify the saved world on disk.
+console replies per run, clean shutdown and port release. It requests a
+checkpoint and checks for a nonempty save on disk. The 4-slot and 6-slot
+parties must have distinct world IDs. Reopening the first party on the
+same port must retain its original ID.
 Use an authorized Klei token for a separate online check at the managed port.
 Never put a token in the disposable test directory.
 
@@ -460,3 +462,40 @@ both boots reported 0/6 from fresh readings. The running processes opened the
 same life.db, a disposable marker survived, SQLite quick_check passed and all
 reserved ports closed. Peak cgroup usage was 5,128,585,216 bytes. This does
 not measure player load, gameplay saves or Steam connectivity.
+
+## January 1, 2027 party and hosting checks
+
+All starts below used isolated temporary rooms. No production agent restart,
+customer data, new public listener or new rental authorization was involved.
+
+| Game | Observed | Remaining hosting check |
+| --- | --- | --- |
+| MechWarrior Living Legends 0.20.2 | On the installed build, two private rooms returned 0/4 and 0/8. The first port reopened at 0/6 while the second still reported 0/8. The Windows manifest matched all 782 files. | Standard parties can use the browser name. Verify Internet listing and reachability, isolated customer provisioning and rental rights separately. |
+| Firestorm | CQ-Rift and CQ-Fissure reused UDP 28520. Both released the full range. | No query socket on 28522. Six and ten were requested limits only. Check occupancy and commercial rights. |
+| Arma 3 | Retained the five verified stock mission results above. | Check the archived production restore path and hosting rights. CWR III needs its own packages, mission and authorization. |
+| Minecraft | Two Java workers reported 0/4 and 0/5 with separate identities. Recovery, pool exhaustion and backup isolation passed. Bedrock 1.26.70.3 with outbound signaling reported 0/4 and recovered the test world. | Production worker leases, external routing, Bedrock allowlist and applicable hosting terms. |
+| Don't Starve Together | Two distinct offline worlds and a 4/6/4 restart sequence passed. | Authorized Klei cluster token for online testing. |
+| s&box 27691438 | Sandbox loaded Flatgrass. The query socket opened on 28611 without a roster. | Verify Steam registration and [relay lobby ID](https://sbox.game/dev/doc/networking/dedicated-servers/) instead of treating the query port as a game address. |
+| BATTALION 9333212 | Driver logged a bind but only the query socket was visible. Offline session creation failed. | Online Steam registration, actual game transport and occupancy. |
+| No Love Lost 14189855 | Atalanta opened UDP 28620 and 14001. The 4450 MiB service ran out of memory. A 5500 MiB service survived the sample interval. | Query port 28621 stayed closed. Verify online registration, roster and steady-state memory. |
+| Dysterra 23610198 | Reproduced exit 222 before binding under Wine. | Use native Windows to check startup, world persistence and roster. |
+| Bannerlord 26569029 | Multiplayer reached offline service discovery with paired .NET and ASP.NET Core 8.0.34 frameworks. | TaleWorlds token, registration and occupancy. |
+
+Use `bash tools/bannerlord-private-smoke.sh "$stagedGame" /usr/lib/dotnet 8.0.34`
+inside the private service when both servicing frameworks are installed.
+The two-argument form still expects the original 8.0.33 runtime.
+
+For Firestorm, run `node tools/firestorm-party-smoke.mjs` inside a dedicated
+transient service with `PrivateNetwork=yes`, private temporary storage,
+`HOME=/tmp`, `PLAYBOUND_CATALOG_STAGING=1` and the staged games tree mounted
+read-only. Hide the network supervisor socket. Use a disposable service
+with `KillMode=control-group` and `KillSignal=SIGKILL` for residual Wine
+device helpers only. The script stops both rooms and checks their ports
+before normal exit. Never change the live agent's shutdown policy.
+
+For Bedrock, run `bash agent/tools/bedrock-outbound-smoke.sh "$stage"` as
+the operator of a root-owned staging tree with a reviewed agent copy and
+a preloaded Ubuntu 24.04 image. The game runs unprivileged in an ephemeral
+bridge namespace with no published ports. Only this test needs outbound
+Microsoft signaling. Use `check-private-fleet.sh` for the isolated Java
+worker pool. Neither test provisions production workers.

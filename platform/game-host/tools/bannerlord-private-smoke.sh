@@ -10,10 +10,19 @@ ulimit -c 0
 work=$(mktemp -d /tmp/playbound-bannerlord.XXXXXXXX)
 export HOME="$work" DOTNET_CLI_HOME="$work"
 cp -a --no-preserve=ownership --reflink=auto -- "$1" "$work/room"
-sourceRuntime="$(realpath -- "$2")/shared/Microsoft.AspNetCore.App/8.0.33"
+frameworks="$(realpath -- "$2")/shared"
+patch="${3:-8.0.33}"
+[[ "$patch" == 8.0.33 || "$patch" == 8.0.34 ]]
+sourceRuntime="$frameworks/Microsoft.AspNetCore.App/$patch"
 cd "$work/room/bin/Linux64_Shipping_Server"
 [[ -f "$sourceRuntime/Microsoft.AspNetCore.dll" && -d dotnet/shared/Microsoft.NETCore.App/8.0.33 ]]
 [[ ! -e dotnet/shared/Microsoft.AspNetCore.App ]]
+# Use the matching servicing patch only in this disposable game copy.
+if [[ "$patch" != 8.0.33 ]]; then
+  core="$frameworks/Microsoft.NETCore.App/$patch"
+  [[ -f "$core/libcoreclr.so" && ! -e "dotnet/shared/Microsoft.NETCore.App/$patch" ]]
+  cp -a --no-preserve=ownership -- "$core" dotnet/shared/Microsoft.NETCore.App/
+fi
 mkdir dotnet/shared/Microsoft.AspNetCore.App
 cp -a --no-preserve=ownership -- "$sourceRuntime" dotnet/shared/Microsoft.AspNetCore.App/
 if [[ -e logs ]]; then mv logs oldlogs; fi

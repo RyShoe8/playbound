@@ -23,7 +23,8 @@ try {
   // Offline clusters silently fall back to 10999 outside 10998–11018.
   // Production allocates a different range for authenticated online rooms.
   const port = 11000;
-  for (const maxPlayers of [4, 6]) {
+  const worlds = new Map();
+  for (const maxPlayers of [4, 6, 4]) {
     const partyId = "0".repeat(23) + maxPlayers;
     const room = { gameSlug, port, partyId, customerOwned: true, settings: { maxPlayers } };
     assert.match(recipe.startupTestBlocker(partyId), /Klei/);
@@ -54,6 +55,14 @@ try {
         if (result?.players === 0 && result.maxPlayers === maxPlayers) {
           await sleep(2000);
           assert.deepEqual(await queryRoomOccupancy(room), result);
+          // An empty server may shut down before its first automatic save.
+          child.stdin.write("c_save()\n");
+          const saves = path.join(cluster, "Master/save/session");
+          for (let n = 0; n < 30; n++) {
+            if (fs.existsSync(saves) && fs.readdirSync(saves).some(id =>
+              /^[0-9A-F]{16}$/i.test(id) && fs.readdirSync(path.join(saves, id)).some(name => /^\d+$/.test(name)))) break;
+            await sleep(500);
+          }
           verified = true;
           break;
         }
@@ -65,6 +74,18 @@ try {
     }
     assert.ok(verified, "No confirmed local server count");
     for (let p = port; p < port + recipe.portSpan; p++) assert.equal(isLinuxPortBound(p, "udp"), false);
+    const sessions = path.join(cluster, "Master/save/session");
+    const ids = fs.readdirSync(sessions).filter(id => /^[0-9A-F]{16}$/i.test(id));
+    assert.equal(ids.length, 1, "Expected one saved world per room");
+    const [world] = ids;
+    assert.ok(fs.readdirSync(path.join(sessions, world)).some(name => /^\d+$/.test(name) &&
+      fs.statSync(path.join(sessions, world, name)).size > 0), "Missing world checkpoint");
+    if (worlds.has(partyId)) {
+      assert.equal(world, worlds.get(partyId), "Returning party lost its world");
+    } else {
+      assert.ok(![...worlds.values()].includes(world), "Another party owns this world");
+      worlds.set(partyId, world);
+    }
     console.log("Offline DST passed 0/" + maxPlayers, "UDP", port, "and shutdown");
   }
 } finally {

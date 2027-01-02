@@ -49,6 +49,7 @@ export const PLAYER_LIMIT_RECIPES = new Set([
   "monster-hunter-frontier",
   "renegade-x",
   "firestorm",
+  "mechwarrior-living-legends",
   "arma-3",
   "arma-cold-war-assault-remastered",
   "aneurism-iv",

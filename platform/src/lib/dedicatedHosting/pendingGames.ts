@@ -23,7 +23,7 @@ const planned = [
   {
     gameSlug: "mechwarrior-living-legends",
     title: "MechWarrior Living Legends",
-    requirement: "Two private 0.20.2 rooms kept 6 and 12 slots across a staging agent restart. A Windows client passed all 782 file checks for revision 26110801, matching the staged server revision. Verify a live join, public access and customer isolation before rentals.",
+    requirement: "Party hosting only. Two private 0.20.2 rooms passed player queries and port reuse. All 782 Windows files matched revision 26110801. Verify public reachability, customer isolation and rental permission before selling servers.",
   },
   {
     gameSlug: "project-reality-bf2",
@@ -71,8 +71,8 @@ const planned = [
 export const pendingEditions: ReadonlyMap<string, string> = new Map([
   ["star-wars-dark-forces-remaster:co-op-edition", "Windows party hosts can run the dedicated co-op executable with their own Dark Forces data. Verify an isolated server, mission start, player counts and hosting permission before offering managed rentals."],
   ["grand-theft-auto-v:fivem", "Requires FXServer, a private Cfx.re server registration key, and confirmation of commercial hosting rights before offering rentals."],
-  ["minecraft:java", "Java 26.4.1 passed private startup, player count, world upgrade, restore and rollback checks. Customer hosting still needs approval."],
-  ["minecraft:bedrock", "Bedrock passed private signaling, console player count, world restore and agent restart checks. Customer hosting still needs approval."],
+  ["minecraft:java", "Java 26.4.1 passed two isolated worker tests, player counts, restart recovery, world restore and rollback. Provision production workers and verify public routing and hosting terms before rentals."],
+  ["minecraft:bedrock", "Bedrock 1.26.70.3 passed private signaling, player count, restart and restore. Verify the production worker, outbound access, player allowlist and hosting terms before rentals."],
   ["arma-3:cold-war-rearmed-iii", "The mod prohibits commercial use. Keep rentals disabled without separate permission. Validate a private room with all six Workshop packages, matching keys and a separate mission. The base server check only covers unmodded Arma 3."],
 ]);
 

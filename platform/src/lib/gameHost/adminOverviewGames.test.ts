@@ -4,7 +4,8 @@ import { dedicatedOverviewSlugs, overviewRecipeStatus, overviewRequirements, pen
 it.each(["java", "bedrock"])("keeps Minecraft %s staging separate from a missing production recipe", edition => {
   const row = overviewRequirements("minecraft:" + edition);
   expect(row.privateStaging).toBe(true);
-  expect(row.requirement).toContain("Customer hosting still needs approval");
+  expect(row.requirement).toMatch(/production worker/i);
+  expect(row.requirement).toContain("hosting terms");
   expect(overviewRequirements("minecraft-" + edition)).toEqual(row);
   expect(overviewRecipeStatus(false).hasRecipe).toBe(false);
   expect(overviewRequirements("grand-theft-auto-v-legacy:fivem")).toMatchObject({

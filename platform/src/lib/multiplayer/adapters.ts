@@ -191,7 +191,7 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
   "among-us": ["Among Us","Choose the same server region. The host picks Classic or Hide n Seek and creates a private room.","Send the room code privately. Enter it in that region and confirm the player list before the host starts."],
   "ark-survival-ascended": ["ARK: Survival Ascended","Launch ARK: Survival Ascended on the same build as the host.","Open Join Game, choose Unofficial and search for the session name. Allow time for the server's required mods to download."],
   "ark-survival-evolved": ["ARK: Survival Evolved","Launch ARK: Survival Evolved and select the map used by the server.","In Join ARK, find the host's session under Unofficial. Share its exact session name with the party."],
-  "arma-3": ["Arma 3","Share the server address and required mod preset.","Use the Arma 3 launcher to join the same server with the matching mods."],
+  "arma-3": ["Arma 3","Share the server address and port. Use the stock game for an unmodded mission.","In the Arma 3 Launcher, choose Servers, then Direct Connect. Enter the address and port. Review the required mods before joining."],
   "dark-age-of-camelot": ["Dark Age of Camelot","Pick the same edition first: the official game, Eden and Blackthorn are separate worlds. Then choose the same realm before making characters.","Share character names in party chat, meet in the same starting area and invite each other to a group."],
   "dayz": ["DayZ","Share the server name, region and address with the party. Check that everyone is on the same branch.","Find the same server in the DayZ launcher and let it set up the required mods before joining."],
   "descent": ["Descent","For the original game, match your DOS network setup and mission files. Select Multiplayer on each copy.","One pilot starts a network game. The others join that game before the host starts the level. The DXX-Rebirth tracker needs the DXX-Rebirth edition."],
@@ -734,8 +734,8 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
   "dont-starve-together": {
     gameSlug: "dont-starve-together", title: "Don't Starve Together", tier: "tier1_improved",
     adapterType: "virtual-lan", protocol: "udp",
-    client: { inGameJoinPrompt: true, inGameSteps: ["Join the PlayBound server from Don't Starve Together's server browser after its Klei cluster token has been configured"] },
-    virtualLan: { hostPort: 10999, inGameSteps: ["Host: start a LAN world", "Friends: find and join the world in the LAN server list"] },
+    client: { inGameJoinPrompt: true, inGameSteps: ["Open Browse Games and look for the exact server name in your party. Check the world and required mods before joining."] },
+    virtualLan: { hostPort: 10999, inGameSteps: ["Host: choose Host Game, select your world and start it in LAN mode. Share the world name with your party.", "Friends: open Browse Games and filter for LAN. Join the named world and check that everyone appears in the player list."] },
   },
   factorio: {
     gameSlug: "factorio", title: "Factorio", tier: "tier1_improved",
@@ -3663,8 +3663,17 @@ export function getVirtualLanConfig(gameSlug: string): VirtualLanConfig | null {
 }
 
 /** In-game clicks still required after Connect joins a managed-server title. */
-export function getHostedInGameSteps(gameSlug: string, edition?: string | null, partyGame = gameSlug): string[] {
+export function getHostedInGameSteps(gameSlug: string, edition?: string | null, partyGame = gameSlug, serverName?: string | null): string[] {
   if (gameSlug === "battlefield-1943-reborn") return ["Launch Battlefield 1943 Reborn and open the server browser.", "Choose Direct Connect and enter the host address and UDP port shown by PlayBound."];
+  if (gameSlug === "mechwarrior-living-legends" && (!edition || edition === "base" || edition === "official")) {
+    return [
+      "Start MechWarrior: Living Legends 0.20.2 and sign in to multiplayer.",
+      serverName
+        ? `Open Internet Games and double-click "${serverName}" to join.`
+        : "Open Internet Games when the server is ready. Double-click the server name shown in your party.",
+      "Check that everyone is on the same team before spawning.",
+    ];
+  }
   if (gameSlug === "firestorm") {
     return ["Update Firestorm in Totem Arts Game Centre, then press Join Game here. It opens straight into the party's server.", "On the same team, hold Tab and click the middle mouse button to select the same squad. Choose a spawn and press Space."];
   }

@@ -126,6 +126,11 @@ import { LOCAL_COUCH_GAMES, ONLINE_COUCH_GAMES } from "./couchGames";
 export const COUCH_PARTY_SLUGS: ReadonlySet<string> = new Set([...LOCAL_COUCH_GAMES, ...ONLINE_COUCH_GAMES]);
 
 export const guidedPartySlugs: ReadonlySet<string> = new Set([
+  "sbox",
+  "battalion-legacy",
+  "no-love-lost",
+  "dysterra",
+  "mount-and-blade-ii-bannerlord",
   "asphalt-legends",
   "feudlock",
   "gamebuddies-io",

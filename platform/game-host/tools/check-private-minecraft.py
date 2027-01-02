@@ -14,9 +14,22 @@ game = sys.argv[1]
 if game not in ('minecraft-java', 'minecraft-bedrock') or not os.getuid() or not __debug__:
     raise SystemExit('Requires a disposable unprivileged Minecraft staging unit and enabled checks')
 # PrivateNetwork does not hide the host supervisor's filesystem socket.
-if set(os.listdir('/sys/class/net')) != {'lo'} or any(os.path.lexists(p) for p in (
+def authorized_network():
+    from socket import if_nameindex
+    interfaces = {name for _, name in if_nameindex()}
+    if interfaces == {'lo'}:
+        return True
+    # Bedrock needs outbound Microsoft signaling. The operator's read-only
+    # namespace mount must identify this exact disposable bridge.
+    if game != 'minecraft-bedrock' or interfaces != {'lo', 'eth0'}:
+        return False
+    approved = Path('/run/netns/playbound-staging-outbound')
+    return approved.exists() and approved.samefile('/proc/self/ns/net')
+
+
+if not authorized_network() or any(os.path.lexists(p) for p in (
         '/etc/playbound-network/enabled', '/run/playbound-network/control.sock')):
-    raise SystemExit('Use PrivateNetwork=yes and InaccessiblePaths=-/etc/playbound-network -/run/playbound-network')
+    raise SystemExit('Use a private test network and InaccessiblePaths=-/etc/playbound-network -/run/playbound-network')
 root = Path('/tmp/room')
 root.mkdir(mode=0o700)
 sid = secrets.token_hex(12)
