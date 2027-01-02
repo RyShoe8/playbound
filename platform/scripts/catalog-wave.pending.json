@@ -1,25 +1,4 @@
 {
-  "id": "licensed-party-prerequisites-20270102",
-  "operations": [
-    {
-      "kind": "game",
-      "key": "quake-iii-arena",
-      "expected": {
-        "integrations.dedicatedServerPending": "The ioquake3 server engine runs. Supply baseq3/pak0.pk3 through pak8.pk3 from an owned, patched copy. Verify q3dm1 and its player count before hosting."
-      },
-      "set": {
-        "integrations.dedicatedServerPending": "The private ioquake3 1.36 engine passed its dependency and version checks. All nine baseq3 archives are missing. Supply pak0.pk3 through pak8.pk3 from the patched game, then verify q3dm1 and the player query."
-      }
-    },
-    {
-      "kind": "game",
-      "key": "staxel",
-      "expected": {
-        "integrations.dedicatedServerPending": "The server is part of the paid game. PlayBound has no reviewed setup for it yet."
-      },
-      "set": {
-        "integrations.dedicatedServerPending": "The Windows server ships as bin/Staxel.Server.exe. Use a licensed install to test a private farm on TCP 38465, player counts and world recovery. Steam invites remain available."
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
