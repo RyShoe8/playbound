@@ -10,6 +10,8 @@ const DEDICATED_SERVER_GAMES: ReadonlySet<string> = new Set([
   "arma-cold-war-assault-remastered",
   "srb2",
   "srb2kart",
+  "dr-robotniks-ring-racers",
+  "urban-terror",
   "unturned",
   "rimworld",
   "openra",

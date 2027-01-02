@@ -35,7 +35,6 @@ const layouts = new Map<string, Layout>([
   ["project-reality-bf2", versus("1","2")],
   ["quake-iii-arena", versus("red","blue")],
   ["rainbow-six-siege", versus("0","1",5)],
-  ["red-eclipse", { ...versus("alpha","omega"), sameMatch:true }],
   ["sonic-robo-blast-2-kart", { ...versus("1","2"), build:"1.6", sameMatch:true }],
   ["star-wars-jedi-knight-ii", versus("red","blue")],
   ["star-wars-jedi-knight-jedi-academy", versus("red","blue")],

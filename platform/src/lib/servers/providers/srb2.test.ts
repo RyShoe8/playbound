@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { parseSrb2Servers, parseSrb2KartServers, fetchSrb2KartServers, fetchSrb2PlayerCount } from "./srb2";
+import { parseSrb2Servers, parseSrb2KartServers, fetchSrb2KartServers, fetchSrb2PlayerCount, fetchRingRacersPlayerCount } from "./srb2";
 import { hasServerBrowser } from "../browserGames";
 const row = { address: ["198.51.100.5", 5029], server_name: "^2Sonic server", num_humans: 3, num_bots: 2, max_connections: 16, map_title: "Greenflower", gametype: "Co-op" };
 afterEach(() => vi.unstubAllGlobals());
@@ -29,5 +29,12 @@ describe("official SRB2 public lists", () => {
     const fetcher = vi.fn().mockResolvedValue({ ok: false, status: 502 }); vi.stubGlobal("fetch", fetcher);
     await expect(fetchSrb2KartServers()).rejects.toThrow("HTTP 502");
     expect(fetcher.mock.calls[0][0]).toContain("/games/SRB2Kart/10/servers?v=2.2");
+  });
+  it("counts only people in Ring Racers, from its own list", async () => {
+    const fetcher = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ servers: [row, { ...row, address: ["198.51.100.6", 5029], num_humans: 0, num_bots: 12 }] }) });
+    vi.stubGlobal("fetch", fetcher);
+    expect(await fetchRingRacersPlayerCount()).toEqual({ players: 3, servers: 2 });
+    expect(fetcher.mock.calls[0][0]).toBe("https://ms.kartkrew.org/list.json");
+    expect(parseSrb2Servers({ servers: [row] }, "dr-robotniks-ring-racers")[0].gameSlug).toBe("dr-robotniks-ring-racers");
   });
 });
