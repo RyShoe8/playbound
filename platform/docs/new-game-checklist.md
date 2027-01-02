@@ -1,8 +1,8 @@
 # New game checklist
 
 > [!IMPORTANT]
-> **MANDATORY POLICY FOR ALL AI AGENTS & DEVELOPERS:**
-> Every AI agent must read and follow this checklist **before** adding any game to PlayBound.
+> **MANDATORY POLICY FOR EVERYONE ADDING GAMES:**
+> Everyone must read and follow this checklist **before** adding any game to PlayBound.
 > **Games must ONLY be entered via a browser and the PlayBound Admin Panel (`/admin/games`).**
 > Never create raw, bare catalog rows or bypass the human/browser admin verification workflow.
 
@@ -251,7 +251,7 @@ is insufficient.
   prayer," "lost three hours") over category prose ("offers engaging combat
   and progression"). It is fine to be funny, skeptical, delighted, or blunt.
   Do not sound like a press release, encyclopedia entry, store description,
-  feature matrix, or AI-generated product summary.
+  feature matrix, or auto-generated product summary.
 - Every section has a different job: the tagline makes a promise; **That One
   Thing** gives the one detail we would excitedly tell a friend; the long
   description explains what playing actually feels like and names the honest
@@ -260,7 +260,7 @@ is insufficient.
 - **Originality is required throughout the editorial.** Write the verdict,
   That One Thing, tagline, description, long description, and Why we picked it
   specifically for this game. Do not copy or lightly rephrase a store page,
-  review, wiki, another PlayBound entry, or an AI-generated stock line. Avoid
+  review, wiki, another PlayBound entry, or an auto-generated stock line. Avoid
   interchangeable hooks such as "one more run," "anything can happen," or
   "a routine trip becomes an adventure." That One Thing should name one
   distinctive, verifiable gameplay mechanic or plausible in-game moment;

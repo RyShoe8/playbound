@@ -57,7 +57,7 @@
     "Multiplayer acceptance; upstream Time Control warns against multiplayer"
   ],
   "catalogChanged": false,
-  "localEvidenceDirectory": "playbound-laptop-20261212/timecontrol-native-compatible (Codex validation directory)",
+  "localEvidenceDirectory": "playbound-laptop-20261212/timecontrol-native-compatible (local validation directory)",
   "sourceArchiveCheck": {
     "revision": "7337b2f12cf7f49f1dcef25a4cab818ce34bd5b2",
     "archiveSha256": "98b1a461f0ca051370c1f6c1592f6803e426cddb72a64e300e325b2970c3ae72",
@@ -97,7 +97,7 @@
       "restored": 8,
       "preserved": 0
     },
-    "localEvidenceDirectory": "playbound-laptop-20261212/timecontrol-native-atomic (Codex validation directory)",
+    "localEvidenceDirectory": "playbound-laptop-20261212/timecontrol-native-atomic (local validation directory)",
     "note": "Same reviewed v7 source revisions, separate profile, uncommitted atomic-copy implementation. Native initialization only."
   }
 }

@@ -46,7 +46,7 @@ Note: `next build` could not be run here — `node_modules` holds Windows native
 ## After deploying
 
 - **Google Search Console** — verify `playbound.club`, submit `https://playbound.club/sitemap.xml`, request indexing on the homepage and `/standards`.
-- **Bing Webmaster Tools** — same. Bing matters disproportionately here because it grounds ChatGPT search.
+- **Bing Webmaster Tools** — same. Bing matters disproportionately here because other search products build on its index.
 - **Confirm the fixes landed**: `/robots.txt` returns rules (not 404), `/sitemap.xml` lists ~120 URLs, `/llms.txt` returns the catalog, and `view-source:` on a game page shows `<link rel="canonical">` pointing at `playbound.club`.
 
 ---
@@ -56,7 +56,7 @@ Note: `next build` could not be run here — `node_modules` holds Windows native
 | File | What it does |
 |---|---|
 | `src/lib/site.ts` | **New.** Canonical origin, site copy, and the five PlayBound Bar criteria as the single source of truth. |
-| `src/app/robots.ts` | **New.** Was a 404. Allows 14 named AI crawlers explicitly, disallows admin/auth/personal routes and `?tab=`, serves `Disallow: /` on non-production. |
+| `src/app/robots.ts` | **New.** Was a 404. Allows every crawler on one policy, disallows admin/auth/personal routes and `?tab=`, serves `Disallow: /` on non-production. |
 | `src/app/sitemap.ts` | **New.** Generated from the live catalog, so new games appear automatically. Excludes `/play` interstitials. |
 | `src/app/layout.tsx` | `metadataBase` hardcoded to the canonical origin. Previously derived from `NEXTAUTH_URL`, which leaked the preview host into every `og:url`. |
 | `src/lib/seo.ts` | **New.** `pageMetadata()` helper — canonical + OG + Twitter in one call, with description clamping. |
@@ -70,7 +70,7 @@ Note: `next build` could not be run here — `node_modules` holds Windows native
 
 ## Structured data
 
-Emitted server-side in the initial HTML (not via `next/script`) because most AI crawlers don't execute JavaScript:
+Emitted server-side in the initial HTML (not via `next/script`) because many crawlers don't execute JavaScript:
 
 - **`Organization`** + **`WebSite`** with `SearchAction` — site-wide, in the root layout. This is the entity record everything else references by `@id`.
 - **`VideoGame`** on every game page — with `offers` at price 0, explicit `license`, and `sameAs` to official site, GitHub and Steam. The zero-price offer plus licence is what lets a machine assert "this is genuinely free."
@@ -91,7 +91,7 @@ Emitted server-side in the initial HTML (not via `next/script`) because most AI 
 | `/weekly` | Archive index. Tabular, dated, skimmable — the format most likely to be quoted as "PlayBound's picks." |
 | `/weekly/[year]-w[nn]-[slug]` | Permanent dated issue pages. Never change these slugs; they accumulate links. |
 | `/alternatives` + 12 pages | The sharpest wedge in the strategy. Command & Conquer, Age of Empires, Supreme Commander, Cities: Skylines, Minecraft, Factorio, Worms, Mario Kart, Quake, Diablo, Elite Dangerous, Super Mario Bros. High intent, no incumbent — current results are Reddit threads. |
-| `/compare` + 6 pages | Research showed AI assistants answer "X vs Y" by stitching forum posts together because no page presents a comparison. Least-defended surface in the niche. |
+| `/compare` + 6 pages | Research showed "X vs Y" searches are answered by stitching forum posts together because no page presents a comparison. Least-defended surface in the niche. |
 | `/games/[slug]/install` | Promoted out of query params. Falls back to instructions derived from real catalog facts, so it's never empty and never invents steps. |
 | `/games/[slug]/servers` | Promoted out of `?tab=servers`. Query params cannot rank. |
 | `/mods` | **Was missing entirely.** ~42 mod pages were reachable only via 8 homepage cards. Now grouped by game. |
@@ -186,7 +186,7 @@ These are from the strategy but aren't code:
 - Wikipedia and Wikidata contribution. Build a real edit history; don't spam links.
 - Directory submissions: alternativeto.net, Product Hunt, Slant, SaaSHub.
 - Weekly distribution rhythm: r/opensourcegames, r/linux_gaming, Hacker News, project forums.
-- The first monthly LLM citation audit against a fixed 25-query set.
+- The first monthly citation audit against a fixed 25-query set.
 - `SITE_SAME_AS` in `src/lib/site.ts` is an empty array — populate it with social profile URLs as accounts go live. Entity resolution depends on corroborating references.
 - `/not-here` (notable free games that failed the bar, and why) is specced in the strategy but not built. It's the strongest possible proof the standard is real, and it captures "is X actually free" queries.
 

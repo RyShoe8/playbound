@@ -8,7 +8,7 @@ python scripts/check-template-seo.py http://127.0.0.1:3000 --output /tmp/templat
 
 The report lists every App Router page, the expected indexing policy, and its source check. Private and redirect routes receive source and sitemap checks only. For each public template, the script opens one anonymous example with JavaScript disabled and stylesheets enabled. It checks the heading, loading state, links, title, language, viewport, canonical, description, indexing directives, social metadata, image alternatives and JSON-LD syntax. It checks image attributes without downloading the images.
 
-Use `--preview` when the server sends a sitewide noindex directive. The canonical origin defaults to https://playbound.club. Use `--agent Googlebot` or `--agent Bingbot` to repeat the default OAI-SearchBot audit with another user agent.
+Use `--preview` when the server sends a sitewide noindex directive. The canonical origin defaults to https://playbound.club. Use `--agent Bingbot` to repeat the default Googlebot audit with another user agent.
 
 For public records outside the sitemap, pass `--samples paths.json` containing a JSON array of published paths such as `["/games/openra", "/games/openra/discussion/example"]`. Samples take priority over sitemap paths. Use `--strict` to fail if any public template lacks an example. Keep test records in an isolated database.
 

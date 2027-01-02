@@ -114,8 +114,8 @@ Automated maintenance is expected to keep writing:
 # Adding a new game is a six-step job, not a catalog row
  
 > [!IMPORTANT]
-> **MANDATORY POLICY FOR ALL AI AGENTS & DEVELOPERS:**
-> Every AI agent must read and follow `docs/new-game-checklist.md` **before** adding any game.
+> **MANDATORY POLICY FOR EVERYONE ADDING GAMES:**
+> Everyone must read and follow `docs/new-game-checklist.md` **before** adding any game.
 > **Games must ONLY be entered via a browser and the PlayBound Admin Panel (`/admin/games`).**
 > Never add games as bare unverified code rows. Work through all six steps for every game added in the same session.
 

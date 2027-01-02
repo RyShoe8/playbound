@@ -273,7 +273,7 @@ and [Mass Effect](https://eaassets-a.akamaihd.net/eahelp/manuals/mass-effect-man
 ## December 12 checkpoint and interrupted mod-update continuation
 
 The laptop changes previously marked uncommitted below were committed and pushed
-at the user's request as `683b1b45` on `codex/game-reliability-laptop`. No release
+at the user's request as `683b1b45` on the game-reliability-laptop branch. No release
 or catalog activation was performed.
 
 Mod updates now prepare a uniquely named snapshot, then persist an interrupted
@@ -341,7 +341,7 @@ attempts. The recovery production timing was not relaxed. Native Mindustry with
 the reviewed Time Control revisions passed both updated and restored startup
 again using the new copy behavior, exact file inventories and a separate profile.
 Raw evidence: `playbound-laptop-20261212/timecontrol-native-atomic` in the local
-Codex validation directory; no visual gameplay or multiplayer acceptance implied.
+The local validation directory; no visual gameplay or multiplayer acceptance implied.
 
 ## Recovery and native mod validation — December 12
 

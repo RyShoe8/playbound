@@ -1,12 +1,11 @@
-import { AI_CRAWLERS } from "@/lib/crawlerAgents";
 import { OPEN_SITEMAP_SECTIONS } from "@/lib/sitemapIndex";
 import type { MetadataRoute } from "next";
 import { SITE_URL, IS_PRODUCTION } from "@/lib/site";
 
 /**
- * Automated crawlers are allowed explicitly. PlayBound's growth thesis is *being the
- * cited authority* in the free-games niche, so opting content into grounding
- * and training corpora is a deliberate trade, not an oversight.
+ * One policy for every crawler. PlayBound's growth thesis is *being the cited
+ * authority* in the free-games niche, so leaving content open to all automated
+ * crawlers is a deliberate trade, not an oversight.
  */
 // Longer, more specific Allow rules win over Disallow in Google's and Bing's
 // implementations, so the public data endpoints stay crawlable despite /api/.
@@ -53,14 +52,7 @@ export default function robots(): MetadataRoute.Robots {
   }
 
   return {
-    rules: [
-      { userAgent: "*", allow: ALLOWED, disallow: DISALLOWED },
-      ...AI_CRAWLERS.map((userAgent) => ({
-        userAgent,
-        allow: ALLOWED,
-        disallow: DISALLOWED,
-      })),
-    ],
+    rules: [{ userAgent: "*", allow: ALLOWED, disallow: DISALLOWED }],
     sitemap: [`${SITE_URL}/sitemap.xml`, ...OPEN_SITEMAP_SECTIONS.map(name => `${SITE_URL}/sitemaps/${name}.xml`)],
     host: SITE_URL,
   };

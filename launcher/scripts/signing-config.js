@@ -361,7 +361,7 @@ function reportSigningConfig(config, opts = {}) {
 function runPowerShellJson(script) {
   const prelude = "$ProgressPreference = 'SilentlyContinue'\n";
   const encoded = Buffer.from(prelude + script, "utf16le").toString("base64");
-  // Codex and other hosts may prepend a PowerShell 7 module directory to
+  // Some terminal hosts may prepend a PowerShell 7 module directory to
   // PSModulePath. Windows PowerShell 5 then finds that incompatible copy of
   // Microsoft.PowerShell.Security first and cannot load Authenticode cmdlets.
   // Put Windows PowerShell's own modules first for this Windows-only helper.

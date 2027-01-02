@@ -78,7 +78,7 @@ async function check(path, open) {
   const llms = await (await fetch(origin + '/llms.txt')).text();
   assert.match(llms, /weekly newsletter/i);
   assert.match(llms, /free games/i);
-  assert.ok(!llms.includes('/new/'), 'AI citation links must remain canonical');
+  assert.ok(!llms.includes('/new/'), 'Citation links must remain canonical');
   assert.ok(!paths.some(path => path.startsWith('/new/')), 'Sitemap must not contain retired preview URLs');
   assert.ok(!paths.includes('/games/openra/editions/official'), 'Generated Official copies must not enter the sitemap');
   const eventUrls = paths.filter(path => path.startsWith('/events/'));

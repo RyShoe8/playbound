@@ -95,7 +95,7 @@ def main():
     args.add_argument("--strict", action="store_true", help="Fail for public templates without an example")
     args.add_argument("--preview", action="store_true")
     args.add_argument("--canonical", default="https://playbound.club")
-    args.add_argument("--agent", default="OAI-SearchBot")
+    args.add_argument("--agent", default="Googlebot")
     args.add_argument("--samples", type=Path, help="Extra public URL paths as a JSON array")
     args.add_argument("--output", type=Path, required=True)
     options = args.parse_args()
