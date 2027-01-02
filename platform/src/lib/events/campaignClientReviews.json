@@ -1,4 +1,12 @@
 {
+  "jazz-jackrabbit-2-collection": {
+    "signature": "4e9db3f4b768305b308b3cb1d6a5eab2fc3f047069f2b072cf596e545da129a7",
+    "data": "GOG Jazz 2 Plus and shared screens",
+    "finding": "Players can meet through the JJ2+ server list or connect to the host directly. Split-screen players can share one connection. Neither the address nor the party roster maps each local player to a team or returns the final flag score.",
+    "counterexample": "Use the same server for two CTF rounds. Swap teams for the rematch and compare a solo capture with an assisted capture. The party sees the same host and players even when the winning side changes.",
+    "reference": "https://docs.jj2.plus/multiplayer.php",
+    "reviewed": "2027-01-02"
+  },
   "death-rover": {
     "signature": "1abfd6dbfe5f14857cbffa180c147c62477ecedf79e967d15f879bc73f1b5cc8",
     "data": "Break room and three-round table",
