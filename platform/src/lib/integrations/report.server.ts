@@ -16,7 +16,7 @@ import { modCountsByGame } from "@/lib/mods";
 import { loadServerInventory } from "@/lib/gameHost/catalogSnapshot";
 import { getOfficialPartySteps } from "../multiplayer/adapters";
 import { getPartyHostableGame } from "@/lib/gameHost/catalog";
-import { notOfferedIntegration, partyOnlyIntegration, personalHostingIntegration, serverIntegrationDetail } from "./serverIntegrationDetail";
+import { notOfferedIntegration, partyOnlyIntegration, personalHostingIntegration, serverIntegrationDetail, unstagedIntegration } from "./serverIntegrationDetail";
 import { campaignHostProbe } from "../events/campaignHostProbe";
 import { isDoneStatus } from "./types";
 import type { Edition } from "@/lib/editionTypes";
@@ -148,6 +148,13 @@ export async function loadIntegrationReports(
       report.done = Object.values(report.systems).filter((s) =>
         isDoneStatus(s.status),
       ).length;
+    }
+    if (!options.length && !getPartyHostableGame(game.slug) && inventory && !inventory.stale && !inventory.degraded) {
+      const waiting = unstagedIntegration(report.systems.dedicatedServer, codeRegistries.pendingDedicated(game.slug));
+      if (waiting) {
+        report.systems.dedicatedServer = waiting;
+        report.done = Object.values(report.systems).filter(s => isDoneStatus(s.status)).length;
+      }
     }
     if (report.systems.campaigns.status === "todo") {
       report.campaignHost = campaignHostProbe(game.slug, options, !inventory || inventory.stale || inventory.degraded);

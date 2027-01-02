@@ -57,6 +57,13 @@ export function notOfferedIntegration(options: readonly (Option & { prerequisite
         detail: "PlayBound hosting not offered yet. Needs: " + notOffered };
 }
 
+/** A recorded requirement for a game the host has no server for at all. */
+export function unstagedIntegration(current: IntegrationEntry, requirement: string | null | undefined): IntegrationEntry | undefined {
+  if (!requirement || current.status !== "blocked" || current.detail !== requirement) return;
+  return { status: "na", source: "Hosting requirements", notOffered: requirement,
+    detail: "PlayBound hosting not offered yet. Needs: " + requirement };
+}
+
 // Velan's bundled Windows user agreement and https://knockoutcity.com/legal/user-agreement
 // limit this build to personal use. A licensed managed offering would need a new review.
 const personalServer = "Windows 10.0 build 13885734 authenticated a local test account on a password-protected server and disconnected. Verify an actual match and player counts. Velan limits use to personal, non-commercial play. Rentals need separate permission.";

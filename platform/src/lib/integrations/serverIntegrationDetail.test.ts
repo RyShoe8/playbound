@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { inspectRecipe } from "../gameHost/readiness";
-import { serverIntegrationDetail } from "./serverIntegrationDetail";
+import { pendingGameRequirement } from "../dedicatedHosting/pendingGames";
+import { serverIntegrationDetail, unstagedIntegration } from "./serverIntegrationDetail";
 
 const slug = "dont-starve-together";
 
@@ -51,4 +52,15 @@ it("keeps real failures, avoids raw log text, and only lists affected variants",
     .toBe("Base game · Version changed · retest · Passed · version unconfirmed");
   expect(serverIntegrationDetail([{...passed, ready:false, verified:false, reason:"Port protection needed"}]))
     .toContain("Port protection needed");
+});
+
+it("lists a game with no server recipe as not offered only for its own recorded requirement", () => {
+  for (const game of ["s-t-a-l-k-e-r-call-of-pripyat", "s-t-a-l-k-e-r-shadow-of-chernobyl"]) {
+    const needed = pendingGameRequirement(game)!;
+    const current = { status: "blocked" as const, detail: needed };
+    expect(unstagedIntegration(current, needed)).toMatchObject({ status: "na", notOffered: needed });
+    expect(unstagedIntegration({ ...current, detail: "Server inventory unavailable" }, needed)).toBeUndefined();
+    expect(unstagedIntegration({ ...current, status: "live" }, needed)).toBeUndefined();
+    expect(unstagedIntegration(current, null)).toBeUndefined();
+  }
 });

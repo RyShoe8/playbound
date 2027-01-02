@@ -132,7 +132,7 @@ export const shardNames = new Map([
 
 export const editionPartyGuides = new Map<string, string[]>([
   ["gangsters-organized-crime:opengangsters", [
-    "Use OpenGangsters 1.5 on Windows with matching original game files. One player opens Multiplayer, selects Host Game and chooses a city and goal.",
+    "Use the same OpenGangsters version with matching original game files. One player opens Multiplayer, selects Host Game and chooses a city and goal.",
     "Share the invite code in party chat. Guests can enter it or pick the room in Internet Games. The host starts once everyone is ready.",
   ]],
   ["crimson-skies:csvm", [
