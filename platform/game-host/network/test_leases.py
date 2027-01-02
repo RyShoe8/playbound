@@ -136,4 +136,14 @@ class Leases(unittest.TestCase):
             manager.dispatch(dict(req,action='release',key='customer1'))
             self.assertEqual(manager.dispatch(dict(req,rooms=[]))['rooms'],[])
             self.assertFalse(manager.leases)
+
+    def test_restart_reports_no_orphans_before_the_first_sync(self):
+        with patch.object(m,'load',side_effect=lambda name,default:default),patch.object(m,'audit') as audit,patch.object(m,'rules_snapshot',return_value={'nftables':[]}),patch.object(m,'observation',return_value=None),patch.object(m,'observed_ports',return_value={('udp',27030)}):
+            manager=m.Manager()
+            self.assertEqual(manager.dispatch(dict(action='status'))['orphans'],0)
+            audit.assert_not_called()
+            manager.last=1
+            self.assertEqual(manager.dispatch(dict(action='status'))['orphans'],1)
+            self.assertEqual([c.args[0] for c in audit.call_args_list],['ORPHANED_ACCESS','FIREWALL_DRIFT'])
+
 if __name__=='__main__':unittest.main()

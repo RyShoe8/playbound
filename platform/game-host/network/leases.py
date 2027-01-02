@@ -410,10 +410,13 @@ class Manager:
         if action=='status':
             snapshot=rules_snapshot()
             counts=rate_counts(snapshot)
-            active=observed_ports(snapshot)
-            orphans=len(active-self.leases.keys())
-            if orphans:audit('ORPHANED_ACCESS','',str(orphans))
-            if active!=self.leases.keys():audit('FIREWALL_DRIFT')
+            # After a restart, ports of running rooms stay open until the first sync names them.
+            # The kernel still expires any port that no sync renews.
+            if self.last:
+                active=observed_ports(snapshot)
+                orphans=len(active-self.leases.keys())
+                if orphans:audit('ORPHANED_ACCESS','',str(orphans))
+                if active!=self.leases.keys():audit('FIREWALL_DRIFT')
         return dict(ok=True,protection=observation(key,req.get('period',60)) if action=='detail' else
                     observation() if action=='status' else None,updated=self.last,expires=self.last+TTL,rooms=self.rows,orphans=orphans,rateDrops=counts,
                     blocked=sorted(self.blocked),history=load('history',[])[-60:])
