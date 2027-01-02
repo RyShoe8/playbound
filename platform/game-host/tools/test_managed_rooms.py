@@ -32,12 +32,17 @@ class ManagedRooms(unittest.TestCase):
             ini=(cwd/'soldat.ini').read_text()
             self.assertIn(f'\nPort={last}\nMax_Players={cap}\nAdmin_Password={"x"*24}\nConnection=Internet\n',ini)
             self.assertIn('\nRandom_Bots_4=0\n',ini)
+            self.assertTrue((cwd/'logs/kills').is_dir())
+            self.assertFalse((cwd/'rvgl.64').is_symlink())
+            self.assertEqual(cwd.name,'runtime')
+            room['launch'](game,last,c,root,work,work)
         elif game=='cube-2-sauerbraten':
             self.assertEqual((cwd/'server-init.cfg').read_text(),f'updatemaster 0\nserverport {last}\nserverdesc "Friends"\nmaxclients {cap}\n')
         else:
             self.assertIn('-port '+str(last),text)
             self.assertIn(str(cap),args)
         if game=='cs2d':
+            self.assertEqual(Path(args[0]).resolve(),(root/'cs2d_dedicated').resolve())
             self.assertIn(b'sv_name "Friends"\r\nsv_lan 0\r\n',(cwd/'sys/server.cfg').read_bytes())
         if files.get('engine')!='':
             self.assertEqual(Path(args[0]).parent,cwd)

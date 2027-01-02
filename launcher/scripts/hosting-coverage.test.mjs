@@ -106,7 +106,7 @@ test("recipes awaiting their first host check stay blocked and have no machine p
 test("party-only recipes match the site's list and have no machine profile", () => {
   const site = fs.readFileSync(new URL("../../platform/src/lib/gameHost/partyOnlyGames.ts", import.meta.url), "utf8");
   const forge = createRequire(import.meta.url)("../services/selfHosted/forgeGames.json");
-  assert.equal(partyOnly.size, 13);
+  assert.equal(partyOnly.size, 16);
   for (const slug of partyOnly) {
     assert.ok(Object.hasOwn(recipes, slug), slug);
     assert.ok(site.includes(slug), slug);

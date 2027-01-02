@@ -389,7 +389,7 @@ export const DEDICATED_ONLY_GAMES: Record<string, HostableGame> = {
   barotrauma: { slug: "barotrauma", title: "Barotrauma", defaultPort: 27220, portEnd: 27239, protocol: "udp" },
   trackmania: { slug: "trackmania", title: "Trackmania", defaultPort: 23520, portEnd: 23539, protocol: "both" },
   ...Object.fromEntries(Object.entries(PARTY_ONLY_GAMES).map(([slug, game]) =>
-    [slug, { slug, title: game.title, defaultPort: game.port, portEnd: game.portEnd, protocol: "udp" as const }])),
+    [slug, { slug, title: game.title, defaultPort: game.port, portEnd: game.portEnd, protocol: game.protocol ?? ("udp" as const) }])),
 };
 
 /** Dedicated recipes offered to parties, without enrolling them in community rotation. */

@@ -98,7 +98,7 @@ def display(home, env):
     server = helper(["/usr/bin/Xvfb", env["DISPLAY"], "-auth", str(cookie), "-nolisten", "tcp",
                      "-screen", "0", "800x600x24"], env, signal.SIGTERM)
     socket = Path("/tmp/.X11-unix/X" + env["DISPLAY"][1:])
-    for _ in range(80):
+    for _ in range(300):
         if server.poll() is not None:
             raise ValueError("Room display stopped")
         if socket.is_socket():
