@@ -205,6 +205,6 @@ field means nobody has decided yet, when it may mean somebody cleared it.
 
 ## Related
 
-- `AGENTS.md` — the source-of-truth rule and what automated maintenance is
+- `CLAUDE.md` (repository root) — the source-of-truth rule and what automated maintenance is
   still expected to write (`/api/cron/catalog-versions`, install telemetry, the
   per-slug admin routes).

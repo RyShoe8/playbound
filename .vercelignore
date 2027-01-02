@@ -6,7 +6,6 @@ platform/.next/
 platform/discord-bot/node_modules/
 .git/
 .c*/
-.agents/
 node_modules/
 **/dist/
 **/build/

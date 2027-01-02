@@ -21,7 +21,7 @@ const CATALOG_GAME_SLUG_ALIASES: Record<string, string> = {
    * Three published mods carry baseGameSlug "gradius-remake" while the catalog
    * game is titled "Gradius Remake" under the slug "gradius" (confirmed
    * against the live database 2026-08-26 — games.ts's seed slug of
-   * "gradius-remake" is stale, per AGENTS.md's DB-over-seed policy). Without
+   * "gradius-remake" is stale, per CLAUDE.md's DB-over-seed policy). Without
    * the alias the mods hang off a base game that does not exist, so they
    * never appear on the game they belong to.
    */

@@ -3,7 +3,7 @@
  *
  * What a run may write, and the rules that keep it safe:
  * - Only games that are not published. A published game is changed through the
- *   admin editor or a catalog wave (platform/AGENTS.md), never by the pipeline.
+ *   admin editor or a catalog wave (CLAUDE.md), never by the pipeline.
  * - Status only moves forward to "testing". The pipeline never publishes.
  * - Fields are an allowlist; publication fields, ownership and slugs are not on it.
  * - Every write carries the run's lease id, so a late worker cannot overwrite a
