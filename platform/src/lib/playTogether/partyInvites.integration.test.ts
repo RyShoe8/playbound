@@ -173,6 +173,22 @@ it("handles simultaneous retries of a single invitation", async () => {
   expect(await Notification.countDocuments({ type: "party_invite" })).toBe(1);
 });
 
+it("keeps one live invitation through repeated bursts, before and after a cancellation or expiry", async () => {
+  const burst = (id: string) => Promise.all(Array.from({ length: 20 }, () => deliver(id)));
+  for (let round = 0; round < 5; round++) {
+    const id = await room(String(new Types.ObjectId()));
+    await Party.updateOne({ _id: id }, { $push: { members: { userId: host, role: "member" } } });
+    for (const [index, close] of [{ status: "cancelled" }, { expiresAt: new Date(0) }, null].entries()) {
+      const results = await burst(id);
+      expect(results.every(([r]) => r.status === 201)).toBe(true);
+      expect(await PlayInvite.countDocuments({ partyId: id, status: "pending", expiresAt: { $gt: new Date() } })).toBe(1);
+      expect(await PlayInvite.countDocuments({ partyId: id })).toBe(index + 1);
+      expect(await Notification.countDocuments({ "meta.partyId": id })).toBe(index + 1);
+      if (close) await PlayInvite.updateMany({ partyId: id, status: "pending" }, { $set: close });
+    }
+  }
+}, 30000);
+
 it("rejects malformed recipients and build selections before creating invitations", async () => {
   const id = await room();
   const malformed = { slug: "demo" };

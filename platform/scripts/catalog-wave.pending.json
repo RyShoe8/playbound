@@ -1,4 +1,153 @@
 {
-  "id": null,
-  "operations": []
+  "id": "missing-art-20270102",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "3d-city",
+      "expected": {
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/3d-city/shot-1787602641227-tac34.jpg"
+      },
+      "set": {
+        "coverImage": "/games/3d-city/title.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "freetrain",
+      "expected": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/freetrain/shot-1789098425745-gvzmt.jpg",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/freetrain/shot-1789098426644-7gra8.jpg",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/freetrain/shot-1789098427137-k12hr.jpg"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/freetrain/shot-1789098425745-gvzmt.jpg",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/freetrain/shot-1789098426644-7gra8.jpg",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/freetrain/shot-1789098427137-k12hr.jpg",
+          "/games/freetrain/city.webp"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "lincity-ng",
+      "expected": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/lincity-ng/shot-1787602403143-uxrfm.png",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/lincity-ng/shot-1787602405079-n2yj2.png",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/lincity-ng/shot-1787602407031-cssnk.png"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "/games/lincity-ng/town-1.webp",
+          "/games/lincity-ng/town-2.webp",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/lincity-ng/shot-1787602403143-uxrfm.png",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/lincity-ng/shot-1787602405079-n2yj2.png",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/lincity-ng/shot-1787602407031-cssnk.png"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "little-fighter-2-official-website",
+      "expected": {
+        "coverImage": "https://lf2.net/lf2_pic/1.gif",
+        "screenshots": [
+          "https://lf2.net/lf2_pic/2.gif",
+          "https://lf2.net/lf2_pic/3.gif",
+          "https://lf2.net/lf2_pic/4.gif",
+          "https://lf2.net/lf2_pic/5.gif",
+          "https://lf2.net/lf2_pic/6.gif"
+        ]
+      },
+      "set": {
+        "coverImage": "/games/little-fighter-2-official-website/battle.webp",
+        "screenshots": [
+          "/games/little-fighter-2-official-website/battle.webp",
+          "/games/little-fighter-2-official-website/characters.webp",
+          "/games/little-fighter-2-official-website/results.webp",
+          "/games/little-fighter-2-official-website/modes.webp",
+          "/games/little-fighter-2-official-website/controls.webp"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-ultima-6-project-a-dungeon-siege-tm-mod",
+      "expected": {
+        "coverImage": "https://u6project.com/wp/wp-content/uploads/2013/10/display_about_archon.jpg",
+        "screenshots": [
+          "https://u6project.com/wp/wp-content/uploads/2013/10/display_about_archon.jpg",
+          "https://u6project.com/wp/wp-content/uploads/2013/10/display_about_archon-300x300.jpg",
+          "http://u6project.com/images/u6p/newmaps.png"
+        ]
+      },
+      "set": {
+        "coverImage": "/games/the-ultima-6-project-a-dungeon-siege-tm-mod/menu.webp",
+        "screenshots": [
+          "/games/the-ultima-6-project-a-dungeon-siege-tm-mod/temple.webp",
+          "/games/the-ultima-6-project-a-dungeon-siege-tm-mod/shrine.webp",
+          "/games/the-ultima-6-project-a-dungeon-siege-tm-mod/castle.webp",
+          "/games/the-ultima-6-project-a-dungeon-siege-tm-mod/forest.webp",
+          "/games/the-ultima-6-project-a-dungeon-siege-tm-mod/menu.webp"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "skylance",
+      "expected": {
+        "coverImage": "https://opengraph.githubassets.com/1/eaglesoftware777/neogeosdk",
+        "screenshots": [
+          "https://wiki.neo-source.com/games/previews/skylance.png",
+          "https://playbound.club/games/skylance/v2-overflight.webp",
+          "https://wiki.neo-source.com/games/titles/skylance.png"
+        ]
+      },
+      "set": {
+        "coverImage": "/games/skylance/title.webp",
+        "screenshots": [
+          "/games/skylance/mission.webp",
+          "/games/skylance/squadron.webp",
+          "https://wiki.neo-source.com/games/previews/skylance.png",
+          "https://playbound.club/games/skylance/v2-overflight.webp"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "carnage3d",
+      "expected": {
+        "coverImage": "https://opengraph.githubassets.com/1/codenamecpp/carnage3d"
+      },
+      "set": {
+        "coverImage": "/games/carnage3d/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "offroad-recomp",
+      "expected": {
+        "coverImage": "https://opengraph.githubassets.com/1/deten/offroad-recomp",
+        "screenshots": [
+          "/games/offroad-recomp/screenshot-1.webp",
+          "/games/offroad-recomp/screenshot-2.webp",
+          "/games/offroad-recomp/screenshot-3.webp"
+        ]
+      },
+      "set": {
+        "coverImage": "/games/offroad-recomp/screenshot-2.webp",
+        "screenshots": [
+          "/games/offroad-recomp/screenshot-1.webp",
+          "/games/offroad-recomp/screenshot-2.webp",
+          "/games/offroad-recomp/screenshot-3.webp",
+          "/games/offroad-recomp/screenshot-4.webp",
+          "/games/offroad-recomp/screenshot-5.webp"
+        ]
+      }
+    }
+  ]
 }

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { publicAvailability } from "@/lib/friends/publicAvailability";
 import { Types } from "mongoose";
 import dbConnect from "@/lib/db";
@@ -91,14 +92,32 @@ export async function ensurePartyInvite(opts: {
   editionSlug: string | null;
   modSlug: string | null;
 }) {
-  const now = new Date();
-  const grant = await PlayInvite.findOneAndUpdate(
-    { ...opts, status: "pending", expiresAt: { $gt: now } },
-    { $setOnInsert: { ...opts, status: "pending", expiresAt: new Date(+now + PLAY_INVITE_TTL_MS) } },
-    { upsert: true, returnDocument: "after" },
-  ).select("_id expiresAt").lean();
-  if (!grant) throw Error("Could not prepare the party invitation.");
-  return { id: String(grant._id), expiresAt: grant.expiresAt as Date };
+  // Simultaneous requests all see the same previous grant, so they all derive
+  // the same id. MongoDB keeps ids unique, so one insert wins and the rest reuse it.
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const now = new Date();
+    // One read decides both reuse and the next id. With two, another request's
+    // insert could land between them and count as the previous grant.
+    const latest = await PlayInvite.findOne(opts).sort({ createdAt: -1, _id: -1 })
+      .select("_id status expiresAt").lean();
+    if (latest?.status === "pending" && +latest.expiresAt > +now) {
+      return { id: String(latest._id), expiresAt: latest.expiresAt as Date };
+    }
+    const _id = partyGrantId(opts, latest ? String(latest._id) : null);
+    const expiresAt = new Date(+now + PLAY_INVITE_TTL_MS);
+    try {
+      await PlayInvite.create({ _id, ...opts, status: "pending", expiresAt });
+      return { id: String(_id), expiresAt };
+    } catch (error) {
+      if ((error as { code?: number }).code !== 11000) throw error;
+    }
+  }
+  throw Error("Could not prepare the party invitation.");
+}
+
+function partyGrantId(opts: Parameters<typeof ensurePartyInvite>[0], previousId: string | null) {
+  const key = JSON.stringify([opts.partyId, opts.senderId, opts.recipientId, opts.gameSlug, opts.editionSlug, opts.modSlug, previousId]);
+  return new Types.ObjectId(createHash("sha256").update(key).digest("hex").slice(0, 24));
 }
 
 export async function sendPlayInvite(opts: {
