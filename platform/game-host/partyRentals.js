@@ -4,14 +4,14 @@
  * through tools/customer-managed-rooms.py. Ports and seats stay those of the
  * party game, so both kinds draw from one pool.
  */
-import { PARTY_GAMES } from "./partyGames.js";
+import { PARTY_GAMES, partyMaps } from "./partyGames.js";
 
 // The program inside tools/stage-party-rentals.py's published copy. Source
 // games also carry their folder, and only these get a console password.
 const rentals = {
-  "pirates-vikings-and-knights-ii": { engine: "srcds_linux32", game: "pvkii", maps: ["bt_island"] },
-  "pre-fortress-2": { engine: "srcds_linux", game: "pf2", maps: ["ctf_2fort"] },
-  dystopia: { engine: "bin/linux32/srcds", game: "dystopia", maps: ["dys_broadcast"] },
+  "pirates-vikings-and-knights-ii": { engine: "srcds_linux32", game: "pvkii" },
+  "pre-fortress-2": { engine: "srcds_linux", game: "pf2" },
+  dystopia: { engine: "bin/linux32/srcds", game: "dystopia" },
   soldat: { engine: "soldatserver", console: true },
   cs2d: { engine: "cs2d_dedicated" },
   "cube-2-sauerbraten": { engine: "usr/lib/cube2/cube2_server" },
@@ -23,7 +23,7 @@ const rentals = {
 export const PARTY_RENTALS = Object.freeze(Object.fromEntries(Object.entries(rentals).map(([slug, rental]) => {
   const { first, last, stride = 1, cap } = PARTY_GAMES[slug];
   return [slug, Object.freeze({
-    port: first, end: last - stride + 1, stride, cap, maps: ["default"], party: true, ...rental,
+    port: first, end: last - stride + 1, stride, cap, maps: partyMaps[slug] ?? ["default"], party: true, ...rental,
     binary: "/usr/local/libexec/playbound-isolated-" + slug + "-data-v1/" + rental.engine,
   })];
 })));

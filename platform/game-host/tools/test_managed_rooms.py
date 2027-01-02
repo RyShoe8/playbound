@@ -154,8 +154,12 @@ class ManagedRooms(unittest.TestCase):
                 from unittest.mock import patch
                 if game=='tf2-classified':
                     (root/folder/'gameinfo.txt').write_text('original')
-                if game=='no-more-room-in-hell':
+                if game in ('no-more-room-in-hell',*room['SOURCE_LIBRARIES']):
                     (root/'steam_appid.txt').write_text('original')
+                if game=='pre-fortress-2':
+                    for target in room['PF2_LINKS'].values():
+                        (root/target).parent.mkdir(parents=True,exist_ok=True)
+                        (root/target).touch()
                 with patch('os.getuid',return_value=40001),patch('subprocess.Popen') as display,patch.object(Path,'is_socket',return_value=True):
                     display.return_value.poll.return_value=None
                     cwd,args,env=room['launch'](game,last,c,root,work,work)
@@ -172,6 +176,13 @@ class ManagedRooms(unittest.TestCase):
                         self.assertFalse((cwd/'steam_appid.txt').is_symlink())
                         self.assertEqual((cwd/'steam_appid.txt').read_text(),'224260')
                         self.assertEqual((root/'steam_appid.txt').read_text(),'original')
+                    if game in room['SOURCE_LIBRARIES']:
+                        self.assertFalse((cwd/'steam_appid.txt').is_symlink())
+                        self.assertEqual((cwd/'steam_appid.txt').read_text(),'original')
+                    if game=='pre-fortress-2':
+                        # The engine must meet each library once, whichever name it asks for.
+                        first=Path(env['LD_LIBRARY_PATH'].split(':')[0])
+                        self.assertTrue((first/'engine.so').samefile(root/'bin/engine_srv.so'))
                     self.assertIn('sv_lan 0',(cwd/folder/'cfg/playbound-private.cfg').read_text())
                     self.assertFalse((root/folder/'cfg/playbound-private.cfg').exists())
                     self.assertIn(str(last+1000),args)

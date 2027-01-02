@@ -5,6 +5,7 @@
  */
 import dgram from "node:dgram";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import net from "node:net";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
@@ -30,9 +31,12 @@ export const PARTY_GAMES = Object.freeze({
   srb2: { first: 29270, last: 29279, cap: 32 },
   "dr-robotniks-ring-racers": { first: 29280, last: 29289, cap: 15 },
 });
+/** Maps a host can pick, with the starting map first. The rented rooms and the website read the same file. */
+export const partyMaps = createRequire(import.meta.url)("./partyMaps.json");
 export const partyDefaultSettings = Object.fromEntries(Object.entries(PARTY_GAMES).map(([slug, game]) =>
-  [slug, { maxPlayers: Math.min(16, game.cap) }]));
-export const partySettingTypes = Object.fromEntries(Object.keys(PARTY_GAMES).map(slug => [slug, { maxPlayers: "number" }]));
+  [slug, { maxPlayers: Math.min(16, game.cap), ...(partyMaps[slug] ? { map: partyMaps[slug][0], mp_timelimit: 0 } : {}) }]));
+export const partySettingTypes = Object.fromEntries(Object.keys(PARTY_GAMES).map(slug => [slug, {
+  maxPlayers: "number", ...(partyMaps[slug] ? { map: "string", mp_timelimit: "number" } : {}) }]));
 export const isPartyGame = slug => Object.hasOwn(PARTY_GAMES, slug);
 
 const sourceGames = {
@@ -50,6 +54,12 @@ export function partySlots(slug, ctx) {
   const wanted = Number(ctx?.settings?.maxPlayers ?? 16);
   return Math.max(2, Math.min(PARTY_GAMES[slug].cap, Number.isInteger(wanted) ? wanted : 16));
 }
+
+const sourceMap = (slug, ctx) => partyMaps[slug]?.includes(ctx?.settings?.map) ? ctx.settings.map : sourceGames[slug].map;
+const timeLimit = ctx => {
+  const minutes = ctx?.settings?.mp_timelimit;
+  return Number.isInteger(minutes) && minutes >= 0 && minutes <= 600 ? minutes : 0;
+};
 
 /** One line, safe inside a quoted console value or an ini file. */
 const roomName = ctx => String(ctx.name || "PlayBound").replace(/[^A-Za-z0-9 ._-]/g, "").trim().slice(0, 30) || "PlayBound";
@@ -82,7 +92,7 @@ function sourceRecipe(gamesRoot, slug, folder) {
     env: () => ({ LD_LIBRARY_PATH: libs.map(dir => path.join(root, dir)).join(":") }),
     // Rooms share the read-only assets. Config, logs and the console password stay in the room.
     prepare(home, port, slots, ctx) {
-      if (!fs.statSync(path.join(assets, "maps", spec.map + ".bsp")).isFile()) throw Error("Missing map " + spec.map);
+      if (!fs.statSync(path.join(assets, "maps", sourceMap(slug, ctx) + ".bsp")).isFile()) throw Error("Missing map " + sourceMap(slug, ctx));
       const mod = path.join(home, spec.game), cfg = path.join(mod, "cfg");
       fs.mkdirSync(path.join(mod, "logs"), { recursive: true, mode: 0o700 });
       linkFiles(root, home, [spec.game, "Steam", "steamapps"]);
@@ -101,14 +111,14 @@ function sourceRecipe(gamesRoot, slug, folder) {
         if (fs.existsSync(file)) fs.copyFileSync(file, path.join(cfg, name));
       }
       fs.writeFileSync(path.join(cfg, "playbound.cfg"),
-        `hostname "${roomName(ctx)}"\nsv_lan 0\nrcon_password "${ctx.rconPassword}"\n`, { mode: 0o600 });
+        `hostname "${roomName(ctx)}"\nsv_lan 0\nrcon_password "${ctx.rconPassword}"\n${partyMaps[slug] ? `mp_timelimit ${timeLimit(ctx)}\n` : ""}`, { mode: 0o600 });
     },
     args: (home, port, slots, ctx) => [
       "-console", "-game", spec.gold ? spec.game : path.join(home, spec.game),
       "-ip", "0.0.0.0", "-port", String(port), "-nohltv",
       // Each Source process also binds a client port. Keep it clear of other games.
       ...(spec.gold ? ["+hostname", roomName(ctx).replaceAll(" ", "_")] : ["-strictportbind", "+clientport", String(port + 1000), "+servercfgfile", "playbound.cfg"]),
-      "+sv_lan", "0", "-maxplayers", String(slots), "+maxplayers", String(slots), "+map", spec.map,
+      "+sv_lan", "0", "-maxplayers", String(slots), "+maxplayers", String(slots), "+map", sourceMap(slug, ctx),
     ],
   };
 }

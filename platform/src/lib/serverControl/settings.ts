@@ -13,6 +13,8 @@
 /** When a change takes effect, and therefore what it costs the people playing. */
 import { trialBySlug, trialFor } from "../gameHost/stagingGames";
 import sourceRooms from "../../../game-host/sourceRooms.json";
+import partyMaps from "../../../game-host/partyMaps.json";
+import { PARTY_ONLY_GAMES } from "../gameHost/partyOnlyGames";
 import roomRules from "../../../game-host/roomRules.json";
 import rimworldDifficulty from "../../../game-host/rimworldDifficulty.json";
 
@@ -1116,8 +1118,10 @@ function roomSettings(slug:keyof typeof roomRules): ServerSettingDefinition[] {
   }));
 }
 
-function sourceRoomProfile(slug: keyof typeof sourceRooms): ServerSettingProfile {
-  const { maps, cap } = sourceRooms[slug];
+function sourceRoomProfile(slug: keyof typeof sourceRooms | keyof typeof partyMaps): ServerSettingProfile {
+  const { maps, cap } = slug in partyMaps
+    ? { maps: partyMaps[slug as keyof typeof partyMaps], cap: PARTY_ONLY_GAMES[slug].cap }
+    : sourceRooms[slug as keyof typeof sourceRooms];
   const options = maps.map(value => {
     const [prefix, ...words] = value.split("_");
     const mode = prefix === "nmo" ? "Objective - " : prefix === "nms" ? "Survival - " : "";
@@ -1132,7 +1136,7 @@ function sourceRoomProfile(slug: keyof typeof sourceRooms): ServerSettingProfile
       { key: "maxPlayers", label: "Player slots", feature: "slots", type: "number",
         default: cap, min: 2, max: cap, apply: "restart", backend: "startup" },
       SOURCE_TIME_LIMIT,
-      ...roomSettings(slug),
+      ...(slug in roomRules ? roomSettings(slug as keyof typeof roomRules) : []),
     ],
   };
 }
@@ -1906,6 +1910,9 @@ export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfi
   },
   "fistful-of-frags": sourceRoomProfile("fistful-of-frags"),
   "no-more-room-in-hell": sourceRoomProfile("no-more-room-in-hell"),
+  "pirates-vikings-and-knights-ii": sourceRoomProfile("pirates-vikings-and-knights-ii"),
+  "pre-fortress-2": sourceRoomProfile("pre-fortress-2"),
+  dystopia: sourceRoomProfile("dystopia"),
   "counter-strike-source": COUNTER_STRIKE_SOURCE,
   "goldeneye-source": GOLDENEYE_SOURCE,
   "medal-of-honor-allied-assault": MEDAL_OF_HONOR_ALLIED_ASSAULT,

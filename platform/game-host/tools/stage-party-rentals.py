@@ -32,9 +32,16 @@ GAMES = {
 }
 # Things a room, Steam or the installer leaves behind. None belong in a package.
 LEFTOVERS = re.compile(
-    r'(?:^|/)(?:\.[^/]*|steamapps|Steam|logs|downloads|downloadlists|crash_log|appcache|userdata)(?:/|$)'
+    r'^Steam/|(?:^|/)(?:\.[^/]*|steamapps|logs|downloads|downloadlists|crash_log|appcache|userdata)(?:/|$)'
     r'|\.(?:log|mdmp|dmp|pid|tmp)$|(?:^|/)(?:playbound[^/]*\.cfg|banned_(?:user|ip)\.cfg|profile\.json)$', re.I)
-EXCLUDED = {}
+EXCLUDED = {
+    # Its readme restricts commercial use. Only players' own copies draw the sky.
+    'nazi-zombies-portable': re.compile(r'^nzp/gfx/env/[^/]*waldon', re.I),
+    # Live ban, admin and player address lists, and programs for other systems.
+    'soldat': re.compile(r'^(?:iphist\.dat|remote\.txt|banned(?:hw)?\.txt|soldatserver\.exe|soldatserver_arm)$'),
+    # The system supplies the first. The room links the rest to the files they stand for.
+    'pre-fortress-2': re.compile(r'^runtime/(?:libstdc\+\+\.so\.6|sdk2013/[^/]+\.so)$'),
+}
 
 
 def members(root, game):
