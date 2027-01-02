@@ -45,7 +45,7 @@
             },
             "fileName": "OpenGangsters-Setup-1.5.exe",
             "fileNameLinux": "OpenGangsters-1.5-linux-x86_64.tar.gz",
-            "versionLabel": "v1.5",
+            "versionLabel": "1.5",
             "knownExePaths": [
               "%ProgramFiles%\\OpenGangsters\\OpenGangsters.exe",
               "OpenGangsters.exe",
@@ -159,7 +159,7 @@
             },
             "fileName": "OpenGangsters-Setup-1.8.exe",
             "fileNameLinux": "OpenGangsters-1.8-linux-x86_64.tar.gz",
-            "versionLabel": "v1.8",
+            "versionLabel": "1.8",
             "knownExePaths": [
               "%ProgramFiles%\\OpenGangsters\\OpenGangsters.exe",
               "OpenGangsters.exe",
