@@ -5,7 +5,7 @@
  * `POST /api/admin/games/sync` does. That route `$set`s a whole payload over a
  * named slug — title, description, media, launcherInstall, published state —
  * which is right when a human means "reset this game to seed" and catastrophic
- * as a background job. The database is the source of truth (AGENTS.md); seed is
+ * as a background job. The database is the source of truth (CLAUDE.md); seed is
  * potentially stale against it, so the only always-safe write is creating a row
  * that is absent.
  *

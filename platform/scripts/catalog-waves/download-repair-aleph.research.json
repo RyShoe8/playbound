@@ -775,7 +775,7 @@
     }
   ],
   "scope": {
-    "worktree": "C:/Users/rysho/.codex/worktrees/atlas-memory-reduction/Site/.task-worktrees/game-reliability",
+    "worktree": "worktrees/atlas-memory-reduction/Site/.task-worktrees/game-reliability",
     "catalogChanges": "None; parent-owned",
     "writes": "Only this research JSON",
     "uploads": "None; no Blob or other uploads",

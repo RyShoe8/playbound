@@ -4,7 +4,7 @@
  * Written to be safe on every deploy, which `seed-mods.ts` is not: that script
  * calls deleteMany twice and upserts every mod in the catalog, so running it on
  * a build would rewrite curated content on every push. The database is the
- * source of truth (see AGENTS.md) and seed is potentially stale relative to it,
+ * source of truth (see CLAUDE.md) and seed is potentially stale relative to it,
  * so the only write that is always safe is creating a row that is absent.
  *
  * Consequently:

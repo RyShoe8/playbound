@@ -68,7 +68,7 @@ function route(paths) {
       if (/^\.github\/(workflows\/build-(launchers|macos|linux|windows-admin)\.yml|scripts\/(launcher|related-launcher))/.test(path)) launcher.push(path);
       if (path === ".github/scripts/hosting-shared.json") platform = true;
       if (path === ".github/workflows/self-hosted-qualification.yml") host = true;
-    } else if (!/^(\.agents|\.claude|\.cursor)\//.test(path) && path !== ".gitignore") {
+    } else if (path !== ".gitignore") {
       // Unknown root configuration may affect the whole repository.
       return all();
     }

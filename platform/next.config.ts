@@ -122,6 +122,8 @@ function remoteImagePatterns() {
 }
 
 const nextConfig: NextConfig = {
+  // The repository has one rules file at its root; don't let `next dev` add another.
+  agentRules: false,
   // Keep Next's preview/crawler coverage and give search crawlers complete
   // metadata without requiring them to execute the hydration payload.
   htmlLimitedBots: new RegExp(

@@ -617,7 +617,7 @@ async function OverviewTab({
           {unlocks ? <MasterCopyUnlocks game={game} unlocks={unlocks} affiliates={affiliates} /> : null}
           <ReviewedAnswers game={game} editions={editions} />
           {/* Question-shaped headings that mirror real queries. Paired with
-              FAQPage schema, this is the highest-yield block for AI citation. */}
+              FAQPage schema, this is the highest-yield block for search citation. */}
           <GameQuestions items={game.faq} />
 
           {(relatedComparisons.length > 0 || relatedAlternatives.length > 0) && (

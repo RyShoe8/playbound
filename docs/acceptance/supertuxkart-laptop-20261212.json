@@ -47,6 +47,6 @@
     "No launcher-path, multiplayer, save restore, graphics-wrapper or Mac acceptance is implied"
   ],
   "catalogChanged": false,
-  "localEvidenceDirectory": "playbound-laptop-20261212 (Codex validation directory)",
+  "localEvidenceDirectory": "playbound-laptop-20261212 (local validation directory)",
   "startupObservation": "An initial invocation from an unrelated working directory could not locate game data. Explicit SUPERTUXKART_DATADIR resolved it; this does not establish a defect in the normal launcher path."
 }

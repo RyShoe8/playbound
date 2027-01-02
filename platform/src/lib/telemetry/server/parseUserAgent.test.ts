@@ -106,4 +106,10 @@ describe("bot detection", () => {
     expect(isBotUserAgent(prefix + "HeadlessChrome/131.0.0.0 Safari/537.36")).toBe(true);
     expect(isBotUserAgent(prefix + "Chrome/131.0.0.0 Safari/537.36")).toBe(false);
   });
+
+  it("recognizes crawlers by the shape of their name", () => {
+    for (const ua of ["ExampleBot/1.2", "Example-SearchBot/1.0", "Example-User/1.0"])
+      expect(isBotUserAgent(`Mozilla/5.0 (compatible; ${ua}; +https://example.com)`), ua).toBe(true);
+    expect(isBotUserAgent("Mozilla/5.0 (Linux; Android 10; CUBOT X30) Chrome/130.0 Mobile Safari/537.36")).toBe(false);
+  });
 });

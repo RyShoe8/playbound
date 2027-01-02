@@ -6,7 +6,7 @@
  * corrected recipe live without seed-editions.ts, which loops every edition and
  * also flips parent games to published.
  *
- * Deliberately narrow, matching the rule for game sync in AGENTS.md:
+ * Deliberately narrow, matching the rule for game sync in CLAUDE.md:
  *   - You must name each edition explicitly. There is no "all" mode.
  *   - Only installConfig.playbound_installer is written. Names, descriptions,
  *     media, ordering, status and visibility are never touched.

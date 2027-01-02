@@ -10,7 +10,7 @@ build
 holocure-multiplayer-mod/
 
 # Local IDE settings (machine-specific, not shared)
-.claude/settings.local.json
+settings.local.json
 
 # ---------------------------------------------------------------------------
 # Code-signing material — NEVER commit any of this.
