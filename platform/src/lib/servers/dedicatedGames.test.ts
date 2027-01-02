@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/db", () => ({ default: vi.fn(), onDbConnected: vi.fn() }));
 import { DEDICATED_ONLY_GAMES, HOSTABLE_GAMES, HOSTABLE_SLUG_ALIASES } from "@/lib/gameHost/catalog";
 import { isNonDedicatedCatalogGame } from "@/lib/gameHost/nonDedicatedCatalog";
+import { rentalProfileAllowed } from "@/lib/dedicatedHosting/pendingGames";
+import { rotationFromIndex } from "@/lib/communityHosting/rotationCatalog";
 import { setCatalogIntegrations } from "@/lib/integrations/overlay";
 import { dedicatedServerSlugs } from "./dedicatedGames";
 import { listServerBrowserSlugs } from "./browserGames";
@@ -21,6 +23,15 @@ describe("dedicatedServerSlugs", () => {
     const found = dedicatedServerSlugs(slugs.map((s) => game(s)), [], []);
     expect(slugs.filter((s) => !found.has(s))).toEqual([]);
     for (const s of ["assaultcube", "factorio", "terraria"]) expect(found.has(s)).toBe(true);
+  });
+
+  it("lets players browse MWLL without enabling rentals or community rotation", () => {
+    const slug = "mechwarrior-living-legends";
+    const row = game(slug);
+    expect(has(row)).toBe(true);
+    expect(rentalProfileAllowed(slug + ":base")).toBe(false);
+    expect(rotationFromIndex([row], new Map(), [], new Set([slug])).size).toBe(0);
+    expect(has(game("re-volt-rvgl"))).toBe(false);
   });
 
   it("keeps every game that already had a server browser", () => {

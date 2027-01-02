@@ -4,6 +4,7 @@
  * Derived from the catalog, never listed by hand here. A game qualifies when:
  *  - PlayBound can run a server for it or one of its public editions (the same
  *    `rotationCatalog` rules hosting and the admin readiness page use), or
+ *  - a party can run a base server while rentals are still pending, or
  *  - its catalog entry carries the "Dedicated Servers" feature, or
  *  - it has a public server list we already read.
  */
@@ -13,6 +14,8 @@ import { editions as seedEditions } from "@/lib/data/editions";
 import { mergeServerEditions, publicServerEdition } from "@/lib/gameHost/serverEditions";
 import { rotationFromIndex, type rotationCatalog } from "@/lib/communityHosting/rotationCatalog";
 import { isNonDedicatedCatalogGame } from "@/lib/gameHost/nonDedicatedCatalog";
+import { getPartyHostableGame, PARTY_DEDICATED_GAMES } from "@/lib/gameHost/catalog";
+import { isPendingDedicatedGame } from "@/lib/dedicatedHosting/pendingGames";
 import { rentalTrial } from "@/lib/gameHost/stagingGames";
 import { instanceMemo } from "@/lib/instanceMemo";
 import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
@@ -36,6 +39,10 @@ export function dedicatedServerSlugs(games: GameRow[], editionRows: EditionRow[]
       .filter((g) =>
         hasServerBrowser(g.slug) ||
         hosted.has(g.slug) ||
+        // Rental approval is separate from an existing party room. Never
+        // promote an edition-only recipe or expose private room details.
+        (isPendingDedicatedGame(g.slug) && Object.hasOwn(PARTY_DEDICATED_GAMES, g.slug) &&
+          !isNonDedicatedCatalogGame(g.slug, g.title) && Boolean(getPartyHostableGame(g.slug))) ||
         Boolean(rentalTrial(g.slug)) ||
         (Boolean(g.features?.includes("Dedicated Servers")) && !isNonDedicatedCatalogGame(g.slug, g.title))
       )
