@@ -31,7 +31,7 @@ class StageTest(unittest.TestCase):
 
     def test_outside_links_are_refused_unless_reviewed(self):
         outside = [('runtime/libstdc++.so.6', '/usr/bin/env'), ('runtime/sdk2013/engine.so', '/usr/bin/env')]
-        self.assertEqual(self.package('pre-fortress-2', [], outside), ['runtime/libstdc++.so.6', 'srcds_linux'])
+        self.assertEqual(self.package('pre-fortress-2', [], outside), ['srcds_linux'])
         with self.assertRaises(ValueError):
             self.package('pre-fortress-2', [], [('runtime/other.so', '/usr/bin/env')])
 

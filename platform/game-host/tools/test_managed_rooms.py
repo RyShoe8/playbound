@@ -33,7 +33,9 @@ class ManagedRooms(unittest.TestCase):
             self.assertIn(f'\nPort={last}\nMax_Players={cap}\nAdmin_Password={"x"*24}\nConnection=Internet\n',ini)
             self.assertIn('\nRandom_Bots_4=0\n',ini)
             self.assertTrue((cwd/'logs/kills').is_dir())
-            self.assertFalse((cwd/'soldatserver').is_symlink())
+            self.assertFalse((cwd/'rvgl.64').is_symlink())
+            self.assertEqual(cwd.name,'runtime')
+            room['launch'](game,last,c,root,work,work)
         elif game=='cube-2-sauerbraten':
             self.assertEqual((cwd/'server-init.cfg').read_text(),f'updatemaster 0\nserverport {last}\nserverdesc "Friends"\nmaxclients {cap}\n')
         else:

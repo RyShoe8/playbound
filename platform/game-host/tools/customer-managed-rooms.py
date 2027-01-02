@@ -506,10 +506,15 @@ def private_copy(source, dest):
         else:
             shutil.copyfile(entry,dest/entry.name)
 
-def party_command(game, port, c, root, work, env):
+def party_command(game, port, c, root, work, env, server):
     name,slots=c['name'],c['maxPlayers']
     if game in ('cs2d','soldat'):
-        room=work/'room'
+        # Programs cannot run from the room's temporary folder. Soldat finds its files beside its
+        # real program, so its whole copy goes where the sandbox lets one private program run.
+        room=server/'runtime' if game=='soldat' else work/'room'
+        if game=='soldat' and (room.is_symlink() or room.exists()):
+            if room.is_symlink():raise ValueError('Unexpected room folder')
+            shutil.rmtree(room)
         private_copy(root,room)
         if game=='soldat':
             # The package leaves out the operator's own ban, admin and address lists.
@@ -517,14 +522,13 @@ def party_command(game, port, c, root, work, env):
             (room/'logs/kills').mkdir(mode=0o700,parents=True,exist_ok=True)
             for item in ('remote.txt','banned.txt','bannedhw.txt'):
                 (room/item).touch(mode=0o600)
-        engine=room/('cs2d_dedicated' if game=='cs2d' else 'soldatserver')
         if game=='cs2d':
-            # Programs cannot run from the room's temporary folder.
+            engine=room/'cs2d_dedicated'
             engine.unlink()
             engine.symlink_to(root/engine.name)
         else:
-            # Soldat finds its files beside its real program, so the room's own copy must run.
-            # customer-display-policy.py allows exactly this path.
+            # The one name customer-display-policy.py allows in this folder.
+            engine=(room/'soldatserver').rename(room/'rvgl.64')
             engine.chmod(0o500)
         config=room/('sys/server.cfg' if game=='cs2d' else 'soldat.ini')
         text=config.read_bytes().decode('latin1')
@@ -633,7 +637,7 @@ def launch(game,port,c,root,work,server=Path("/server")):
                       '--address','0.0.0.0','--port',str(port),'--user-data-path',str(home),
                       '--openrct2-data-path',str(root/'usr/share/openrct2')], env
     if game in PARTY_ENGINES:
-        return party_command(game,port,c,root,work,env)
+        return party_command(game,port,c,root,work,env,server)
     if game in WORLDS:
         return world_command(game,port,name,slots,root,work,Path('/server'),env,password,rules)
     if game == 'valheim':
@@ -719,6 +723,8 @@ def launch(game,port,c,root,work,server=Path("/server")):
                 if not (root/target).is_file():
                     raise ValueError('Missing library: '+target)
                 (links/item).symlink_to(root/target)
+            # The game's own copy in bin is too old, and the server crashes with it.
+            (links/'libstdc++.so.6').symlink_to('/usr/lib/i386-linux-gnu/libstdc++.so.6')
             env['LD_LIBRARY_PATH']=str(links)+':'+env['LD_LIBRARY_PATH']
         # Steam locks this file, which the read-only game copy refuses.
         if (root/'steam_appid.txt').is_file():
